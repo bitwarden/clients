@@ -44,7 +44,6 @@ import {
   preferredAlgorithm,
 } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
-import { guidToStandardFormat } from "./guid-utils";
 
 // AAGUID: d548826e-79b4-db40-a3d8-11116f7e8349
 
@@ -463,14 +462,7 @@ export class Fido2AuthenticatorService<
   private async findExcludedCredentials(
     credentials: PublicKeyCredentialDescriptor[],
   ): Promise<string[]> {
-    const ids: string[] = [];
-
-    for (const credential of credentials) {
-      try {
-        ids.push(guidToStandardFormat(credential.id));
-        // eslint-disable-next-line no-empty
-      } catch {}
-    }
+    const ids: Uint8Array<ArrayBuffer>[] = credentials.map((c) => c.id);
 
     if (ids.length === 0) {
       return [];
@@ -479,11 +471,15 @@ export class Fido2AuthenticatorService<
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const ciphers = await this.passkeyCiphers(activeUserId);
     return ciphers
-      .filter(
-        (cipher) =>
-          cipher.organizationId == undefined &&
-          ids.includes(cipher.login.fido2Credentials[0].credentialId),
-      )
+      .filter((cipher) => {
+        if (cipher.organizationId != undefined) {
+          return false;
+        }
+
+        const fido2Credentials = cipher.login?.fido2Credentials;
+        const cipherCredentialId = parseCredentialId(fido2Credentials[0].credentialId);
+        return ids.some((id) => compareCredentialIds(id, cipherCredentialId));
+      })
       .map((cipher) => cipher.id);
   }
 
