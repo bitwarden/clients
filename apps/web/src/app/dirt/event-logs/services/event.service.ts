@@ -10,6 +10,8 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventType, EventResponse } from "@bitwarden/common/dirt/event-logs";
 import { DeviceType } from "@bitwarden/common/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { BitwardenIcon } from "@bitwarden/components";
 
@@ -24,6 +26,7 @@ export class EventService {
     private i18nService: I18nService,
     policyService: PolicyService,
     accountService: AccountService,
+    private configService: ConfigService,
   ) {
     accountService.activeAccount$
       .pipe(
@@ -54,7 +57,7 @@ export class EventService {
 
   async getEventInfo(ev: EventResponse, options = new EventOptions()): Promise<EventInfo> {
     const appInfo = this.getAppInfo(ev);
-    const { message, humanReadableMessage } = this.getEventMessage(ev, options);
+    const { message, humanReadableMessage } = await this.getEventMessage(ev, options);
     return {
       message: message,
       humanReadableMessage: humanReadableMessage,
@@ -63,9 +66,13 @@ export class EventService {
     };
   }
 
-  private getEventMessage(ev: EventResponse, options: EventOptions) {
+  private async getEventMessage(ev: EventResponse, options: EventOptions) {
     let msg = "";
     let humanReadableMsg = "";
+
+    const machineAccountAuditLogsEnabled = await this.configService.getFeatureFlag(
+      FeatureFlag.Sm2060MachineAccountAuditLogs,
+    );
 
     switch (ev.type) {
       // User
@@ -1181,16 +1188,20 @@ export class EventService {
         );
         break;
       case EventType.AccessToken_Created:
-        msg = humanReadableMsg = this.i18nService.t(
-          "accessTokenCreatedForServiceAccountId",
-          this.formatServiceAccountId(ev, options),
-        );
+        if (machineAccountAuditLogsEnabled) {
+          msg = humanReadableMsg = this.i18nService.t(
+            "accessTokenCreatedForServiceAccountId",
+            this.formatServiceAccountId(ev, options),
+          );
+        }
         break;
       case EventType.AccessToken_Revoked:
-        msg = humanReadableMsg = this.i18nService.t(
-          "accessTokenRevokedForServiceAccountId",
-          this.formatServiceAccountId(ev, options),
-        );
+        if (machineAccountAuditLogsEnabled) {
+          msg = humanReadableMsg = this.i18nService.t(
+            "accessTokenRevokedForServiceAccountId",
+            this.formatServiceAccountId(ev, options),
+          );
+        }
         break;
       case EventType.PhishingBlocker_SiteAccessed:
         msg = this.i18nService.t("phishingBlockerSiteAccessed");
