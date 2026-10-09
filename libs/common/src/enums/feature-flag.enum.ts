@@ -16,6 +16,7 @@ export enum FeatureFlag {
   MembersTableV2 = "pm-37463-members-table-v2",
   OrganizationMembershipSdk = "pm-41568-org-memberships-v2",
   AccountRecoverySdk = "pm-46381-org-memberships-v2-account-recovery",
+  ScopedOrganizationApiKeys = "pm-28993-scoped-organization-api-keys",
 
   /* Auth */
   // TODO: PM-40137 - Remove this flag
@@ -123,6 +124,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.MembersTableV2]: FALSE,
   [FeatureFlag.OrganizationMembershipSdk]: FALSE,
   [FeatureFlag.AccountRecoverySdk]: FALSE,
+  [FeatureFlag.ScopedOrganizationApiKeys]: FALSE,
 
   /* Autofill */
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
