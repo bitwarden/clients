@@ -849,6 +849,7 @@ export default class MainBackground {
       this.managedSettingsService,
       this.appIdService,
       this.logService,
+      () => this.tokenService,
     );
 
     this.biometricStateService = new DefaultBiometricStateService(this.stateProvider);
