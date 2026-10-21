@@ -307,15 +307,24 @@ export class DefaultUnlockService implements UnlockService {
     client: Ref<PasswordManagerClient>,
     method: UnlockMethod,
   ): Promise<void> {
-    const userKey = SymmetricCryptoKey.fromString(
-      await client.value.crypto().get_user_encryption_key(),
-    );
-
-    if (await firstValueFrom(this.biometricStateService.biometricUnlockEnabled$(userId))) {
-      await this.biometricsService.setBiometricProtectedUnlockKeyForUser(userId, userKey);
+    let userKey: SymmetricCryptoKey;
+    try {
+      userKey = SymmetricCryptoKey.fromString(
+        await client.value.crypto().get_user_encryption_key(),
+      );
+      if (await firstValueFrom(this.biometricStateService.biometricUnlockEnabled$(userId))) {
+        await this.biometricsService.setBiometricProtectedUnlockKeyForUser(userId, userKey);
+      }
+      await this.autoUnlockService.setAutoUnlockKey(userId, userKey);
+      await this.pushOrgKeys(userId, userKey as UserKey);
+    } catch (e) {
+      // Until the organization keys are applied, the user's live SDK client holds keys that the
+      // rest of the client never got to use. A failed unlock must not leave them there while the
+      // user is reported locked. Once they are applied, the client is ready and consistent with
+      // state, so later failures leave the user unlocked. `lock` never rejects.
+      await this.sdkService.lock(userId);
+      throw e;
     }
-    await this.autoUnlockService.setAutoUnlockKey(userId, userKey);
-    await this.pushOrgKeys(userId, userKey as UserKey);
     await this.stateProvider.setUserState(USER_EVER_HAD_USER_KEY, true, userId);
 
     await this.runOnUnlockActions(userId, userKey, method);
