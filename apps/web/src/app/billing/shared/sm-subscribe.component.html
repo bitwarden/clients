@@ -1,78 +1,93 @@
-<div *ngIf="formGroup && selectedPlan != null" [formGroup]="formGroup">
-  <h3 bitTypography="h3">{{ "moreFromBitwarden" | i18n }}</h3>
-  <bit-accordion
-    [title]="'secretsManager' | i18n"
-    startIcon="bwi-bitwarden-shield"
-    height="auto"
-    [open]="true"
-  >
-    <div class="tw-text-fg-body">
-      {{ "secretsManagerPurchaseDesc" | i18n }}
-      <p class="tw-mb-0 tw-mt-3 tw-font-medium tw-text-fg-heading">{{ "whatsIncluded" | i18n }}</p>
-      <ul class="tw-space-y-2">
-        <li *ngIf="product == productTypes.Free">{{ "limitedUsers" | i18n: maxUsers }}</li>
-        <li>{{ "unlimitedSecrets" | i18n }}</li>
-        <li *ngIf="product == productTypes.Free; else unlimitedProjects">
-          {{ "projectsIncluded" | i18n: maxProjects }}
-        </li>
-        <ng-template #unlimitedProjects>
-          <li>{{ "unlimitedProjects" | i18n }}</li>
-        </ng-template>
-        <li>{{ "includedMachineAccountsV2" | i18n: serviceAccountsIncluded }}</li>
-        <li *ngIf="product != productTypes.Free">
-          {{
-            "additionalMachineAccountCost" | i18n: (monthlyCostPerServiceAccount | currency: "$")
-          }}
-        </li>
-      </ul>
-    </div>
-
-    <div class="tw-mb-5 tw-text-fg-body">
-      <span *ngIf="product != productTypes.Free; else freeForever">
-        {{ "pricePerMember" | i18n: (monthlyCostPerUser | currency: "$") }} / {{ "month" | i18n }}
-      </span>
-      <ng-template #freeForever>
-        <span>{{ "freeForever" | i18n }}</span>
-      </ng-template>
-    </div>
-
-    <bit-form-control>
-      <input type="checkbox" bitCheckbox formControlName="enabled" />
-      <bit-label>{{ "addSecretsManager" | i18n }}</bit-label>
-      <bit-hint *ngIf="upgradeOrganization">{{ "addSecretsManagerUpgradeDesc" | i18n }}</bit-hint>
-    </bit-form-control>
-
-    <ng-container *ngIf="formGroup.value.enabled">
-      <div *ngIf="selectedPlan.SecretsManager.hasAdditionalSeatsOption" class="tw-w-1/2">
-        <bit-form-field>
-          <bit-label>{{ "userSeats" | i18n }}</bit-label>
-          <input bitInput formControlName="userSeats" type="number" />
-          <bit-hint>{{ "userSeatsHowManyDesc" | i18n }}</bit-hint>
-        </bit-form-field>
+@if (formGroup() && selectedPlan() != null) {
+  <div [formGroup]="formGroup()">
+    <h3 bitTypography="h3">{{ "moreFromBitwarden" | i18n }}</h3>
+    <bit-accordion
+      [title]="'secretsManager' | i18n"
+      startIcon="bwi-bitwarden-shield"
+      height="auto"
+      [open]="true"
+    >
+      <div class="tw-text-fg-body">
+        {{ "secretsManagerPurchaseDesc" | i18n }}
+        <p class="tw-mb-0 tw-mt-3 tw-font-medium tw-text-fg-heading">
+          {{ "whatsIncluded" | i18n }}
+        </p>
+        <ul class="tw-space-y-2">
+          @if (product == productTypes.Free) {
+            <li>{{ "limitedUsers" | i18n: maxUsers }}</li>
+          }
+          <li>{{ "unlimitedSecrets" | i18n }}</li>
+          @if (product == productTypes.Free) {
+            <li>
+              {{ "projectsIncluded" | i18n: maxProjects }}
+            </li>
+          } @else {
+            <li>{{ "unlimitedProjects" | i18n }}</li>
+          }
+          <li>{{ "includedMachineAccountsV2" | i18n: serviceAccountsIncluded }}</li>
+          @if (product != productTypes.Free) {
+            <li>
+              {{
+                "additionalMachineAccountCost"
+                  | i18n: (monthlyCostPerServiceAccount | currency: "$")
+              }}
+            </li>
+          }
+        </ul>
       </div>
-      <div *ngIf="selectedPlan.SecretsManager.hasAdditionalServiceAccountOption" class="tw-w-1/2">
-        <bit-form-field>
-          <bit-label>{{ "additionalMachineAccounts" | i18n }}</bit-label>
-          <input bitInput formControlName="additionalServiceAccounts" type="number" />
-          <bit-hint>
-            {{ "includedMachineAccounts" | i18n: serviceAccountsIncluded }}
-            {{
-              "addAdditionalMachineAccounts" | i18n: (monthlyCostPerServiceAccount | currency: "$")
-            }}
-          </bit-hint>
-        </bit-form-field>
+      <div class="tw-mb-5 tw-text-fg-body">
+        @if (product != productTypes.Free) {
+          <span>
+            {{ "pricePerMember" | i18n: (monthlyCostPerUser | currency: "$") }} / {{ "month" | i18n }}
+          </span>
+        } @else {
+          <span>{{ "freeForever" | i18n }}</span>
+        }
       </div>
-
-      <button
-        *ngIf="showSubmitButton"
-        type="submit"
-        bitButton
-        buttonType="primary"
-        bitFormButton
-        [disabled]="disabled()"
-      >
-        {{ "save" | i18n }}
-      </button>
-    </ng-container>
-  </bit-accordion>
-</div>
+      <bit-form-control>
+        <input type="checkbox" bitCheckbox formControlName="enabled" />
+        <bit-label>{{ "addSecretsManager" | i18n }}</bit-label>
+        @if (upgradeOrganization()) {
+          <bit-hint>{{ "addSecretsManagerUpgradeDesc" | i18n }}</bit-hint>
+        }
+      </bit-form-control>
+      @if (formGroup().value.enabled) {
+        @if (selectedPlan().SecretsManager.hasAdditionalSeatsOption) {
+          <div class="tw-w-1/2">
+            <bit-form-field>
+              <bit-label>{{ "userSeats" | i18n }}</bit-label>
+              <input bitInput formControlName="userSeats" type="number" />
+              <bit-hint>{{ "userSeatsHowManyDesc" | i18n }}</bit-hint>
+            </bit-form-field>
+          </div>
+        }
+        @if (selectedPlan().SecretsManager.hasAdditionalServiceAccountOption) {
+          <div class="tw-w-1/2">
+            <bit-form-field>
+              <bit-label>{{ "additionalMachineAccounts" | i18n }}</bit-label>
+              <input bitInput formControlName="additionalServiceAccounts" type="number" />
+              <bit-hint>
+                {{ "includedMachineAccounts" | i18n: serviceAccountsIncluded }}
+                {{
+                  "addAdditionalMachineAccounts"
+                    | i18n: (monthlyCostPerServiceAccount | currency: "$")
+                }}
+              </bit-hint>
+            </bit-form-field>
+          </div>
+        }
+        @if (showSubmitButton()) {
+          <button
+            type="submit"
+            bitButton
+            buttonType="primary"
+            bitFormButton
+            [disabled]="disabled()"
+          >
+            {{ "save" | i18n }}
+          </button>
+        }
+      }
+    </bit-accordion>
+  </div>
+}

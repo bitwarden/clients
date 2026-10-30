@@ -1,18 +1,17 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
+import { CurrencyPipe } from "@angular/common";
 import {
+  ChangeDetectionStrategy,
   Component,
-  effect,
-  EventEmitter,
-  Input,
-  input,
-  OnDestroy,
   OnInit,
-  Output,
+  effect,
+  inject,
+  input,
+  output,
   untracked,
 } from "@angular/core";
-import { FormBuilder, Validators } from "@angular/forms";
-import { Subject, firstValueFrom, takeUntil } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { firstValueFrom } from "rxjs";
 
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import {
@@ -24,93 +23,90 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { OrganizationSubscriptionUpdateRequest } from "@bitwarden/common/billing/models/request/organization-subscription-update.request";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { ToastService } from "@bitwarden/components";
+import {
+  AsyncActionsModule,
+  ButtonModule,
+  CheckboxModule,
+  FormFieldModule,
+  ToastService,
+} from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 
-import { SharedModule } from "../../shared";
-
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "app-adjust-subscription",
   templateUrl: "adjust-subscription.component.html",
-  imports: [SharedModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    AsyncActionsModule,
+    ButtonModule,
+    CheckboxModule,
+    FormFieldModule,
+    I18nPipe,
+    CurrencyPipe,
+  ],
 })
-// FIXME(https://bitwarden.atlassian.net/browse/PM-28231): Use Component suffix
-// eslint-disable-next-line @angular-eslint/component-class-suffix
-export class AdjustSubscription implements OnInit, OnDestroy {
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() organizationId: string;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() maxAutoscaleSeats: number;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() currentSeatCount: number;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() seatPrice = 0;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() interval = "year";
+export class AdjustSubscriptionComponent implements OnInit {
+  private readonly i18nService = inject(I18nService);
+  private readonly organizationApiService = inject(OrganizationApiServiceAbstraction);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly toastService = inject(ToastService);
+  private readonly internalOrganizationService = inject(InternalOrganizationServiceAbstraction);
+  private readonly accountService = inject(AccountService);
+
+  readonly organizationId = input<string | undefined>(undefined);
+  readonly maxAutoscaleSeats = input<number>();
+  readonly currentSeatCount = input<number | undefined>(undefined);
+  readonly seatPrice = input(0);
+  readonly interval = input("year");
   readonly disabled = input(false);
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
-  @Output() onAdjusted = new EventEmitter();
+  readonly onAdjusted = output();
 
-  private destroy$ = new Subject<void>();
-
-  adjustSubscriptionForm = this.formBuilder.group({
+  readonly adjustSubscriptionForm = this.formBuilder.group({
     newSeatCount: [0, [Validators.min(0)]],
     limitSubscription: [false],
     newMaxSeats: [0, [Validators.min(0)]],
   });
 
-  constructor(
-    private i18nService: I18nService,
-    private organizationApiService: OrganizationApiServiceAbstraction,
-    private formBuilder: FormBuilder,
-    private toastService: ToastService,
-    private internalOrganizationService: InternalOrganizationServiceAbstraction,
-    private accountService: AccountService,
-  ) {
+  constructor() {
     effect(() => {
       const disabled = this.disabled();
       untracked(() => this.applyDisabled(disabled));
     });
-  }
 
-  ngOnInit() {
-    this.adjustSubscriptionForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
+    this.adjustSubscriptionForm.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       const maxAutoscaleSeatsControl = this.adjustSubscriptionForm.controls.newMaxSeats;
 
       if (value.limitSubscription && !this.disabled()) {
-        maxAutoscaleSeatsControl.setValidators([Validators.min(value.newSeatCount)]);
+        maxAutoscaleSeatsControl.setValidators([Validators.min(value.newSeatCount ?? 0)]);
         maxAutoscaleSeatsControl.enable({ emitEvent: false });
       } else {
         maxAutoscaleSeatsControl.disable({ emitEvent: false });
       }
     });
+  }
 
+  ngOnInit() {
     this.adjustSubscriptionForm.patchValue({
-      newSeatCount: this.currentSeatCount,
-      newMaxSeats: this.maxAutoscaleSeats,
-      limitSubscription: this.maxAutoscaleSeats != null,
+      newSeatCount: this.currentSeatCount(),
+      newMaxSeats: this.maxAutoscaleSeats(),
+      limitSubscription: this.maxAutoscaleSeats() != null,
     });
   }
 
-  submit = async () => {
+  readonly submit = async () => {
     this.adjustSubscriptionForm.markAllAsTouched();
-    if (this.adjustSubscriptionForm.invalid) {
+    const organizationId = this.organizationId();
+    if (this.adjustSubscriptionForm.invalid || organizationId == null) {
       return;
     }
     const request = new OrganizationSubscriptionUpdateRequest(
       this.additionalSeatCount,
-      this.adjustSubscriptionForm.value.newMaxSeats,
+      this.adjustSubscriptionForm.value.newMaxSeats ?? undefined,
     );
 
     const response = await this.organizationApiService.updatePasswordManagerSeats(
-      this.organizationId,
+      organizationId,
       request,
     );
 
@@ -118,19 +114,19 @@ export class AdjustSubscription implements OnInit, OnDestroy {
     const organization = await firstValueFrom(
       this.internalOrganizationService
         .organizations$(userId)
-        .pipe(getOrganizationById(this.organizationId)),
+        .pipe(getOrganizationById(organizationId)),
     );
 
     const organizationData = new OrganizationData(response, {
-      isMember: organization.isMember,
-      isProviderUser: organization.isProviderUser,
+      isMember: organization?.isMember ?? false,
+      isProviderUser: organization?.isProviderUser ?? false,
     });
 
     await this.internalOrganizationService.upsert(organizationData, userId);
 
     this.toastService.showToast({
       variant: "success",
-      title: null,
+      title: undefined,
       message: this.i18nService.t("subscriptionUpdated"),
     });
 
@@ -144,37 +140,28 @@ export class AdjustSubscription implements OnInit, OnDestroy {
   }
 
   get additionalSeatCount(): number {
-    return this.adjustSubscriptionForm.value.newSeatCount
-      ? this.adjustSubscriptionForm.value.newSeatCount - this.currentSeatCount
-      : 0;
+    const newSeatCount = this.adjustSubscriptionForm.value.newSeatCount;
+    return newSeatCount ? newSeatCount - (this.currentSeatCount() ?? 0) : 0;
   }
 
   get maxSeatTotal(): number {
-    return Math.abs((this.adjustSubscriptionForm.value.newMaxSeats ?? 0) * this.seatPrice);
+    return Math.abs((this.adjustSubscriptionForm.value.newMaxSeats ?? 0) * this.seatPrice());
   }
 
   get seatTotalCost(): number {
-    return Math.abs(this.adjustSubscriptionForm.value.newSeatCount * this.seatPrice);
+    return Math.abs((this.adjustSubscriptionForm.value.newSeatCount ?? 0) * this.seatPrice());
   }
 
   get limitSubscription(): boolean {
-    return this.adjustSubscriptionForm.value.limitSubscription;
+    return this.adjustSubscriptionForm.value.limitSubscription ?? false;
   }
 
-  /**
-   * Disables without emitting, so the valueChanges handler cannot re-enable a control. Enabling
-   * emits, so the handler restores the seat limit control to match the limit checkbox.
-   */
+  /** Disables without emitting so the valueChanges handler cannot re-enable a control. */
   private applyDisabled(disabled: boolean) {
     if (disabled) {
       this.adjustSubscriptionForm.disable({ emitEvent: false });
     } else {
       this.adjustSubscriptionForm.enable();
     }
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 }
