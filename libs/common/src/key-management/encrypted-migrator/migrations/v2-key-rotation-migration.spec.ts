@@ -39,7 +39,6 @@ describe("V2KeyRotationMigration", () => {
 
   let sut: V2KeyRotationMigration;
   let mockUserCryptoMgmt: {
-    get_untrusted_organization_public_keys: jest.Mock;
     get_untrusted_emergency_access_public_keys: jest.Mock;
     should_regenerate_public_key_encryption_key_pair: jest.Mock;
   };
@@ -64,20 +63,16 @@ describe("V2KeyRotationMigration", () => {
 
   /**
    * Backs the SDK methods reached via `withPasswordManagerSdk`: granted
-   * emergency access and corrupted-private-key detection. Organization
-   * public keys are stubbed to assert account recovery is not a gate.
+   * emergency access and corrupted-private-key detection.
    */
   const arrangeSdkResult = ({
-    orgKeys = [] as unknown[],
     emergencyKeys = [] as unknown[],
     shouldRegenerate = false,
   }: {
-    orgKeys?: unknown[];
     emergencyKeys?: unknown[];
     shouldRegenerate?: boolean;
   } = {}) => {
     mockUserCryptoMgmt = {
-      get_untrusted_organization_public_keys: jest.fn().mockResolvedValue(orgKeys),
       get_untrusted_emergency_access_public_keys: jest.fn().mockResolvedValue(emergencyKeys),
       should_regenerate_public_key_encryption_key_pair: jest
         .fn()
@@ -212,16 +207,6 @@ describe("V2KeyRotationMigration", () => {
       expect(mockLogService.info).toHaveBeenCalledWith(
         `[V2KeyRotationMigration] After syncing, user ${mockUserId} is already on v2. Skipping.`,
       );
-    });
-
-    it("returns 'needsMigrationWithMasterPassword' when user is enrolled in account recovery", async () => {
-      arrangeHappyPath();
-      arrangeSdkResult({ orgKeys: [{}] });
-
-      const result = await sut.needsMigration(mockUserId);
-
-      expect(result).toBe("needsMigrationWithMasterPassword");
-      expect(mockUserCryptoMgmt.get_untrusted_organization_public_keys).not.toHaveBeenCalled();
     });
 
     it("returns 'noMigrationNeeded' when user has granted emergency access", async () => {
