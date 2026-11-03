@@ -31,7 +31,7 @@
               <input
                 type="checkbox"
                 bitCheckbox
-                [id]="'emergency-access-bulk-trust_input_' + contact.id"
+                [attr.data-testid]="'emergency-access-bulk-trust_input_' + contact.id"
                 [formControlName]="contact.id"
               />
               <bit-label>{{ contact.name }}</bit-label>
@@ -54,7 +54,7 @@
   </div>
   <ng-container bitDialogFooter>
     <button
-      id="emergency-access-bulk-trust_button_trust-and-continue"
+      data-testid="emergency-access-bulk-trust_button_trust-and-continue"
       type="submit"
       bitButton
       bitFormButton
@@ -63,7 +63,7 @@
       <span>{{ "trustAndContinue" | i18n }}</span>
     </button>
     <button
-      id="emergency-access-bulk-trust_button_skip-for-now"
+      data-testid="emergency-access-bulk-trust_button_skip-for-now"
       type="button"
       bitLink
       linkType="primary"
