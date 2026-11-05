@@ -156,9 +156,10 @@ describe("V2KeyRotationMigration", () => {
       expect(mockSyncService.fullSync).not.toHaveBeenCalled();
     });
 
-    it("returns 'needsMigration' when user has no master password", async () => {
+    it("returns 'needsMigration' for a Key Connector user", async () => {
       arrangeHappyPath();
       mockMasterPasswordService.userHasMasterPassword.mockResolvedValue(false);
+      arrangeUserDecryptionOptions({ keyConnectorUrl: mockKeyConnectorUrl });
 
       const result = await sut.needsMigration(mockUserId);
 
@@ -166,9 +167,21 @@ describe("V2KeyRotationMigration", () => {
       expect(mockSyncService.fullSync).toHaveBeenCalledWith(false);
     });
 
-    it("returns 'noMigrationNeeded' when a user without a master password has granted emergency access", async () => {
+    it("returns 'needsMigration' for a TDE user", async () => {
       arrangeHappyPath();
       mockMasterPasswordService.userHasMasterPassword.mockResolvedValue(false);
+      arrangeUserDecryptionOptions({ trustedDevice: true });
+
+      const result = await sut.needsMigration(mockUserId);
+
+      expect(result).toBe("needsMigration");
+      expect(mockSyncService.fullSync).toHaveBeenCalledWith(false);
+    });
+
+    it("returns 'noMigrationNeeded' when a TDE user has granted emergency access", async () => {
+      arrangeHappyPath();
+      mockMasterPasswordService.userHasMasterPassword.mockResolvedValue(false);
+      arrangeUserDecryptionOptions({ trustedDevice: true });
       arrangeSdkResult({ emergencyKeys: [{}] });
 
       const result = await sut.needsMigration(mockUserId);
