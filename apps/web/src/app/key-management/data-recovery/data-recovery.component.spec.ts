@@ -314,6 +314,24 @@ describe("DataRecoveryComponent", () => {
       expect(component.recoveryCompleted()).toBe(false);
     });
 
+    it("re-runs diagnostics after a recovery failure so a retry uses current results", async () => {
+      mockSteps[1].canRecover.mockReturnValue(true);
+      mockSteps[1].runRecovery.mockImplementation(() => {
+        // The failing step repaired some items before failing, so its issue is now gone.
+        mockSteps[1].canRecover.mockReturnValue(false);
+        return Promise.reject(new Error("Failed to delete 1 of 2 ciphers"));
+      });
+
+      await component.runRecovery();
+
+      mockSteps.forEach((step) => {
+        expect(step.runDiagnostics).toHaveBeenCalledWith(mockWorkingData, expect.anything());
+      });
+      expect(component.hasIssues()).toBe(false);
+      expect(component.status()).toBe(StepStatus.Failed);
+      expect(component.recoveryCompleted()).toBe(false);
+    });
+
     it("should re-run diagnostics after recovery completes", async () => {
       mockSteps[1].canRecover.mockReturnValue(true);
 
