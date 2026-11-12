@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.base",
   "files": [
+    ".github/ci-cd-workflow.jest.config.js",
+    ".github/ci-cd-workflow.spec.ts",
     ".storybook/main.ts",
     ".storybook/manager.js",
     ".storybook/test-runner.ts",
