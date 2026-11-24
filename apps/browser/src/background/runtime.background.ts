@@ -255,14 +255,11 @@ export default class RuntimeBackground {
         break;
       }
       case AutofillMessageCommand.pageTransitionDetected: {
-        // A page-lifecycle monitor reports a transition as a fact. The service
-        // buffers it against monitoring state and `AutofillOrchestrator` decides whether
-        // it warrants a collection.
-        //
-        // The frame's live URL is reported because a same-document navigation leaves
-        // `sender.url` pinned to the URL the frame was committed at.
-        const frameUrl = await BrowserApi.getSenderFrameUrl(sender);
-        this.autofillLifecycleService.reportPageTransition(sender.tab, sender.frameId, frameUrl);
+        this.autofillLifecycleService.reportPageTransition(
+          sender.tab,
+          sender.frameId,
+          sender.documentId,
+        );
         break;
       }
       case BiometricsCommands.AuthenticateWithBiometrics: {

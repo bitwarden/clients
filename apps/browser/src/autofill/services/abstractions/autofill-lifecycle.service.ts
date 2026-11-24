@@ -1,10 +1,12 @@
 import { Observable } from "rxjs";
 
+import type { ResolvedTransitionReport } from "../../lifecycle/transition-buffer";
+
 /**
  * The scripted-automation workflows that report readiness through
  * {@link AutofillLifecycleService.reportAutomatedLoginStepReady}. Set by the validating background
  * (never by an injected frame), so an interpreter can trust the workflow identity. Auto-submit
- * login is the only workflow today; the discriminant is the extension point for future automations.
+ * login is the only workflow; the discriminant is the extension point for future automations.
  */
 export const AutomationWorkflow = Object.freeze({
   autoSubmitLogin: "autoSubmitLogin",
@@ -51,55 +53,57 @@ export type AutoSubmitInvalidated =
   | Readonly<{ kind: "flow"; tabId: number }>;
 
 /**
- * A page transition reconciled against monitoring — the *Resolved* state of the
- * buffering state machine (see `lifecycle/design.md`).
+ * A page transition that the buffer resolved into a fill opportunity (see `lifecycle/design.md`).
+ * It identifies the reporting document and carries none of its content, and it carries the token
+ * that is cancelled when the transition expires.
+ *
+ * Resolution does not check that the document is still live, or that the account that reported it
+ * is the active account. The consumer checks both before it acts.
  */
-export type PageTransitionResolved = Readonly<{
-  tab: chrome.tabs.Tab;
-  /**
-   * Use this to validate secure operations target the tab that sent the event.
-   */
-  tabId: number;
-  /**
-   * Use this to validate secure operations target the frame that sent the event.
-   */
-  frameId: number | undefined;
-  /**
-   * Use this to validate secure operations target the URL that sent the event.
-   */
-  frameUrl: string;
-}>;
+export type PageTransitionResolved = ResolvedTransitionReport;
 
 /**
- * Owns the autofill monitoring lifecycle in the extension. Tracks which
- * injected frames are live, commanding them to start and stop monitoring as
- * login state changes, and buffering page-transition reports until the frame
- * they target is monitoring. See `lifecycle/design.md` for the full design.
+ * Owns the autofill monitoring lifecycle in the extension. Tracks which injected frames are live,
+ * commanding them to start and stop monitoring as their tabs' lifecycles change, and buffering
+ * page-transition reports until their tab is hot. See `lifecycle/design.md` for the full design.
  */
 export abstract class AutofillLifecycleService {
   /**
-   * Wires the background listeners and reactive pipelines. Call once, when the
-   * background starts.
+   * Starts the service. Call it once, when the background starts.
    */
   abstract init: () => void;
   /**
-   * Records a page transition reported by a page-lifecycle monitor. The
-   * transition is buffered until its frame is monitoring, at which point
-   * `pageTransitionResolved$` emits, unless the frame is retired first.
+   * Records a page transition reported by a page-lifecycle monitor. The transition is buffered
+   * until its tab is hot, at which point `pageTransitionResolved$` emits it, unless it is dropped
+   * first. See `lifecycle/design.md`, "Buffering transitions".
    *
-   * `url` and `frameId` should report browser-supplied values. They are carried
-   * through to resolved page transitions. Transitions that fail to supply a tab
-   * and URL are dropped.
+   * `frameId` and `documentId` should be browser-supplied values. A transition that supplies no tab
+   * or no document id cannot be validated later, and is dropped.
    */
   abstract reportPageTransition: (
     tab: chrome.tabs.Tab,
     frameId: number | undefined,
-    url: string | undefined,
+    documentId: string | undefined,
   ) => void;
   /**
-   * Emits once for each page transition reconciled against monitoring.
+   * Emits each page transition that resolved into a fill opportunity.
    */
   abstract pageTransitionResolved$: Observable<PageTransitionResolved>;
+  /**
+   * Emits once, and then ends, when the lifecycle of this frame ends: its tab is removed, the frame
+   * is lost, or the active account locks, logs out, or changes. The top frame has no frame id. See
+   * `lifecycle/completion/model.md`.
+   *
+   * The stream is not replayed. It reports completions that occur after it is subscribed, so
+   * subscribe when the work that depends on the frame begins. The stream ends without emitting when
+   * the service is disposed.
+   */
+  abstract lifecycleEnded$: (tabId: number, frameId: number | undefined) => Observable<void>;
+  /**
+   * Reports that the user, or a policy, has instructed a fill of the tab. Only the autofill
+   * orchestrator calls it.
+   */
+  abstract reportCommand: (tab: chrome.tabs.Tab) => void;
   /**
    * Records that a background-validated automated-login workflow frame is ready for its next
    * fill-and-submit step. The caller is responsible for the workflow's policy validation
@@ -155,27 +159,23 @@ export abstract class AutofillLifecycleService {
    */
   abstract autoSubmitInvalidated$: Observable<AutoSubmitInvalidated>;
   /**
-   * Fires when a tab is removed. Tab removal is a lifecycle concern; consumers
-   * that key work by tab (e.g. per-tab reactive groups) can use this signal to
-   * dispose when the tab is removed.
-   */
-  abstract tabRemoved$: (tabId: number) => Observable<void>;
-  /**
-   * The open tab ids, published only once a fresh seed has succeeded. Cold: each
-   * subscription runs the seed again, so a consumer can re-subscribe to retry a
-   * failed seed.
-   *
-   * If the seed fails the stream errors.
-   */
-  abstract liveTabs$: Observable<ReadonlySet<number>>;
-  /**
-   * Begins monitoring a freshly-injected frame: commands it to start when an
-   * account is logged in. Called by the injection path once a frame's scripts
-   * are in place.
+   * Reports that a frame's scripts have finished injecting. If the frame's tab is in a monitoring
+   * state, the frame starts now. Otherwise it starts when the tab enters one. A frame in a removed
+   * tab is ignored. Call it once for each injection.
    */
   abstract startMonitoringFrame: (tab: chrome.tabs.Tab, frameId: number) => Promise<void>;
   /**
-   * Retires every live frame from monitoring and tears down its connection.
+   * Whether the tab is in a monitoring state: its current value when subscribed, then each
+   * change. `true` does not mean that any of the tab's frames has started monitoring. A removed tab
+   * is not in a monitoring state. The stream does not end when the tab is removed; it ends when the
+   * service is disposed.
    */
-  abstract retireAllFrames: () => void;
+  abstract monitoring$: (tabId: number) => Observable<boolean>;
+  /**
+   * Reports that the autofill scripts are about to be injected into every frame anew. The scripts
+   * in place are replaced, so the service forgets every frame and disconnects every port. It sends
+   * no stop command. A frame injected afterwards starts if its tab is in a monitoring state. Call
+   * it before re-injecting the scripts into open tabs.
+   */
+  abstract scriptsReloading: () => void;
 }

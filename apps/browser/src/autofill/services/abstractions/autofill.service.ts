@@ -10,29 +10,10 @@ import AutofillField from "../../models/autofill-field";
 import AutofillForm from "../../models/autofill-form";
 import AutofillPageDetails from "../../models/autofill-page-details";
 import { FillResult } from "../../orchestration";
+import type { AutoFillOptions, PageDetail as AutofillPageDetail } from "../../types";
 
-export interface PageDetail {
-  frameId: number;
-  tab: chrome.tabs.Tab;
-  details: AutofillPageDetails;
-}
-
-export interface AutoFillOptions {
-  cipher: CipherView;
-  pageDetails: PageDetail[];
-  doc?: typeof self.document;
-  tab: chrome.tabs.Tab;
-  skipUsernameOnlyFill?: boolean;
-  onlyEmptyFields?: boolean;
-  fillNewPassword?: boolean;
-  skipLastUsed?: boolean;
-  allowUntrustedIframe?: boolean;
-  allowTotpAutofill?: boolean;
-  autoSubmitLogin?: boolean;
-  focusedFieldForm?: string;
-  focusedFieldOpid?: string;
-  inlineMenuFillType?: InlineMenuFillType;
-}
+/** @deprecated Import `PageDetail` from `autofill/types`. */
+export type PageDetail = AutofillPageDetail;
 
 interface FormDataBase {
   form: AutofillForm;
@@ -83,7 +64,10 @@ export abstract class AutofillService {
   enableInlineMenuAnimation$!: Observable<boolean>;
   enableNotificationAnimation$!: Observable<boolean>;
   /** Non-null asserted. */
-  collectPageDetailsFromTab$!: (tab: chrome.tabs.Tab, frameId?: number) => Observable<PageDetail[]>;
+  collectPageDetailsFromTab$!: (
+    tab: chrome.tabs.Tab,
+    frameId?: number,
+  ) => Observable<AutofillPageDetail[]>;
   /** Non-null asserted. */
   loadAutofillScriptsOnInstall!: () => Promise<void>;
   /** Non-null asserted. */

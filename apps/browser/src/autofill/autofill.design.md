@@ -18,7 +18,7 @@ Autofill decides _whether and how to fill_. The [orchestrator](./orchestration/d
 the fill action, including resolving concurrent autofill requests. It decides which contexts are
 targeted, how autofill operations are sequenced, and secures the autofill workflow at large.
 
-One rule spans every fill: autofill fills only the **hot** tab — the active tab of the _focused_
+One rule spans every fill: autofill fills only the active tab of the _focused_
 window (see the
 [tab lifecycle](./lifecycle/design.md#the-tab-lifecycle)) — and never a background or unfocused one.
 The lifecycle carries this for page loads, surfacing an opportunity only when the tab is hot and
@@ -42,7 +42,7 @@ opportunity, autofill applies its policy before it commits a fill:
   opportunity from one account never fills for another, even when it resolves after a switch. A
   page-load fill raises no unlock prompt: an opportunity that resolves while the active account is
   locked is refused. A lock or switch after the opportunity resolves
-  [retires](./lifecycle/design.md#retiring-an-opportunity) it.
+  [ends the lifecycle](./lifecycle/design.md#completing-a-lifecycle) the fill belongs to.
 - **A cipher must match the frame's page.** Autofill reads the frame to learn its fields and selects
   the cipher saved for its URL; with no match there is nothing to fill and the opportunity is
   discarded.
@@ -86,7 +86,7 @@ verification that keeps a submit off a background tab.
 
 ## Outcomes
 
-Every fill attempt reports one of three outcomes:
+Every fill attempt reports one of five outcomes:
 
 - **Filled** — a credential reached the page and was placed.
 - **Absent** — nothing was placed and nothing was refused: no field took the cipher. This is an
@@ -95,10 +95,19 @@ Every fill attempt reports one of three outcomes:
 - **Denied** — the attempt never reached the page, because a fill invariant did not hold. Often, denied
   attempts occur because the request was invalidated by a navigation event. Denial can also occur due
   to a policy control (the request is not permitted) or a failed security check.
+- **Cancelled** — the attempt never reached the page, because something cancelled it before the fill
+  committed. A fill is cancelled when its frame was lost, its tab was removed, or its session ended.
+  A page-load fill is also cancelled when its transition report expires, and a caller may
+  supply other conditions. A fill that has committed is seen through, and is never cancelled.
+- **Invalid** — the attempt never reached the page, because a runtime check it depends on could not
+  be applied: the browser could not say which document a frame holds, no account is active, or the
+  target tab has no URL. Each invalid attempt is logged as a warning, unless a cancellation raced
+  it, in which case it is cancelled.
 
-Absent and denied outcomes are both forms of fill-failure. Their distinguishing feature is whether
-autofill operations should terminate or continue. A denied response terminates the request. An
-absent response may mitigate the failure (say, by copying a TOTP code).
+Absent is the one fill-failure the request may go on from. Denied, cancelled, and invalid
+outcomes terminate the request, and are read alike: a response of any of them forbids the release of a
+TOTP code, and none is a reason to copy one. An absent response may mitigate the failure (say, by
+copying a TOTP code).
 
 ### Reading an outcome
 

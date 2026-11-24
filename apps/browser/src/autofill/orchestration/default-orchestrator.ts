@@ -1,239 +1,500 @@
 import {
+  combineLatest,
   concatMap,
-  debounceTime,
+  debounce,
   filter,
   firstValueFrom,
-  groupBy,
   map,
-  mergeMap,
-  retry,
-  Subject,
+  switchMap,
   take,
   takeUntil,
-  withLatestFrom,
+  timer,
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { withLatestReady } from "@bitwarden/common/tools/rx";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
-import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
-import { AutofillOutcome } from "../enums/autofill-outcome.enum";
+import type { ResolvedTransitionReport } from "../lifecycle/transition-buffer";
+import type AutofillField from "../models/autofill-field";
+import { retryWithBackoff } from "../rx";
 import {
   AutofillLifecycleService,
   AutomationWorkflow,
 } from "../services/abstractions/autofill-lifecycle.service";
-import {
-  AutoFillOptions,
-  AutofillService,
-  PageDetail,
-} from "../services/abstractions/autofill.service";
+import { AutofillService, PageDetail } from "../services/abstractions/autofill.service";
 import { FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
+import type { AutoFillOptions, IdentifiedTab } from "../types";
 import { AutofillTriageResponse } from "../types/autofill-triage";
+import { isIdentifiedTab } from "../utils";
+import {
+  anyCancellation,
+  CancellationToken,
+  cancellationToken,
+  NEVER_CANCEL,
+} from "../utils/cancellation";
 
 import { AutofillOrchestrator } from "./abstractions";
+import { browserFill } from "./fill-browser";
+import { FillLeases, frameScope, tabScope, type LeaseScope } from "./lease";
 import type { FillResult } from "./types";
-import { AUTOFILL_ABSENT, AUTOFILL_DENIED, shouldAutoCopyTotp } from "./utils";
+import { AUTOFILL_CANCELLED, AUTOFILL_DENIED, omitProtectedOptions } from "./utils";
+import {
+  defaultFillTimings,
+  FillPlans,
+  FillRequestKind,
+  fillWorkflow,
+  type FillBrowser,
+  type FillOptions,
+  type FillPlan,
+  type FillRequest,
+  type FillRequestOf,
+  type FillServices,
+  type FillTimings,
+} from "./workflow";
+
+/** What every request that names a tab carries: the account, the tab, and its top frame. */
+type RequestedTabBase = Pick<
+  FillRequestOf<typeof FillRequestKind.Tab>,
+  "userId" | "tab" | "topFrame"
+>;
+
+/** The tab and frame a fill is aimed at, and whether a transition report named them. */
+type FillTarget = Readonly<{ tabId: number; frameId: number | undefined; reported: boolean }>;
+
+/** The warning for a request that names a tab the browser has not identified. */
+const TAB_WITHOUT_ID = "Autofill dropped a fill request: its tab has no id.";
 
 /**
- * A fill the background drives from a runtime message or a resolved page
- * transition.
+ * The lease scope of a fill. A reported fill's frame is the reporting frame, and the top frame when
+ * the report names none. A fill of a tab the request names covers the frame the request names, and
+ * every frame of the tab when it names none.
  */
-type FillRequest =
-  | {
-      kind: "pageLoad";
-      tab: chrome.tabs.Tab;
-      tabId: number;
-      frameId: number | undefined;
-      // The reporting frame's URL, from the message sender. Validated against the frame's live URL
-      // at dispatch so a navigated frame is not filled with a cipher chosen for the old page.
-      frameUrl: string;
-    }
-  | {
-      kind: "command";
-      tab: chrome.tabs.Tab;
-      tabId: number;
-      frameId: number | undefined;
-    }
-  | {
-      kind: "cipherType";
-      tab: chrome.tabs.Tab;
-      tabId: number;
-      frameId: number | undefined;
-      cipherType: CipherType;
-    };
-
-/**
- * How many times the dispatch pipe re-seeds the live-tab set after a seed failure
- * before giving up. Bounded so a persistently failing seed cannot loop forever.
- */
-export const LIVE_TAB_SEED_MAX_RETRIES = 4;
-
-/** Delay between live-tab seed retries, giving a transient failure time to clear. */
-export const LIVE_TAB_SEED_RETRY_DELAY_MS = 250;
-
-/**
- * Quiescence window a multi-frame collection waits for before it is used. A tab's
- * frames answer a collect independently; this lets their responses accumulate into
- * one settled result instead of dispatching a fill per frame as each replies.
- */
-export const COLLECT_SETTLE_MS = 50;
-
-/**
- * How recently a cipher must have been launched for a page-load fill to prefer it over the
- * last-used cipher for the URL.
- */
-export const LOGIN_LAST_LAUNCHED_WINDOW_MS = 30000;
-
-/** Why `selectLogin` chooses a cipher, and whether the page-load cipher filter applies. */
-const FillReason = Object.freeze({
-  /** Keyboard shortcut or login cipher-type fill. Next cipher in the URL rotation. */
-  userCommand: "userCommand",
-  /** Auto-submit. Last-launched or last-used, from every cipher for the URL. */
-  policyCommand: "policyCommand",
-  /** Page-load fill. Last-launched or last-used, with the page-load cipher filter. */
-  automatic: "automatic",
-} as const);
-type FillReason = (typeof FillReason)[keyof typeof FillReason];
-
-/**
- * A concrete fill boiled down from a request: the chosen cipher, the rotation key its fillable
- * cipher cycles under (the tab URL for logins, the cipher-type cache key for card/identity), and
- * the {@link AutoFillOptions} flags the service fill needs.
- */
-interface PlannedFill {
-  cipher: CipherView;
-  cycleKey: string;
-  options: Partial<AutoFillOptions>;
+function scopeOf({ tabId, frameId, reported }: FillTarget): LeaseScope {
+  if (reported) {
+    return frameScope(tabId, frameId ?? 0);
+  }
+  return frameId === undefined ? tabScope(tabId) : frameScope(tabId, frameId);
 }
 
 /**
- * The {@link AutoFillOptions} flags a caller-supplied fill applies unless the
- * caller overrides them.
- */
-const CALLER_FILL_DEFAULTS = Object.freeze({
-  fillNewPassword: true,
-  allowTotpAutofill: true,
-});
-
-/**
- * Opt-out key for {@link DefaultAutofillOrchestrator.commit}'s foreground verification. It is a symbol
- * private to this module, so no code outside this file can build the options object that turns the
- * check off. This prohibits logic outside the orchestrator from circumventing the type system to
- * invoke a commit without active tab support. The most an external caller can do
- * is omit the key, which fails safe by requiring the active tab.
- */
-const requireActiveTab = Symbol("requireActiveTab");
-
-/** {@link DefaultAutofillOrchestrator.commit} overrides, keyed by the module-private {@link requireActiveTab}.
- *
- * DANGER: {@link requireActiveTab} exists only to support extension-initiated fills. NEVER disable this
- * flag from a code path initiated outside of the extension.
- */
-type CommitOverrides = { [requireActiveTab]?: boolean };
-
-/**
  * Default implementation of {@link AutofillOrchestrator}. See `orchestration/design.md` for the
- * sequencing and invariants it upholds.
+ * invariants it upholds.
+ *
+ * Each entry point runs its plan's fill workflow (`workflow/model.md`) under a fill lease
+ * (`lease/model.md`). A collect takes a shared lease, and waits for its tab to monitor. An entry
+ * point asks for its lease when it is called, so requests arrive at the lease in the order their
+ * entry points were called.
  */
 export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
-  /** Serialized-core input; public methods and the page-load subscription feed it. */
-  private readonly fillRequest$ = new Subject<FillRequest>();
+  /** Orders the fills and collects that touch a tab. */
+  private readonly leases = new FillLeases();
+
+  /** The workflow of each plan, built once. */
+  private readonly workflows;
 
   constructor(
     private lifecycleService: AutofillLifecycleService,
     private autofillService: AutofillService,
+    fillCipherPolicy: FillCipherPolicy,
     private autofillSettingsService: AutofillSettingsServiceAbstraction,
     private accountService: AccountService,
-    private platformUtilsService: PlatformUtilsService,
-    private updateOverlayCiphers: () => Promise<void>,
+    private authService: AuthService,
+    platformUtilsService: PlatformUtilsService,
+    updateOverlayCiphers: () => Promise<void>,
     private logService: LogService,
-    private fillCipherPolicy: FillCipherPolicy,
+    /** The tuned timings of a fill: the slow-render wait, and a tab-wide collect's settle time. */
+    private timings: FillTimings = defaultFillTimings,
     /** Injected wall-clock source (epoch ms), overridable so time-dependent selection is testable. */
-    private now: () => number = () => Date.now(),
-  ) {}
+    now: () => number = () => Date.now(),
+    /** The browser, as a fill reads it. */
+    private browser: FillBrowser = browserFill,
+  ) {
+    const services: FillServices = {
+      browser,
+      monitoring$: (tabId) => lifecycleService.monitoring$(tabId),
+      accountService,
+      authService,
+      autofillService,
+      fillCipherPolicy,
+      logService,
+      platformUtilsService,
+      updateOverlayCiphers,
+      now,
+    };
+    this.workflows = {
+      eager: fillWorkflow(FillPlans.eager, services, timings),
+      command: fillWorkflow(FillPlans.command, services, timings),
+      loginType: fillWorkflow(FillPlans.loginType, services, timings),
+      card: fillWorkflow(FillPlans.card, services, timings),
+      identity: fillWorkflow(FillPlans.identity, services, timings),
+      autoSubmit: fillWorkflow(FillPlans.autoSubmit, services, timings),
+      contextMenu: fillWorkflow(FillPlans.contextMenu, services, timings),
+      popup: fillWorkflow(FillPlans.popup, services, timings),
+      inlineMenu: fillWorkflow(FillPlans.inlineMenu, services, timings),
+      unsavedCipher: fillWorkflow(FillPlans.unsavedCipher, services, timings),
+    };
+  }
 
   init() {
-    // sequence and dispatch fill requests through a common pipe to prevent dispatch
-    // calls from interleaving async collections and fills.
-    this.fillRequest$
-      .pipe(
-        // Drop any request whose tab id is not a currently-open tab before it can
-        // open a per-tab group.
-        withLatestReady(this.lifecycleService.liveTabs$),
-        filter(([request, liveTabs]) => liveTabs.has(request.tabId)),
-        map(([request]) => request),
-        groupBy((request) => request.tabId),
-        mergeMap((tabGroup) =>
-          tabGroup.pipe(
-            groupBy((request) => request.frameId ?? -1),
-            mergeMap((frameGroup) =>
-              frameGroup.pipe(concatMap((request) => this.dispatch(request))),
-            ),
-            takeUntil(this.lifecycleService.tabRemoved$(tabGroup.key)),
-          ),
-        ),
-        // circuit-break fill requests when tab validation repeatedly fails
-        retry({ count: LIVE_TAB_SEED_MAX_RETRIES, delay: LIVE_TAB_SEED_RETRY_DELAY_MS }),
-      )
-      .subscribe({
-        error: (error: unknown) =>
-          this.logService.error(
-            "Autofill dispatch stopped: live-tab set could not be established.",
-            error,
-          ),
-      });
-
-    // Page-load opportunities feed the same serialized stream, gated reactively on
-    // the current autofill-on-page-load setting.
+    // Eager fills are gated when their transition resolves, because only the consumer knows when a
+    // report is used. The gate is serial, so reports reach the lease in the order they resolved.
     this.lifecycleService.pageTransitionResolved$
       .pipe(
-        withLatestFrom(this.autofillSettingsService.autofillOnPageLoad$),
-        filter(([, autofillOnPageLoad]) => autofillOnPageLoad),
-        map(([opportunity]) => opportunity),
+        concatMap((report) =>
+          // Each report waits for each signal, so a report that wakes a stopped service worker is
+          // judged rather than dropped.
+          combineLatest([
+            this.autofillSettingsService.autofillOnPageLoad$,
+            this.accountService.activeAccount$.pipe(getOptionalUserId),
+            this.authService.authStatusFor$(report.userId),
+          ]).pipe(
+            take(1),
+            filter(
+              ([autofillOnPageLoad, activeUserId, status]) =>
+                autofillOnPageLoad &&
+                report.userId === activeUserId &&
+                status === AuthenticationStatus.Unlocked,
+            ),
+            map(() => report),
+          ),
+        ),
+        retryWithBackoff(this.logService, "Eager fill gate"),
       )
-      .subscribe(({ tab, tabId, frameId, frameUrl }) =>
-        this.fillRequest$.next({ kind: "pageLoad", tab, tabId, frameId, frameUrl }),
-      );
+      .subscribe((report) => this.inBackground(this.fillEager(report)));
 
-    // The auto-submit-login workflow reports each step as a fact; interpret it as one
-    // collect → fill → submit.
+    // The auto-submit-login workflow reports each step as a fact; each step is one fill that
+    // submits.
     this.lifecycleService.automatedLoginStepReady$
       .pipe(filter((signal) => signal.workflow === AutomationWorkflow.autoSubmitLogin))
-      .subscribe((signal) => {
-        void this.autoSubmitLoginOnTab(signal.tab, signal.frameId).catch((error: unknown) =>
-          this.logService.error(error),
-        );
-      });
+      .subscribe((signal) =>
+        this.inBackground(this.fillAutoSubmitStep(signal.tab, signal.frameId)),
+      );
   }
 
-  autofillActiveTabFromCommand(tab: chrome.tabs.Tab) {
-    this.enqueueUserInitiated("command", tab);
-  }
-
-  autofillActiveTabForCipherType(tab: chrome.tabs.Tab, cipherType: CipherType) {
-    this.enqueueUserInitiated("cipherType", tab, cipherType);
-  }
-
-  collectPageDetails(tab: chrome.tabs.Tab, frameId?: number): Promise<PageDetail[]> {
-    return firstValueFrom(
-      this.autofillService
-        .collectPageDetailsFromTab$(tab, frameId)
-        .pipe(debounceTime(COLLECT_SETTLE_MS), take(1)),
+  autofillActiveTabFromCommand(
+    tab: chrome.tabs.Tab,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ) {
+    if (!isIdentifiedTab(tab)) {
+      // A fill with no tab id cannot be targeted or leased. No result reaches the caller.
+      this.logService.warning(TAB_WITHOUT_ID);
+      return;
+    }
+    // The user acted, so the tab is reported whether or not the lease lets the fill run.
+    this.lifecycleService.reportCommand(tab);
+    this.inBackground(
+      this.fillTab(tab, undefined, FillPlans.command, cancellation, (base, token) =>
+        this.workflows.command({ ...base, kind: FillRequestKind.Tab }, token),
+      ),
     );
   }
 
-  collectAutofillTriage(
+  autofillActiveTabForCipherType(
+    tab: chrome.tabs.Tab,
+    cipherType: CipherType,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ) {
+    const plan =
+      cipherType === CipherType.Login
+        ? "loginType"
+        : cipherType === CipherType.Card
+          ? "card"
+          : cipherType === CipherType.Identity
+            ? "identity"
+            : undefined;
+    // No result reaches the caller, so a request that is dropped is logged.
+    if (plan == null) {
+      this.logService.warning(
+        "Autofill dropped a command for a cipher type that no command fills.",
+      );
+      return;
+    }
+    if (!isIdentifiedTab(tab)) {
+      this.logService.warning(TAB_WITHOUT_ID);
+      return;
+    }
+    this.lifecycleService.reportCommand(tab);
+    this.inBackground(
+      this.fillTab(tab, undefined, FillPlans[plan], cancellation, (base, token) =>
+        this.workflows[plan]({ ...base, kind: FillRequestKind.Tab }, token),
+      ),
+    );
+  }
+
+  // FIXME: No caller passes a token, so a collect of a tab that never monitors waits until the tab
+  // is removed or the session ends, and later fills on its scope wait behind it. Bound the external
+  // callers' collects. This collect also duplicates the read phase's collect and monitoring wait,
+  // and settles a single frame's answer where the read does not; share one helper.
+  async collectPageDetails(
+    tab: chrome.tabs.Tab,
+    frameId?: number,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ): Promise<PageDetail[]> {
+    if (!isIdentifiedTab(tab)) {
+      return [];
+    }
+    const tabId = tab.id;
+    using ended = this.lifecycleEnd(tabId, frameId, cancellation);
+    const scope = frameId === undefined ? tabScope(tabId) : frameScope(tabId, frameId);
+    // Awaited, so the lifecycle's wiring lasts until the request completes.
+    return await this.leases.collect<PageDetail[]>(
+      { scope, cancellation: ended.cancellation },
+      async (token) => {
+        if (!(await this.untilMonitoring(tabId, token))) {
+          return [];
+        }
+        // A tab's frames, or the frame named, answer independently; their answers settle into one.
+        return firstValueFrom(
+          this.autofillService.collectPageDetailsFromTab$(tab, frameId).pipe(
+            debounce(() =>
+              this.timings.collectSettleMs$.pipe(
+                take(1),
+                switchMap((settleMs) => timer(settleMs)),
+              ),
+            ),
+            take(1),
+            takeUntil(token.cancelled$),
+          ),
+          { defaultValue: [] },
+        );
+      },
+      [],
+    );
+  }
+
+  async collectAutofillTriage(
     tabId: number,
     frameId?: number,
+    cancellation: CancellationToken = NEVER_CANCEL,
   ): Promise<AutofillTriageResponse | undefined> {
+    using ended = this.lifecycleEnd(tabId, frameId, cancellation);
+    const scope = frameId === undefined ? tabScope(tabId) : frameScope(tabId, frameId);
+    // Awaited, so the lifecycle's wiring lasts until the request completes.
+    return await this.leases.collect(
+      { scope, cancellation: ended.cancellation },
+      async (token) =>
+        (await this.untilMonitoring(tabId, token)) ? this.sendTriage(tabId, frameId) : undefined,
+      undefined,
+    );
+  }
+
+  async fillUnsavedCipher(
+    options: AutoFillOptions,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ): Promise<FillResult> {
+    const { tab, cipher, pageDetails } = options;
+    if (!isIdentifiedTab(tab)) {
+      return AUTOFILL_DENIED;
+    }
+    // A fill cancelled before it starts does no work, and is not reported.
+    if (cancellation.cancelled) {
+      return AUTOFILL_CANCELLED;
+    }
+    this.lifecycleService.reportCommand(tab);
+    const fillOptions = omitProtectedOptions(options);
+    return this.fillTab(tab, undefined, FillPlans.unsavedCipher, cancellation, (base, token) =>
+      this.workflows.unsavedCipher(
+        { ...base, kind: FillRequestKind.Page, cipher, pageDetails, options: fillOptions },
+        token,
+      ),
+    );
+  }
+
+  async fillInlineMenuCipher(
+    tab: chrome.tabs.Tab,
+    cipher: CipherView,
+    options?: FillOptions,
+    fields?: (field: AutofillField) => boolean,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ): Promise<FillResult> {
+    if (!isIdentifiedTab(tab)) {
+      return AUTOFILL_DENIED;
+    }
+    // A fill cancelled before it starts does no work, and is not reported.
+    if (cancellation.cancelled) {
+      return AUTOFILL_CANCELLED;
+    }
+    this.lifecycleService.reportCommand(tab);
+    const fillOptions = omitProtectedOptions(options);
+    return this.fillTab(tab, undefined, FillPlans.inlineMenu, cancellation, (base, token) =>
+      this.workflows.inlineMenu(
+        { ...base, kind: FillRequestKind.Cipher, cipher, options: fillOptions, fields },
+        token,
+      ),
+    );
+  }
+
+  async autofillTabWithCipher(
+    tab: chrome.tabs.Tab,
+    cipher: CipherView,
+    options?: FillOptions,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ): Promise<FillResult> {
+    if (!isIdentifiedTab(tab)) {
+      return AUTOFILL_DENIED;
+    }
+    // A fill cancelled before it starts does no work, and is not reported.
+    if (cancellation.cancelled) {
+      return AUTOFILL_CANCELLED;
+    }
+    this.lifecycleService.reportCommand(tab);
+    const fillOptions = omitProtectedOptions(options);
+    return this.fillTab(tab, undefined, FillPlans.contextMenu, cancellation, (base, token) =>
+      this.workflows.contextMenu(
+        { ...base, kind: FillRequestKind.Cipher, cipher, options: fillOptions },
+        token,
+      ),
+    );
+  }
+
+  async unsafeAutofillTabWithCipher(
+    tab: chrome.tabs.Tab,
+    cipher: CipherView,
+    options?: FillOptions,
+    cancellation: CancellationToken = NEVER_CANCEL,
+  ): Promise<FillResult> {
+    if (!isIdentifiedTab(tab)) {
+      return AUTOFILL_DENIED;
+    }
+    // A fill cancelled before it starts does no work, and is not reported.
+    if (cancellation.cancelled) {
+      return AUTOFILL_CANCELLED;
+    }
+    this.lifecycleService.reportCommand(tab);
+    // The popup's plan alone opts out of the active-tab check.
+    const fillOptions = omitProtectedOptions(options);
+    return this.fillTab(tab, undefined, FillPlans.popup, cancellation, (base, token) =>
+      this.workflows.popup(
+        { ...base, kind: FillRequestKind.Cipher, cipher, options: fillOptions },
+        token,
+      ),
+    );
+  }
+
+  /**
+   * One step of the auto-submit workflow: a fill of the reporting frame that submits. The end of the
+   * frame's lifecycle cancels it. A step that arrives while another holds its frame is cancelled
+   * before it starts (`lease/model.md`); spacing the steps is the auto-submit workflow's concern.
+   *
+   * @param tab The tab whose frame is running the auto-submit workflow
+   * @param frameId The frame that reported the step; every frame of the tab when absent
+   */
+  private fillAutoSubmitStep(tab: chrome.tabs.Tab, frameId?: number): Promise<FillResult> {
+    if (!isIdentifiedTab(tab)) {
+      // No result reaches anyone, so the step is logged.
+      this.logService.warning(TAB_WITHOUT_ID);
+      return Promise.resolve(AUTOFILL_DENIED);
+    }
+    // autosubmit is a reportable policy-driven fill
+    this.lifecycleService.reportCommand(tab);
+    return this.fillTab(tab, frameId, FillPlans.autoSubmit, NEVER_CANCEL, (base, token) =>
+      this.workflows.autoSubmit({ ...base, kind: FillRequestKind.Tab, frameId }, token),
+    );
+  }
+
+  /**
+   * An eager fill of the frame that reported a transition. The report's token cancels it (see
+   * `ResolvedTransitionReport.cancellation`), and any user or policy fill of its tab preempts it.
+   */
+  private fillEager(report: ResolvedTransitionReport): Promise<FillResult> {
+    const request: FillRequest = {
+      kind: FillRequestKind.Reported,
+      userId: report.userId,
+      report: {
+        tabId: report.tabId,
+        frameId: report.frameId,
+        documentId: report.documentId,
+        expiresAt: report.expiresAt,
+        url: report.url,
+      },
+    };
+    const target = { tabId: report.tabId, frameId: report.frameId, reported: true };
+    return this.fill(target, FillPlans.eager, report.cancellation, (token) =>
+      this.workflows.eager(request, token),
+    );
+  }
+
+  /**
+   * A fill of a tab the request names. The tab's top frame and the active account are read at once,
+   * before anything is awaited, so the document and the account are the ones the request was made
+   * for. A fill requested while no account is active is denied. The workflow verifies that the
+   * account is still active and unlocked.
+   *
+   * @param frameId The frame the fill reads and fills; every frame of the tab when absent
+   * @param plan The fill's plan, whose target source ranks the fill
+   * @param run Runs the plan's workflow on the request built from `base`
+   */
+  private fillTab(
+    tab: IdentifiedTab,
+    frameId: number | undefined,
+    plan: Pick<FillPlan, "target">,
+    cancellation: CancellationToken,
+    run: (base: RequestedTabBase, token: CancellationToken) => Promise<FillResult>,
+  ): Promise<FillResult> {
+    const topFrame = this.browser.frame(tab.id, 0);
+    // The account is the one active when the fill is requested, as the document is. A fill that
+    // carries a cipher carries the requesting account's cipher.
+    const account = this.activeUserId();
+    const target = { tabId: tab.id, frameId, reported: false };
+    return this.fill(target, plan, cancellation, async (token) => {
+      const userId = await account;
+      if (userId == null) {
+        return AUTOFILL_DENIED;
+      }
+      return run({ userId, tab, topFrame }, token);
+    });
+  }
+
+  /**
+   * Runs a fill's work under an exclusive lease on its target's scope, ranked by its plan's target
+   * source. The end of the target's lifecycle is composed into the caller's token.
+   */
+  private async fill(
+    target: FillTarget,
+    plan: Pick<FillPlan, "target">,
+    cancellation: CancellationToken,
+    work: (token: CancellationToken) => Promise<FillResult>,
+  ): Promise<FillResult> {
+    using ended = this.lifecycleEnd(target.tabId, target.frameId, cancellation);
+    // Awaited, so the lifecycle's wiring lasts until the request completes.
+    return await this.leases.fill(
+      { scope: scopeOf(target), source: plan.target.source, cancellation: ended.cancellation },
+      work,
+    );
+  }
+
+  /** Runs a fill that no caller awaits. Its rejection is logged. */
+  private inBackground(fill: Promise<unknown>): void {
+    fill.catch((error: unknown) => this.logService.error(error));
+  }
+
+  /**
+   * Waits until the tab is in a monitoring state. Resolves `false` when the token is cancelled first,
+   * or when the monitoring stream completes first, because the lifecycle service was disposed. The
+   * end of the tab reaches the wait through the token.
+   */
+  private untilMonitoring(tabId: number, token: CancellationToken): Promise<boolean> {
+    return firstValueFrom(
+      this.lifecycleService.monitoring$(tabId).pipe(
+        filter((monitoring) => monitoring),
+        map(() => true),
+        takeUntil(token.cancelled$),
+      ),
+      { defaultValue: false },
+    );
+  }
+
+  /** Asks a tab, or one of its frames, for its autofill triage. */
+  private sendTriage(tabId: number, frameId?: number): Promise<AutofillTriageResponse | undefined> {
     return new Promise<AutofillTriageResponse | undefined>((resolve) => {
       BrowserApi.sendTabsMessage<AutofillTriageResponse>(
         tabId,
@@ -251,407 +512,21 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
     });
   }
 
-  async fillCipher(options: AutoFillOptions): Promise<FillResult> {
-    return this.commit(options);
-  }
-
-  async autofillTabWithCipher(
-    tab: chrome.tabs.Tab,
-    cipher: CipherView,
-    options?: Partial<AutoFillOptions>,
-  ): Promise<FillResult> {
-    const pageDetails = await this.collectPageDetails(tab);
-    if (pageDetails.length === 0) {
-      return AUTOFILL_ABSENT;
-    }
-    const fill = { tab, cipher, pageDetails, ...CALLER_FILL_DEFAULTS, ...options };
-    return this.fillCipher(fill);
-  }
-
-  async unsafeAutofillTabWithCipher(
-    tab: chrome.tabs.Tab,
-    cipher: CipherView,
-    options?: Partial<AutoFillOptions>,
-  ): Promise<FillResult> {
-    const pageDetails = await this.collectPageDetails(tab);
-    if (pageDetails.length === 0) {
-      return AUTOFILL_ABSENT;
-    }
-
-    // FIXME (PM-39579): gate these on the target tab's lifecycle state once that gate lands. Only "warm"
-    // tabs should allow unsafe fills.
-    const fill = { tab, cipher, pageDetails, ...CALLER_FILL_DEFAULTS, ...options };
-    return this.commit(fill, { [requireActiveTab]: false });
-  }
-
-  /**
-   * Runs the orchestrator's *submit* phase using a `collect → fill → submit` workflow.
-   *
-   * A step is one `collect → fill → submit`. The content script drives the *cadence* across a
-   * multi-step form, re-invoking this once each step's DOM has settled.
-   *
-   * @param tab The tab whose frame is running the auto-submit workflow
-   * @param frameId The frame that reported the auto-submit opportunity
-   */
-  private async autoSubmitLoginOnTab(tab: chrome.tabs.Tab, frameId?: number): Promise<void> {
-    const activeUserId = await this.activeUserId();
-    if (activeUserId == null || !tab.url) {
-      return;
-    }
-    const pageDetails = await this.read(tab, frameId);
-    if (pageDetails.length === 0) {
-      return;
-    }
-    const cipher = await this.selectLogin(tab.url, activeUserId, FillReason.policyCommand);
-    if (cipher == null || (await this.resolveReprompt(cipher, tab, true, tab.url))) {
-      return;
-    }
-
-    await this.commit({
-      tab,
-      cipher,
-      pageDetails,
-      fillNewPassword: true,
-      allowUntrustedIframe: true,
-      allowTotpAutofill: true,
-      autoSubmitLogin: true,
-    });
-  }
-
-  private enqueueUserInitiated(
-    kind: "command" | "cipherType",
-    tab: chrome.tabs.Tab,
-    cipherType?: CipherType,
-  ) {
-    const tabId = tab?.id;
-    if (tabId == null) {
-      // A fill with no tab id cannot be targeted or keyed for serialization.
-      return;
-    }
-    // A user-initiated fill is tab-scoped: it fills the active tab across all frames in one pass,
-    // so it carries no frame id and serializes per tab (see `orchestration/design.md`, "Fills do not
-    // race"). It deliberately does not share a per-frame lane with page-load fills.
-    this.fillRequest$.next(
-      kind === "command"
-        ? { kind, tab, tabId, frameId: undefined }
-        : { kind: "cipherType", tab, tabId, frameId: undefined, cipherType: cipherType! },
-    );
-  }
-
-  /**
-   * Runs one request to completion as read → select → commit. Errors are logged, never rethrown,
-   * so a single failed fill cannot terminate the serialized stream.
-   *
-   * The three request kinds share this skeleton and differ only in the read scope, the cipher
-   * selection, and the post-commit effects — the consolidation this owner exists to provide.
-   */
-  private async dispatch(request: FillRequest): Promise<void> {
-    try {
-      const target =
-        request.kind === "pageLoad" ? await this.resolveFreshTarget(request) : request.tab;
-      if (target == null) {
-        return;
-      }
-
-      const [pageDetails, plan] = await Promise.all([
-        this.read(target, request.frameId),
-        this.selectFill(request, target),
-      ]);
-      if (
-        pageDetails.length == 0 ||
-        plan == null ||
-        !this.reportedFrameIsFresh(request, pageDetails)
-      ) {
-        return;
-      }
-      const fromCommand = request.kind !== "pageLoad";
-      if (await this.resolveReprompt(plan.cipher, target, fromCommand, plan.cycleKey)) {
-        return;
-      }
-
-      const result = await this.commit({
-        tab: target,
-        cipher: plan.cipher,
-        pageDetails,
-        ...plan.options,
-      });
-
-      // A commanded fill cycles the rotation so its next invocation offers the next cipher;
-      // a page-load fill uses last-used/last-launched selection and leaves the rotation alone.
-      if (fromCommand && result.outcome === AutofillOutcome.Filled) {
-        this.cycleFillableCipher(plan.cycleKey);
-      }
-
-      // Login fills copy the TOTP and refresh the overlay ciphers once a credential is placed.
-      // Avoids overwriting the clipboard, since the user does not choose the filled cipher.
-      if (
-        result.outcome === AutofillOutcome.Filled &&
-        (request.kind === "pageLoad" || request.kind === "command")
-      ) {
-        if (shouldAutoCopyTotp(result)) {
-          this.platformUtilsService.copyToClipboard(result.totp);
-        }
-
-        await this.updateOverlayCiphers();
-      }
-    } catch (error) {
-      this.logService.error(error);
-    }
-  }
-
-  /**
-   * The read operation: collects a target's page details for a fill.
-   *
-   * A tab-wide collect (no `frameId`) waits `COLLECT_SETTLE_MS` for the tab's frames to answer
-   * independently and accumulate into one settled result. A frame-scoped collect gets exactly one
-   * response, already complete, so it needs no settle.
-   */
-  private async read(tab: chrome.tabs.Tab, frameId?: number): Promise<PageDetail[]> {
-    const pageDetails$ = this.autofillService.collectPageDetailsFromTab$(tab, frameId);
-    const pageDetails = await firstValueFrom(
-      frameId == null ? pageDetails$.pipe(debounceTime(COLLECT_SETTLE_MS), take(1)) : pageDetails$,
-    );
-    const details = pageDetails.filter(({ details }) => !!details?.fields?.length);
-
-    return details;
-  }
-
-  /**
-   * Correct-origin guard for a page-load fill: its cipher is chosen against the URL the frame
-   * reported, so a same-document navigation between {@link resolveFreshTarget} (a live-target check)
-   * and the collect must not fill a cipher meant for the old page. Confirms the collected details
-   * still show that URL. Other fill kinds carry no per-URL cipher choice to invalidate, so they are
-   * always fresh.
-   *
-   * A rejection here abandons the fill silently. That is safe because it is confined to page-load
-   * and self-correcting — the page now in the frame raises its own opportunity — and because a
-   * user-initiated fill never reaches this guard. See `orchestration/design.md`, "A credential
-   * reaches only the origin it was chosen for", for the security/UX rationale.
-   */
-  private reportedFrameIsFresh(request: FillRequest, pageDetails: PageDetail[]): boolean {
-    if (request.kind !== "pageLoad") {
-      return true;
-    }
-    return pageDetails.some(({ details }) => details?.url === request.frameUrl);
-  }
-
-  /**
-   * The select operation: boils a request down to a concrete {@link PlannedFill}, or `undefined`
-   * when no cipher applies. Login selection (page load, command, and the defensive cipher-type=login
-   * case) reads by URL; card/identity selection reads the next cipher of that type.
-   */
-  private async selectFill(
-    request: FillRequest,
-    target: chrome.tabs.Tab,
-  ): Promise<PlannedFill | undefined> {
-    const activeUserId = await this.activeUserId();
-    if (activeUserId == null || !target.url) {
-      return undefined;
-    }
-    const fromCommand = request.kind !== "pageLoad";
-
-    if (request.kind === "cipherType" && request.cipherType !== CipherType.Login) {
-      const selection = await this.selectCipherTypeCipher(activeUserId, request.cipherType);
-      if (selection == null) {
-        return undefined;
-      }
-      return {
-        cipher: selection.cipher,
-        cycleKey: selection.cacheKey,
-        options: {
-          skipLastUsed: false,
-          skipUsernameOnlyFill: false,
-          onlyEmptyFields: false,
-          fillNewPassword: false,
-          allowUntrustedIframe: true,
-          allowTotpAutofill: false,
-        },
-      };
-    }
-
-    const reason = request.kind === "pageLoad" ? FillReason.automatic : FillReason.userCommand;
-    const cipher = await this.selectLogin(target.url, activeUserId, reason);
-    if (cipher == null) {
-      return undefined;
-    }
-    return {
-      cipher,
-      cycleKey: target.url,
-      options: {
-        skipLastUsed: !fromCommand,
-        skipUsernameOnlyFill: !fromCommand,
-        onlyEmptyFields: !fromCommand,
-        fillNewPassword: fromCommand,
-        allowUntrustedIframe: fromCommand,
-        allowTotpAutofill: fromCommand,
-      },
-    };
-  }
-
-  /**
-   * Selects the login cipher for a URL. `userCommand` takes the next cipher in the URL's rotation.
-   * `policyCommand` and `automatic` prefer a cipher launched within the last
-   * {@link LOGIN_LAST_LAUNCHED_WINDOW_MS}, else the last one used for the URL. Only `automatic`
-   * applies the per-item autofill-on-page-load filter.
-   */
-  private async selectLogin(
-    tabUrl: string,
-    activeUserId: UserId,
-    reason: FillReason,
-  ): Promise<CipherView | undefined> {
-    if (reason === FillReason.userCommand) {
-      return this.fillCipherPolicy.nextCipherForUrl(tabUrl, activeUserId);
-    }
-    const isAutomatic = reason === FillReason.automatic;
-    const lastLaunchedCipher = await this.fillCipherPolicy.lastLaunchedForUrl(
-      tabUrl,
-      activeUserId,
-      isAutomatic,
-    );
-    const lastLaunched = lastLaunchedCipher?.localData?.lastLaunched;
-    if (
-      lastLaunchedCipher &&
-      lastLaunched &&
-      this.now() - lastLaunched.valueOf() < LOGIN_LAST_LAUNCHED_WINDOW_MS
-    ) {
-      return lastLaunchedCipher;
-    }
-    return this.fillCipherPolicy.lastUsedForUrl(tabUrl, activeUserId, isAutomatic);
-  }
-
-  /** Selects the next card or identity cipher and the cache key its rotation index advances under. */
-  private async selectCipherTypeCipher(
-    activeUserId: UserId,
-    cipherType: CipherType,
-  ): Promise<{ cipher: CipherView; cacheKey: string } | undefined> {
-    const cacheKey = cipherType === CipherType.Card ? "cardCiphers" : "identityCiphers";
-    const cipher =
-      cipherType === CipherType.Card
-        ? await this.fillCipherPolicy.nextCardCipher(activeUserId)
-        : await this.fillCipherPolicy.nextIdentityCipher(activeUserId);
-    return cipher ? { cipher, cacheKey } : undefined;
-  }
-
-  /**
-   * Resolves password reprompt for a selected cipher. Returns `true` to abandon the fill: a
-   * page-load fill never surfaces a reprompt popout (a reprompt-protected cipher is simply not
-   * filled); a command-strength fill surfaces the master-password popout and abandons this fill,
-   * cycling past the reprompt-protected cipher so the next command offers the next one.
-   */
-  private async resolveReprompt(
-    cipher: CipherView,
-    target: chrome.tabs.Tab,
-    fromCommand: boolean,
-    cycleKey: string,
-  ): Promise<boolean> {
-    if (cipher.reprompt === CipherRepromptType.Password && !fromCommand) {
-      return true;
-    }
-    if (await this.autofillService.isPasswordRepromptRequired(cipher, target)) {
-      if (fromCommand) {
-        this.cycleFillableCipher(cycleKey);
-      }
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * The commit operation: the single point where a concrete fill is sent to the service. It confirms
-   * the target still shows the URL the fill was aimed at and optionally that it is the foreground tab.
-   *
-   * A successful commit counts as active account activity.
-   */
-  private async commit(
-    options: AutoFillOptions,
-    overrides: CommitOverrides = {},
-  ): Promise<FillResult> {
-    // Fail safe: absent or any value other than an explicit `false` keeps the verification on.
-    const requireForeground = overrides[requireActiveTab] !== false;
-    const liveTab = await this.liveTargetTab(options.tab, requireForeground);
-    if (!liveTab) {
-      return AUTOFILL_DENIED;
-    }
-
-    // The target tab must still show the URL the fill was aimed at, so a tab that navigated
-    // after the request is abandoned rather than filled.
-    if (liveTab?.url !== options.tab.url) {
-      return AUTOFILL_DENIED;
-    }
-
-    const result = await this.autofillService.doAutoFill(options);
-    if (result.outcome === AutofillOutcome.Filled) {
-      await this.recordActiveAccountActivity();
-    }
-    return result;
-  }
-
-  /**
-   * Reads the fill's target tab from the browser. If the tab no longer exists or the require
-   * foreground check fails, returns `undefined`. Otherwise returns the tab's description.
-   */
-  private async liveTargetTab(
-    target: chrome.tabs.Tab,
-    requireForeground: boolean,
-  ): Promise<chrome.tabs.Tab | undefined> {
-    let result: chrome.tabs.Tab | null | undefined;
-
-    if (requireForeground) {
-      const liveTab = await BrowserApi.getTabFromCurrentWindow();
-      result = liveTab?.id === target.id ? (liveTab ?? undefined) : undefined;
-    } else {
-      result = target.id == null ? undefined : await BrowserApi.getTab(target.id);
-    }
-
-    return result ?? undefined;
-  }
-
-  /**
-   * Advances the rotation cursor for a URL (or card/identity cache key) so the *next* fill for it
-   * offers the next matching cipher. `advanceRotation` is that cursor — a way to cycle
-   * through the ciphers that fit a page across repeated fills — not a record that a cipher was used.
-   */
-  private cycleFillableCipher(key: string): void {
-    this.fillCipherPolicy.advanceRotation(key);
-  }
-
   private activeUserId(): Promise<UserId | null> {
     return firstValueFrom(this.accountService.activeAccount$.pipe(getOptionalUserId));
   }
 
-  /**
-   * Re-resolves the reported frame's tab live by id and confirms the frame still shows the URL it
-   * reported. Returns the live tab when the fill may proceed, or undefined to abandon.
-   */
-  private async resolveFreshTarget(
-    request: Extract<FillRequest, { kind: "pageLoad" }>,
-  ): Promise<chrome.tabs.Tab | undefined> {
-    // `getTab` may return null synchronously (no tab id) or a promise that rejects (tab gone);
-    // both collapse to a clean abandon rather than a logged error.
-    const liveTab = await BrowserApi.getTab(request.tabId)?.catch((): undefined => undefined);
-    if (liveTab == null) {
-      return undefined;
-    }
-
-    // A sub-frame's URL is not the tab's, so its own live URL is resolved
-    const liveFrameUrl =
-      request.frameId == null || request.frameId === 0
-        ? liveTab.url
-        : await BrowserApi.getFrameDetails({ tabId: request.tabId, frameId: request.frameId })
-            .then((frame) => frame?.url)
-            .catch((): undefined => undefined);
-    return liveFrameUrl === request.frameUrl ? liveTab : undefined;
-  }
-
-  private async recordActiveAccountActivity() {
-    const activeUserId = await firstValueFrom(
-      this.accountService.activeAccount$.pipe(map((account) => account?.id)),
-    );
-    // Page-load and keyboard fills only reach here while logged in, so an absent
-    // active account is defensive; skip the bump rather than record against none.
-    if (activeUserId == null) {
-      return;
-    }
-    await this.accountService.setAccountActivity(activeUserId, new Date(this.now()));
+  /** Composes a token with the end of the lifecycle of the frame a request is aimed at. */
+  private lifecycleEnd(
+    tabId: number,
+    frameId: number | undefined,
+    cancellation: CancellationToken,
+  ): { cancellation: CancellationToken } & Disposable {
+    const { cancel, token } = cancellationToken();
+    const wiring = this.lifecycleService.lifecycleEnded$(tabId, frameId).subscribe(cancel);
+    return {
+      cancellation: anyCancellation(cancellation, token),
+      [Symbol.dispose]: () => wiring.unsubscribe(),
+    };
   }
 }

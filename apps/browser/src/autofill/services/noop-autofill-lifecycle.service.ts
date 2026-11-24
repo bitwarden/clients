@@ -1,4 +1,4 @@
-import { EMPTY, of } from "rxjs";
+import { EMPTY } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
@@ -29,11 +29,8 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
   readonly automatedLoginStepReady$ = EMPTY;
   readonly autoSubmitFlowComplete$ = EMPTY;
   readonly autoSubmitInvalidated$ = EMPTY;
-  readonly tabRemoved$ = () => EMPTY;
-  // `liveTabs$` emits an (empty) set rather than `EMPTY`: a `withLatestReady`
-  // consumer must receive a value or it would stall. The popup never drives fills,
-  // so the contents are moot — it just must be a valid, non-erroring emission.
-  readonly liveTabs$ = of<ReadonlySet<number>>(new Set());
+  readonly lifecycleEnded$ = () => EMPTY;
+  readonly monitoring$ = () => EMPTY;
 
   init() {
     this.warnInvoked("init");
@@ -41,6 +38,10 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
 
   reportPageTransition() {
     this.warnInvoked("reportPageTransition");
+  }
+
+  reportCommand() {
+    this.warnInvoked("reportCommand");
   }
 
   reportAutomatedLoginStepReady() {
@@ -60,8 +61,8 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
     return Promise.resolve();
   }
 
-  retireAllFrames() {
-    this.warnInvoked("retireAllFrames");
+  scriptsReloading() {
+    this.warnInvoked("scriptsReloading");
   }
 
   /**
