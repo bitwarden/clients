@@ -71,11 +71,11 @@ import {
   createGenerateFillScriptOptionsMock,
 } from "../spec/autofill-mocks";
 import { flushPromises } from "../spec/testing-utils";
+import { AutoFillOptions } from "../types";
 import * as qualification from "../utils/qualification";
 
 import { AutofillLifecycleService } from "./abstractions/autofill-lifecycle.service";
 import {
-  AutoFillOptions,
   CollectPageDetailsResponseMessage,
   GenerateFillScriptOptions,
 } from "./abstractions/autofill.service";
@@ -466,7 +466,7 @@ describe("AutofillService", () => {
 
       void autofillService.reloadAutofillScripts();
 
-      expect(autofillLifecycleService.retireAllFrames).toHaveBeenCalled();
+      expect(autofillLifecycleService.scriptsReloading).toHaveBeenCalled();
       expect(autofillService["injectAutofillScriptsInAllTabs"]).toHaveBeenCalled();
     });
   });

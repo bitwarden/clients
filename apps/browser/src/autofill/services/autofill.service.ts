@@ -58,6 +58,7 @@ import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import AutofillScript from "../models/autofill-script";
 import { AUTOFILL_DENIED, FillOccurred, FillResult } from "../orchestration";
+import { AutoFillOptions } from "../types";
 import {
   fieldContainsKeyword,
   isNonLoginUsernameField,
@@ -66,7 +67,6 @@ import {
 
 import { AutofillLifecycleService } from "./abstractions/autofill-lifecycle.service";
 import {
-  AutoFillOptions,
   AutofillService as AutofillServiceInterface,
   COLLECT_PAGE_DETAILS_RESPONSE_COMMAND,
   FormData,
@@ -239,7 +239,7 @@ export default class AutofillService implements AutofillServiceInterface {
    * instances, and then re-injecting the autofill scripts into all tabs.
    */
   async reloadAutofillScripts() {
-    this.autofillLifecycleService.retireAllFrames();
+    this.autofillLifecycleService.scriptsReloading();
     void this.injectAutofillScriptsInAllTabs();
   }
 

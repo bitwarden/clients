@@ -892,21 +892,11 @@ describe("RuntimeBackground locked vault pending notifications", () => {
 });
 
 describe("RuntimeBackground pageTransitionDetected", () => {
-  const committedUrl = "https://example.test/entry";
-  const routedUrl = "https://example.test/logged-in/step-one";
-
   let runtimeBackground: RuntimeBackground;
   let autofillLifecycleService: MockProxy<AutofillLifecycleService>;
 
   const message = { command: AutofillMessageCommand.pageTransitionDetected };
-  const tab = createChromeTabMock({ id: 1, url: routedUrl });
-
-  /** Stands in for the frame lookup `BrowserApi.getFrameDetails` performs. */
-  const mockFrameLookup = (url: string | undefined) => {
-    (chrome.webNavigation.getFrame as unknown as jest.Mock).mockImplementation(
-      (_details, callback) => callback(url == null ? undefined : { url }),
-    );
-  };
+  const tab = createChromeTabMock({ id: 1, url: "https://example.test/logged-in/step-one" });
 
   beforeEach(() => {
     (chrome.runtime as any).onInstalled = { addListener: jest.fn() };
@@ -919,25 +909,40 @@ describe("RuntimeBackground pageTransitionDetected", () => {
     jest.resetAllMocks();
   });
 
-  it("reports the frame's live URL rather than the URL it was committed at", async () => {
-    mockFrameLookup(routedUrl);
-    // `sender.url` stays pinned to the entry URL across the same-document navigation the
-    // monitor is reporting.
-    const sender = { frameId: 0, url: committedUrl, tab } as chrome.runtime.MessageSender;
+  it("reports the document the transition came from, by the id the browser gave the sender", async () => {
+    const sender = { frameId: 0, documentId: "document-a", tab } as chrome.runtime.MessageSender;
 
     await runtimeBackground.processMessageWithSender(message, sender);
 
-    expect(autofillLifecycleService.reportPageTransition).toHaveBeenCalledWith(tab, 0, routedUrl);
+    expect(autofillLifecycleService.reportPageTransition).toHaveBeenCalledWith(
+      tab,
+      0,
+      "document-a",
+    );
   });
 
-  it("falls back to the sender URL when the frame lookup resolves nothing", async () => {
-    mockFrameLookup(undefined);
-    const subFrameUrl = "https://widget.example.test/form";
-    const sender = { frameId: 7, url: subFrameUrl, tab } as chrome.runtime.MessageSender;
+  it("reports a sub-frame's transition with the sub-frame's own document", async () => {
+    const sender = {
+      frameId: 7,
+      documentId: "document-widget",
+      tab,
+    } as chrome.runtime.MessageSender;
 
     await runtimeBackground.processMessageWithSender(message, sender);
 
-    expect(autofillLifecycleService.reportPageTransition).toHaveBeenCalledWith(tab, 7, subFrameUrl);
+    expect(autofillLifecycleService.reportPageTransition).toHaveBeenCalledWith(
+      tab,
+      7,
+      "document-widget",
+    );
+  });
+
+  it("reports no document when the browser supplies none", async () => {
+    const sender = { frameId: 0, tab } as chrome.runtime.MessageSender;
+
+    await runtimeBackground.processMessageWithSender(message, sender);
+
+    expect(autofillLifecycleService.reportPageTransition).toHaveBeenCalledWith(tab, 0, undefined);
   });
 });
 

@@ -479,6 +479,24 @@ describe("AutofillInit", () => {
             sender: "autofillInit",
           });
         });
+
+        describe("when monitoring is stopped", () => {
+          beforeEach(() => autofillInit.stopMonitoring());
+
+          it("still drops the cached targeting rules", () => {
+            sendMockExtensionMessage({ command: "clearTargetingRulesCache" });
+
+            expect(
+              autofillInit["collectAutofillContentService"].clearCachedTargetingRules,
+            ).toHaveBeenCalled();
+          });
+
+          it("does not collect page details", () => {
+            sendMockExtensionMessage({ command: "clearTargetingRulesCache" });
+
+            expect(collectPageDetailsSpy).not.toHaveBeenCalled();
+          });
+        });
       });
 
       describe("collectAutofillTriage", () => {

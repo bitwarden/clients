@@ -44,7 +44,8 @@ describe("NoopAutofillLifecycleService", () => {
     ["reportAutoSubmitFlowComplete", () => service.reportAutoSubmitFlowComplete(1, "example.test")],
     ["reportAutoSubmitInvalidated", () => service.reportAutoSubmitInvalidated(1, "example.test")],
     ["startMonitoringFrame", () => service.startMonitoringFrame(createChromeTabMock(), 0)],
-    ["retireAllFrames", () => service.retireAllFrames()],
+    ["scriptsReloading", () => service.scriptsReloading()],
+    ["reportCommand", () => service.reportCommand(createChromeTabMock())],
   ])("warns when %s is invoked", async (method, invoke) => {
     await invoke();
 
@@ -63,7 +64,8 @@ describe("NoopAutofillLifecycleService", () => {
     let stepReadyCompleted = false;
     let flowCompleteCompleted = false;
     let invalidatedCompleted = false;
-    let tabRemovedCompleted = false;
+    let monitoringCompleted = false;
+    let lifecycleEndedStreamEnded = false;
 
     service.pageTransitionResolved$.subscribe({
       next: (value) => emissions.push(value),
@@ -81,9 +83,13 @@ describe("NoopAutofillLifecycleService", () => {
       next: (value) => emissions.push(value),
       complete: () => (invalidatedCompleted = true),
     });
-    service.tabRemoved$(1).subscribe({
+    service.monitoring$(1).subscribe({
       next: (value) => emissions.push(value),
-      complete: () => (tabRemovedCompleted = true),
+      complete: () => (monitoringCompleted = true),
+    });
+    service.lifecycleEnded$(1, 0).subscribe({
+      next: (value) => emissions.push(value),
+      complete: () => (lifecycleEndedStreamEnded = true),
     });
 
     expect(emissions).toEqual([]);
@@ -91,23 +97,8 @@ describe("NoopAutofillLifecycleService", () => {
     expect(stepReadyCompleted).toBe(true);
     expect(flowCompleteCompleted).toBe(true);
     expect(invalidatedCompleted).toBe(true);
-    expect(tabRemovedCompleted).toBe(true);
-    expect(logService.warning).not.toHaveBeenCalled();
-  });
-
-  // Unlike the other streams, `liveTabs$` must emit — a `withLatestReady` consumer
-  // would otherwise stall. It emits an (empty) set and completes.
-  it("exposes liveTabs$ as an inert empty-set stream", () => {
-    const emissions: unknown[] = [];
-    let completed = false;
-
-    service.liveTabs$.subscribe({
-      next: (value) => emissions.push(value),
-      complete: () => (completed = true),
-    });
-
-    expect(emissions).toEqual([new Set()]);
-    expect(completed).toBe(true);
+    expect(monitoringCompleted).toBe(true);
+    expect(lifecycleEndedStreamEnded).toBe(true);
     expect(logService.warning).not.toHaveBeenCalled();
   });
 

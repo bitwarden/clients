@@ -299,6 +299,7 @@ export default tseslint.config(
         // together they follow these methods everywhere without a third, colliding `no-restricted-syntax` block.
         doAutoFillSyntaxRule(),
         unsafeAutofillTabWithCipherSyntaxRule(),
+        reportCommandSyntaxRule(),
       ],
     },
   },
@@ -312,6 +313,7 @@ export default tseslint.config(
         "error",
         doAutoFillSyntaxRule(),
         unsafeAutofillTabWithCipherSyntaxRule(),
+        reportCommandSyntaxRule(),
       ],
     },
   },
@@ -342,6 +344,7 @@ export default tseslint.config(
         ...safariAddListenerSyntaxRules(),
         doAutoFillSyntaxRule(),
         unsafeAutofillTabWithCipherSyntaxRule(),
+        reportCommandSyntaxRule(),
         ...fillCipherPolicySyntaxRules(),
       ],
     },
@@ -354,18 +357,20 @@ export default tseslint.config(
         "error",
         doAutoFillSyntaxRule(),
         unsafeAutofillTabWithCipherSyntaxRule(),
+        reportCommandSyntaxRule(),
         ...fillCipherPolicySyntaxRules(),
       ],
     },
   },
-  // The orchestrator is the one caller of `doAutoFill`, so this block repeats the entries of the
-  // non-background Autofill block above without `doAutoFillSyntaxRule`.
+  // The orchestrator is the one caller of `reportCommand`, so this block repeats the entries of the
+  // non-background Autofill block above without `reportCommandSyntaxRule`.
   {
     files: ["apps/browser/src/autofill/orchestration/default-orchestrator.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",
         ...safariAddListenerSyntaxRules(),
+        doAutoFillSyntaxRule(),
         unsafeAutofillTabWithCipherSyntaxRule(),
         ...fillCipherPolicySyntaxRules(),
       ],
@@ -1025,7 +1030,21 @@ function doAutoFillSyntaxRule() {
     selector:
       "CallExpression[callee.type='MemberExpression'][callee.property.name=/^doAutoFill(ActiveTab|OnTab)?$/]",
     message:
-      "Request a fill using the AutofillOrchestrator (fillCipher / autofillTabWithCipher). See autofill.design.md and orchestration/design.md for additional information.",
+      "Request a fill using the AutofillOrchestrator (autofillTabWithCipher / fillInlineMenuCipher / fillUnsavedCipher). See autofill.design.md and orchestration/design.md for additional information.",
+  };
+}
+
+/**
+ * A `no-restricted-syntax` entry that flags every call to `AutofillLifecycleService.reportCommand`
+ * outside the autofill orchestrator, its only caller by design.
+ * @returns {any}
+ */
+function reportCommandSyntaxRule() {
+  return {
+    selector:
+      "CallExpression[callee.type='MemberExpression'][callee.property.name='reportCommand']",
+    message:
+      "Only the AutofillOrchestrator calls reportCommand. Request the fill through the AutofillOrchestrator instead. See AutofillLifecycleService.reportCommand.",
   };
 }
 

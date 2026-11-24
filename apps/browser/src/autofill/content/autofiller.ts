@@ -9,18 +9,11 @@ if (document.readyState === "loading") {
 
 function loadAutofiller() {
   let pageHref: null | string = null;
-  let filledThisHref = false;
-  let delayFillTimeout: number;
   let doFillInterval: number | NodeJS.Timeout;
   const handleExtensionDisconnect = () => {
     clearDoFillInterval();
-    clearDelayFillTimeout();
   };
   const handleExtensionMessage = (message: any) => {
-    if (message.command === "fillForm" && pageHref === message.url) {
-      filledThisHref = true;
-      return;
-    }
     if (message.command === AutofillerCommand.disable) {
       handleExtensionDisconnect();
     }
@@ -34,23 +27,10 @@ function loadAutofiller() {
     doFillInterval = setInterval(() => doFillIfNeeded(), 500);
   }
 
-  function doFillIfNeeded(force = false) {
-    if (force || pageHref !== window.location.href) {
-      if (!force) {
-        // Some websites are slow and rendering all page content. Try to fill again later
-        // if we haven't already.
-        filledThisHref = false;
-        clearDelayFillTimeout();
-        delayFillTimeout = window.setTimeout(() => {
-          if (!filledThisHref) {
-            doFillIfNeeded(true);
-          }
-        }, 1500);
-      }
-
+  function doFillIfNeeded() {
+    if (pageHref !== window.location.href) {
       pageHref = window.location.href;
-      // Report the page transition as a fact. The background buffers it
-      // against monitoring state and decides whether it warrants a fill.
+      // Report the page transition as a fact. The background decides whether it warrants a fill.
       const msg: any = {
         command: AutofillMessageCommand.pageTransitionDetected,
         sender: "autofiller",
@@ -63,12 +43,6 @@ function loadAutofiller() {
   function clearDoFillInterval() {
     if (doFillInterval) {
       window.clearInterval(doFillInterval);
-    }
-  }
-
-  function clearDelayFillTimeout() {
-    if (delayFillTimeout) {
-      window.clearTimeout(delayFillTimeout);
     }
   }
 

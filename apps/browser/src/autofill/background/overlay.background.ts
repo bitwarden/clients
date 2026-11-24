@@ -13,6 +13,7 @@ import {
   Subject,
   Subscription,
   switchMap,
+  take,
   throttleTime,
   timeout,
 } from "rxjs";
@@ -87,6 +88,7 @@ import {
 } from "../enums/autofill-overlay.enum";
 import AutofillField from "../models/autofill-field";
 import { AutofillOrchestrator, didFillOccur, shouldAutoCopyTotp } from "../orchestration";
+import { AutofillLifecycleService } from "../services/abstractions/autofill-lifecycle.service";
 import { AutofillService, PageDetail } from "../services/abstractions/autofill.service";
 import { CipherUse, FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../services/abstractions/inline-menu-field-qualifications.service";
@@ -162,6 +164,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private credential$ = new BehaviorSubject<string>("");
   private credentialPipelineSubscription: Subscription | undefined;
   private pageDetailsForTab: PageDetailsForTab = {};
+  /**
+   * For each tab with cached page details, the subscription that clears them once the tab is not
+   * monitoring. Monitoring-scoped state clears when its tab stops monitoring, so a tab that stopped
+   * holds no page details, which the inline menu reads as its inert state. See `lifecycle/design.md`.
+   */
+  private readonly pageDetailsClearedOnStop = new Map<number, Subscription>();
   private subFrameOffsetsForTab: SubFrameOffsetsForTab = {};
   private portKeyForTab: Record<number, string> = {};
   private expiredPorts: chrome.runtime.Port[] = [];
@@ -285,6 +293,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     /** Publishes the retry queued for after the unlock. */
     private intraprocessMessageSender: IntraprocessMessageSender,
     private messageListener: MessageListener,
+    private autofillLifecycleService: AutofillLifecycleService,
     private fillCipherPolicy: FillCipherPolicy,
   ) {
     this.initOverlayEventObservables();
@@ -417,10 +426,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    * @param tabId - Used to reference the page details of a specific tab
    */
   removePageDetails(tabId: number) {
-    if (this.pageDetailsForTab[tabId]) {
-      this.pageDetailsForTab[tabId].clear();
-      delete this.pageDetailsForTab[tabId];
-    }
+    this.clearPageDetailsForTab(tabId);
 
     if (this.portKeyForTab[tabId]) {
       delete this.portKeyForTab[tabId];
@@ -428,6 +434,43 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     this.clearGeneratedPassword$.next();
     this.focusedFieldData = null;
+  }
+
+  /**
+   * Clears a tab's cached page details, and ends the subscription that would clear them when the tab
+   * stops monitoring. It leaves the session's state, the focused field and the port key, in place;
+   * {@link removePageDetails} clears those.
+   *
+   * @param tabId - The tab whose page details are cleared
+   */
+  private clearPageDetailsForTab(tabId: number) {
+    this.pageDetailsClearedOnStop.get(tabId)?.unsubscribe();
+    this.pageDetailsClearedOnStop.delete(tabId);
+    if (this.pageDetailsForTab[tabId]) {
+      this.pageDetailsForTab[tabId].clear();
+      delete this.pageDetailsForTab[tabId];
+    }
+  }
+
+  /**
+   * Starts a tab's page-details cache with its first frame's details, and clears the cache once the
+   * tab is not monitoring. Details that arrive while the tab is not monitoring are cleared at once.
+   *
+   * @param tabId - The tab whose page details are cached
+   * @param pageDetails - The tab's first frame's details, by frame
+   */
+  private cachePageDetailsForTab(tabId: number, pageDetails: PageDetailsForTab[number]) {
+    this.pageDetailsForTab[tabId] = pageDetails;
+    const subscription = this.autofillLifecycleService
+      .monitoring$(tabId)
+      .pipe(
+        filter((monitoring) => !monitoring),
+        take(1),
+      )
+      .subscribe(() => this.clearPageDetailsForTab(tabId));
+    if (!subscription.closed) {
+      this.pageDetailsClearedOnStop.set(tabId, subscription);
+    }
   }
 
   /**
@@ -449,7 +492,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         }
       }
       if (frameMap.size === 0) {
-        delete this.pageDetailsForTab[tabId];
+        this.clearPageDetailsForTab(tabId);
       }
     }
   }
@@ -1149,9 +1192,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     const frameId = sender.frameId;
     const pageDetailsMap = this.pageDetailsForTab[tabId];
     if (!pageDetailsMap) {
-      this.pageDetailsForTab[tabId] = new Map([
-        [frameId, { frameId, tab: sender.tab, details: message.details }],
-      ]);
+      this.cachePageDetailsForTab(
+        tabId,
+        new Map([[frameId, { frameId, tab: sender.tab, details: message.details }]]),
+      );
       return;
     }
 
@@ -1461,6 +1505,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     const tabId = tab.id;
     // awaiting `collectPageDetails` lets the frames' responses settle into `pageDetailsForTab`
     // (via `storePageDetails`) before the read.
+    // FIXME: A fill collects again under its own lease, so a menu fill collects twice and waits out
+    // two settle times. This collect gates the handler and its passkey branch; deferred until the
+    // passkey branch is in scope.
     await this.autofillOrchestrator.collectPageDetails(tab, this.focusedFieldData?.frameId);
 
     const pageDetailsForTab = this.pageDetailsForTab[tabId];
@@ -1471,6 +1518,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (!cipher) {
       return;
     }
+    // FIXME: Selecting a passkey releases a vault credential to the page, as a fill does. Release
+    // it through `AutofillOrchestrator`, which owns what reaches a page, so that it reaches only the
+    // page and account the user chose it for, and does not race the tab's fills.
     if (usePasskey && cipher.login?.hasFido2Credentials) {
       const credentialId = cipher.login.fido2Credentials[0]?.credentialId;
       if (credentialId) {
@@ -1494,24 +1544,27 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return;
     }
 
-    let pageDetails: PageDetail[] = Array.from(pageDetailsForTab.values());
-    if (this.focusedFieldMatchesFillType(InlineMenuFillTypes.CurrentPasswordUpdate)) {
-      pageDetails = this.getFilteredPageDetails(
-        pageDetails,
-        this.inlineMenuFieldQualificationService.isUpdateCurrentPasswordField,
-      );
-    }
-
-    const result = await this.autofillOrchestrator.fillCipher({
+    // The collect above refreshes the menu's cached page details, which gate this handler and its
+    // passkey branch. The fill collects its own page, under its own lease, and fills only the fields
+    // allowed here.
+    const fields = this.focusedFieldMatchesFillType(InlineMenuFillTypes.CurrentPasswordUpdate)
+      ? this.inlineMenuFieldQualificationService.isUpdateCurrentPasswordField
+      : undefined;
+    // FIXME: The fill collects every frame, and the focused field's opids are numbered within its
+    // frame, so a sibling frame can hold a field with the same opid. Carry the focused field's frame
+    // with its opids.
+    const result = await this.autofillOrchestrator.fillInlineMenuCipher(
       tab,
       cipher,
-      pageDetails,
-      fillNewPassword: true,
-      allowTotpAutofill: true,
-      focusedFieldForm: this.focusedFieldData?.focusedFieldForm,
-      focusedFieldOpid: this.focusedFieldData?.focusedFieldOpid,
-      inlineMenuFillType: this.focusedFieldData?.inlineMenuFillType,
-    });
+      {
+        fillNewPassword: true,
+        allowTotpAutofill: true,
+        focusedFieldForm: this.focusedFieldData?.focusedFieldForm,
+        focusedFieldOpid: this.focusedFieldData?.focusedFieldOpid,
+        inlineMenuFillType: this.focusedFieldData?.inlineMenuFillType,
+      },
+      fields,
+    );
 
     // A denial terminates the request.
     if (!didFillOccur(result)) {
@@ -2324,7 +2377,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         uri: "",
       });
 
-      const generatedPasswordFill = await this.autofillOrchestrator.fillCipher({
+      const generatedPasswordFill = await this.autofillOrchestrator.fillUnsavedCipher({
         tab: senderTab,
         cipher,
         pageDetails,

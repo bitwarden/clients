@@ -232,12 +232,17 @@ class AutofillInit implements AutofillInitInterface {
   }
 
   /**
-   * Drops cached targeting rules in this frame and re-collects page details so
+   * Drops cached targeting rules in this frame and, while monitoring, re-collects page details so
    * the background's `pageDetailsForTab` is repopulated with the new strategy.
    */
   private handleClearTargetingRulesCache(): void {
+    // The cache clear always runs, so a stopped content script holds nothing stale when monitoring
+    // next starts. Only the re-collection depends on monitoring, and a stopped content script neither
+    // collects nor responds.
     this.collectAutofillContentService.clearCachedTargetingRules();
-    void this.collectPageDetails({ command: "collectPageDetails", sender: "autofillInit" });
+    if (this.isMonitoring) {
+      void this.collectPageDetails({ command: "collectPageDetails", sender: "autofillInit" });
+    }
   }
 
   /**

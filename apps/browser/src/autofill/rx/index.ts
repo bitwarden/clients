@@ -12,4 +12,6 @@ export {
   tabReplaced$,
   windowFocusChanged$,
   windowRemoved$,
+  portConnected$,
+  portDisconnected$,
 } from "./browser-events";
