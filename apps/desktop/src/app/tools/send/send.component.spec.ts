@@ -282,7 +282,6 @@ describe("SendComponent", () => {
       );
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "success",
-        title: null,
         message: expect.any(String),
       });
     });
