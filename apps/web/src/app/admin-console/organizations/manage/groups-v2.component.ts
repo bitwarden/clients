@@ -142,8 +142,6 @@ export class GroupsV2Component {
 
   protected readonly searchControl = new FormControl("");
 
-  protected readonly ModalTabType = GroupAddEditTabType;
-
   protected readonly selection: SelectionConfig<GroupRow> = { multiple: true };
 
   protected readonly selectedGroups = signal<readonly GroupRow[]>([]);
@@ -228,6 +226,12 @@ export class GroupsV2Component {
   protected readonly table = defineTable<GroupRow, "actions">(this.rows);
 
   protected readonly hasNoGroups = computed(() => !this.loading() && this.rows().length === 0);
+
+  /**
+   * The collection filter has nothing to offer when the organization has no collections, so the
+   * chip is disabled rather than opening onto an empty menu.
+   */
+  protected readonly hasNoCollections = computed(() => this.collectionFilterOptions().length === 0);
 
   constructor() {
     effect(() => {
