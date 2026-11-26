@@ -232,7 +232,7 @@ export class OrganizationIntegrationsResolver implements Resolve<boolean> {
         type: IntegrationType.EVENT,
         canSetupConnection: true,
         integrationType: OrganizationIntegrationType.Hec,
-        urlHelperLinkText: "https://<SPLUNK_HEC_URL>/services/collector/raw",
+        urlHelperLinkText: "https://<SPLUNK_HEC_URL>/services/collector/event",
       });
     }
 

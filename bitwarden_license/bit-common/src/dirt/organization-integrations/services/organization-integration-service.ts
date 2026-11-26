@@ -273,6 +273,7 @@ export class OrganizationIntegrationService {
     const template = OrgIntegrationBuilder.buildTemplate(
       integrationType,
       configurationResponse.template ?? "{}",
+      config.bw_serviceName,
     );
 
     if (!config || !template) {

@@ -2,6 +2,7 @@ import { DatadogConfiguration } from "./configuration/datadog-configuration";
 import { HecConfiguration } from "./configuration/hec-configuration";
 import { DatadogTemplate } from "./integration-configuration-config/configuration-template/datadog-template";
 import { HecTemplate } from "./integration-configuration-config/configuration-template/hec-template";
+import { SplunkTemplate } from "./integration-configuration-config/configuration-template/splunk-template";
 import { OrganizationIntegrationServiceName } from "./organization-integration-service-type";
 import { OrganizationIntegrationType } from "./organization-integration-type";
 
@@ -43,6 +44,9 @@ export class OrgIntegrationBuilder {
     index: string,
     bw_serviceName: OrganizationIntegrationServiceName,
   ): OrgIntegrationTemplate {
+    if (bw_serviceName === OrganizationIntegrationServiceName.Splunk) {
+      return new SplunkTemplate(index);
+    }
     return new HecTemplate(index, bw_serviceName);
   }
 
@@ -79,14 +83,20 @@ export class OrgIntegrationBuilder {
     }
   }
 
+  /**
+   * Rebuilds a template from its stored JSON.
+   * @param bw_serviceName - The service name from the integration's configuration. Templates
+   * can't be relied on to store it, because some services reject unknown keys in the payload.
+   */
   static buildTemplate(
     type: OrganizationIntegrationType,
     template: string,
+    bw_serviceName: OrganizationIntegrationServiceName,
   ): OrgIntegrationTemplate {
     switch (type) {
       case OrganizationIntegrationType.Hec: {
-        const hecTemplate = this.convertToJson<HecTemplate>(template);
-        return this.buildHecTemplate(hecTemplate.index, hecTemplate.bw_serviceName);
+        const hecTemplate = this.convertToJson<{ index?: string }>(template);
+        return this.buildHecTemplate(hecTemplate.index ?? "", bw_serviceName);
       }
       case OrganizationIntegrationType.Datadog: {
         const datadogTemplate = this.convertToJson<DatadogTemplate>(template);

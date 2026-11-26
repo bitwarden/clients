@@ -3,6 +3,7 @@ import { HecConfiguration } from "./configuration/hec-configuration";
 import { OrgIntegrationBuilder } from "./integration-builder";
 import { DatadogTemplate } from "./integration-configuration-config/configuration-template/datadog-template";
 import { HecTemplate } from "./integration-configuration-config/configuration-template/hec-template";
+import { SplunkTemplate } from "./integration-configuration-config/configuration-template/splunk-template";
 import { OrganizationIntegrationServiceName } from "./organization-integration-service-type";
 import { OrganizationIntegrationType } from "./organization-integration-type";
 
@@ -131,14 +132,14 @@ describe("OrgIntegrationBuilder", () => {
       expect(template.bw_serviceName).toBe(OrganizationIntegrationServiceName.Blumira);
     });
 
-    it("should work with Splunk service name", () => {
+    it("should create SplunkTemplate for Splunk service name", () => {
       const template = OrgIntegrationBuilder.buildHecTemplate(
         "test-index",
         OrganizationIntegrationServiceName.Splunk,
       );
 
-      expect(template).toBeInstanceOf(HecTemplate);
-      expect((template as HecTemplate).index).toBe("test-index");
+      expect(template).toBeInstanceOf(SplunkTemplate);
+      expect((template as SplunkTemplate).index).toBe("test-index");
       expect(template.bw_serviceName).toBe(OrganizationIntegrationServiceName.Splunk);
     });
 
@@ -289,7 +290,11 @@ describe("OrgIntegrationBuilder", () => {
           bw_serviceName: OrganizationIntegrationServiceName.Huntress,
         });
 
-        const template = OrgIntegrationBuilder.buildTemplate(OrganizationIntegrationType.Hec, json);
+        const template = OrgIntegrationBuilder.buildTemplate(
+          OrganizationIntegrationType.Hec,
+          json,
+          OrganizationIntegrationServiceName.Huntress,
+        );
 
         expect(template).toBeInstanceOf(HecTemplate);
         expect((template as HecTemplate).index).toBe("main");
@@ -302,9 +307,43 @@ describe("OrgIntegrationBuilder", () => {
           bw_serviceName: OrganizationIntegrationServiceName.CrowdStrike,
         });
 
-        const template = OrgIntegrationBuilder.buildTemplate(OrganizationIntegrationType.Hec, json);
+        const template = OrgIntegrationBuilder.buildTemplate(
+          OrganizationIntegrationType.Hec,
+          json,
+          OrganizationIntegrationServiceName.CrowdStrike,
+        );
 
         expect((template as HecTemplate).index).toBe("security");
+      });
+
+      it("should build SplunkTemplate using the service name argument", () => {
+        // Splunk templates don't store bw_serviceName, since Splunk rejects unknown keys
+        const json = JSON.stringify({
+          source: "bitwarden",
+          sourcetype: "bitwarden:events",
+          index: "main",
+          event: {},
+        });
+
+        const template = OrgIntegrationBuilder.buildTemplate(
+          OrganizationIntegrationType.Hec,
+          json,
+          OrganizationIntegrationServiceName.Splunk,
+        );
+
+        expect(template).toBeInstanceOf(SplunkTemplate);
+        expect((template as SplunkTemplate).index).toBe("main");
+        expect(template.bw_serviceName).toBe(OrganizationIntegrationServiceName.Splunk);
+      });
+
+      it("should default index to empty string when not stored", () => {
+        const template = OrgIntegrationBuilder.buildTemplate(
+          OrganizationIntegrationType.Hec,
+          "{}",
+          OrganizationIntegrationServiceName.Splunk,
+        );
+
+        expect((template as SplunkTemplate).index).toBe("");
       });
     });
 
@@ -317,6 +356,7 @@ describe("OrgIntegrationBuilder", () => {
         const template = OrgIntegrationBuilder.buildTemplate(
           OrganizationIntegrationType.Datadog,
           json,
+          OrganizationIntegrationServiceName.Datadog,
         );
 
         expect(template).toBeInstanceOf(DatadogTemplate);
@@ -329,13 +369,21 @@ describe("OrgIntegrationBuilder", () => {
         const json = JSON.stringify({ index: "test" });
 
         expect(() =>
-          OrgIntegrationBuilder.buildTemplate(999 as OrganizationIntegrationType, json),
+          OrgIntegrationBuilder.buildTemplate(
+            999 as OrganizationIntegrationType,
+            json,
+            OrganizationIntegrationServiceName.Huntress,
+          ),
         ).toThrow("Unsupported integration type: 999");
       });
 
       it("should throw for invalid JSON", () => {
         expect(() =>
-          OrgIntegrationBuilder.buildTemplate(OrganizationIntegrationType.Hec, "invalid-json"),
+          OrgIntegrationBuilder.buildTemplate(
+            OrganizationIntegrationType.Hec,
+            "invalid-json",
+            OrganizationIntegrationServiceName.Huntress,
+          ),
         ).toThrow("Invalid integration configuration: JSON parse error");
       });
     });
