@@ -558,6 +558,67 @@ describe("SubscriptionCardComponent", () => {
     });
   });
 
+  describe("selfServeBlocked", () => {
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-disabled") === "true";
+
+    const calloutButtons = (): HTMLButtonElement[] =>
+      fixture.debugElement
+        .queryAll(By.css("bit-callout button"))
+        .map((button) => button.nativeElement as HTMLButtonElement);
+
+    const renderBlocked = (subscription: SubscriptionPreview) => {
+      fixture.componentRef.setInput("selfServeBlocked", true);
+      setupComponent(subscription);
+    };
+
+    it("disables only the Reinstate call to action when selfServeBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "active",
+        nextCharge: new Date("2025-02-01"),
+        cancelAt: new Date("2025-03-01"),
+      });
+
+      const [reinstate] = calloutButtons();
+      expect(reinstate.textContent?.trim()).toBe("Keep subscription");
+      expect(isDisabled(reinstate)).toBe(true);
+    });
+
+    it("leaves Update payment and Contact support enabled when selfServeBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "incomplete",
+        suspension: new Date("2025-02-15"),
+        gracePeriod: 7,
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false, false]);
+    });
+
+    it("leaves Manage invoices enabled when selfServeBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "past_due",
+        suspension: new Date("2025-02-15"),
+        gracePeriod: 7,
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false]);
+    });
+
+    it("leaves the Reinstate call to action enabled when selfServeBlocked is false", () => {
+      setupComponent({
+        ...baseSubscription,
+        status: "active",
+        nextCharge: new Date("2025-02-01"),
+        cancelAt: new Date("2025-03-01"),
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false]);
+    });
+  });
+
   describe("Cart summary header content", () => {
     it("should display suspension date for incomplete status", () => {
       setupComponent({

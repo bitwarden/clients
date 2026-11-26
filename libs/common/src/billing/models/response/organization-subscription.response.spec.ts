@@ -88,4 +88,18 @@ describe("OrganizationSubscriptionResponse", () => {
       expect(response.isOnPamSalesInitiatedTrial).toBeUndefined();
     });
   });
+
+  describe("selfServeBlocked", () => {
+    it("parses selfServeBlocked when the server sends true", () => {
+      const response = new OrganizationSubscriptionResponse({ SelfServeBlocked: true });
+
+      expect(response.selfServeBlocked).toBe(true);
+    });
+
+    it("defaults selfServeBlocked to false when the server omits it", () => {
+      const response = new OrganizationSubscriptionResponse({});
+
+      expect(response.selfServeBlocked).toBe(false);
+    });
+  });
 });

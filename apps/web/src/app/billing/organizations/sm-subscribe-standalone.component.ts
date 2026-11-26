@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -27,7 +27,7 @@ import { BillingSharedModule, secretsManagerSubscribeFormFactory } from "../shar
   templateUrl: "sm-subscribe-standalone.component.html",
   imports: [BillingSharedModule],
 })
-export class SecretsManagerSubscribeStandaloneComponent {
+export class SecretsManagerSubscribeStandaloneComponent implements OnChanges {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() plan: PlanResponse;
@@ -37,6 +37,9 @@ export class SecretsManagerSubscribeStandaloneComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() customerDiscount: BillingCustomerDiscount;
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-signals
+  @Input() disabled = false;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onSubscribe = new EventEmitter<void>();
@@ -53,6 +56,12 @@ export class SecretsManagerSubscribeStandaloneComponent {
     private toastService: ToastService,
     private accountService: AccountService,
   ) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.disabled) {
+      this.applyDisabled();
+    }
+  }
 
   submit = async () => {
     const request = new SecretsManagerSubscribeRequest();
@@ -88,4 +97,16 @@ export class SecretsManagerSubscribeStandaloneComponent {
 
     this.onSubscribe.emit();
   };
+
+  /**
+   * Disables without emitting, so sm-subscribe's handler cannot re-enable the seat controls.
+   * Enabling emits, so that handler disables the seat controls again while the checkbox is clear.
+   */
+  private applyDisabled() {
+    if (this.disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+    }
+  }
 }

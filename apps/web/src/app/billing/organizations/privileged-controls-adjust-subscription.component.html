@@ -58,16 +58,19 @@
       bitButton
       bitFormButton
       buttonType="primary"
-      [disabled]="unchanged()"
+      [disabled]="unchanged() || disabled()"
     >
       {{ "save" | i18n }}
     </button>
+    <!-- Bind undefined rather than false when enabled: bitFormButton stops following the form's
+         in-flight state once its disabled input is false. -->
     <button
       type="button"
       id="privileged-controls-adjust_button_remove"
       bitButton
       bitFormButton
       buttonType="danger"
+      [disabled]="disabled() || undefined"
       [bitAction]="remove"
     >
       {{ "removePrivilegedControls" | i18n }}

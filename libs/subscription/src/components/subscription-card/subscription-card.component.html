@@ -24,6 +24,7 @@
                 bitButton
                 [buttonType]="cta.buttonType"
                 [endIcon]="cta.endIcon"
+                [disabled]="isCallToActionDisabled(cta.action)"
                 (click)="callToActionClicked.emit(cta.action)"
                 type="button"
               >

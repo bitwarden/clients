@@ -66,6 +66,7 @@ class MockAdjustSubscriptionComponent {
   readonly interval = input<unknown>();
   readonly currentSeatCount = input<unknown>();
   readonly maxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -78,6 +79,7 @@ class MockSmSubscribeStandaloneComponent {
   readonly plan = input<unknown>();
   readonly organization = input<unknown>();
   readonly customerDiscount = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onSubscribe = output<void>();
 }
 
@@ -92,6 +94,7 @@ class MockPrivilegedControlsPurchaseComponent {
   readonly customerDiscount = input<unknown>();
   readonly passwordManagerSeats = input<unknown>();
   readonly passwordManagerMaxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly purchased = output<void>();
 }
 
@@ -103,6 +106,7 @@ class MockPrivilegedControlsPurchaseComponent {
 class MockSmAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -114,6 +118,7 @@ class MockSmAdjustSubscriptionComponent {
 class MockPrivilegedControlsAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly adjusted = output<void>();
 }
 
@@ -862,6 +867,194 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         "teams",
         "annualLower",
       );
+    });
+  });
+
+  describe("self-serve blocked", () => {
+    const pendingCancellationSubscription = {
+      cancelled: false,
+      cancelAtEndDate: true,
+      status: "active",
+      cancelledDate: null,
+      periodEndDate: "2026-01-01",
+      items: [],
+    } as any;
+
+    const enableFlags = () =>
+      configService.getFeatureFlag$.mockImplementation(
+        (flag) => of(flag === FeatureFlag.PamBillingSupport || flag === FeatureFlag.Pam) as any,
+      );
+
+    const render = async (options: {
+      selfServeBlocked: boolean;
+      organization?: Organization;
+      subscription?: Partial<OrganizationSubscriptionResponse>;
+    }) => {
+      createComponent({
+        organization: options.organization ?? buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          selfServeBlocked: options.selfServeBlocked,
+          ...options.subscription,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    /** Renders an organization that shows the three adjust controls. */
+    const renderAdjustControls = (selfServeBlocked: boolean) => {
+      enableFlags();
+      return render({
+        selfServeBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: true,
+          usePam: true,
+        }),
+      });
+    };
+
+    /** Renders an Enterprise organization that shows the subscribe and purchase controls. */
+    const renderPurchaseControls = (selfServeBlocked: boolean) => {
+      enableFlags();
+      const base = buildSubscriptionResponse();
+      return render({
+        selfServeBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: false,
+          usePam: false,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        subscription: {
+          planType: PlanType.EnterpriseAnnually,
+          plan: {
+            ...base.plan,
+            productTier: ProductTierType.Enterprise,
+          } as OrganizationSubscriptionResponse["plan"],
+        },
+      });
+    };
+
+    const childDisabled = (type: new (...args: any[]) => { disabled: () => unknown }) =>
+      (
+        fixture.debugElement.query((el) => el.componentInstance instanceof type)
+          .componentInstance as { disabled: () => unknown }
+      ).disabled();
+
+    const buttonByText = (text: string): HTMLButtonElement =>
+      Array.from(fixture.nativeElement.querySelectorAll("button") as HTMLButtonElement[]).find(
+        (button) => button.textContent?.trim() === text,
+      )!;
+
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-disabled") === "true";
+
+    it("shows the scheduled-update copy when selfServeBlocked", async () => {
+      await render({ selfServeBlocked: true });
+
+      expect(fixture.nativeElement.textContent).toContain("selfServeBlocked");
+    });
+
+    it("passes disabled to every adjustment control when selfServeBlocked", async () => {
+      await renderAdjustControls(true);
+
+      expect([
+        childDisabled(MockAdjustSubscriptionComponent),
+        childDisabled(MockSmAdjustSubscriptionComponent),
+        childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+      ]).toEqual([true, true, true]);
+    });
+
+    it("passes disabled to the subscribe and purchase controls when selfServeBlocked", async () => {
+      await renderPurchaseControls(true);
+
+      expect([
+        childDisabled(MockSmSubscribeStandaloneComponent),
+        childDisabled(MockPrivilegedControlsPurchaseComponent),
+      ]).toEqual([true, true]);
+    });
+
+    it("disables Change plan and storage buttons when selfServeBlocked", async () => {
+      await render({ selfServeBlocked: true });
+
+      expect(
+        ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+          isDisabled(buttonByText(text)),
+        ),
+      ).toEqual([true, true, true]);
+    });
+
+    it("leaves Cancel subscription enabled when selfServeBlocked", async () => {
+      await render({ selfServeBlocked: true });
+
+      expect(isDisabled(buttonByText("cancelSubscription"))).toBe(false);
+    });
+
+    it("disables the Reinstate call to action when selfServeBlocked", async () => {
+      dataService.getSubscriptionPreview.mockResolvedValue({
+        ...mockSubscriptionPreview,
+        cancelAt: new Date("2026-01-01"),
+      } as SubscriptionPreview);
+
+      await render({
+        selfServeBlocked: true,
+        subscription: { subscription: pendingCancellationSubscription },
+      });
+
+      expect(isDisabled(buttonByText("keepSubscription"))).toBe(true);
+    });
+
+    describe("renders as today when selfServeBlocked is false", () => {
+      it("shows the usual subscription copy", async () => {
+        await render({ selfServeBlocked: false });
+
+        expect(component.subscriptionDesc()).toBe("annualSubscriptionUserSeatsMessage");
+      });
+
+      it("leaves the adjustment controls enabled", async () => {
+        await renderAdjustControls(false);
+
+        expect([
+          childDisabled(MockAdjustSubscriptionComponent),
+          childDisabled(MockSmAdjustSubscriptionComponent),
+          childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+        ]).toEqual([false, false, false]);
+      });
+
+      it("leaves the subscribe and purchase controls enabled", async () => {
+        await renderPurchaseControls(false);
+
+        expect([
+          childDisabled(MockSmSubscribeStandaloneComponent),
+          childDisabled(MockPrivilegedControlsPurchaseComponent),
+        ]).toEqual([false, false]);
+      });
+
+      it("leaves Change plan and storage buttons enabled", async () => {
+        await render({ selfServeBlocked: false });
+
+        expect(
+          ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+            isDisabled(buttonByText(text)),
+          ),
+        ).toEqual([false, false, false]);
+      });
+
+      it("leaves the Reinstate call to action enabled", async () => {
+        dataService.getSubscriptionPreview.mockResolvedValue({
+          ...mockSubscriptionPreview,
+          cancelAt: new Date("2026-01-01"),
+        } as SubscriptionPreview);
+
+        await render({
+          selfServeBlocked: false,
+          subscription: { subscription: pendingCancellationSubscription },
+        });
+
+        expect(isDisabled(buttonByText("keepSubscription"))).toBe(false);
+      });
     });
   });
 

@@ -68,6 +68,7 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
 
   readonly organizationId = input.required<OrganizationId>();
   readonly options = input.required<PrivilegedControlsSubscriptionOptions>();
+  readonly disabled = input(false);
   readonly adjusted = output<void>();
 
   protected readonly formGroup = this.formBuilder.nonNullable.group({
@@ -104,6 +105,11 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
     effect(() => {
       const options = this.options();
       untracked(() => this.resetForm(options));
+    });
+
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
     });
 
     this.formGroup.valueChanges
@@ -174,11 +180,23 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
     });
   }
 
+  /**
+   * Disables without emitting, so updateSeatLimitControl cannot re-enable the seat limit. Enabling
+   * emits, so updateSeatLimitControl restores the seat limit to match the limit checkbox.
+   */
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+    }
+  }
+
   private updateSeatLimitControl() {
     const { limitSeats, seatCount } = this.formGroup.getRawValue();
     const control = this.formGroup.controls.maxAutoscaleSeats;
 
-    if (limitSeats) {
+    if (limitSeats && !this.disabled()) {
       const passwordManagerLimit = this.options().passwordManagerMaxAutoscaleSeats;
       control.setValidators([
         Validators.required,

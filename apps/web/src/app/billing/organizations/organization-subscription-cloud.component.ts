@@ -217,6 +217,14 @@ export class OrganizationSubscriptionCloudComponent {
   );
 
   /**
+   * True when the subscription has a schedule that was not made through self-serve, so changes
+   * must go through support. Self-serve controls stay visible but are disabled; Cancel is not.
+   */
+  readonly selfServeBlocked = computed(
+    () => this.organizationSubscription()?.selfServeBlocked ?? false,
+  );
+
+  /**
    * Computes the pending annual upgrade for the organization, if any.
    * @summary if a pending annual upgrade exists, it will be returned; otherwise, null is returned.
    * @returns The pending annual upgrade object, or null if none exists.
@@ -589,6 +597,9 @@ export class OrganizationSubscriptionCloudComponent {
     const org = this.organization();
     if (sub == null) {
       return "";
+    }
+    if (this.selfServeBlocked()) {
+      return this.i18nService.t("selfServeBlocked");
     }
     if (sub.planType === PlanType.Free) {
       return this.i18nService.t("subscriptionFreePlan", sub.seats.toString());

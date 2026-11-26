@@ -63,7 +63,14 @@
         </bit-form-field>
       </div>
 
-      <button *ngIf="showSubmitButton" type="submit" bitButton buttonType="primary" bitFormButton>
+      <button
+        *ngIf="showSubmitButton"
+        type="submit"
+        bitButton
+        buttonType="primary"
+        bitFormButton
+        [disabled]="disabled"
+      >
         {{ "save" | i18n }}
       </button>
     </ng-container>

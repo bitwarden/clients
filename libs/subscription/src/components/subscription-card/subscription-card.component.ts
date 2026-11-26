@@ -72,6 +72,9 @@ export class SubscriptionCardComponent {
 
   readonly showUpgradeButton = input<boolean>(false);
 
+  /** When true, the subscription can only be changed through support, so Reinstate is disabled. */
+  readonly selfServeBlocked = input<boolean>(false);
+
   readonly callToActionClicked = output<SubscriptionCardAction>();
 
   readonly badge = computed<Badge>(() => {
@@ -255,6 +258,10 @@ export class SubscriptionCardComponent {
       }
     }
   });
+
+  protected isCallToActionDisabled(action: SubscriptionCardAction): boolean {
+    return this.selfServeBlocked() && action === SubscriptionCardActions.ReinstateSubscription;
+  }
 
   readonly cancelAt = computed<Maybe<Date>>(() => {
     const subscription = this.subscription();
