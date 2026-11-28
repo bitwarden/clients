@@ -16,5 +16,5 @@ The Auth team decides which changes to these files need its review. Before you c
 `.github/review/team-auth-dev/auth-ui-review-criteria.md`.
 
 - Prefer a change that follows a pattern already used in the same area.
-- If your change alters how a user proves identity, or how tokens or sessions are handled, it needs
-  Auth's review. Say so in the pull request description.
+- If your change fits the review file's `required:` label, it needs Auth's review. Say so in the
+  pull request description.

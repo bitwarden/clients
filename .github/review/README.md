@@ -13,11 +13,15 @@ A review rule is a markdown file:
 
 - Its front matter lists `paths`, as quoted globs relative to the repository root. Globs match
   dotfiles.
-- Its body says, in plain language, which changes to those paths don't need the team's review.
+- Its body is a prompt for the model. It opens with a question, then describes each answer under
+  a label: `not_required:` for the changes that don't need the team's review, and optionally
+  `required:` for the changes that still do. Write each answer on the label's line or as a
+  bulleted list under it.
 
-On each pull request, BitHub reads the rules as they are on the base branch. For a changed file a
-team's rule covers, a model judges the change against the rule's body. The team is not required
-only when every rule covering the file allows it.
+On each pull request, BitHub reads the rules as they are on the base branch. A model judges the
+change to the files a team's rules cover against those rules. A rule allows a change that fits
+`not_required:` and not `required:`. When both fit, or neither does, the team is required. The team
+is not required only when every rule covering its files allows the change.
 
 ## What stays required
 
