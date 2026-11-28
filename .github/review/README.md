@@ -18,6 +18,10 @@ A team's file holds a list of rules. Each rule has:
 
 Write each answer as a list of prose items, one kind of change per item, or as one prose string.
 
+A team that owns paths but never needs to review them writes a rule with `name`, `paths`, and
+`review: never` in place of `not_required` and `required`. The team stays the owner, and BitHub
+relieves it on those paths without asking the model.
+
 On each pull request, BitHub reads the rules as they are on the base branch. A model judges the
 change to the files a team's rules cover against those rules. A rule allows a change that fits
 `not_required` and not `required`. When both fit, or neither does, the team is required. The team
