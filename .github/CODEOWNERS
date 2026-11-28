@@ -317,5 +317,5 @@ apps/desktop/native-messaging-test-runner/package-lock.json  @bitwarden/team-pla
 .mcp.json                          @bitwarden/team-ai-sme
 
 ## BitHub review rules: each team owns its own file and its agent guidance
-.github/review/team-auth-dev.yml       @bitwarden/team-auth-dev
+.github/teams/team-auth-dev.yml        @bitwarden/team-auth-dev
 .claude/rules/auth-review-guidance.md  @bitwarden/team-auth-dev

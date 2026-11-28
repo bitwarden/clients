@@ -13,7 +13,7 @@ paths:
 # Auth review criteria
 
 The Auth team decides which changes to these files need its review. Before you change them, read
-the `auth-ui` rule in `.github/review/team-auth-dev.yml`.
+the `auth-ui` rule in `.github/teams/team-auth-dev.yml`.
 
 - Prefer a change that follows a pattern already used in the same area.
 - If your change fits the rule's `required` items, it needs Auth's review. Say so in the pull
