@@ -8,7 +8,7 @@
         {{ "folderNestingCalloutDesc" | i18n }}
       </bit-callout>
     }
-    <bit-form-field [disableMargin]="!vfo1Enabled()">
+    <bit-form-field [disableMargin]="!vfo1Enabled() && !showFolderIcons()">
       <bit-label>{{ "folderName" | i18n }}</bit-label>
       <input bitInput id="folderName" formControlName="name" type="text" required />
       @if (!vfo1Enabled()) {
@@ -17,6 +17,17 @@
         </bit-hint>
       }
     </bit-form-field>
+    @if (showFolderIcons()) {
+      <bit-form-field [disableMargin]="!vfo1Enabled()">
+        <bit-label>{{ "folderIcon" | i18n }}</bit-label>
+        <bit-select id="add-edit-folder_select_icon" formControlName="icon">
+          <bit-option icon="bwi-folder" [value]="null" [label]="'default' | i18n"></bit-option>
+          @for (option of folderIcons; track option.id) {
+            <bit-option [icon]="option.icon" [value]="option.id" [label]="option.label | i18n"></bit-option>
+          }
+        </bit-select>
+      </bit-form-field>
+    }
     @if (vfo1Enabled()) {
       <bit-form-field disableMargin>
         <bit-label>{{ "nestFolderUnder" | i18n }}</bit-label>

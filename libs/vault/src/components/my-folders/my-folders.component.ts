@@ -46,6 +46,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { TableRowNameDirective } from "../../directives/table-row-name.directive";
+import { resolveFolderIcon } from "../../models/folder-icon";
 import { buildFolderRows, FolderTableRow } from "../../models/folder-table-row";
 import { folderCommands } from "../../models/vault-scope";
 import { MyFolderActionsService } from "../../services/my-folder-actions.service";
@@ -135,6 +136,7 @@ export class MyFoldersComponent {
   protected readonly hasItems = computed(() => this.rows().length > 0);
 
   protected readonly folderCommands = folderCommands;
+  protected readonly resolveFolderIcon = resolveFolderIcon;
 
   /**
    * Makes a whole data cell a click target that opens the row's folder. Pointer-only — the keyboard

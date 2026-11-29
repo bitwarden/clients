@@ -1256,6 +1256,24 @@
     "message": "No folder",
     "description": "This is the folder for uncategorized items"
   },
+  "folderIcon": {
+    "message": "Folder icon"
+  },
+  "folderIconStar": {
+    "message": "Star"
+  },
+  "folderIconFamily": {
+    "message": "Family"
+  },
+  "folderIconGlobe": {
+    "message": "Globe"
+  },
+  "folderIconCard": {
+    "message": "Credit card"
+  },
+  "folderIconKey": {
+    "message": "Key"
+  },
   "addFolder": {
     "message": "Add folder"
   },
