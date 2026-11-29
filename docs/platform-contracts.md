@@ -62,8 +62,14 @@ construct it in the files above.
 Each bootstrap ends its registration with `validatePlatformContracts`, which stops startup with a
 `MissingPlatformContractError` naming any contract left unregistered.
 
-Nothing consumes these registrations yet. Existing features still use the previous storage
-services, which the adapters wrap, so both paths read and write the same data in the same format.
+One feature consumes `VaultStorage` so far: `AppIdService`
+(`libs/common/src/platform/services/app-id.service.ts`), which reads and creates the installation's
+application id in every client. It uses the same key and stored format as before, so no data was
+migrated. The web vault gives it a `WebVaultStorage` over local storage, where the id has always
+lived, rather than the session-backed registration.
+
+Other features still use the previous storage services, which the adapters wrap, so both paths
+read and write the same data in the same format. Nothing consumes the capabilities yet.
 
 ## Testing
 

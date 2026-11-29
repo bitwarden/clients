@@ -815,7 +815,7 @@ export default class MainBackground {
       process.env.ADDITIONAL_REGIONS as unknown as RegionConfig[],
     );
 
-    this.appIdService = new AppIdService(this.storageService, this.logService);
+    this.appIdService = new AppIdService(this.vaultStorage, this.logService);
 
     const sdkClientFactory = flagEnabled("sdk")
       ? new DefaultSdkClientFactory()

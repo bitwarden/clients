@@ -1,5 +1,12 @@
 import { mock } from "jest-mock-extended";
 
+import {
+  InMemoryVaultStorage,
+  VaultStorageAdapter,
+  VaultStorageError,
+  VaultStorageErrorCode,
+} from "@bitwarden/storage-core";
+
 import { FakeStorageService } from "../../../spec";
 import { LogService } from "../abstractions/log.service";
 import { Utils } from "../misc/utils";
@@ -7,96 +14,107 @@ import { Utils } from "../misc/utils";
 import { ANONYMOUS_APP_ID_KEY, APP_ID_KEY, AppIdService } from "./app-id.service";
 
 describe("AppIdService", () => {
-  let fakeStorageService: FakeStorageService;
+  let vaultStorage: InMemoryVaultStorage;
   let sut: AppIdService;
 
   beforeEach(() => {
-    fakeStorageService = new FakeStorageService();
-    sut = new AppIdService(fakeStorageService, mock<LogService>());
+    vaultStorage = new InMemoryVaultStorage();
+    sut = new AppIdService(vaultStorage, mock<LogService>());
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    jest.restoreAllMocks();
   });
 
-  describe("getAppId", () => {
-    it("returns the existing appId when it exists", async () => {
-      fakeStorageService.internalUpdateStore({ [APP_ID_KEY]: "existingAppId" });
+  describe.each([
+    { method: "getAppId" as const, key: APP_ID_KEY },
+    { method: "getAnonymousAppId" as const, key: ANONYMOUS_APP_ID_KEY },
+  ])("$method", ({ method, key }) => {
+    it("returns the existing id when it exists", async () => {
+      await vaultStorage.save(key, "existingAppId");
 
-      const appId = await sut.getAppId();
+      const appId = await sut[method]();
 
       expect(appId).toBe("existingAppId");
     });
 
-    it("creates a new appId only once", async () => {
-      fakeStorageService.internalUpdateStore({ [APP_ID_KEY]: null });
+    it("does not write when the id already exists", async () => {
+      await vaultStorage.save(key, "existingAppId");
+      const save = jest.spyOn(vaultStorage, "save");
 
-      const appIds: string[] = [];
-      const promises = [async () => appIds.push(await sut.getAppId())];
-      promises.push(async () => appIds.push(await sut.getAppId()));
-      await Promise.all(promises);
+      await sut[method]();
 
-      expect(appIds[0]).toBe(appIds[1]);
+      expect(save).not.toHaveBeenCalled();
     });
 
-    it.each([null, undefined])("returns a new appId when %s", async (value) => {
-      fakeStorageService.internalUpdateStore({ [APP_ID_KEY]: value });
+    it("returns a new guid when no id is stored", async () => {
+      const appId = await sut[method]();
+
+      expect(appId).toMatch(Utils.guidRegex);
+    });
+
+    it("stores the new guid when no id is stored", async () => {
+      const appId = await sut[method]();
+
+      expect(await vaultStorage.get(key)).toBe(appId);
+    });
+
+    it("returns the same id on later calls", async () => {
+      const first = await sut[method]();
+      const second = await sut[method]();
+
+      expect(second).toBe(first);
+    });
+
+    it("rejects without creating an id when the read fails", async () => {
+      await vaultStorage.save(key, "existingAppId");
+      const save = jest.spyOn(vaultStorage, "save");
+      vaultStorage.failNext("get", VaultStorageErrorCode.Unavailable, key);
+
+      await expect(sut[method]()).rejects.toMatchObject({
+        name: "VaultStorageError",
+        code: VaultStorageErrorCode.Unavailable,
+      });
+
+      expect(save).not.toHaveBeenCalled();
+      expect(await vaultStorage.get(key)).toBe("existingAppId");
+    });
+
+    it("rejects when the new id cannot be stored", async () => {
+      vaultStorage.failNext("save", VaultStorageErrorCode.QuotaExceeded, key);
+
+      await expect(sut[method]()).rejects.toBeInstanceOf(VaultStorageError);
+
+      expect(await vaultStorage.has(key)).toBe(false);
+    });
+  });
+
+  describe("over a client's existing storage service", () => {
+    let existingStorage: FakeStorageService;
+
+    beforeEach(() => {
+      existingStorage = new FakeStorageService();
+      sut = new AppIdService(new VaultStorageAdapter(existingStorage), mock<LogService>());
+    });
+
+    it("reads an id that was stored before the contract was used", async () => {
+      existingStorage.internalUpdateStore({ [APP_ID_KEY]: "existingAppId" });
+
+      expect(await sut.getAppId()).toBe("existingAppId");
+    });
+
+    it.each([null, undefined])("creates an id when the stored value is %s", async (value) => {
+      existingStorage.internalUpdateStore({ [APP_ID_KEY]: value });
 
       const appId = await sut.getAppId();
 
       expect(appId).toMatch(Utils.guidRegex);
     });
 
-    it.each([null, undefined])("stores the new guid when %s", async (value) => {
-      fakeStorageService.internalUpdateStore({ [APP_ID_KEY]: value });
-
+    it("stores a new id under the same key and in the same format", async () => {
       const appId = await sut.getAppId();
 
-      expect(fakeStorageService.mock.save).toHaveBeenCalledWith(APP_ID_KEY, appId, undefined);
+      expect(await existingStorage.get(APP_ID_KEY)).toBe(appId);
     });
-  });
-
-  describe("getAnonymousAppId", () => {
-    it("returns the existing appId when it exists", async () => {
-      fakeStorageService.internalUpdateStore({ [ANONYMOUS_APP_ID_KEY]: "existingAppId" });
-
-      const appId = await sut.getAnonymousAppId();
-
-      expect(appId).toBe("existingAppId");
-    });
-
-    it("creates a new anonymousAppId only once", async () => {
-      fakeStorageService.internalUpdateStore({ [ANONYMOUS_APP_ID_KEY]: null });
-
-      const appIds: string[] = [];
-      const promises = [async () => appIds.push(await sut.getAnonymousAppId())];
-      promises.push(async () => appIds.push(await sut.getAnonymousAppId()));
-      await Promise.all(promises);
-
-      expect(appIds[0]).toBe(appIds[1]);
-    });
-
-    it.each([null, undefined])("returns a new appId when it does not exist", async (value) => {
-      fakeStorageService.internalUpdateStore({ [ANONYMOUS_APP_ID_KEY]: value });
-
-      const appId = await sut.getAnonymousAppId();
-
-      expect(appId).toMatch(Utils.guidRegex);
-    });
-
-    it.each([null, undefined])(
-      "stores the new guid when it an existing one is not found",
-      async (value) => {
-        fakeStorageService.internalUpdateStore({ [ANONYMOUS_APP_ID_KEY]: value });
-
-        const appId = await sut.getAnonymousAppId();
-
-        expect(fakeStorageService.mock.save).toHaveBeenCalledWith(
-          ANONYMOUS_APP_ID_KEY,
-          appId,
-          undefined,
-        );
-      },
-    );
   });
 });
