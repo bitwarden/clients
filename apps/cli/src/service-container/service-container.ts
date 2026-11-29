@@ -117,7 +117,11 @@ import { GovModeService } from "@bitwarden/common/platform/abstractions/gov-mode
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { SecureStorageCapability } from "@bitwarden/common/platform/capabilities/secure-storage.capability";
+import {
+  SecureStorageCapability,
+  SecureStorageStatusReason,
+  UnsupportedSecureStorageCapability,
+} from "@bitwarden/common/platform/capabilities/secure-storage.capability";
 import {
   DefaultSystemNotificationsCapability,
   SystemNotificationsCapability,
@@ -606,7 +610,10 @@ export class ServiceContainer {
     this.tokenService = new TokenService(
       this.singleUserStateProvider,
       this.globalStateProvider,
-      this.platformUtilsService.supportsSecureStorage(),
+      // The CLI keeps its tokens in the data file, as it always has. Its registered capability
+      // reports session-protected storage, which is not where tokens belong, so the token
+      // service is told explicitly that secure storage is not used for them here.
+      new UnsupportedSecureStorageCapability(SecureStorageStatusReason.DisabledForInstallation),
       this.secureStorageService,
       this.encryptService,
       this.logService,
