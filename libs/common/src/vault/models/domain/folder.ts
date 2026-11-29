@@ -10,6 +10,7 @@ import { FolderView } from "../view/folder.view";
 export class Folder extends Domain {
   id: string = "";
   name: EncString = new EncString("");
+  icon?: EncString | null;
   revisionDate: Date = new Date();
 
   constructor(obj?: FolderData) {
@@ -20,11 +21,17 @@ export class Folder extends Domain {
 
     this.id = obj.id;
     this.name = new EncString(obj.name);
+    this.icon = obj.icon == null ? undefined : new EncString(obj.icon);
     this.revisionDate = new Date(obj.revisionDate);
   }
 
   decrypt(key: SymmetricCryptoKey): Promise<FolderView> {
-    return this.decryptObj<Folder, FolderView>(this, new FolderView(this), ["name"], key);
+    return this.decryptObj<Folder, FolderView>(
+      this,
+      new FolderView(this),
+      this.icon == null ? ["name"] : ["name", "icon"],
+      key,
+    );
   }
 
   async decryptWithKey(
@@ -42,6 +49,10 @@ export class Folder extends Domain {
       console.error("[Folder] Error decrypting folder", e);
       throw e;
     }
+    if (this.icon != null) {
+      // A missing or unreadable icon must not prevent the folder from opening.
+      folderView.icon = await encryptService.decryptString(this.icon, key).catch(() => undefined);
+    }
     return folderView;
   }
 
@@ -53,6 +64,7 @@ export class Folder extends Domain {
     const folder = new Folder();
     folder.id = obj.id;
     folder.name = EncString.fromJSON(obj.name);
+    folder.icon = obj.icon == null ? undefined : EncString.fromJSON(obj.icon);
     folder.revisionDate = new Date(obj.revisionDate);
     return folder;
   }

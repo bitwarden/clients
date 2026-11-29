@@ -56,7 +56,7 @@
       class="tw-cursor-pointer"
       (click)="onCellActivate(row, $event)"
     >
-      <bit-icon-tile slot="start" icon="bwi-folder" size="sm" aria-hidden="true" />
+      <bit-icon-tile slot="start" [icon]="resolveFolderIcon(row.icon)" size="sm" aria-hidden="true" />
       <!-- An anchor, not just the row click, so keyboard users can reach the folder and middle- and
            right-click behave as expected on the name. -->
       <a

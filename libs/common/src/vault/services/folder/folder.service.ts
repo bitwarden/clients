@@ -100,10 +100,11 @@ export class FolderService implements InternalFolderServiceAbstraction {
   }
 
   // TODO: This should be moved to EncryptService or something
-  async encrypt(model: FolderView, key: SymmetricCryptoKey): Promise<Folder> {
+  async encrypt(model: FolderView, key: SymmetricCryptoKey, icon?: string | null): Promise<Folder> {
     const folder = new Folder();
     folder.id = model.id;
     folder.name = await this.encryptService.encryptString(model.name, key);
+    folder.icon = icon == null ? icon : await this.encryptService.encryptString(icon, key);
     return folder;
   }
 
@@ -243,7 +244,7 @@ export class FolderService implements InternalFolderServiceAbstraction {
         // Filter out "No folder"
         .filter((folder) => !Utils.isNullOrEmpty(folder.id))
         .map(async (folder) => {
-          const encryptedFolder = await this.encrypt(folder, newUserKey);
+          const encryptedFolder = await this.encrypt(folder, newUserKey, folder.icon);
           return new FolderWithIdRequest(encryptedFolder);
         }),
     );

@@ -7,6 +7,7 @@ import { ITreeNodeObject } from "../domain/tree-node";
 export class FolderView implements View, ITreeNodeObject {
   id: string = "";
   name: string = "";
+  icon?: string;
   revisionDate: Date;
 
   constructor(f?: Folder) {
@@ -23,6 +24,7 @@ export class FolderView implements View, ITreeNodeObject {
     const folderView = new FolderView();
     folderView.id = obj.id ?? "";
     folderView.name = obj.name ?? "";
+    folderView.icon = obj.icon;
     if (obj.revisionDate != null) {
       folderView.revisionDate = new Date(obj.revisionDate);
     }

@@ -239,6 +239,23 @@ describe("Folder Service", () => {
       expect(result[0]).toMatchObject({ id: "1", name: "Re-encrypted Folder" });
     });
 
+    it("re-encrypts the folder icon with the new user key", async () => {
+      const stored = folderData("1");
+      stored.icon = "stored-icon";
+      folderState.nextState({ "1": stored });
+      encryptService.decryptString.mockImplementation(async (encrypted) =>
+        encrypted.encryptedString === stored.icon ? "briefcase" : "Folder",
+      );
+      encryptService.encryptString.mockImplementation(async (plaintext) =>
+        new EncString(plaintext === "briefcase" ? "rotated-icon" : "rotated-name"),
+      );
+
+      const result = await folderService.getRotatedData(originalUserKey, newUserKey, mockUserId);
+
+      expect(result[0]).toMatchObject({ id: "1", name: "rotated-name", icon: "rotated-icon" });
+      expect(encryptService.encryptString).toHaveBeenCalledWith("briefcase", newUserKey);
+    });
+
     it("filters out 'No Folder' entries with null/empty id", async () => {
       const result = await folderService.getRotatedData(originalUserKey, newUserKey, mockUserId);
 

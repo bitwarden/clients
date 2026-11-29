@@ -4,10 +4,12 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
+import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
@@ -43,6 +45,7 @@ describe("AddEditFolderDialogComponent", () => {
   };
 
   let vfo1Enabled$: BehaviorSubject<boolean>;
+  let serverConfig$: BehaviorSubject<{ featureStates: { folderIcons: boolean } }>;
   let folders$: BehaviorSubject<FolderView[]>;
   let showCallout$: BehaviorSubject<boolean>;
   const nudgesService = mock<NudgesService>();
@@ -52,6 +55,7 @@ describe("AddEditFolderDialogComponent", () => {
 
   beforeEach(async () => {
     vfo1Enabled$ = new BehaviorSubject<boolean>(false);
+    serverConfig$ = new BehaviorSubject({ featureStates: { folderIcons: false } });
     // Shared across specs; the edit variant sets it and would otherwise leak into later tests.
     delete dialogData.editFolderConfig;
     delete dialogData.parentFolderId;
@@ -90,7 +94,11 @@ describe("AddEditFolderDialogComponent", () => {
         { provide: ToastService, useValue: { showToast } },
         { provide: DIALOG_DATA, useValue: dialogData },
         { provide: DialogRef, useValue: dialogRef },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => vfo1Enabled$ } },
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => vfo1Enabled$, serverConfig$ } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { getClientType: () => ClientType.Desktop },
+        },
       ],
     })
       .overrideProvider(DialogService, { useValue: { openSimpleDialog } })
@@ -99,6 +107,29 @@ describe("AddEditFolderDialogComponent", () => {
     fixture = TestBed.createComponent(AddEditFolderDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it("omits an icon change when the server does not advertise support", async () => {
+    component.folderForm.controls.name.setValue("New Folder");
+    const icon = component.folderForm.controls.icon;
+    icon.setValue("star");
+    icon.markAsDirty();
+
+    await component.submit();
+
+    expect(encrypt).toHaveBeenCalledWith(expect.objectContaining({ name: "New Folder" }), "");
+  });
+
+  it.each(["star", null])("passes an explicit icon change (%s) to encryption", async (value) => {
+    serverConfig$.next({ featureStates: { folderIcons: true } });
+    component.folderForm.controls.name.setValue("Personal");
+    const icon = component.folderForm.controls.icon;
+    icon.setValue(value);
+    icon.markAsDirty();
+
+    await component.submit();
+
+    expect(encrypt).toHaveBeenCalledWith(expect.objectContaining({ name: "Personal" }), "", value);
   });
 
   describe("new folder", () => {
