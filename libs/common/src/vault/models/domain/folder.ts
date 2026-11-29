@@ -51,7 +51,7 @@ export class Folder extends Domain {
     }
     if (this.icon != null) {
       // A missing or unreadable icon must not prevent the folder from opening.
-      folderView.icon = await encryptService.decryptString(this.icon, key).catch(() => undefined);
+      folderView.icon = await encryptService.decryptString(this.icon, key).catch((): undefined => undefined);
     }
     return folderView;
   }
