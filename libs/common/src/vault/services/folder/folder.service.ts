@@ -104,7 +104,11 @@ export class FolderService implements InternalFolderServiceAbstraction {
     const folder = new Folder();
     folder.id = model.id;
     folder.name = await this.encryptService.encryptString(model.name, key);
-    folder.icon = icon == null ? icon : await this.encryptService.encryptString(icon, key);
+    if (icon === null) {
+      folder.icon = null;
+    } else if (icon !== undefined) {
+      folder.icon = await this.encryptService.encryptString(icon, key);
+    }
     return folder;
   }
 
