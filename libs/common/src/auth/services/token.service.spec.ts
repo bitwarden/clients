@@ -1,11 +1,12 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { MockProxy, mock } from "jest-mock-extended";
-import { firstValueFrom } from "rxjs";
+import { BehaviorSubject, Observable, firstValueFrom, of } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { CsprngArray, EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { PureCrypto } from "@bitwarden/sdk-internal";
+import { SecureStorage } from "@bitwarden/storage-core";
 
 import { FakeSingleUserStateProvider, FakeGlobalStateProvider } from "../../../spec";
 import {
@@ -16,7 +17,10 @@ import {
 import { LogService } from "../../platform/abstractions/log.service";
 import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { AbstractStorageService } from "../../platform/abstractions/storage.service";
+import { CapabilityStatus } from "../../platform/capabilities/platform-capability";
+import { SecureStorageCapability } from "../../platform/capabilities/secure-storage.capability";
 import { StorageLocation } from "../../platform/enums";
+import { SupportStatus } from "../../platform/misc/support-status";
 import { StorageOptions } from "../../platform/models/domain/storage-options";
 import { UserId } from "../../types/guid";
 import { LogoutReason } from "../logout";
@@ -3213,12 +3217,57 @@ describe("TokenService", () => {
     });
   });
 
+  describe("secure storage capability status", () => {
+    const supported = CapabilityStatus.supported(mock<SecureStorage>());
+
+    const locationFor = (status: SupportStatus<SecureStorage>) =>
+      (createTokenServiceWithStatus(of(status)) as any).determineStorageLocation(
+        diskVaultTimeoutAction,
+        diskVaultTimeout,
+        true,
+      );
+
+    it("uses secure storage when the status is supported", async () => {
+      expect(await locationFor(supported)).toEqual(TokenStorageLocation.SecureStorage);
+    });
+
+    it.each([
+      CapabilityStatus.needsConfiguration("protecting-key-required"),
+      CapabilityStatus.unavailable("temporarily-unreachable"),
+      CapabilityStatus.notSupported("no-protected-storage"),
+    ])("uses disk when the status is $type", async (status) => {
+      expect(await locationFor(status)).toEqual(TokenStorageLocation.Disk);
+    });
+
+    it("keeps the location it first resolved when the status later changes", async () => {
+      const status$ = new BehaviorSubject<SupportStatus<SecureStorage>>(supported);
+      const sut = createTokenServiceWithStatus(status$) as any;
+
+      await sut.determineStorageLocation(diskVaultTimeoutAction, diskVaultTimeout, true);
+      status$.next(CapabilityStatus.notSupported("no-protected-storage"));
+
+      expect(
+        await sut.determineStorageLocation(diskVaultTimeoutAction, diskVaultTimeout, true),
+      ).toEqual(TokenStorageLocation.SecureStorage);
+    });
+  });
+
   // Helpers
   function createTokenService(supportsSecureStorage: boolean) {
+    return createTokenServiceWithStatus(
+      of(
+        supportsSecureStorage
+          ? CapabilityStatus.supported(mock<SecureStorage>())
+          : CapabilityStatus.notSupported("no-protected-storage"),
+      ),
+    );
+  }
+
+  function createTokenServiceWithStatus(status$: Observable<SupportStatus<SecureStorage>>) {
     return new TokenService(
       singleUserStateProvider,
       globalStateProvider,
-      supportsSecureStorage,
+      { status$ } as SecureStorageCapability,
       secureStorageService,
       encryptService,
       logService,

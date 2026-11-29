@@ -20,6 +20,7 @@ import {
 import { LogService } from "../../platform/abstractions/log.service";
 import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { AbstractStorageService } from "../../platform/abstractions/storage.service";
+import { SecureStorageCapability } from "../../platform/capabilities/secure-storage.capability";
 import { StorageLocation } from "../../platform/enums";
 import { Utils } from "../../platform/misc/utils";
 import { StorageOptions } from "../../platform/models/domain/storage-options";
@@ -137,18 +138,32 @@ export class TokenService implements TokenServiceAbstraction {
 
   private activeUserIdGlobalState: GlobalState<UserId>;
 
+  private secureStorageSupport: Promise<boolean> | undefined;
+
   constructor(
     // Note: we cannot use ActiveStateProvider because if we ever want to inject
     // this service into the AccountService, we will make a circular dependency
     private singleUserStateProvider: SingleUserStateProvider,
     private globalStateProvider: GlobalStateProvider,
-    private readonly platformSupportsSecureStorage: boolean,
+    private readonly secureStorageCapability: SecureStorageCapability,
     private secureStorageService: AbstractStorageService,
     private encryptService: EncryptService,
     private logService: LogService,
     private logoutCallback: (logoutReason: LogoutReason, userId?: string) => Promise<void>,
   ) {
     this.initializeState();
+  }
+
+  /**
+   * Whether tokens may be kept in secure storage. Only a `supported` status counts; every other
+   * status keeps tokens where a client without secure storage keeps them. The status is read once,
+   * on first use, so the storage location cannot change while this service is alive.
+   */
+  private platformSupportsSecureStorage(): Promise<boolean> {
+    this.secureStorageSupport ??= firstValueFrom(this.secureStorageCapability.status$).then(
+      (status) => status.type === "supported",
+    );
+    return this.secureStorageSupport;
   }
 
   hasAccessToken$(userId: UserId): Observable<boolean> {
@@ -275,7 +290,7 @@ export class TokenService implements TokenServiceAbstraction {
   }
 
   private async getOrCreateAccessTokenKey(userId: UserId): Promise<AccessTokenKey> {
-    if (!this.platformSupportsSecureStorage) {
+    if (!(await this.platformSupportsSecureStorage())) {
       throw new Error("Platform does not support secure storage. Cannot obtain access token key.");
     }
 
@@ -461,7 +476,7 @@ export class TokenService implements TokenServiceAbstraction {
 
     // When secure storage is supported, clear the encryption key from secure storage.
     // When not supported (e.g., portable builds), tokens are stored on disk and this step is skipped.
-    if (this.platformSupportsSecureStorage) {
+    if (await this.platformSupportsSecureStorage()) {
       // Always clear the access token key when clearing the access token.
       // The next set of the access token will create a new access token key.
       await this.clearAccessTokenKey(userId);
@@ -505,7 +520,7 @@ export class TokenService implements TokenServiceAbstraction {
     // When platformSupportsSecureStorage=true, tokens on disk are encrypted and require
     // decryption keys from secure storage. When false (e.g., portable builds), tokens are
     // stored on disk.
-    if (this.platformSupportsSecureStorage) {
+    if (await this.platformSupportsSecureStorage()) {
       let accessTokenKey: AccessTokenKey;
       try {
         accessTokenKey = await this.getAccessTokenKey(userId);
@@ -688,7 +703,7 @@ export class TokenService implements TokenServiceAbstraction {
       return refreshTokenDisk;
     }
 
-    if (this.platformSupportsSecureStorage) {
+    if (await this.platformSupportsSecureStorage()) {
       try {
         const refreshTokenSecureStorage = await this.getStringFromSecureStorage(
           userId,
@@ -724,7 +739,7 @@ export class TokenService implements TokenServiceAbstraction {
     // we can't determine storage location w/out vaultTimeoutAction and vaultTimeout
     // but we can simply clear all locations to avoid the need to require those parameters
 
-    if (this.platformSupportsSecureStorage) {
+    if (await this.platformSupportsSecureStorage()) {
       await this.secureStorageService.remove(
         `${userId}${this.refreshTokenSecureStorageKey}`,
         this.getSecureStorageOptions(userId),
@@ -1200,7 +1215,7 @@ export class TokenService implements TokenServiceAbstraction {
       // Secure storage (e.g., OS credential manager) is preferred when available.
       // Desktop portable builds set platformSupportsSecureStorage=false to store tokens
       // on disk for portability across machines.
-      if (useSecureStorage && this.platformSupportsSecureStorage) {
+      if (useSecureStorage && (await this.platformSupportsSecureStorage())) {
         return TokenStorageLocation.SecureStorage;
       }
 

@@ -269,6 +269,7 @@ import { SystemService } from "@bitwarden/common/platform/abstractions/system.se
 import { ValidationService as ValidationServiceAbstraction } from "@bitwarden/common/platform/abstractions/validation.service";
 import { ActionsService } from "@bitwarden/common/platform/actions";
 import { UnsupportedActionsService } from "@bitwarden/common/platform/actions/unsupported-actions.service";
+import { SecureStorageCapability } from "@bitwarden/common/platform/capabilities/secure-storage.capability";
 import {
   DefaultSystemNotificationsCapability,
   SystemNotificationsCapability,
@@ -916,7 +917,7 @@ const safeProviders: SafeProvider[] = [
     deps: [
       SingleUserStateProvider,
       GlobalStateProvider,
-      SUPPORTS_SECURE_STORAGE,
+      SecureStorageCapability,
       SECURE_STORAGE,
       EncryptService,
       LogService,
