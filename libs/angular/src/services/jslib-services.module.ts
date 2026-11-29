@@ -449,6 +449,7 @@ import {
   DefaultStateProvider,
   DefaultStateService,
 } from "@bitwarden/state-internal";
+import { VaultStorage } from "@bitwarden/storage-core";
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 import {
   AutoUnlockService,
@@ -594,7 +595,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: AppIdServiceAbstraction,
     useClass: AppIdService,
-    deps: [OBSERVABLE_DISK_STORAGE, LogService],
+    deps: [VaultStorage, LogService],
   }),
   safeProvider({
     provide: AuditServiceAbstraction,

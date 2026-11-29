@@ -412,7 +412,10 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AppIdService,
-    useClass: DefaultAppIdService,
+    // The web vault keeps its application id in local storage so it survives the browser session,
+    // unlike the session-backed `VaultStorage` registered above. Same contract, different area.
+    useFactory: (localStorage: AbstractStorageService, logService: LogService) =>
+      new DefaultAppIdService(new WebVaultStorage(localStorage), logService),
     deps: [OBSERVABLE_DISK_LOCAL_STORAGE, LogService],
   }),
   safeProvider({
