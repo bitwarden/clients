@@ -46,7 +46,10 @@ import { AutoFillConstants } from "./autofill-constants";
 import { ShadowHostHydrationTracker } from "./shadow-host-hydration-tracker";
 
 type ResolveFieldTarget = {
-  selectorAlternatives: string[];
+  // Each alternative is either a single selector or a multi-input group of
+  // selectors (e.g. a one-time code split across inputs). Matches the canonical
+  // FormFields shape in libs/common/src/autofill/types.
+  selectorAlternatives: (string | string[])[];
   fieldType: AutofillTargetingRuleType;
   formCategory?: FormPurposeCategory;
 };
@@ -78,6 +81,13 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   private ruleFailureFallback: boolean | undefined = undefined;
   private ruleQualificationResult: QualificationResult | undefined = undefined;
   private ruleQualificationService?: RuleQualificationService;
+  // Flipped true when this frame's own `getPageDetails` call resolves page
+  // details (targeted, heuristic, or bypass). Not flipped by
+  // `applyExternalTargetedFields`, which resolves using a parent frame's
+  // rule. Reset on cache-clear and on navigation. Read by the child-frame
+  // fallback handler to skip a redundant bypass when the parent dispatched
+  // to a frame that already filled from its own rule.
+  private resolvedFields = false;
   private _autofillFormElements: AutofillFormElements = new Map();
   private autofillFieldElements: AutofillFieldElements = new Map();
   private autofillFieldsByOpid: Map<string, FormFieldElement> = new Map();
@@ -328,7 +338,11 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
     if (targetingRules != null) {
       if (targetingRules.length === 0) {
-        // Blocklisted; return empty page details, skip heuristics
+        // Blocklisted; return empty page details, skip heuristics. Flipping
+        // the flag keeps the child-frame fallback handler from running a
+        // bypass that would clear `pageTargetingRules` and override the
+        // blocklist.
+        this.resolvedFields = true;
         return this.getFormattedPageDetails({}, []);
       }
       return this.getTargetedPageDetails(targetingRules);
@@ -371,6 +385,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.domRecentlyMutated = false;
     const pageDetails = this.getFormattedPageDetails(autofillFormsData, autofillFieldsData);
     this.setupOverlayListeners(pageDetails);
+    this.resolvedFields = true;
 
     return pageDetails;
   }
@@ -388,7 +403,13 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   async collectHeuristicPageDetailsBypass(
     cachedInScopeForms?: InScopeFormsDetection,
   ): Promise<AutofillPageDetails> {
-    this.pageTargetingRules = null;
+    // Only pin to null when the envelope was already fetched. For the
+    // iframe-dispatched fallback path the child may not have fetched its own
+    // envelope yet; preserving `undefined` keeps the next `getPageDetails`
+    // honoring the child's own blocklist entry.
+    if (this.pageTargetingRules !== undefined) {
+      this.pageTargetingRules = null;
+    }
     this.autofillFieldElements.clear();
     this.autofillFieldsByOpid.clear();
     return this.runHeuristicCollection();
@@ -396,6 +417,17 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
   setRuleQualificationService(ruleQualificationService: RuleQualificationService): void {
     this.ruleQualificationService = ruleQualificationService;
+  }
+
+  hasResolvedTargetedFields(): boolean {
+    return this.resolvedFields;
+  }
+
+  async handleRunFillAssistHeuristicFallback(): Promise<void> {
+    if (this.resolvedFields) {
+      return;
+    }
+    await this.collectHeuristicPageDetailsBypass();
   }
 
   /**
@@ -483,7 +515,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    */
   private getTargetedPageDetails(forms: FormContent[]): AutofillPageDetails {
     const targets: ResolveFieldTarget[] = forms.flatMap((form) =>
-      (Object.entries(form.fields) as Array<[AutofillTargetingRuleType, string[]]>)
+      (Object.entries(form.fields) as Array<[AutofillTargetingRuleType, (string | string[])[]]>)
         .filter(([, alternatives]) => alternatives?.length)
         .map(([fieldType, selectorAlternatives]) => ({
           fieldType,
@@ -509,6 +541,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         this.getFormattedAutofillFieldsData(),
       );
       this.setupOverlayListeners(cachedPageDetails);
+      this.resolvedFields = true;
       return cachedPageDetails;
     }
 
@@ -519,6 +552,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
      */
     const pageDetails = this.getFormattedPageDetails({}, localFields);
     this.setupOverlayListeners(pageDetails);
+    this.resolvedFields = true;
 
     return pageDetails;
   }
@@ -604,52 +638,121 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         continue;
       }
 
-      for (const selector of selectorAlternatives) {
-        if (typeof selector !== "string") {
-          continue;
-        }
+      for (const selectorOrGroup of selectorAlternatives) {
+        // An alternative is either a single selector (string) or a multi-input
+        // group (string[]). Example: a 6-digit one-time code split across
+        // inputs. Normalize to a group so the resolution logic is uniform.
+        const groupSelectors = Array.isArray(selectorOrGroup) ? selectorOrGroup : [selectorOrGroup];
+        const isMultiInputGroup = groupSelectors.length > 1;
+        let matchedInThisAlternative = 0;
 
-        // Check whether this selector crosses an iframe boundary before
-        // trying to resolve it locally.
-        const iframeCrossing = this.domQueryService.findIframeCrossing(selector);
-        if (iframeCrossing) {
-          const { iframeElement, innerSelector } = iframeCrossing;
-          const iframeSrc = iframeElement.contentDocument?.location?.href || iframeElement.src;
-          // Empty src (srcdoc, about:blank) is deferred — see routing/scope notes.
-          if (iframeSrc) {
-            if (!iframeTargets.has(iframeSrc)) {
-              iframeTargets.set(iframeSrc, []);
+        for (const selector of groupSelectors) {
+          if (typeof selector !== "string") {
+            continue;
+          }
+
+          // An iframe-piercing selector is always resolved via routing; local
+          // resolution is never attempted on the same selector, even when the
+          // iframe isn't reachable (srcdoc, about:blank). The counter only
+          // increments on a routed selector so a group of unroutable crossings
+          // still falls through to the next alternative.
+          const iframeCrossing = this.domQueryService.findIframeCrossing(selector);
+          if (iframeCrossing) {
+            if (
+              this.tryRouteIframeCrossing(iframeCrossing, fieldType, formCategory, iframeTargets)
+            ) {
+              matchedInThisAlternative++;
             }
-            iframeTargets.get(iframeSrc)!.push({
-              selector: innerSelector,
+            continue;
+          }
+
+          // Group members share a target index; a group suffix keeps each
+          // member's opid unique. Single-selector targets keep the original
+          // opid shape.
+          const groupSuffix = isMultiInputGroup ? `_${matchedInThisAlternative}` : "";
+          if (
+            this.tryResolveLocalSelector(
+              selector,
+              targetIndex,
               fieldType,
               formCategory,
-            });
+              groupSuffix,
+              localFields,
+            )
+          ) {
+            matchedInThisAlternative++;
           }
-          break;
         }
 
-        // No iframe boundary — resolve locally (direct element or shadow DOM).
-        const matchedElement = this.domQueryService.queryDeepSelector(selector);
-        if (matchedElement) {
-          const fieldId = `targeted_field_${targetIndex}_${fieldType}`;
-          const formFieldElement = matchedElement as ElementWithOpId<FormFieldElement>;
-          formFieldElement.opid = fieldId;
-
-          const autofillField = this.buildTargetedAutofillField(
-            formFieldElement,
-            fieldType,
-            localFields.length,
-            formCategory,
-          );
-          localFields.push(autofillField);
-          this.cacheAutofillFieldElement(localFields.length - 1, formFieldElement, autofillField);
+        if (matchedInThisAlternative > 0) {
           break;
         }
       }
     }
 
     return { localFields, iframeTargets };
+  }
+
+  /**
+   * Queues an iframe-crossing selector for routing to the target frame's
+   * content script. Returns true when the iframe reports a routable `src`
+   * (so the caller can count a successful match). An iframe with an empty
+   * src (srcdoc, about:blank) is deferred — returns false without routing.
+   * The caller is responsible for not falling back to local resolution on
+   * an iframe-crossing selector regardless of this return value.
+   */
+  private tryRouteIframeCrossing(
+    iframeCrossing: { iframeElement: HTMLIFrameElement; innerSelector: string },
+    fieldType: AutofillTargetingRuleType,
+    formCategory: FormPurposeCategory | undefined,
+    iframeTargets: Map<string, IframeTargetedField[]>,
+  ): boolean {
+    const { iframeElement, innerSelector } = iframeCrossing;
+    const iframeSrc = iframeElement.contentDocument?.location?.href || iframeElement.src;
+    if (!iframeSrc) {
+      return false;
+    }
+    if (!iframeTargets.has(iframeSrc)) {
+      iframeTargets.set(iframeSrc, []);
+    }
+    iframeTargets.get(iframeSrc)!.push({
+      selector: innerSelector,
+      fieldType,
+      formCategory,
+    });
+    return true;
+  }
+
+  /**
+   * Resolves the selector locally (direct element or shadow DOM). On a match,
+   * stamps the element's opid, builds a targeted AutofillField, and caches it.
+   * Returns true on a match, false otherwise.
+   */
+  private tryResolveLocalSelector(
+    selector: string,
+    targetIndex: number,
+    fieldType: AutofillTargetingRuleType,
+    formCategory: FormPurposeCategory | undefined,
+    groupSuffix: string,
+    localFields: AutofillField[],
+  ): boolean {
+    const matchedElement = this.domQueryService.queryDeepSelector(selector);
+    if (!matchedElement) {
+      return false;
+    }
+    const fieldId = `targeted_field_${targetIndex}_${fieldType}${groupSuffix}`;
+    const formFieldElement = matchedElement as ElementWithOpId<FormFieldElement>;
+    formFieldElement.opid = fieldId;
+
+    const autofillField = this.buildTargetedAutofillField(
+      formFieldElement,
+      fieldType,
+      localFields.length,
+      formCategory,
+    );
+    localFields.push(autofillField);
+    this.cacheAutofillFieldElement(localFields.length - 1, formFieldElement, autofillField);
+    return true;
   }
 
   /**
@@ -660,6 +763,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.pageTargetingRules = undefined;
     this.ruleFailureFallback = undefined;
     this.ruleQualificationResult = undefined;
+    this.resolvedFields = false;
   }
 
   /**
@@ -1690,6 +1794,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.pageTargetingRules = undefined;
     this.ruleFailureFallback = undefined;
     this.ruleQualificationResult = undefined;
+    this.resolvedFields = false;
 
     this.clearFieldCache();
 
