@@ -5,19 +5,17 @@ import { FormBuilder, Validators } from "@angular/forms";
 import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 
+import {
+  WebauthnLoginAdminService,
+  WebauthnLoginCredentialView,
+} from "@bitwarden/angular/auth/webauthn-keys-rotation";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { WebAuthnLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/webauthn/webauthn-login.service.abstraction";
 import { WebAuthnLoginCredentialAssertionOptionsView } from "@bitwarden/common/auth/models/view/webauthn-login/webauthn-login-credential-assertion-options.view";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { Verification } from "@bitwarden/common/auth/types/verification";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
-import { DIALOG_DATA, DialogConfig, DialogRef } from "@bitwarden/components";
-// FIXME: remove `src` and fix import
-// eslint-disable-next-line no-restricted-imports
-import { DialogService } from "@bitwarden/components/src/dialog/dialog.service";
-
-import { WebauthnLoginAdminService } from "../../../core/services/webauthn-login/webauthn-login-admin.service";
-import { WebauthnLoginCredentialView } from "../../../core/views/webauthn-login-credential.view";
+import { DIALOG_DATA, DialogConfig, DialogRef, DialogService } from "@bitwarden/components";
 
 export interface EnableEncryptionDialogParams {
   credentialId: string;

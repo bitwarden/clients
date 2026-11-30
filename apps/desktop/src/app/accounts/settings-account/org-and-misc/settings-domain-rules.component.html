@@ -1,0 +1,165 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-domain-rules-header">
+    <h3
+      id="settings-domain-rules-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "domainRules" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      @if (loading()) {
+        <div
+          class="tw-p-4"
+          id="settings-row-domainRules"
+          data-testid="settings-domain-rules-loading"
+        >
+          <bit-icon name="bwi-spinner" class="bwi-spin tw-text-fg-body-subtle" />
+          <span class="tw-sr-only">{{ "loading" | i18n }}</span>
+        </div>
+      } @else if (loadFailed()) {
+        <div class="tw-p-4" id="settings-row-domainRules" data-testid="settings-domain-rules-error">
+          <bit-callout type="danger" [title]="null">
+            {{ "errorOccurred" | i18n }}
+          </bit-callout>
+          <button
+            type="button"
+            id="settings-domain-rules_button_retry"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            class="tw-mt-4"
+            [bitAction]="reload"
+          >
+            {{ "tryAgain" | i18n }}
+          </button>
+        </div>
+      } @else {
+        <div class="tw-p-4" id="settings-row-domainRules">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "customEqDomains" | i18n }}
+          </div>
+          <p class="tw-mb-4 tw-text-sm tw-text-fg-body-subtle">{{ "domainRulesDesc" | i18n }}</p>
+          @for (control of customDomains.controls; track control; let i = $index) {
+            <div
+              class="tw-mb-4 tw-flex tw-items-start tw-gap-2"
+              data-testid="settings-custom-domain"
+            >
+              <bit-form-field disableMargin class="tw-flex-1">
+                <bit-label>{{ "customDomainX" | i18n: i + 1 }}</bit-label>
+                <textarea
+                  bitInput
+                  rows="2"
+                  [id]="'settings-domain-rules_textarea_custom-' + i"
+                  [formControl]="control"
+                  [placeholder]="('ex' | i18n) + ' google.com, gmail.com'"
+                ></textarea>
+              </bit-form-field>
+              <button
+                type="button"
+                [id]="'settings-domain-rules_button_remove-' + i"
+                bitIconButton="bwi-minus-circle"
+                buttonType="dangerGhost"
+                class="tw-mt-6"
+                [label]="'removeCustomDomainVfo1' | i18n: i + 1"
+                (click)="removeCustomDomain(i)"
+              ></button>
+            </div>
+          }
+          <button
+            type="button"
+            id="settings-domain-rules_button_add"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            (click)="addCustomDomain()"
+          >
+            {{ "addCustomDomain" | i18n }}
+          </button>
+          <p class="tw-mb-0 tw-mt-2 tw-text-xs tw-text-fg-body-subtle">
+            {{ "newCustomDomainDesc" | i18n }}
+          </p>
+        </div>
+
+        @if (globalDomains().length > 0) {
+          <div class="tw-p-4" id="settings-row-domainRulesGlobal">
+            <button
+              type="button"
+              id="settings-domain-rules_button_toggle-global"
+              class="tw-flex tw-w-full tw-cursor-pointer tw-items-center tw-justify-between tw-gap-4 tw-border-none tw-bg-transparent tw-p-0 tw-text-start"
+              aria-controls="settings-domain-rules-global-list"
+              [attr.aria-expanded]="showGlobal()"
+              (click)="toggleGlobal()"
+            >
+              <span bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+                {{ "globalEqDomains" | i18n }}
+              </span>
+              <bit-icon
+                [name]="showGlobal() ? 'bwi-angle-up' : 'bwi-angle-down'"
+                class="tw-text-fg-body-subtle"
+              />
+            </button>
+            <ul
+              id="settings-domain-rules-global-list"
+              class="tw-m-0 tw-mt-4 tw-list-none tw-divide-y tw-divide-solid tw-divide-border-base tw-p-0"
+              [hidden]="!showGlobal()"
+            >
+              @for (row of globalDomains(); track row.type; let i = $index) {
+                @let included = globalIncluded.at(i).value;
+                <li
+                  class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-py-3"
+                  data-testid="settings-global-domain"
+                >
+                  <bit-form-control disableMargin class="tw-min-w-0 tw-flex-1">
+                    <span class="tw-flex tw-items-center tw-gap-2">
+                      <bit-switch
+                        [id]="'settings-domain-rules_switch_global-' + row.type"
+                        [formControl]="globalIncluded.at(i)"
+                      />
+                      <span
+                        aria-hidden="true"
+                        class="tw-min-w-8 tw-text-sm tw-font-semibold"
+                        [class.tw-text-fg-brand]="included"
+                        [class.tw-text-fg-body-subtle]="!included"
+                        data-testid="settings-switch-state"
+                      >
+                        {{ (included ? "turnedOn" : "turnedOff") | i18n }}
+                      </span>
+                    </span>
+                    <bit-label>
+                      <span class="tw-break-all" [class.tw-line-through]="!included">{{
+                        row.domains
+                      }}</span>
+                    </bit-label>
+                  </bit-form-control>
+                  <button
+                    type="button"
+                    [id]="'settings-domain-rules_button_customize-' + row.type"
+                    bitIconButton="bwi-pencil-square"
+                    buttonType="subtleGhost"
+                    size="small"
+                    [label]="'customizeDomainVfo1' | i18n: row.domains"
+                    (click)="customizeGlobalDomain(i)"
+                  ></button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="tw-flex tw-justify-end tw-p-4">
+          <button
+            type="button"
+            id="settings-domain-rules_button_save"
+            bitButton
+            buttonType="primary"
+            size="small"
+            [bitAction]="save"
+          >
+            {{ "save" | i18n }}
+          </button>
+        </div>
+      }
+    </bit-card-segmented>
+  </div>
+}

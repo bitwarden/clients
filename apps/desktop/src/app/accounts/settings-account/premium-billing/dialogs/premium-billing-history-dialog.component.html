@@ -1,0 +1,124 @@
+<ng-template #invoiceTable let-invoices="invoices" let-emptyKey="emptyKey">
+  @if (invoices.length === 0) {
+    <p bitTypography="body2" class="tw-text-fg-body-subtle">{{ emptyKey | i18n }}</p>
+  } @else {
+    <bit-table>
+      <ng-template body>
+        @for (invoice of invoices; track invoice.id) {
+          <tr bitRow>
+            <td bitCell>{{ invoice.date | date: "mediumDate" }}</td>
+            <td bitCell>
+              <button
+                type="button"
+                bitLink
+                [id]="'premium-billing-history_button_view-invoice-' + invoice.id"
+                [attr.aria-label]="'viewInvoice' | i18n"
+                (click)="openInvoice(invoice, false)"
+              >
+                {{ "invoiceNumber" | i18n: invoice.number }}
+              </button>
+            </td>
+            <td bitCell>{{ invoice.amount | currency: "$" }}</td>
+            <td bitCell>{{ (invoice.paid ? "paid" : "unpaid") | i18n }}</td>
+            <td bitCell class="tw-text-end">
+              <button
+                type="button"
+                bitLink
+                [id]="'premium-billing-history_button_download-invoice-' + invoice.id"
+                (click)="openInvoice(invoice, true)"
+              >
+                {{ "downloadInvoice" | i18n }}
+              </button>
+            </td>
+          </tr>
+        }
+      </ng-template>
+    </bit-table>
+  }
+</ng-template>
+
+<bit-dialog
+  dialogSize="large"
+  [title]="'billingHistory' | i18n"
+  [loading]="loading() && !history()"
+>
+  <div bitDialogContent>
+    @if (error()) {
+      <bit-callout
+        type="danger"
+        [title]="null"
+        class="tw-mb-4 tw-block"
+        data-testid="billing-history-error"
+      >
+        {{ "billingHistoryUnavailableVfo1" | i18n }}
+      </bit-callout>
+    }
+    @if (history(); as h) {
+      <h3 bitTypography="h5" class="tw-mb-2">{{ "unpaid" | i18n }} {{ "invoices" | i18n }}</h3>
+      <ng-container
+        *ngTemplateOutlet="
+          invoiceTable;
+          context: { invoices: h.openInvoices, emptyKey: 'noUnpaidInvoices' }
+        "
+      />
+
+      <h3 bitTypography="h5" class="tw-mb-2 tw-mt-6">
+        {{ "paid" | i18n }} {{ "invoices" | i18n }}
+      </h3>
+      <ng-container
+        *ngTemplateOutlet="
+          invoiceTable;
+          context: { invoices: h.paidInvoices, emptyKey: 'noPaidInvoices' }
+        "
+      />
+
+      <h3 bitTypography="h5" class="tw-mb-2 tw-mt-6">{{ "transactions" | i18n }}</h3>
+      @if (h.transactions.length === 0) {
+        <p bitTypography="body2" class="tw-text-fg-body-subtle">{{ "noTransactions" | i18n }}</p>
+      } @else {
+        <bit-table>
+          <ng-template body>
+            @for (t of h.transactions; track $index) {
+              <tr bitRow>
+                <td bitCell>{{ t.createdDate | date: "mediumDate" }}</td>
+                <td bitCell>
+                  {{ (t.type === TransactionType.Refund ? "refundNoun" : "chargeNoun") | i18n }}
+                </td>
+                <td bitCell>{{ t.details }}</td>
+                <td bitCell [class.tw-line-through]="t.refunded">
+                  {{ t.amount | currency: "$" }}
+                </td>
+              </tr>
+            }
+          </ng-template>
+        </bit-table>
+      }
+      <p class="tw-mt-4 tw-text-xs tw-text-fg-body-subtle">
+        {{ "chargesStatement" | i18n: "BITWARDEN" }}
+      </p>
+    }
+  </div>
+  <ng-container bitDialogFooter>
+    @if (history()?.hasMore || error()) {
+      <button
+        id="premium-billing-history_button_load-more"
+        type="button"
+        bitButton
+        buttonType="secondary"
+        [loading]="loading()"
+        (click)="load()"
+      >
+        {{ (error() ? "tryAgain" : "loadMore") | i18n }}
+      </button>
+    }
+    <button
+      id="premium-billing-history_button_close"
+      type="button"
+      bitButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

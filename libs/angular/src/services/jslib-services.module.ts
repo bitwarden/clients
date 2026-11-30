@@ -144,6 +144,8 @@ import { DefaultAuthRequestAnsweringService } from "@bitwarden/common/auth/servi
 import { PendingAuthRequestsStateService } from "@bitwarden/common/auth/services/auth-request-answering/pending-auth-requests.state";
 import { AuthService } from "@bitwarden/common/auth/services/auth.service";
 import { AvatarService } from "@bitwarden/common/auth/services/avatar.service";
+import { ChangeEmailService } from "@bitwarden/common/auth/services/change-email/change-email.service";
+import { DefaultChangeEmailService } from "@bitwarden/common/auth/services/change-email/default-change-email.service";
 import { DefaultActiveUserAccessor } from "@bitwarden/common/auth/services/default-active-user.accessor";
 import { DevicesServiceImplementation } from "@bitwarden/common/auth/services/devices/devices.service.implementation";
 import { DevicesApiServiceImplementation } from "@bitwarden/common/auth/services/devices-api.service.implementation";
@@ -844,6 +846,18 @@ const safeProviders: SafeProvider[] = [
     provide: AvatarServiceAbstraction,
     useClass: AvatarService,
     deps: [ApiServiceAbstraction, StateProvider],
+  }),
+  safeProvider({
+    provide: ChangeEmailService,
+    useClass: DefaultChangeEmailService,
+    deps: [
+      ConfigService,
+      InternalMasterPasswordServiceAbstraction,
+      KdfConfigService,
+      ApiServiceAbstraction,
+      KeyService,
+      LegacyCompatKeyService,
+    ],
   }),
   safeProvider({
     provide: LogService,

@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
+import { FreeFamiliesPolicyService } from "@bitwarden/angular/billing/sponsored-families/free-families-policy.service";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -21,7 +22,6 @@ import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { HeaderModule } from "../../layouts/header/header.module";
-import { FreeFamiliesPolicyService } from "../services/free-families-policy.service";
 
 import { SponsoredFamiliesComponent } from "./sponsored-families.component";
 

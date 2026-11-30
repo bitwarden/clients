@@ -4,6 +4,19 @@ import { Component, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { lastValueFrom, Observable, firstValueFrom, switchMap, map } from "rxjs";
 
+import {
+  EmergencyAccessAddEditComponent,
+  EmergencyAccessAddEditDialogResult,
+  EmergencyAccessConfirmComponent,
+  EmergencyAccessConfirmDialogResult,
+  EmergencyAccessService,
+  EmergencyAccessStatusType,
+  EmergencyAccessTakeoverDialogComponent,
+  EmergencyAccessTakeoverDialogResultType,
+  EmergencyAccessType,
+  GranteeEmergencyAccess,
+  GrantorEmergencyAccess,
+} from "@bitwarden/angular/auth/emergency-access";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -24,26 +37,6 @@ import { BreadcrumbsModule, DialogService, ToastService } from "@bitwarden/compo
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared/shared.module";
-import { EmergencyAccessService } from "../../emergency-access";
-import { EmergencyAccessStatusType } from "../../emergency-access/enums/emergency-access-status-type";
-import { EmergencyAccessType } from "../../emergency-access/enums/emergency-access-type";
-import {
-  GranteeEmergencyAccess,
-  GrantorEmergencyAccess,
-} from "../../emergency-access/models/emergency-access";
-
-import {
-  EmergencyAccessConfirmComponent,
-  EmergencyAccessConfirmDialogResult,
-} from "./confirm/emergency-access-confirm.component";
-import {
-  EmergencyAccessAddEditComponent,
-  EmergencyAccessAddEditDialogResult,
-} from "./emergency-access-add-edit.component";
-import {
-  EmergencyAccessTakeoverDialogComponent,
-  EmergencyAccessTakeoverDialogResultType,
-} from "./takeover/emergency-access-takeover-dialog.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection

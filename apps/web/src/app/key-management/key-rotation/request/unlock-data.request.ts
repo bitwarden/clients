@@ -1,8 +1,7 @@
 import { OrganizationUserResetPasswordWithIdRequest } from "@bitwarden/admin-console/common";
+import { EmergencyAccessWithIdRequest } from "@bitwarden/angular/auth/emergency-access";
 import { DeviceKeysUpdateRequest } from "@bitwarden/common/auth/models/request/update-devices-trust.request";
 import { WebauthnRotateCredentialRequest } from "@bitwarden/common/auth/models/request/webauthn-rotate-credential.request";
-
-import { EmergencyAccessWithIdRequest } from "../../../auth/emergency-access/request/emergency-access-update.request";
 
 import { MasterPasswordUnlockDataRequest } from "./master-password-unlock-data.request";
 

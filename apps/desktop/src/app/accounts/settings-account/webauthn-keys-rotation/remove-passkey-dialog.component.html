@@ -1,0 +1,41 @@
+<form
+  [formGroup]="form"
+  [bitSubmit]="submit"
+  bit-dialog
+  dialogSize="default"
+  [title]="'removePasskey' | i18n"
+  [subtitle]="credential.name"
+  [loading]="loading()"
+>
+  <ng-container bitDialogContent>
+    <bit-callout type="warning" data-testid="remove-passkey-warning">
+      {{ "removePasskeyInfo" | i18n }}
+    </bit-callout>
+    <app-user-verification-form-input
+      formControlName="verification"
+      name="verification"
+      [(invalidSecret)]="invalidSecret"
+    />
+  </ng-container>
+  <ng-container bitDialogFooter>
+    <button
+      type="submit"
+      id="remove-passkey-dialog_button_remove"
+      bitButton
+      bitFormButton
+      buttonType="danger"
+    >
+      {{ "remove" | i18n }}
+    </button>
+    <button
+      type="button"
+      id="remove-passkey-dialog_button_cancel"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

@@ -1,0 +1,61 @@
+<form
+  [formGroup]="form"
+  [bitSubmit]="submit"
+  bit-dialog
+  dialogSize="default"
+  [title]="'newDeviceLoginProtection' | i18n"
+>
+  <ng-container bitDialogContent>
+    <p bitTypography="body1">
+      {{
+        (verifyNewDeviceLogin()
+          ? "turnOffNewDeviceLoginProtectionModalDesc"
+          : "turnOnNewDeviceLoginProtectionModalDesc"
+        ) | i18n
+      }}
+    </p>
+    @if (verifyNewDeviceLogin() && !has2faConfigured()) {
+      <bit-callout type="warning" data-testid="new-device-login-protection-2fa-warning">
+        {{ "turnOffNewDeviceLoginProtectionWarning" | i18n }}
+      </bit-callout>
+    }
+    <app-user-verification-form-input
+      formControlName="verification"
+      name="verification"
+      [(invalidSecret)]="invalidSecret"
+    />
+  </ng-container>
+  <ng-container bitDialogFooter>
+    @if (verifyNewDeviceLogin()) {
+      <button
+        type="submit"
+        id="new-device-login-protection-dialog_button_turn-off"
+        bitButton
+        bitFormButton
+        buttonType="danger"
+      >
+        {{ "disable" | i18n }}
+      </button>
+    } @else {
+      <button
+        type="submit"
+        id="new-device-login-protection-dialog_button_turn-on"
+        bitButton
+        bitFormButton
+        buttonType="primary"
+      >
+        {{ "enable" | i18n }}
+      </button>
+    }
+    <button
+      type="button"
+      id="new-device-login-protection-dialog_button_close"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</form>

@@ -1,0 +1,35 @@
+<div role="group" aria-labelledby="settings-two-factor-header">
+  <h3
+    id="settings-two-factor-header"
+    bitTypography="h6"
+    class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+  >
+    {{ "twoStepLogin" | i18n }}
+  </h3>
+
+  <bit-card-segmented>
+    <div
+      id="settings-row-twoFactorWebVault"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <p
+        bitTypography="body2"
+        class="tw-mb-0 tw-min-w-0 tw-flex-1 tw-text-fg-body-subtle"
+        data-testid="settings-two-factor-web-only"
+      >
+        {{ "twoStepLoginWebVaultOnlyVfo1" | i18n }}
+      </p>
+      <button
+        type="button"
+        id="settings-two-factor_button_open-web-vault"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        class="tw-shrink-0"
+        (click)="openWebVault()"
+      >
+        {{ "manageInWebVaultVfo1" | i18n }}
+      </button>
+    </div>
+  </bit-card-segmented>
+</div>

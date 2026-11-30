@@ -105,6 +105,10 @@ export { DefaultVaultNavService } from "./services/default-vault-nav.service";
 export { VaultNavSectionComponent } from "./components/vault-nav-section/vault-nav-section.component";
 export { VaultManageNavComponent } from "./components/vault-manage-nav/vault-manage-nav.component";
 export {
+  EmergencyViewDialogComponent,
+  type EmergencyViewDialogParams,
+} from "./emergency-access/emergency-view-dialog.component";
+export {
   VaultItemDialogComponent,
   VaultItemDialogParams,
   VaultItemDialogResult,

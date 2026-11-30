@@ -1,0 +1,38 @@
+<form
+  [formGroup]="form"
+  [bitSubmit]="submit"
+  bit-dialog
+  dialogSize="default"
+  [title]="'purgeVault' | i18n"
+>
+  <ng-container bitDialogContent>
+    <p bitTypography="body1">{{ "purgeVaultDesc" | i18n }}</p>
+    <bit-callout type="warning">{{ "purgeVaultWarning" | i18n }}</bit-callout>
+    <app-user-verification-form-input
+      formControlName="verification"
+      name="verification"
+      [(invalidSecret)]="invalidSecret"
+    />
+  </ng-container>
+  <ng-container bitDialogFooter>
+    <button
+      type="submit"
+      id="purge-vault-dialog_button_submit"
+      bitButton
+      bitFormButton
+      buttonType="danger"
+    >
+      {{ "purgeVault" | i18n }}
+    </button>
+    <button
+      type="button"
+      id="purge-vault-dialog_button_close"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</form>

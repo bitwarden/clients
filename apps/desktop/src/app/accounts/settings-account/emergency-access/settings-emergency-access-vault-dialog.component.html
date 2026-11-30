@@ -1,0 +1,44 @@
+<bit-dialog dialogSize="large" [loading]="loading()">
+  <span bitDialogTitle>
+    {{ "vault" | i18n }}
+    <small class="tw-text-fg-body-subtle">{{ data.grantorName }}</small>
+  </span>
+  <div bitDialogContent>
+    @if (loadFailed()) {
+      <bit-callout type="danger" [title]="null" data-testid="settings-emergency-access-vault-error">
+        {{ "errorOccurred" | i18n }}
+      </bit-callout>
+    } @else if (!loading()) {
+      @for (cipher of ciphers(); track cipher.id; let i = $index) {
+        <bit-item>
+          <button
+            type="button"
+            bit-item-content
+            [id]="'settings-emergency-access-vault_button_item-' + i"
+            (click)="selectCipher(cipher)"
+            data-testid="settings-emergency-access-vault-item"
+          >
+            <app-vault-icon [cipher]="cipher" slot="start" />
+            <span [title]="cipher.name">{{ cipher.name }}</span>
+            <span slot="secondary">{{ cipher.subTitle }}</span>
+          </button>
+        </bit-item>
+      } @empty {
+        <p bitTypography="body1" data-testid="settings-emergency-access-vault-empty">
+          {{ "noItemsInList" | i18n }}
+        </p>
+      }
+    }
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      id="settings-emergency-access-vault_button_close"
+      bitButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

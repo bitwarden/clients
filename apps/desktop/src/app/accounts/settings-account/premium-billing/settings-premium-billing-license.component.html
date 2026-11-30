@@ -1,0 +1,74 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-premium-billing-license-header">
+    <h3
+      id="settings-premium-billing-license-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "premiumLicenseHeaderVfo1" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      <div
+        id="settings-row-licenseFile"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0">
+          <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+            <span bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+              {{ "licenseFile" | i18n }}
+            </span>
+            @if (expired()) {
+              <span bitBadge size="small" variant="danger" data-testid="license-status-badge">
+                {{ "expired" | i18n }}
+              </span>
+            } @else if (personal()) {
+              <span bitBadge size="small" variant="success" data-testid="license-status-badge">
+                {{ "active" | i18n }}
+              </span>
+            }
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="license-detail">
+            @if (!personal()) {
+              {{ "premiumLicenseUploadDescVfo1" | i18n }}
+            } @else if (loadError()) {
+              {{ "premiumDetailsUnavailableVfo1" | i18n }}
+            } @else if (expiration(); as date) {
+              {{ "premiumExpiresOnVfo1" | i18n: (date | date: "mediumDate") }}
+            }
+          </div>
+          @if (showCloudLink) {
+            <span id="settings-premium-billing-license-hint" class="tw-sr-only">
+              {{ "opensInBrowserVfo1" | i18n }}
+            </span>
+          }
+        </div>
+        <div class="tw-flex tw-shrink-0 tw-gap-2">
+          @if (showCloudLink) {
+            <button
+              type="button"
+              id="settings-premium-billing-license_button_get-license"
+              bitButton
+              buttonType="secondary"
+              size="small"
+              endIcon="bwi-external-link"
+              aria-describedby="settings-premium-billing-license-hint"
+              (click)="openCloudSubscription()"
+            >
+              {{ "getLicenseInBrowserVfo1" | i18n }}
+            </button>
+          }
+          <button
+            type="button"
+            id="settings-premium-billing-license_button_upload"
+            bitButton
+            buttonType="primary"
+            size="small"
+            (click)="uploadLicense()"
+          >
+            {{ (personal() ? "updateLicense" : "uploadLicense") | i18n }}
+          </button>
+        </div>
+      </div>
+    </bit-card-segmented>
+  </div>
+}
