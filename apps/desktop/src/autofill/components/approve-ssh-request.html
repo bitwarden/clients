@@ -2,23 +2,39 @@
   [bitSubmit]="submit"
   [formGroup]="approveSshRequestForm"
   bit-dialog
+  dialogSize="small"
   data-testid="ssh-approval-dialog"
 >
-  <div class="tw-font-medium" bitDialogTitle>{{ "sshkeyApprovalTitle" | i18n }}</div>
-  <div bitDialogContent>
+  <span bitDialogTitle>{{ "sshkeyApprovalTitle" | i18n }}</span>
+  <div bitDialogContent class="tw-flex tw-flex-col tw-gap-4">
     @if (params.isAgentForwarding) {
     <bit-callout
       type="warning"
-      title="{{ 'agentForwardingWarningTitle' | i18n }}"
+      [title]="'sshkeyApprovalForwardingTitle' | i18n"
+      class="tw-block [&>aside]:!tw-mb-0"
       data-testid="ssh-approval-forwarding-warning"
     >
-      {{ 'agentForwardingWarningText' | i18n }}
+      {{ "sshkeyApprovalForwardingText" | i18n }}
     </bit-callout>
     }
-
-    <b>{{params.applicationName}}</b> {{ "sshkeyApprovalMessageInfix" | i18n }}
-    <b>{{params.cipherName}}</b>
-    {{ "sshkeyApprovalMessageSuffix" | i18n }} {{ params.action | i18n }}
+    <dl
+      class="tw-m-0 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-2"
+      bitTypography="body2"
+      data-testid="ssh-approval-details"
+    >
+      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalAppLabel" | i18n }}</dt>
+      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
+        {{ params.applicationName }}
+      </dd>
+      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalKeyLabel" | i18n }}</dt>
+      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
+        {{ params.cipherName }}
+      </dd>
+      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalActionLabel" | i18n }}</dt>
+      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
+        {{ params.action | i18n }}
+      </dd>
+    </dl>
   </div>
   <ng-container bitDialogFooter>
     <button
@@ -28,7 +44,7 @@
       buttonType="primary"
       data-testid="ssh-approval-authorize-button"
     >
-      <span>{{ "authorize" | i18n }}</span>
+      {{ "agentAccessAllow" | i18n }}
     </button>
     <button
       type="button"
@@ -36,9 +52,10 @@
       bitFormButton
       buttonType="secondary"
       bitDialogClose
+      cdkFocusInitial
       data-testid="ssh-approval-deny-button"
     >
-      {{ "deny" | i18n }}
+      {{ "agentAccessDeny" | i18n }}
     </button>
   </ng-container>
 </form>

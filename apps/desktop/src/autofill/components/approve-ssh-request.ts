@@ -12,6 +12,7 @@ import {
   IconButtonModule,
   DialogService,
   CalloutModule,
+  TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -37,6 +38,7 @@ export interface ApproveSshRequestParams {
     AsyncActionsModule,
     FormFieldModule,
     CalloutModule,
+    TypographyModule,
   ],
 })
 export class ApproveSshRequestComponent {
