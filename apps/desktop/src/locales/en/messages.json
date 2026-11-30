@@ -466,45 +466,45 @@
     }
   },
   "deletionDateDescV2": {
-     "message": "The Send will be permanently deleted on this date.",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "fileToShare": {
-     "message": "File to share"
-   },
-   "hideTextByDefault": {
-     "message": "Hide text by default"
-   },
-   "hideYourEmail": {
-     "message": "Hide your email address from viewers."
-   },
-   "limitSendViews": {
-     "message": "Limit views"
-   },
-   "limitSendViewsCount": {
-     "message": "$ACCESSCOUNT$ views left",
-     "description": "Displayed under the limit views field on Send",
-     "placeholders": {
-       "accessCount": {
-         "content": "$1",
-         "example": "2"
-       }
-     }
-   },
-   "limitSendViewsHint": {
-     "message": "No one can view this Send after the limit is reached.",
-     "description": "Displayed under the limit views field on Send"
-   },
-   "privateNote": {
-     "message": "Private note"
-   },
-   "sendDetails": {
-     "message": "Send details",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "sendTypeTextToShare": {
-     "message": "Text to share"
-   },
+    "message": "The Send will be permanently deleted on this date.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "fileToShare": {
+    "message": "File to share"
+  },
+  "hideTextByDefault": {
+    "message": "Hide text by default"
+  },
+  "hideYourEmail": {
+    "message": "Hide your email address from viewers."
+  },
+  "limitSendViews": {
+    "message": "Limit views"
+  },
+  "limitSendViewsCount": {
+    "message": "$ACCESSCOUNT$ views left",
+    "description": "Displayed under the limit views field on Send",
+    "placeholders": {
+      "accessCount": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "limitSendViewsHint": {
+    "message": "No one can view this Send after the limit is reached.",
+    "description": "Displayed under the limit views field on Send"
+  },
+  "privateNote": {
+    "message": "Private note"
+  },
+  "sendDetails": {
+    "message": "Send details",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendTypeTextToShare": {
+    "message": "Text to share"
+  },
   "newItemHeaderTextSendV2": {
     "message": "New text",
     "description": "Header for new text send"
@@ -779,6 +779,293 @@
   },
   "sshAgentPromptBehaviorRememberUntilLock": {
     "message": "Remember until vault is locked"
+  },
+  "allowAgentAccess": {
+    "message": "Allow agents to request logins",
+    "description": "Label of the switch on the Integrations settings page that lets AI agents and apps on this device ask for logins."
+  },
+  "allowAgentAccessDesc": {
+    "message": "Agents and scripts on this device can request logins from your vault. You approve each request.",
+    "description": "Hint under the 'Enable agent access' switch on the Integrations settings page."
+  },
+  "agentAccessPromptBehavior": {
+    "message": "Agent approval",
+    "description": "Label of the dropdown on the Integrations settings page that controls how often the user is asked to approve requests from AI agents and apps."
+  },
+  "agentAccessPromptBehaviorDesc": {
+    "message": "Approve every request, or approve a login once until your vault locks.",
+    "description": "Hint under the agent approval dropdown. The two choices are 'Every time' and 'Until vault locks'. A remembered approval applies to the same login from the same verified developer."
+  },
+  "agentAccessPromptBehaviorAlways": {
+    "message": "Every time",
+    "description": "Dropdown choice under 'Ask for approval': the user is asked to approve every request. Keep it short; the dropdown is narrow."
+  },
+  "agentAccessPromptBehaviorRememberUntilLock": {
+    "message": "Until vault locks",
+    "description": "Dropdown choice under 'Ask for approval': the user can remember an approval for the same login and developer until the vault locks. Keep it short; the dropdown is narrow."
+  },
+  "agentAccessCredentialTitle": {
+    "message": "Allow an app signed by $DEVELOPER$ to run this command?",
+    "description": "Title of the approval dialog when an app or agent asks to run a command with a login. The name is the developer the operating system verified, not the name the app gives itself.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessCredentialTitleUnverified": {
+    "message": "Allow an unverified app to run this command?"
+  },
+  "agentAccessShareTitle": {
+    "message": "Allow an app signed by $DEVELOPER$ to use this login?",
+    "description": "Title of the approval dialog when an app or agent asks to receive login info. The name is the developer the operating system verified, not the name the app gives itself.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessShareTitleUnverified": {
+    "message": "Allow an unverified app to use this login?",
+    "description": "Title of the approval dialog when an app or agent asks to receive login info and the operating system could not verify who made it."
+  },
+  "agentAccessAllow": {
+    "message": "Allow"
+  },
+  "agentAccessDeny": {
+    "message": "Don't allow"
+  },
+  "agentAccessAllowAnyway": {
+    "message": "Allow anyway",
+    "description": "Button in the approval dialog when the operating system could not verify the app. It replaces 'Allow' as the primary button, and 'Don't allow' sits beside it."
+  },
+  "agentAccessUnverifiedWarning": {
+    "message": "Bitwarden can't confirm who made this app. Only allow it if you started it and trust it.",
+    "description": "Warning at the top of the approval dialog when the operating system could not verify who made the app asking for a login. Also used when the app is signed ad hoc."
+  },
+  "agentAccessTechnicalDetails": {
+    "message": "Technical details",
+    "description": "Link in the requested by card of the approval dialog that shows or hides the signature, file location and apps involved in the request."
+  },
+  "agentAccessSignature": {
+    "message": "Signature",
+    "description": "Label in the technical details of the approval dialog for how the app is signed."
+  },
+  "agentAccessSignedAdHoc": {
+    "message": "Signed without a developer name",
+    "description": "Technical detail: the app has a signature that names no developer."
+  },
+  "agentAccessNoVerifiedSignature": {
+    "message": "No verified signature",
+    "description": "Technical detail: the operating system could not verify who signed the app, or it isn't signed."
+  },
+  "agentAccessFileLocation": {
+    "message": "File location",
+    "description": "Label in the technical details of the approval dialog for the path of the app's file."
+  },
+  "agentAccessCopyPath": {
+    "message": "Copy path",
+    "description": "Button that copies the path of the app's file."
+  },
+  "agentAccessPrograms": {
+    "message": "Apps involved in this request",
+    "description": "Label in the technical details of the approval dialog for the apps involved in the request, from the outermost to the one that sent it."
+  },
+  "agentAccessRequestedBy": {
+    "message": "Requested by",
+    "description": "Title of the approval dialog card that says which app or agent is asking for a login. Short noun phrase, used as a heading."
+  },
+  "agentAccessChooseLogin": {
+    "message": "Choose a login",
+    "description": "Label of the list of matching logins in the approval dialog."
+  },
+  "agentAccessShortened": {
+    "message": "Shortened. Only the first $COUNT$ characters are shown.",
+    "description": "Tooltip on a login name or username in the approval dialog that was too long to show in full.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "512"
+      }
+    }
+  },
+  "agentAccessWillGet": {
+    "message": "What the app gets",
+    "description": "Title of the approval dialog card that lists the login fields the app will receive as real values. Short noun phrase, used as a heading."
+  },
+  "agentAccessCommandWillGet": {
+    "message": "What the command gets",
+    "description": "Title of the approval dialog card that lists the login fields a command will receive as environment variables. Short noun phrase, used as a heading."
+  },
+  "agentAccessUsernameOnly": {
+    "message": "Your password isn't shared.",
+    "description": "Note under the Username line in the approval dialog when the app gets just the username."
+  },
+  "agentAccessSharedValue": {
+    "message": "shared value",
+    "description": "Read by screen readers before a variable in the command that will hold a login field."
+  },
+  "agentAccessReprompt": {
+    "message": "Next, you'll enter your master password. This request expires at $TIME$.",
+    "description": "Note under the approval dialog when the chosen login asks for the master password after approval.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessRequestExpired": {
+    "message": "A login request expired. Try again from the app.",
+    "description": "Toast shown when a request waited behind another one until it stopped waiting."
+  },
+  "agentAccessOnce": {
+    "message": "If you select Allow, Bitwarden shares only the items listed, once. This request expires at $TIME$.",
+    "description": "Note under the approval dialog explaining what Allow does and when the request stops waiting.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessOnceRun": {
+    "message": "If you select Allow, the command runs once. This request expires at $TIME$.",
+    "description": "Note in the approval dialog explaining what Allow does when an app asks to run a command, and when the request stops waiting.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessChooseLoginHint": {
+    "message": "Choose a login to see what's shared.",
+    "description": "Muted text in the 'What the app gets' card of the approval dialog while the user has not chosen a login yet."
+  },
+  "agentAccessPasswordNote": {
+    "message": "Your actual password. The app can keep it.",
+    "description": "Note beside the password line in the approval dialog when the app receives the real password."
+  },
+  "agentAccessTotpNote": {
+    "message": "Your current code.",
+    "description": "Note beside the verification code line in the approval dialog when the app receives the current code."
+  },
+  "agentAccessListenerFailed": {
+    "message": "Agent access couldn't start and is turned off. Restart Bitwarden, then turn it on again."
+  },
+  "agentAccessVia": {
+    "message": "through $CHAIN$",
+    "description": "Muted line under the app's name in the approval dialog, listing the apps between the app and the request, nearest the app first.",
+    "placeholders": {
+      "chain": {
+        "content": "$1",
+        "example": "node → zsh"
+      }
+    }
+  },
+  "agentAccessSignedBy": {
+    "message": "Signed by $ORGANIZATION$. Your operating system checked the signature.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessAutoApproved": {
+    "message": "Shared $ITEM$ with an app you approved earlier.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "agentAccessNotVerified": {
+    "message": "Developer not verified",
+    "description": "Badge in the approval dialog when the operating system could not confirm who made the app asking for a login."
+  },
+  "agentAccessRemember": {
+    "message": "Don't ask again for this login until your vault locks",
+    "description": "Checkbox in the approval dialog. Only shown for apps whose developer the operating system verified."
+  },
+  "agentAccessSigned": {
+    "message": "Developer verified",
+    "description": "Badge in the approval dialog when the operating system confirmed who made the app asking for a login."
+  },
+  "agentAccessTeam": {
+    "message": "Signed by Apple Team ID $TEAM$. No developer name given.",
+    "placeholders": {
+      "team": {
+        "content": "$1",
+        "example": "Q6L2SF6YDW"
+      }
+    }
+  },
+  "agentAccessTeamName": {
+    "message": "Apple Team ID $TEAM$",
+    "description": "Names a developer by Apple Team ID when its signature has no organization name.",
+    "placeholders": {
+      "team": {
+        "content": "$1",
+        "example": "Q6L2SF6YDW"
+      }
+    }
+  },
+  "agentAccessCommand": {
+    "message": "Command",
+    "description": "Small label above the terminal command an app or agent plans to run with the shared login info, in the approval dialog card that lists what the command gets."
+  },
+  "agentAccessUnlockRequired": {
+    "message": "Unlock your vault to answer a login request."
+  },
+  "agentAccessUnlockTimeout": {
+    "message": "A login request expired. Try again from the app."
+  },
+  "agentAccessConnectAgent": {
+    "message": "Connect an agent",
+    "description": "Label of the row in Settings that shows how to connect an AI agent, such as Claude Code or Codex, to Bitwarden."
+  },
+  "agentAccessSetupButton": {
+    "message": "Set up",
+    "description": "Button that opens, then continues, the steps for connecting an AI agent, such as Claude Code or Codex, to Bitwarden. Shown in Settings and in the first view of the Connect an agent dialog."
+  },
+  "agentAccessCopied": {
+    "message": "Copied",
+    "description": "Label of the Copy button for a few seconds after the user copies a setup command or config block."
+  },
+  "agentAccessConnectAgentDesc": {
+    "message": "Let Claude Code, Codex, Cursor, or another agent request logins from Bitwarden."
+  },
+  "agentAccessChooseAgent": {
+    "message": "Agent",
+    "description": "Label of the dropdown that picks which AI agent to show setup for."
+  },
+  "agentAccessCommandCopied": {
+    "message": "Setup command copied"
+  },
+  "agentAccessConfigCopied": {
+    "message": "Setup copied",
+    "description": "Toast shown after the user copies a block of config text for an AI agent."
+  },
+  "agentAccessPathCopied": {
+    "message": "Path copied",
+    "description": "Toast shown after the user copies a file path."
+  },
+  "agentAccessClientNotFound": {
+    "message": "Reinstall Bitwarden to restore the file, then try again.",
+    "description": "Supporting line under the missing file title."
+  },
+  "agentAccessDownloadBitwarden": {
+    "message": "Download Bitwarden",
+    "description": "Button that opens the Bitwarden download page in the browser."
+  },
+  "agentAccessUnavailableMacAppStore": {
+    "message": "Agent access isn't available in the Mac App Store version. Install Bitwarden from bitwarden.com to use it.",
+    "description": "Shown in Settings, in place of the agent access switch, on the Mac App Store version of Bitwarden."
   },
   "premiumRequired": {
     "message": "Premium required"
@@ -2194,10 +2481,10 @@
     "message": "Keep Bitwarden running in the background"
   },
   "runInBackgroundDescVfo1": {
-    "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
+    "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent, agent access, or browser integration."
   },
   "runInBackgroundDescMacVfo1": {
-    "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent or browser integration."
+    "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent, agent access, or browser integration."
   },
   "runInBackgroundDesc": {
     "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
@@ -2791,9 +3078,6 @@
   "filePasswordConfirmationMismatch": {
     "message": "“File password” and “Confirm file password” do not match."
   },
-  "done": {
-    "message": "Done"
-  },
   "warning": {
     "message": "WARNING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2912,6 +3196,10 @@
   "sshAgentHeader": {
     "message": "SSH agent",
     "description": "Section heading on the device settings page for the SSH agent options. SSH is a technical acronym and should stay as is."
+  },
+  "agentAccessHeader": {
+    "message": "Agent access",
+    "description": "Heading of the group of settings on the Integrations page that lets apps and AI agents on this device request logins."
   },
   "browsersHeader": {
     "message": "Browsers",
@@ -4914,7 +5202,7 @@
   "learnAboutImportOptions": {
     "message": "Learn about your import options"
   },
-    "importTargetHintCollection": {
+  "importTargetHintCollection": {
     "message": "Select this option if you want the imported file contents moved to a collection"
   },
   "importTargetHintFolder": {
@@ -6201,15 +6489,15 @@
     "message": "Common formats",
     "description": "Label indicating the most common import formats"
   },
-     "uriMatchDefaultStrategyHint": {
+  "uriMatchDefaultStrategyHint": {
     "message": "URI match detection is how Bitwarden identifies autofill suggestions.",
     "description": "Explains to the user that URI match detection determines how Bitwarden suggests autofill options, and clarifies that this default strategy applies when no specific match detection is set for a login item."
   },
-   "regExAdvancedOptionWarning": {
+  "regExAdvancedOptionWarning": {
     "message": "\"Regular expression\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'regular expression' matching strategy as a cipher match strategy"
   },
-   "startsWithAdvancedOptionWarning": {
+  "startsWithAdvancedOptionWarning": {
     "message": "\"Starts with\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'starts with' matching strategy as a cipher match strategy"
   },
@@ -6217,11 +6505,11 @@
     "message": "More about match detection",
     "description": "Link to match detection docs on warning dialog for advance match strategy"
   },
-   "uriAdvancedOption":{
+  "uriAdvancedOption": {
     "message": "Advanced options",
     "description": "Advanced option placeholder for uri option component"
   },
-   "warningCapitalized": {
+  "warningCapitalized": {
     "message": "Warning",
     "description": "Warning (should maintain locale-relevant capitalization)"
   },
@@ -6543,7 +6831,7 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "The browser extension you are using is out of date. Please update it or disable browser integration fingerprint validation in the desktop app settings."
   },
-   "vulnerablePassword": {
+  "vulnerablePassword": {
     "message": "Vulnerable password."
   },
   "missingPermissions": {
@@ -6707,13 +6995,13 @@
   "transferAndAdd": {
     "message": "Transfer and add"
   },
-  "itemLower":{
+  "itemLower": {
     "message": "item"
   },
   "itemUpper": {
     "message": "Item"
   },
-  "itemsLower":{
+  "itemsLower": {
     "message": "items"
   },
   "assignToTheseCollections": {
@@ -7097,7 +7385,7 @@
   "upgradeToPremium": {
     "message": "Upgrade to Premium"
   },
-  "removeMasterPasswordForOrgUserKeyConnector":{
+  "removeMasterPasswordForOrgUserKeyConnector": {
     "message": "Your organization is no longer using master passwords to log into Bitwarden. To continue, verify the organization and domain."
   },
   "continueWithLogIn": {
@@ -7115,10 +7403,10 @@
   "verifyYourOrganization": {
     "message": "Verify your organization to log in"
   },
-  "organizationVerified":{
+  "organizationVerified": {
     "message": "Organization verified"
   },
-  "domainVerified":{
+  "domainVerified": {
     "message": "Domain verified"
   },
   "leaveOrganizationContent": {
@@ -7243,7 +7531,7 @@
       }
     }
   },
-   "howToManageMyVault": {
+  "howToManageMyVault": {
     "message": "How do I manage my vault?"
   },
   "transferYourItemsToOrganizationTitle": {
@@ -8182,8 +8470,110 @@
     "message": "Screen capture, screen recording, screen sharing",
     "description": "Comma-separated search synonyms for the allow screenshots setting. Not shown in the UI; translate as words a user might type to find this setting."
   },
+  "settingsSearchKeywordsAgentAccessVfo1": {
+    "message": "AI, assistant, LLM, Claude, Codex, MCP, bw-access, agent, agents, scripts, terminal, connect, setup",
+    "description": "Comma-separated search synonyms for the agent access settings. Not shown in the UI; translate as words a user might type to find this setting. Keep product and command names (Claude, Codex, MCP, bw-access) as they are."
+  },
   "settingsSearchKeywordsHardwareAccelerationVfo1": {
     "message": "GPU, graphics, rendering",
     "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "agentAccessRememberScopeCommand": {
+    "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
+    "description": "Shown when the remember checkbox is checked and a command will run.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Example Labs, Inc."
+      }
+    }
+  },
+  "agentAccessRememberScopeShare": {
+    "message": "Until your vault locks, any app signed by $DEVELOPER$ can get this login without asking.",
+    "description": "Shown when the remember checkbox is checked and the app gets the real values.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Example Labs, Inc."
+      }
+    }
+  },
+  "agentAccessIntroLine": {
+    "message": "Let agents like Claude Code and Codex request logins from your vault. Bitwarden asks for your approval first and shares only what the agent requests.",
+    "description": "Short paragraph under the illustration on the Connect an agent intro. Keep the promises accurate: sharing needs the user's approval, and only the requested details are shared."
+  },
+  "agentAccessLabelTerminal": {
+    "message": "Terminal",
+    "description": "Label above a command the user copies into a terminal (command line window)."
+  },
+  "agentAccessLabelPowerShell": {
+    "message": "PowerShell",
+    "description": "Label above a command the user copies into PowerShell on Windows. PowerShell is a product name."
+  },
+  "agentAccessLabelMcp": {
+    "message": "MCP settings",
+    "description": "Label above a config block for an agent that is not listed. MCP is Model Context Protocol, a product term, and must not be translated."
+  },
+  "agentAccessStepCommand": {
+    "message": "Run this in your terminal.",
+    "description": "Instruction under a setup command for an AI agent such as Claude Code. 'Terminal' is the command line window."
+  },
+  "agentAccessStepCommandWindows": {
+    "message": "Run this in PowerShell.",
+    "description": "Instruction under a setup command for an AI agent on Windows. PowerShell is a product name."
+  },
+  "agentAccessStepFile": {
+    "message": "Add this to $FILE$.",
+    "description": "Instruction under a block of config text for an AI agent that reads a config file.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "~/.cursor/mcp.json"
+      }
+    }
+  },
+  "agentAccessStepConfig": {
+    "message": "Add this to your agent's MCP settings.",
+    "description": "Instruction under a block of config text for an AI agent that is not listed. MCP is Model Context Protocol, a product term, and must not be translated."
+  },
+  "agentAccessOtherAgentName": {
+    "message": "Other agent",
+    "description": "Choice in the agent dropdown for any agent that is not listed."
+  },
+  "agentAccessPathLabel": {
+    "message": "Expected file path",
+    "description": "Label above the file path that Bitwarden expected to find, shown in code style."
+  },
+  "agentAccessLoadFailedTitle": {
+    "message": "Setup steps didn't load",
+    "description": "Dialog title when the Connect an agent dialog could not look up the setup steps."
+  },
+  "agentAccessLoadFailedBody": {
+    "message": "Try again, or restart Bitwarden.",
+    "description": "One line under the title when setup steps could not be loaded. Try again is a button in the dialog."
+  },
+  "agentAccessFileMissingTitle": {
+    "message": "Bitwarden can't find a file it needs",
+    "description": "Dialog title when the helper file that connects agents is not found."
+  },
+  "agentAccessMacStoreTitle": {
+    "message": "Not available in the Mac App Store version",
+    "description": "Dialog title when agent access cannot work because Bitwarden came from the Mac App Store."
+  },
+  "agentAccessUnsupportedBody": {
+    "message": "Install Bitwarden from bitwarden.com to connect agents.",
+    "description": "One line under the Mac App Store title. Points to the Bitwarden version that supports agents."
+  },
+  "role": {
+    "message": "Role",
+    "description": "Column heading for the user's role in an organization."
+  },
+  "status": {
+    "message": "Status",
+    "description": "Column heading for the status of an item, such as a sponsorship."
+  },
+  "code": {
+    "message": "Code",
+    "description": "Label for the input where the user enters the verification code received by email."
   }
 }

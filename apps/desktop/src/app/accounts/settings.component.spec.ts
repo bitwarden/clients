@@ -66,6 +66,11 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { SetPinComponent } from "../../auth/components/set-pin.component";
+import {
+  BITWARDEN_DOWNLOAD_URL,
+  ConnectAgentDialogComponent,
+} from "../../autofill/components/connect-agent-dialog/connect-agent-dialog.component";
+import { AgentAccessPromptType } from "../../autofill/models/agent-access-setting";
 import { SshAgentPromptType } from "../../autofill/models/ssh-agent-setting";
 import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
@@ -159,6 +164,11 @@ describe("SettingsComponent", () => {
       auth: {
         loginRequest: jest.fn(),
       },
+      autofill: {
+        agentAccess: {
+          clientSetup: jest.fn().mockResolvedValue({ status: "notFound", path: "/bw-access" }),
+        },
+      },
       platform: {
         isDev: false,
         isWindowsStore: false,
@@ -249,6 +259,8 @@ describe("SettingsComponent", () => {
     desktopSettingsService.hardwareAcceleration$ = of(false);
     desktopSettingsService.sshAgentEnabled$ = of(false);
     desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.Always);
+    desktopSettingsService.agentAccessEnabled$ = of(false);
+    desktopSettingsService.agentAccessPromptBehavior$ = of(AgentAccessPromptType.Always);
     desktopSettingsService.preventScreenshots$ = of(false);
     domainSettingsService.showFavicons$ = of(false);
     desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$ = of(false);
@@ -1841,7 +1853,7 @@ describe("SettingsComponent", () => {
     });
   });
 
-  describe("DuckDuckGo integration", () => {
+  describe("DuckDuckGo integration logo", () => {
     afterEach(() => fixture.destroy());
 
     function render(deviceType: DeviceType) {
@@ -1853,19 +1865,39 @@ describe("SettingsComponent", () => {
       fixture.detectChanges();
     }
 
-    const row = (): HTMLElement | null =>
+    const logo = () => fixture.debugElement.query(By.css("[data-testid='settings-ddg-logo']"));
+    const row = (): HTMLElement =>
       fixture.nativeElement.querySelector("#settings-row-duckDuckGoBrowserIntegration");
 
-    it("toggles the DuckDuckGo form control from the switch on macOS", () => {
+    it("shows a decorative logo next to the DuckDuckGo setting on macOS", () => {
+      render(DeviceType.MacOsDesktop);
+
+      expect(logo()).not.toBeNull();
+      expect(logo().nativeElement.getAttribute("aria-hidden")).toBe("true");
+      expect(logo().nativeElement.querySelector("svg")).not.toBeNull();
+    });
+
+    it("places the logo first in the row, outside the label and before the label text", () => {
+      render(DeviceType.MacOsDesktop);
+
+      const logoEl: HTMLElement = logo().nativeElement;
+      const label: HTMLLabelElement = row().querySelector("bit-form-control label");
+
+      expect(row().firstElementChild).toBe(logoEl);
+      expect(label.contains(logoEl)).toBe(false);
+      expect(logoEl.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("still toggles the DuckDuckGo form control from the switch", () => {
       render(DeviceType.MacOsDesktop);
       const ddgComponent = fixture.componentInstance as any;
       const saveSpy = jest
         .spyOn(ddgComponent, "saveDdgBrowserIntegration")
         .mockResolvedValue(undefined);
 
-      const input: HTMLInputElement = row()!.querySelector(
+      const input: HTMLInputElement = row().querySelector(
         "bit-switch[formControlName='enableDuckDuckGoBrowserIntegration'] input[role='switch']",
-      )!;
+      );
       const before = ddgComponent.form.value.enableDuckDuckGoBrowserIntegration;
       input.click();
       fixture.detectChanges();
@@ -1874,10 +1906,10 @@ describe("SettingsComponent", () => {
       expect(saveSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("does not show the DuckDuckGo setting on other platforms", () => {
+    it("does not show the logo when the DuckDuckGo setting is hidden", () => {
       render(DeviceType.WindowsDesktop);
 
-      expect(row()).toBeNull();
+      expect(logo()).toBeNull();
     });
   });
 
@@ -2003,6 +2035,281 @@ describe("SettingsComponent", () => {
       enabled$.next(true);
 
       expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("agent access", () => {
+    it("loads the saved agent access settings", async () => {
+      desktopSettingsService.agentAccessEnabled$ = of(true);
+      desktopSettingsService.agentAccessPromptBehavior$ = of(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+
+      await component.ngOnInit();
+
+      expect(component["form"].value.enableAgentAccess).toBe(true);
+      expect(component["form"].value.agentAccessPromptBehavior).toBe(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+    });
+
+    it("saves the switch", async () => {
+      await component.ngOnInit();
+
+      component["form"].controls.enableAgentAccess.setValue(true);
+      await component["saveAgentAccess"]();
+
+      expect(desktopSettingsService.setAgentAccessEnabled).toHaveBeenLastCalledWith(true);
+    });
+
+    it("opens the connect dialog when the switch is turned on", async () => {
+      await component.ngOnInit();
+      dialogService.open.mockClear();
+
+      component["form"].controls.enableAgentAccess.setValue(true);
+      await component["saveAgentAccess"]();
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        ConnectAgentDialogComponent,
+        expect.objectContaining({ data: expect.objectContaining({ enabling: true }) }),
+      );
+    });
+
+    it("switches agent access back off when the connect dialog is cancelled", async () => {
+      await component.ngOnInit();
+      dialogService.open.mockClear();
+      component["form"].controls.enableAgentAccess.setValue(true);
+      await component["saveAgentAccess"]();
+      const { data } = dialogService.open.mock.calls[0][1] as { data: { onCancel: () => void } };
+
+      data.onCancel();
+      await Promise.resolve();
+
+      expect(component["form"].controls.enableAgentAccess.value).toBe(false);
+      expect(desktopSettingsService.setAgentAccessEnabled).toHaveBeenLastCalledWith(false);
+    });
+
+    it("does not open the connect dialog when the switch is turned off", async () => {
+      await component.ngOnInit();
+      dialogService.open.mockClear();
+
+      component["form"].controls.enableAgentAccess.setValue(false);
+      await component["saveAgentAccess"]();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("saves the new prompt behavior when changed", async () => {
+      await component.ngOnInit();
+
+      component["form"].controls.agentAccessPromptBehavior.setValue(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+
+      expect(desktopSettingsService.setAgentAccessPromptBehavior).toHaveBeenLastCalledWith(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+    });
+
+    describe("on the Mac App Store build", () => {
+      const render = async () => {
+        // `isMacAppStore` is captured in the constructor.
+        platformUtilsService.isMacAppStore.mockReturnValue(true);
+        desktopSettingsService.agentAccessEnabled$ = of(true);
+        fixture = TestBed.createComponent(SettingsComponent);
+        fixture.detectChanges();
+        await fixture.componentInstance.ngOnInit();
+        (fixture.componentInstance as any).page.set("integrations");
+        fixture.detectChanges();
+      };
+      const query = (selector: string): HTMLElement | null =>
+        fixture.nativeElement.querySelector(selector);
+
+      afterEach(() => {
+        platformUtilsService.isMacAppStore.mockReset();
+        fixture.destroy();
+      });
+
+      it("replaces the switch with an explanation and a Download button", async () => {
+        await render();
+
+        expect(query("[data-testid='agent-access-unavailable']")?.textContent).toContain(
+          "agentAccessUnavailableMacAppStore",
+        );
+        expect(query("#settings-row-enableAgentAccess")).toBeNull();
+        expect(query("#settings-row-agentAccessPromptBehavior")).toBeNull();
+        expect(query("#settings-row-agentAccessConnect")).toBeNull();
+      });
+
+      it("opens the download page from the button", async () => {
+        await render();
+
+        query("#settings-agent-access_button_download")!.click();
+
+        expect(platformUtilsService.launchUri).toHaveBeenCalledWith(BITWARDEN_DOWNLOAD_URL);
+      });
+
+      it("hides the agent access rows from search", async () => {
+        await render();
+
+        for (const id of [
+          "enableAgentAccess",
+          "agentAccessPromptBehavior",
+          "agentAccessConnect",
+        ] as const) {
+          expect(fixture.componentInstance["isSearchVisible"](id)).toBe(false);
+        }
+        expect(fixture.componentInstance["isSearchVisible"]("agentAccessUnavailable")).toBe(true);
+      });
+    });
+
+    it("shows the switch, not the explanation, outside the Mac App Store", async () => {
+      await component.ngOnInit();
+      showPage("integrations");
+
+      expect(
+        fixture.nativeElement.querySelector("[data-testid='agent-access-unavailable']"),
+      ).toBeNull();
+      expect(fixture.nativeElement.querySelector("#settings-row-enableAgentAccess")).not.toBeNull();
+    });
+
+    it("does not offer the Mac App Store explanation in search outside the Mac App Store", async () => {
+      await component.ngOnInit();
+
+      expect(component["isSearchVisible"]("agentAccessUnavailable")).toBeFalsy();
+    });
+
+    it("only offers the prompt behavior and setup rows in search while the switch is on", async () => {
+      await component.ngOnInit();
+
+      for (const id of ["agentAccessPromptBehavior", "agentAccessConnect"] as const) {
+        component["form"].controls.enableAgentAccess.setValue(false);
+        expect(component["isSearchVisible"](id)).toBe(false);
+        component["form"].controls.enableAgentAccess.setValue(true);
+        expect(component["isSearchVisible"](id)).toBe(true);
+      }
+      expect(component["isSearchVisible"]("enableAgentAccess")).toBe(true);
+    });
+
+    it.each([
+      ["enableAgentAccess", false],
+      ["agentAccessConnect", true],
+      ["agentAccessPromptBehavior", true],
+    ] as const)(
+      "scrolls to and highlights the %s row when its search result is selected",
+      async (id, enabled) => {
+        await component.ngOnInit();
+        component["form"].controls.enableAgentAccess.setValue(enabled);
+        fixture.detectChanges();
+
+        const entry = component["searchEntries"].find((e) => e.id === id)!;
+        component["onSearchSelected"]({ entry, viaKeyboard: false });
+        // Runs the afterNextRender hook that reveals the row.
+        TestBed.tick();
+
+        const row = fixture.nativeElement.querySelector(`#${entry.rowId}`) as HTMLElement;
+        expect(component["page"]()).toBe("integrations");
+        expect(row).not.toBeNull();
+        expect(row.classList).toContain("tw-bg-bg-brand-softer");
+      },
+    );
+
+    it("moves focus to the agent access switch when its search result is selected", async () => {
+      await component.ngOnInit();
+      fixture.detectChanges();
+
+      const entry = component["searchEntries"].find((e) => e.id === "enableAgentAccess")!;
+      component["onSearchSelected"]({ entry, viaKeyboard: true });
+      TestBed.tick();
+
+      expect(document.activeElement).toBe(
+        fixture.nativeElement.querySelector("#settings-row-enableAgentAccess input[role='switch']"),
+      );
+    });
+
+    it("renders the connect row and prompt select only while the switch is on", async () => {
+      await component.ngOnInit();
+      showPage("integrations");
+      const el = fixture.nativeElement as HTMLElement;
+
+      expect(el.querySelector("#settings-row-agentAccessPromptBehavior")).toBeNull();
+      expect(el.querySelector("app-connect-agent")!.hasAttribute("hidden")).toBe(true);
+
+      component["form"].controls.enableAgentAccess.setValue(true);
+      fixture.detectChanges();
+
+      expect(el.querySelector("#settings-row-agentAccessPromptBehavior")).not.toBeNull();
+      expect(el.querySelector("app-connect-agent")!.hasAttribute("hidden")).toBe(false);
+    });
+
+    it("places the connect row directly after the switch row", async () => {
+      await component.ngOnInit();
+      showPage("integrations");
+
+      const row = fixture.nativeElement.querySelector("#settings-row-enableAgentAccess");
+
+      expect(row.nextElementSibling.id).toBe("settings-row-agentAccessConnect");
+    });
+
+    it("persists the switch when it is toggled in the page", async () => {
+      await component.ngOnInit();
+      showPage("integrations");
+
+      fixture.nativeElement
+        .querySelector("#settings-row-enableAgentAccess input[role='switch']")
+        .click();
+      fixture.detectChanges();
+
+      expect(desktopSettingsService.setAgentAccessEnabled).toHaveBeenLastCalledWith(true);
+    });
+
+    it("offers exactly the Always and Remember until lock choices", async () => {
+      await component.ngOnInit();
+
+      expect(component["agentAccessPromptBehaviorOptions"].map((o) => o.value)).toEqual([
+        AgentAccessPromptType.Always,
+        AgentAccessPromptType.RememberUntilLock,
+      ]);
+    });
+
+    it("labels each choice with its own copy and keeps the stored values", async () => {
+      await component.ngOnInit();
+
+      expect(component["agentAccessPromptBehaviorOptions"]).toEqual([
+        { label: "agentAccessPromptBehaviorAlways", value: "always" },
+        { label: "agentAccessPromptBehaviorRememberUntilLock", value: "rememberUntilLock" },
+      ]);
+    });
+
+    it("lets the prompt select wrap under its label and keeps its accessible name and hint", async () => {
+      await component.ngOnInit();
+      component["form"].controls.enableAgentAccess.setValue(true);
+      showPage("integrations");
+
+      const row = fixture.nativeElement.querySelector(
+        "#settings-row-agentAccessPromptBehavior",
+      ) as HTMLElement;
+      const selectRow = row.querySelector("[data-testid='settings-select-row']")!;
+      const field = row.querySelector("[data-testid='agent-access-prompt-behavior-field']")!;
+
+      expect(selectRow.classList).toContain("tw-flex-wrap");
+      expect(field.classList).toContain("tw-max-w-full");
+      expect(field.classList).not.toContain("tw-w-64");
+      expect(field.querySelector("bit-label")!.textContent).toContain("agentAccessPromptBehavior");
+      expect(field.querySelector("bit-hint")!.textContent).toContain(
+        "agentAccessPromptBehaviorDesc",
+      );
+    });
+
+    it("turns the switch off when the stored setting is turned off elsewhere", async () => {
+      const enabled = new BehaviorSubject(true);
+      desktopSettingsService.agentAccessEnabled$ = enabled;
+      await component.ngOnInit();
+      expect(component["form"].value.enableAgentAccess).toBe(true);
+
+      enabled.next(false);
+
+      expect(component["form"].value.enableAgentAccess).toBe(false);
     });
   });
 

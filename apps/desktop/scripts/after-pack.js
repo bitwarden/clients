@@ -107,13 +107,14 @@ async function doBuild(context) {
     }
 
     console.log(
-      `Signing proxy binary before the main bundle, using identity '${id}', for build ${context.electronPlatformName}`,
+      `Signing proxy and bw-access binaries before the main bundle, using identity '${id}', for build ${context.electronPlatformName}`,
     );
 
     const appName = context.packager.appInfo.productFilename;
     const appPath = `${context.appOutDir}/${appName}.app`;
     const proxyPath = path.join(appPath, "Contents", "MacOS", "desktop_proxy");
     const inheritProxyPath = path.join(appPath, "Contents", "MacOS", "desktop_proxy.inherit");
+    const bwAccessPath = path.join(appPath, "Contents", "MacOS", "bw-access");
 
     const packageId = context.packager.appInfo.id;
 
@@ -146,6 +147,15 @@ async function doBuild(context) {
     child_process.execSync(
       `codesign -s '${id}' -i ${packageId} -f --timestamp --options runtime --entitlements "${inheritEntitlementsPath}" "${inheritProxyPath}"`,
     );
+
+    if (is_mas) {
+      // Not shipped: its sandbox would confine the commands `bw-access run` starts.
+      fse.removeSync(bwAccessPath);
+    } else {
+      child_process.execSync(
+        `codesign -s '${id}' -i ${packageId} -f --timestamp --options runtime --entitlements "${inheritEntitlementsPath}" "${bwAccessPath}"`,
+      );
+    }
   }
 }
 
