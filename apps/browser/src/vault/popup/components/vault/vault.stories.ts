@@ -60,13 +60,7 @@ import {
   SecurityTaskType,
   TaskService,
 } from "@bitwarden/common/vault/tasks";
-import {
-  CompactModeService,
-  DialogService,
-  I18nMockService,
-  ToastService,
-} from "@bitwarden/components";
-import { ConsoleLogService, LogService } from "@bitwarden/logging";
+import { CompactModeService, DialogService, I18nMockService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
 import { enabledFlags } from "@bitwarden/storybook";
 import {
@@ -676,8 +670,6 @@ const buildProviders = (args: StoryArgs) => {
     },
     { provide: AutofillService, useValue: {} },
     { provide: EventCollectionService, useValue: { collect: () => Promise.resolve() } },
-    // Pulled in by the real `DialogService`, which is reachable via component-level providers.
-    { provide: LogService, useFactory: () => new ConsoleLogService(true) },
     { provide: TotpService, useValue: {} },
     { provide: CoachmarkService, useValue: mockCoachmarkService },
     {
@@ -685,7 +677,6 @@ const buildProviders = (args: StoryArgs) => {
       useValue: { sharedFoldersRow: signal(null), filterDialogOpen: signal(false) },
     },
     { provide: PasswordRepromptService, useValue: {} },
-    { provide: ToastService, useValue: { showToast: () => {} } },
     { provide: DialogService, useValue: { open: () => ({ closed: of(undefined) }) } },
     { provide: PopupRouterCacheService, useValue: { back: () => Promise.resolve() } },
     {

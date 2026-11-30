@@ -45,10 +45,9 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { LayoutComponent, StorybookGlobalStateProvider, ToastService } from "@bitwarden/components";
+import { LayoutComponent, StorybookGlobalStateProvider } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import { PasswordRepromptService, VaultBatchBarService } from "@bitwarden/vault";
@@ -87,7 +86,6 @@ export default {
     moduleMetadata({
       imports: [VaultItemsModule, RouterModule, LayoutComponent],
       providers: [
-        { provide: LogService, useFactory: () => new ConsoleLogService(true) },
         {
           provide: EnvironmentService,
           useValue: {
@@ -231,14 +229,6 @@ export default {
         {
           provide: GlobalStateProvider,
           useClass: StorybookGlobalStateProvider,
-        },
-        {
-          provide: PlatformUtilsService,
-          useValue: () => {},
-        },
-        {
-          provide: ToastService,
-          useValue: () => {},
         },
         {
           provide: EventCollectionService,
