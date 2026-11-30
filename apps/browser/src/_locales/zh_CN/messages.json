@@ -437,20 +437,20 @@
     "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "嵌套至文件夹"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "无",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$（已删除）",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -3210,27 +3210,27 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "暴露",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "密码在数据泄露中暴露。",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "密码太短或太简单。",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "密码在多个登录中重复使用。",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "存在风险",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "您的组织要求您更改此密码。",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -6294,7 +6294,7 @@
     "message": "仅支持密码方式登录。请重试或使用其他导入方式。"
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "此 1Password 账户所使用的登录方式不受支持。请重试或使用其他导入方式。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "请输入有效的电子邮箱地址或使用其他导入方式。"
@@ -6315,7 +6315,7 @@
     "message": "请输入有效的登录地址。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "可以在您的 1Password Emergency Kit 中找到此信息。"
   },
   "secretKeyIsRequired": {
     "message": "必须填写安全密钥。"
@@ -6339,7 +6339,7 @@
     "message": "输入您用于登录 1Password 的电子邮箱"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "输入您用于登录 1Password 的电子邮箱。仅支持密码方式登录。"
   },
   "secretKey": {
     "message": "安全密钥"
@@ -6351,28 +6351,28 @@
     "message": "您的账户受安全密钥和密码保护。您需要同时输入两者才能继续。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "使用 SSO 登录"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "切换到 SSO 登录页面，以完成导入到 Bitwarden 的操作。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "加密密钥传输"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "登录 1Password，然后导航至 Pending Sign-ins 页面验证此请求。"
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "此代码无效。请在您的其他设备上查看新的代码。"
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "SSO 登录页面在您完成登录前已关闭。请重试以继续导入。"
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "此设备在您的其他设备上未被批准。请重试或使用其他导入方式。"
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "验证码错误次数过多。请重试或使用其他导入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 电子邮箱"
@@ -9022,7 +9022,7 @@
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "登录到 $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9032,7 +9032,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "选择用于 $ORIGIN$ 的登录",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9473,15 +9473,15 @@
     "message": "已请求访问权限"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "随时取消",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "通过 Stripe 安全结算",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "以后再说",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
