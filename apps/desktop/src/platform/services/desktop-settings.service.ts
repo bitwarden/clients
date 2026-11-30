@@ -18,6 +18,7 @@ import {
 } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 
+import { AgentAccessPromptType } from "../../autofill/models/agent-access-setting";
 import { SshAgentPromptType } from "../../autofill/models/ssh-agent-setting";
 import { isDev } from "../../utils";
 import { ModalModeState, WindowState } from "../models/domain/window-state";
@@ -57,6 +58,18 @@ const SSH_AGENT_PROMPT_BEHAVIOR = new UserKeyDefinition<SshAgentPromptType>(
     deserializer: (b) => b,
     clearOn: [],
   },
+);
+
+const AGENT_ACCESS_ENABLED = new KeyDefinition<boolean>(
+  DESKTOP_SETTINGS_DISK,
+  "agentAccessEnabled",
+  { deserializer: (b) => b },
+);
+
+const AGENT_ACCESS_PROMPT_BEHAVIOR = new UserKeyDefinition<AgentAccessPromptType>(
+  DESKTOP_SETTINGS_DISK,
+  "agentAccessPromptBehavior",
+  { deserializer: (b) => b, clearOn: [] },
 );
 
 const MINIMIZE_ON_COPY = new UserKeyDefinition<boolean>(DESKTOP_SETTINGS_DISK, "minimizeOnCopy", {
@@ -117,6 +130,18 @@ export class DesktopSettingsService {
   private readonly sshAgentPromptBehavior = this.stateProvider.getActive(SSH_AGENT_PROMPT_BEHAVIOR);
   sshAgentPromptBehavior$ = this.sshAgentPromptBehavior.state$.pipe(
     map((v) => v ?? SshAgentPromptType.Always),
+  );
+
+  private readonly agentAccessEnabledState = this.stateProvider.getGlobal(AGENT_ACCESS_ENABLED);
+
+  agentAccessEnabled$ = this.agentAccessEnabledState.state$.pipe(map(Boolean));
+
+  private readonly agentAccessPromptBehaviorState = this.stateProvider.getActive(
+    AGENT_ACCESS_PROMPT_BEHAVIOR,
+  );
+
+  agentAccessPromptBehavior$ = this.agentAccessPromptBehaviorState.state$.pipe(
+    map((v) => v ?? AgentAccessPromptType.Always),
   );
 
   private readonly preventScreenshotState = this.stateProvider.getGlobal(PREVENT_SCREENSHOTS);
@@ -208,6 +233,14 @@ export class DesktopSettingsService {
 
   async setSshAgentPromptBehavior(value: SshAgentPromptType) {
     await this.sshAgentPromptBehavior.update(() => value);
+  }
+
+  async setAgentAccessEnabled(value: boolean) {
+    await this.agentAccessEnabledState.update(() => value);
+  }
+
+  async setAgentAccessPromptBehavior(value: AgentAccessPromptType) {
+    await this.agentAccessPromptBehaviorState.update(() => value);
   }
 
   /**

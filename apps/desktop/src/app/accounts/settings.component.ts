@@ -21,6 +21,7 @@ import {
   AutotypeShortcutComponent,
   formatAutotypeShortcut,
 } from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
+import { DuckDuckGoIcon } from "@bitwarden/assets/svg";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { getFirstPolicy } from "@bitwarden/common/admin-console/services/policy/default-policy.service";
@@ -65,6 +66,7 @@ import {
   PageComponent,
   SegmentedCardComponent,
   SelectModule,
+  SvgComponent,
   SwitchComponent,
   TypographyModule,
 } from "@bitwarden/components";
@@ -75,6 +77,12 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { SetPinComponent } from "../../auth/components/set-pin.component";
+import {
+  BITWARDEN_DOWNLOAD_URL,
+  ConnectAgentDialogComponent,
+} from "../../autofill/components/connect-agent-dialog/connect-agent-dialog.component";
+import { ConnectAgentComponent } from "../../autofill/components/connect-agent.component";
+import { AgentAccessPromptType } from "../../autofill/models/agent-access-setting";
 import { SshAgentPromptType } from "../../autofill/models/ssh-agent-setting";
 import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
 import {
@@ -120,6 +128,7 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     BadgeComponent,
     ButtonModule,
     CalloutModule,
+    ConnectAgentComponent,
     DialogModule,
     FormFieldModule,
     FormsModule,
@@ -135,6 +144,7 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     SegmentedCardComponent,
     SelectModule,
     SettingsSearchComponent,
+    SvgComponent,
     SwitchComponent,
     TypographyModule,
     SessionTimeoutSettingsComponent,
@@ -185,6 +195,13 @@ export class SettingsComponent implements OnInit {
         return this.showOpenAtLoginOption;
       case "sshAgentPromptBehavior":
         return !!value.enableSshAgent;
+      case "agentAccessUnavailable":
+        return this.isMacAppStore;
+      case "enableAgentAccess":
+        return !this.isMacAppStore;
+      case "agentAccessPromptBehavior":
+      case "agentAccessConnect":
+        return !this.isMacAppStore && !!value.enableAgentAccess;
       case "duckDuckGoBrowserIntegration":
         return this.showDuckDuckGoIntegrationOption;
       case "passkeyProvider":
@@ -263,12 +280,16 @@ export class SettingsComponent implements OnInit {
   protected readonly themeOptions: Option<string>[];
   protected readonly clearClipboardOptions: Option<string>[];
   protected readonly sshAgentPromptBehaviorOptions: Option<string>[];
+  protected readonly agentAccessPromptBehaviorOptions: Option<string>[];
 
   protected readonly isWindows: boolean;
   protected readonly isLinux: boolean;
   protected readonly isMac: boolean;
+  /** The Mac App Store build ships without the agent tool, so agent access cannot work there. */
+  protected readonly isMacAppStore: boolean;
   protected readonly showOpenAtLoginOption: boolean;
   protected readonly showDuckDuckGoIntegrationOption: boolean;
+  protected readonly duckDuckGoIcon = DuckDuckGoIcon;
   protected readonly runInBackgroundText: string;
   protected readonly runInBackgroundDescText: string;
 
@@ -319,6 +340,10 @@ export class SettingsComponent implements OnInit {
       : this.i18nService.t("never");
   });
 
+  protected openDownloadPage(): void {
+    this.platformUtilsService.launchUri(BITWARDEN_DOWNLOAD_URL);
+  }
+
   protected async syncNow() {
     this.syncing.set(true);
     try {
@@ -360,6 +385,10 @@ export class SettingsComponent implements OnInit {
     enableHardwareAcceleration: true,
     enableSshAgent: false,
     sshAgentPromptBehavior: SshAgentPromptType.Always,
+    enableAgentAccess: false,
+    agentAccessPromptBehavior: this.formBuilder.nonNullable.control<AgentAccessPromptType>(
+      AgentAccessPromptType.Always,
+    ),
     allowScreenshots: false,
     enableDuckDuckGoBrowserIntegration: false,
     enableAutotype: this.formBuilder.nonNullable.control<boolean>({
@@ -378,6 +407,7 @@ export class SettingsComponent implements OnInit {
 
   constructor() {
     this.isMac = this.platformUtilsService.getDevice() === DeviceType.MacOsDesktop;
+    this.isMacAppStore = this.platformUtilsService.isMacAppStore();
     this.isLinux = this.platformUtilsService.getDevice() === DeviceType.LinuxDesktop;
     this.isWindows = this.platformUtilsService.getDevice() === DeviceType.WindowsDesktop;
 
@@ -437,6 +467,16 @@ export class SettingsComponent implements OnInit {
         value: SshAgentPromptType.RememberUntilLock,
       },
     ];
+    this.agentAccessPromptBehaviorOptions = [
+      {
+        label: this.i18nService.t("agentAccessPromptBehaviorAlways"),
+        value: AgentAccessPromptType.Always,
+      },
+      {
+        label: this.i18nService.t("agentAccessPromptBehaviorRememberUntilLock"),
+        value: AgentAccessPromptType.RememberUntilLock,
+      },
+    ];
   }
 
   async ngOnInit() {
@@ -482,6 +522,10 @@ export class SettingsComponent implements OnInit {
       enableSshAgent: await firstValueFrom(this.desktopSettingsService.sshAgentEnabled$),
       sshAgentPromptBehavior: await firstValueFrom(
         this.desktopSettingsService.sshAgentPromptBehavior$,
+      ),
+      enableAgentAccess: await firstValueFrom(this.desktopSettingsService.agentAccessEnabled$),
+      agentAccessPromptBehavior: await firstValueFrom(
+        this.desktopSettingsService.agentAccessPromptBehavior$,
       ),
       allowScreenshots: !(await firstValueFrom(this.desktopSettingsService.preventScreenshots$)),
       enableAutotype: await firstValueFrom(
@@ -565,6 +609,22 @@ export class SettingsComponent implements OnInit {
           this.form.controls.enableSshAgent.setValue(enabled);
         }
       });
+
+    // Main can turn the setting back off when the listener fails to start.
+    this.desktopSettingsService.agentAccessEnabled$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((enabled) => {
+        if (this.form.controls.enableAgentAccess.value !== enabled) {
+          this.form.controls.enableAgentAccess.setValue(enabled);
+        }
+      });
+
+    this.form.controls.agentAccessPromptBehavior.valueChanges
+      .pipe(
+        concatMap(async (value) => this.desktopSettingsService.setAgentAccessPromptBehavior(value)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
 
     this.form.controls.theme.valueChanges
       .pipe(
@@ -897,6 +957,24 @@ export class SettingsComponent implements OnInit {
 
   protected async saveSshAgent() {
     await this.desktopSettingsService.setSshAgentEnabled(this.form.controls.enableSshAgent.value);
+  }
+
+  protected async saveAgentAccess() {
+    const enabled = this.form.controls.enableAgentAccess.value;
+    await this.desktopSettingsService.setAgentAccessEnabled(enabled);
+    if (enabled) {
+      // Switching it on leads straight into connecting an agent. Backing out of that first step
+      // undoes the switch, so agent access is never left on by someone who didn't go through it.
+      ConnectAgentDialogComponent.open(this.dialogService, {
+        enabling: true,
+        onCancel: () => void this.cancelAgentAccess(),
+      });
+    }
+  }
+
+  private async cancelAgentAccess() {
+    this.form.controls.enableAgentAccess.setValue(false);
+    await this.desktopSettingsService.setAgentAccessEnabled(false);
   }
 
   private async saveSshAgentPromptBehavior(newValue: SshAgentPromptType) {
