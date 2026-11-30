@@ -5711,7 +5711,7 @@
     "message": "请输入有效的登录地址。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "请在您的 1Password 应急工具包中查找。"
+    "message": "可以在您的 1Password Emergency Kit 中找到此信息。"
   },
   "secretKeyIsRequired": {
     "message": "必须填写安全密钥。"
@@ -5747,16 +5747,16 @@
     "message": "您的账户受安全密钥和密码保护。您需要同时输入两者才能继续。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "通过 SSO 登录"
+    "message": "使用 SSO 登录"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "切换到 SSO 登录页面来完成导入到Bitwarden。"
+    "message": "切换到 SSO 登录页面，以完成导入到 Bitwarden 的操作。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
     "message": "加密密钥传输"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "登录 1Password，进入“待处理的登录请求”页面以确认此请求。"
+    "message": "登录 1Password，然后导航至 Pending Sign-ins 页面验证此请求。"
   },
   "onePasswordSsoCodeDidNotWork": {
     "message": "此代码无效。请在您的其他设备上查看新的代码。"
@@ -6342,20 +6342,20 @@
     "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "嵌套至文件夹"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "无",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$（已删除）",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -7860,7 +7860,7 @@
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "您的组织要求您更改这个密码。",
+    "message": "您的组织要求您更改此密码。",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
@@ -7871,7 +7871,7 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "通过 Stripe 实现安全的结账流程",
+    "message": "通过 Stripe 安全结算",
     "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }
