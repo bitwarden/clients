@@ -1,5 +1,18 @@
 import { inject, Injectable, OnDestroy } from "@angular/core";
-import { combineLatest, concatMap, firstValueFrom, mergeMap, Subject, takeUntil } from "rxjs";
+import {
+  combineLatest,
+  concatMap,
+  distinctUntilChanged,
+  filter,
+  firstValueFrom,
+  mergeMap,
+  of,
+  skip,
+  Subject,
+  take,
+  takeUntil,
+  timeout,
+} from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -19,7 +32,7 @@ import {
   AgentRequestMode,
   ApproveAgentRequestComponent,
 } from "../components/approve-agent-request.component";
-import { AgentAccessPromptType } from "../models/agent-access-setting";
+import { AgentAccessPromptType, AgentCapabilities } from "../models/agent-access-setting";
 import {
   AgentCredential,
   AgentCredentialField,
@@ -35,10 +48,19 @@ import {
 } from "../models/agent-request";
 import { AGENT_ACCESS_IPC_CHANNELS } from "../models/ipc-channels";
 
+import { AgentDenialLimiter } from "./agent-denial-limiter";
 import { AgentOperationService } from "./agent-ops/agent-operation.service";
 import { AgentGateRequest, AgentRequestGate } from "./agent-request-gate.service";
 
 const MAX_CANDIDATES = 10;
+const TIER_TOAST_INTERVAL_MS = 10_000;
+
+const ALL_TIERS_OFF: AgentCapabilities = {
+  read: false,
+  write: false,
+  delete: false,
+  sends: false,
+};
 
 type Release = { cipher: CipherView; fields: AgentCredentialField[] };
 
@@ -47,6 +69,7 @@ type Release = { cipher: CipherView; fields: AgentCredentialField[] };
 export class AgentAccessService implements OnDestroy {
   private readonly accountService = inject(AccountService);
   private readonly cipherService = inject(CipherService);
+  private readonly denialLimiter = inject(AgentDenialLimiter);
   private readonly copyCipherFieldService = inject(CopyCipherFieldService);
   private readonly dialogService = inject(DialogService);
   private readonly gate = inject(AgentRequestGate);
@@ -59,15 +82,31 @@ export class AgentAccessService implements OnDestroy {
   private readonly toastService = inject(ToastService);
   private readonly totpService = inject(TotpService);
   private readonly destroy$ = new Subject<void>();
+  private lastTierToastAt = 0;
 
   async init() {
     this.messageListener
       .messages$(new CommandDefinition<AgentRequest>(AGENT_ACCESS_IPC_CHANNELS.REQUEST))
       .pipe(
-        mergeMap((request) => this.gate.run<AgentOutcome>(this.gateRequest(request))),
+        mergeMap((request) => this.answer(request)),
         takeUntil(this.destroy$),
       )
       .subscribe();
+
+    // A block belongs to one setup of agent access, so a fresh start or another account lifts it.
+    this.settings.agentAccessEnabled$
+      .pipe(
+        filter((enabled) => !enabled),
+        takeUntil(this.destroy$),
+      )
+      .subscribe(() => this.denialLimiter.clear());
+    this.accountService.activeAccount$
+      .pipe(
+        distinctUntilChanged((a, b) => a?.id === b?.id),
+        skip(1),
+        takeUntil(this.destroy$),
+      )
+      .subscribe(() => this.denialLimiter.clear());
 
     combineLatest([this.settings.agentAccessEnabled$, this.accountService.activeAccount$])
       .pipe(
@@ -112,9 +151,108 @@ export class AgentAccessService implements OnDestroy {
     await this.settings.setAgentAccessEnabled(false);
   }
 
+  private async answer(request: AgentRequest): Promise<void> {
+    await this.gate.run<AgentOutcome>(this.gateRequest(request));
+  }
+
+  private async refusalBeforeGate(request: AgentRequest): Promise<AgentOutcome | undefined> {
+    // Not counted again, or a requester that keeps asking would never be let back in.
+    if (this.blockedFromPrompting(request)) {
+      return { status: AgentOutcomeStatus.Denied };
+    }
+    return this.tierRefusal(request);
+  }
+
+  /**
+   * The block only stops requests that would open a prompt. Session operations never do, and an
+   * agent that is blocked still needs `status` (which also feeds the tool list) and `lock`.
+   */
+  private blockedFromPrompting(request: AgentRequest): boolean {
+    if (
+      request.kind.type === "operation" &&
+      this.operations.tierOf(request.kind.op) === "session"
+    ) {
+      return false;
+    }
+    return this.denialLimiter.isBlocked(request.requester);
+  }
+
+  private async tierRefusal(request: AgentRequest): Promise<AgentOutcome | undefined> {
+    if (request.kind.type !== "operation") {
+      return undefined;
+    }
+    const tier = this.operations.tierOf(request.kind.op);
+    if (tier == null || tier === "session") {
+      return undefined;
+    }
+    // Agent access itself being off is the gate's refusal, not a tier hint.
+    if (!(await firstValueFrom(this.settings.agentAccessEnabled$, { defaultValue: false }))) {
+      return undefined;
+    }
+    // Tiers are stored per account, and that state never emits without an active one.
+    const account = await firstValueFrom(this.accountService.activeAccount$, {
+      defaultValue: null,
+    });
+    if (account == null) {
+      return { status: AgentOutcomeStatus.Locked };
+    }
+    const capabilities = await firstValueFrom(
+      this.settings.agentAccessCapabilities$.pipe(
+        take(1),
+        timeout({ first: new Date(request.deadline), with: () => of(ALL_TIERS_OFF) }),
+      ),
+      { defaultValue: ALL_TIERS_OFF },
+    );
+    if (capabilities[tier]) {
+      return undefined;
+    }
+    // A looping agent would otherwise show a toast per request.
+    if (Date.now() - this.lastTierToastAt >= TIER_TOAST_INTERVAL_MS) {
+      this.lastTierToastAt = Date.now();
+      this.toastService.showToast({
+        variant: "info",
+        message: this.i18nService.t("agentAccessDisabledTier"),
+      });
+    }
+    return { status: AgentOutcomeStatus.Disabled };
+  }
+
   private gateRequest(request: AgentRequest): AgentGateRequest<AgentOutcome> {
+    // Block and tier are checked again here: a request may have queued or waited for unlock while
+    // the user denied others or switched the tier off. Only an answer from the dialog counts toward
+    // a block, and it is counted before the next queued request starts, or that one would still
+    // open a dialog. Refusals for being disabled, for an error or from the gate are not the user's,
+    // and neither is a dialog the gate closed on a lock or account switch.
+    const guarded = async (
+      signal: AbortSignal,
+      run: () => Promise<AgentOutcome>,
+    ): Promise<AgentOutcome> => {
+      if (this.blockedFromPrompting(request)) {
+        return { status: AgentOutcomeStatus.Denied };
+      }
+      const refusal = await this.tierRefusal(request);
+      if (refusal != null) {
+        return refusal;
+      }
+      const outcome = await run();
+      if (signal.aborted) {
+        return outcome;
+      }
+      if (this.denialLimiter.record(request.requester, outcome.status)) {
+        this.toastService.showToast({
+          variant: "warning",
+          message: this.i18nService.t(
+            "agentAccessRateLimited",
+            request.requester.agent?.name ?? request.requester.app.name,
+          ),
+        });
+      }
+      return outcome;
+    };
+    const tierOn = async () => (await this.tierRefusal(request)) == null;
     const common = {
       label: `agent ${request.kind.type} request`,
+      refuseEarly: () => this.refusalBeforeGate(request),
       requestId: request.requestId,
       enabled: this.settings.agentAccessEnabled$,
       deadline: request.deadline,
@@ -130,7 +268,8 @@ export class AgentAccessService implements OnDestroy {
       const operation = request as AgentRequest<AgentOperationRequestKind>;
       return {
         ...common,
-        handle: (userId, signal) => this.operations.run(operation, userId, signal),
+        handle: (userId, signal) =>
+          guarded(signal, () => this.operations.run(operation, userId, signal, tierOn)),
       };
     }
     return {
@@ -139,7 +278,8 @@ export class AgentAccessService implements OnDestroy {
         requiredMessage: "agentAccessUnlockRequired",
         timeoutMessage: "agentAccessUnlockTimeout",
       },
-      handle: (userId, signal) => this.handle(request, userId, signal),
+      handle: (userId, signal) =>
+        guarded(signal, () => this.handle(request, userId, signal, tierOn)),
     };
   }
 
@@ -147,6 +287,7 @@ export class AgentAccessService implements OnDestroy {
     request: AgentRequest,
     userId: UserId,
     signal: AbortSignal,
+    tierOn: () => Promise<boolean>,
   ): Promise<AgentOutcome> {
     switch (request.kind.type) {
       case "credential":
@@ -160,6 +301,7 @@ export class AgentAccessService implements OnDestroy {
           request as AgentRequest<AgentOperationRequestKind>,
           userId,
           signal,
+          tierOn,
         );
     }
   }

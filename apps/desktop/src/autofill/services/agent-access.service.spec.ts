@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, EMPTY, Observable, of, Subject } from "rxjs";
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -22,11 +22,16 @@ import {
   ApproveAgentRequestParams,
   ApproveAgentRequestResult,
 } from "../components/approve-agent-request.component";
-import { AgentAccessPromptType } from "../models/agent-access-setting";
+import {
+  AgentAccessPromptType,
+  AgentCapabilities,
+  DEFAULT_AGENT_CAPABILITIES,
+} from "../models/agent-access-setting";
 import { AgentRequest, AgentRequester, AgentRequestKind } from "../models/agent-request";
 import { AGENT_ACCESS_IPC_CHANNELS } from "../models/ipc-channels";
 
 import { AgentAccessService } from "./agent-access.service";
+import { AgentOperationService } from "./agent-ops/agent-operation.service";
 import { AgentRequestGate } from "./agent-request-gate.service";
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -54,11 +59,14 @@ describe("AgentAccessService", () => {
   let settings: {
     agentAccessEnabled$: Observable<boolean>;
     agentAccessPromptBehavior$: unknown;
+    agentAccessCapabilities$: Observable<AgentCapabilities>;
     setAgentAccessEnabled: jest.Mock;
   };
   let toast: ReturnType<typeof mock<ToastService>>;
+  let capabilities: BehaviorSubject<AgentCapabilities>;
   let prompt: BehaviorSubject<AgentAccessPromptType>;
   let status: BehaviorSubject<AuthenticationStatus>;
+  let account: BehaviorSubject<{ id: UserId } | null>;
   let lastSync: Date | null;
   let ciphers: CipherView[];
   let dialogResult: ApproveAgentRequestResult | undefined;
@@ -97,8 +105,10 @@ describe("AgentAccessService", () => {
     requests = new Subject();
     enabled = new BehaviorSubject(true);
     prompt = new BehaviorSubject<AgentAccessPromptType>(AgentAccessPromptType.Always);
+    capabilities = new BehaviorSubject({ ...DEFAULT_AGENT_CAPABILITIES });
     settings = {
       agentAccessEnabled$: enabled,
+      agentAccessCapabilities$: capabilities,
       agentAccessPromptBehavior$: prompt,
       setAgentAccessEnabled: jest.fn().mockResolvedValue(undefined),
     };
@@ -129,7 +139,7 @@ describe("AgentAccessService", () => {
     getCode$.mockImplementation(() => of({ code: "123456" }));
 
     toast = mock<ToastService>();
-    const account = new BehaviorSubject({ id: "user-1" as UserId });
+    account = new BehaviorSubject<{ id: UserId } | null>({ id: "user-1" as UserId });
     status = new BehaviorSubject(AuthenticationStatus.Unlocked);
     lastSync = new Date("2026-11-30T10:00:00.000Z");
     const auth = { activeAccountStatus$: status };
@@ -226,6 +236,369 @@ describe("AgentAccessService", () => {
       await flush();
 
       expect(answer().credential).toBeUndefined();
+    });
+  });
+
+  describe("capability tiers", () => {
+    const statusRequest: AgentRequestKind = { type: "operation", op: "status", argsJson: "{}" };
+    const needs = (tier: "read" | "write" | "delete" | "sends") =>
+      jest.spyOn(TestBed.inject(AgentOperationService), "tierOf").mockReturnValue(tier);
+
+    it.each(["write", "delete", "sends"] as const)(
+      "answers disabled for a %s operation while it is off, and says why",
+      async (tier) => {
+        needs(tier);
+        send(statusRequest);
+        await flush();
+
+        expect(answer()).toEqual({ status: "disabled" });
+        expect(toast.showToast).toHaveBeenCalledWith(expect.objectContaining({ variant: "info" }));
+        expect(dialogService.open).not.toHaveBeenCalled();
+      },
+    );
+
+    it("answers disabled without asking to unlock a locked vault", async () => {
+      needs("write");
+      status.next(AuthenticationStatus.Locked);
+      send(statusRequest);
+      await flush();
+
+      expect(answer()).toEqual({ status: "disabled" });
+      expect(toast.showToast).toHaveBeenCalledTimes(1);
+      expect(ipc.platform.focusWindow).not.toHaveBeenCalled();
+    });
+
+    it("runs an operation whose tier is on", async () => {
+      needs("read");
+      send(statusRequest);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("follows a tier being switched on", async () => {
+      needs("write");
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES, write: true });
+      send(statusRequest);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("answers denied, not disabled, when agent access itself is off", async () => {
+      needs("write");
+      enabled.next(false);
+      send(statusRequest);
+      await flush();
+
+      expect(answer()).toEqual({ status: "denied" });
+      expect(toast.showToast).not.toHaveBeenCalled();
+    });
+
+    it("does not count requests refused while agent access is off", async () => {
+      enabled.next(false);
+      for (let i = 0; i < 4; i++) {
+        send(statusRequest);
+        await flush();
+      }
+      enabled.next(true);
+      send(statusRequest);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+      expect(toast.showToast).not.toHaveBeenCalled();
+    });
+
+    it("never turns a session operation off", async () => {
+      capabilities.next({ read: false, write: false, delete: false, sends: false });
+      send(statusRequest);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("treats an unknown operation as having no tier, so it fails like any other", async () => {
+      send({ type: "operation", op: "no-such-operation", argsJson: "{}" });
+      await flush();
+
+      expect(answer()).toEqual({ status: "error" });
+      expect(toast.showToast).not.toHaveBeenCalled();
+    });
+
+    it("refuses a request that waited for unlock while its tier was switched off", async () => {
+      needs("write");
+      jest.spyOn(TestBed.inject(AgentOperationService), "requiresUnlock").mockReturnValue(true);
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES, write: true });
+      status.next(AuthenticationStatus.Locked);
+      send({ type: "operation", op: "status", argsJson: "{}" });
+      await flush();
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES });
+      status.next(AuthenticationStatus.Unlocked);
+      await flush();
+
+      expect(answer()).toEqual({ status: "disabled" });
+    });
+
+    it("shows the tier hint once for a burst of refused requests", async () => {
+      needs("write");
+      for (let i = 0; i < 5; i++) {
+        send(statusRequest);
+        await flush();
+      }
+
+      expect(toast.showToast).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not count a disabled answer as a denial", async () => {
+      needs("write");
+      for (let i = 0; i < 5; i++) {
+        send(statusRequest);
+        await flush();
+      }
+      jest.spyOn(TestBed.inject(AgentOperationService), "tierOf").mockReturnValue("session");
+      send(statusRequest);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+  });
+
+  describe("capability tiers without an answer from the settings", () => {
+    const statusRequest: AgentRequestKind = { type: "operation", op: "status", argsJson: "{}" };
+
+    beforeEach(() => {
+      jest.spyOn(TestBed.inject(AgentOperationService), "tierOf").mockReturnValue("write");
+    });
+
+    it("answers locked at once when nobody is signed in, though the tiers never emit", async () => {
+      settings.agentAccessCapabilities$ = NEVER;
+      account.next(null);
+      send(statusRequest);
+      await flush();
+
+      expect(answer()).toEqual({ status: "locked" });
+      expect(respond).toHaveBeenCalledTimes(1);
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not count that answer as a denial", async () => {
+      settings.agentAccessCapabilities$ = NEVER;
+      account.next(null);
+      for (let i = 0; i < 4; i++) {
+        send(statusRequest);
+        await flush();
+      }
+
+      expect(toast.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "warning" }),
+      );
+    });
+
+    it("stops waiting for the tiers at the deadline and treats them as off", async () => {
+      settings.agentAccessCapabilities$ = NEVER;
+      send(statusRequest, Date.now() + 50);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(answer()).toEqual({ status: "disabled" });
+      expect(respond).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("tier switched off while a dialog is open", () => {
+    it("answers disabled and does not execute", async () => {
+      jest.spyOn(TestBed.inject(AgentOperationService), "tierOf").mockReturnValue("write");
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES, write: true });
+      const executed = jest.fn();
+      let approve!: () => void;
+      const approved = new Promise<void>((resolve) => (approve = resolve));
+      (
+        TestBed.inject(AgentOperationService) as unknown as {
+          operations: Map<string, unknown>;
+        }
+      ).operations.set("writing", {
+        name: "writing",
+        tier: "write",
+        requiresUnlock: true,
+        validate: (): undefined => undefined,
+        execute: async (_: unknown, context: { assertTierOn: () => Promise<void> }) => {
+          await approved;
+          await context.assertTierOn();
+          executed();
+          return {};
+        },
+      });
+
+      send({ type: "operation", op: "writing", argsJson: "{}" });
+      await flush();
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES });
+      approve();
+      await flush();
+
+      expect(answer()).toEqual({ status: "disabled" });
+      expect(executed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("a request sent again with the same id", () => {
+    it("is answered once when it is refused before the gate", async () => {
+      jest.spyOn(TestBed.inject(AgentOperationService), "tierOf").mockReturnValue("write");
+      const kind: AgentRequestKind = { type: "operation", op: "status", argsJson: "{}" };
+      send(kind);
+      send(kind);
+      await flush();
+
+      expect(respond).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("denial rate limit", () => {
+    const deny = async (n: number) => {
+      dialogResult = { approved: false };
+      for (let i = 0; i < n; i++) {
+        send(github);
+        await flush();
+      }
+    };
+
+    it("asks again after two denials", async () => {
+      await deny(2);
+      dialogService.open.mockClear();
+      send(github);
+      await flush();
+
+      expect(dialogService.open).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses without a prompt after three denials, and warns once", async () => {
+      await deny(3);
+
+      expect(toast.showToast).toHaveBeenCalledTimes(1);
+      expect(toast.showToast).toHaveBeenCalledWith(expect.objectContaining({ variant: "warning" }));
+      dialogService.open.mockClear();
+      send(github);
+      await flush();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(answer()).toEqual({ status: "denied" });
+      expect(toast.showToast).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses an operation that would open a prompt from a blocked requester", async () => {
+      await deny(3);
+      send({ type: "operation", op: "list", argsJson: '{"type":"items"}' });
+      await flush();
+
+      expect(answer()).toEqual({ status: "denied" });
+    });
+
+    it.each(["status"])(
+      "still answers the %s session operation from a blocked requester",
+      async (op) => {
+        await deny(3);
+        respond.mockClear();
+        send({ type: "operation", op, argsJson: "{}" });
+        await flush();
+
+        expect(answer()).not.toEqual({ status: "denied" });
+      },
+    );
+
+    it("keeps reporting status for the tool list while the requester is blocked", async () => {
+      await deny(3);
+      respond.mockClear();
+      send({ type: "operation", op: "status", argsJson: "{}" });
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("refuses a request that was queued before the block started", async () => {
+      dialogResult = { approved: false };
+      let calls = 0;
+      dialogService.open.mockImplementation(() => {
+        calls++;
+        return { closed: of(dialogResult), close: jest.fn() } as any;
+      });
+      for (let id = 1; id <= 5; id++) {
+        requests.next({
+          requestId: id,
+          kind: github,
+          deadline: Date.now() + 60_000,
+          requester: claude,
+        });
+      }
+      await flush();
+      await flush();
+
+      expect(calls).toBe(3);
+    });
+
+    it("lifts a block when agent access is switched off and on", async () => {
+      await deny(3);
+      enabled.next(false);
+      enabled.next(true);
+      dialogResult = { approved: true, cipherId: "c1" };
+      send(github);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("lets the requester back in after five minutes", async () => {
+      jest.useFakeTimers({ doNotFake: ["setTimeout", "nextTick", "setImmediate"] });
+      await deny(3);
+      jest.setSystemTime(Date.now() + 5 * 60_000);
+      dialogResult = { approved: true, cipherId: "c1" };
+      send(github, Date.now() + 60_000);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("does not count prompts the gate closed on a lock or account switch", async () => {
+      dialogService.open.mockImplementation(
+        () => ({ closed: new Subject(), close: jest.fn() }) as any,
+      );
+      for (let i = 0; i < 3; i++) {
+        send(github);
+        await flush();
+        TestBed.inject(AgentRequestGate).cancelAll();
+        await flush();
+      }
+      dialogService.open.mockImplementation(
+        () => ({ closed: of(dialogResult), close: jest.fn() }) as any,
+      );
+      send(github);
+      await flush();
+
+      expect(dialogService.open).toHaveBeenCalledTimes(4);
+      expect(answer().status).toBe("approved");
+      expect(toast.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "warning" }),
+      );
+    });
+
+    it("does not block another requester", async () => {
+      await deny(3);
+      dialogResult = { approved: true, cipherId: "c1" };
+      const other: AgentRequester = {
+        ...claude,
+        app: { ...claude.app, signer: { kind: "developerId", id: "OTHER", valid: true } },
+      };
+      send(github, Date.now() + 60_000, other);
+      await flush();
+
+      expect(answer().status).toBe("approved");
+    });
+
+    it("does not count approvals", async () => {
+      dialogResult = { approved: true, cipherId: "c1" };
+      for (let i = 0; i < 5; i++) {
+        send(github);
+        await flush();
+      }
+
+      expect(toast.showToast).not.toHaveBeenCalled();
     });
   });
 

@@ -13,6 +13,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 
 import { AgentOperationRequestKind, AgentRequest } from "../../models/agent-request";
 
+import { AgentOperation } from "./agent-operation";
 import { AgentOperationService } from "./agent-operation.service";
 import { sessionOperations } from "./session.operations";
 
@@ -24,6 +25,7 @@ describe("AgentOperationService", () => {
   const logService = mock<LogService>();
   const userId = "user-1" as UserId;
   const signal = new AbortController().signal;
+  const tierOn = async () => true;
 
   const request = (op: string, args: unknown = {}): AgentRequest<AgentOperationRequestKind> => ({
     requestId: 1,
@@ -57,6 +59,11 @@ describe("AgentOperationService", () => {
     service = TestBed.inject(AgentOperationService);
   });
 
+  it("reports the tier of a registered operation and none for an unknown one", () => {
+    expect(service.tierOf("status")).toBe("session");
+    expect(service.tierOf("no-such-operation")).toBeUndefined();
+  });
+
   it("registers status as an operation that answers while locked", () => {
     expect(service.requiresUnlock("status")).toBe(false);
   });
@@ -73,7 +80,7 @@ describe("AgentOperationService", () => {
     ])("reports locked for %s as %s", async (state, locked) => {
       status = state;
 
-      const outcome = await service.run(request("status"), userId, signal);
+      const outcome = await service.run(request("status"), userId, signal, tierOn);
 
       expect(outcome).toEqual({
         status: "approved",
@@ -84,7 +91,7 @@ describe("AgentOperationService", () => {
     it("reports the last sync as an ISO date", async () => {
       lastSync = new Date("2026-01-02T03:04:05.000Z");
 
-      const outcome = await service.run(request("status"), userId, signal);
+      const outcome = await service.run(request("status"), userId, signal, tierOn);
 
       expect(JSON.parse(outcome.resultJson!)).toEqual({
         locked: false,
@@ -95,7 +102,7 @@ describe("AgentOperationService", () => {
     it("reports no last sync without an account", async () => {
       lastSync = new Date();
 
-      const outcome = await service.run(request("status"), undefined, signal);
+      const outcome = await service.run(request("status"), undefined, signal, tierOn);
 
       expect(JSON.parse(outcome.resultJson!).lastSync).toBeNull();
     });
@@ -103,7 +110,7 @@ describe("AgentOperationService", () => {
     it("returns nothing but the allowlisted keys", async () => {
       lastSync = new Date();
 
-      const outcome = await service.run(request("status"), userId, signal);
+      const outcome = await service.run(request("status"), userId, signal, tierOn);
 
       expect(Object.keys(JSON.parse(outcome.resultJson!)).sort()).toEqual(["lastSync", "locked"]);
     });
@@ -127,14 +134,14 @@ describe("AgentOperationService", () => {
 
   describe("errors", () => {
     it("answers error for an unknown operation and logs its name only", async () => {
-      const outcome = await service.run(request("nope"), userId, signal);
+      const outcome = await service.run(request("nope"), userId, signal, tierOn);
 
       expect(outcome).toEqual({ status: "error" });
       expect(logService.warning).toHaveBeenCalledWith(expect.stringContaining("nope"));
     });
 
     it("answers error for arguments the operation rejects", async () => {
-      const outcome = await service.run(request("status", { a: 1 }), userId, signal);
+      const outcome = await service.run(request("status", { a: 1 }), userId, signal, tierOn);
 
       expect(outcome).toEqual({ status: "error" });
       expect(logService.warning).toHaveBeenCalled();
@@ -144,7 +151,7 @@ describe("AgentOperationService", () => {
       const bad = request("status");
       bad.kind = { type: "operation", op: "status", argsJson: json };
 
-      const outcome = await service.run(bad, userId, signal);
+      const outcome = await service.run(bad, userId, signal, tierOn);
 
       expect(outcome).toEqual({ status: "error" });
     });
@@ -153,7 +160,7 @@ describe("AgentOperationService", () => {
       const late = request("status");
       late.deadline = Date.now() - 1;
 
-      const outcome = await service.run(late, userId, signal);
+      const outcome = await service.run(late, userId, signal, tierOn);
 
       expect(outcome).toEqual({ status: "error" });
       expect(logService.warning).toHaveBeenCalledWith(expect.stringContaining("deadline"));
@@ -162,10 +169,50 @@ describe("AgentOperationService", () => {
     it("answers error and logs when an operation throws", async () => {
       failure = new Error("boom");
 
-      const outcome = await service.run(request("status"), userId, signal);
+      const outcome = await service.run(request("status"), userId, signal, tierOn);
 
       expect(outcome).toEqual({ status: "error" });
       expect(logService.error).toHaveBeenCalledWith(expect.any(String), failure);
+    });
+  });
+
+  describe("tier check after approval", () => {
+    // Stands in for an operation that opens a dialog and then changes something.
+    const writing = (executed: jest.Mock): AgentOperation => ({
+      name: "writing",
+      tier: "write",
+      requiresUnlock: true,
+      validate: () => undefined,
+      execute: async (_, context) => {
+        await context.assertTierOn();
+        executed();
+        return {};
+      },
+    });
+    const register = (operation: AgentOperation) =>
+      (service as unknown as { operations: Map<string, AgentOperation> }).operations.set(
+        operation.name,
+        operation,
+      );
+
+    it("answers disabled without executing when the tier went off while the dialog was open", async () => {
+      const executed = jest.fn();
+      register(writing(executed));
+
+      const outcome = await service.run(request("writing"), userId, signal, async () => false);
+
+      expect(outcome).toEqual({ status: "disabled" });
+      expect(executed).not.toHaveBeenCalled();
+    });
+
+    it("executes when the tier is still on", async () => {
+      const executed = jest.fn();
+      register(writing(executed));
+
+      const outcome = await service.run(request("writing"), userId, signal, tierOn);
+
+      expect(outcome.status).toBe("approved");
+      expect(executed).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -246,6 +246,50 @@ describe("AgentRequestGate", () => {
     expect(later.respond.mock.calls).toEqual([["handled"]]);
   });
 
+  describe("refuseEarly", () => {
+    it("answers with its value, without unlock or handling", async () => {
+      status$.next(AuthenticationStatus.Locked);
+      const req = request({ refuseEarly: async () => "early" });
+
+      await gate.run(req);
+
+      expect(req.respond.mock.calls).toEqual([["early"]]);
+      expect(req.handle).not.toHaveBeenCalled();
+      expect(focusWindow).not.toHaveBeenCalled();
+    });
+
+    it("continues to the normal path when it has no refusal", async () => {
+      const req = request({ refuseEarly: async (): Promise<string | undefined> => undefined });
+
+      await gate.run(req);
+
+      expect(req.respond.mock.calls).toEqual([["handled"]]);
+    });
+
+    it("answers a re-sent request once, even while the first is still being refused", async () => {
+      const pending = deferred<string | undefined>();
+      const first = request({ requestId: 1, refuseEarly: () => pending.promise });
+      const resent = request({ requestId: 1, refuseEarly: async () => "early" });
+
+      const runs = Promise.all([gate.run(first), gate.run(resent)]);
+      pending.resolve("early");
+      await runs;
+
+      expect(resent.respond).not.toHaveBeenCalled();
+      expect(first.respond.mock.calls).toEqual([["early"]]);
+    });
+
+    it("refuses once when it throws", async () => {
+      const req = request({
+        refuseEarly: jest.fn().mockRejectedValue(new Error("boom")),
+      });
+
+      await gate.run(req);
+
+      expect(req.respond.mock.calls).toEqual([["refused"]]);
+    });
+  });
+
   it("refuses once when handle throws", async () => {
     const req = request({ handle: jest.fn().mockRejectedValue(new Error("boom")) });
 

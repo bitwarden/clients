@@ -8216,6 +8216,20 @@
     "message": "Create, change and delete Sends. You review each request first.",
     "description": "Hint under the 'Manage Sends' switch."
   },
+  "agentAccessDisabledTier": {
+    "message": "An agent asked for something that is turned off. You can change this under What agents can do in Settings.",
+    "description": "Toast shown when a connected agent asks for something the user has not allowed. 'What agents can do' is the heading of the settings group."
+  },
+  "agentAccessRateLimited": {
+    "message": "Requests from $APP$ are paused for 5 minutes after repeated denials.",
+    "description": "Toast shown after an app or agent has been denied or ignored several times in a row.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "Claude Code"
+      }
+    }
+  },
   "agentAccessChooseAgent": {
     "message": "Agent",
     "description": "Label of the dropdown that picks which AI agent to show setup for."

@@ -38,6 +38,9 @@ type AgentGateRequestBase<T> = {
   locked?: T; // still locked at the deadline; defaults to refused
   expired?: T; // deadline passed before handle(); defaults to refused
   expiredMessage?: string; // i18n key; toast when a request waited in the queue until its deadline
+  // Answers without unlock or prompt when it returns a value. Runs after the re-send check, so the
+  // answer is covered by the exactly-once guarantee below.
+  refuseEarly?: () => Promise<T | undefined>;
   respond: (answer: T) => Promise<void>; // called exactly once per request
 };
 
@@ -130,7 +133,8 @@ export class AgentRequestGate implements OnDestroy {
     }
     let answer = request.refused;
     try {
-      answer = await this.answer(request);
+      const early = request.refuseEarly == null ? undefined : await request.refuseEarly();
+      answer = early ?? (await this.answer(request));
     } catch (error: unknown) {
       this.logService.error(`${request.label}: refusing after an error`, error);
     }

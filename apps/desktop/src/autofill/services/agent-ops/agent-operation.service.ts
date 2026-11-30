@@ -12,7 +12,12 @@ import {
   AgentRequest,
 } from "../../models/agent-request";
 
-import { AgentOperation, AgentOperationArgumentError } from "./agent-operation";
+import {
+  AgentOperation,
+  AgentOperationArgumentError,
+  AgentOperationTier,
+  AgentOperationTierOffError,
+} from "./agent-operation";
 import { sessionOperations } from "./session.operations";
 
 /**
@@ -35,10 +40,16 @@ export class AgentOperationService {
     return this.operations.get(op)?.requiresUnlock ?? true;
   }
 
+  /** Undefined for an unknown operation, which fails later with the same error as any other. */
+  tierOf(op: string): AgentOperationTier | undefined {
+    return this.operations.get(op)?.tier;
+  }
+
   async run(
     request: AgentRequest<AgentOperationRequestKind>,
     userId: UserId | undefined,
     signal: AbortSignal,
+    tierOn: () => Promise<boolean>,
   ): Promise<AgentOutcome> {
     const { op, argsJson } = request.kind;
     const operation = this.operations.get(op);
@@ -61,8 +72,16 @@ export class AgentOperationService {
         requester: request.requester,
         deadline: request.deadline,
         signal,
+        assertTierOn: async () => {
+          if (!(await tierOn())) {
+            throw new AgentOperationTierOffError();
+          }
+        },
       });
     } catch (e: unknown) {
+      if (e instanceof AgentOperationTierOffError) {
+        return { status: AgentOutcomeStatus.Disabled };
+      }
       if (e instanceof AgentOperationArgumentError) {
         this.logService.warning(`Agent operation ${op} rejected its arguments: ${e.message}`);
       } else {
