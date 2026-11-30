@@ -16,6 +16,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
@@ -39,7 +40,7 @@ import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-heade
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
 import { PopupRouterCacheService } from "../../../platform/popup/view-cache/popup-router-cache.service";
 
-import { SendState, SendV2Component } from "./send-v2.component";
+import { SendV2Component } from "./send-v2.component";
 
 describe("SendV2Component", () => {
   let component: SendV2Component;
@@ -113,9 +114,10 @@ describe("SendV2Component", () => {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: of(false) },
+          useValue: { hasPremiumFromAnySource$: () => of(false) },
         },
         { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: SendApiService, useValue: mock<SendApiService>() },
@@ -131,6 +133,7 @@ describe("SendV2Component", () => {
           provide: SendPolicyService,
           useValue: {
             disableSend$: of(false),
+            sendAuthRequired$: of(false),
             allowedSendTypes$: of([SendType.Text, SendType.File]),
           },
         },
@@ -144,23 +147,5 @@ describe("SendV2Component", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
-  });
-
-  it("should update the title based on the current filter", () => {
-    sendListFiltersServiceFilters$.next({ sendType: SendType.File });
-    fixture.detectChanges();
-    expect(component["title"]).toBe("fileSends");
-  });
-
-  it("should set listState to Empty when emptyList$ emits true", () => {
-    sendItemsServiceEmptyList$.next(true);
-    fixture.detectChanges();
-    expect(component["listState"]).toBe(SendState.Empty);
-  });
-
-  it("should set listState to NoResults when noFilteredResults$ emits true", () => {
-    sendItemsServiceNoFilteredResults$.next(true);
-    fixture.detectChanges();
-    expect(component["listState"]).toBe(SendState.NoResults);
   });
 });

@@ -5,7 +5,6 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { VaultExportServiceAbstraction } from "@bitwarden/vault-export-core";
 
@@ -25,7 +24,6 @@ describe("ExportCommand", () => {
   let policyService: MockProxy<PolicyService>;
   let eventCollectionService: MockProxy<EventCollectionService>;
   let accountService: MockProxy<AccountService>;
-  let configService: MockProxy<ConfigService>;
   let command: ExportCommand;
 
   const userId = "user-id" as UserId;
@@ -49,19 +47,16 @@ describe("ExportCommand", () => {
     policyService = mock<PolicyService>();
     eventCollectionService = mock<EventCollectionService>();
     accountService = mock<AccountService>();
-    configService = mock<ConfigService>();
 
     command = new ExportCommand(
       exportService,
       policyService,
       eventCollectionService,
       accountService,
-      configService,
     );
 
     accountService.activeAccount$ = of({ id: userId } as Account);
     policyService.policyAppliesToUser$.mockReturnValue(of(false));
-    configService.getFeatureFlag.mockResolvedValue(false);
     exportService.getExport.mockResolvedValue(textExport());
     exportService.getOrganizationExport.mockResolvedValue(textExport());
     eventCollectionService.collect.mockResolvedValue(undefined);
@@ -242,11 +237,7 @@ describe("ExportCommand", () => {
     });
   });
 
-  describe("VFO1 foundation feature flag", () => {
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(true);
-    });
-
+  describe("vault ID option", () => {
     it("exports the vault identified by --vaultid", async () => {
       await command.run({ vaultid: orgId });
 
@@ -318,22 +309,6 @@ describe("ExportCommand", () => {
     it("suppresses the deprecation warning when BW_QUIET is true", async () => {
       process.env.BW_QUIET = "true";
 
-      await command.run({ organizationid: orgId });
-
-      expect(CliUtils.writeLn).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("VFO1 foundation feature flag disabled", () => {
-    it("ignores --vaultid and exports the personal vault", async () => {
-      const response = await command.run({ vaultid: orgId });
-
-      expect(exportService.getExport).toHaveBeenCalledWith(userId, "csv", undefined);
-      expect(exportService.getOrganizationExport).not.toHaveBeenCalled();
-      expect(response.success).toBe(true);
-    });
-
-    it("does not write the deprecation warning when --organizationid is used", async () => {
       await command.run({ organizationid: orgId });
 
       expect(CliUtils.writeLn).not.toHaveBeenCalled();
