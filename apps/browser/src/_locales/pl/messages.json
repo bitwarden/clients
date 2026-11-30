@@ -569,7 +569,7 @@
     "message": "Dodaj foldery do elementów, aby filtrować je tutaj."
   },
   "sharedFolderFilterTooltip": {
-    "message": "Dodaj elementy do folderu współdzielonego, aby filtrować tutaj."
+    "message": "Dodaj elementy do udostępnionego folderu, aby je filtrować."
   },
   "editItemWithName": {
     "message": "Edytuj element - $NAME$",
@@ -2899,7 +2899,7 @@
     }
   },
   "nSharedFolders": {
-    "message": "$COUNT$ folderów współdzielonych",
+    "message": "$COUNT$ shared folders",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5328,10 +5328,10 @@
     "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Importowanie"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Proces może potrwać kilka minut."
   },
   "importingItemsTitle": {
     "message": "Importing $COUNT$ items!",
@@ -5343,7 +5343,7 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Importing 1 item!"
+    "message": "Importowanie 1 elementu"
   },
   "openingExtensionSubtitle": {
     "message": "Opening the browser extension"
@@ -5352,13 +5352,13 @@
     "message": "Opened the browser extension"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Coś poszło nie tak..."
   },
   "openingExtensionError": {
     "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Otwórz rozszerzenie"
   },
   "openingExtensionToolbarErrorPart1": {
     "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
@@ -6791,7 +6791,7 @@
     "message": "Wyczyść filtry lub użyj innej frazy"
   },
   "noSharedFoldersAdded": {
-    "message": "Nie dodano folderów współdzielonych"
+    "message": "Nie dodano udostępnionych folderów"
   },
   "noSharedFoldersAddedDescription": {
     "message": "Dodaj folder współdzielony, aby bezpiecznie udostępniać elementy sejfu innym członkom."
@@ -7353,13 +7353,13 @@
     "message": "Tylko członkowie organizacji z dostępem do tych kolekcji będą mogli zobaczyć ten element."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
-    "message": "Tylko członkowie sejfu mający dostęp do tych folderów współdzielonych będą mogli zobaczyć ten element."
+    "message": "Tylko użytkownicy sejfu z dostępem do udostępnionych folderów będą mogli zobaczyć element."
   },
   "bulkCollectionAssignmentDialogDescriptionPlural": {
     "message": "Tylko członkowie organizacji z dostępem do tych kolekcji będą mogli zobaczyć te elementy."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
-    "message": "Tylko członkowie sejfu mający dostęp do tych folderów współdzielonych będą mogli zobaczyć te elementy."
+    "message": "Tylko użytkownicy sejfu z dostępem do udostępnionych folderów będą mogli zobaczyć elementy."
   },
   "bulkCollectionAssignmentWarning": {
     "message": "Wybrałeś $TOTAL_COUNT$ elementów. Nie możesz zaktualizować $READONLY_COUNT$ elementów, ponieważ nie masz uprawnień do edycji.",
@@ -7512,7 +7512,7 @@
     "message": "Przypisano kolekcje"
   },
   "successfullyAddedSharedFolders": {
-    "message": "Pomyślnie dodano foldery współdzielone"
+    "message": "Udostępnione foldery zostały dodane"
   },
   "itemMovedToCollection": {
     "message": "Element został przeniesiony do kolekcji"
@@ -7931,7 +7931,7 @@
     }
   },
   "cannotRemoveViewOnlySharedFolders": {
-    "message": "Nie można usunąć folderów współdzielonych z uprawnieniami tylko do wyświetlania: $SHAREDFOLDERS$",
+    "message": "Nie możesz usunąć udostępnionych folderów mając uprawnienia tylko do ich odczytu: $SHAREDFOLDERS$",
     "placeholders": {
       "sharedfolders": {
         "content": "$1",
@@ -8988,7 +8988,7 @@
     "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
   },
   "coachmarkSharedFoldersTitle": {
-    "message": "Collections and folders have new names"
+    "message": "Kolekcje i foldery mają nowe nazwy"
   },
   "coachmarkSharedFoldersDescription": {
     "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
