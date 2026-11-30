@@ -22256,5 +22256,69 @@
   "removeFromOrg": {
     "message": "Remove from org",
     "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }

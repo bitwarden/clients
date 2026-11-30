@@ -1,0 +1,50 @@
+<bit-dialog dialogSize="large" [title]="title">
+  <ng-container bitDialogContent>
+    <p bitTypography="body1">
+      {{ "fingerprintEnsureIntegrityVerifyEach" | i18n }}
+      <a
+        bitLink
+        href="https://bitwarden.com/help/fingerprint-phrase/"
+        target="_blank"
+        rel="noreferrer"
+        >{{ "learnMore" | i18n }}</a
+      >
+    </p>
+    <bit-table>
+      <ng-container header>
+        <tr>
+          <th bitCell colspan="2">{{ "member" | i18n }}</th>
+          <th bitCell>{{ "fingerprintPhraseHeader" | i18n }}</th>
+        </tr>
+      </ng-container>
+      <ng-template body>
+        @for (row of rows; track row.member.id) {
+          <tr bitRow alignContent="middle">
+            <td bitCell class="tw-w-5">
+              <bit-avatar
+                [text]="row.member | userName"
+                [id]="row.member | avatarId"
+                [color]="row.member.avatarColor"
+              ></bit-avatar>
+            </td>
+            <td bitCell>
+              {{ row.member.email }}
+              @if (row.member.name) {
+                <small class="tw-text-muted tw-block">{{ row.member.name }}</small>
+              }
+            </td>
+            <td bitCell data-testid="fingerprint-phrase">{{ row.fingerprint }}</td>
+          </tr>
+        }
+      </ng-template>
+    </bit-table>
+  </ng-container>
+  <ng-container bitDialogFooter>
+    <button bitButton type="button" buttonType="primary" (click)="confirm()">
+      {{ "confirmMembers" | i18n }}
+    </button>
+    <button bitButton type="button" buttonType="secondary" (click)="cancel()">
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

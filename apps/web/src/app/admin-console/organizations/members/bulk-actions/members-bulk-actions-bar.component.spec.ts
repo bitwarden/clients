@@ -18,7 +18,7 @@ import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/membe
 import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
-import { BulkActionResult } from "../services/member-actions/member-actions.types";
+import { BulkActionResult, ConfirmKey } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
 import { MembersBulkActionsBarComponent } from "./members-bulk-actions-bar.component";
@@ -84,6 +84,7 @@ describe("MembersBulkActionsBarComponent", () => {
     Object.assign(memberActionsService, { isProcessing: signal(false) });
     memberDialogManager = mock<MemberDialogManagerService>();
     memberDialogManager.openBulkActionFailureDialog.mockResolvedValue();
+    memberDialogManager.openBulkConfirmFingerprintDialog.mockResolvedValue(true);
     billingConstraint = mock<BillingConstraintService>();
     billingConstraint.seatLimitReached.mockResolvedValue(false);
     toastService = mock<ToastService>();
@@ -457,6 +458,189 @@ describe("MembersBulkActionsBarComponent", () => {
         failed,
         "membersAccessNotRestoredTitle(2)",
         "membersNotRestoredSummary(2,0)",
+      );
+    });
+  });
+  describe("Confirm", () => {
+    const confirmKey = (m: OrganizationUserView): ConfirmKey => ({
+      id: m.id,
+      userId: m.userId,
+      publicKey: new Uint8Array([1, 2, 3]),
+      fingerprint: `phrase-of-${m.id}`,
+    });
+    const noKey = (m: OrganizationUserView) => ({ id: m.id, error: "noPublicKeyAvailable" });
+
+    it("is offered when every selected member is Accepted", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Accepted),
+        member(OrganizationUserStatusType.Accepted),
+      ];
+      await setup(members);
+      selectionModel.select(...members);
+
+      expect(available()).toContain("confirm");
+    });
+
+    it("isn't offered when a selected member doesn't need confirming", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Accepted),
+        member(OrganizationUserStatusType.Confirmed),
+      ];
+      await setup(members);
+      selectionModel.select(...members);
+
+      expect(available()).not.toContain("confirm");
+    });
+
+    it("shows each fingerprint, then confirms with the same keys and toasts", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Accepted),
+        member(OrganizationUserStatusType.Accepted),
+      ];
+      await setup(members);
+      selectionModel.select(...[...members].reverse());
+      const withKey = members.map(confirmKey);
+      memberActionsService.getConfirmKeys.mockReturnValue(of({ withKey, withoutKey: [] }));
+      memberActionsService.bulkConfirm.mockReturnValue(of(result(members.map((m) => m.id))));
+
+      await run("confirm");
+
+      expect(memberActionsService.getConfirmKeys).toHaveBeenCalledTimes(1);
+      expect(memberActionsService.getConfirmKeys).toHaveBeenCalledWith(expect.anything(), members);
+      expect(memberDialogManager.openBulkConfirmFingerprintDialog).toHaveBeenCalledWith(
+        members.map((m) => ({ member: m, fingerprint: `phrase-of-${m.id}` })),
+      );
+      expect(memberActionsService.bulkConfirm).toHaveBeenCalledWith(expect.anything(), withKey);
+      expect(memberActionsService.bulkConfirm.mock.calls[0][1]).toBe(withKey);
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "membersConfirmedToast(2)",
+      });
+      expect(selectionModel.count()).toBe(0);
+      expect(completed).toHaveBeenCalled();
+    });
+
+    it("toasts the singular copy for one member", async () => {
+      const accepted = member(OrganizationUserStatusType.Accepted);
+      await setup([accepted]);
+      selectionModel.select(accepted);
+      memberActionsService.getConfirmKeys.mockReturnValue(
+        of({ withKey: [confirmKey(accepted)], withoutKey: [] }),
+      );
+      memberActionsService.bulkConfirm.mockReturnValue(of(result([accepted.id])));
+
+      await run("confirm");
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "memberConfirmedToast",
+      });
+    });
+
+    it("sends nothing, reports nothing and keeps the selection on Cancel", async () => {
+      const accepted = member(OrganizationUserStatusType.Accepted);
+      await setup([accepted]);
+      selectionModel.select(accepted);
+      memberActionsService.getConfirmKeys.mockReturnValue(
+        of({ withKey: [confirmKey(accepted)], withoutKey: [] }),
+      );
+      memberDialogManager.openBulkConfirmFingerprintDialog.mockResolvedValue(false);
+
+      await run("confirm");
+
+      expect(memberActionsService.bulkConfirm).not.toHaveBeenCalled();
+      expect(toastService.showToast).not.toHaveBeenCalled();
+      expect(memberDialogManager.openBulkActionFailureDialog).not.toHaveBeenCalled();
+      expect(selectionModel.count()).toBe(1);
+      expect(completed).not.toHaveBeenCalled();
+    });
+
+    it("leaves members without a key out of the dialog and adds them to the failures", async () => {
+      const keyed = member(OrganizationUserStatusType.Accepted);
+      const keyless = member(OrganizationUserStatusType.Accepted);
+      await setup([keyed, keyless]);
+      selectionModel.select(keyed, keyless);
+      memberActionsService.getConfirmKeys.mockReturnValue(
+        of({ withKey: [confirmKey(keyed)], withoutKey: [noKey(keyless)] }),
+      );
+      memberActionsService.bulkConfirm.mockReturnValue(of(result([keyed.id])));
+
+      await run("confirm");
+
+      expect(memberDialogManager.openBulkConfirmFingerprintDialog).toHaveBeenCalledWith([
+        { member: keyed, fingerprint: `phrase-of-${keyed.id}` },
+      ]);
+      expect(memberActionsService.bulkConfirm).toHaveBeenCalledWith(expect.anything(), [
+        confirmKey(keyed),
+      ]);
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledWith(
+        [keyless],
+        [noKey(keyless)],
+        "memberNotConfirmedTitle",
+        "membersNotConfirmedSummary(1,1)",
+      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("skips the fingerprint dialog and sends nothing when no member has a key", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Accepted),
+        member(OrganizationUserStatusType.Accepted),
+      ];
+      await setup(members);
+      selectionModel.select(...members);
+      memberActionsService.getConfirmKeys.mockReturnValue(
+        of({ withKey: [], withoutKey: members.map(noKey) }),
+      );
+
+      await run("confirm");
+
+      expect(memberDialogManager.openBulkConfirmFingerprintDialog).not.toHaveBeenCalled();
+      expect(memberActionsService.bulkConfirm).not.toHaveBeenCalled();
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledWith(
+        members,
+        members.map(noKey),
+        "membersNotConfirmedTitle(2)",
+        "membersNotConfirmedSummary(2,0)",
+      );
+    });
+
+    it("reports every member when the confirm fails as a whole", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Accepted),
+        member(OrganizationUserStatusType.Accepted),
+      ];
+      await setup(members);
+      selectionModel.select(...members);
+      memberActionsService.getConfirmKeys.mockReturnValue(
+        of({ withKey: members.map(confirmKey), withoutKey: [] }),
+      );
+      const failed = members.map((m) => ({ id: m.id, error: "unexpectedError" }));
+      memberActionsService.bulkConfirm.mockReturnValue(of(result([], failed)));
+
+      await run("confirm");
+
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledWith(
+        members,
+        failed,
+        "membersNotConfirmedTitle(2)",
+        "membersNotConfirmedSummary(2,0)",
+      );
+    });
+
+    it("acts on the first 500 in table order and unselects the rest", async () => {
+      const members = Array.from({ length: MaxCheckedCount + 2 }, () =>
+        member(OrganizationUserStatusType.Accepted),
+      );
+      await setup(members);
+      selectionModel.select(...members);
+      memberActionsService.getConfirmKeys.mockReturnValue(of({ withKey: [], withoutKey: [] }));
+
+      await run("confirm");
+
+      expect(memberActionsService.getConfirmKeys).toHaveBeenCalledWith(
+        expect.anything(),
+        members.slice(0, MaxCheckedCount),
       );
     });
   });
