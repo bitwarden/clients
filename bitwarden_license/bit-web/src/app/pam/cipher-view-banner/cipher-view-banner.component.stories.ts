@@ -253,7 +253,7 @@ export const SlotTakenAutomatic: Story = {
   decorators: [pam({ state: () => ({ badgeState: "privileged" }), slotTaken: true })],
 };
 
-/** Approved, but another member holds the single active lease, so Start access is disabled. */
+/** Approved, but another member holds the single active lease; Start access stays clickable and the server decides. */
 export const SlotTakenApproved: Story = {
   decorators: [
     pam({
