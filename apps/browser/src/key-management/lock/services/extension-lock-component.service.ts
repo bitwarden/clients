@@ -41,7 +41,10 @@ export class ExtensionLockComponentService implements LockComponentService {
 
   async popOutBrowserExtension(): Promise<void> {
     if (!BrowserPopupUtils.inPopout(global.window) && !BrowserPopupUtils.inSidebar(global.window)) {
-      await BrowserPopupUtils.openCurrentPagePopout(global.window);
+      // SPIKE: mark the popout so the passkey button starts webauthn on load
+      const url = new URL(global.window.location.href);
+      url.hash += (url.hash.includes("?") ? "&" : "?") + "autoStartPrf=1";
+      await BrowserPopupUtils.openCurrentPagePopout(global.window, url.toString());
     }
   }
 

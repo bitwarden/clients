@@ -81,6 +81,10 @@ export class UnlockViaPrfComponent implements OnInit {
     if (activeAccount?.id) {
       this.userId = activeAccount.id;
       this.isAvailable = await this.webAuthnPrfUnlockService.isPrfUnlockAvailable(this.userId);
+      // SPIKE: start webauthn without a click when the popout was opened by the passkey button
+      if (this.isAvailable && window.location.href.includes("autoStartPrf=1")) {
+        await this.unlockViaPrf();
+      }
     }
   }
 
