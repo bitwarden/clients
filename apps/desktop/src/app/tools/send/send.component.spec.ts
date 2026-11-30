@@ -33,6 +33,8 @@ import {
   SendAddEditDialogComponent,
   SendFormConfig,
   SendFormService,
+  SendItemDialogResult,
+  SendSuccessDrawerComponent,
 } from "@bitwarden/send-ui";
 
 import { DesktopHeaderComponent } from "../../layout/header";
@@ -226,6 +228,34 @@ describe("SendComponent", () => {
       expect(openDrawerSpy.mock.calls[0][1]).toEqual({
         formConfig: mockConfig,
         closePredicate: expect.any(Function),
+      });
+    });
+  });
+
+  describe("success drawer", () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it("opens the success drawer with the created Send", async () => {
+      const createdSend = new SendView();
+      createdSend.id = "created-send-id";
+      const mockConfig = { mode: "add", sendType: SendType.Text } as SendFormConfig;
+      const mockDialogRef = {
+        closed: of({ result: SendItemDialogResult.Created, send: createdSend }),
+      };
+
+      sendFormConfigService.buildConfig.mockResolvedValue(mockConfig);
+      jest.spyOn(SendAddEditDialogComponent, "openDrawer").mockReturnValue(mockDialogRef as any);
+      // The component resolves its own DialogService instance (see the onRemoveAuth tests).
+      const openDrawerSpy = jest
+        .spyOn(component["dialogService"], "openDrawer")
+        .mockResolvedValue(undefined);
+
+      await component["addSend"](SendType.Text);
+
+      expect(openDrawerSpy).toHaveBeenCalledWith(SendSuccessDrawerComponent, {
+        data: { send: createdSend },
       });
     });
   });
