@@ -11,11 +11,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { MemberDecryptionType, SsoType } from "@bitwarden/common/auth/enums/sso";
 import { OrganizationSsoResponse } from "@bitwarden/common/auth/models/response/organization-sso.response";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
@@ -88,28 +84,12 @@ export default {
           },
         },
         {
-          provide: PlatformUtilsService,
-          useValue: { isSelfHost: () => false },
-        },
-        {
           provide: EnvironmentService,
           useValue: {},
         },
         {
-          provide: ValidationService,
-          useValue: { showError: () => {} },
-        },
-        {
-          provide: LogService,
-          useValue: { error: () => {} },
-        },
-        {
           provide: ApiService,
           useValue: {},
-        },
-        {
-          provide: ToastService,
-          useValue: { showToast: () => {} },
         },
       ],
     }),
