@@ -31,10 +31,12 @@ const INVALID_REQUEST: i64 = -32600;
 const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
 
-struct Call {
-    query: CredentialQuery,
-    env: BTreeMap<String, Field>,
-    command: Vec<String>,
+enum Call {
+    Run {
+        query: CredentialQuery,
+        env: BTreeMap<String, Field>,
+        command: Vec<String>,
+    },
 }
 
 /// Until stdin closes. Each tool call runs on its own task, so a pending approval blocks nothing.
@@ -200,7 +202,7 @@ fn parse_run(arguments: &Value) -> Result<Call, String> {
                 .collect()
         })
         .ok_or("command must be a non-empty array of strings")?;
-    Ok(Call {
+    Ok(Call::Run {
         query,
         env,
         command,
@@ -209,21 +211,22 @@ fn parse_run(arguments: &Value) -> Result<Call, String> {
 
 impl Call {
     async fn answer(self) -> Value {
-        let Self {
-            query,
-            env,
-            command,
-        } = self;
-        match run_with_credential(query, env, &command).await {
-            Ok(run::Captured {
-                exit_code,
-                stdout,
-                stderr,
-            }) => {
-                let text = json!({ "exitCode": exit_code, "stdout": stdout, "stderr": stderr });
-                tool_result(&text.to_string(), exit_code != 0)
-            }
-            Err(problem) => tool_result(&problem, true),
+        match self {
+            Self::Run {
+                query,
+                env,
+                command,
+            } => match run_with_credential(query, env, &command).await {
+                Ok(run::Captured {
+                    exit_code,
+                    stdout,
+                    stderr,
+                }) => {
+                    let text = json!({ "exitCode": exit_code, "stdout": stdout, "stderr": stderr });
+                    tool_result(&text.to_string(), exit_code != 0)
+                }
+                Err(problem) => tool_result(&problem, true),
+            },
         }
     }
 }
@@ -407,7 +410,7 @@ mod tests {
             "command": ["gh", "pr", "list"],
         });
 
-        let Ok(Call {
+        let Ok(Call::Run {
             query,
             env,
             command,

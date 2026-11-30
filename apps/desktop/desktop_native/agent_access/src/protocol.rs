@@ -155,9 +155,12 @@ pub(crate) fn parse_request(line: &str) -> Result<Request, &'static str> {
     }
 
     let Envelope { request, .. } = serde_json::from_str(line).map_err(|_| "malformed request")?;
-    let Request::CredentialRequest { query, .. } = &request;
-    if query.value().trim().is_empty() {
-        return Err("the query must not be empty");
+    match &request {
+        Request::CredentialRequest { query, .. } => {
+            if query.value().trim().is_empty() {
+                return Err("the query must not be empty");
+            }
+        }
     }
     Ok(request)
 }

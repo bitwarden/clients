@@ -27,6 +27,7 @@ import {
   AgentOutcome,
   AgentOutcomeStatus,
   AgentPurpose,
+  AgentCredentialRequestKind,
   AgentRequest,
   AgentRequester,
   verifiedSigner,
@@ -127,6 +128,21 @@ export class AgentAccessService implements OnDestroy {
 
   private async handle(
     request: AgentRequest,
+    userId: UserId,
+    signal: AbortSignal,
+  ): Promise<AgentOutcome> {
+    switch (request.kind.type) {
+      case "credential":
+        return this.handleCredential(
+          request as AgentRequest<AgentCredentialRequestKind>,
+          userId,
+          signal,
+        );
+    }
+  }
+
+  private async handleCredential(
+    request: AgentRequest<AgentCredentialRequestKind>,
     userId: UserId,
     signal: AbortSignal,
   ): Promise<AgentOutcome> {

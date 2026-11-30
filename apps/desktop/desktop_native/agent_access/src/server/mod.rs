@@ -121,12 +121,13 @@ async fn process(request: Request, peer_pid: Option<u32>, router: &Router) -> Re
         }
     };
 
-    let Request::CredentialRequest {
-        request_id,
-        query,
-        purpose,
-    } = request.clone();
-    let kind = RequestKind::Credential { query, purpose };
+    let (request_id, kind) = match request.clone() {
+        Request::CredentialRequest {
+            request_id,
+            query,
+            purpose,
+        } => (request_id, RequestKind::Credential { query, purpose }),
+    };
 
     info!(app = %requester.app.name, "agent request");
     let outcome = router.route(request_id, kind, requester).await;
@@ -135,30 +136,35 @@ async fn process(request: Request, peer_pid: Option<u32>, router: &Router) -> Re
 
 fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response {
     let request_id = request.request_id().to_owned();
-    let (status, credential) = match outcome {
-        Outcome::Approved(credential) => (Status::Approved, credential),
-        Outcome::Denied => (Status::Denied, None),
-        Outcome::NotFound => (Status::NotFound, None),
-        Outcome::Locked => (Status::Locked, None),
-        Outcome::Timeout => (Status::Timeout, None),
-        Outcome::Error => (Status::Error, None),
-    };
     let error = error.map(str::to_owned);
 
-    if status == Status::Approved && credential.is_none() {
-        error!("an approved credential request carried no credential");
-        return Response::CredentialResponse {
-            request_id,
-            status: Status::Error,
-            credential: None,
-            error,
-        };
-    }
-    Response::CredentialResponse {
-        request_id,
-        status,
-        credential,
-        error,
+    match request {
+        Request::CredentialRequest { .. } => {
+            let (status, credential) = match outcome {
+                Outcome::Approved(credential) => (Status::Approved, credential),
+                Outcome::Denied => (Status::Denied, None),
+                Outcome::NotFound => (Status::NotFound, None),
+                Outcome::Locked => (Status::Locked, None),
+                Outcome::Timeout => (Status::Timeout, None),
+                Outcome::Error => (Status::Error, None),
+            };
+
+            if status == Status::Approved && credential.is_none() {
+                error!("an approved credential request carried no credential");
+                return Response::CredentialResponse {
+                    request_id,
+                    status: Status::Error,
+                    credential: None,
+                    error,
+                };
+            }
+            Response::CredentialResponse {
+                request_id,
+                status,
+                credential,
+                error,
+            }
+        }
     }
 }
 

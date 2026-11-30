@@ -46,11 +46,13 @@ export type AgentCredentialQuery = { domain?: string; id?: string; search?: stri
  */
 export type AgentPurpose = { command?: string; env: Record<string, string>; fields?: string[] };
 
-export type AgentRequestKind = {
+export type AgentCredentialRequestKind = {
   type: "credential";
   query: AgentCredentialQuery;
   purpose?: AgentPurpose;
 };
+
+export type AgentRequestKind = AgentCredentialRequestKind;
 
 export type AgentRequest<K extends AgentRequestKind = AgentRequestKind> = {
   /** Main's broker id. */
