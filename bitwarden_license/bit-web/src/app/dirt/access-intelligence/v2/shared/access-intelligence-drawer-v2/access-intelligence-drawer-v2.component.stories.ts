@@ -5,7 +5,6 @@ import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/servi
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DIALOG_DATA, I18nMockService } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
 
 import {
   AppAtRiskMembersData,
@@ -57,12 +56,6 @@ const mockFileDownloadService = {
   download: action("FileDownloadService.download"),
 };
 
-const mockLogService = {
-  error: action("LogService.error"),
-  info: action("LogService.info"),
-  debug: action("LogService.debug"),
-};
-
 export default {
   title: "DIRT/Access Intelligence/Access Intelligence Drawer",
   component: AccessIntelligenceDrawerV2Component,
@@ -91,7 +84,6 @@ export default {
           },
         },
         { provide: FileDownloadService, useValue: mockFileDownloadService },
-        { provide: LogService, useValue: mockLogService },
       ],
     }),
     applicationConfig({

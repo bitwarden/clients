@@ -3,7 +3,6 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ButtonModule, DialogModule, DialogRef, DIALOG_DATA } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessIntelligenceCoachmarkService } from "./access-intelligence-coachmark.service";
@@ -29,7 +28,6 @@ export default {
           useValue: { setPostImportDialogAcknowledged: async () => {} },
         },
         { provide: AccessIntelligenceCoachmarkService, useValue: { startTour: async () => {} } },
-        { provide: LogService, useValue: { error: () => {}, info: () => {} } },
       ],
     }),
   ],

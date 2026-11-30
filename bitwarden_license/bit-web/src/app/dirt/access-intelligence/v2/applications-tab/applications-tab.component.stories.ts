@@ -27,9 +27,8 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId, CipherId } from "@bitwarden/common/types/guid";
-import { ScrollLayoutHostDirective, ToastService } from "@bitwarden/components";
+import { ScrollLayoutHostDirective } from "@bitwarden/components";
 
 import { AccessSecurityTasksService } from "../services/abstractions/access-security-tasks.service";
 import {
@@ -37,9 +36,7 @@ import {
   MockConfigService,
   MockDrawerStateService,
   MockFileDownloadService,
-  MockLogService,
   MockSecurityTasksService,
-  MockToastService,
   createAccessIntelligenceI18nMock,
 } from "../testing";
 
@@ -138,8 +135,6 @@ export const Default: Story = {
           { provide: DrawerStateService, useClass: MockDrawerStateService },
           { provide: AccessSecurityTasksService, useClass: MockSecurityTasksService },
           { provide: FileDownloadService, useClass: MockFileDownloadService },
-          { provide: LogService, useClass: MockLogService },
-          { provide: ToastService, useClass: MockToastService },
           { provide: ConfigService, useClass: MockConfigService },
         ],
       },
@@ -162,8 +157,6 @@ export const Loading: Story = {
         { provide: DrawerStateService, useClass: MockDrawerStateService },
         { provide: AccessSecurityTasksService, useClass: MockSecurityTasksService },
         { provide: FileDownloadService, useClass: MockFileDownloadService },
-        { provide: LogService, useClass: MockLogService },
-        { provide: ToastService, useClass: MockToastService },
         { provide: ConfigService, useClass: MockConfigService },
       ],
     },
@@ -193,8 +186,6 @@ export const Empty: Story = {
           { provide: DrawerStateService, useClass: MockDrawerStateService },
           { provide: AccessSecurityTasksService, useClass: MockSecurityTasksService },
           { provide: FileDownloadService, useClass: MockFileDownloadService },
-          { provide: LogService, useClass: MockLogService },
-          { provide: ToastService, useClass: MockToastService },
           { provide: ConfigService, useClass: MockConfigService },
         ],
       },
@@ -242,8 +233,6 @@ export const WithUnassignedTasks: Story = {
           { provide: DrawerStateService, useClass: MockDrawerStateService },
           { provide: AccessSecurityTasksService, useValue: securityTasksService },
           { provide: FileDownloadService, useClass: MockFileDownloadService },
-          { provide: LogService, useClass: MockLogService },
-          { provide: ToastService, useClass: MockToastService },
           { provide: ConfigService, useClass: MockConfigService },
         ],
       },
@@ -307,8 +296,6 @@ export const LargeDataset: Story = {
           { provide: DrawerStateService, useClass: MockDrawerStateService },
           { provide: AccessSecurityTasksService, useClass: MockSecurityTasksService },
           { provide: FileDownloadService, useClass: MockFileDownloadService },
-          { provide: LogService, useClass: MockLogService },
-          { provide: ToastService, useClass: MockToastService },
           { provide: ConfigService, useClass: MockConfigService },
         ],
       },

@@ -11,14 +11,12 @@ import {
 } from "@bitwarden/bit-common/dirt/reports/risk-insights/testing/test-helpers";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
 
 import { AccessIntelligenceCoachmarkService } from "../../onboarding/access-intelligence-coachmark.service";
 import {
   buildActivityTabProviders,
   MockAccessIntelligenceCoachmarkService,
   createAccessIntelligenceI18nMock,
-  MockToastService,
   populatedTrendData,
   MockAccessIntelligenceDataService,
 } from "../testing";
@@ -35,7 +33,6 @@ export default {
       imports: [ActivityTabComponent],
       providers: [
         { provide: I18nService, useFactory: createAccessIntelligenceI18nMock },
-        { provide: ToastService, useClass: MockToastService },
         { provide: AccessIntelligenceDataService, useClass: MockAccessIntelligenceDataService },
         {
           provide: AccessIntelligenceCoachmarkService,
