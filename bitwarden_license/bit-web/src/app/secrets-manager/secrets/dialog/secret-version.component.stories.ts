@@ -10,10 +10,7 @@ import {
   SecretVersionService,
   SecretVersionView,
 } from "@bitwarden/bit-sm";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
@@ -103,16 +100,6 @@ export default {
       imports: [SecretVersionDialogComponent],
       providers: [
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
-        {
-          provide: PlatformUtilsService,
-          useValue: { copyToClipboard: action("PlatformUtilsService.copyToClipboard") },
-        },
-        { provide: LogService, useValue: { error: action("LogService.error") } },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
         {
           provide: SecretService,
           useValue: {
