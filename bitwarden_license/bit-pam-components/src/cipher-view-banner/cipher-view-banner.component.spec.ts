@@ -1036,7 +1036,6 @@ describe("CipherViewBannerComponent", () => {
   });
 
   describe("while another member holds the single active lease", () => {
-    const START = "#pam-cipher-view-banner_button_start";
     const TOGGLE = "#pam-cipher-view-banner_button_request-toggle";
 
     function takeSlot(approvalMode: AccessPreCheckView["approvalMode"]): void {
@@ -1047,10 +1046,6 @@ describe("CipherViewBannerComponent", () => {
           slotFreesAt: new Date(Date.now() + 3600_000).toISOString(),
         } as Partial<AccessPreCheckView>),
       );
-    }
-
-    function startDisabled(): boolean {
-      return query(START)?.getAttribute("aria-disabled") === "true";
     }
 
     it("still offers the request when the rule needs an approver, saying it won't reserve the slot", async () => {
@@ -1069,7 +1064,7 @@ describe("CipherViewBannerComponent", () => {
       expect(query(TOGGLE)).not.toBeNull();
     });
 
-    it("refuses the request when the rule auto-approves, with Request access disabled", async () => {
+    it("shows the Unavailable card, asking to request later, when the rule auto-approves", async () => {
       takeSlot("automatic");
 
       await create(gatedCipher());
@@ -1080,12 +1075,6 @@ describe("CipherViewBannerComponent", () => {
       expect(text()).toContain("pamSlotTakenRequestLaterBody");
       expect(text()).not.toContain("pamUnavailableBannerBody");
       expect(query('[data-testid="cipher-view-banner-request"]')).toBeNull();
-      expect(card?.querySelector(TOGGLE)?.getAttribute("aria-disabled")).toBe("true");
-
-      query(TOGGLE)?.click();
-      fixture.detectChanges();
-
-      expect(query('[data-testid="request-fold-out"]')).toBeNull();
     });
 
     it("offers no Request access on the rule's own refusal", async () => {
@@ -1109,7 +1098,7 @@ describe("CipherViewBannerComponent", () => {
       expect(text()).not.toContain("pamSlotTakenHeading");
     });
 
-    it("disables Start access on an approved request, keeping the approved window", async () => {
+    it("shows the slot-taken card on an approved request, keeping the approved window", async () => {
       requestsApi.getCipherAccessState.mockResolvedValue(
         accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
       );
@@ -1126,15 +1115,9 @@ describe("CipherViewBannerComponent", () => {
       const hint = query('[data-testid="cipher-view-banner-approved-hint"]')?.textContent;
       expect(hint).toContain("pamSlotTakenStartBody");
       expect(hint).toContain("pamApprovedAccessUntil");
-      expect(startDisabled()).toBe(true);
-
-      query(START)?.click();
-      await fixture.whenStable();
-
-      expect(requestsApi.activateAccessRequest).not.toHaveBeenCalled();
     });
 
-    it("re-enables Start access once a refresh finds the slot free", async () => {
+    it("shows the approved card again once a refresh finds the slot free", async () => {
       const approved = accessState({ approvedRequest: requestView(grantedWindow(3600)) });
       requestsApi.getCipherAccessState.mockResolvedValue(approved);
       takeSlot("human");
@@ -1143,11 +1126,10 @@ describe("CipherViewBannerComponent", () => {
       requestsApi.preCheck.mockResolvedValue(preCheck({ approvalMode: "human" }));
       await refreshTo(accessState({ approvedRequest: requestView(grantedWindow(3600)) }));
 
-      expect(startDisabled()).toBe(false);
       expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
     });
 
-    it("leaves Start access enabled when the pre-check fails", async () => {
+    it("reads a failed pre-check as free, keeping the approved card", async () => {
       requestsApi.getCipherAccessState.mockResolvedValue(
         accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
       );
@@ -1155,7 +1137,6 @@ describe("CipherViewBannerComponent", () => {
 
       await create(gatedCipher());
 
-      expect(startDisabled()).toBe(false);
       expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
     });
   });

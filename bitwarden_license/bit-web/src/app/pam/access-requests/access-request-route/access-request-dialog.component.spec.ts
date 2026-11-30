@@ -760,15 +760,11 @@ describe("AccessRequestDialogComponent", () => {
     });
   });
   describe("while another member holds the single active lease", () => {
-    const START = "#access-request-dialog_button_start";
-
     /** Lets the pre-check resolve. `whenStable` would start the dialog's IntersectionObserver. */
     async function settle(): Promise<void> {
       // A pushed request reaches the pre-check through an effect, so it needs a cycle to ask.
       fixture.detectChanges();
       await new Promise((resolve) => setTimeout(resolve, 0));
-      fixture.detectChanges();
-      // The button mirrors `disabled` onto `aria-disabled` from an effect, a cycle later.
       fixture.detectChanges();
     }
 
@@ -777,7 +773,7 @@ describe("AccessRequestDialogComponent", () => {
       await settle();
     }
 
-    it("badges an unstarted approval Unavailable and disables Start session", async () => {
+    it("badges an unstarted approval Unavailable", async () => {
       detail.canStartLease.mockResolvedValue(false);
       detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));
 
@@ -787,21 +783,9 @@ describe("AccessRequestDialogComponent", () => {
         badgeState: { kind: "unavailable" },
         statusBadge: null,
       });
-      const start = fixture.nativeElement.querySelector(START) as HTMLElement;
-      expect(start.getAttribute("aria-disabled")).toBe("true");
     });
 
-    it("does not start access while the slot is taken", async () => {
-      detail.canStartLease.mockResolvedValue(false);
-      detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));
-      await createSettled();
-
-      await component["startAccess"]();
-
-      expect(detail.activate).not.toHaveBeenCalled();
-    });
-
-    it("keeps Ready to use and Start session once a reload finds the slot free", async () => {
+    it("badges Ready to use again once a reload finds the slot free", async () => {
       detail.canStartLease.mockResolvedValue(false);
       detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));
       await createSettled();
@@ -811,8 +795,6 @@ describe("AccessRequestDialogComponent", () => {
       await settle();
 
       expect(component["badge"]()?.badgeState).toEqual({ kind: "ready" });
-      const start = fixture.nativeElement.querySelector(START) as HTMLElement;
-      expect(start.getAttribute("aria-disabled")).toBeNull();
     });
 
     it("reads a failed pre-check as free", async () => {

@@ -357,8 +357,9 @@ export class AccessRequestDialogComponent implements OnInit {
   });
 
   /**
-   * Another member holds the item's single active lease, so Start session waits for it to free up.
-   * Asked again on every reload of the request; a failed pre-check reads as free.
+   * Another member holds the item's single active lease, so the badge reads Unavailable. Start
+   * session stays clickable, since a freed slot sends this user nothing: a click asks again and the
+   * server decides. Asked again on every reload of the request; a failed pre-check reads as free.
    */
   protected readonly slotTaken = toSignal(
     toObservable(computed(() => (this.canStart() ? this.request() : null))).pipe(
@@ -492,7 +493,7 @@ export class AccessRequestDialogComponent implements OnInit {
   }
 
   protected async startAccess(): Promise<void> {
-    if (!this.canStart() || this.starting() || this.slotTaken()) {
+    if (!this.canStart() || this.starting()) {
       return;
     }
     this.starting.set(true);

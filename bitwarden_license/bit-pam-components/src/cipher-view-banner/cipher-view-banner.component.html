@@ -102,8 +102,9 @@
   }
 
   <!--
-    Request access, inside whichever card offers a new request. Disabled while an auto-approving
-    rule's only lease is held by another member.
+    Request access, inside whichever card offers a new request. Stays clickable while another
+    member holds the rule's only lease: nothing tells this user when it frees, so a click asks again
+    and the server decides.
   -->
   <ng-template #requestAccessAction>
     @if (!requestFormOpen()) {
@@ -116,7 +117,6 @@
         [class.tw-w-full]="popupLayout"
         [class.tw-self-start]="!popupLayout"
         [startIcon]="popupLayout ? 'bwi-lock' : undefined"
-        [disabled]="requestBlockedBySlot()"
         (click)="openRequest()"
         id="pam-cipher-view-banner_button_request-toggle"
       >

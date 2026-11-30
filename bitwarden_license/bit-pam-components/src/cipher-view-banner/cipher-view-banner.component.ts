@@ -309,14 +309,13 @@ export class CipherViewBannerComponent implements OnInit {
    */
   protected readonly slotTaken = computed(() => this.preCheck()?.canStartLease === false);
 
-  /** An auto-approved request starts at once, so a taken slot refuses the request itself. */
+  /**
+   * Another member holds the slot under an auto-approving rule. The request would be accepted but
+   * could not start, so the Unavailable card shows instead. Request access stays clickable, since a
+   * freed slot sends this user nothing.
+   */
   protected readonly requestBlockedBySlot = computed(
     () => this.slotTaken() && this.preCheck()?.approvalMode === "automatic",
-  );
-
-  /** Whether Request access is enabled, inside whichever card offers a new request. */
-  protected readonly offersRequest = computed(
-    () => this.canRequestAccess() && !this.requestBlockedBySlot(),
   );
 
   /**
@@ -372,7 +371,7 @@ export class CipherViewBannerComponent implements OnInit {
     // Closes the form with the card, so it never offers a request that no longer applies. The sheet
     // also closes with the banner, since DialogService leaves it open across navigation.
     effect(() => {
-      if (!this.offersRequest()) {
+      if (!this.canRequestAccess()) {
         this.requestFormOpen.set(false);
         void untracked(this.requestSheet)?.close();
       }
@@ -394,7 +393,7 @@ export class CipherViewBannerComponent implements OnInit {
   }
 
   protected openRequest(): void {
-    if (!this.offersRequest()) {
+    if (!this.canRequestAccess()) {
       return;
     }
     if (this.popupLayout) {
