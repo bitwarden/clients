@@ -8,6 +8,17 @@ import { sshagent } from "@bitwarden/desktop-napi";
 
 import { SSH_AGENT_IPC_CHANNELS } from "../models/ipc-channels";
 
+import {
+  classifySshAgentStartError,
+  createSshAgentNativeBridge,
+  SshAgentStartErrorCode,
+} from "./ssh-agent-native";
+import {
+  createDefaultSshAgentSetupDeps,
+  registerSshAgentSetupIpcHandlers,
+  SshAgentSetupService,
+} from "./ssh-agent-setup.main";
+
 export class MainSshAgentService {
   // The napi callback requestSign() is awaited directly by the Rust agent,
   // so it must return a Promise that resolves with the user's decision.
@@ -21,12 +32,29 @@ export class MainSshAgentService {
   private pendingRequests = new Map<number, (accepted: boolean) => void>();
   private requestId = 0;
   private agentState: sshagent.SshAgentState;
+  private startErrorCode: SshAgentStartErrorCode | undefined;
+  private enabled = false;
+  private starting: Promise<void> | undefined;
 
   constructor(
     private logService: LogService,
     private messagingService: MessagingService,
   ) {
     this.registerIpcHandlers();
+    registerSshAgentSetupIpcHandlers(
+      new SshAgentSetupService(
+        createDefaultSshAgentSetupDeps(
+          createSshAgentNativeBridge(),
+          {
+            isRunning: () => this.agentState?.isRunning() ?? false,
+            isEnabled: () => this.enabled,
+            startErrorCode: () => this.startErrorCode,
+            restart: () => this.restart(),
+          },
+          this.logService,
+        ),
+      ),
+    );
   }
 
   private registerIpcHandlers() {
@@ -56,10 +84,7 @@ export class MainSshAgentService {
     );
 
     ipcMain.handle(SSH_AGENT_IPC_CHANNELS.STOP, async () => {
-      if (this.agentState != null) {
-        this.agentState.stop();
-        this.agentState = null;
-      }
+      await this.stop();
     });
 
     ipcMain.handle(
@@ -73,14 +98,50 @@ export class MainSshAgentService {
 
   // Starts the Agent.
   // @pre: The agent must not be running. The caller may utilize `is_running()` and `stop()`.
-  private async init() {
+  private init(): Promise<void> {
+    // The renderer pipeline and the setup dialog can both ask for a start at the same moment.
+    this.enabled = true;
+    this.starting ??= this.start().finally(() => (this.starting = undefined));
+    return this.starting;
+  }
+
+  private async start() {
+    if (this.agentState?.isRunning()) {
+      return;
+    }
     const signCb = (_err: Error | null, data: sshagent.SignRequestData) => this.requestSign(data);
     const listCb = (_err: Error | null) => this.requestListKeys();
     try {
       this.agentState = await sshagent.SshAgentState.serve(signCb, listCb);
+      this.startErrorCode = undefined;
       this.logService.info("SSH agent started");
     } catch (e: unknown) {
+      // The raw error can contain a path, so it is only logged and never sent to the renderer.
+      this.startErrorCode =
+        typeof sshagent?.SshAgentState?.serve === "function"
+          ? classifySshAgentStartError(e)
+          : "bridge-failed";
       this.logService.error("SSH agent encountered an error: ", e);
+    }
+  }
+
+  private async restart() {
+    await this.stop();
+    await this.init();
+  }
+
+  private async stop() {
+    this.enabled = false;
+    this.startErrorCode = undefined;
+    // A start that is still pending would otherwise assign agentState after this call returns.
+    await this.starting;
+    if (this.enabled) {
+      // A new init() arrived while waiting and owns the agent now.
+      return;
+    }
+    if (this.agentState != null) {
+      this.agentState.stop();
+      this.agentState = null;
     }
   }
 
