@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-const concurrently = require("concurrently");
+const { concurrently } = require("concurrently");
 const rimraf = require("rimraf");
 
 const args = process.argv.splice(2);
