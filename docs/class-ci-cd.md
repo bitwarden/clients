@@ -50,7 +50,6 @@ The workflow reuses action commit pins already present in this checkout; it does
 | `desktop`                       | Installs Linux keyring prerequisites, activates the checked-in Rust toolchain, builds native modules, runs Rust library/doc tests, then builds Electron main/renderer/preload sequentially to reduce peak memory. These are compilation checks, not signed installers or interactive desktop tests.                                                         |
 | `docker`                        | Checks out clients and a pinned public server commit, configures Buildx, and builds the existing web Dockerfile for Linux amd64 with OSS arguments. Loads the image but never pushes it.                                                                                                                                                                    |
 | `ci`                            | Runs even when dependencies fail and requires every preceding job result to be success. Use **Class CI gate** as the branch-protection check if the group adopts this workflow.                                                                                                                                                                             |
-| `deploy`                        | Runs only after the gate succeeds on a push to main. Writes a clear summary that nothing was deployed. Does not run on PRs or manual CI runs.                                                                                                                                                                                                               |
 
 The initial server `main` choice followed the upstream PR build. After fetching the validation source, the workflow was pinned to `536e655a6d4891e69ffeffc15bb52ebea307953d` so future server changes cannot silently change this class build. Review compatibility and update this pin intentionally before releases. Linux is the class native baseline. Existing upstream workflows contain broader OS coverage, Rust quality checks, packaging, and visual/browser interaction tests; those are not implied to be covered by this new gate.
 
@@ -70,13 +69,11 @@ Push to main / PR targeting main / manual run
       +-- checkout clients + server -> Buildx -> web Docker build (no push)
                     |
        Class CI gate: ALL jobs succeeded?
-           no -> workflow fails; no deployment step
-           yes -> push to main only:
-                  deployment placeholder explains remaining setup
-                  (NO deployment occurs)
+           no  -> workflow fails
+           yes -> workflow passes (nothing is deployed)
 ```
 
-Tests and builds can run concurrently to shorten feedback time; deployment is gated on all of them.
+Tests and builds can run concurrently to shorten feedback time; the gate requires all of them.
 
 ## D. TESTING AND IMPROVEMENTS
 

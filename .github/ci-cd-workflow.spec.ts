@@ -1,3 +1,4 @@
+import { spawnSync } from "child_process";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
@@ -189,4 +190,55 @@ describe("Class CI/CD workflow (.github/workflows/ci-cd.yml)", () => {
     expect(toStringList(push["branches"], "on.push.branches")).toEqual(["main"]);
     expect(toStringList(pullRequest["branches"], "on.pull_request.branches")).toEqual(["main"]);
   });
+});
+
+// Behaviour of the gate's jq expression, read from the workflow so a weakened expression fails here.
+describe("Class CI gate expression", () => {
+  const GATE_STEP_NAME = "Check job results";
+
+  function gateExpression(): string {
+    const jobs = expectMap(loadWorkflow()["jobs"], "jobs");
+    const gate = expectMap(jobs[GATE_JOB_ID], `jobs.${GATE_JOB_ID}`);
+    const steps: unknown = gate["steps"];
+    if (!Array.isArray(steps)) {
+      throw new Error(`jobs.${GATE_JOB_ID}.steps must be a list`);
+    }
+    const items: unknown[] = steps;
+    const step = items
+      .map((item, index) => expectMap(item, `jobs.${GATE_JOB_ID}.steps[${index}]`))
+      .find((candidate) => candidate["name"] === GATE_STEP_NAME);
+    const run = step?.["run"];
+    const match = typeof run === "string" ? /jq -e '([^']+)'/.exec(run) : null;
+    if (match === null) {
+      throw new Error(`"${GATE_STEP_NAME}" no longer runs \`jq -e '<expression>'\``);
+    }
+    return match[1];
+  }
+
+  /** Runs the gate expression against a `toJSON(needs)`-shaped input and returns jq's exit code. */
+  function runGate(results: Record<string, string>): number | null {
+    const needs = Object.fromEntries(
+      Object.entries(results).map(([job, result]) => [job, { result, outputs: {} }]),
+    );
+    const proc = spawnSync("jq", ["-e", gateExpression()], { input: JSON.stringify(needs) });
+    if (proc.error) {
+      throw new Error(`jq is required for this test: ${proc.error.message}`);
+    }
+    return proc.status;
+  }
+
+  const allSuccess = Object.fromEntries(GATE_NEEDS.map((job) => [job, "success"]));
+
+  it("exits 0 when all five jobs succeed", () => {
+    expect(runGate(allSuccess)).toBe(0);
+  });
+
+  it.each(["failure", "cancelled", "skipped"])(
+    "exits non-zero when any one job is %s",
+    (result) => {
+      for (const job of GATE_NEEDS) {
+        expect(runGate({ ...allSuccess, [job]: result })).not.toBe(0);
+      }
+    },
+  );
 });
