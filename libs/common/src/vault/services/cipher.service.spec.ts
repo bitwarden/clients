@@ -2060,7 +2060,7 @@ describe("Cipher Service", () => {
       expect(result).toBe(encryptedCipher);
     });
 
-    it("returns undefined without encrypting when the result is restricted", async () => {
+    it("returns the input cipher without encrypting when the result is restricted", async () => {
       const restrictedView = new CipherView(cipher);
       restrictedView.partial = true;
 
@@ -2071,7 +2071,7 @@ describe("Cipher Service", () => {
       const result = await cipherService.saveCollectionsWithServerAdmin(cipher);
 
       expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
-      expect(result).toBeUndefined();
+      expect(result).toBe(cipher);
     });
   });
 

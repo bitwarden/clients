@@ -1114,11 +1114,14 @@ export class CipherService implements CipherServiceAbstraction {
       cipher.collectionIds,
       userId,
     );
-    // The change left the cipher reachable only through privileged collections, so the result is
-    // restricted and cannot be encrypted. Admin ops bypass local state, so there is no stored copy
-    // to return; callers treat undefined as "cipher no longer available".
-    if (cipherView == null || CipherViewLikeUtils.isRestricted(cipherView)) {
+    if (cipherView == null) {
       return undefined;
+    }
+    // The change left the cipher reachable only through privileged collections, so the result is
+    // restricted and cannot be encrypted. Admin ops bypass local state, so there is no stored copy;
+    // return the input, which already carries the new collectionIds, so callers still get a cipher.
+    if (CipherViewLikeUtils.isRestricted(cipherView)) {
+      return cipher;
     }
     const encryptResult = await this.cipherEncryptionService.encrypt(cipherView, userId);
     return encryptResult.cipher;
