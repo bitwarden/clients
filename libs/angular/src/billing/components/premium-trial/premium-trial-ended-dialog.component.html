@@ -1,0 +1,32 @@
+<bit-dialog [title]="'premiumTrialEndedTitle' | i18n">
+  <div bitDialogContent>
+    <p
+      bitTypography="body2"
+      class="tw-text-muted tw-mt-0 tw-mb-4"
+      data-testid="premium-trial-ended-day"
+    >
+      {{ day }}
+    </p>
+    <p bitTypography="body1" class="tw-m-0">{{ "premiumTrialEndedBody" | i18n }}</p>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      data-testid="premium-trial-ended-keep-premium"
+      (click)="keepPremium()"
+    >
+      {{ "premiumTrialKeepPremium" | i18n }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      bitDialogClose
+      data-testid="premium-trial-ended-not-now"
+    >
+      {{ "notNow" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

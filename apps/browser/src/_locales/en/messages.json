@@ -9679,5 +9679,25 @@
         "example": "$1.65"
       }
     }
+  },
+  "premiumTrialEndedTitle": {
+    "message": "Your Premium trial has ended"
+  },
+  "premiumTrialEndedDay": {
+    "message": "Day $DAY$ of $TOTAL$",
+    "description": "Shown under 'Your Premium trial has ended'. Both numbers are the length of the trial in days.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "30"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialEndedBody": {
+    "message": "You're now on the Free plan. Upgrade anytime to keep using Premium features."
   }
 }

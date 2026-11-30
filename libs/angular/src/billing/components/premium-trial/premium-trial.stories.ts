@@ -14,6 +14,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
+import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
 import { PremiumTrialHubFeatures, PremiumTrialTopFeatures } from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
@@ -61,6 +62,11 @@ const i18n = () =>
     premiumTrialFileAttachments: "File attachments",
     premiumTrialArchive: "Archive",
     premiumTrialKeepPremium: "Keep Premium",
+    premiumTrialEndedTitle: "Your Premium trial has ended",
+    premiumTrialEndedDay: "Day __$1__ of __$2__",
+    premiumTrialEndedBody:
+      "You're now on the Free plan. Upgrade anytime to keep using Premium features.",
+    notNow: "Not now",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
   });
 
@@ -185,4 +191,21 @@ export const HubWithoutHealth: HubStory = {
     hubProviders(activeTrial(26), priceLoads, false),
   ],
   render: hub,
+};
+
+/**
+ * Shown once for each account on a device, the first time the account is seen after its trial
+ * ended. Only the heading and "Day 30 of 30" come from the designs; the rest is a placeholder.
+ */
+export const TrialEndedPrompt: StoryObj<PremiumTrialEndedDialogComponent> = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: DialogRef, useValue: { close: async () => {} } }],
+    }),
+  ],
+  render: () => ({
+    // A dialog; rendered directly so the story shows its content without a trigger.
+    template: `<div class="tw-max-w-md"><ng-container *ngComponentOutlet="dialog"></ng-container></div>`,
+    props: { dialog: PremiumTrialEndedDialogComponent },
+  }),
 };
