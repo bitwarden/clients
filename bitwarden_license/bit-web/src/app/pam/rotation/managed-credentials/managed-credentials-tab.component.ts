@@ -267,6 +267,7 @@ export class ManagedCredentialsTabComponent {
   );
 
   protected readonly TargetSystemMethod = TargetSystemMethod;
+  protected readonly RotationRowStatus = RotationRowStatus;
 
   private readonly busyRows = new RowBusyTracker<RotationConfigId>();
 
