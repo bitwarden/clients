@@ -1,0 +1,59 @@
+<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog [title]="'cancelSubscription' | i18n">
+  <div bitDialogContent>
+    <bit-callout type="warning" [title]="null" class="tw-mb-4 tw-block">
+      {{ "cancelConfirmation" | i18n }}
+    </bit-callout>
+    <bit-form-field>
+      <bit-label>{{ "selectCancellationReason" | i18n }}</bit-label>
+      <bit-select
+        id="cancel-premium-subscription_select_reason"
+        formControlName="reason"
+        [items]="reasonOptions"
+      />
+    </bit-form-field>
+    @if (isOtherReason()) {
+      <bit-form-field>
+        <bit-label>{{ "cancelSurveyOtherPlaceholder" | i18n }}</bit-label>
+        <input
+          id="cancel-premium-subscription_input_other-feedback"
+          bitInput
+          type="text"
+          formControlName="otherFeedback"
+          [attr.maxlength]="maxFeedbackLength"
+        />
+      </bit-form-field>
+    }
+    <bit-form-field>
+      <bit-label>{{ "additionalDetails" | i18n }}</bit-label>
+      <textarea
+        id="cancel-premium-subscription_input_feedback"
+        bitInput
+        rows="3"
+        formControlName="feedback"
+        [attr.maxlength]="maxFeedbackLength"
+      ></textarea>
+    </bit-form-field>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      id="cancel-premium-subscription_button_confirm"
+      type="submit"
+      bitButton
+      bitFormButton
+      buttonType="danger"
+      [disabled]="!hasReason()"
+    >
+      {{ "completeCancellation" | i18n }}
+    </button>
+    <button
+      id="cancel-premium-subscription_button_close"
+      type="button"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      [bitDialogClose]="Result.Closed"
+    >
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</form>

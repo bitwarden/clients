@@ -66,8 +66,6 @@ import {
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
 import { NoopAuthRequestAnsweringService } from "@bitwarden/common/auth/services/auth-request-answering/noop-auth-request-answering.service";
-import { ChangeEmailService } from "@bitwarden/common/auth/services/change-email/change-email.service";
-import { DefaultChangeEmailService } from "@bitwarden/common/auth/services/change-email/default-change-email.service";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
@@ -610,18 +608,6 @@ const safeProviders: SafeProvider[] = [
       PlatformUtilsService,
       WINDOW,
       LogService,
-    ],
-  }),
-  safeProvider({
-    provide: ChangeEmailService,
-    useClass: DefaultChangeEmailService,
-    deps: [
-      ConfigService,
-      InternalMasterPasswordServiceAbstraction,
-      KdfConfigService,
-      ApiService,
-      KeyServiceAbstraction,
-      LegacyCompatKeyService,
     ],
   }),
   // Sharing and the Vault layer reach each other through tokens rather than imports, because

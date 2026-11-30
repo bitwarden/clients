@@ -1,0 +1,82 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-encryption-key-header">
+    <h3
+      id="settings-encryption-key-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "settingsEncryptionKeyHeaderVfo1" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      @if (hasMasterPassword()) {
+        <div
+          id="settings-row-kdfSettings"
+          class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+        >
+          <div class="tw-min-w-0 tw-flex-1">
+            <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+              {{ "encKeySettings" | i18n }}
+            </div>
+            <div class="tw-text-sm tw-text-fg-body-subtle">
+              @if (kdfAlgorithmName(); as algorithm) {
+                <span data-testid="kdf-current-algorithm">{{ algorithm }}</span>
+                -
+              }
+              {{ "encryptionKeySettingsIncreaseImproveSecurity" | i18n }}
+            </div>
+          </div>
+          <button
+            type="button"
+            id="settings-encryption-key_button_change-kdf"
+            class="tw-flex-none"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            [disabled]="kdfConfig() == null"
+            (click)="openChangeKdf()"
+          >
+            {{ "settingsChangeVfo1" | i18n }}
+          </button>
+        </div>
+      }
+
+      @if (hasRotatableUnlock()) {
+        <div id="settings-row-rotateEncryptionKey" class="tw-flex tw-flex-col tw-gap-3 tw-p-4">
+          <div class="tw-flex tw-items-start tw-justify-between tw-gap-4">
+            <div class="tw-min-w-0 tw-flex-1">
+              <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+                {{ "rotateAccountEncryptionKey" | i18n }}
+              </div>
+              <div class="tw-text-sm tw-text-fg-body-subtle">
+                {{ "rotateAccountEncryptionKeyDescription" | i18n }}
+              </div>
+              <div
+                class="tw-text-sm tw-font-semibold tw-text-fg-body-subtle"
+                data-testid="rotate-key-logout-warning"
+              >
+                {{ "settingsRotateKeyLogoutWarningVfo1" | i18n }}
+              </div>
+            </div>
+            <button
+              type="button"
+              id="settings-encryption-key_button_rotate-key"
+              class="tw-flex-none"
+              bitButton
+              [buttonType]="rotationEnabled() ? 'dangerOutline' : 'secondary'"
+              size="small"
+              [disabled]="!rotationEnabled()"
+              (click)="openRotateKey()"
+            >
+              {{ "rotateKey" | i18n }}
+            </button>
+          </div>
+          @if (!rotationEnabled()) {
+            <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="rotate-key-unavailable">
+              {{ "settingsRotateKeyUnavailableVfo1" | i18n }}
+            </div>
+          }
+        </div>
+      }
+    </bit-card-segmented>
+  </div>
+}

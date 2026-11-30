@@ -3,6 +3,7 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup } from "@angular/forms";
 import { firstValueFrom, map, switchMap } from "rxjs";
 
+import { ChangeAvatarDialogComponent } from "@bitwarden/angular/auth/profile";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -18,8 +19,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { DynamicAvatarComponent } from "../../../components/dynamic-avatar.component";
 import { AccountFingerprintComponent } from "../../../key-management/account-fingerprint/account-fingerprint.component";
 import { SharedModule } from "../../../shared";
-
-import { ChangeAvatarDialogComponent } from "./change-avatar-dialog.component";
 
 @Component({
   selector: "app-profile",

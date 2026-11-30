@@ -4,6 +4,10 @@ import { Component, Inject, OnDestroy, OnInit } from "@angular/core";
 import { FormBuilder } from "@angular/forms";
 import { Subject, takeUntil } from "rxjs";
 
+import {
+  WebauthnLoginAdminService,
+  WebauthnLoginCredentialView,
+} from "@bitwarden/angular/auth/webauthn-keys-rotation";
 import { Verification } from "@bitwarden/common/auth/types/verification";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -16,9 +20,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-
-import { WebauthnLoginAdminService } from "../../../core";
-import { WebauthnLoginCredentialView } from "../../../core/views/webauthn-login-credential.view";
 
 export interface DeleteCredentialDialogParams {
   credentialId: string;

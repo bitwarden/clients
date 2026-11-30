@@ -1,6 +1,8 @@
 import { Injectable } from "@angular/core";
 import { combineLatest, firstValueFrom, map, Observable } from "rxjs";
 
+import { EmergencyAccessService } from "@bitwarden/angular/auth/emergency-access";
+import { WebauthnLoginAdminService } from "@bitwarden/angular/auth/webauthn-keys-rotation";
 import { Account } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -41,8 +43,6 @@ import { PureCrypto } from "@bitwarden/sdk-internal";
 import { UserKeyRotationServiceAbstraction } from "@bitwarden/user-crypto-management";
 
 import { OrganizationUserResetPasswordService } from "../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { WebauthnLoginAdminService } from "../../auth/core";
-import { EmergencyAccessService } from "../../auth/emergency-access";
 
 import { AccountKeysRequest } from "./request/account-keys.request";
 import { MasterPasswordUnlockDataRequest } from "./request/master-password-unlock-data.request";

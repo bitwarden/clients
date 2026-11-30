@@ -1,0 +1,46 @@
+<div role="group" aria-labelledby="settings-profile-api-key-header">
+  <h3
+    id="settings-profile-api-key-header"
+    bitTypography="h6"
+    class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+  >
+    {{ "apiKey" | i18n }}
+  </h3>
+  <bit-card-segmented>
+    <div
+      id="settings-row-apiKey"
+      class="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "personalApiKeyVfo1" | i18n }}
+        </div>
+        <div class="tw-text-sm tw-text-fg-body-subtle">
+          {{ "userApiKeyDesc" | i18n }}
+        </div>
+      </div>
+      <div class="tw-flex tw-gap-2">
+        <button
+          type="button"
+          id="settings-profile-api-key_button_view"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          (click)="viewApiKey()"
+        >
+          {{ "viewApiKey" | i18n }}
+        </button>
+        <button
+          type="button"
+          id="settings-profile-api-key_button_rotate"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          (click)="rotateApiKey()"
+        >
+          {{ "rotateApiKey" | i18n }}
+        </button>
+      </div>
+    </div>
+  </bit-card-segmented>
+</div>

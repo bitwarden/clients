@@ -4,6 +4,11 @@ import { Component, OnInit } from "@angular/core";
 import { FormBuilder, Validators } from "@angular/forms";
 import { firstValueFrom, map, Observable } from "rxjs";
 
+import {
+  CredentialCreateOptionsView,
+  PendingWebauthnLoginCredentialView,
+  WebauthnLoginAdminService,
+} from "@bitwarden/angular/auth/webauthn-keys-rotation";
 import { SecurityKeyWarningIcon, SecurityKeyIcon } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -13,10 +18,6 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DialogConfig, DialogRef, DialogService, ToastService } from "@bitwarden/components";
-
-import { WebauthnLoginAdminService } from "../../../core";
-import { CredentialCreateOptionsView } from "../../../core/views/credential-create-options.view";
-import { PendingWebauthnLoginCredentialView } from "../../../core/views/pending-webauthn-login-credential.view";
 
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums

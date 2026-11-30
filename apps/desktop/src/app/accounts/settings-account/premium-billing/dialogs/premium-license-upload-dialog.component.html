@@ -1,0 +1,29 @@
+<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog [title]="'updateLicense' | i18n">
+  <div bitDialogContent>
+    <bit-file-upload id="premium-license-upload_input_file" formControlName="file" accept=".json">
+      <bit-label>{{ "licenseFile" | i18n }}</bit-label>
+      <bit-hint>{{ "licenseFileDesc" | i18n: licenseFileName }}</bit-hint>
+    </bit-file-upload>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      id="premium-license-upload_button_submit"
+      type="submit"
+      bitButton
+      bitFormButton
+      buttonType="primary"
+    >
+      {{ "submit" | i18n }}
+    </button>
+    <button
+      id="premium-license-upload_button_cancel"
+      type="button"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      [bitDialogClose]="Result.Closed"
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

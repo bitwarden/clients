@@ -16,10 +16,9 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { DialogService } from "@bitwarden/components";
 import { KdfConfigService } from "@bitwarden/key-management";
+import { ChangeKdfConfirmationComponent } from "@bitwarden/key-management-ui";
 // eslint-disable-next-line no-restricted-imports
 import { Argon2KdfConfig, KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
-
-import { ChangeKdfConfirmationComponent } from "./change-kdf-confirmation.component";
 
 type KdfOption = { name: string; value: KdfType };
 

@@ -1,0 +1,51 @@
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [title]="(adding ? 'addStorage' : 'removeStorage') | i18n"
+>
+  <div bitDialogContent>
+    <p bitTypography="body1">
+      {{ (adding ? "storageAddNote" : "whenYouRemoveStorage") | i18n }}
+    </p>
+    <bit-form-field>
+      <bit-label>{{ (adding ? "gbStorageAdd" : "gbStorageRemove") | i18n }}</bit-label>
+      <input
+        id="adjust-premium-storage_input_amount"
+        bitInput
+        type="number"
+        min="1"
+        step="1"
+        formControlName="amount"
+      />
+      @if (adding) {
+        <bit-hint data-testid="adjust-premium-storage-total">
+          <strong>{{ "total" | i18n }}</strong>
+          {{ formGroup.controls.amount.value }} GB &times; {{ pricePerGb | currency: "$" }} =
+          {{ total() | currency: "$" }} / {{ "year" | i18n }}
+        </bit-hint>
+      }
+    </bit-form-field>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      id="adjust-premium-storage_button_submit"
+      type="submit"
+      bitButton
+      bitFormButton
+      buttonType="primary"
+    >
+      {{ "submit" | i18n }}
+    </button>
+    <button
+      id="adjust-premium-storage_button_cancel"
+      type="button"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      [bitDialogClose]="Result.Closed"
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

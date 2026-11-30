@@ -2,6 +2,13 @@ import { any, mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 import { OrganizationUserResetPasswordWithIdRequest } from "@bitwarden/admin-console/common";
+import {
+  EmergencyAccessService,
+  EmergencyAccessStatusType,
+  EmergencyAccessType,
+  EmergencyAccessWithIdRequest,
+} from "@bitwarden/angular/auth/emergency-access";
+import { WebauthnLoginAdminService } from "@bitwarden/angular/auth/webauthn-keys-rotation";
 import { Account } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { WebauthnRotateCredentialRequest } from "@bitwarden/common/auth/models/request/webauthn-rotate-credential.request";
@@ -51,11 +58,6 @@ import { PureCrypto } from "@bitwarden/sdk-internal";
 import { UserKeyRotationServiceAbstraction } from "@bitwarden/user-crypto-management";
 
 import { OrganizationUserResetPasswordService } from "../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { WebauthnLoginAdminService } from "../../auth";
-import { EmergencyAccessService } from "../../auth/emergency-access";
-import { EmergencyAccessStatusType } from "../../auth/emergency-access/enums/emergency-access-status-type";
-import { EmergencyAccessType } from "../../auth/emergency-access/enums/emergency-access-type";
-import { EmergencyAccessWithIdRequest } from "../../auth/emergency-access/request/emergency-access-update.request";
 
 import { MasterPasswordUnlockDataRequest } from "./request/master-password-unlock-data.request";
 import { UnlockDataRequest } from "./request/unlock-data.request";

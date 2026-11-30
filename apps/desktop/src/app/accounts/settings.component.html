@@ -96,6 +96,33 @@
       <div
         class="tw-max-w-2xl [&_bit-form-control>label]:tw-w-full [&_bit-form-control>label]:tw-flex-row-reverse [&_bit-form-control>label]:tw-justify-between"
       >
+        <div [hidden]="page() !== 'account'">
+          @if (visitedPages().has("account")) {
+            <h2 id="settings-heading-account" tabindex="-1" bitTypography="h3" class="tw-mb-1">
+              {{ "account" | i18n }}
+            </h2>
+            <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
+              {{ "settingsScopeAccountDesc" | i18n }}
+            </p>
+            <app-settings-profile-details class="tw-mb-8 tw-block" />
+            <app-settings-org-and-misc-organizations />
+            <app-settings-org-and-misc-sponsored-families />
+            <app-settings-security-and-danger-danger-zone class="tw-mb-8 tw-block" />
+          }
+        </div>
+        <div [hidden]="page() !== 'premium'">
+          @if (visitedPages().has("premium")) {
+            <h2 id="settings-heading-premium" tabindex="-1" bitTypography="h3" class="tw-mb-1">
+              {{ "premium" | i18n }}
+            </h2>
+            <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
+              {{ "settingsScopeAccountDesc" | i18n }}
+            </p>
+            <app-settings-premium-billing-premium />
+            <app-settings-premium-billing-subscription />
+            <app-settings-premium-billing-license />
+          }
+        </div>
         <div [hidden]="page() !== 'security'">
           @if (visitedPages().has("security")) {
             <h2 id="settings-heading-security" tabindex="-1" bitTypography="h3" class="tw-mb-1">
@@ -231,6 +258,28 @@
                 </div>
               </bit-card-segmented>
             </div>
+            <app-settings-security-and-danger-sign-in class="tw-mb-8 tw-block" />
+            <app-settings-two-factor-providers class="tw-mb-8 tw-block" />
+            <app-settings-webauthn-keys-rotation-passkey-login />
+            <app-settings-webauthn-keys-rotation-encryption-key />
+            <app-settings-profile-api-key class="tw-mb-8 tw-block" />
+          }
+        </div>
+        <div [hidden]="page() !== 'emergencyAccess'">
+          @if (visitedPages().has("emergencyAccess")) {
+            <h2
+              id="settings-heading-emergencyAccess"
+              tabindex="-1"
+              bitTypography="h3"
+              class="tw-mb-1"
+            >
+              {{ "emergencyAccess" | i18n }}
+            </h2>
+            <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
+              {{ "settingsScopeAccountDesc" | i18n }}
+            </p>
+            <app-settings-emergency-access-trusted />
+            <app-settings-emergency-access-grantee />
           }
         </div>
         <div [hidden]="page() !== 'vault'">
@@ -332,6 +381,7 @@
                 </div>
               </bit-card-segmented>
             </div>
+            <app-settings-org-and-misc-domain-rules />
           }
         </div>
         <div [hidden]="page() !== 'general'">
