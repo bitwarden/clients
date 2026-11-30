@@ -9596,5 +9596,85 @@
   },
   "month": {
     "message": "month"
+  },
+  "premiumTrialDaysRemaining": {
+    "message": "$COUNT$ days",
+    "description": "Shown on a chip. The number of days left in a free trial of Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialOneDayRemaining": {
+    "message": "1 day",
+    "description": "Shown on a chip. One day is left in a free trial of Premium."
+  },
+  "premiumTrialEnded": {
+    "message": "Trial ended",
+    "description": "Shown on a chip after a free trial of Premium has ended."
+  },
+  "premiumTrialHubTitle": {
+    "message": "Bitwarden Premium trial"
+  },
+  "premiumTrialHubSubtitle": {
+    "message": "Day $DAY$ of $TOTAL$ · No payment required",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "5"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialTopFeatures": {
+    "message": "Top Premium features"
+  },
+  "premiumTrialHealthReports": {
+    "message": "Health reports"
+  },
+  "premiumTrialHealthReportsDesc": {
+    "message": "Check for weak, reused, or exposed passwords."
+  },
+  "premiumTrialShareViaLink": {
+    "message": "Share via link"
+  },
+  "premiumTrialShareViaLinkDesc": {
+    "message": "Share an item with anyone for a limited time."
+  },
+  "premiumTrialSendFiles": {
+    "message": "Send files"
+  },
+  "premiumTrialSendFilesDesc": {
+    "message": "Send an uploaded file securely to another person."
+  },
+  "premiumTrialAlsoIncluded": {
+    "message": "Also included in your trial"
+  },
+  "premiumTrialVerificationCodes": {
+    "message": "Verification codes"
+  },
+  "premiumTrialFileAttachments": {
+    "message": "File attachments"
+  },
+  "premiumTrialArchive": {
+    "message": "Archive",
+    "description": "Noun. The Premium feature that moves items out of the vault without deleting them."
+  },
+  "premiumTrialKeepPremium": {
+    "message": "Keep Premium"
+  },
+  "premiumTrialKeepPremiumPerMonth": {
+    "message": "Keep Premium – $PRICE$ / month",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
   }
 }
