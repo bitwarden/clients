@@ -2,8 +2,7 @@ import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
@@ -24,8 +23,6 @@ function withParams(params: AccessConnectorTokenDialogParams) {
       { provide: DIALOG_DATA, useValue: params },
       // Opened with disableClose, which hides the header's close button.
       { provide: DialogRef, useValue: { close: () => {}, disableClose: true } },
-      { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }

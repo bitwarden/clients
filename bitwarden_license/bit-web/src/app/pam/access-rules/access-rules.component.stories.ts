@@ -10,7 +10,7 @@ import {
   AccessRuleView,
 } from "@bitwarden/bit-pam";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { startClockAtStoryNow } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -120,7 +120,6 @@ export default {
           useValue: { collectionAdminViews$: () => of(ORG_COLLECTIONS) },
         },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: AccessRuleSdkService, useValue: pamApi(() => Promise.resolve(RULES)) },
         // Injected by `AccessRulesService`, which only ever calls `invalidate` here.
         { provide: GovernedCollectionsService, useValue: { invalidate: () => {} } },

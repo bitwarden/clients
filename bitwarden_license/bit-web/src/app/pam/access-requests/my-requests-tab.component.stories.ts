@@ -7,7 +7,7 @@ import { userEvent, within } from "storybook/test";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, HOUR, MINUTE, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -15,7 +15,6 @@ import {
   accessLease,
   accessRequest,
   provideStoryChangeDetection,
-  provideStoryLogService,
   storyNames,
 } from "../testing/story-fixtures";
 
@@ -111,7 +110,6 @@ function myAccess(
           open: () => ({ closed: of(undefined) }),
         },
       },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }
@@ -127,7 +125,6 @@ export default {
       providers: [
         provideStoryChangeDetection(),
         importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
         // The item links need a router; the wildcard and hash keep a click inside the story.
         provideRouter([{ path: "**", children: [] }], withHashLocation()),
         // `app-vault-icon` on each row reads these.

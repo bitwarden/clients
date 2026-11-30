@@ -3,7 +3,7 @@ import { provideRouter, withHashLocation } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
-import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { RotationSdkService } from "../rotation-sdk.service";
@@ -30,7 +30,6 @@ export default {
         { provide: DialogRef, useValue: { close: () => Promise.resolve() } },
         // Registering hands off to the token dialog, which has its own stories.
         { provide: DialogService, useValue: { open: (): undefined => undefined } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         {
           provide: RotationSdkService,
           useValue: { registerConnector: () => new Promise(() => {}) },

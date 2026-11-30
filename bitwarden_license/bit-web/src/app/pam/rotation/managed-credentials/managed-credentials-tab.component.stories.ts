@@ -8,7 +8,7 @@ import { CollectionAdminView } from "@bitwarden/common/admin-console/models/coll
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { asUuid, uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import type { CipherId } from "@bitwarden/sdk-internal";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -278,7 +278,6 @@ export default {
           useValue: { collectionAdminViews$: () => of(COLLECTIONS) },
         },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],

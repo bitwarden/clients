@@ -21,11 +21,7 @@ import {
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessNameResolverService } from "../access-requests/access-name-resolver.service";
-import {
-  provideStoryChangeDetection,
-  provideStoryLogService,
-  storyNames,
-} from "../testing/story-fixtures";
+import { provideStoryChangeDetection, storyNames } from "../testing/story-fixtures";
 
 import { AccessAuditComponent } from "./access-audit.component";
 import { AuditApiService, AuditTrailPage } from "./audit-api.service";
@@ -515,7 +511,6 @@ export default {
         provideStoryChangeDetection(),
         importProvidersFrom(PreloadedEnglishI18nModule),
         importProvidersFrom(RouterModule.forRoot([])),
-        provideStoryLogService(),
       ],
     }),
   ],

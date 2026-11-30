@@ -6,12 +6,11 @@ import {
   RequestAccessSheetComponent,
   RequestAccessSheetParams,
 } from "@bitwarden/bit-pam-components";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { HOUR, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
-import { provideStoryChangeDetection, provideStoryLogService } from "../testing/story-fixtures";
+import { provideStoryChangeDetection } from "../testing/story-fixtures";
 
 const params: RequestAccessSheetParams = { cipherId: "cipher-1", itemName: "Prod database" };
 
@@ -53,16 +52,10 @@ export default {
         { provide: DIALOG_DATA, useValue: params },
         { provide: DialogRef, useValue: { close: () => {} } },
         { provide: LeasingErrorService, useValue: { isLeasingError: () => false } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
-        { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
       ],
     }),
     applicationConfig({
-      providers: [
-        provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
-      ],
+      providers: [provideStoryChangeDetection(), importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
   render: () => ({ template: `<app-pam-request-access-sheet />` }),

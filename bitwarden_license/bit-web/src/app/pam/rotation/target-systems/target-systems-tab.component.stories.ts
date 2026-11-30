@@ -10,8 +10,7 @@ import {
 import { of } from "rxjs";
 import { userEvent } from "storybook/test";
 
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessConnectorsService } from "../access-connectors/access-connectors.service";
@@ -258,12 +257,7 @@ export default {
     applicationConfig({
       providers: [
         importProvidersFrom(PreloadedEnglishI18nModule),
-        {
-          provide: PlatformUtilsService,
-          useValue: { copyToClipboard: (): void => undefined },
-        },
         provideRouter(routes, withHashLocation()),
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
       ],
     }),

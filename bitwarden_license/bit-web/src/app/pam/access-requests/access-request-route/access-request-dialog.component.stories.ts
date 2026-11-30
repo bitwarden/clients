@@ -6,7 +6,7 @@ import type { AccessRequestView } from "@bitwarden/bit-pam";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { DAY, HOUR, MINUTE, fromNow, startClockAtStoryNow, STORY_NOW } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -15,7 +15,6 @@ import {
   accessRequest,
   decision,
   provideStoryChangeDetection,
-  provideStoryLogService,
   storyNames,
 } from "../../testing/story-fixtures";
 
@@ -77,7 +76,6 @@ function detail(
           openSimpleDialog: () => Promise.resolve(false),
         },
       },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }
@@ -91,7 +89,6 @@ export default {
       providers: [
         provideStoryChangeDetection(),
         importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
         // The request summary renders the item's vault icon, which reads these three.
         {
           provide: EnvironmentService,

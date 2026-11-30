@@ -5,7 +5,7 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 import { NEVER, of } from "rxjs";
 import { userEvent } from "storybook/test";
 
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -159,7 +159,6 @@ export default {
         provideRouter(routes, withHashLocation()),
         provideNoopAnimations(),
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],

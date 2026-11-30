@@ -18,7 +18,7 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { DialogModule, DialogService, ToastService } from "@bitwarden/components";
+import { DialogModule, DialogService } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { GovernedCollectionsService } from "../../services/governed-collections.service";
@@ -127,7 +127,6 @@ export default {
         importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: AccessRuleSdkService, useValue: pamApi },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         {
           provide: AuthService,

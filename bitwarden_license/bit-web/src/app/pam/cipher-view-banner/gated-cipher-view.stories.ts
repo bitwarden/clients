@@ -25,7 +25,6 @@ import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ChangeLoginPasswordService } from "@bitwarden/common/vault/abstractions/change-login-password.service";
 import { CipherRiskService } from "@bitwarden/common/vault/abstractions/cipher-risk.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -38,16 +37,12 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { TaskService } from "@bitwarden/common/vault/tasks";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, HOUR, fromNow, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
 import { CipherViewComponent, CIPHER_VIEW_BANNER, ITEM_DETAILS_BADGE } from "@bitwarden/vault";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
-import {
-  accessRequest,
-  provideStoryChangeDetection,
-  provideStoryLogService,
-} from "../testing/story-fixtures";
+import { accessRequest, provideStoryChangeDetection } from "../testing/story-fixtures";
 
 /**
  * The composed cipher view, showing card order and the name-row badge. Every vault item renders
@@ -111,7 +106,6 @@ function provideStoryCipherView() {
     { provide: CollectionService, useValue: { decryptedCollections$: () => of([]) } },
     { provide: FolderService, useValue: { getDecrypted$: () => of(undefined) } },
     { provide: TaskService, useValue: { pendingTasks$: () => of([]) } },
-    { provide: PlatformUtilsService, useValue: { launchUri: () => {}, copyToClipboard: () => {} } },
     {
       provide: DialogService,
       useValue: {
@@ -119,7 +113,6 @@ function provideStoryCipherView() {
         open: () => ({ closed: of(undefined) }),
       },
     },
-    { provide: ToastService, useValue: { showToast: () => {} } },
     {
       provide: ChangeLoginPasswordService,
       useValue: { getChangePasswordUrl: () => Promise.resolve(undefined) },
@@ -196,7 +189,6 @@ export default {
       providers: [
         provideStoryChangeDetection(),
         importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
         ...provideStoryCipherView(),
       ],
     }),

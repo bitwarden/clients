@@ -4,8 +4,7 @@ import { provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 
 import { DeviceType } from "@bitwarden/common/enums";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DIALOG_DATA, DialogService, ToastModule } from "@bitwarden/components";
+import { DIALOG_DATA, DialogService } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AuditRow } from "../access-audit-row";
@@ -138,13 +137,6 @@ export default {
         importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter([]),
         provideNoopAnimations(),
-        ToastModule.forRoot().providers!,
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            copyToClipboard: (): void => undefined,
-          },
-        },
       ],
     }),
   ],
