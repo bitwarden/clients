@@ -121,6 +121,41 @@ const actionsData = {
   onSave: action("onSave"),
 };
 
+/**
+ * Copy for browser-only features the stories turn on, from the browser extension's `en` catalog.
+ * Desktop doesn't define these keys, so the shared Storybook messages don't include them.
+ */
+const browserOnlyMessages: Record<string, string> = {
+  totpCapture: "Scan authenticator QR code from current webpage",
+  turnOn: "Turn on",
+  fillLoginPopUpPromptsLabel: "Fill browser login pop-up prompts",
+  fillLoginPopUpPromptsTitle: "Filling pop-up prompts",
+  fillLoginPopUpPromptsWarning:
+    "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+  fillLoginPopUpPromptsHelpArticleSignpost:
+    "Learn more about filling pop-up prompts (opens in a new tab)",
+};
+
+/** Adds `browserOnlyMessages` on top of the shared Storybook messages. */
+const browserOnlyI18nProvider = {
+  provide: I18nService,
+  useFactory: () => {
+    const sharedI18nService = inject(I18nService, { skipSelf: true });
+
+    return new Proxy(sharedI18nService, {
+      get: (target, property) => {
+        if (property === "t") {
+          return (id: string, ...args: string[]) =>
+            browserOnlyMessages[id] ?? target.t(id, ...args);
+        }
+
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  },
+};
+
 export default {
   title: "Vault/Cipher Form",
   component: CipherFormComponent,
@@ -134,6 +169,7 @@ export default {
         NewItemNudgeComponent,
       ],
       providers: [
+        browserOnlyI18nProvider,
         {
           provide: NudgesService,
           useValue: {
@@ -385,23 +421,7 @@ export const WithSubmitButton: Story = {
   },
 };
 
-/**
- * The HTTP authentication setting's copy, from the browser extension's `en` catalog. The setting is
- * shown only in the browser extension, so these keys aren't in the web catalog the stories load.
- */
-const browserHTTPAuthenticationMessages: Record<string, string> = {
-  fillLoginPopUpPromptsLabel: "Fill browser login pop-up prompts",
-  fillLoginPopUpPromptsTitle: "Filling pop-up prompts",
-  fillLoginPopUpPromptsWarning:
-    "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
-  fillLoginPopUpPromptsHelpArticleSignpost:
-    "Learn more about filling pop-up prompts (opens in a new tab)",
-};
-
-/**
- * Provides an `AutofillSettingsServiceAbstraction` with HTTP authentication available, and the
- * setting's browser copy on top of the web catalog.
- */
+/** Provides an `AutofillSettingsServiceAbstraction` with HTTP authentication available. */
 const withHTTPAuthenticationAvailable = moduleMetadata({
   providers: [
     {
@@ -409,24 +429,6 @@ const withHTTPAuthenticationAvailable = moduleMetadata({
       useValue: {
         autofillOnPageLoadDefault$: new BehaviorSubject(true),
         httpAuthenticationAvailable$: new BehaviorSubject(true),
-      },
-    },
-    {
-      provide: I18nService,
-      useFactory: () => {
-        const webI18nService = inject(I18nService, { skipSelf: true });
-
-        return new Proxy(webI18nService, {
-          get: (target, property) => {
-            if (property === "t") {
-              return (id: string, ...args: string[]) =>
-                browserHTTPAuthenticationMessages[id] ?? target.t(id, ...args);
-            }
-
-            const value = Reflect.get(target, property, target);
-            return typeof value === "function" ? value.bind(target) : value;
-          },
-        });
       },
     },
   ],
