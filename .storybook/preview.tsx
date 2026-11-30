@@ -9,11 +9,23 @@ import {
   FEATURE_FLAG_CATALOG,
   FEATURE_FLAGS_GLOBAL,
   FEATURE_FLAGS_PARAM,
+  LocaleMessages,
+  providePreloadedI18n,
 } from "@bitwarden/storybook";
 
+import browserMessages from "../apps/browser/src/_locales/en/messages.json";
+import desktopMessages from "../apps/desktop/src/locales/en/messages.json";
+import webMessages from "../apps/web/src/locales/en/messages.json";
 import docJson from "../documentation.json";
 
 setCompodocJson(docJson);
+
+// Keys every Angular client defines (web's text); lib stories using any other key show the ⚠ marker.
+const sharedI18nMessages: LocaleMessages = Object.fromEntries(
+  Object.entries(webMessages as LocaleMessages).filter(
+    ([key]) => key in browserMessages && key in desktopMessages,
+  ),
+);
 
 const wrapperDecorator = componentWrapperDecorator((story) => {
   return /*html*/ `
@@ -26,7 +38,8 @@ const wrapperDecorator = componentWrapperDecorator((story) => {
 const preview: Preview = {
   decorators: [
     applicationConfig({
-      providers: [provideZoneChangeDetection()],
+      // Story providers come after these, so a story's own I18nService wins.
+      providers: [provideZoneChangeDetection(), providePreloadedI18n(sharedI18nMessages)],
     }),
     featureFlagDecorator,
     withThemeByClassName({
