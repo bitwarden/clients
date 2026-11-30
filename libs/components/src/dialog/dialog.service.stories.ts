@@ -283,7 +283,6 @@ export default {
     applicationConfig({
       providers: [
         provideAnimations(),
-        DialogService,
         {
           provide: I18nService,
           useFactory: () => {

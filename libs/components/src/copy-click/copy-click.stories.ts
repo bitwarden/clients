@@ -2,7 +2,6 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { applicationConfig, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
 import { FormFieldModule } from "../form-field";
 import { IconButtonModule } from "../icon-button";
@@ -21,14 +20,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        ToastModule.forRoot().providers!,
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            // eslint-disable-next-line
-            copyToClipboard: (text: string) => console.log(`"${text}" copied to clipboard`),
-          },
-        },
         {
           provide: I18nService,
           useFactory: () => {

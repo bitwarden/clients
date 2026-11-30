@@ -13,7 +13,6 @@ import {
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { enabledFlags } from "@bitwarden/storybook";
 
@@ -121,13 +120,6 @@ export default {
               goToPage: "Go to page",
               ofPageCount: (count) => `of ${count}`,
             });
-          },
-        },
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            // eslint-disable-next-line
-            copyToClipboard: (text: string) => console.log(`${text} copied to clipboard`),
           },
         },
         {
