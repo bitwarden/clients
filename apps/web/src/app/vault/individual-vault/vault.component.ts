@@ -976,6 +976,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       return;
     }
 
+    // TODO: Remove `&& !this.canAccessPremium` and the `canAccessPremium` member when removing
+    // PM42214_FeatureBasedUpgradePaths.
     if (cipher.organizationId == null && !this.canAccessPremium) {
       if (
         !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
