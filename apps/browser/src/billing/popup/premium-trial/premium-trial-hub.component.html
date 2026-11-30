@@ -10,7 +10,7 @@
     </p>
     <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialTopFeatures" | i18n }}</h3>
     <bit-item-group class="tw-block tw-mb-6">
-      @for (feature of topFeatures; track feature.titleKey) {
+      @for (feature of topFeatures(); track feature.titleKey) {
         <bit-item>
           <button
             type="button"

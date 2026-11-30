@@ -16,6 +16,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef } from "@bitwarden/components";
 
+import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 describe("PremiumTrialHubComponent", () => {
@@ -25,6 +27,7 @@ describe("PremiumTrialHubComponent", () => {
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
+  let healthEnabled$: BehaviorSubject<boolean>;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -50,6 +53,7 @@ describe("PremiumTrialHubComponent", () => {
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: BillingApiServiceAbstraction, useValue: billingApiService },
         { provide: DialogRef, useValue: dialogRef },
+        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: I18nService, useValue: i18nService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         // Components inside the dialog read the real router, so it is provided and spied on.
@@ -67,6 +71,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
+    healthEnabled$ = new BehaviorSubject<boolean>(true);
     billingApiService = mock<BillingApiServiceAbstraction>();
     billingApiService.getPremiumPlan.mockResolvedValue({
       seat: { price: 19.8 },
@@ -100,6 +105,28 @@ describe("PremiumTrialHubComponent", () => {
     expect(alsoIncluded).toContain("emergencyAccess");
     expect(alsoIncluded).toContain("premiumTrialFileAttachments");
     expect(alsoIncluded).toContain("premiumTrialArchive");
+  });
+
+  it("leaves out Health reports when the user cannot open Health", async () => {
+    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
+    healthEnabled$.next(false);
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-health")).toBeNull();
+    expect(text()).not.toContain("premiumTrialHealthReports");
+    expect(byTestId("premium-trial-hub-share")).not.toBeNull();
+    expect(byTestId("premium-trial-hub-send")).not.toBeNull();
+  });
+
+  it("adds Health reports when Health becomes available", async () => {
+    healthEnabled$.next(false);
+    await render();
+
+    healthEnabled$.next(true);
+    fixture.detectChanges();
+
+    expect(byTestId("premium-trial-hub-health")).not.toBeNull();
   });
 
   it("quotes the yearly premium price per month on the upgrade button", async () => {

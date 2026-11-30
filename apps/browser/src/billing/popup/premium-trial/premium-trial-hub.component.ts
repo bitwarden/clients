@@ -21,6 +21,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+
 /** The length of a reverse Premium trial, used to show "Day n of 30". */
 export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
 
@@ -47,17 +49,19 @@ export class PremiumTrialHubComponent {
   private readonly billingApiService = inject(BillingApiServiceAbstraction);
   private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
+  private readonly healthAccessService = inject(HealthAccessService);
   private readonly i18nService = inject(I18nService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
 
-  protected readonly topFeatures: TopFeature[] = [
-    {
-      titleKey: "premiumTrialHealthReports",
-      descriptionKey: "premiumTrialHealthReportsDesc",
-      route: ["/tabs/health"],
-      testId: "premium-trial-hub-health",
-    },
+  private readonly healthFeature: TopFeature = {
+    titleKey: "premiumTrialHealthReports",
+    descriptionKey: "premiumTrialHealthReportsDesc",
+    route: ["/tabs/health"],
+    testId: "premium-trial-hub-health",
+  };
+
+  private readonly otherTopFeatures: TopFeature[] = [
     {
       titleKey: "premiumTrialShareViaLink",
       descriptionKey: "premiumTrialShareViaLinkDesc",
@@ -71,6 +75,24 @@ export class PremiumTrialHubComponent {
       testId: "premium-trial-hub-send",
     },
   ];
+
+  /**
+   * Health has its own availability rules (a feature flag, and no organization above Free or
+   * Families), separate from the trial. Its route guard turns away anyone who fails them, so the
+   * hub only offers Health to users who can open it.
+   */
+  private readonly healthEnabled = toSignal(
+    this.accountService.activeAccount$.pipe(
+      switchMap((account) =>
+        account ? this.healthAccessService.healthEnabled$(account.id) : of(false),
+      ),
+    ),
+    { initialValue: false },
+  );
+
+  protected readonly topFeatures = computed(() =>
+    this.healthEnabled() ? [this.healthFeature, ...this.otherTopFeatures] : this.otherTopFeatures,
+  );
 
   protected readonly alsoIncluded: { key: string; icon: BitwardenIcon }[] = [
     { key: "premiumTrialVerificationCodes", icon: "bwi-clock" },

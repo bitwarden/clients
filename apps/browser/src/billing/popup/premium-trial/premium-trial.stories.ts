@@ -13,6 +13,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
+import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
@@ -116,7 +118,11 @@ export const TrialEnded: ChipStory = { decorators: [withTrial(endedTrial)] };
 /** No trial: nothing is rendered inside the bar. */
 export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
-const hubProviders = (trial: PremiumTrial, premiumPlan: () => Promise<unknown>) =>
+const hubProviders = (
+  trial: PremiumTrial,
+  premiumPlan: () => Promise<unknown>,
+  healthEnabled = true,
+) =>
   moduleMetadata({
     imports: [PremiumTrialHubComponent],
     providers: [
@@ -124,6 +130,7 @@ const hubProviders = (trial: PremiumTrial, premiumPlan: () => Promise<unknown>) 
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
       { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: premiumPlan } },
       { provide: DialogRef, useValue: { close: async () => {} } },
+      { provide: HealthAccessService, useValue: { healthEnabled$: () => of(healthEnabled) } },
     ],
   });
 
@@ -151,6 +158,15 @@ export const HubWithoutPrice: HubStory = {
     hubProviders(activeTrial(1), async () => {
       throw new Error("Pricing service unavailable");
     }),
+  ],
+  render: hub,
+};
+
+/** Health is not available to this user, so it is not offered. */
+export const HubWithoutHealth: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(26), async () => ({ seat: { price: 19.8 } }), false),
   ],
   render: hub,
 };
