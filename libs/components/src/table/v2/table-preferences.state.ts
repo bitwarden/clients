@@ -22,8 +22,8 @@ export const TABLE_COLUMN_PREFERENCES = UserKeyDefinition.record<readonly string
 );
 
 /**
- * Each table's last filter, sort, and page-size state, keyed by the table's `stateKey`. The
- * same shape the table mirrors to the URL, minus the page index.
+ * Each table's last filter, sort, and page-size state, keyed by the table's `stateKey` and
+ * `stateScope`. The same shape the table mirrors to the URL, minus the page index.
  */
 export type TableStates = Record<string, ParamState>;
 
@@ -32,6 +32,8 @@ export const TABLE_STATE = UserKeyDefinition.record<ParamState>(
   "tableState",
   {
     deserializer: (state) => state as ParamState,
-    clearOn: [],
+    // Survives lock: on web an unlock starts most sessions, so clearing here would leave
+    // nothing to restore.
+    clearOn: ["logout"],
   },
 );

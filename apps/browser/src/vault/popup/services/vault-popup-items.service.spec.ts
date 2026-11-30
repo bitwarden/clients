@@ -1,4 +1,4 @@
-import { computed, signal, WritableSignal } from "@angular/core";
+import { signal, WritableSignal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of, take, timeout } from "rxjs";
@@ -71,11 +71,7 @@ describe("VaultPopupItemsService", () => {
   const syncServiceMock = mock<SyncService>();
   const vaultPopupListFiltersServiceMock = mock<VaultPopupListFiltersService>();
   /** Stands in for the filters service's per-vault search text store. */
-  const searchTextByScope = signal<Record<string, string>>({});
-  const vaultPopupListTableFiltersServiceMock = mock<VaultPopupListTableFiltersService>({
-    searchText: computed(() => searchTextByScope()["allItems"] ?? ""),
-    setSearchText: jest.fn(async (text: string) => searchTextByScope.set({ allItems: text })),
-  });
+  const vaultPopupListTableFiltersServiceMock = mock<VaultPopupListTableFiltersService>({});
   const configServiceMock = mock<ConfigService>();
   let filters$: BehaviorSubject<PopupListFilter>;
 
@@ -154,7 +150,6 @@ describe("VaultPopupItemsService", () => {
     vaultPopupListFiltersServiceMock.filters$ = filters$;
     vaultPopupListFiltersServiceMock.filterFunction$ = of((ciphers) => ciphers);
     vaultPopupListTableFiltersServiceMock.hasFilterApplied$ = of(false);
-    searchTextByScope.set({});
 
     mockCollections = [
       { id: "col1", name: "Collection 1" } as CollectionView,
@@ -666,27 +661,18 @@ describe("VaultPopupItemsService", () => {
     service.applyFilter("test search");
   });
 
-  it("should not write the legacy search text to the per-user state", () => {
-    service.applyFilter("test search");
-
-    expect(vaultPopupListTableFiltersServiceMock.setSearchText).not.toHaveBeenCalled();
-  });
-
   describe("with VFO1 enabled", () => {
     beforeEach(() => {
       vfo1Enabled$.next(true);
     });
 
-    it("should store the search text per user when applyScopedFilter is called", () => {
+    it("keeps the scoped search text out of the view cache", () => {
       service.applyScopedFilter("test search");
 
-      expect(vaultPopupListTableFiltersServiceMock.setSearchText).toHaveBeenCalledWith(
-        "test search",
-      );
       expect(viewCacheService.mockSignal()).toBe("");
     });
 
-    it("should read the search text from the per-user state", () => {
+    it("should read the scoped search text", () => {
       service.applyScopedFilter("test search");
 
       expect(service.searchText()).toBe("test search");

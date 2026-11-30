@@ -527,9 +527,9 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: VaultPopupListTableFiltersService,
       useValue: {
-        restoreFilters$: () => of({}),
-        saveFilters: () => {},
-        cachedFilters: signal({}),
+        setFilterSelection: () => {},
+        filterSelection: signal({}),
+        scopeKey: signal("allItems"),
         setScope: () => {},
         filterDialogOpen: signal(false),
         suspended$: () => of(false),

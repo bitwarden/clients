@@ -1,6 +1,6 @@
 import { Injectable, Signal, computed, inject } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { map, of, switchMap } from "rxjs";
+import { firstValueFrom, map, of, switchMap } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { StateProvider } from "@bitwarden/state";
@@ -13,6 +13,12 @@ import {
   TableColumnPreferences,
 } from "./table-preferences.state";
 import { TABLE_STATE_KEYS, TableStateKey } from "./table-state-keys";
+
+/** The record key a table's state is stored under: its `stateKey`, scoped if a `stateScope` is set. */
+function tableStateStorageKey(key: TableStateKey, scope: string | undefined): string {
+  const base = TABLE_STATE_KEYS[key];
+  return scope == null || scope === "" ? base : `${base}/${scope}`;
+}
 
 /** Whether two flat param records hold the same values (arrays compared element-wise). */
 function sameParamState(a: ParamState | undefined, b: ParamState): boolean {
@@ -67,16 +73,23 @@ export class TablePreferencesService {
   }
 
   /**
-   * The table state stored for `key`, `undefined` until it loads. Empty, synchronously, without
-   * a key or a `StateProvider`. Call from an injection context.
+   * The table state stored for `key` and `scope`, `undefined` until it loads. Empty,
+   * synchronously, without a key or a `StateProvider`. Call from an injection context.
    */
-  tableState(key: Signal<TableStateKey | undefined>): Signal<ParamState | undefined> {
+  tableState(
+    key: Signal<TableStateKey | undefined>,
+    scope: Signal<string | undefined>,
+  ): Signal<ParamState | undefined> {
+    const storageKey = computed(() => {
+      const k = key();
+      return k == null ? undefined : tableStateStorageKey(k, scope());
+    });
     const stored = toSignal(
-      toObservable(key).pipe(
+      toObservable(storageKey).pipe(
         switchMap((k) =>
           k == null || this.stateProvider == null
             ? of({})
-            : this.tableStates().state$.pipe(map((states) => states?.[TABLE_STATE_KEYS[k]])),
+            : this.tableStates().state$.pipe(map((states) => states?.[k])),
         ),
         // Disk may hold a malformed value from an older or foreign write.
         map((state): ParamState =>
@@ -90,19 +103,28 @@ export class TablePreferencesService {
   }
 
   /**
-   * Replaces the table state stored for `key`. Skips the write when nothing changed, and does
-   * nothing without a `StateProvider` — the table writes on every change, so unlike a column
-   * toggle this isn't a user action worth failing loudly on.
+   * Replaces the table state stored for `key` and `scope`. Skips the write when nothing changed,
+   * and does nothing without a `StateProvider` — the table writes on every change, so unlike a
+   * column toggle this isn't a user action worth failing loudly on.
    */
-  setTableState(key: TableStateKey, state: ParamState): void {
-    if (this.stateProvider == null) {
+  setTableState(key: TableStateKey, scope: string | undefined, state: ParamState): void {
+    const provider = this.stateProvider;
+    if (provider == null) {
       return;
     }
-    const storageKey = TABLE_STATE_KEYS[key];
-    void this.tableStates()
-      .update((states) => ({ ...(states ?? {}), [storageKey]: state }), {
-        shouldUpdate: (states) => !sameParamState(states?.[storageKey], state),
-      })
+    const storageKey = tableStateStorageKey(key, scope);
+    // The user is resolved now, not when the write lands: mid account switch, the active user
+    // then is the account being switched to.
+    void firstValueFrom(provider.activeUserId$)
+      .then((userId) =>
+        userId == null
+          ? undefined
+          : provider
+              .getUser(userId, TABLE_STATE)
+              .update((states) => ({ ...(states ?? {}), [storageKey]: state }), {
+                shouldUpdate: (states) => !sameParamState(states?.[storageKey], state),
+              }),
+      )
       .catch((e: unknown) => this.logService?.error(e));
   }
 

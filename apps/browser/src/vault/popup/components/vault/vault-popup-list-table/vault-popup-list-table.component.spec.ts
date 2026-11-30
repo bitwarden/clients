@@ -6,7 +6,7 @@ import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
@@ -42,6 +42,8 @@ import {
   FilterOptionRow,
   FilterSectionComponent,
   ToastService,
+  StorybookStateProvider,
+  TABLE_STATE,
 } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
@@ -186,8 +188,8 @@ describe("VaultPopupListTableComponent", () => {
   >(undefined);
 
   const vaultPopupListTableFiltersService = {
-    restoreFilters$: jest.fn().mockReturnValue(of({})),
-    saveFilters: jest.fn(),
+    setFilterSelection: jest.fn(),
+    scopeKey: signal("allItems"),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
       cipherType: null,
@@ -269,7 +271,7 @@ describe("VaultPopupListTableComponent", () => {
     collections$.next([]);
     folders$.next([]);
     vaultPopupListTableFiltersService.filterDialogOpen.set(false);
-    vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(of({}));
+    vaultPopupListTableFiltersService.setFilterSelection.mockClear();
     itemFilter = null;
     rowIcon = null;
     contributedOptions$.next([]);
@@ -282,8 +284,14 @@ describe("VaultPopupListTableComponent", () => {
     await createFixture();
   });
 
+  /** The table's stored state, seeded per test. */
+  let stateProvider: StorybookStateProvider;
+
   /** Builds the testing module and the component; `itemFilter` is read when it is first injected. */
   async function createFixture() {
+    stateProvider = new StorybookStateProvider();
+    // A child component reads a nudge's seen state through this.
+    stateProvider.getUserState$ = <T>() => of({ hasSeen: true, hasDismissed: true } as T);
     await TestBed.configureTestingModule({
       imports: [VaultPopupListTableComponent, NoopAnimationsModule, RouterTestingModule],
       providers: [
@@ -330,13 +338,7 @@ describe("VaultPopupListTableComponent", () => {
         },
         { provide: DomainSettingsService, useValue: { showFavicons$: of(true) } },
         { provide: VaultCopyButtonsService, useValue: { showQuickCopyActions$: of(false) } },
-        {
-          provide: StateProvider,
-          useValue: {
-            getUserState$: () => of({ hasSeen: true, hasDismissed: true }),
-            getUser: () => ({ update: async () => {} }),
-          },
-        },
+        { provide: StateProvider, useValue: stateProvider },
         { provide: RestrictedItemTypesService, useValue: { restricted$: of([]) } },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: ToastService, useValue: {} },
@@ -514,7 +516,10 @@ describe("VaultPopupListTableComponent", () => {
         .find((el) => el.nativeElement.textContent.includes("clearSearch"));
       clearButton!.nativeElement.click();
 
-      expect(component["searchText"]).toBe("");
+      const search = fixture.debugElement.query(By.css("bit-search")).componentInstance as {
+        value: () => string;
+      };
+      expect(search.value()).toBe("");
     });
 
     it("shows the multiple-vaults copy with an import CTA when the account is genuinely empty", () => {
@@ -655,6 +660,16 @@ describe("VaultPopupListTableComponent", () => {
       { id: "pending", name: "Pending approval", icon: "bwi-lock" as const },
     ];
 
+    /** Selects options on the rendered contributed chip, as a user would. */
+    function selectContributed(ids: string[]) {
+      fixture.detectChanges();
+      component["tableEl"]()!
+        .filterControls()
+        .find((control) => control.key() === FILTER_KEY)!
+        .setValue(ids);
+      fixture.detectChanges();
+    }
+
     async function provideFilter() {
       matchesFor.mockImplementation(() => contributedMatches$.asObservable());
       itemFilter = {
@@ -794,9 +809,7 @@ describe("VaultPopupListTableComponent", () => {
       });
 
       it("lets the empty state see a selection as a filter", () => {
-        (component as any).tableEl = () => ({
-          filterValues: () => ({ [FILTER_KEY]: ["pending"] }),
-        });
+        selectContributed(["pending"]);
 
         expect(component["emptyStateFilterValues"]()).toMatchObject({
           [FILTER_KEY]: ["pending"],
@@ -804,24 +817,14 @@ describe("VaultPopupListTableComponent", () => {
       });
     });
 
-    describe("restoring a cached selection", () => {
-      it("seeds the chip from the selection cached under its key", async () => {
-        vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(
-          of({ contributed: { [FILTER_KEY]: ["pending"], other: ["x"] } }),
-        );
+    describe("reporting the selection", () => {
+      it("reports the chip's selection to the page under the filter's key", async () => {
         await provideFilter();
+        selectContributed(["pending"]);
 
-        expect(component["filtersToRestore"]()).toEqual({ [FILTER_KEY]: ["pending"] });
-      });
-
-      it("drops it when the seam is not provided", async () => {
-        vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(
-          of({ contributed: { [FILTER_KEY]: ["pending"] }, cipherType: CipherType.Login }),
+        expect(vaultPopupListTableFiltersService.setFilterSelection).toHaveBeenLastCalledWith(
+          expect.objectContaining({ contributed: { [FILTER_KEY]: ["pending"] } }),
         );
-        TestBed.resetTestingModule();
-        await createFixture();
-
-        expect(component["filtersToRestore"]()).toEqual({ cipherType: CipherType.Login });
       });
     });
   });
@@ -1069,11 +1072,11 @@ describe("VaultPopupListTableComponent", () => {
         expect(component["collectionOptions"]()).toEqual([]);
       });
 
-      /** The folder chip's options arrive after `restoreFilters$` resolves, so it seeded late. */
-      it("seeds a chip that registers after the cache resolves", async () => {
-        vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(
-          of({ folder: ["folder-1"] }),
-        );
+      /** The folder chip's options arrive after the stored state resolves, so it seeds late. */
+      it("seeds a chip that registers after the stored state resolves", async () => {
+        await stateProvider
+          .getActive(TABLE_STATE)
+          .update(() => ({ "vault-popup-items/allItems": { folder: ["folder-1"] } }));
 
         const late = TestBed.createComponent(VaultPopupListTableComponent);
         late.detectChanges();
@@ -1092,25 +1095,6 @@ describe("VaultPopupListTableComponent", () => {
         expect(folder!.value()).toEqual(["folder-1"]);
 
         late.destroy();
-      });
-
-      /** The table reports its empty selection on mount, which would overwrite the cached one. */
-      it("doesn't save the mount-time selection before the cache has resolved", async () => {
-        const pending = new Subject<object>();
-        vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(pending);
-        vaultPopupListTableFiltersService.saveFilters.mockClear();
-
-        const early = TestBed.createComponent(VaultPopupListTableComponent);
-        early.detectChanges();
-        await early.whenStable();
-        folders$.next([{ value: { id: "folder-1", name: "Work" }, label: "Work" } as any]);
-        early.detectChanges();
-        await early.whenStable();
-
-        expect(vaultPopupListTableFiltersService.saveFilters).not.toHaveBeenCalled();
-
-        vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(of({}));
-        early.destroy();
       });
 
       it("keeps every organization's shared folders when unscoped", () => {
@@ -1473,30 +1457,37 @@ describe("VaultPopupListTableComponent", () => {
   });
 
   describe("search", () => {
-    it("syncs searchText from the search text already applied to the vault", () => {
-      searchText.set("synced text");
+    /** `bit-search`'s CVA `writeValue` — the real trigger `bit-table-v2` reads `filterValues().search` off. */
+    const setSearchText = (text: string) => {
+      const search = fixture.debugElement.query(By.css("bit-search")).componentInstance as {
+        writeValue: (value: string) => void;
+      };
+      search.writeValue(text);
+    };
+
+    it("applies the search filter (debounced) when the search box changes", fakeAsync(() => {
+      setSearchText("foo");
       fixture.detectChanges();
-
-      expect(component["searchText"]).toBe("synced text");
-    });
-
-    /** A vault switch rebuilds the page, which must not keep the previous vault's text. */
-    it("clears the input when the vault in view has no search text", () => {
-      searchText.set("synced text");
-      fixture.detectChanges();
-
-      searchText.set("");
-      fixture.detectChanges();
-
-      expect(component["searchText"]).toBe("");
-    });
-
-    it("applies the search filter (debounced) when the search text changes", fakeAsync(() => {
-      component["searchText"] = "foo";
-      component.onSearchTextChanged();
       tick(SearchTextDebounceInterval);
 
       expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("foo");
+    }));
+
+    it("restores the vault's stored search text into the box and applies it", fakeAsync(async () => {
+      await stateProvider
+        .getActive(TABLE_STATE)
+        .update(() => ({ "vault-popup-items/allItems": { search: "github" } }));
+
+      const restored = TestBed.createComponent(VaultPopupListTableComponent);
+      restored.detectChanges();
+      tick(SearchTextDebounceInterval);
+
+      const search = restored.debugElement.query(By.css("bit-search")).componentInstance as {
+        value: () => string;
+      };
+      expect(search.value()).toBe("github");
+      expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("github");
+      restored.destroy();
     }));
   });
 

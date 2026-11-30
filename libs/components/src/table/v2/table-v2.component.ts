@@ -332,6 +332,14 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   readonly loadingRows = input(3);
 
   /**
+   * Skeleton rows show while loading, and while a `stateKey` table awaits its stored state —
+   * so rows don't render unfiltered and then jump.
+   */
+  protected readonly showSkeleton = computed(
+    () => this.loading() || (this.hasColumns() && this.stateKey() != null && !this.restored()),
+  );
+
+  /**
    * Syncs sort, filters, and pagination to the URL query string under this prefix —
    * e.g. `queryParam="vault"` yields `?vault.sort=name&vault.type=login`. On load,
    * params win over `[filters]` and `defaultSort`. A no-op without a router in context.
@@ -340,14 +348,21 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /**
    * Namespaces this table's stored preferences: its hidden columns, and its last filters,
-   * sort, and page size, which restore on the next visit (URL params win over them).
-   * Required for column customization — once any `<bit-column>` is marked `removable` —
-   * since without it there is nowhere to persist the user's choice, so the Customize
-   * control stays hidden.
+   * search, sort, and page size, which restore on the next visit (a URL naming any param
+   * wins over them as a whole). Required for column customization — once any `<bit-column>`
+   * is marked `removable` — since without it there is nowhere to persist the user's choice,
+   * so the Customize control stays hidden.
    *
    * Register new keys in `table-state-keys.ts`.
    */
   readonly stateKey = input<TableStateKey>();
+
+  /**
+   * Narrows the stored filters, sort, and page size to one of the views a table serves — a
+   * vault, an organization — so each remembers its own. Runtime values like an ID are fine.
+   * Column preferences are not scoped; they belong to the table.
+   */
+  readonly stateScope = input<string>();
 
   /**
    * The table's combined URL state, mirrored to the `queryParam` namespace. Seeds from
@@ -358,10 +373,17 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   private readonly tablePreferences = inject(TablePreferencesService);
 
   /**
-   * The table's stored state under `stateKey`, `undefined` until it loads. Empty when
-   * `stateKey` is unset or there's no `StateProvider`.
+   * The table's stored state under `stateKey` and `stateScope`, `undefined` until it loads.
+   * Empty when `stateKey` is unset or there's no `StateProvider`.
    */
-  private readonly storedState = this.tablePreferences.tableState(this.stateKey);
+  private readonly storedState = this.tablePreferences.tableState(this.stateKey, this.stateScope);
+
+  /**
+   * The state chips seed from, chosen once at restore: the URL when it names any param in the
+   * namespace, else stored state. Whole, not per key — a link shows what it says, not what it
+   * says plus what the user last had.
+   */
+  private readonly restoredState = signal<ParamState | undefined>(undefined);
 
   /** Whether content is projected and the table is in column-def mode, so state can restore. */
   private readonly contentReady = signal(false);
@@ -494,40 +516,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       onCleanup(() => this.unregisterFilter(control));
     });
 
-    // Seed chips as they register and their keys resolve — from the URL store when
-    // it holds a value for the key (a shared link restores faithfully), else from
-    // stored state, else from `[filters]`. Reading the store seeds it from the URL
-    // synchronously; stored state is awaited. Each chip is seeded once; later user
+    // Seed chips as they register and their keys resolve — from the restored state when it
+    // holds a value for the key, else from `[filters]`. Each chip is seeded once; later user
     // edits aren't undone.
-    effect(() => {
-      const stored = this.storedState();
-      if (stored === undefined) {
-        return;
-      }
-      const fromUrl = this.urlStore() as Record<string, unknown>;
-      const initial = this.filters() as Record<string, unknown> | undefined;
-      for (const control of this._filters()) {
-        if (this.seeded.has(control)) {
-          continue;
-        }
-        const key = control.key();
-        if (!key) {
-          continue;
-        }
-        let value: unknown;
-        if (fromUrl[key] != null) {
-          value = fromUrl[key];
-        } else if (stored[key] != null) {
-          value = stored[key];
-        } else if (initial && key in initial) {
-          value = initial[key];
-        } else {
-          continue;
-        }
-        this.seeded.add(control);
-        control.setValue(value);
-      }
-    });
+    effect(() => this.seedFilters());
 
     /** (Re)build the selection model from config — in an effect, since the model's
      * constructor writes a signal (not allowed in a computed). Scoped over the rows in display
@@ -557,10 +549,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       if (!this.restored()) {
         return;
       }
-      // Seed from the stores' current values rather than starting empty, so a value
+      // Seed from the restored state and the URL rather than starting empty, so a value
       // whose chip hasn't registered yet (e.g. one gated behind an `@if` that's still
       // waiting on data) survives this write instead of being dropped.
-      const state: ParamState = { ...untracked(this.storedState), ...untracked(this.urlStore) };
+      const state: ParamState = { ...untracked(this.restoredState), ...untracked(this.urlStore) };
       for (const control of this._filters()) {
         const key = control.key();
         if (key) {
@@ -582,12 +574,12 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       this.urlStore.set(state);
       const key = untracked(this.stateKey);
       if (key != null) {
-        this.tablePreferences.setTableState(key, persistedState(state));
+        this.tablePreferences.setTableState(key, untracked(this.stateScope), persistedState(state));
       }
     });
 
-    // Restore sort and pagination once content is projected and stored state has loaded
-    // (filters restore as their chips register), then open the write-back gate.
+    // Restore once content is projected and stored state has loaded, then open the write-back
+    // gate. Chips registered by then seed synchronously; later ones as they register.
     effect(() => {
       if (this.restored() || !this.contentReady()) {
         return;
@@ -596,7 +588,11 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       if (stored === undefined) {
         return;
       }
-      untracked(() => this.restore({ ...stored, ...this.urlStore() }));
+      untracked(() => {
+        const fromUrl = this.urlStore();
+        const urlHasState = Object.values(fromUrl).some((value) => value != null);
+        this.restore(urlHasState ? fromUrl : stored);
+      });
     });
 
     // `<bit-row-group>` only renders in list presentation; warn if declared in table mode.
@@ -629,11 +625,41 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     });
   }
 
+  /** @see restoredState */
+  private seedFilters(): void {
+    const restored = this.restoredState() as Record<string, unknown> | undefined;
+    if (restored === undefined) {
+      return;
+    }
+    const initial = this.filters() as Record<string, unknown> | undefined;
+    for (const control of this._filters()) {
+      if (this.seeded.has(control)) {
+        continue;
+      }
+      const key = control.key();
+      if (!key) {
+        continue;
+      }
+      let value: unknown;
+      if (restored[key] != null) {
+        value = restored[key];
+      } else if (initial && key in initial) {
+        value = initial[key];
+      } else {
+        continue;
+      }
+      this.seeded.add(control);
+      control.setValue(value);
+    }
+  }
+
   /**
-   * Applies restored state (URL merged over stored) to sort and pagination once, falls
-   * back to the first column's `defaultSort`, then opens the write-back gate.
+   * Applies restored state to chips, sort, and pagination once, falls back to the first
+   * column's `defaultSort`, then opens the write-back gate.
    */
   private restore(state: ParamState): void {
+    this.restoredState.set(state);
+    this.seedFilters();
     const column = state[SORT_PARAM];
     if (typeof column === "string") {
       const direction = state[DIRECTION_PARAM] === "desc" ? "desc" : "asc";

@@ -207,7 +207,7 @@
         <ng-container *ngTemplateOutlet="headerCells"></ng-container>
       </bit-header-row>
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <!-- Scrolls, so a squeezed `fill` table never crushes the header. -->
         <div class="tw-overflow-auto" [class.tw-flex-1]="isFill()" [class.tw-min-h-0]="isFill()">
           @for (i of skeletonRows(); track i) {

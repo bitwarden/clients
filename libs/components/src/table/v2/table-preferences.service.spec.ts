@@ -1,6 +1,6 @@
 import { Signal, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject, Observable } from "rxjs";
+import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { StateProvider } from "@bitwarden/state";
 
@@ -44,12 +44,16 @@ class FakeActiveUserState<T = TableColumnPreferences> {
   }
 }
 
+/** Lets a `setTableState` write, which resolves the user first, land. */
+const flushWrites = () => new Promise((resolve) => setTimeout(resolve));
+
 /** Reads `tableState` the way a table does, from an injection context. */
 function readState(
   service: TablePreferencesService,
   key: Signal<TableStateKey | undefined> = signal("vaultItems"),
+  scope: Signal<string | undefined> = signal(undefined),
 ): () => ParamState | undefined {
-  const state = TestBed.runInInjectionContext(() => service.tableState(key));
+  const state = TestBed.runInInjectionContext(() => service.tableState(key, scope));
   return () => {
     TestBed.tick();
     return state();
@@ -150,7 +154,12 @@ describe("TablePreferencesService", () => {
     beforeEach(() => {
       state = new FakeActiveUserState<TableStates>();
       TestBed.configureTestingModule({
-        providers: [{ provide: StateProvider, useValue: { getActive: () => state } }],
+        providers: [
+          {
+            provide: StateProvider,
+            useValue: { getActive: () => state, getUser: () => state, activeUserId$: of("user") },
+          },
+        ],
       });
       service = TestBed.inject(TablePreferencesService);
     });
@@ -159,11 +168,16 @@ describe("TablePreferencesService", () => {
       expect(readState(service)()).toEqual({});
     });
 
-    it("round-trips state, keeping other tables' entries", () => {
+    it("round-trips state, keeping other tables' entries", async () => {
       state.seed({ "shared-folders": { sort: "name" } });
       const stored = readState(service);
 
-      service.setTableState("vaultItems", { type: "login", sort: "name", direction: "desc" });
+      service.setTableState("vaultItems", undefined, {
+        type: "login",
+        sort: "name",
+        direction: "desc",
+      });
+      await flushWrites();
 
       expect(stored()).toEqual({ type: "login", sort: "name", direction: "desc" });
       expect(state.value).toEqual({
@@ -172,12 +186,25 @@ describe("TablePreferencesService", () => {
       });
     });
 
-    it("skips the write when the state is unchanged", () => {
+    it("skips the write when the state is unchanged", async () => {
       state.seed({ "vault-items": { type: ["login", "card"] } });
 
-      service.setTableState("vaultItems", { type: ["login", "card"] });
+      service.setTableState("vaultItems", undefined, { type: ["login", "card"] });
+      await flushWrites();
 
       expect(state.updates).toBe(0);
+    });
+
+    it("stores each scope apart", async () => {
+      const orgA = readState(service, signal("vaultItems"), signal("org-a"));
+      const orgB = readState(service, signal("vaultItems"), signal("org-b"));
+
+      service.setTableState("vaultItems", "org-a", { folder: "f-1" });
+      await flushWrites();
+
+      expect(orgA()).toEqual({ folder: "f-1" });
+      expect(orgB()).toEqual({});
+      expect(state.value).toEqual({ "vault-items/org-a": { folder: "f-1" } });
     });
 
     it("ignores a malformed stored value", () => {
@@ -219,7 +246,7 @@ describe("TablePreferencesService", () => {
     });
 
     it("ignores a table state write", () => {
-      expect(() => service.setTableState("vaultItems", { sort: "name" })).not.toThrow();
+      expect(() => service.setTableState("vaultItems", undefined, { sort: "name" })).not.toThrow();
       expect(readState(service)()).toEqual({});
     });
   });

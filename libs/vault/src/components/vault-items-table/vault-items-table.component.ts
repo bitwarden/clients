@@ -76,6 +76,7 @@ import {
   ALL_ITEMS_SCOPE,
   VaultScope,
   VaultScopeType,
+  scopeKey,
   vaultScopeCommands,
 } from "../../models/vault-scope";
 import { VAULT_BASE_ROUTE } from "../../routing/vault-base-route";
@@ -403,6 +404,12 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
    * {@link VaultItemColumnScope}. The table has no notion of vault scope itself.
    */
   readonly scope = input<VaultScope>();
+
+  /** Each vault remembers its own filters and sort, so the stored state is keyed by scope. */
+  protected readonly stateScope = computed(() => {
+    const scope = this.scope();
+    return scope == null ? undefined : scopeKey(scope);
+  });
 
   /** The organization the current vault scope names — relayed to the empty state untouched. */
   readonly organizationName = input<string>();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, NO_ERRORS_SCHEMA } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
@@ -194,9 +194,6 @@ class VaultListItemsContainerStubComponent {
 class VaultPopupListTableStubComponent {
   /** Declares `scope` so the page's binding resolves with the real table removed. */
   readonly scope = input<unknown>(null);
-
-  /** Restores from a field initializer, as the real table does, so the page's scope must be set first. */
-  protected readonly restored = inject(VaultPopupListTableFiltersService).restoreFilters$();
 }
 
 const mockDialogRef = {
@@ -253,8 +250,7 @@ describe("VaultComponent", () => {
 
   /** The chip filter cache, which the page points at the route's vault. */
   const listTableFiltersSvc = {
-    cachedFilters: jest.fn().mockReturnValue({}),
-    restoreFilters$: jest.fn().mockReturnValue(of({})),
+    filterSelection: jest.fn().mockReturnValue({}),
     setScope: jest.fn(),
     setCachedVaultScopeId: jest.fn(),
   };
@@ -742,7 +738,7 @@ describe("VaultComponent", () => {
       fixture.destroy();
     }));
 
-    /** Each vault keeps its own chips, so the cache must be pointed at it before the table restores. */
+    /** Each vault keeps its own chips, so the scope must be named before the table restores. */
     describe("chip filter scope", () => {
       const ORG_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -751,22 +747,17 @@ describe("VaultComponent", () => {
         defaultFixture.destroy();
         routeParams$.next(convertToParamMap(params));
         listTableFiltersSvc.setScope.mockClear();
-        listTableFiltersSvc.restoreFilters$.mockClear();
 
         return createWithFlag(true);
       }
 
-      it("is set from the route before the table restores its chips", fakeAsync(() => {
+      it("is set from the route", fakeAsync(() => {
         const fixture = createOnRoute({ vaultId: ORG_ID });
 
         expect(listTableFiltersSvc.setScope).toHaveBeenCalledWith({
           type: VaultScopeType.Organization,
           organizationId: ORG_ID,
         });
-        expect(listTableFiltersSvc.restoreFilters$).toHaveBeenCalledTimes(1);
-        expect(listTableFiltersSvc.setScope.mock.invocationCallOrder[0]).toBeLessThan(
-          listTableFiltersSvc.restoreFilters$.mock.invocationCallOrder[0],
-        );
 
         flush();
         fixture.destroy();

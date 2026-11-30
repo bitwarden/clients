@@ -60,6 +60,9 @@ import {
   I18nMockService,
   ScrollLayoutService,
   ToastService,
+  type ParamState,
+  StorybookStateProvider,
+  TABLE_STATE,
 } from "@bitwarden/components";
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
@@ -275,7 +278,7 @@ type StoryArgs = {
   currentUriIsBlocked?: boolean;
   /** When true, render as if in the sidebar so the autofill section shows the refresh control. */
   inSidebar?: boolean;
-  /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
+  /** Filters restored into the chips on story load — ids, as the table stores them. */
   appliedFilters?: {
     cipherType?: CipherType | null;
     organization?: string[];
@@ -466,13 +469,27 @@ const buildProviders = (args: StoryArgs) => {
   // A signal, matching the real service's return type, so a section header toggle re-renders.
   const collapsedSections = signal(new Set(args.collapsedSections ?? []));
 
+  // The table restores its chips from stored state, so a story's applied filters are seeded there.
+  const stateProvider = new StorybookStateProvider();
+  stateProvider.getUserState$ = <T>() => of({ hasSeen: false, hasDismissed: false } as T);
+  const appliedFilters = Object.fromEntries(
+    Object.entries(args.appliedFilters ?? {}).filter(([, value]) =>
+      Array.isArray(value) ? value.length > 0 : value != null,
+    ),
+  ) as ParamState;
+  if (Object.keys(appliedFilters).length > 0) {
+    void stateProvider
+      .getActive(TABLE_STATE)
+      .update(() => ({ "vault-popup-items/allItems": appliedFilters }));
+  }
+
   return [
     { provide: WINDOW, useValue: fakeWindow },
     {
       provide: VaultPopupListTableFiltersService,
       useValue: {
-        restoreFilters$: () => of(args.appliedFilters ?? {}),
-        saveFilters: () => {},
+        setFilterSelection: () => {},
+        scopeKey: signal("allItems"),
         filterDialogOpen: signal(false),
         suspended$: () => of(false),
         selectedFilters$: of({
@@ -705,13 +722,7 @@ const buildProviders = (args: StoryArgs) => {
       provide: AccountService,
       useValue: { activeAccount$: of({ id: "story-user-id" }) },
     },
-    {
-      provide: StateProvider,
-      useValue: {
-        getUserState$: () => of({ hasSeen: false, hasDismissed: false }),
-        getUser: () => ({ update: async () => {} }),
-      },
-    },
+    { provide: StateProvider, useValue: stateProvider },
     { provide: RevealedCipherService, useClass: NoopRevealedCipherService },
     {
       provide: RestrictedItemTypesService,

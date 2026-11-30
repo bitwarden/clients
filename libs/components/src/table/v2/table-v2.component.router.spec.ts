@@ -154,7 +154,7 @@ describe("BitTableV2Component (stored state)", () => {
     expect(router.url).toContain("vault.direction=desc");
   });
 
-  it("lets the URL win over stored state, then stores the result", async () => {
+  it("lets the URL win over stored state as a whole, then stores the result", async () => {
     const { table, stateProvider } = await setup("/?vault.type=login", {
       type: "card",
       sort: "name",
@@ -162,9 +162,10 @@ describe("BitTableV2Component (stored state)", () => {
     });
 
     expect(table.filterValues().type).toBe("login");
-    expect(table.sort()).toEqual({ column: "name", direction: "desc" });
+    // The link didn't state a sort, so the stored one doesn't apply either.
+    expect(table.sort().column).toBeUndefined();
     const stored = await firstValueFrom(stateProvider.getActive(TABLE_STATE).state$);
-    expect(stored?.["vault-items"]).toEqual({ type: "login", sort: "name", direction: "desc" });
+    expect(stored?.["vault-items"]).toEqual({ type: "login" });
   });
 });
 

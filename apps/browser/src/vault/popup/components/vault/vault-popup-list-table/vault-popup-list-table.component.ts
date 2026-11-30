@@ -3,21 +3,18 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { CommonModule } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
   Injector,
   isDevMode,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { catchError, distinctUntilChanged, filter, map, of, skip, Subject, switchMap } from "rxjs";
+import { catchError, distinctUntilChanged, filter, map, of, skip, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
@@ -145,7 +142,6 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
   },
   imports: [
     CommonModule,
-    FormsModule,
     JslibModule,
     BitTableV2Component,
     BitColumnComponent,
@@ -183,7 +179,7 @@ export class VaultPopupListTableComponent {
   private readonly router = inject(Router);
   protected readonly listTableService = inject(VaultPopupListTableService);
   private readonly vaultPopupItemsService = inject(VaultPopupItemsService);
-  private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
+  protected readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly accountService = inject(AccountService);
   private readonly vaultNavService = inject(VaultNavService);
   private readonly vaultTourService = inject(VaultPopupTourService);
@@ -213,9 +209,6 @@ export class VaultPopupListTableComponent {
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
 
   protected readonly deactivatedIcon = DeactivatedOrg;
-
-  protected searchText: string = "";
-  private readonly searchText$ = new Subject<string>();
 
   protected readonly loading = toSignal(this.vaultPopupLoadingService.loading$, {
     initialValue: true,
@@ -387,20 +380,6 @@ export class VaultPopupListTableComponent {
   protected readonly cipherTypeOptions = toSignal(this.listFiltersService.cipherTypes$, {
     initialValue: [] as ChipFilterOption<CipherType>[],
   });
-
-  /**
-   * Cached filter state to seed the table's chips on load.
-   */
-  protected readonly filtersToRestore = toSignal(
-    this.listFiltersService.restoreFilters$().pipe(
-      // Only the provided chip's cached selection is restored: any other has no control.
-      map(({ contributed, ...rest }) => {
-        const key = this.itemFilter?.key;
-        const selected = key == null ? undefined : contributed?.[key];
-        return key == null || selected == null ? rest : { ...rest, [key]: selected };
-      }),
-    ),
-  );
 
   /** Whether the user left the toolbar's filter dialog open; restored when the popup reopens. */
   private readonly filterDialogOpen = this.listFiltersService.filterDialogOpen;
@@ -715,18 +694,35 @@ export class VaultPopupListTableComponent {
     CipherViewLikeUtils.getType(row.cipher) === CipherType.Identity;
 
   constructor() {
-    // Keep the input in sync with the vault in view's applied search text (e.g. restored state).
-    // Read as a signal: the shared observable replays the previous vault's text to a page rebuilt by
-    // a vault switch, before it catches up.
-    effect(() => {
-      this.searchText = this.listTableService.searchText();
-    });
+    // The table owns the chips and the search box, and remembers them per vault. Everything the
+    // page derives from them — the search pipeline, the selection the new-item button and the
+    // autofill section read — follows the table's live values.
+    const filterValues$ = toObservable(this.tableEl).pipe(
+      filter((table) => table != null),
+      switchMap((table) => toObservable(table.filterValues, { injector: this.injector })),
+    );
 
     // Debounced apply lives in the service; the component just feeds it and owns the subscription.
     this.listTableService
-      .applyFilterOnInput(this.searchText$)
+      .applyFilterOnInput(
+        filterValues$.pipe(
+          map((values) => (values as { search?: string }).search ?? ""),
+          distinctUntilChanged(),
+        ),
+      )
       .pipe(takeUntilDestroyed())
       .subscribe();
+
+    filterValues$.pipe(takeUntilDestroyed()).subscribe((values: any) => {
+      const contributed = this.contributedSelection(values);
+      this.listFiltersService.setFilterSelection({
+        ...values,
+        contributed:
+          this.itemFilter == null || contributed == null
+            ? {}
+            : { [this.itemFilter.key]: contributed },
+      });
+    });
 
     // Announce when all selected organizations become deactivated.
     toObservable(this.showDeactivatedOrg)
@@ -737,44 +733,14 @@ export class VaultPopupListTableComponent {
           "polite",
         );
       });
-
-    // Wire up persistence after the first render so we can access the table reference.
-    afterNextRender(() => {
-      const table = this.tableEl();
-      if (!table) {
-        return;
-      }
-
-      // Persist cache and update service state whenever chip selections change. Held until the
-      // cache has resolved: the table reports its empty selection on mount, and saving that first
-      // would overwrite the vault's entry before it was read back.
-      toObservable(table.filterValues, { injector: this.injector })
-        .pipe(
-          skip(1),
-          filter(() => this.filtersToRestore() !== undefined),
-          takeUntilDestroyed(this.destroyRef),
-        )
-        .subscribe((values: any) => {
-          const contributed = this.contributedSelection(values);
-          this.listFiltersService.saveFilters({
-            ...values,
-            contributed:
-              this.itemFilter == null || contributed == null
-                ? {}
-                : { [this.itemFilter.key]: contributed },
-          });
-        });
-    });
-  }
-
-  onSearchTextChanged() {
-    this.searchText$.next(this.searchText);
   }
 
   /** Clears the search box, leaving chip filters untouched — the empty slot's "Clear search". */
   clearSearch() {
-    this.searchText = "";
-    this.onSearchTextChanged();
+    this.tableEl()
+      ?.filterControls()
+      .find((control) => control.key() === "search")
+      ?.setValue("");
   }
 
   /** Clears every chip filters — the empty slot's "Clear all". */

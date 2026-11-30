@@ -128,8 +128,15 @@ export class StorybookStateProvider implements StateProvider {
     throw new Error("StorybookStateProvider: setUserState is not implemented.");
   }
 
-  getUser<T>(): SingleUserState<T> {
-    throw new Error("StorybookStateProvider: getUser is not implemented.");
+  /** A view of the same store as {@link getActive} — Storybook has one user. */
+  getUser<T>(_userId: UserId, userKeyDefinition: UserKeyDefinition<T>): SingleUserState<T> {
+    const active = this.getActive(userKeyDefinition);
+    return {
+      userId: STORYBOOK_USER_ID,
+      state$: active.state$,
+      combinedState$: active.combinedState$,
+      update: async (configureState, options) => (await active.update(configureState, options))[1],
+    };
   }
 
   getGlobal<T>(): GlobalState<T> {

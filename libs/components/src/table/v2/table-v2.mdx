@@ -627,17 +627,27 @@ URL sync needs a router in context; without one (e.g. in a dialog) it's a no-op.
 
 ## Remembering state across visits
 
-Give the table a `stateKey` and the same state the URL carries — filters, sort, and page size, but
-not the page index — is also stored per user and restored on the next visit. On load, URL params win
-over stored state, which wins over `[filters]` and `defaultSort`. Register the `stateKey` in
-`TABLE_STATE_KEYS` (`table-state-keys.ts`); the same key namespaces the user's
-[column choice](#letting-the-user-choose-columns).
+Give the table a `stateKey` and the same state the URL carries — filters, search, sort, and page
+size, but not the page index — is also stored per user and restored on the next visit. Bind
+`stateScope` when one table serves several views (a vault, an organization), so each remembers its
+own. Register the `stateKey` in `TABLE_STATE_KEYS` (`table-state-keys.ts`); the same key namespaces
+the user's [column choice](#letting-the-user-choose-columns), which is not scoped.
 
 ```html
-<bit-table-v2 [tableDef]="table" [filter]="filter" queryParam="items" stateKey="vaultItems"
+<bit-table-v2
+  [tableDef]="table"
+  [filter]="filter"
+  queryParam="items"
+  stateKey="vaultItems"
+  [stateScope]="vaultId()"
   >…</bit-table-v2
 >
 ```
+
+On load, a URL that names any param in the namespace is applied as a whole and stored state is
+ignored, so a shared link shows exactly what it says. A bare URL restores the stored state, which
+wins over `[filters]` and `defaultSort`. The stored state survives a lock and clears on logout.
+Clearing every chip stores the empty state, so there is nothing left to restore.
 
 ## List presentation
 

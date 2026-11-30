@@ -490,6 +490,7 @@ export class FilterMenuComponent
   constructor() {
     // The base chip defaults to `primary`, which it only draws while selected.
     this.baseChip.variant.set("subtle");
+
     effect(() => {
       if (!this.multiple() && this.hasNesting()) {
         throw new Error(
