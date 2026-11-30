@@ -5,12 +5,17 @@ import { ActivatedRoute, provideRouter, Router } from "@angular/router";
 import { Observable, of, Subject, throwError } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
+import {
+  ACCESS_RULE_DESCRIPTION_MAX_LENGTH,
+  AccessRuleSdkService,
+  AccessRuleView,
+} from "@bitwarden/bit-pam";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, SelectItemView, ToastService } from "@bitwarden/components";
 
-import { ACCESS_RULE_DESCRIPTION_MAX_LENGTH, AccessRuleSdkService, AccessRuleView } from "../..";
 import { GovernedCollectionsService } from "../../services/governed-collections.service";
 import { leaveThroughGuard } from "../../testing/unsaved-changes";
 
@@ -69,6 +74,7 @@ const providersWith = (...overrides: Provider[]): (Provider | EnvironmentProvide
   { provide: AccessRuleSdkService, useValue: {} },
   { provide: ToastService, useValue: { showToast: jest.fn() } },
   { provide: I18nService, useValue: i18nFake },
+  { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: CollectionAdminService, useValue: { collectionAdminViews$: () => of([]) } },
   {
@@ -81,7 +87,7 @@ const providersWith = (...overrides: Provider[]): (Provider | EnvironmentProvide
   ...overrides,
 ];
 
-describe("AccessRuleEditComponent — default/max duration coupling", () => {
+describe("AccessRuleEditComponent: default/max duration coupling", () => {
   let fixture: ComponentFixture<AccessRuleEditComponent>;
   let component: AccessRuleEditComponent;
 
@@ -138,7 +144,7 @@ describe("AccessRuleEditComponent — default/max duration coupling", () => {
   });
 });
 
-describe("AccessRuleEditComponent — page furniture", () => {
+describe("AccessRuleEditComponent: page furniture", () => {
   const render = async (
     state: RouteState,
     existing?: AccessRuleView,
@@ -268,7 +274,7 @@ describe("AccessRuleEditComponent — page furniture", () => {
     const hint = control.querySelector("bit-hint");
     expect(hint).not.toBeNull();
     expect(hint!.textContent!.replace(/\s+/g, " ").trim()).toBe(
-      "pamAccessRuleApprovers: pamAccessRuleApproversCollectionManagers",
+      "pamAccessRuleApprovers: pamAccessRuleApproversSharedFolderManagers",
     );
   });
 
@@ -305,7 +311,7 @@ describe("AccessRuleEditComponent — page furniture", () => {
   });
 });
 
-describe("AccessRuleEditComponent — load, collections, and submit", () => {
+describe("AccessRuleEditComponent: load, collections, and submit", () => {
   let component: AccessRuleEditComponent;
   let navigate: jest.SpyInstance;
   let pamApi: {
@@ -516,20 +522,51 @@ describe("AccessRuleEditComponent — load, collections, and submit", () => {
     expect(controls().humanApprovalEnabled.value).toBe(true);
   });
 
-  it("snaps off-preset stored max/extension durations onto their picker options", async () => {
+  it("keeps off-preset stored durations and offers them as picker options", async () => {
     await setup({ params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } }, {
       id: "11111111-1111-1111-1111-111111111111",
       name: "Off-preset durations",
       collections: [],
       conditions: [],
-      defaultLeaseDurationSeconds: ONE_HOUR,
-      maxLeaseDurationSeconds: 50 * 60, // 50m, not a picker option; nearest is 1h
+      defaultLeaseDurationSeconds: 20 * 60,
+      maxLeaseDurationSeconds: 50 * 60,
       allowsExtensions: true,
-      maxExtensionDurationSeconds: 50 * 60, // 50m; nearest extension option is 1h
+      maxExtensionDurationSeconds: 50 * 60,
     } as unknown as AccessRuleView);
 
-    expect(controls().maxLeaseDurationSeconds.value).toBe(ONE_HOUR);
-    expect(controls().maxExtensionDurationSeconds.value).toBe(ONE_HOUR);
+    expect(controls().defaultLeaseDurationSeconds.value).toBe(20 * 60);
+    expect(controls().maxLeaseDurationSeconds.value).toBe(50 * 60);
+    expect(controls().maxExtensionDurationSeconds.value).toBe(50 * 60);
+    expect(component["durationOptions"]().map((o) => o.seconds)).toEqual(
+      expect.arrayContaining([20 * 60, 50 * 60]),
+    );
+    expect(component["extensionDurationOptions"]().map((o) => o.seconds)).toContain(50 * 60);
+  });
+
+  it("keeps multi-day stored durations, including ones past the 30 day preset", async () => {
+    const DAY = 24 * 60 * 60;
+    await setup({ params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } }, {
+      id: "11111111-1111-1111-1111-111111111111",
+      name: "Multi-day durations",
+      collections: [],
+      conditions: [],
+      defaultLeaseDurationSeconds: 3 * DAY,
+      maxLeaseDurationSeconds: 60 * DAY,
+      allowsExtensions: true,
+      maxExtensionDurationSeconds: 3 * DAY,
+    } as unknown as AccessRuleView);
+
+    expect(controls().defaultLeaseDurationSeconds.value).toBe(3 * DAY);
+    expect(controls().maxLeaseDurationSeconds.value).toBe(60 * DAY);
+    expect(controls().maxExtensionDurationSeconds.value).toBe(3 * DAY);
+    const lease = component["durationOptions"]().map((o) => o.seconds);
+    expect(lease).toEqual(expect.arrayContaining([3 * DAY, 60 * DAY]));
+    expect(lease.at(-1)).toBe(60 * DAY);
+    expect(
+      component["extensionDurationOptions"]()
+        .map((o) => o.seconds)
+        .at(-1),
+    ).toBe(3 * DAY);
   });
 
   it("deletes the rule under edit and returns to the list once confirmed", async () => {
@@ -544,7 +581,7 @@ describe("AccessRuleEditComponent — load, collections, and submit", () => {
 
     expect(dialog.openSimpleDialog).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: { key: "pamAccessRuleDeleteConfirmContent", placeholders: ["Existing rule"] },
+        content: { key: "pamAccessRuleDeleteConfirmDescriptionSharedFolder" },
       }),
     );
     expect(pamApi.deleteAccessRule).toHaveBeenCalledWith(
@@ -638,7 +675,7 @@ describe("AccessRuleEditComponent — load, collections, and submit", () => {
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({
         variant: "error",
-        message: "pamAccessRuleCollectionsLoadError",
+        message: "pamAccessRuleSharedFoldersLoadError",
       }),
     );
     expect(component["collectionsLoading"]()).toBe(false);
@@ -689,7 +726,7 @@ describe("AccessRuleEditComponent — load, collections, and submit", () => {
   });
 });
 
-describe("AccessRuleEditComponent — governed collections filter", () => {
+describe("AccessRuleEditComponent: governed collections filter", () => {
   let component: AccessRuleEditComponent;
 
   const ORG_COLLECTIONS = [
@@ -857,7 +894,7 @@ describe("AccessRuleEditComponent — governed collections filter", () => {
   });
 });
 
-describe("AccessRuleEditComponent — form states", () => {
+describe("AccessRuleEditComponent: form states", () => {
   let fixture: ComponentFixture<AccessRuleEditComponent>;
   let component: AccessRuleEditComponent;
   let navigate: jest.SpyInstance;
@@ -895,6 +932,7 @@ describe("AccessRuleEditComponent — form states", () => {
     TestBed.configureTestingModule({
       imports: [AccessRuleEditComponent, ReactiveFormsModule],
       providers: [
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         provideRouter([]),
         { provide: ActivatedRoute, useValue: routeStub(state) },
         { provide: AccessRuleSdkService, useValue: pamApi },
@@ -989,9 +1027,9 @@ describe("AccessRuleEditComponent — form states", () => {
       expect(rendered).not.toContain("exceptionStackTrace");
       expect(rendered).not.toContain("status code 400");
       expect(rendered).not.toContain("AccessRuleWriteValidator.cs");
-      expect(rendered).toContain("pamAccessRuleErrorCollectionsGoverned");
+      expect(rendered).toContain("pamAccessRuleErrorSharedFoldersGoverned");
       expect(controls().collections.errors).toEqual({
-        serverError: { message: "pamAccessRuleErrorCollectionsGoverned" },
+        serverError: { message: "pamAccessRuleErrorSharedFoldersGoverned" },
       });
     });
 
@@ -1025,7 +1063,7 @@ describe("AccessRuleEditComponent — form states", () => {
         await submitAndRender();
 
         expect(controls().collections.errors).toEqual({
-          serverError: { message: "pamAccessRuleErrorCollectionsGovernedNamed Engineering" },
+          serverError: { message: "pamAccessRuleErrorSharedFoldersGovernedNamed Engineering" },
         });
         expect(fixture.nativeElement.textContent).toContain("Engineering");
       });
@@ -1041,7 +1079,7 @@ describe("AccessRuleEditComponent — form states", () => {
 
         expect(controls().collections.errors).toEqual({
           serverError: {
-            message: "pamAccessRuleErrorCollectionsGovernedNamed Engineering, Finance",
+            message: "pamAccessRuleErrorSharedFoldersGovernedNamed Engineering, Finance",
           },
         });
       });
@@ -1056,7 +1094,7 @@ describe("AccessRuleEditComponent — form states", () => {
         await submitAndRender();
 
         expect(controls().collections.errors).toEqual({
-          serverError: { message: "pamAccessRuleErrorCollectionsGovernedNamed Finance" },
+          serverError: { message: "pamAccessRuleErrorSharedFoldersGovernedNamed Finance" },
         });
       });
 
@@ -1070,7 +1108,7 @@ describe("AccessRuleEditComponent — form states", () => {
         await submitAndRender();
 
         expect(controls().collections.errors).toEqual({
-          serverError: { message: "pamAccessRuleErrorCollectionsGoverned" },
+          serverError: { message: "pamAccessRuleErrorSharedFoldersGoverned" },
         });
       });
 
@@ -1083,7 +1121,7 @@ describe("AccessRuleEditComponent — form states", () => {
         await submitAndRender();
 
         expect(controls().collections.errors).toEqual({
-          serverError: { message: "pamAccessRuleErrorCollectionsGoverned" },
+          serverError: { message: "pamAccessRuleErrorSharedFoldersGoverned" },
         });
       });
     });

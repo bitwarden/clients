@@ -59,7 +59,7 @@ import { InlineMenuFillTypes, type InlineMenuFillType } from "../enums/autofill-
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import AutofillScript from "../models/autofill-script";
-import { AUTOFILL_DENIED, FillOccurred, FillResult } from "../types/fill-result";
+import { AUTOFILL_DENIED, FillOccurred, FillResult } from "../orchestration";
 import {
   fieldContainsKeyword,
   isNonLoginUsernameField,
@@ -506,11 +506,15 @@ export default class AutofillService implements AutofillServiceInterface {
           return AutofillOutcome.Denied;
         }
 
-        // If we have a focused form, filter the page details to only include fields from that form
+        // If we have a focused form, filter the page details to only include fields from that form.
+        // Targeted fields (fill assist) have no form opid and must pass through. The targeting rule
+        // already scopes them to the right elements, so the form filter would strip every one.
         const details = options.focusedFieldForm
           ? {
               ...pd.details,
-              fields: pd.details.fields.filter((f) => f.form === options.focusedFieldForm),
+              fields: pd.details.fields.filter(
+                (f) => f.targeted || f.form === options.focusedFieldForm,
+              ),
             }
           : pd.details;
 
@@ -796,8 +800,24 @@ export default class AutofillService implements AutofillServiceInterface {
       ? this.resolveLoginIdentifierQualifier(pageDetails)
       : null;
 
+    // One time code fields are deferred and filled as a group after the loop so
+    // the resolved code can be distributed across multi-input OTP forms (one char
+    // per input), the same way the heuristic path handles them.
+    const totpFields: AutofillField[] = [];
+    const totpToFill =
+      options.allowTotpAutofill && options.canAccessTotp && isLoginCipher
+        ? cipher.login?.totp
+        : undefined;
+
     for (const field of pageDetails.fields) {
       if (!field.targeted || !field.fieldQualifier) {
+        continue;
+      }
+
+      if (field.fieldQualifier === AutofillTargetingRuleTypes.oneTimeCode) {
+        if (totpToFill) {
+          totpFields.push(field);
+        }
         continue;
       }
 
@@ -828,6 +848,20 @@ export default class AutofillService implements AutofillServiceInterface {
       }
 
       AutofillService.fillByOpid(fillScript, field, value);
+    }
+
+    if (totpToFill && totpFields.length > 0) {
+      const totpResponse = await firstValueFrom(this.totpService.getCode$(totpToFill));
+      const totpValue = totpResponse.code;
+      if (totpValue != null) {
+        totpFields.forEach((field, i) => {
+          // Distribute one char per input when the field count matches the code
+          // length; otherwise fill each with the full value. Mirrors the
+          // heuristic path's TOTP distribution.
+          const totpChar = totpValue.length === totpFields.length ? totpValue.charAt(i) : totpValue;
+          AutofillService.fillByOpid(fillScript, field, totpChar);
+        });
+      }
     }
 
     if (!fillScript.script.length) {
@@ -1620,10 +1654,21 @@ export default class AutofillService implements AutofillServiceInterface {
       this.domainSettingsService.getUrlEquivalentDomains(securePageUrl.href),
     );
 
+    const usesRegex =
+      CipherViewLikeUtils.getRegexUriPatterns(options.cipher, options.defaultUriMatch).length > 0;
+    const regexMatcher = usesRegex
+      ? await this.cipherService.getUriRegexMatcher()
+      : NO_REGEX_MATCHES;
+
     return secureUris.some(
       (loginUri) =>
         Utils.getUrl(loginUri.uri)?.hostname === parsedPageUrl.hostname ||
-        loginUri.matchesUri(securePageUrl.href, equivalentDomains, options.defaultUriMatch),
+        loginUri.matchesUri(
+          securePageUrl.href,
+          equivalentDomains,
+          regexMatcher,
+          options.defaultUriMatch,
+        ),
     );
   }
 

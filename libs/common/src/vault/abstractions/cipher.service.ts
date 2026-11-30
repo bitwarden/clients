@@ -1,19 +1,14 @@
 import { Observable } from "rxjs";
 
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { UserKeyRotationDataProvider } from "@bitwarden/key-management";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { UriMatchStrategySetting } from "../../models/domain/domain-service";
 import { UploadOptions } from "../../platform/abstractions/file-upload/file-upload.service";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
-import { UserKey } from "../../types/key";
 import { CipherType } from "../enums/cipher-type";
 import { CipherData } from "../models/data/cipher.data";
 import { LocalData } from "../models/data/local.data";
 import { Cipher } from "../models/domain/cipher";
-import { CipherWithIdRequest } from "../models/request/cipher-with-id.request";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
@@ -45,7 +40,7 @@ export class RestrictedCipherWriteError extends Error {
   }
 }
 
-export abstract class CipherService implements UserKeyRotationDataProvider<CipherWithIdRequest> {
+export abstract class CipherService {
   abstract cipherViews$(userId: UserId): Observable<CipherView[]>;
   /**
    * Observable that emits the decrypted {@link CipherView} for a single cipher, or `undefined`
@@ -60,13 +55,14 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   abstract cipherView$(userId: UserId, cipherId: CipherId): Observable<CipherView | undefined>;
   abstract cipherListViews$(userId: UserId): Observable<CipherListView[] | CipherView[]>;
   /**
-   * Like {@link cipherListViews$}, but includes PAM-gated ("partial") rows. Opt-in: only the
-   * vault list should consume it, so gated ciphers never reach autofill, export, key rotation,
+   * Like {@link cipherListViews$}, but includes restricted ciphers. Opt-in: only the
+   * vault list should consume it, so restricted ciphers never reach autofill, export, key rotation,
    * and similar flows.
    */
-  abstract cipherListViewsWithPartials$(
+  abstract cipherListViewsIncludingRestricted$(
     userId: UserId,
   ): Observable<CipherListView[] | CipherView[]>;
+  /** Not filtered: includes restricted ciphers, as do {@link get} and {@link getAll}. */
   abstract ciphers$(userId: UserId): Observable<Record<CipherId, CipherData>>;
   abstract localData$(userId: UserId): Observable<Record<CipherId, LocalData>>;
   /**
@@ -112,13 +108,14 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   ): Promise<CipherView[]>;
   abstract getAllDecryptedForIds(userId: UserId, ids: string[]): Promise<CipherView[]>;
   /**
-   * Like {@link getAllDecryptedForIds}, but keeps PAM-gated ("partial") rows, which carry only the
-   * name and, for logins, the URIs. Only for surfaces that must name a gated cipher.
+   * Like {@link getAllDecryptedForIds}, but keeps restricted ciphers, which carry only the
+   * name and, for logins, the URIs. Only for surfaces that must name a restricted cipher.
    */
-  abstract getAllDecryptedForIdsIncludingPartials(
+  abstract getAllDecryptedForIdsIncludingRestricted(
     userId: UserId,
     ids: string[],
   ): Promise<CipherView[]>;
+  /** Excludes restricted ciphers; a revealed view (`partial` false) can match. */
   abstract filterCiphersForUrl<C extends CipherViewLike = CipherView>(
     ciphers: C[],
     url: string,
@@ -137,10 +134,25 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
     includeMemberItems?: boolean,
   ): Promise<CipherView[]>;
   /**
+   * Same as {@link getAllFromApiForOrganization}, but ciphers that fail to decrypt are returned
+   * separately in `failures`.
+   */
+  abstract getAllFromApiForOrganizationWithFailures(
+    organizationId: string,
+    includeMemberItems?: boolean,
+  ): Promise<DecryptAllCiphersResult>;
+  /**
    * Gets ciphers belonging to the specified organization that the user has explicit collection level access to.
    * Ciphers that are not assigned to any collections are only included for users with admin access.
    */
   abstract getManyFromApiForOrganization(organizationId: string): Promise<CipherView[]>;
+  /**
+   * Same as {@link getManyFromApiForOrganization}, but ciphers that fail to decrypt are returned
+   * separately in `failures`.
+   */
+  abstract getManyFromApiForOrganizationWithFailures(
+    organizationId: string,
+  ): Promise<DecryptAllCiphersResult>;
   /**
    * Gets all Login ciphers belonging to the specified organization, including those in default
    * user collections. Ciphers that fail to decrypt are returned separately in `failures`.
@@ -272,6 +284,7 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   ): Promise<void>;
   /**
    * Update the local store of CipherData with the provided data. Values are upserted into the existing store.
+   * Never replaces a stored restricted cipher with an unrestricted copy; {@link replace} stays authoritative.
    *
    * @param cipher The cipher data to upsert. Can be a single CipherData object or an array of CipherData objects.
    * @param userId Optional user ID for whom the cipher data is being upserted.
@@ -316,19 +329,6 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   abstract restoreWithServer(id: string, userId: UserId, asAdmin?: boolean): Promise<void>;
   abstract restoreManyWithServer(ids: string[], userId: UserId, orgId?: string): Promise<void>;
   abstract setAddEditCipherInfo(value: AddEditCipherInfo, userId: UserId): Promise<void>;
-  /**
-   * Returns user ciphers re-encrypted with the new user key.
-   * @param originalUserKey the original user key
-   * @param newUserKey the new user key
-   * @param userId the user id
-   * @throws Error if new user key is null
-   * @returns a list of user ciphers that have been re-encrypted with the new user key
-   */
-  abstract getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<CipherWithIdRequest[]>;
   abstract getNextCardCipher(userId: UserId): Promise<CipherView>;
   abstract getNextIdentityCipher(userId: UserId): Promise<CipherView>;
 

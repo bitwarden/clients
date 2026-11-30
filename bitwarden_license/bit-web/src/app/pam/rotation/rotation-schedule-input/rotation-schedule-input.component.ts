@@ -4,6 +4,7 @@ import {
   Component,
   forwardRef,
   inject,
+  input,
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -100,6 +101,8 @@ export class RotationScheduleInputComponent implements ControlValueAccessor, Val
    * synchronous. Starts `true` so a control is not reported invalid before the check runs.
    */
   private readonly cronShapeValid = signal(true);
+
+  readonly labelKey = input("pamRotationScheduleLabel");
 
   protected readonly QuartzSchedulePreset = QuartzSchedulePreset;
 
@@ -219,7 +222,11 @@ export class RotationScheduleInputComponent implements ControlValueAccessor, Val
         this.cronByPreset.set(preset, cron);
       }
     });
-    this.emitValue();
+    // Only a choice the admin already made needs its cron filled in. Emitting otherwise would
+    // overwrite the stored value with whatever the controls hold before writeValue settles.
+    if (this.editorControls.some((control) => control.dirty)) {
+      this.emitValue();
+    }
     this.cdr.markForCheck();
   }
 

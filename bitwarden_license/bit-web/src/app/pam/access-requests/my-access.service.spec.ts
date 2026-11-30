@@ -1,20 +1,21 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { firstValueFrom, Subject } from "rxjs";
-
-import type {
-  AccessLeaseId,
-  AccessLeaseView,
-  AccessRequestId,
-  AccessRequestView,
-} from "@bitwarden/sdk-internal";
+import { BehaviorSubject, firstValueFrom, Subject } from "rxjs";
 
 import {
   AccessEventService,
   AccessLeaseSdkService,
   AccessRefreshService,
   AccessRequestSdkService,
-} from "..";
+  DefaultAccessRefreshService,
+} from "@bitwarden/bit-pam";
+import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import type {
+  AccessLeaseId,
+  AccessLeaseView,
+  AccessRequestId,
+  AccessRequestView,
+} from "@bitwarden/sdk-internal";
 
 import {
   AccessNameResolverService,
@@ -56,8 +57,8 @@ function lease(id: string, overrides: Record<string, unknown> = {}): AccessLease
     organizationId: "org-1",
     requesterId: "user-1",
     status: "active",
-    notBefore: "2024-01-01T00:00:00.000Z",
-    notAfter: "2024-01-01T01:00:00.000Z",
+    notBefore: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+    notAfter: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     termination: undefined,
     ...overrides,
   } as unknown as AccessLeaseView;
@@ -68,15 +69,26 @@ describe("MyAccessService", () => {
   let requestsApi: MockProxy<AccessRequestSdkService>;
   let leasesApi: MockProxy<AccessLeaseSdkService>;
   let nameResolver: MockProxy<AccessNameResolverService>;
-  let accessRefresh: MockProxy<AccessRefreshService>;
+  let accessRefresh: DefaultAccessRefreshService;
   let push$: Subject<void>;
+  let activeAccount$: BehaviorSubject<Account | null>;
 
   beforeEach(() => {
     push$ = new Subject<void>();
+    activeAccount$ = new BehaviorSubject<Account | null>({
+      id: "user-1",
+      name: "Ada",
+      email: "ada@example.com",
+    } as Account);
     requestsApi = mock<AccessRequestSdkService>();
     leasesApi = mock<AccessLeaseSdkService>();
     nameResolver = mock<AccessNameResolverService>();
-    accessRefresh = mock<AccessRefreshService>();
+    // The real one, so a push and a local announcement both reach the service as in the app.
+    accessRefresh = new DefaultAccessRefreshService({
+      accessChanged$: () => push$.asObservable(),
+      approverInboxChanged$: () => new Subject<void>(),
+    } as AccessEventService);
+    jest.spyOn(accessRefresh, "notifyAccessChanged");
 
     requestsApi.listMyAccessRequests.mockResolvedValue([]);
     leasesApi.listMyLeases.mockResolvedValue([]);
@@ -85,15 +97,122 @@ describe("MyAccessService", () => {
     TestBed.configureTestingModule({
       providers: [
         MyAccessService,
-        { provide: AccessEventService, useValue: { accessChanged$: () => push$.asObservable() } },
         { provide: AccessRequestSdkService, useValue: requestsApi },
         { provide: AccessLeaseSdkService, useValue: leasesApi },
         { provide: AccessNameResolverService, useValue: nameResolver },
         { provide: AccessRefreshService, useValue: accessRefresh },
+        { provide: AccountService, useValue: { activeAccount$ } },
       ],
     });
 
     service = TestBed.inject(MyAccessService);
+  });
+
+  describe("a lease running out on its own", () => {
+    it("drops a lease whose window has closed, whatever its status says", async () => {
+      leasesApi.listMyLeases.mockResolvedValue([
+        lease("lease-live"),
+        lease("lease-lapsed", {
+          notBefore: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+          notAfter: new Date(Date.now() - 60 * 1000).toISOString(),
+        }),
+      ]);
+
+      await service.load();
+
+      const ids = (await firstValueFrom(service.leases$)).map((row) => row.id);
+      expect(ids).toEqual(["lease-live"]);
+    });
+
+    it("re-reads when the soonest-ending lease is due to lapse", async () => {
+      jest.useFakeTimers();
+      try {
+        leasesApi.listMyLeases.mockResolvedValue([
+          lease("lease-1", { notAfter: new Date(Date.now() + 60 * 1000).toISOString() }),
+        ]);
+
+        await service.load();
+        const callsAfterLoad = leasesApi.listMyLeases.mock.calls.length;
+
+        jest.advanceTimersByTime(60 * 1000 + 1);
+        await Promise.resolve();
+
+        expect(leasesApi.listMyLeases.mock.calls.length).toBeGreaterThan(callsAfterLoad);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("waits out a lease further off than setTimeout can count to", async () => {
+      // A delay past 2^31-1 ms (~24.8 days) overflows and fires a `setTimeout` at once, which
+      // would have reloaded in a loop. The shared ticker just compares clocks.
+      jest.useFakeTimers();
+      try {
+        const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+        const endsAt = Date.now() + thirtyDaysMs;
+        leasesApi.listMyLeases.mockResolvedValue([
+          lease("lease-distant", { notAfter: new Date(endsAt).toISOString() }),
+        ]);
+
+        await service.load();
+        const callsAfterLoad = leasesApi.listMyLeases.mock.calls.length;
+
+        jest.advanceTimersByTime(5000);
+        await Promise.resolve();
+
+        expect(leasesApi.listMyLeases.mock.calls.length).toBe(callsAfterLoad);
+
+        // Still re-reads once the window actually closes; jumped rather than ticked, since a
+        // second-by-second month is millions of fires.
+        jest.setSystemTime(new Date(endsAt + 1));
+        jest.advanceTimersByTime(1000);
+        await Promise.resolve();
+
+        expect(leasesApi.listMyLeases.mock.calls.length).toBeGreaterThan(callsAfterLoad);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("re-reads when an unstarted grant's window is due to close", async () => {
+      // The server refuses to activate past the window, so the grant has to leave Pending for
+      // History, and no push announces that, just as none announces a lease running out.
+      jest.useFakeTimers();
+      try {
+        requestsApi.listMyAccessRequests.mockResolvedValue([
+          request("req-grant", {
+            status: "approved",
+            leaseNotAfter: new Date(Date.now() + 60 * 1000).toISOString(),
+          }),
+        ]);
+        leasesApi.listMyLeases.mockResolvedValue([]);
+
+        await service.load();
+        const callsAfterLoad = requestsApi.listMyAccessRequests.mock.calls.length;
+
+        jest.advanceTimersByTime(60 * 1000 + 1);
+        await Promise.resolve();
+
+        expect(requestsApi.listMyAccessRequests.mock.calls.length).toBeGreaterThan(callsAfterLoad);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("schedules nothing while the caller holds no lease", async () => {
+      jest.useFakeTimers();
+      try {
+        await service.load();
+        const callsAfterLoad = leasesApi.listMyLeases.mock.calls.length;
+
+        jest.advanceTimersByTime(24 * 60 * 60 * 1000);
+        await Promise.resolve();
+
+        expect(leasesApi.listMyLeases.mock.calls.length).toBe(callsAfterLoad);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 
   describe("load", () => {
@@ -113,6 +232,31 @@ describe("MyAccessService", () => {
       ]);
       expect(await firstValueFrom(service.loading$)).toBe(false);
       expect(await firstValueFrom(service.loadError$)).toBeNull();
+    });
+
+    // The server omits the requester from the caller's own read.
+    it("names the caller as the requester of their own requests", async () => {
+      requestsApi.listMyAccessRequests.mockResolvedValue([
+        request("req-1", { status: "pending" }),
+        request("req-2", { status: "pending", requesterName: "Server name" }),
+      ]);
+
+      await service.load();
+
+      const rows = await firstValueFrom(service.pendingRows$);
+      expect(rows.map((r) => [r.id, r.requester, r.requesterEmail])).toEqual([
+        ["req-1", "Ada", "ada@example.com"],
+        ["req-2", "Server name", null],
+      ]);
+    });
+
+    it("leaves the requester unnamed when no account is active", async () => {
+      activeAccount$.next(null);
+      requestsApi.listMyAccessRequests.mockResolvedValue([request("req-1", { status: "pending" })]);
+
+      await service.load();
+
+      expect((await firstValueFrom(service.pendingRows$))[0].requester).toBe("");
     });
 
     it("records the error and clears loading when a fetch fails", async () => {
@@ -148,20 +292,6 @@ describe("MyAccessService", () => {
         await service.load();
 
         expect((await firstValueFrom(service.pendingRows$)).map((r) => r.id)).toEqual(["req-live"]);
-        expect((await firstValueFrom(service.historyRows$)).map((r) => r.id)).toEqual([
-          "req-lapsed",
-        ]);
-      });
-
-      it("badges a grant that lapsed unactivated Expired rather than Approved", async () => {
-        requestsApi.listMyAccessRequests.mockResolvedValue([
-          request("req-lapsed", { status: "approved", leaseNotAfter: "2000-01-01T00:00:00.000Z" }),
-        ]);
-
-        await service.load();
-
-        const [row] = await firstValueFrom(service.historyRows$);
-        expect(row.statusBadge).toEqual({ labelKey: "pamStatusExpired", variant: "warning" });
       });
 
       it("includes only active leases in leases$", async () => {
@@ -177,32 +307,7 @@ describe("MyAccessService", () => {
         expect(rows.map((r) => r.id)).toEqual(["lease-1"]);
       });
 
-      it("excludes pending/approved requests and one whose lease is still active from historyRows$", async () => {
-        requestsApi.listMyAccessRequests.mockResolvedValue([
-          request("req-1", { status: "denied" }), // terminal, no lease -> included
-          // still actionable -> excluded (in Pending)
-          request("req-2", { status: "approved", leaseNotAfter: "2999-01-01T00:00:00.000Z" }),
-          request("req-3", { status: "pending" }), // still actionable -> excluded (in Pending)
-          request("req-4", {
-            status: "approved",
-            producedLeaseId: "lease-1",
-            producedLeaseStatus: "active",
-          }), // lease still active -> excluded (in Active access)
-          request("req-5", {
-            status: "approved",
-            producedLeaseId: "lease-2",
-            producedLeaseStatus: "expired",
-          }), // lease no longer active -> included
-        ]);
-        leasesApi.listMyLeases.mockResolvedValue([lease("lease-1", { status: "active" })]);
-
-        await service.load();
-
-        const rows = await firstValueFrom(service.historyRows$);
-        expect(rows.map((r) => r.id).sort()).toEqual(["req-1", "req-5"]);
-      });
-
-      it("surfaces a denied extension in historyRows$ while an applied one stays folded away", async () => {
+      it("lists neither an applied nor a denied extension as pending", async () => {
         requestsApi.listMyAccessRequests.mockResolvedValue([
           request("req-1", {
             status: "approved",
@@ -222,8 +327,6 @@ describe("MyAccessService", () => {
 
         await service.load();
 
-        const rows = await firstValueFrom(service.historyRows$);
-        expect(rows.map((r) => r.id).sort()).toEqual(["ext-denied", "req-1"]);
         expect(await firstValueFrom(service.extensionRows$)).toEqual([]);
       });
     });
@@ -240,9 +343,6 @@ describe("MyAccessService", () => {
       expect(requestsApi.listMyAccessRequests).toHaveBeenCalledTimes(1); // no reload
       const pending = await firstValueFrom(service.pendingRows$);
       expect(pending).toEqual([]);
-      const history = await firstValueFrom(service.historyRows$);
-      expect(history.map((r) => r.id)).toEqual(["req-1"]);
-      expect(history[0].status).toBe("canceled");
     });
 
     it("announces a landed cancel, so the nav badge re-reads without waiting on a push", async () => {
@@ -288,9 +388,6 @@ describe("MyAccessService", () => {
 
       const leases = await firstValueFrom(service.leases$);
       expect(leases).toEqual([]);
-      const history = await firstValueFrom(service.historyRows$);
-      expect(history.map((r) => r.id)).toEqual(["req-1"]);
-      expect(history[0].statusBadge?.labelKey).toBe("pamStatusCanceled");
       expect(accessRefresh.notifyAccessChanged).toHaveBeenCalledTimes(1);
     });
 
@@ -311,8 +408,6 @@ describe("MyAccessService", () => {
 
       const leases = await firstValueFrom(service.leases$);
       expect(leases.map((l) => l.id)).toEqual(["lease-1"]);
-      const history = await firstValueFrom(service.historyRows$);
-      expect(history).toEqual([]);
     });
   });
 
@@ -356,6 +451,21 @@ describe("MyAccessService", () => {
       const rows = await firstValueFrom(service.pendingRows$);
       expect(rows).toHaveLength(1);
       expect(rows[0].status).toBe("approved");
+    });
+
+    it("re-reads on a mutation announced elsewhere, such as the request dialog (PAM-408)", async () => {
+      requestsApi.listMyAccessRequests.mockResolvedValue([request("req-1", { status: "pending" })]);
+      await service.load();
+      expect(await firstValueFrom(service.pendingRows$)).toHaveLength(1);
+
+      // No push arrives; only the dialog's local announcement.
+      requestsApi.listMyAccessRequests.mockResolvedValue([
+        request("req-1", { status: "canceled" }),
+      ]);
+      accessRefresh.notifyAccessChanged();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(await firstValueFrom(service.pendingRows$)).toHaveLength(0);
     });
 
     it("serialises overlapping pushes so state never mixes two loads", async () => {

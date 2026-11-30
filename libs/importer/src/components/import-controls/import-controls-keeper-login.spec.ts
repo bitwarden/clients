@@ -31,11 +31,15 @@ import {
 import { Loader } from "../../metadata";
 import { ImportOption, ImportResult } from "../../models";
 import {
+  DefaultImportStagingService,
   ImporterUpgradeCapabilities,
+  ImportDestinationServiceAbstraction,
+  ImportStagingServiceAbstraction,
   ImportUpgradeMetadataServiceAbstraction,
   ImportUpgradeServiceAbstraction,
 } from "../../services";
 import { ImportErrorDialogComponent } from "../dialog";
+import { DialogImportOutcomePresenter, ImportOutcomePresenter } from "../import-confirmation";
 import { KeeperAuthDialogComponent } from "../keeper/dialog/keeper-auth-dialog.component";
 import {
   KEEPER_SSO_TAB_MONITOR,
@@ -118,11 +122,19 @@ describe("ImportControlsComponent: Keeper login in the card", () => {
   const providers = () => [
     { provide: ImportUpgradeServiceAbstraction, useValue: importService },
     { provide: ImportUpgradeMetadataServiceAbstraction, useValue: importMetadataService },
+    {
+      provide: ImportDestinationServiceAbstraction,
+      useValue: Object.assign(mock<ImportDestinationServiceAbstraction>(), {
+        destinations$: of({ options: [], hasStep: false }),
+      }),
+    },
+    { provide: ImportStagingServiceAbstraction, useValue: new DefaultImportStagingService() },
     { provide: PlatformUtilsService, useValue: platformUtilsService },
     { provide: I18nService, useValue: mock<I18nService>({ t: (key: string) => key }) },
     { provide: LogService, useValue: mock<LogService>() },
     { provide: LiveAnnouncer, useValue: mock<LiveAnnouncer>() },
     { provide: DialogService, useValue: dialogService },
+    { provide: ImportOutcomePresenter, useClass: DialogImportOutcomePresenter },
     { provide: ToastService, useValue: toastService },
     { provide: PolicyService, useValue: policyService },
     { provide: AccountService, useValue: accountService },
@@ -658,7 +670,7 @@ describe("ImportControlsComponent: Keeper login in the card", () => {
       await settle();
 
       expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "error", message: "keeperLoginUnsupportedTwoFactor" }),
+        expect.objectContaining({ variant: "error", message: "keeperUnsupported2faMethod" }),
       );
       expect(component().directStep()).toBe("credentials");
       expect(isShown("importer-controls_input_keeper-email")).toBe(true);
@@ -889,7 +901,7 @@ describe("ImportControlsComponent: Keeper login in the card", () => {
       expect(options.type).toBe("danger");
     });
 
-    it("unsupported second factor: the toast carries the design's message", async () => {
+    it("unsupported second factor: the toast carries the message from the acceptance criteria", async () => {
       await login(async (ui) => {
         await ui.showError("keeperUnsupported2faMethod");
         throw new KeeperAuthError(KeeperAuthErrorCode.UnsupportedTwoFactorMethod, "none");
@@ -899,7 +911,8 @@ describe("ImportControlsComponent: Keeper login in the card", () => {
       expect(toastService.showToast).toHaveBeenCalledWith(
         expect.objectContaining({
           variant: "error",
-          message: "Unsupported two-factor method. Switch methods or import manually.",
+          message:
+            "Your Keeper account requires a two-factor authentication method that is not currently supported by the direct importer.",
         }),
       );
     });
@@ -1208,7 +1221,7 @@ describe("ImportControlsComponent: Keeper login in the card", () => {
       fixture.detectChanges();
 
       expect(controls().keeperEmail.errors).toEqual({
-        errors: { message: "multifactorAuthenticationFailed" },
+        errors: { message: "multifactorAuthenticationFailedV2" },
       });
       expect(isShown("importer-controls_input_keeper-email")).toBe(true);
       expect(continueDisabled()).toBe(false);
