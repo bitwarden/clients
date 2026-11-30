@@ -245,11 +245,16 @@ describe("vault filter service", () => {
           createFolderView("Folder 2 Id", "Folder 1/Folder 2"),
           createFolderView("Folder 3 Id", "Folder 1/Folder 3"),
         ];
+        storedFolders[1].icon = "star";
         folderViews.next(storedFolders);
         cipherViews.next([]);
 
         const result = await firstValueFrom(vaultFilterService.folderTree$);
 
+        expect(result.children[0].node.icon).toBe("bwi-folder");
+        expect(result.children[0].children.find((c) => c.node.id === "Folder 2 Id")?.node.icon).toBe(
+          "bwi-star",
+        );
         expect(result.children[0].node.id === "Folder 1 Id");
         expect(result.children[0].children.find((c) => c.node.id === "Folder 2 Id"));
         expect(result.children[0].children.find((c) => c.node.id === "Folder 3 Id"));

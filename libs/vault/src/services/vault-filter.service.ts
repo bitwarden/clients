@@ -48,6 +48,7 @@ import { COLLAPSED_GROUPINGS } from "@bitwarden/common/vault/services/key-state/
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { VaultFilterService as VaultFilterServiceAbstraction } from "../abstractions/vault-filter.service";
+import { resolveFolderIcon } from "../models/folder-icon";
 import {
   CipherTypeFilter,
   CollectionFilter,
@@ -412,7 +413,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
       const folderCopy = new FolderView() as FolderFilter;
       folderCopy.id = f.id;
       folderCopy.revisionDate = f.revisionDate;
-      folderCopy.icon = "bwi-folder";
+      folderCopy.icon = resolveFolderIcon(f.icon);
       folderCopy.fullName = f.name; // save full folder name before separating it into parts
       const parts = f.name != null ? f.name.replace(/^\/+|\/+$/g, "").split(NestingDelimiter) : [];
       ServiceUtils.nestedTraverse(nodes, 0, parts, folderCopy, null, NestingDelimiter);
