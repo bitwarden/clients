@@ -22,6 +22,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
 
 /** The length of a reverse Premium trial, used to show "Day n of 30". */
 export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
@@ -41,7 +42,12 @@ type TopFeature = {
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
-  providers: [CurrencyPipe],
+  // The dialog is created outside the component that opened it, and the popup has no app-wide
+  // PremiumUpgradePromptService, so the hub provides the browser implementation itself.
+  providers: [
+    CurrencyPipe,
+    { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
+  ],
 })
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);

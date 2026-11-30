@@ -13,6 +13,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
 
+import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
+
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
@@ -34,20 +36,31 @@ describe("PremiumTrialChipComponent", () => {
 
   const chip = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-chip"]'));
 
-  async function render(account: Account | null = { id: "user-1" } as Account) {
+  async function render(
+    account: Account | null = { id: "user-1" } as Account,
+    { useOwnUpgradePromptProvider = false } = {},
+  ) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of(account);
 
-    await TestBed.configureTestingModule({
+    // No PremiumUpgradePromptService here: the popup does not provide one app-wide, so the chip
+    // must construct with only what the real app gives it.
+    TestBed.configureTestingModule({
       imports: [PremiumTrialChipComponent],
       providers: [
         { provide: AccountService, useValue: accountService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
       ],
-    }).compileComponents();
+    });
+    if (!useOwnUpgradePromptProvider) {
+      // Replaces the chip's own provider, which a module-level provider would not.
+      TestBed.overrideProvider(PremiumUpgradePromptService, {
+        useValue: premiumUpgradePromptService,
+      });
+    }
+    await TestBed.compileComponents();
 
     fixture = TestBed.createComponent(PremiumTrialChipComponent);
     fixture.detectChanges();
@@ -61,6 +74,17 @@ describe("PremiumTrialChipComponent", () => {
     dialogService = mock<DialogService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
+  });
+
+  it("constructs with its own browser upgrade prompt service, as the popup provides none", async () => {
+    trial$.next(activeTrial(25));
+
+    await render(undefined, { useOwnUpgradePromptProvider: true });
+
+    expect(chip()).not.toBeNull();
+    expect(fixture.debugElement.injector.get(PremiumUpgradePromptService)).toBeInstanceOf(
+      BrowserPremiumUpgradePromptService,
+    );
   });
 
   it("renders nothing when the user has no trial to show", async () => {

@@ -11,6 +11,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ChipActionComponent, DialogService } from "@bitwarden/components";
 
+import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
+
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 /**
@@ -35,6 +37,12 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChipActionComponent],
+  // The popup has no app-wide PremiumUpgradePromptService. Each consumer provides the browser
+  // implementation itself, and without this the chip would fail to construct on every page that
+  // hosts it.
+  providers: [
+    { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
+  ],
 })
 export class PremiumTrialChipComponent {
   private readonly accountService = inject(AccountService);

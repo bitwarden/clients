@@ -14,9 +14,10 @@ import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstract
 import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogRef } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
 
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
@@ -38,7 +39,7 @@ describe("PremiumTrialHubComponent", () => {
   const text = () => fixture.nativeElement.textContent as string;
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
-  async function render() {
+  async function render({ useOwnUpgradePromptProvider = false } = {}) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -46,20 +47,27 @@ describe("PremiumTrialHubComponent", () => {
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [PremiumTrialHubComponent],
       providers: [
         { provide: AccountService, useValue: accountService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: BillingApiServiceAbstraction, useValue: billingApiService },
         { provide: DialogRef, useValue: dialogRef },
+        { provide: DialogService, useValue: mock<DialogService>() },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: I18nService, useValue: i18nService },
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
-    }).compileComponents();
+    });
+    if (!useOwnUpgradePromptProvider) {
+      // Replaces the hub's own provider, which a module-level provider would not.
+      TestBed.overrideProvider(PremiumUpgradePromptService, {
+        useValue: premiumUpgradePromptService,
+      });
+    }
+    await TestBed.compileComponents();
 
     navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
 
@@ -105,6 +113,15 @@ describe("PremiumTrialHubComponent", () => {
     expect(alsoIncluded).toContain("emergencyAccess");
     expect(alsoIncluded).toContain("premiumTrialFileAttachments");
     expect(alsoIncluded).toContain("premiumTrialArchive");
+  });
+
+  it("constructs with its own browser upgrade prompt service, as the popup provides none", async () => {
+    await render({ useOwnUpgradePromptProvider: true });
+
+    expect(byTestId("premium-trial-hub-keep-premium")).not.toBeNull();
+    expect(fixture.debugElement.injector.get(PremiumUpgradePromptService)).toBeInstanceOf(
+      BrowserPremiumUpgradePromptService,
+    );
   });
 
   it("leaves out Health reports when the user cannot open Health", async () => {

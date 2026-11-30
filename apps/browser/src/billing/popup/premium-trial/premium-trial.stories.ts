@@ -10,7 +10,6 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -68,7 +67,8 @@ const i18n = () =>
 const sharedProviders = [
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: I18nService, useFactory: i18n },
-  { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+  // Both components provide the browser upgrade prompt themselves; it only needs a dialog service.
+  { provide: DialogService, useValue: { open: () => {} } },
 ];
 
 const chipOnNavBar = () => ({
@@ -93,7 +93,7 @@ const chipMeta: Meta<PremiumTrialChipComponent> = {
   decorators: [
     moduleMetadata({
       imports: [PremiumTrialChipComponent],
-      providers: [...sharedProviders, { provide: DialogService, useValue: { open: () => {} } }],
+      providers: sharedProviders,
     }),
   ],
   render: chipOnNavBar,
