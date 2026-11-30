@@ -1757,8 +1757,9 @@ deferred SingleActiveLeaseApplies    -- see: server GoverningRuleResolver (Gover
 -- Contention policy: when the cipher's slot is taken the start is rejected and the
 -- approved request stays `approved`; the member retries when it frees, bounded by
 -- the activation window. No server-side queue; the member polls, with availability
--- surfaced by pre_check in RequestAccessModal (can_start_lease, and slot_frees_at
--- from latest_lease_end, PM-42446).
+-- surfaced by pre_check in RequestAccessModal, CipherViewBanner, RequestDetailView
+-- and the item-details badge (can_start_lease, and slot_frees_at from
+-- latest_lease_end, PM-42446; PAM-448).
 deferred RuleAllowsLease    -- see: server ActivateAccessRequestCommand, AccessLease_CreateFromApprovedRequest
 
 -- `HoldsPamSeat(member, organization)`: the member may use PAM in that
@@ -1822,7 +1823,11 @@ surface CipherViewBanner {
     -- nothing. Otherwise: active lease (countdown, extend, end; in its last five
     -- minutes, ENDING_SOON_THRESHOLD_MS, the design shows the countdown alone with no
     -- actions), approved request (start only), pending request (withdraw),
-    -- unavailable (the rule refuses a request right now, so it offers nothing),
+    -- unavailable (the rule refuses a request right now, so it offers nothing; or
+    -- another member holds the rule's single active lease, which never names them:
+    -- request access stays available, since the server takes the request under either
+    -- kind of rule, but an automatic rule's request cannot start until the slot frees,
+    -- and an approved request waits to start),
     -- access ended (a held lease ran out while the item was open; it offers request
     -- access again where the rule allows one), or none of those (request access,
     -- which opens RequestAccessModal). Also the surface that reveals the
@@ -2175,6 +2180,9 @@ surface RequestDetailView {
              and (request.status = pending
                   or (request.status = approved and request.lease = null))
              and now < request.lease_not_after
+        -- Start session waits while another member holds the cipher's single active
+        -- lease (RuleAllowsLease is false): the dialog badges the request Unavailable,
+        -- the action stays available, and the server re-checks at start.
         MemberActivatesLease(viewer, request)
             when request.requester = viewer
              and request.status = approved
