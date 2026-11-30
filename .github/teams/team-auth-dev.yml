@@ -1,38 +1,22 @@
 version: 1
-# Converted from .github/CODEOWNERS with BitHub's codeowners-migration tool.
+# Converted from .github/CODEOWNERS with BitHub's migrating-from-codeowners skill.
 owns:
-  - "apps/web/src/connectors"
   - "apps/web/src/connectors/**"
-  - "apps/browser/src/auth"
   - "apps/browser/src/auth/**"
-  - "apps/cli/src/auth"
   - "apps/cli/src/auth/**"
-  - "apps/desktop/src/auth"
   - "apps/desktop/src/auth/**"
-  - "apps/web/src/app/auth"
   - "apps/web/src/app/auth/**"
-  - "apps/web/src/app/components/environment-selector"
   - "apps/web/src/app/components/environment-selector/**"
-  - "libs/auth"
   - "libs/auth/**"
-  - "libs/user-core"
   - "libs/user-core/**"
-  - "bitwarden_license/bit-web/src/app/auth"
   - "bitwarden_license/bit-web/src/app/auth/**"
-  - "libs/angular/src/auth"
   - "libs/angular/src/auth/**"
-  - "libs/common/src/auth"
   - "libs/common/src/auth/**"
   - ".claude/rules/auth-review-guidance.md"
-  - ".claude/rules/auth-review-guidance.md/**"
-  - "!apps/web/src/connectors/platform"
   - "!apps/web/src/connectors/platform/**"
   - "!**/tsconfig.json"
-  - "!**/tsconfig.json/**"
   - "!**/jest.config.js"
-  - "!**/jest.config.js/**"
   - "!**/project.json"
-  - "!**/project.json/**"
 review:
   # Identity logic, such as login strategies, two-step login, SSO, and token handling, isn't
   # listed here, so every change to it needs Auth's review.
