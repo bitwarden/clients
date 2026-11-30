@@ -102,6 +102,10 @@ export class ItemDetailsStateBadgeComponent {
    * Re-badges `state` as unavailable while another member holds the rule's single active lease and
    * the caller's next step, a request or a start, can't take it. The access state carries no slot,
    * so this asks `preCheck`; a failed pre-check keeps the SDK's badge.
+   *
+   * TODO(PAM-717): remove once the SDK ranks Unavailable itself in `cipher_access_state`. The
+   * client must not re-rank `badgeState`; this is a listed exception in
+   * `bit-web/src/app/pam/CLAUDE.md` until then.
    */
   private withSlotTaken$(
     cipherId: string,

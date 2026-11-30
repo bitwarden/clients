@@ -147,9 +147,12 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   here: for one item, the SDK ranks the three states into `CipherAccessStateView.badgeState`, and
   `cipherAccessBadgeState()` only adapts that onto the presentation model (a `kind`
   discriminant, a parsed `Date`).
-  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are the
-  one exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
-  ranks the caller's own requests the same way, so the list needs no request per row.
+  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are one
+  exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
+  ranks the caller's own requests the same way, so the list needs no request per row. The other
+  is temporary: `withSlotTaken$` (item-details host) re-badges `privileged` and `ready` as
+  `unavailable` off `preCheck().canStartLease`, since `cipher_access_state()` carries no slot.
+  Remove it once the SDK ranks Unavailable itself (PAM-717).
   `ENDING_SOON_THRESHOLD_MS` (`access-badge-state.ts`) is the five-minute cutoff at which an
   active lease escalates to the danger recipe, a fixed cutoff, not a fraction of the lease's
   length (PM-40498). It is exported rather than private to the badge because the cipher-view
