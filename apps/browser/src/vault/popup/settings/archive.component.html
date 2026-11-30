@@ -96,17 +96,15 @@
                   <button type="button" bitMenuItem (click)="unarchive(cipher)">
                     {{ "unArchive" | i18n }}
                   </button>
-                  @if (allows(cipher, RestrictedCipherAction.Delete)) {
-                    <button
-                      type="button"
-                      bitMenuItem
-                      variant="danger"
-                      *appCanDeleteCipher="cipher"
-                      (click)="delete(cipher)"
-                    >
-                      {{ "delete" | i18n }}
-                    </button>
-                  }
+                  <button
+                    type="button"
+                    bitMenuItem
+                    variant="danger"
+                    *appCanDeleteCipher="cipher"
+                    (click)="delete(cipher)"
+                  >
+                    {{ "delete" | i18n }}
+                  </button>
                 </bit-menu>
               </bit-item-action>
             </bit-item>
