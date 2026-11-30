@@ -87,6 +87,7 @@ const mockPlatformUtilsService = {
 
 const mockBillingAccountProfileStateService = {
   hasPremiumFromAnySource$: () => of(false),
+  hasPremiumFromPaidOrOrganization$: () => of(false),
 };
 
 const mockVaultTimeoutSettingsService = {

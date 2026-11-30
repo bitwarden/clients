@@ -146,6 +146,10 @@ class MockBillingAccountProfileStateService implements Partial<BillingAccountPro
   hasPremiumFromAnySource$(userId: UserId): Observable<boolean> {
     return of(false);
   }
+
+  hasPremiumFromPaidOrOrganization$(userId: UserId): Observable<boolean> {
+    return of(false);
+  }
 }
 
 const mockCoachmarkService: Partial<CoachmarkService> = {

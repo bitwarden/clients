@@ -47,7 +47,10 @@ const mockSyncService: Partial<SyncService> = {
 const mockToastService = { showToast: () => {} };
 const mockApiService: Partial<ApiService> = {};
 const mockFreeFamiliesPolicyService = { showFreeFamilies$: of(true) };
-const mockBillingAccountProfileStateService = { hasPremiumFromAnySource$: () => of(false) };
+const mockBillingAccountProfileStateService = {
+  hasPremiumFromAnySource$: () => of(false),
+  hasPremiumFromPaidOrOrganization$: () => of(false),
+};
 const mockVaultTimeoutSettingsService = { availableVaultTimeoutActions$: () => of([]) };
 const mockLogoutService = { logout: () => Promise.resolve() };
 const mockLockService = { lock: () => Promise.resolve() };

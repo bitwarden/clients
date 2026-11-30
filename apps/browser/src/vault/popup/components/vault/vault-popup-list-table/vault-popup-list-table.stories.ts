@@ -744,7 +744,10 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(true) },
+      useValue: {
+        hasPremiumFromAnySource$: () => of(true),
+        hasPremiumFromPaidOrOrganization$: () => of(true),
+      },
     },
     { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
     { provide: VaultPopupScrollPositionService, useValue: { restoresCollapse: () => false } },

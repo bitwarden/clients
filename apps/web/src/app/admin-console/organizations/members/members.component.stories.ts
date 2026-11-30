@@ -149,6 +149,7 @@ const mockLockService = {
 
 const mockBillingAccountProfileStateService = {
   hasPremiumFromAnySource$: () => of(false),
+  hasPremiumFromPaidOrOrganization$: () => of(false),
 };
 
 const mockPolicyService = {

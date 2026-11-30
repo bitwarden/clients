@@ -159,7 +159,10 @@ export default {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => of(false) },
+          useValue: {
+            hasPremiumFromAnySource$: () => of(false),
+            hasPremiumFromPaidOrOrganization$: () => of(false),
+          },
         },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {

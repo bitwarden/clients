@@ -60,6 +60,7 @@ export default {
           provide: BillingAccountProfileStateService,
           useValue: {
             hasPremiumFromAnySource$: () => of(false),
+            hasPremiumFromPaidOrOrganization$: () => of(false),
           },
         },
         {

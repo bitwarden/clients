@@ -308,6 +308,7 @@ const mockPremiumUpgradePromptService: Partial<PremiumUpgradePromptService> = {
 
 const mockBillingAccountProfileStateService: Partial<BillingAccountProfileStateService> = {
   hasPremiumFromAnySource$: () => of(false),
+  hasPremiumFromPaidOrOrganization$: () => of(false),
   hasPremiumPersonally$: () => of(false),
   hasPremiumFromAnyOrganization$: () => of(false),
 };

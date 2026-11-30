@@ -666,7 +666,10 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(false) },
+      useValue: {
+        hasPremiumFromAnySource$: () => of(false),
+        hasPremiumFromPaidOrOrganization$: () => of(false),
+      },
     },
     {
       provide: OrganizationService,
