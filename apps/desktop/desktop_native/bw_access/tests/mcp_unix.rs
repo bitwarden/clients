@@ -23,21 +23,27 @@ use tokio::{
 
 const ENV_SOCKET_PATH: &str = "BITWARDEN_ACCESS_SOCK";
 
-/// Grants logins at once; denies approvals slowly, so other requests overtake them.
+/// Grants logins at once, and answers every operation with `result`.
 #[derive(Default)]
 struct Stub {
     seen: Mutex<Vec<RequestKind>>,
+    result: Mutex<String>,
 }
 
 #[async_trait]
 impl Answerer for Stub {
     async fn answer(&self, request: AgentRequest) -> Outcome {
         self.seen.lock().expect("lock").push(request.kind.clone());
-        Outcome::Approved(Some(CredentialData {
-            username: Some("me".into()),
-            password: Some("hunter2".into()),
-            ..Default::default()
-        }))
+        match request.kind {
+            RequestKind::Credential { .. } => Outcome::Approved(Some(CredentialData {
+                username: Some("me".into()),
+                password: Some("hunter2".into()),
+                ..Default::default()
+            })),
+            RequestKind::Operation { .. } => {
+                Outcome::Result(self.result.lock().expect("lock").clone())
+            }
+        }
     }
 }
 
@@ -93,7 +99,10 @@ impl Server {
 #[serial_test::serial]
 async fn test_serves_the_tools_without_returning_secrets() {
     let path = std::env::temp_dir().join(format!("bw-access-mcp-{}.sock", std::process::id()));
-    let stub = Arc::new(Stub::default());
+    let stub = Arc::new(Stub {
+        result: Mutex::new(r#"{"locked":false,"lastSync":null}"#.into()),
+        ..Default::default()
+    });
     // SAFETY: env-var mutation is serialized by #[serial].
     unsafe { std::env::set_var(ENV_SOCKET_PATH, &path) };
     let mut agent = BitwardenCredentialAgent::new(Arc::new(Router::new(stub.clone())));
@@ -107,8 +116,37 @@ async fn test_serves_the_tools_without_returning_secrets() {
     let initialized = json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
     server.send(initialized).await;
     let result = server.call(2, "tools/list", json!({})).await;
-    assert_eq!(result["tools"][0]["name"], "run_with_credential");
-    assert_eq!(result["tools"].as_array().map(Vec::len), Some(1));
+    let names: Vec<_> = result["tools"]
+        .as_array()
+        .expect("tools")
+        .iter()
+        .map(|tool| tool["name"].clone())
+        .collect();
+    assert_eq!(names, ["run_with_credential", "status"]);
+
+    let params = json!({ "name": "status", "arguments": {} });
+    let result = server.call(10, "tools/call", params).await;
+    assert_eq!(result["isError"], false);
+    assert_eq!(
+        result["content"][0]["text"],
+        r#"{"locked":false,"lastSync":null}"#
+    );
+    let Some(RequestKind::Operation { op, args }) = stub.seen.lock().expect("lock").pop() else {
+        panic!("expected an operation request");
+    };
+    assert_eq!(op, "status");
+    assert!(args.into_map().is_empty());
+
+    // A result with a secret's key is withheld, whatever the desktop app meant by it.
+    *stub.result.lock().expect("lock") = r#"{"locked":false,"password":"hunter2"}"#.into();
+    let params = json!({ "name": "status", "arguments": {} });
+    let result = server.call(11, "tools/call", params).await;
+    assert_eq!(result["isError"], true);
+    let text = result["content"][0]["text"].as_str().expect("text");
+    assert!(
+        text.contains("withheld") && !text.contains("hunter2"),
+        "{text}"
+    );
 
     let script = r#"echo "$TOKEN""#;
     let arguments =

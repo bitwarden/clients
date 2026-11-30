@@ -26,7 +26,7 @@ describe("AgentRequestGate", () => {
   let toastService: MockProxy<ToastService>;
   let focusWindow: jest.Mock;
 
-  function request(overrides: Partial<AgentGateRequest<string>> = {}) {
+  function request<T = string>(overrides: Partial<AgentGateRequest<T>> = {}) {
     return {
       label: "test request",
       enabled: of(true),
@@ -36,7 +36,7 @@ describe("AgentRequestGate", () => {
       handle: jest.fn().mockResolvedValue("handled"),
       respond: jest.fn().mockResolvedValue(undefined),
       ...overrides,
-    } as AgentGateRequest<string> & { handle: jest.Mock; respond: jest.Mock };
+    } as AgentGateRequest<T> & { handle: jest.Mock; respond: jest.Mock };
   }
 
   beforeEach(() => {
@@ -287,6 +287,83 @@ describe("AgentRequestGate", () => {
     gate.remembered.add("k");
     gate.ngOnDestroy();
     expect(gate.remembered.has("k")).toBe(false);
+  });
+
+  describe("without an unlock wait", () => {
+    function openRequest(overrides: Partial<AgentGateRequest<string>> = {}) {
+      const open: Partial<ReturnType<typeof request>> = { ...request() };
+      delete open.unlock;
+      return { ...open, ...overrides } as AgentGateRequest<string> & {
+        handle: jest.Mock;
+        respond: jest.Mock;
+      };
+    }
+
+    it("handles a locked vault at once, with no toast and no window focus", async () => {
+      status$.next(AuthenticationStatus.Locked);
+      const req = openRequest();
+
+      await gate.run(req);
+
+      expect(req.handle).toHaveBeenCalledWith("user-1", expect.any(AbortSignal));
+      expect(req.respond.mock.calls).toEqual([["handled"]]);
+      expect(toastService.showToast).not.toHaveBeenCalled();
+      expect(focusWindow).not.toHaveBeenCalled();
+    });
+
+    it("hands over no user id when there is no account", async () => {
+      account$.next(null);
+      const req = openRequest();
+
+      await gate.run(req);
+
+      expect(req.handle).toHaveBeenCalledWith(undefined, expect.any(AbortSignal));
+    });
+
+    it("still refuses when the setting is off", async () => {
+      const req = openRequest({ enabled: of(false) });
+
+      await gate.run(req);
+
+      expect(req.handle).not.toHaveBeenCalled();
+      expect(req.respond.mock.calls).toEqual([["refused"]]);
+    });
+
+    it("does not queue behind a request that is waiting on a dialog", async () => {
+      const dialog = deferred<string>();
+      const first = request({ handle: jest.fn(() => dialog.promise) });
+      const second = openRequest();
+
+      const firstRun = gate.run(first);
+      await gate.run(second);
+
+      expect(second.respond.mock.calls).toEqual([["handled"]]);
+      expect(first.respond).not.toHaveBeenCalled();
+      dialog.resolve("done");
+      await firstRun;
+    });
+
+    it("answers expired when the deadline has passed", async () => {
+      const req = openRequest({ deadline: Date.now() - 1, expired: "expired" });
+
+      await gate.run(req);
+
+      expect(req.handle).not.toHaveBeenCalled();
+      expect(req.respond.mock.calls).toEqual([["expired"]]);
+    });
+
+    it("refuses a request cancelled before the setting loaded", async () => {
+      const enabled$ = new Subject<boolean>();
+      const req = openRequest({ enabled: enabled$ });
+
+      const run = gate.run(req);
+      gate.cancelAll();
+      enabled$.next(true);
+      await run;
+
+      expect(req.handle).not.toHaveBeenCalled();
+      expect(req.respond.mock.calls).toEqual([["refused"]]);
+    });
   });
 
   it("confirm focuses the window and resolves the dialog result", async () => {

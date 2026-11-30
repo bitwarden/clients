@@ -203,6 +203,8 @@ export declare namespace agent_access {
     status: OutcomeStatus
     /** Only for an approved credential request. */
     credential?: Credential
+    /** Only for an approved operation: JSON text that carries no secret value. */
+    resultJson?: string
   }
   export interface AgentRequest {
     kind: AgentRequestKind
@@ -212,6 +214,7 @@ export declare namespace agent_access {
   }
   export type AgentRequestKind =
     | { type: 'credential', query: CredentialQuery, purpose?: Purpose }
+    | { type: 'operation', op: string, argsJson: string }
   export interface Credential {
     username?: string
     password?: string
@@ -225,13 +228,19 @@ export declare namespace agent_access {
     id?: string
     search?: string
   }
+  export interface KnownAgent {
+    /** Matches the ids in `models/agent-client-setup.ts` in the desktop client. */
+    id: string
+    name: string
+  }
   export const enum OutcomeStatus {
     Approved = 'approved',
     Denied = 'denied',
     NotFound = 'notFound',
     Locked = 'locked',
     Timeout = 'timeout',
-    Error = 'error'
+    Error = 'error',
+    Disabled = 'disabled'
   }
   export interface ProcessHop {
     pid: number
@@ -253,11 +262,6 @@ export declare namespace agent_access {
     bundledCli: boolean
     /** Set only when the app's verified signature matches a known agent (macOS). */
     agent?: KnownAgent
-  }
-  export interface KnownAgent {
-    /** Matches the ids in `models/agent-client-setup.ts` in the desktop client. */
-    id: string
-    name: string
   }
   export interface RequesterApp {
     name: string

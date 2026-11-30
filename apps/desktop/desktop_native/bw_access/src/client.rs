@@ -6,7 +6,8 @@ use std::{
 };
 
 use agent_access::protocol::{
-    CredentialData, CredentialQuery, Purpose, Request, Response, Status, PROTOCOL_VERSION,
+    Arguments, CredentialData, CredentialQuery, Purpose, Request, Response, Status, MALFORMED,
+    MAX_REQUEST_LEN, PROTOCOL_VERSION,
 };
 use anyhow::{bail, Context as _, Result};
 use tokio::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader};
@@ -21,6 +22,19 @@ pub struct Refused {
     error: Option<String>,
 }
 
+impl Refused {
+    #[cfg(test)]
+    pub(crate) fn new(status: Status, error: Option<String>) -> Self {
+        Self { status, error }
+    }
+
+    /// An app that predates a request kind answers it with the parse error. This client only
+    /// sends well-formed requests, so that answer means the app is too old.
+    pub fn app_too_old(&self) -> bool {
+        self.status == Status::Error && self.error.as_deref() == Some(MALFORMED)
+    }
+}
+
 impl fmt::Display for Refused {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match (self.status, &self.error) {
@@ -28,6 +42,7 @@ impl fmt::Display for Refused {
             (Status::NotFound, _) => "no matching item was found",
             (Status::Locked, _) => "the vault is locked",
             (Status::Timeout, _) => "the request timed out",
+            (Status::Disabled, _) => "the operation is turned off in the desktop app",
             (_, Some(error)) => error,
             _ => "the desktop app could not answer the request",
         })
@@ -35,6 +50,25 @@ impl fmt::Display for Refused {
 }
 
 impl std::error::Error for Refused {}
+
+/// The request line would exceed what the desktop app reads, which it would answer with a
+/// generic error. Carries sizes only, never the request.
+#[derive(Debug)]
+pub struct TooLarge {
+    pub len: usize,
+}
+
+impl fmt::Display for TooLarge {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "the request is {} bytes, over the {MAX_REQUEST_LEN} byte limit",
+            self.len
+        )
+    }
+}
+
+impl std::error::Error for TooLarge {}
 
 /// Fails with [`Refused`] unless approved.
 pub async fn credential(
@@ -56,9 +90,28 @@ pub async fn credential(
     }
 }
 
+/// Runs a vault operation and returns the JSON text it produced. Fails with [`Refused`] unless
+/// approved.
+pub async fn operation(op: &str, args: Arguments) -> Result<String> {
+    let message = Request::Operation {
+        request_id: request_id(),
+        op: op.to_owned(),
+        args,
+    };
+    match request(&message).await? {
+        Response::OperationResponse {
+            status: Status::Approved,
+            result: Some(result),
+            ..
+        } => Ok(result),
+        response => Err(refused(response)),
+    }
+}
+
 fn refused(response: Response) -> anyhow::Error {
     let (status, error) = match response {
-        Response::CredentialResponse { status, error, .. } => (status, error),
+        Response::CredentialResponse { status, error, .. }
+        | Response::OperationResponse { status, error, .. } => (status, error),
         Response::Error { status, error } => (status, Some(error)),
     };
     Refused { status, error }.into()
@@ -72,11 +125,21 @@ fn request_id() -> String {
     format!("{:x}-{nanos:x}", std::process::id())
 }
 
-pub async fn request(request: &Request) -> Result<Response> {
+/// The line to send, newline included. Fails with [`TooLarge`] when the desktop app would not
+/// read all of it.
+pub(crate) fn encode(request: &Request) -> Result<Vec<u8>> {
     let mut line = serde_json::to_value(request)?;
     line["v"] = PROTOCOL_VERSION.into();
     let mut line = serde_json::to_vec(&line)?;
     line.push(b'\n');
+    if line.len() > MAX_REQUEST_LEN {
+        return Err(TooLarge { len: line.len() }.into());
+    }
+    Ok(line)
+}
+
+pub async fn request(request: &Request) -> Result<Response> {
+    let line = encode(request)?;
 
     let mut stream = BufReader::new(connect().await?);
     stream.get_mut().write_all(&line).await?;

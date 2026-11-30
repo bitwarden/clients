@@ -2,6 +2,7 @@
 //! timeout budget. Ingresses set the requester; answerers never trust the wire for it.
 
 use std::{
+    fmt,
     sync::Arc,
     time::{Duration, SystemTime},
 };
@@ -10,11 +11,20 @@ use async_trait::async_trait;
 use tokio::time::timeout;
 
 use crate::{
-    protocol::{CredentialData, CredentialQuery, Purpose},
+    protocol::{Arguments, CredentialData, CredentialQuery, Purpose},
     requester::Requester,
 };
 
-/// Covers unlocking, reading the dialog and answering it.
+/// Covers unlocking, reading the dialog and answering it, for every request kind.
+///
+/// An operation has no budget of its own. Approval dominates its time, and executing one is a
+/// local vault read or one server call. The desktop app begins a write only while enough of the
+/// request's `deadline` remains for that call, and otherwise answers `Timeout` having written
+/// nothing, so a `Timeout` means the write did not start. Only a server call slower than that
+/// reserve can still finish after the router has answered, and its result is dropped. Edits
+/// and restores converge when repeated. Creates, moves and deletes do not (`bw-access` marks them
+/// `idempotent: false`), so a client that gets a `Timeout` for one should check the vault before
+/// repeating it.
 pub const BUDGET: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone)]
@@ -22,6 +32,11 @@ pub enum RequestKind {
     Credential {
         query: CredentialQuery,
         purpose: Option<Purpose>,
+    },
+    Operation {
+        /// Already checked against [`crate::protocol::OPERATIONS`].
+        op: String,
+        args: Arguments,
     },
 }
 
@@ -35,15 +50,33 @@ pub struct AgentRequest {
     pub deadline: SystemTime,
 }
 
-#[derive(Debug)]
 pub enum Outcome {
     /// Carries the released credential.
     Approved(Option<CredentialData>),
+    /// The JSON text an approved operation produced. Never carries a secret value.
+    Result(String),
     Denied,
     NotFound,
     Locked,
     Timeout,
     Error,
+    /// What the operation needs is turned off in the desktop app's settings.
+    Disabled,
+}
+
+impl fmt::Debug for Outcome {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Approved(credential) => f.debug_tuple("Approved").field(credential).finish(),
+            Self::Result(_) => f.debug_tuple("Result").field(&"<redacted>").finish(),
+            Self::Denied => f.write_str("Denied"),
+            Self::NotFound => f.write_str("NotFound"),
+            Self::Locked => f.write_str("Locked"),
+            Self::Timeout => f.write_str("Timeout"),
+            Self::Error => f.write_str("Error"),
+            Self::Disabled => f.write_str("Disabled"),
+        }
+    }
 }
 
 #[async_trait]
@@ -133,6 +166,42 @@ mod tests {
         let router = Router::new(Arc::new(Fixed(|| Outcome::Denied)));
 
         assert!(matches!(route(&router).await, Outcome::Denied));
+    }
+
+    #[tokio::test]
+    async fn test_routes_an_operation() {
+        let router = Router::new(Arc::new(Fixed(|| Outcome::Result("{}".into()))));
+        let kind = RequestKind::Operation {
+            op: "status".into(),
+            args: Arguments::default(),
+        };
+
+        let outcome = router.route("r".into(), kind, requester()).await;
+
+        assert!(matches!(outcome, Outcome::Result(result) if result == "{}"));
+    }
+
+    #[tokio::test]
+    async fn test_the_deadline_is_the_end_of_the_budget() {
+        struct Records(std::sync::Mutex<Option<SystemTime>>);
+
+        #[async_trait]
+        impl Answerer for Records {
+            async fn answer(&self, request: AgentRequest) -> Outcome {
+                *self.0.lock().unwrap() = Some(request.deadline);
+                Outcome::Denied
+            }
+        }
+
+        let recorder = Arc::new(Records(std::sync::Mutex::new(None)));
+        let router = Router::new(recorder.clone());
+        let before = SystemTime::now();
+
+        route(&router).await;
+
+        let deadline = recorder.0.lock().unwrap().expect("the answerer ran");
+        let budget = deadline.duration_since(before).unwrap();
+        assert!(budget >= BUDGET && budget < BUDGET + Duration::from_secs(5));
     }
 
     #[tokio::test]

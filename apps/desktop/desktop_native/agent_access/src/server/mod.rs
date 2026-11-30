@@ -4,6 +4,7 @@ pub(crate) mod listener;
 
 use std::{sync::Arc, time::Duration};
 
+use serde::de::IgnoredAny;
 use tokio::{
     io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader},
     sync::Semaphore,
@@ -14,7 +15,8 @@ use tracing::{debug, error, info, warn};
 
 use crate::{
     protocol::{
-        parse_request, Request, Response, Status, Versioned, MAX_REQUEST_LEN, PROTOCOL_VERSION,
+        parse_request, Request, Response, Status, Versioned, MAX_REQUEST_LEN, MAX_RESULT_LEN,
+        PROTOCOL_VERSION, TRUNCATED_RESULT,
     },
     requester,
     router::{Outcome, RequestKind, Router},
@@ -127,6 +129,11 @@ async fn process(request: Request, peer_pid: Option<u32>, router: &Router) -> Re
             query,
             purpose,
         } => (request_id, RequestKind::Credential { query, purpose }),
+        Request::Operation {
+            request_id,
+            op,
+            args,
+        } => (request_id, RequestKind::Operation { op, args }),
     };
 
     info!(app = %requester.app.name, "agent request");
@@ -138,17 +145,28 @@ fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response 
     let request_id = request.request_id().to_owned();
     let error = error.map(str::to_owned);
 
+    // The outcomes that carry a payload are valid for one request kind only.
+    let (status, credential, result) = match (request, outcome) {
+        (Request::CredentialRequest { .. }, Outcome::Approved(credential)) => {
+            (Status::Approved, credential, None)
+        }
+        (Request::Operation { .. }, Outcome::Result(result)) => {
+            (Status::Approved, None, Some(result))
+        }
+        (_, Outcome::Approved(_) | Outcome::Result(_)) => {
+            error!("an approved request carried a payload of the wrong kind");
+            (Status::Error, None, None)
+        }
+        (_, Outcome::Denied) => (Status::Denied, None, None),
+        (_, Outcome::NotFound) => (Status::NotFound, None, None),
+        (_, Outcome::Locked) => (Status::Locked, None, None),
+        (_, Outcome::Timeout) => (Status::Timeout, None, None),
+        (_, Outcome::Error) => (Status::Error, None, None),
+        (_, Outcome::Disabled) => (Status::Disabled, None, None),
+    };
+
     match request {
         Request::CredentialRequest { .. } => {
-            let (status, credential) = match outcome {
-                Outcome::Approved(credential) => (Status::Approved, credential),
-                Outcome::Denied => (Status::Denied, None),
-                Outcome::NotFound => (Status::NotFound, None),
-                Outcome::Locked => (Status::Locked, None),
-                Outcome::Timeout => (Status::Timeout, None),
-                Outcome::Error => (Status::Error, None),
-            };
-
             if status == Status::Approved && credential.is_none() {
                 error!("an approved credential request carried no credential");
                 return Response::CredentialResponse {
@@ -165,7 +183,35 @@ fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response 
                 error,
             }
         }
+        Request::Operation { .. } => {
+            let (status, result) = match result {
+                Some(result) if serde_json::from_str::<IgnoredAny>(&result).is_err() => {
+                    error!("an operation result was not JSON");
+                    (Status::Error, None)
+                }
+                Some(result) => (status, Some(bound_result(result))),
+                None if status == Status::Approved => {
+                    error!("an approved operation carried no result");
+                    (Status::Error, None)
+                }
+                None => (status, None),
+            };
+            Response::OperationResponse {
+                request_id,
+                status,
+                result,
+                error,
+            }
+        }
     }
+}
+
+/// Keeps a result the client can always parse and a response of bounded size.
+fn bound_result(result: String) -> String {
+    if result.len() > MAX_RESULT_LEN {
+        return TRUNCATED_RESULT.to_owned();
+    }
+    result
 }
 
 async fn write_response<S: AsyncWrite + Unpin>(
@@ -181,4 +227,111 @@ async fn write_response<S: AsyncWrite + Unpin>(
     stream.write_all(&encoded).await?;
     stream.flush().await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::protocol::{CredentialData, CredentialQuery};
+
+    fn credential_request() -> Request {
+        Request::CredentialRequest {
+            request_id: "r".into(),
+            query: CredentialQuery::Id("x".into()),
+            purpose: None,
+        }
+    }
+
+    fn operation_request() -> Request {
+        Request::Operation {
+            request_id: "r".into(),
+            op: "status".into(),
+            args: Default::default(),
+        }
+    }
+
+    fn operation(outcome: Outcome) -> (Status, Option<String>) {
+        match answer(&operation_request(), outcome, None) {
+            Response::OperationResponse { status, result, .. } => (status, result),
+            other => panic!("expected an operation response, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_a_result_answers_an_operation() {
+        let (status, result) = operation(Outcome::Result(r#"{"locked":false}"#.into()));
+
+        assert_eq!(status, Status::Approved);
+        assert_eq!(result.as_deref(), Some(r#"{"locked":false}"#));
+    }
+
+    #[test]
+    fn test_the_statuses_map_for_operations() {
+        for (outcome, expected) in [
+            (Outcome::Denied, Status::Denied),
+            (Outcome::NotFound, Status::NotFound),
+            (Outcome::Locked, Status::Locked),
+            (Outcome::Timeout, Status::Timeout),
+            (Outcome::Error, Status::Error),
+            (Outcome::Disabled, Status::Disabled),
+        ] {
+            assert_eq!(operation(outcome), (expected, None));
+        }
+    }
+
+    #[test]
+    fn test_payloads_of_the_wrong_kind_are_errors() {
+        let credential = Outcome::Approved(Some(CredentialData::default()));
+        assert_eq!(operation(credential), (Status::Error, None));
+        assert_eq!(operation(Outcome::Approved(None)), (Status::Error, None));
+
+        let response = answer(&credential_request(), Outcome::Result("{}".into()), None);
+        assert!(matches!(
+            response,
+            Response::CredentialResponse {
+                status: Status::Error,
+                credential: None,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_an_oversized_result_is_replaced_by_a_marker() {
+        let big = format!(r#"{{"x":"{}"}}"#, "a".repeat(MAX_RESULT_LEN));
+
+        let (status, result) = operation(Outcome::Result(big));
+
+        assert_eq!(status, Status::Approved);
+        assert_eq!(result.as_deref(), Some(TRUNCATED_RESULT));
+    }
+
+    #[test]
+    fn test_a_result_at_the_limit_is_kept() {
+        let padding = "a".repeat(MAX_RESULT_LEN - r#"{"x":""}"#.len());
+        let exact = format!(r#"{{"x":"{padding}"}}"#);
+        assert_eq!(exact.len(), MAX_RESULT_LEN);
+
+        let (_, result) = operation(Outcome::Result(exact.clone()));
+
+        assert_eq!(result, Some(exact));
+    }
+
+    #[test]
+    fn test_a_result_that_is_not_json_is_an_error() {
+        for result in ["", "not json", "{\"a\":"] {
+            assert_eq!(
+                operation(Outcome::Result(result.into())),
+                (Status::Error, None),
+                "for {result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_debug_hides_a_result() {
+        let outcome = Outcome::Result(r#"{"name":"hunter2"}"#.into());
+
+        assert!(!format!("{outcome:?}").contains("hunter2"));
+    }
 }

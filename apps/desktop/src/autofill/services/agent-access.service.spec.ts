@@ -8,6 +8,7 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
+import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
@@ -17,7 +18,10 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
 import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
-import { ApproveAgentRequestResult } from "../components/approve-agent-request.component";
+import {
+  ApproveAgentRequestParams,
+  ApproveAgentRequestResult,
+} from "../components/approve-agent-request.component";
 import { AgentAccessPromptType } from "../models/agent-access-setting";
 import { AgentRequest, AgentRequester, AgentRequestKind } from "../models/agent-request";
 import { AGENT_ACCESS_IPC_CHANNELS } from "../models/ipc-channels";
@@ -54,6 +58,8 @@ describe("AgentAccessService", () => {
   };
   let toast: ReturnType<typeof mock<ToastService>>;
   let prompt: BehaviorSubject<AgentAccessPromptType>;
+  let status: BehaviorSubject<AuthenticationStatus>;
+  let lastSync: Date | null;
   let ciphers: CipherView[];
   let dialogResult: ApproveAgentRequestResult | undefined;
   let respond: jest.Mock;
@@ -73,14 +79,18 @@ describe("AgentAccessService", () => {
     chain: [],
     bundledCli: false,
   };
-  const send = (kind: AgentRequestKind, deadline = Date.now() + 60_000, requester = claude) =>
-    requests.next({ requestId: 7, kind, deadline, requester });
+  const send = (
+    kind: AgentRequestKind,
+    deadline = Date.now() + 60_000,
+    requester: AgentRequester = claude,
+  ) => requests.next({ requestId: 7, kind, deadline, requester });
   const github: AgentRequestKind = { type: "credential", query: { domain: "github.com" } };
   const run: AgentRequestKind = {
     ...github,
     purpose: { command: "gh pr list", env: { GH_TOKEN: "password" } },
   };
-  const dialogData = (call = 0) => dialogService.open.mock.calls[call][1]?.data;
+  const dialogData = (call = 0) =>
+    dialogService.open.mock.calls[call][1]?.data as ApproveAgentRequestParams;
   const answer = () => respond.mock.calls.at(-1)?.[1];
 
   beforeEach(async () => {
@@ -120,7 +130,9 @@ describe("AgentAccessService", () => {
 
     toast = mock<ToastService>();
     const account = new BehaviorSubject({ id: "user-1" as UserId });
-    const auth = { activeAccountStatus$: of(AuthenticationStatus.Unlocked) };
+    status = new BehaviorSubject(AuthenticationStatus.Unlocked);
+    lastSync = new Date("2026-11-30T10:00:00.000Z");
+    const auth = { activeAccountStatus$: status };
     const gate = new AgentRequestGate(
       auth as any,
       { activeAccount$: account } as any,
@@ -132,6 +144,7 @@ describe("AgentAccessService", () => {
       providers: [
         { provide: AccountService, useValue: { activeAccount$: account } },
         { provide: AuthService, useValue: auth },
+        { provide: SyncService, useValue: { lastSync$: () => of(lastSync) } },
         { provide: CipherService, useValue: cipherService },
         { provide: DialogService, useValue: dialogService },
         { provide: AgentRequestGate, useValue: gate },
@@ -158,6 +171,62 @@ describe("AgentAccessService", () => {
   afterEach(() => {
     service.ngOnDestroy();
     jest.useRealTimers();
+  });
+
+  describe("operations", () => {
+    const statusRequest: AgentRequestKind = { type: "operation", op: "status", argsJson: "{}" };
+
+    it("answers status with the lock state and last sync, and no dialog", async () => {
+      send(statusRequest);
+      await flush();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(answer()).toEqual({
+        status: "approved",
+        resultJson: '{"locked":false,"lastSync":"2026-11-30T10:00:00.000Z"}',
+      });
+    });
+
+    it("answers status while the vault is locked, without asking to unlock", async () => {
+      status.next(AuthenticationStatus.Locked);
+      lastSync = null;
+      send(statusRequest);
+      await flush();
+
+      expect(answer()).toEqual({
+        status: "approved",
+        resultJson: '{"locked":true,"lastSync":null}',
+      });
+      expect(toast.showToast).not.toHaveBeenCalled();
+      expect(cipherService.getAllDecrypted).not.toHaveBeenCalled();
+    });
+
+    it("refuses status when agent access is off", async () => {
+      enabled.next(false);
+      send(statusRequest);
+      await flush();
+
+      expect(answer()).toEqual({ status: "denied" });
+    });
+
+    it.each([
+      ["unknown operation", { type: "operation", op: "nope", argsJson: "{}" }],
+      ["extra arguments", { type: "operation", op: "status", argsJson: '{"a":1}' }],
+      ["arguments that are not JSON", { type: "operation", op: "status", argsJson: "{" }],
+      ["arguments that are not an object", { type: "operation", op: "status", argsJson: "[]" }],
+    ] as [string, AgentRequestKind][])("answers error for %s", async (_, kind) => {
+      send(kind);
+      await flush();
+
+      expect(answer()).toEqual({ status: "error" });
+    });
+
+    it("never offers an operation's answer as a credential", async () => {
+      send(statusRequest);
+      await flush();
+
+      expect(answer().credential).toBeUndefined();
+    });
   });
 
   it("releases the payload the dialog showed once the user authorizes", async () => {
@@ -351,7 +420,7 @@ describe("AgentAccessService", () => {
     await flush();
 
     expect(dialogData(0).purpose).toEqual({ command: "gh pr list", env: {} });
-    expect(dialogData(1).purpose.env).toEqual({ GH_TOKEN: "password" });
+    expect(dialogData(1).purpose?.env).toEqual({ GH_TOKEN: "password" });
   });
 
   it("never remembers a reprompt item", async () => {
@@ -366,7 +435,7 @@ describe("AgentAccessService", () => {
     expect(dialogService.open).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
+  it.each<[string, CipherView[], AgentRequester, boolean]>([
     ["one match from a verified signer", [login("c1")], claude, true],
     ["several matches", [login("c1"), login("c2")], claude, false],
     [

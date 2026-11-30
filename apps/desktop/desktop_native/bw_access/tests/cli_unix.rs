@@ -99,7 +99,9 @@ fn stdout(output: &Output) -> &str {
 }
 
 fn credential_request(kind: RequestKind) -> (CredentialQuery, Option<Purpose>) {
-    let RequestKind::Credential { query, purpose } = kind;
+    let RequestKind::Credential { query, purpose } = kind else {
+        panic!("expected a credential request");
+    };
     (query, purpose)
 }
 

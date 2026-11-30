@@ -29,19 +29,36 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, ToastService } from "@bitwarden/components";
 
-export type AgentGateRequest<T> = {
+type AgentGateRequestBase<T> = {
   label: string; // logs only
   requestId?: number; // main's broker id; a re-send is ignored while the first is in flight
   enabled: Observable<boolean>; // waits for the first value; false refuses without touching the vault
   deadline: number; // epoch ms; bounds the unlock wait
-  unlock: { requiredMessage: string; timeoutMessage?: string }; // i18n keys; no timeoutMessage = silent timeout
   refused: T; // disabled, failures, account gone after unlock
   locked?: T; // still locked at the deadline; defaults to refused
   expired?: T; // deadline passed before handle(); defaults to refused
   expiredMessage?: string; // i18n key; toast when a request waited in the queue until its deadline
-  handle: (userId: UserId, signal: AbortSignal) => Promise<T>; // aborted by cancelAll()
   respond: (answer: T) => Promise<void>; // called exactly once per request
 };
+
+type UnlockedRequest<T> = AgentGateRequestBase<T> & {
+  unlock: { requiredMessage: string; timeoutMessage?: string }; // i18n keys; no timeoutMessage = silent timeout
+  handle: (userId: UserId, signal: AbortSignal) => Promise<T>; // aborted by cancelAll()
+};
+
+// Answers whether or not the vault is unlocked, so there is no unlock wait and no queue: the
+// handler must open no dialog and read nothing the lock protects. userId is the active account,
+// if there is one.
+type OpenRequest<T> = AgentGateRequestBase<T> & {
+  unlock?: undefined;
+  handle: (userId: UserId | undefined, signal: AbortSignal) => Promise<T>;
+};
+
+export type AgentGateRequest<T> = UnlockedRequest<T> | OpenRequest<T>;
+
+function isOpen<T>(request: AgentGateRequest<T>): request is OpenRequest<T> {
+  return request.unlock == null;
+}
 
 // Unlock, remember-until-lock and approval stages shared by the desktop agents.
 @Injectable({ providedIn: "root" })
@@ -166,6 +183,10 @@ export class AgentRequestGate implements OnDestroy {
       return request.refused;
     }
 
+    if (isOpen(request)) {
+      return this.withoutUnlock(request, signal);
+    }
+
     let userId: UserId | undefined;
     try {
       userId = await this.unlockedUserId(request.unlock, request.deadline);
@@ -203,6 +224,14 @@ export class AgentRequestGate implements OnDestroy {
       }
       return request.handle(userId, signal);
     });
+  }
+
+  private async withoutUnlock<T>(request: OpenRequest<T>, signal: AbortSignal): Promise<T> {
+    if (signal.aborted || Date.now() >= request.deadline) {
+      return signal.aborted ? request.refused : (request.expired ?? request.refused);
+    }
+    const account = await firstValueFrom(this.accountService.activeAccount$.pipe(take(1)));
+    return request.handle(account?.id, signal);
   }
 
   private unlockedUserId(

@@ -6,16 +6,37 @@
 //! ```text
 //! -> {"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"}}
 //! <- {"v":1,"type":"credential-response","requestId":"r1","status":"approved","credential":{...}}
+//!
+//! -> {"v":1,"type":"operation","requestId":"r2","op":"status","args":{}}
+//! <- {"v":1,"type":"operation-response","requestId":"r2","status":"approved","result":"{...}"}
 //! ```
 
 use std::{collections::BTreeMap, fmt};
 
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 pub const PROTOCOL_VERSION: u32 = 1;
 
 /// Bounds a request line so a client cannot make the agent buffer without limit.
-pub(crate) const MAX_REQUEST_LEN: usize = 64 * 1024;
+pub const MAX_REQUEST_LEN: usize = 64 * 1024;
+
+/// Bounds an operation result. A larger one is replaced by [`TRUNCATED_RESULT`], because cutting
+/// JSON text short would leave the client with something it cannot parse.
+pub const MAX_RESULT_LEN: usize = 256 * 1024;
+
+pub const TRUNCATED_RESULT: &str = r#"{"truncated":true}"#;
+
+/// Longest operation name; they are short snake_case identifiers.
+const MAX_OP_LEN: usize = 64;
+
+/// The operations this build accepts. The desktop app maps each to a handler; the transport only
+/// checks the name, never the arguments.
+pub const OPERATIONS: &[&str] = &["status"];
+
+/// What a desktop app answers to a request it cannot parse, which includes a request kind that
+/// only a newer app knows.
+pub const MALFORMED: &str = "malformed request";
 
 #[derive(Debug, Deserialize)]
 pub struct Envelope {
@@ -34,13 +55,47 @@ pub enum Request {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         purpose: Option<Purpose>,
     },
+    /// A vault operation by name. The desktop app validates `args` for that operation.
+    Operation {
+        #[serde(rename = "requestId")]
+        request_id: String,
+        op: String,
+        #[serde(default)]
+        args: Arguments,
+    },
 }
 
 impl Request {
     pub fn request_id(&self) -> &str {
         match self {
-            Self::CredentialRequest { request_id, .. } => request_id,
+            Self::CredentialRequest { request_id, .. } | Self::Operation { request_id, .. } => {
+                request_id
+            }
         }
+    }
+}
+
+/// The arguments object of an operation. It can hold values a model supplied (a new password,
+/// say), so `Debug` shows the keys only.
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Arguments(Map<String, Value>);
+
+impl Arguments {
+    pub fn into_map(self) -> Map<String, Value> {
+        self.0
+    }
+}
+
+impl From<Map<String, Value>> for Arguments {
+    fn from(map: Map<String, Value>) -> Self {
+        Self(map)
+    }
+}
+
+impl fmt::Debug for Arguments {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_list().entries(self.0.keys()).finish()
     }
 }
 
@@ -116,6 +171,8 @@ pub enum Status {
     Locked,
     Timeout,
     Error,
+    /// The user turned off what this operation needs in the desktop app's settings.
+    Disabled,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -127,6 +184,17 @@ pub enum Response {
         status: Status,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         credential: Option<CredentialData>,
+        /// Never contains vault data.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        error: Option<String>,
+    },
+    OperationResponse {
+        #[serde(rename = "requestId")]
+        request_id: String,
+        status: Status,
+        /// JSON text of at most [`MAX_RESULT_LEN`] bytes. Never carries a secret value.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        result: Option<String>,
         /// Never contains vault data.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         error: Option<String>,
@@ -149,16 +217,29 @@ pub(crate) fn parse_request(line: &str) -> Result<Request, &'static str> {
         v: u32,
     }
 
-    let Version { v } = serde_json::from_str(line).map_err(|_| "malformed request")?;
+    let Version { v } = serde_json::from_str(line).map_err(|_| MALFORMED)?;
     if v != PROTOCOL_VERSION {
         return Err("unsupported protocol version; expected v1");
     }
 
-    let Envelope { request, .. } = serde_json::from_str(line).map_err(|_| "malformed request")?;
+    let Envelope { request, .. } = serde_json::from_str(line).map_err(|_| MALFORMED)?;
     match &request {
         Request::CredentialRequest { query, .. } => {
             if query.value().trim().is_empty() {
                 return Err("the query must not be empty");
+            }
+        }
+        Request::Operation { op, .. } => {
+            let well_formed = !op.is_empty()
+                && op.len() <= MAX_OP_LEN
+                && op
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+            if !well_formed {
+                return Err("invalid operation name");
+            }
+            if !OPERATIONS.contains(&op.as_str()) {
+                return Err("unknown operation");
             }
         }
     }
@@ -178,7 +259,10 @@ mod tests {
         assert_eq!(envelope.v, PROTOCOL_VERSION);
         let Request::CredentialRequest {
             request_id, query, ..
-        } = envelope.request;
+        } = envelope.request
+        else {
+            panic!("expected a credential request");
+        };
         assert_eq!(request_id, "r1");
         assert_eq!(query, CredentialQuery::Domain("github.com".into()));
     }
@@ -202,7 +286,9 @@ mod tests {
     fn test_parses_purpose() {
         let raw = r#"{"v":1,"type":"credential-request","requestId":"r1","query":{"id":"x"},"purpose":{"command":"gh pr create","env":{"GH_TOKEN":"password"},"fields":["password"]}}"#;
 
-        let Request::CredentialRequest { purpose, .. } = parse_request(raw).unwrap();
+        let Request::CredentialRequest { purpose, .. } = parse_request(raw).unwrap() else {
+            panic!("expected a credential request");
+        };
 
         let purpose = purpose.unwrap();
         assert_eq!(purpose.command.as_deref(), Some("gh pr create"));
@@ -235,6 +321,103 @@ mod tests {
     }
 
     #[test]
+    fn test_parses_operation() {
+        let raw = r#"{"v":1,"type":"operation","requestId":"r1","op":"status","args":{"a":1}}"#;
+
+        let Request::Operation {
+            request_id,
+            op,
+            args,
+        } = parse_request(raw).unwrap()
+        else {
+            panic!("expected an operation");
+        };
+
+        assert_eq!((request_id.as_str(), op.as_str()), ("r1", "status"));
+        assert_eq!(args.into_map()["a"], 1);
+    }
+
+    #[test]
+    fn test_operation_args_default_to_empty() {
+        let raw = r#"{"v":1,"type":"operation","requestId":"r1","op":"status"}"#;
+
+        let Request::Operation { args, .. } = parse_request(raw).unwrap() else {
+            panic!("expected an operation");
+        };
+
+        assert!(args.into_map().is_empty());
+    }
+
+    #[test]
+    fn test_rejects_bad_operations_with_fixed_messages() {
+        let long = "a".repeat(65);
+        for (op, error) in [
+            ("\"\"", "invalid operation name"),
+            ("\"Status\"", "invalid operation name"),
+            ("\"sta tus\"", "invalid operation name"),
+            ("\"status\\u0000\"", "invalid operation name"),
+            (&format!("\"{long}\""), "invalid operation name"),
+            ("\"rm_rf\"", "unknown operation"),
+        ] {
+            let raw = format!(r#"{{"v":1,"type":"operation","requestId":"r","op":{op}}}"#);
+
+            assert_eq!(parse_request(&raw).unwrap_err(), error, "for {raw}");
+        }
+        for raw in [
+            r#"{"v":1,"type":"operation","requestId":"r","op":"status","args":[]}"#,
+            r#"{"v":1,"type":"operation","requestId":"r","op":"status","args":"x"}"#,
+            r#"{"v":1,"type":"operation","requestId":"r","op":7}"#,
+            r#"{"v":1,"type":"operation","op":"status"}"#,
+        ] {
+            assert_eq!(parse_request(raw).unwrap_err(), MALFORMED, "for {raw}");
+        }
+    }
+
+    #[test]
+    fn test_every_listed_operation_has_a_valid_name() {
+        for op in OPERATIONS {
+            let raw = format!(r#"{{"v":1,"type":"operation","requestId":"r","op":"{op}"}}"#);
+
+            assert!(parse_request(&raw).is_ok(), "{op}");
+        }
+    }
+
+    #[test]
+    fn test_operation_response_serialization() {
+        let response = Response::OperationResponse {
+            request_id: "r1".into(),
+            status: Status::Disabled,
+            result: None,
+            error: None,
+        };
+        let json = serde_json::to_string(&Versioned {
+            v: PROTOCOL_VERSION,
+            response: &response,
+        })
+        .unwrap();
+        assert_eq!(
+            json,
+            r#"{"v":1,"type":"operation-response","requestId":"r1","status":"disabled"}"#
+        );
+
+        let response = Response::OperationResponse {
+            request_id: "r1".into(),
+            status: Status::Approved,
+            result: Some(r#"{"locked":false}"#.into()),
+            error: None,
+        };
+        let json = serde_json::to_string(&Versioned {
+            v: PROTOCOL_VERSION,
+            response: &response,
+        })
+        .unwrap();
+        assert_eq!(
+            json,
+            r#"{"v":1,"type":"operation-response","requestId":"r1","status":"approved","result":"{\"locked\":false}"}"#
+        );
+    }
+
+    #[test]
     fn test_ignores_unknown_fields() {
         let raw = r#"{"v":1,"type":"credential-request","requestId":"r","query":{"domain":"a.com"},"x":1,"client":"y"}"#;
 
@@ -259,6 +442,19 @@ mod tests {
         assert_eq!(
             json,
             r#"{"v":1,"type":"credential-response","requestId":"r1","status":"denied"}"#
+        );
+    }
+
+    #[test]
+    fn test_arguments_debug_shows_keys_only() {
+        let raw = r#"{"v":1,"type":"operation","requestId":"r","op":"status","args":{"password":"hunter2"}}"#;
+
+        let request = parse_request(raw).unwrap();
+
+        let debug = format!("{request:?}");
+        assert!(
+            debug.contains("password") && !debug.contains("hunter2"),
+            "{debug}"
         );
     }
 

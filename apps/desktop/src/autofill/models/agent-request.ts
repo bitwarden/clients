@@ -6,6 +6,9 @@ export const AgentOutcomeStatus = Object.freeze({
   NotFound: "notFound",
   Locked: "locked",
   Timeout: "timeout",
+  Error: "error",
+  /** What the operation needs is turned off in the desktop app's settings. */
+  Disabled: "disabled",
 } as const);
 export type AgentOutcomeStatus = (typeof AgentOutcomeStatus)[keyof typeof AgentOutcomeStatus];
 
@@ -52,7 +55,14 @@ export type AgentCredentialRequestKind = {
   purpose?: AgentPurpose;
 };
 
-export type AgentRequestKind = AgentCredentialRequestKind;
+/** A vault operation by name; `argsJson` is the JSON text of its arguments object. */
+export type AgentOperationRequestKind = {
+  type: "operation";
+  op: string;
+  argsJson: string;
+};
+
+export type AgentRequestKind = AgentCredentialRequestKind | AgentOperationRequestKind;
 
 export type AgentRequest<K extends AgentRequestKind = AgentRequestKind> = {
   /** Main's broker id. */
@@ -73,4 +83,9 @@ export type AgentCredential = {
   credentialId?: string;
 };
 
-export type AgentOutcome = { status: AgentOutcomeStatus; credential?: AgentCredential };
+export type AgentOutcome = {
+  status: AgentOutcomeStatus;
+  credential?: AgentCredential;
+  /** JSON text of an approved operation's result. It never holds a secret value. */
+  resultJson?: string;
+};

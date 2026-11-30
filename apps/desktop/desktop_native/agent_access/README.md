@@ -37,11 +37,44 @@ One JSON line in, one out, then the connection closes.
 ```
 
 - `query` is `{"domain"}`, `{"id"}` or `{"search"}`.
-- `status` is `approved | denied | notFound | locked | timeout | error`.
+- `status` is `approved | denied | notFound | locked | timeout | error | disabled`. `disabled`
+  means the user turned off what the request needs in the app's settings.
 - `purpose` (`command`, `env`, `fields`) is client-reported. `command` and `env` are display-only,
   and `env` is shown only when the peer is the bundled `bw-access`. `fields` (`username`,
   `password`, `totp`) narrows what the app releases and is listed in the dialog; leave it out to
   ask for every field. `notes` is never sent.
+
+### Operations
+
+An operation asks the app to do something in the vault by name, instead of releasing a login. The
+transport is generic: it checks the envelope and the app does the rest.
+
+```jsonc
+{"v":1,"type":"operation","requestId":"3a91","op":"status","args":{}}
+{"v":1,"type":"operation-response","requestId":"3a91","status":"approved","result":"{\"locked\":false,\"lastSync\":null}"}
+```
+
+- `op` is 1 to 64 characters of `a-z`, `0-9` and `_`, and must be in the operations the build
+  lists (`protocol::OPERATIONS`). Otherwise the one-line error response is `invalid operation
+  name` or `unknown operation`. The app, not this crate, validates `args` for each operation.
+- `args` is a JSON object and defaults to `{}`. Anything else is `malformed request`. Its `Debug`
+  output shows the keys only, because it can hold values a model supplied.
+- `result` is JSON text, sent only with `approved`. It never carries a secret value; the app builds
+  it from an allowlist. A result that is not JSON becomes `error`. A result over `MAX_RESULT_LEN`
+  (256 KiB) is replaced by `{"truncated":true}`, because cutting JSON short would break it.
+  Operations that list things page their output to stay under that.
+- A refusal carries no `result`. `error`, when present, is a fixed string that never contains
+  vault data.
+- An app that predates operations answers `malformed request`, which `bw-access` turns into "update
+  the Bitwarden desktop app". The protocol version stays 1: the change only adds a request kind.
+- Budget: operations share the router's 60 second budget, which covers an unlock wait, approval and
+  execution. The app begins a write only while enough of the request's deadline remains for its
+  server call, and otherwise answers `timeout` having written nothing. A server call slower than
+  that reserve can still finish after the client has been told `timeout`, and its result is
+  dropped. Edits and restores converge when repeated. Creates, moves and deletes do not, so after
+  a `timeout` for one, check the vault before repeating it.
+- Operations that need no approval (`status`) are answered while the vault is locked, ahead of any
+  open dialog.
 
 ## Client
 
@@ -59,9 +92,17 @@ $ printf '%s\n' '{"v":1,"type":"credential-request","requestId":"1","query":{"do
 
 `run` redacts the released secrets from the command's output.
 
-`mcp` is a stdio MCP server (newline-delimited JSON-RPC, protocol 2024-11-05 to 2025-11-25) with
-one tool, `run_with_credential` (`run`, output captured, 1 MiB per stream). No tool result carries
-a secret value. Closing stdin exits and kills commands still running.
+`mcp` is a stdio MCP server (newline-delimited JSON-RPC, protocol 2024-11-05 to 2025-11-25). A
+static table in `bw_access/src/mcp.rs` lists its tools with their schemas and read-only,
+destructive and idempotent hints, and drives both `tools/list` and dispatch:
+
+- `run_with_credential` (`run`, output captured, 1 MiB per stream)
+- `status`, an operation that reports `{locked, lastSync}` and opens no dialog
+
+No tool result carries a secret value. As a second check, `mcp` withholds any operation result with
+a secret-named key (`password`, `totp`, `notes`, `fields`, `accessUrl`, `key`, `privateKey`,
+`cardNumber`, `code`, `ssn`) at any depth; the app's own allowlist is the primary control. Closing
+stdin exits and kills commands still running.
 
 ## Connecting an agent
 

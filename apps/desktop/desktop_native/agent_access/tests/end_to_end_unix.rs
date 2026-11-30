@@ -82,7 +82,9 @@ async fn test_serves_a_granted_credential() {
 #[serial_test::serial]
 async fn test_forwards_query_purpose_and_requester() {
     fn check(request: AgentRequest) -> Outcome {
-        let RequestKind::Credential { query, purpose } = request.kind;
+        let RequestKind::Credential { query, purpose } = request.kind else {
+            panic!("expected a credential request");
+        };
         assert_eq!(query, CredentialQuery::Domain("github.com".into()));
         assert_eq!(
             purpose.and_then(|p| p.command).as_deref(),
@@ -98,6 +100,68 @@ async fn test_forwards_query_purpose_and_requester() {
     assert_eq!(
         response,
         r#"{"v":1,"type":"credential-response","requestId":"r1","status":"notFound"}"#
+    );
+}
+
+const STATUS: &str = r#"{"v":1,"type":"operation","requestId":"o1","op":"status","args":{"a":1}}"#;
+
+#[tokio::test]
+#[serial_test::serial]
+async fn test_serves_an_operation_result() {
+    fn check(request: AgentRequest) -> Outcome {
+        let RequestKind::Operation { op, args } = request.kind else {
+            panic!("expected an operation");
+        };
+        assert_eq!(op, "status");
+        assert_eq!(args.into_map()["a"], 1);
+        assert_eq!(request.requester.chain[0].pid, std::process::id());
+        Outcome::Result(r#"{"locked":false}"#.into())
+    }
+    let (_agent, path) = start_agent("operation", check);
+
+    let response = round_trip(&path, STATUS).await;
+
+    assert_eq!(
+        response,
+        r#"{"v":1,"type":"operation-response","requestId":"o1","status":"approved","result":"{\"locked\":false}"}"#
+    );
+}
+
+#[tokio::test]
+#[serial_test::serial]
+async fn test_operation_refusals_carry_no_result() {
+    for (name, answer, status) in [
+        ("op-denied", (|_| Outcome::Denied) as fn(_) -> _, "denied"),
+        ("op-disabled", |_| Outcome::Disabled, "disabled"),
+        ("op-empty", |_| Outcome::Approved(None), "error"),
+    ] {
+        let (_agent, path) = start_agent(name, answer);
+
+        let response = round_trip(&path, STATUS).await;
+
+        assert_eq!(
+            response,
+            format!(
+                r#"{{"v":1,"type":"operation-response","requestId":"o1","status":"{status}"}}"#
+            )
+        );
+    }
+}
+
+#[tokio::test]
+#[serial_test::serial]
+async fn test_unknown_operations_get_a_fixed_error() {
+    let (_agent, path) = start_agent("unknown-op", granted);
+
+    let response = round_trip(
+        &path,
+        r#"{"v":1,"type":"operation","requestId":"o1","op":"drop_tables"}"#,
+    )
+    .await;
+
+    assert_eq!(
+        response,
+        r#"{"v":1,"type":"error","status":"error","error":"unknown operation"}"#
     );
 }
 

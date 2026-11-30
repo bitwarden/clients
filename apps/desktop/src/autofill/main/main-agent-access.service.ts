@@ -112,16 +112,21 @@ async function clientSetup(): Promise<AgentClientSetup> {
   return { status: found ? "found" : "notFound", path, windows, socketPath };
 }
 
-function toNative({ status, credential }: AgentOutcome): agent_access.AgentOutcome {
+/** Only an approved outcome carries a payload; the renderer's other answers never get one through. */
+function toNative({ status, credential, resultJson }: AgentOutcome): agent_access.AgentOutcome {
   switch (status) {
     case AgentOutcomeStatus.Approved:
-      return { status: agent_access.OutcomeStatus.Approved, credential };
+      return { status: agent_access.OutcomeStatus.Approved, credential, resultJson };
     case AgentOutcomeStatus.NotFound:
       return { status: agent_access.OutcomeStatus.NotFound };
     case AgentOutcomeStatus.Locked:
       return { status: agent_access.OutcomeStatus.Locked };
     case AgentOutcomeStatus.Timeout:
       return { status: agent_access.OutcomeStatus.Timeout };
+    case AgentOutcomeStatus.Error:
+      return { status: agent_access.OutcomeStatus.Error };
+    case AgentOutcomeStatus.Disabled:
+      return { status: agent_access.OutcomeStatus.Disabled };
     default:
       return { status: agent_access.OutcomeStatus.Denied };
   }

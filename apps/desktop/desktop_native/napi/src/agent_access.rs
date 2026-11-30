@@ -27,6 +27,8 @@ pub mod agent_access {
             query: CredentialQuery,
             purpose: Option<Purpose>,
         },
+        /// A vault operation. The renderer validates `args_json` for `op`.
+        Operation { op: String, args_json: String },
     }
 
     /// Exactly one field is set, as on the wire.
@@ -100,6 +102,8 @@ pub mod agent_access {
         pub status: OutcomeStatus,
         /// Only for an approved credential request.
         pub credential: Option<Credential>,
+        /// Only for an approved operation: JSON text that carries no secret value.
+        pub result_json: Option<String>,
     }
 
     #[napi(string_enum = "camelCase")]
@@ -110,6 +114,7 @@ pub mod agent_access {
         Locked,
         Timeout,
         Error,
+        Disabled,
     }
 
     #[napi(object)]
@@ -192,6 +197,11 @@ pub mod agent_access {
                         fields: p.fields,
                     }),
                 },
+                RequestKind::Operation { op, args } => AgentRequestKind::Operation {
+                    op,
+                    // A map of JSON values always serializes.
+                    args_json: serde_json::Value::Object(args.into_map()).to_string(),
+                },
             };
             let deadline = request
                 .deadline
@@ -266,22 +276,114 @@ pub mod agent_access {
     impl From<AgentOutcome> for Outcome {
         fn from(outcome: AgentOutcome) -> Self {
             match outcome.status {
-                OutcomeStatus::Approved => {
-                    Outcome::Approved(outcome.credential.map(|c| protocol::CredentialData {
-                        username: c.username,
-                        password: c.password,
-                        totp: c.totp,
-                        uri: c.uri,
-                        credential_id: c.credential_id,
-                        domain: None,
-                    }))
-                }
+                OutcomeStatus::Approved => match outcome.result_json {
+                    Some(result) => Outcome::Result(result),
+                    None => {
+                        Outcome::Approved(outcome.credential.map(|c| protocol::CredentialData {
+                            username: c.username,
+                            password: c.password,
+                            totp: c.totp,
+                            uri: c.uri,
+                            credential_id: c.credential_id,
+                            domain: None,
+                        }))
+                    }
+                },
                 OutcomeStatus::Denied => Outcome::Denied,
                 OutcomeStatus::NotFound => Outcome::NotFound,
                 OutcomeStatus::Locked => Outcome::Locked,
                 OutcomeStatus::Timeout => Outcome::Timeout,
                 OutcomeStatus::Error => Outcome::Error,
+                OutcomeStatus::Disabled => Outcome::Disabled,
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use agent_access::{requester, AgentRequest as RoutedRequest, Outcome, RequestKind};
+
+    use super::agent_access::*;
+
+    fn outcome(status: OutcomeStatus, result_json: Option<&str>) -> AgentOutcome {
+        AgentOutcome {
+            status,
+            credential: None,
+            result_json: result_json.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn test_an_approved_result_becomes_a_result_outcome() {
+        let converted: Outcome = outcome(OutcomeStatus::Approved, Some("{}")).into();
+
+        assert!(matches!(converted, Outcome::Result(result) if result == "{}"));
+    }
+
+    #[test]
+    fn test_a_refusal_drops_any_result() {
+        let converted: Outcome = outcome(OutcomeStatus::Denied, Some("{}")).into();
+
+        assert!(matches!(converted, Outcome::Denied));
+    }
+
+    #[test]
+    fn test_disabled_converts() {
+        let converted: Outcome = outcome(OutcomeStatus::Disabled, None).into();
+
+        assert!(matches!(converted, Outcome::Disabled));
+    }
+
+    #[test]
+    fn test_an_approved_credential_still_converts() {
+        let mut approved = outcome(OutcomeStatus::Approved, None);
+        approved.credential = Some(Credential {
+            username: Some("me".into()),
+            password: None,
+            totp: None,
+            uri: None,
+            credential_id: Some("id".into()),
+        });
+
+        let converted: Outcome = approved.into();
+
+        assert!(
+            matches!(converted, Outcome::Approved(Some(c)) if c.credential_id.as_deref() == Some("id"))
+        );
+    }
+
+    #[test]
+    fn test_an_operation_request_carries_its_arguments_as_json() {
+        let args = serde_json::json!({ "a": [1] })
+            .as_object()
+            .cloned()
+            .unwrap();
+        let routed = RoutedRequest {
+            request_id: "r".into(),
+            kind: RequestKind::Operation {
+                op: "status".into(),
+                args: args.into(),
+            },
+            requester: requester::Requester {
+                app: requester::App {
+                    name: "t".into(),
+                    pid: 1,
+                    exe: None,
+                    signer: None,
+                },
+                chain: vec![],
+                bundled_cli: false,
+                agent: None,
+            },
+            deadline: std::time::SystemTime::now(),
+        };
+
+        let AgentRequestKind::Operation { op, args_json } = AgentRequest::from(routed).kind else {
+            panic!("expected an operation");
+        };
+
+        assert_eq!(op, "status");
+        assert_eq!(args_json, r#"{"a":[1]}"#);
     }
 }

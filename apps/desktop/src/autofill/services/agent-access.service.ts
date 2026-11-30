@@ -28,19 +28,21 @@ import {
   AgentOutcomeStatus,
   AgentPurpose,
   AgentCredentialRequestKind,
+  AgentOperationRequestKind,
   AgentRequest,
   AgentRequester,
   verifiedSigner,
 } from "../models/agent-request";
 import { AGENT_ACCESS_IPC_CHANNELS } from "../models/ipc-channels";
 
-import { AgentRequestGate } from "./agent-request-gate.service";
+import { AgentOperationService } from "./agent-ops/agent-operation.service";
+import { AgentGateRequest, AgentRequestGate } from "./agent-request-gate.service";
 
 const MAX_CANDIDATES = 10;
 
 type Release = { cipher: CipherView; fields: AgentCredentialField[] };
 
-/** Answers local agent requests for logins through the shared gate. */
+/** Answers local agent requests, for logins and for vault operations, through the shared gate. */
 @Injectable({ providedIn: "root" })
 export class AgentAccessService implements OnDestroy {
   private readonly accountService = inject(AccountService);
@@ -51,6 +53,7 @@ export class AgentAccessService implements OnDestroy {
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
   private readonly messageListener = inject(MessageListener);
+  private readonly operations = inject(AgentOperationService);
   private readonly passwordRepromptService = inject(PasswordRepromptService);
   private readonly settings = inject(DesktopSettingsService);
   private readonly toastService = inject(ToastService);
@@ -61,24 +64,7 @@ export class AgentAccessService implements OnDestroy {
     this.messageListener
       .messages$(new CommandDefinition<AgentRequest>(AGENT_ACCESS_IPC_CHANNELS.REQUEST))
       .pipe(
-        mergeMap((request) =>
-          this.gate.run<AgentOutcome>({
-            label: `agent ${request.kind.type} request`,
-            requestId: request.requestId,
-            enabled: this.settings.agentAccessEnabled$,
-            deadline: request.deadline,
-            unlock: {
-              requiredMessage: "agentAccessUnlockRequired",
-              timeoutMessage: "agentAccessUnlockTimeout",
-            },
-            refused: { status: AgentOutcomeStatus.Denied },
-            locked: { status: AgentOutcomeStatus.Locked },
-            expired: { status: AgentOutcomeStatus.Timeout },
-            expiredMessage: "agentAccessRequestExpired",
-            handle: (userId, signal) => this.handle(request, userId, signal),
-            respond: (outcome) => ipc.autofill.agentAccess.respond(request.requestId, outcome),
-          }),
-        ),
+        mergeMap((request) => this.gate.run<AgentOutcome>(this.gateRequest(request))),
         takeUntil(this.destroy$),
       )
       .subscribe();
@@ -126,6 +112,37 @@ export class AgentAccessService implements OnDestroy {
     await this.settings.setAgentAccessEnabled(false);
   }
 
+  private gateRequest(request: AgentRequest): AgentGateRequest<AgentOutcome> {
+    const common = {
+      label: `agent ${request.kind.type} request`,
+      requestId: request.requestId,
+      enabled: this.settings.agentAccessEnabled$,
+      deadline: request.deadline,
+      refused: { status: AgentOutcomeStatus.Denied },
+      locked: { status: AgentOutcomeStatus.Locked },
+      expired: { status: AgentOutcomeStatus.Timeout },
+      expiredMessage: "agentAccessRequestExpired",
+      respond: (outcome: AgentOutcome) =>
+        ipc.autofill.agentAccess.respond(request.requestId, outcome),
+    };
+
+    if (request.kind.type === "operation" && !this.operations.requiresUnlock(request.kind.op)) {
+      const operation = request as AgentRequest<AgentOperationRequestKind>;
+      return {
+        ...common,
+        handle: (userId, signal) => this.operations.run(operation, userId, signal),
+      };
+    }
+    return {
+      ...common,
+      unlock: {
+        requiredMessage: "agentAccessUnlockRequired",
+        timeoutMessage: "agentAccessUnlockTimeout",
+      },
+      handle: (userId, signal) => this.handle(request, userId, signal),
+    };
+  }
+
   private async handle(
     request: AgentRequest,
     userId: UserId,
@@ -135,6 +152,12 @@ export class AgentAccessService implements OnDestroy {
       case "credential":
         return this.handleCredential(
           request as AgentRequest<AgentCredentialRequestKind>,
+          userId,
+          signal,
+        );
+      case "operation":
+        return this.operations.run(
+          request as AgentRequest<AgentOperationRequestKind>,
           userId,
           signal,
         );

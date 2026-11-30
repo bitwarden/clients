@@ -41,6 +41,7 @@ jest.mock("@bitwarden/desktop-napi", () => ({
       Locked: "locked",
       Timeout: "timeout",
       Error: "error",
+      Disabled: "disabled",
     },
   },
 }));
@@ -96,6 +97,8 @@ describe("MainAgentAccessService", () => {
       ["locked", "locked"],
       ["timeout", "timeout"],
       ["denied", "denied"],
+      ["error", "error"],
+      ["disabled", "disabled"],
       ["bogus", "denied"],
     ])("maps renderer outcome %s to native %s", async (sent, expected) => {
       const { pending, requestId } = ask();
@@ -115,6 +118,51 @@ describe("MainAgentAccessService", () => {
       );
 
       await expect(pending).resolves.toEqual({ status: "approved", credential });
+    });
+
+    describe("operations", () => {
+      const askOperation = () => {
+        const pending = service.answer(
+          request({ type: "operation", op: "status", argsJson: "{}" }),
+        );
+        const { requestId } = messaging.send.mock.calls.at(-1)![1] as { requestId: number };
+        return { pending, requestId };
+      };
+
+      it("returns the result only on approval", async () => {
+        const resultJson = '{"locked":false}';
+        const { pending, requestId } = askOperation();
+
+        await handlers.get("agentaccess.response")!(
+          {},
+          { requestId, outcome: { status: "approved", resultJson } },
+        );
+
+        await expect(pending).resolves.toEqual({ status: "approved", resultJson });
+      });
+
+      it.each(["denied", "notFound", "locked", "timeout", "error", "disabled", "bogus"])(
+        "drops a result and a credential sent with %s",
+        async (status) => {
+          const { pending, requestId } = askOperation();
+          const outcome = { status, resultJson: '{"x":1}', credential: { password: "p" } };
+
+          await handlers.get("agentaccess.response")!({}, { requestId, outcome });
+
+          const native = await pending;
+          expect(native).not.toHaveProperty("resultJson");
+          expect(native).not.toHaveProperty("credential");
+        },
+      );
+
+      it("sends the operation to the renderer with its arguments", () => {
+        askOperation();
+
+        expect(messaging.send).toHaveBeenLastCalledWith(
+          "agentaccess.request",
+          expect.objectContaining({ kind: { type: "operation", op: "status", argsJson: "{}" } }),
+        );
+      });
     });
 
     it("answers timeout when the renderer never responds", async () => {

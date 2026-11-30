@@ -3,9 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use agent_access::protocol::{CredentialQuery, Status};
+use agent_access::protocol::{Arguments, CredentialQuery, Status};
 use anyhow::Result;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use tokio::{
     io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader},
     task::JoinSet,
@@ -13,7 +13,7 @@ use tokio::{
 
 use crate::{
     cli::Field,
-    client::{self, Refused},
+    client::{self, Refused, TooLarge},
     run,
 };
 
@@ -22,9 +22,26 @@ const VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-
 
 const INSTRUCTIONS: &str = "\
 These tools reach the user's Bitwarden vault through the Bitwarden desktop app, which must be \
-running. Each call opens a dialog there and waits, up to a minute, for the user to approve or deny \
-it. Secret values never come back to you: run_with_credential puts a login into a command's \
-environment and returns the command's output with those values replaced by [redacted].";
+running. Most calls open a dialog there and wait, up to a minute, for the user to approve or deny \
+it; status opens none. Secret values never come back to you: run_with_credential puts a login into \
+a command's environment and returns the command's output with those values replaced by \
+[redacted].";
+
+/// Result keys that name a secret. A desktop app should never send them; a result that has one is
+/// withheld in case it does. Compared case-insensitively, at any depth. This backs up the
+/// desktop app's own projection and is not the control that keeps secrets out.
+const DENIED_KEYS: [&str; 10] = [
+    "password",
+    "totp",
+    "notes",
+    "fields",
+    "accessurl",
+    "key",
+    "privatekey",
+    "cardnumber",
+    "code",
+    "ssn",
+];
 
 const PARSE_ERROR: i64 = -32700;
 const INVALID_REQUEST: i64 = -32600;
@@ -37,7 +54,56 @@ enum Call {
         env: BTreeMap<String, Field>,
         command: Vec<String>,
     },
+    Op {
+        op: &'static str,
+        args: Arguments,
+    },
 }
+
+enum Kind {
+    Run,
+    /// Forwarded to the desktop app by this operation name.
+    Op(&'static str),
+}
+
+/// What `tools/list` shows and `tools/call` dispatches on. The desktop app decides whether a
+/// call is allowed; the hints only describe it to the client.
+struct Tool {
+    name: &'static str,
+    description: &'static str,
+    schema: fn() -> Value,
+    read_only: bool,
+    destructive: bool,
+    idempotent: bool,
+    open_world: bool,
+    kind: Kind,
+}
+
+static TOOLS: [Tool; 2] = [
+    Tool {
+        name: "run_with_credential",
+        description: "Run a command with a login from the user's Bitwarden vault in its \
+            environment. Returns JSON {exitCode, stdout, stderr}, with the login's secrets \
+            replaced by [redacted]. Give exactly one of domain, id or search.",
+        schema: run_schema,
+        read_only: false,
+        destructive: true,
+        idempotent: false,
+        open_world: true,
+        kind: Kind::Run,
+    },
+    Tool {
+        name: "status",
+        description: "Whether the user's Bitwarden vault is locked, and when it last synced. \
+            Returns JSON {locked, lastSync}. Works while the vault is locked and opens no dialog.",
+        schema: no_arguments_schema,
+        read_only: true,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("status"),
+    },
+];
 
 /// Until stdin closes. Each tool call runs on its own task, so a pending approval blocks nothing.
 pub async fn serve(
@@ -86,9 +152,15 @@ fn dispatch(line: &str, calls: &mut JoinSet<Value>) -> Option<Value> {
         "ping" => json!({}),
         "tools/list" => json!({ "tools": tools() }),
         "tools/call" => {
-            let call = match params["name"].as_str() {
-                Some("run_with_credential") => parse_run(&params["arguments"]),
-                _ => return Some(error(id, INVALID_PARAMS, "Unknown tool")),
+            let Some(tool) = TOOLS
+                .iter()
+                .find(|tool| params["name"].as_str() == Some(tool.name))
+            else {
+                return Some(error(id, INVALID_PARAMS, "Unknown tool"));
+            };
+            let call = match tool.kind {
+                Kind::Run => parse_run(&params["arguments"]),
+                Kind::Op(op) => parse_op(op, &params["arguments"]),
             };
             match call {
                 Ok(call) => {
@@ -117,45 +189,73 @@ fn initialize(params: &Value) -> Value {
     })
 }
 
-// No top-level oneOf: the Claude API rejects it in tool schemas.
 fn tools() -> Value {
-    json!([
-        {
-            "name": "run_with_credential",
-            "description": "Run a command with a login from the user's Bitwarden vault in its \
-                environment. Returns JSON {exitCode, stdout, stderr}, with the login's secrets \
-                replaced by [redacted]. Give exactly one of domain, id or search.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "domain": {
-                        "type": "string",
-                        "description": "Website of the login, e.g. github.com"
-                    },
-                    "id": { "type": "string", "description": "Vault item id" },
-                    "search": {
-                        "type": "string",
-                        "description": "Text to find the item by, e.g. its name"
-                    },
-                    "env": {
-                        "type": "object",
-                        "description": "Environment variable name -> login field to set it to",
-                        "additionalProperties": { "enum": ["username", "password", "totp"] },
-                        "minProperties": 1
-                    },
-                    "command": {
-                        "type": "array",
-                        "items": { "type": "string" },
-                        "minItems": 1,
-                        "description": "Program and arguments, run with no shell and no stdin; \
-                            use [\"sh\", \"-c\", \"...\"] to expand variables"
-                    }
+    TOOLS
+        .iter()
+        .map(|tool| {
+            json!({
+                "name": tool.name,
+                "description": tool.description,
+                "inputSchema": (tool.schema)(),
+                "annotations": {
+                    "readOnlyHint": tool.read_only,
+                    "destructiveHint": tool.destructive,
+                    "idempotentHint": tool.idempotent,
+                    "openWorldHint": tool.open_world,
                 },
-                "required": ["env", "command"],
-                "additionalProperties": false
+            })
+        })
+        .collect()
+}
+
+fn no_arguments_schema() -> Value {
+    json!({ "type": "object", "properties": {}, "additionalProperties": false })
+}
+
+// No top-level oneOf: the Claude API rejects it in tool schemas.
+fn run_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "domain": {
+                "type": "string",
+                "description": "Website of the login, e.g. github.com"
+            },
+            "id": { "type": "string", "description": "Vault item id" },
+            "search": {
+                "type": "string",
+                "description": "Text to find the item by, e.g. its name"
+            },
+            "env": {
+                "type": "object",
+                "description": "Environment variable name -> login field to set it to",
+                "additionalProperties": { "enum": ["username", "password", "totp"] },
+                "minProperties": 1
+            },
+            "command": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1,
+                "description": "Program and arguments, run with no shell and no stdin; \
+                    use [\"sh\", \"-c\", \"...\"] to expand variables"
             }
-        }
-    ])
+        },
+        "required": ["env", "command"],
+        "additionalProperties": false
+    })
+}
+
+/// The desktop app checks the arguments for the operation; this only needs a JSON object.
+fn parse_op(op: &'static str, arguments: &Value) -> Result<Call, String> {
+    let args = match arguments {
+        Value::Null => Map::new(),
+        Value::Object(args) => args.clone(),
+        _ => return Err("arguments must be an object".to_owned()),
+    };
+    Ok(Call::Op {
+        op,
+        args: args.into(),
+    })
 }
 
 fn parse_run(arguments: &Value) -> Result<Call, String> {
@@ -227,7 +327,45 @@ impl Call {
                 }
                 Err(problem) => tool_result(&problem, true),
             },
+            Self::Op { op, args } => match client::operation(op, args).await {
+                Ok(result) => match guard(&result) {
+                    Ok(()) => tool_result(&result, false),
+                    Err(problem) => tool_result(&problem, true),
+                },
+                Err(problem) => tool_result(&refusal(&problem), true),
+            },
         }
+    }
+}
+
+/// Lets a result through only if it is JSON with none of [`DENIED_KEYS`] anywhere in it.
+fn guard(result: &str) -> Result<(), String> {
+    fn denied(value: &Value) -> Option<&str> {
+        match value {
+            Value::Object(map) => map.iter().find_map(|(key, value)| {
+                DENIED_KEYS
+                    .iter()
+                    .find(|denied| key.eq_ignore_ascii_case(denied))
+                    .copied()
+                    .or_else(|| denied(value))
+            }),
+            Value::Array(items) => items.iter().find_map(denied),
+            _ => None,
+        }
+    }
+
+    const WITHHELD: &str = "The Bitwarden desktop app returned data this tool does not pass on, \
+        so the result was withheld.";
+    let Ok(value) = serde_json::from_str::<Value>(result) else {
+        crate::report("the desktop app's result was not JSON");
+        return Err(WITHHELD.to_owned());
+    };
+    match denied(&value) {
+        Some(key) => {
+            crate::report(&format!("withheld a result with the key {key:?}"));
+            Err(WITHHELD.to_owned())
+        }
+        None => Ok(()),
     }
 }
 
@@ -249,14 +387,24 @@ async fn run_with_credential(
 /// Fixed wording: no vault data, no socket path. The detail goes to stderr.
 fn refusal(error: &anyhow::Error) -> String {
     crate::report(&format!("{error:#}"));
-    match error
-        .downcast_ref::<Refused>()
-        .map(|refused| refused.status)
-    {
+    if error.downcast_ref::<TooLarge>().is_some() {
+        return "The request is too large to send. Shorten the notes, the field values or the \
+                text and call again."
+            .to_owned();
+    }
+    let refused = error.downcast_ref::<Refused>();
+    if refused.is_some_and(Refused::app_too_old) {
+        return "The Bitwarden desktop app is too old for this tool; ask the user to update it."
+            .to_owned();
+    }
+    match refused.map(|refused| refused.status) {
         Some(Status::Denied) => "The user denied the request.",
         Some(Status::NotFound) => "No matching item was found in the vault.",
         Some(Status::Locked) => "The vault is locked; ask the user to unlock Bitwarden.",
         Some(Status::Timeout) => "The user did not answer in time.",
+        Some(Status::Disabled) => {
+            "The user has turned this off in the Bitwarden desktop app's settings."
+        }
         Some(_) => "The Bitwarden desktop app could not answer the request.",
         None => {
             "Could not reach the Bitwarden desktop app. It must be running, with \"Enable agent \
@@ -331,7 +479,153 @@ mod tests {
             .iter()
             .map(|tool| &tool["name"])
             .collect();
-        assert_eq!(names, ["run_with_credential"]);
+        assert_eq!(names, ["run_with_credential", "status"]);
+    }
+
+    #[test]
+    fn test_every_tool_has_a_flat_object_schema_and_hints() {
+        for tool in tools().as_array().unwrap() {
+            let name = &tool["name"];
+            let schema = tool["inputSchema"].as_object().unwrap();
+            assert_eq!(schema["type"], "object", "{name}");
+            for key in ["oneOf", "anyOf", "allOf", "enum", "not"] {
+                assert!(!schema.contains_key(key), "{name} has a top-level {key}");
+            }
+            assert_eq!(schema["additionalProperties"], false, "{name}");
+            let hints = tool["annotations"].as_object().unwrap();
+            for hint in ["readOnlyHint", "destructiveHint", "idempotentHint"] {
+                assert!(hints[hint].is_boolean(), "{name} {hint}");
+            }
+            // A tool that only reads cannot also destroy.
+            assert!(
+                !(hints["readOnlyHint"] == true && hints["destructiveHint"] == true),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_tool_names_are_unique_and_operations_are_known_to_the_desktop() {
+        let mut names: Vec<_> = TOOLS.iter().map(|tool| tool.name).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), TOOLS.len());
+        for tool in &TOOLS {
+            if let Kind::Op(op) = tool.kind {
+                assert!(agent_access::protocol::OPERATIONS.contains(&op), "{op}");
+            }
+        }
+    }
+
+    #[test]
+    fn test_status_is_described_as_read_only() {
+        let tools = tools();
+        let status = tools
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "status")
+            .unwrap();
+
+        assert_eq!(
+            status["annotations"],
+            json!({
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false,
+            })
+        );
+    }
+
+    #[test]
+    fn test_parses_an_operation_call() {
+        for (arguments, expected) in [
+            (Value::Null, json!({})),
+            (json!({}), json!({})),
+            (json!({ "a": 1 }), json!({ "a": 1 })),
+        ] {
+            let Ok(Call::Op { op, args }) = parse_op("status", &arguments) else {
+                panic!("expected an operation");
+            };
+
+            assert_eq!(op, "status");
+            assert_eq!(Value::Object(args.into_map()), expected);
+        }
+        for arguments in [json!([]), json!("x"), json!(1)] {
+            assert!(parse_op("status", &arguments).is_err(), "{arguments}");
+        }
+    }
+
+    #[test]
+    fn test_a_non_object_operation_argument_is_a_tool_error() {
+        let reply = request("tools/call", json!({ "name": "status", "arguments": [1] }));
+
+        assert_eq!(reply["result"]["isError"], true);
+    }
+
+    #[test]
+    fn test_the_guard_passes_a_clean_result() {
+        assert!(guard(r#"{"locked":false,"lastSync":null,"items":[{"name":"a"}]}"#).is_ok());
+        assert!(guard("[]").is_ok());
+    }
+
+    #[test]
+    fn test_the_guard_withholds_secret_keys_at_any_depth() {
+        for key in DENIED_KEYS {
+            for result in [
+                json!({ key: "x" }),
+                json!({ "a": { "b": [{ key.to_uppercase(): 1 }] } }),
+                json!([{ key: null }]),
+            ] {
+                let withheld = guard(&result.to_string()).unwrap_err();
+
+                assert!(withheld.contains("withheld"), "{result}");
+                assert!(!withheld.contains("hunter2"));
+            }
+        }
+    }
+
+    #[test]
+    fn test_the_guard_withholds_a_result_that_is_not_json() {
+        assert!(guard("not json").is_err());
+        assert!(guard("").is_err());
+    }
+
+    #[test]
+    fn test_a_secret_value_under_a_harmless_key_is_not_the_guards_job() {
+        // Key names only: the desktop app's projection is the control that keeps values out.
+        assert!(guard(r#"{"name":"hunter2"}"#).is_ok());
+    }
+
+    #[test]
+    fn test_refusals_are_fixed_sentences() {
+        let refused = |status, error: Option<&str>| {
+            anyhow::Error::new(Refused::new(status, error.map(str::to_owned)))
+        };
+        for (error, expected) in [
+            (
+                refused(Status::Denied, None),
+                "The user denied the request.",
+            ),
+            (
+                refused(Status::Disabled, Some("hunter2")),
+                "The user has turned this off in the Bitwarden desktop app's settings.",
+            ),
+            (
+                refused(Status::Error, Some(agent_access::protocol::MALFORMED)),
+                "The Bitwarden desktop app is too old for this tool; ask the user to update it.",
+            ),
+            (
+                refused(Status::Error, Some("hunter2")),
+                "The Bitwarden desktop app could not answer the request.",
+            ),
+        ] {
+            let text = refusal(&error);
+
+            assert_eq!(text, expected);
+            assert!(!text.contains("hunter2"));
+        }
     }
 
     #[test]
