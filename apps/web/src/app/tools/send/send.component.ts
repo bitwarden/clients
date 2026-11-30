@@ -1,13 +1,12 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, HostListener, viewChildren, computed, Signal } from "@angular/core";
+import { Component, OnDestroy, HostListener } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
-import { lastValueFrom, switchMap, combineLatest, map, firstValueFrom, of } from "rxjs";
+import { ActivatedRoute } from "@angular/router";
+import { lastValueFrom, switchMap, combineLatest, of } from "rxjs";
 
-import { NoSendsIcon } from "@bitwarden/assets/svg";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -15,15 +14,8 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
-import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendFilterType } from "@bitwarden/common/tools/send/types/send-filter-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -33,9 +25,6 @@ import {
   CalloutComponent,
   DialogRef,
   DialogService,
-  SearchModule,
-  ToastService,
-  ToggleGroupModule,
 } from "@bitwarden/components";
 import {
   DefaultSendFormConfigService,
@@ -44,19 +33,13 @@ import {
   SendItemDialogResult,
   SendFormService,
   SendFormModule,
-  SendItemsService,
-  SendListComponent,
-  SendListState,
   SendListFiltersService,
-  SendPolicyService,
   SendTableV2Component,
-  removeSendAuthI18nKeys,
 } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { HeaderModule } from "../../layouts/header/header.module";
 
-import { NewSendDropdownComponent } from "./new-send/new-send-dropdown.component";
 import { SendSuccessDrawerDialogComponent } from "./shared";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -69,12 +52,8 @@ import { SendSuccessDrawerDialogComponent } from "./shared";
     CommonModule,
     AsyncActionsModule,
     FormsModule,
-    SearchModule,
     HeaderModule,
-    NewSendDropdownComponent,
-    ToggleGroupModule,
     SendFormModule,
-    SendListComponent,
     SendTableV2Component,
   ],
   templateUrl: "send.component.html",
@@ -112,12 +91,7 @@ export class SendComponent implements OnDestroy {
 
   private sendItemDialogRef?:
     DialogRef<SendItemDialogResult, SendAddEditDialogComponent> | undefined;
-  noItemIcon = NoSendsIcon;
-  selectedToggleValue?: SendFilterType;
 
-  protected readonly filteredSends = toSignal(this.sendItemsService.filteredAndSortedSends$, {
-    initialValue: [],
-  });
   protected readonly allSends = toSignal(this.sendService.sendViews$);
 
   protected readonly disableSend = toSignal(
@@ -130,38 +104,6 @@ export class SendComponent implements OnDestroy {
     { initialValue: false },
   );
 
-  protected readonly sendAuthRequired = toSignal(this.sendPolicyService.sendAuthRequired$, {
-    initialValue: false,
-  });
-
-  protected readonly loading = toSignal(this.sendItemsService.loading$, { initialValue: true });
-
-  protected readonly listState = toSignal(
-    combineLatest([
-      this.sendItemsService.emptyList$,
-      this.sendItemsService.noFilteredResults$,
-    ]).pipe(
-      map(([emptyList, noFilteredResults]): SendListState | null => {
-        if (emptyList) {
-          return SendListState.Empty;
-        }
-        if (noFilteredResults) {
-          return SendListState.NoResults;
-        }
-        return null;
-      }),
-    ),
-    { initialValue: null },
-  );
-
-  protected readonly currentSearchText = toSignal(this.sendItemsService.latestSearchText$, {
-    initialValue: "",
-  });
-
-  SendFilterType = SendFilterType;
-
-  private readonly newSendDropdowns = viewChildren(NewSendDropdownComponent);
-
   protected readonly hasPremium$ = this.accountService.activeAccount$.pipe(
     switchMap((account) => {
       if (!account) {
@@ -171,61 +113,17 @@ export class SendComponent implements OnDestroy {
     }),
   );
 
-  protected readonly allowedSendTypes = toSignal(
-    combineLatest([this.sendPolicyService.allowedSendTypes$, this.hasPremium$]).pipe(
-      takeUntilDestroyed(),
-      map(([allowedSendTypes, hasPremium]) => {
-        if (!hasPremium) {
-          return allowedSendTypes.filter((st) => st !== SendType.File && st !== SendType.Item);
-        }
-        return allowedSendTypes;
-      }),
-    ),
-    { initialValue: [] },
-  );
-
-  protected readonly sendTypeFilters: Signal<{ filter: SendFilterType; translationKey: string }[]> =
-    computed(() =>
-      this.allowedSendTypes().flatMap<{ filter: SendFilterType; translationKey: string }>((st) => {
-        if (st === SendType.Text) {
-          return { filter: SendFilterType.Text, translationKey: "sendTypeText" };
-        }
-        if (st === SendType.File) {
-          return { filter: SendFilterType.File, translationKey: "sendTypeFile" };
-        }
-        if (st === SendType.Item) {
-          return { filter: SendFilterType.Item, translationKey: "item" };
-        }
-        return [];
-      }),
-    );
-
-  protected readonly vfo1Foundation = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   constructor(
     private i18nService: I18nService,
-    private platformUtilsService: PlatformUtilsService,
-    private environmentService: EnvironmentService,
     private policyService: PolicyService,
-    private logService: LogService,
-    private sendApiService: SendApiService,
     private dialogService: DialogService,
-    private toastService: ToastService,
     private sendFormConfigService: DefaultSendFormConfigService,
     private accountService: AccountService,
     private route: ActivatedRoute,
-    private router: Router,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private sendFormService: SendFormService,
-    private sendItemsService: SendItemsService,
     private sendItemsFiltersService: SendListFiltersService,
-    private validationService: ValidationService,
-    private sendPolicyService: SendPolicyService,
     authService: AuthService,
-    private configService: ConfigService,
     private sendService: SendService,
   ) {
     // Lock/logout always wins over the unsaved-edits guard. We listen for the
@@ -246,21 +144,16 @@ export class SendComponent implements OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe(([params, hasPremium]) => {
         const typeParam = params.get("type");
-        let toggleValue: SendFilterType = SendFilterType.All;
         let sendType: SendType | null = null;
         if (typeParam === SendFilterType.Text) {
-          toggleValue = SendFilterType.Text;
           sendType = SendType.Text;
         }
         if (typeParam === SendFilterType.File && hasPremium) {
-          toggleValue = SendFilterType.File;
           sendType = SendType.File;
         }
         if (typeParam === SendFilterType.Item && hasPremium) {
-          toggleValue = SendFilterType.Item;
           sendType = SendType.Item;
         }
-        this.selectedToggleValue = toggleValue;
         this.sendItemsFiltersService.filterForm.patchValue({ sendType });
       });
   }
@@ -327,101 +220,11 @@ export class SendComponent implements OnDestroy {
     }
   }
 
-  onToggleChange(value: SendFilterType) {
-    const queryParams = value === SendFilterType.All ? { type: null } : { type: value };
-
-    this.router
-      .navigate([], {
-        relativeTo: this.route,
-        queryParams,
-        queryParamsHandling: "merge",
-      })
-      .catch((err) => {
-        this.logService.error("Failed to update route query params:", err);
-      });
-  }
-
   async saveUnsavedSendEdits() {
     if (this.sendItemDialogRef) {
       const closeResult = await this.sendItemDialogRef.close();
       return closeResult.closed;
     }
-    // This check is necessary to prevent navigation away from the Send page when the
-    // Send edit drawer was opened by either the header button or the button that shows
-    // in the Send table when there are no existing Sends.
-    for (const newSendDropdown of this.newSendDropdowns()) {
-      const closed = await newSendDropdown.saveUnsavedSendEdits();
-      if (!closed) {
-        return false;
-      }
-    }
     return true;
-  }
-
-  async deleteSend(s: SendView): Promise<boolean> {
-    const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "deleteSend" },
-      content: { key: "deleteSendConfirmation" },
-      type: "warning",
-    });
-
-    if (!confirmed) {
-      return false;
-    }
-
-    try {
-      await this.sendApiService.delete(s.id);
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t("deletedSend"),
-      });
-    } catch (e) {
-      this.validationService.showError(e);
-      this.logService.error(e);
-      return false;
-    }
-    return true;
-  }
-
-  protected async onRemoveAuth(send: SendView): Promise<void> {
-    if (this.disableSend() || this.sendAuthRequired() || send.disabled) {
-      return;
-    }
-
-    const i18nKeys = removeSendAuthI18nKeys(send.authType);
-    const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: i18nKeys.label },
-      content: { key: i18nKeys.confirmation },
-      type: "warning",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      await this.sendApiService.removeAuth(send.id);
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t(i18nKeys.removed),
-      });
-    } catch (e) {
-      this.validationService.showError(e);
-      this.logService.error(e);
-    }
-  }
-
-  protected async onCopySend(send: SendView): Promise<void> {
-    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(map((a) => a?.id)));
-    const env = await firstValueFrom(this.environmentService.getEnvironment$(userId));
-    const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
-    this.platformUtilsService.copyToClipboard(link);
-    this.toastService.showToast({
-      variant: "success",
-      title: null,
-      message: this.i18nService.t("valueCopied", this.i18nService.t("sendLink")),
-    });
   }
 }
