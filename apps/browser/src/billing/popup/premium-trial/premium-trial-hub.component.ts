@@ -10,6 +10,7 @@ import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstract
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
+  BitwardenIcon,
   ButtonModule,
   DialogModule,
   DialogRef,
@@ -71,11 +72,11 @@ export class PremiumTrialHubComponent {
     },
   ];
 
-  protected readonly alsoIncludedKeys = [
-    "premiumTrialVerificationCodes",
-    "emergencyAccess",
-    "premiumTrialFileAttachments",
-    "premiumTrialArchive",
+  protected readonly alsoIncluded: { key: string; icon: BitwardenIcon }[] = [
+    { key: "premiumTrialVerificationCodes", icon: "bwi-clock" },
+    { key: "emergencyAccess", icon: "bwi-user" },
+    { key: "premiumTrialFileAttachments", icon: "bwi-paperclip" },
+    { key: "premiumTrialArchive", icon: "bwi-archive" },
   ];
 
   private readonly trial = toSignal(

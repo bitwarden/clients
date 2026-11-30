@@ -84,7 +84,9 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    expect(text()).toContain(`premiumTrialHubSubtitle:${day}:30`);
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      `premiumTrialHubSubtitle:${day}:30`,
+    );
   });
 
   it("lists the three top features and what else is included", async () => {
