@@ -13,16 +13,7 @@ import {
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import {
-  ButtonModule,
-  DialogModule,
-  DialogRef,
-  ToastOptions,
-  ToastService,
-  TypographyModule,
-} from "@bitwarden/components";
+import { ButtonModule, DialogModule, DialogRef, TypographyModule } from "@bitwarden/components";
 
 import { PremiumUpgradeDialogComponent } from "./premium-upgrade-dialog.component";
 
@@ -84,12 +75,6 @@ export default {
           },
         },
         {
-          provide: ToastService,
-          useValue: {
-            showToast: (options: ToastOptions) => {},
-          },
-        },
-        {
           provide: EnvironmentService,
           useValue: {
             cloudWebVaultUrl$: of("https://vault.bitwarden.com"),
@@ -97,13 +82,6 @@ export default {
               getWebVaultUrl: () => "https://vault.bitwarden.com",
               isCloud: () => true,
             }),
-          },
-        },
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            launchUri: (uri: string) => {},
-            getClientType: (): undefined => undefined,
           },
         },
         {
@@ -134,12 +112,6 @@ export default {
                   return key;
               }
             },
-          },
-        },
-        {
-          provide: LogService,
-          useValue: {
-            error: {},
           },
         },
         {

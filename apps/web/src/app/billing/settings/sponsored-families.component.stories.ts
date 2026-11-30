@@ -12,10 +12,8 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
-import { ToastService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 
@@ -39,12 +37,10 @@ const mockAccountService = {
 const mockOrganizationService = { organizations$: () => of([]) };
 const mockProviderService = { providers$: () => of([]) };
 const mockPolicyService = { policiesByType$: () => of([]), policyAppliesToUser$: () => of(false) };
-const mockPlatformUtilsService = { isSelfHost: () => false };
 const mockSyncService: Partial<SyncService> = {
   fullSync: () => Promise.resolve(true),
   getLastSync: () => Promise.resolve(new Date()),
 } as unknown as Partial<SyncService>;
-const mockToastService = { showToast: () => {} };
 const mockApiService: Partial<ApiService> = {};
 const mockFreeFamiliesPolicyService = { showFreeFamilies$: of(true) };
 const mockBillingAccountProfileStateService = { hasPremiumFromAnySource$: () => of(false) };
@@ -64,11 +60,9 @@ export default {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Router, useValue: mockRouter },
         { provide: ApiService, useValue: mockApiService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: SyncService, useValue: mockSyncService },
         { provide: OrganizationService, useValue: mockOrganizationService },
         { provide: AccountService, useValue: mockAccountService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: PolicyService, useValue: mockPolicyService },
         { provide: FreeFamiliesPolicyService, useValue: mockFreeFamiliesPolicyService },
         { provide: ProviderService, useValue: mockProviderService },

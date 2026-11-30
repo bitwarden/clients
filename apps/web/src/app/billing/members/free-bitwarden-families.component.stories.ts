@@ -13,12 +13,9 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { OrganizationSponsorshipApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/organizations/organization-sponsorship-api.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
-import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
@@ -42,10 +39,6 @@ const mockAccountService = {
 };
 const mockStateProvider = { activeUserId$: of("user-1") };
 const mockKeyService = { orgKeys$: () => of({}) };
-const mockPlatformUtilsService = { isSelfHost: () => false };
-const mockDialogService: Partial<DialogService> = {};
-const mockToastService = { showToast: () => {} };
-const mockLogService = { error: () => {} };
 const mockApiService: Partial<ApiService> = {};
 const mockEncryptService: Partial<EncryptService> = {};
 const mockOrganizationSponsorshipApiService: Partial<OrganizationSponsorshipApiServiceAbstraction> =
@@ -70,13 +63,9 @@ export default {
       providers: [
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Router, useValue: mockRouter },
-        { provide: DialogService, useValue: mockDialogService },
         { provide: ApiService, useValue: mockApiService },
         { provide: EncryptService, useValue: mockEncryptService },
         { provide: KeyService, useValue: mockKeyService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
-        { provide: LogService, useValue: mockLogService },
-        { provide: ToastService, useValue: mockToastService },
         {
           provide: OrganizationSponsorshipApiServiceAbstraction,
           useValue: mockOrganizationSponsorshipApiService,

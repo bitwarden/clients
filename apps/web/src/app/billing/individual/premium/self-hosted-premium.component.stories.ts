@@ -8,7 +8,6 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { DialogService, ToastService } from "@bitwarden/components";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
@@ -28,8 +27,6 @@ const mockEnvironmentService = {
   cloudWebVaultUrl$: of("https://vault.bitwarden.com"),
 };
 
-const mockDialogService: Partial<DialogService> = {};
-const mockToastService = { showToast: () => {} };
 const mockRouter = { navigate: () => Promise.resolve(true) };
 const mockConfigService = {
   getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
@@ -49,8 +46,6 @@ export default {
           useValue: mockBillingAccountProfileStateService,
         },
         { provide: EnvironmentService, useValue: mockEnvironmentService },
-        { provide: DialogService, useValue: mockDialogService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
     }),

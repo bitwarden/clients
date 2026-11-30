@@ -18,7 +18,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
@@ -191,7 +191,6 @@ const mockMessagingService = { send: () => {} };
 const mockApiService: Partial<ApiService> = {
   getPlans: () => Promise.resolve({ data: mockPlans } as any),
 };
-const mockToastService = { showToast: () => {} };
 const mockRouter = { navigate: () => Promise.resolve(true) };
 const mockSubscriberBillingClient: Partial<SubscriberBillingClient> = {
   getBillingAddress: () => Promise.resolve({ country: "US", postalCode: "12345" } as any),
@@ -224,7 +223,6 @@ export default {
       providers: [
         { provide: DIALOG_DATA, useValue: mockDialogData },
         { provide: DialogRef, useValue: mockDialogRef },
-        { provide: ToastService, useValue: mockToastService },
         { provide: ApiService, useValue: mockApiService },
         { provide: KeyService, useValue: mockKeyService },
         { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
