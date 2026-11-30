@@ -118,6 +118,13 @@ export const TrialEnded: ChipStory = { decorators: [withTrial(endedTrial)] };
 /** No trial: nothing is rendered inside the bar. */
 export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
+/** The yearly premium price the hub divides by 12. */
+const priceLoads = async () => ({ seat: { price: 19.8 } });
+
+const priceFails = async () => {
+  throw new Error("Pricing service unavailable");
+};
+
 const hubProviders = (
   trial: PremiumTrial,
   premiumPlan: () => Promise<unknown>,
@@ -146,7 +153,7 @@ type HubStory = StoryObj<PremiumTrialHubComponent>;
 export const Hub: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), async () => ({ seat: { price: 19.8 } })),
+    hubProviders(activeTrial(26), priceLoads),
   ],
   render: hub,
 };
@@ -155,9 +162,7 @@ export const Hub: HubStory = {
 export const HubWithoutPrice: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(1), async () => {
-      throw new Error("Pricing service unavailable");
-    }),
+    hubProviders(activeTrial(1), priceFails),
   ],
   render: hub,
 };
@@ -166,7 +171,7 @@ export const HubWithoutPrice: HubStory = {
 export const HubWithoutHealth: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), async () => ({ seat: { price: 19.8 } }), false),
+    hubProviders(activeTrial(26), priceLoads, false),
   ],
   render: hub,
 };
