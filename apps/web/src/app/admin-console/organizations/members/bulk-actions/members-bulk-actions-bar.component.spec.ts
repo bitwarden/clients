@@ -249,13 +249,31 @@ describe("MembersBulkActionsBarComponent", () => {
   });
 
   describe("placement", () => {
-    it("moves Revoke, Remove and Delete into the menu alongside a non-destructive action", async () => {
-      const members = [member(OrganizationUserStatusType.Confirmed)];
+    it("keeps Revoke inline and moves Remove into the menu for Invited members (Figma)", async () => {
+      const members = [
+        member(OrganizationUserStatusType.Invited),
+        member(OrganizationUserStatusType.Invited),
+      ];
+      await setup(members, organization({ useSecretsManager: true, usePam: true }));
+      pamFlag$.next(true);
+      selectionModel.select(...members);
+
+      expect(inline()).toEqual([
+        "resendInvite",
+        "revoke",
+        "addToSecretsManager",
+        "addToPrivilegedControls",
+      ]);
+      expect(menu()).toEqual(["remove"]);
+    });
+
+    it("moves Delete into the menu alongside a non-destructive action", async () => {
+      const members = [member(OrganizationUserStatusType.Confirmed, { claimed: true })];
       await setup(members, organization({ useSecretsManager: true }));
       selectionModel.select(...members);
 
-      expect(inline()).toEqual(["addToSecretsManager"]);
-      expect(menu()).toEqual(["revoke", "remove"]);
+      expect(inline()).toEqual(["revoke", "addToSecretsManager"]);
+      expect(menu()).toEqual(["delete"]);
     });
 
     it("keeps Revoke, Remove and Delete inline when no non-destructive action applies", async () => {

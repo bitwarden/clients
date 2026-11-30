@@ -22118,5 +22118,17 @@
         "example": "10"
       }
     }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
   }
 }

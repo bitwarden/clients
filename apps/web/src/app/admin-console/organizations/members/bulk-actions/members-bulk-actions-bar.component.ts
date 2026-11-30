@@ -76,8 +76,14 @@ const ACTION_RULES: ActionRule[] = [
   },
 ];
 
-/** Revoke, Remove and Delete move to the overflow menu when a non-destructive action applies. */
 const DESTRUCTIVE_ACTIONS: ReadonlySet<MemberBulkAction> = new Set(["revoke", "remove", "delete"]);
+
+/**
+ * Remove and Delete move into the bar's menu when a non-destructive action applies. Revoke stays
+ * inline in bar order, per the Figma "Actions for invited members" frame (designer's call over the
+ * ticket's wording).
+ */
+const MENU_WHEN_MIXED: ReadonlySet<MemberBulkAction> = new Set(["remove", "delete"]);
 
 const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: BitwardenIcon }> = {
   invite: { labelKey: "invite", icon: "bwi-envelope" },
@@ -85,9 +91,9 @@ const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: Bitward
   resendInvite: { labelKey: "resendInvite", icon: "bwi-envelope" },
   restore: { labelKey: "restoreAccess", icon: "bwi-plus-circle" },
   revoke: { labelKey: "revokeAccess", icon: "bwi-minus-circle" },
-  addToSecretsManager: { labelKey: "activateSecretsManager", icon: "bwi-cog" },
-  addToPrivilegedControls: { labelKey: "activatePrivilegedControls", icon: "bwi-shield" },
-  remove: { labelKey: "remove", icon: "bwi-close" },
+  addToSecretsManager: { labelKey: "addToSecretsManager", icon: "bwi-cog" },
+  addToPrivilegedControls: { labelKey: "addToPrivilegedControls", icon: "bwi-shield" },
+  remove: { labelKey: "removeFromOrg", icon: "bwi-close" },
   delete: { labelKey: "delete", icon: "bwi-trash" },
 };
 
@@ -166,15 +172,15 @@ export class MembersBulkActionsBarComponent {
   /** Shown in the bar, overflowing into its menu only when they don't fit. */
   protected readonly inlineActions = computed(() =>
     this.available()
-      .filter((action) => !this.hasNonDestructiveAction() || !DESTRUCTIVE_ACTIONS.has(action))
+      .filter((action) => !this.hasNonDestructiveAction() || !MENU_WHEN_MIXED.has(action))
       .map((action) => this.toBarAction(action)),
   );
 
-  /** Always in the bar's menu: Revoke, Remove and Delete alongside a non-destructive action. */
+  /** Always in the bar's menu: Remove and Delete alongside a non-destructive action. */
   protected readonly menuActions = computed(() =>
     this.hasNonDestructiveAction()
       ? this.available()
-          .filter((action) => DESTRUCTIVE_ACTIONS.has(action))
+          .filter((action) => MENU_WHEN_MIXED.has(action))
           .map((action) => this.toBarAction(action))
       : [],
   );
