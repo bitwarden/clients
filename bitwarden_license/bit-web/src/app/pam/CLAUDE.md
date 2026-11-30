@@ -69,8 +69,11 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in
   `request-window-fields/`): seven states, six off `cipher_access_state()` (including Unavailable,
-  when the rule refuses a request right now or another member holds its single active lease, and
-  Access ended) and the licensing block (PM-39423).
+  when the rule refuses a request right now, and Access ended) and the licensing block (PM-39423).
+  Unavailable also renders for the rule's single-active-lease slot, but not off
+  `cipher_access_state()`: that comes off a separate `preCheck` read (`canStartLease`), and only
+  under an auto-approving rule (`requestBlockedBySlot`), since a human-approval request is still
+  worth making while the slot is held.
   The Request access card, and the Access ended card when a new request is possible, hold the
   Request access button, which folds the request form out in the item view, or opens it in a bottom
   sheet where `CIPHER_VIEW_BANNER_LAYOUT` says `popup` (the extension, which also puts the actions
