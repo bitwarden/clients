@@ -30,7 +30,7 @@
     "message": "Вітаємо в Bitwarden"
   },
   "createYourAccountOrLogIn": {
-    "message": "Створіть ваш обліковий запис або увійдіть"
+    "message": "Створіть обліковий запис або ввійдіть"
   },
   "newToBitwarden": {
     "message": "Вперше у Bitwarden?"
@@ -437,17 +437,17 @@
     "message": "Зробіть теку вкладеною, вказавши після основної теки \"/\". Наприклад: Обговорення/Форуми"
   },
   "nestFolderUnder": {
-    "message": "Створити теку в підкаталозі"
+    "message": "Вкласти теку в"
   },
   "nestFolderUnderNone": {
     "message": "Немає",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ не дозволяється в назвах тек. Видаліть /."
+    "message": "/ не дозволяється в назвах тек. Вилучіть /."
   },
   "folderNestingCalloutDesc": {
-    "message": "Щоб вкласти теку, виберіть її батьківську теку в полі «Вкласти теку під». Більше не потрібно додавати косу риску до назви."
+    "message": "Щоб вкласти теку, виберіть теку верхнього рівня в полі \"Вкласти теку в\". Більше не потрібно додавати скісну риску до назви."
   },
   "deletedParentFolder": {
     "message": "$NAME$ (Видалено)",
@@ -887,7 +887,7 @@
     "message": "Виникли проблеми?"
   },
   "downloadDiagnosticReportWith": {
-    "message": "Завантажте, а потім поширте діагностичний звіт"
+    "message": "Завантажте, а потім поділіться діагностичним звітом"
   },
   "bitwardenSupport": {
     "message": "Підтримка Bitwarden",
@@ -3222,11 +3222,11 @@
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Пароль повторно використовувався для декількох входів.",
+    "message": "Пароль повторно використовується для декількох записів.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "З ризиком",
+    "message": "Ризикований",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
@@ -3874,7 +3874,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Безпечно обмінюйтеся текстом або файлами з будь-ким. Ваші дані будуть зашифровані за принципом «від кінця до кінця»."
+    "message": "Безпечно обмінюйтеся текстом або файлами з ким завгодно. Ваші дані будуть наскрізно зашифровані."
   },
   "pendingDeletion": {
     "message": "Очікується видалення"
@@ -3910,7 +3910,7 @@
     "message": "Видалити"
   },
   "removedAuth": {
-    "message": "Скасовано перевірку за паролем або електронною поштою"
+    "message": "Вилучено перевірку за паролем або електронною поштою"
   },
   "deletedSend": {
     "message": "Відправлення видалено",
@@ -3924,26 +3924,26 @@
     "message": "Вимкнено"
   },
   "removeAuthConfirmation": {
-    "message": "Ви впевнені, що хочете скасувати вимогу щодо введення пароля або підтвердження електронної адреси для цього повідомлення?"
+    "message": "Ви дійсно хочете вилучити перевірку за паролем або електронною поштою для цього відправлення?"
   },
   "removePassword": {
     "message": "Вилучити пароль"
   },
   "removeEmailVerification": {
-    "message": "Вилучити перевірку електронної пошти"
+    "message": "Вилучити перевірку електронною поштою"
   },
   "removedPassword": {
     "message": "Пароль вилучено"
   },
   "removedEmailVerification": {
-    "message": "Перевірку електронної пошти вилучено"
+    "message": "Перевірку електронною поштою вилучено"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Ви впевнені, що хочете скасувати вимогу введення пароля для цього повідомлення?",
+    "message": "Ви дійсно хочете вилучити пароль для цього відправлення?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Ви впевнені, що хочете скасувати вимогу щодо підтвердження електронної пошти для цього повідомлення?",
+    "message": "Ви дійсно хочете вилучити перевірку електронною поштою для цього відправлення?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSend": {
@@ -5298,7 +5298,7 @@
     }
   },
   "importSuccessful": {
-    "message": "Імпорт виконано успішно"
+    "message": "Успішно імпортовано"
   },
   "importConfirmationBody": {
     "message": "Ви успішно імпортували $AMOUNT$ записів у Bitwarden.",
@@ -5316,7 +5316,7 @@
     "message": "Порада:"
   },
   "importDeleteFileTip": {
-    "message": "Не забудьте видалити файл $FILENAME$. Він містить конфіденційні дані й може бути незашифрованим.",
+    "message": "Обов'язково видаліть файл $FILENAME$. Він містить конфіденційні дані й може бути незашифрованим.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -5325,16 +5325,16 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Не забудьте видалити файл імпорту. Він містить конфіденційні дані й може бути незашифрованим."
+    "message": "Обов'язково видаліть файл імпорту. Він містить конфіденційні дані й може бути незашифрованим."
   },
   "importingTitle": {
     "message": "Імпортування"
   },
   "importingDescription": {
-    "message": "Цей процес може зайняти кілька хвилин."
+    "message": "Цей процес може тривати кілька хвилин."
   },
   "importingItemsTitle": {
-    "message": "Імпорт $COUNT$ записів!",
+    "message": "Імпортування $COUNT$ записів!",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5343,10 +5343,10 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Імпорт 1 запису!"
+    "message": "Імпортування 1 запису!"
   },
   "openingExtensionSubtitle": {
-    "message": "Відкриття розширення для браузера"
+    "message": "Відкриття розширення браузера"
   },
   "openedExtensionTitle": {
     "message": "Відкрито розширення браузера"
@@ -5361,7 +5361,7 @@
     "message": "Відкрити розширення"
   },
   "openingExtensionToolbarErrorPart1": {
-    "message": "У нас виникли проблеми з запуском розширення Bitwarden для браузера. Відкрийте іконку Bitwarden",
+    "message": "Виникли проблеми з відкриттям розширення браузера Bitwarden. Відкрийте піктограму Bitwarden ",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "openingExtensionToolbarErrorPart2": {
@@ -6351,7 +6351,7 @@
     "message": "Ваш обліковий запис захищений секретним ключем і паролем. Щоб продовжити, вам потрібно ввести їх обидва."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Увійти за допомогою SSO"
+    "message": "Вхід за допомогою SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
     "message": "Перейдіть на сторінку входу через SSO, щоб завершити імпорт у Bitwarden."
@@ -6549,7 +6549,7 @@
     "message": "Перевірка Duo"
   },
   "duoPushWaiting": {
-    "message": "Схваліть Push-сповіщення на своєму пристрої."
+    "message": "Схваліть push-сповіщення Duo на своєму пристрої."
   },
   "duoSmsWaiting": {
     "message": "Текстове повідомлення надіслано на ваш телефон. Щоб продовжити, введіть код у програмі Duo."
@@ -7237,11 +7237,11 @@
     }
   },
   "desktopApp": {
-    "message": "Настільний застосунок",
+    "message": "Комп'ютерна програма",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Настільний застосунок $COUNT$",
+    "message": "Комп'ютерна програма $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -7251,7 +7251,7 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Неправильне сполучення застосунків",
+    "message": "Недійсне сполучення з програмою",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
@@ -8347,7 +8347,7 @@
     "message": "Як керувати своїм сховищем?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Передайте свої записи до $ORGANIZATION$",
+    "message": "Перенесіть свої записи до $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8356,7 +8356,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ тепер вимагає, щоб усі записи членів перебували у власності організації. Ваші особисті записи будуть переміщені до теки «Мої записи», яку бачите лише ви.",
+    "message": "$ORGANIZATION$ тепер вимагає, щоб усі записи учасників були власністю організації. Ваші особисті записи буде переміщено до теки \"Мої записи\", доступної лише вам.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8526,10 +8526,10 @@
     "message": "Копіювати код SWIFT"
   },
   "bankAccountTypeChecking": {
-    "message": "Перевірка"
+    "message": "Поточний"
   },
   "bankAccountTypeSavings": {
-    "message": "Заощадження"
+    "message": "Ощадний"
   },
   "bankAccountTypeCertificateOfDeposit": {
     "message": "Депозитний сертифікат"
@@ -8624,7 +8624,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "Неможливо імпортувати записи до розділу «Мої записи», якщо вони входять до складу кількох збірок"
+    "message": "Не можна імпортувати записи до теки \"Мої записи\", якщо вони входять до складу кількох збірок"
   },
   "cannotSaveItemNoConfirmedOrgs": {
     "message": "Не вдалося зберегти запис. Щоб зберігати записи, ви повинні бути підтвердженим учасником організації."
@@ -8818,7 +8818,7 @@
     "message": "Все одно виключити"
   },
   "reused": {
-    "message": "Повторно використано",
+    "message": "Повторне використання",
     "description": "ex. A password that is reused across multiple logins."
   },
   "xTimes": {
@@ -9006,11 +9006,11 @@
     "message": "Відновити типові налаштування"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Заповнити спливні підказки входу в браузері",
+    "message": "Заповнювати спливні вікна входу браузера",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Заповнення спливних підказок",
+    "message": "Заповнення спливних вікон",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
@@ -9018,7 +9018,7 @@
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Дізнайтеся більше про заповнення спливних підказок (відкриється в новій вкладці)",
+    "message": "Докладніше про заповнення спливних вікон (відкриється у новій вкладці)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
@@ -9032,7 +9032,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Оберіть вхід для $ORIGIN$",
+    "message": "Виберіть запис для $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9042,7 +9042,7 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Використовувати браузер натомість",
+    "message": "Використати браузер натомість",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
@@ -9052,7 +9052,7 @@
     "message": "Затверджений період доступу ще не розпочався."
   },
   "pamStartLeaseErrorWindowEnded": {
-    "message": "Термін дії затвердженого періоду доступу вже закінчився."
+    "message": "Затверджений період доступу вже закінчився."
   },
   "pamStartLeaseErrorNotApproved": {
     "message": "Цей запит ще не було затверджено."
@@ -9061,28 +9061,28 @@
     "message": "Цей запит більше не можна активувати."
   },
   "pamStartLeaseErrorAlreadyUsed": {
-    "message": "Доступ за цим запитом вже було використано, і він більше не діє."
+    "message": "Доступ за цим запитом вже використано, тому він більше не активний."
   },
   "pamStartLeaseErrorSingleActiveAccess": {
-    "message": "Одночасно активний доступ до цього запису може мати лише 1 користувач. Спробуйте ще раз, коли поточний доступ закінчиться."
+    "message": "Одночасно активний доступ до цього запису може мати лише 1 користувач. Спробуйте ще раз після завершення поточного доступу."
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
-    "message": "Доступ до цього запису з вашої поточної мережі заборонено."
+    "message": "Доступ до цього запису не дозволено з вашої поточної мережі."
   },
   "pamStartLeaseErrorTimeNotPermitted": {
-    "message": "Наразі доступ до цього запису заборонено."
+    "message": "Наразі доступ до цього запису не дозволено."
   },
   "pamStartLeaseErrorNotPermitted": {
-    "message": "Наразі доступ до цього запису заборонено."
+    "message": "Зараз доступ до цього запису не дозволено."
   },
   "requestAccessModalAlreadyApproved": {
-    "message": "У вас уже є затверджений запит на цей запис."
+    "message": "У вас уже є затверджений запит для цього запису."
   },
   "requestAccessModalAlreadyPending": {
-    "message": "У вас уже є незавершений запит щодо цього запису."
+    "message": "У вас уже є запит у черзі на розгляд для цього запису."
   },
   "pamLeaseExpires": {
-    "message": "Термін дії закінчується $DATE$ о $TIME$",
+    "message": "Завершується $DATE$, $TIME$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -9095,7 +9095,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Термін дії закінчується сьогодні о $TIME$",
+    "message": "Завершується сьогодні, $TIME$",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9107,19 +9107,19 @@
     "message": "Почати доступ"
   },
   "pamStartLeaseSuccess": {
-    "message": "Доступ запущений."
+    "message": "Доступ розпочався."
   },
   "pamStartLeaseError": {
-    "message": "Не вдалося запустити доступ."
+    "message": "Не вдалося розпочати доступ."
   },
   "pamEndLeaseButton": {
     "message": "Завершити доступ"
   },
   "pamEndLeaseTitle": {
-    "message": "Закінчити доступ?"
+    "message": "Завершити доступ?"
   },
   "pamEndLeaseConfirm": {
-    "message": "Це призведе до негайного скасування вашого доступу. Цю дію неможливо скасувати."
+    "message": "Це призведе до негайного відкликання вашого доступу. Цю дію не можна скасувати."
   },
   "pamEndLeaseSuccess": {
     "message": "Доступ завершено."
@@ -9128,10 +9128,10 @@
     "message": "Продовжити доступ"
   },
   "pamExtendLeaseDialogTitle": {
-    "message": "Продовжити доступ"
+    "message": "Продовження доступу"
   },
   "pamExtendLeaseDurationLabel": {
-    "message": "Довжина розширення"
+    "message": "Тривалість продовження"
   },
   "pamExtendLeaseReasonLabel": {
     "message": "Причина"
@@ -9140,16 +9140,16 @@
     "message": "Доступ продовжено."
   },
   "pamExtendLeaseError": {
-    "message": "Не вдалося розширити доступ."
+    "message": "Не вдалося продовжити доступ."
   },
   "pamExtendLeaseEnded": {
-    "message": "Ваш доступ закінчився до того, як його вдалося продовжити. Цей запит збережено у вашій історії."
+    "message": "Ваш доступ завершився раніше, ніж його можна було продовжити. Запит збережено в історії."
   },
   "pamAccessBadgePrivileged": {
     "message": "Привілейований"
   },
   "pamAccessBadgePending": {
-    "message": "Очікує підтвердження"
+    "message": "Очікує затвердження"
   },
   "pamAccessBadgeUnavailable": {
     "message": "Недоступно"
@@ -9167,7 +9167,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Скоро закінчиться • Залишилося $DURATION$",
+    "message": "Невдовзі завершиться • Залишилося $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9188,7 +9188,7 @@
     }
   },
   "pamActiveLeaseBannerEndingSoonTitleV2": {
-    "message": "Скоро закінчується • Залишилося $DURATION$",
+    "message": "Невдовзі завершиться • Залишилося $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9230,35 +9230,35 @@
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1 хв залишилося",
+    "message": "Залишилося <1 хв",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
     "message": "Контрольований доступ"
   },
   "pamControlledAccessFilterActive": {
-    "message": "У використанні"
+    "message": "Використовується"
   },
   "pamControlledAccessFilterEndingSoon": {
-    "message": "Закінчуються незабаром"
+    "message": "Невдовзі завершиться"
   },
   "pamEndedBannerHeading": {
-    "message": "Ваш доступ закінчився"
+    "message": "Ваш доступ завершився"
   },
   "pamEndedBannerBody": {
-    "message": "Термін дії цього посвідчення закінчився. Оскільки ваш доступ припинився, це посвідчення буде замінено на нове."
+    "message": "Термін дії користування цими обліковими даними завершився. Оскільки ваш доступ завершився, ці облікові дані будуть оновлені."
   },
   "pamUnavailableBannerHeading": {
-    "message": "Наразі ви не можете подати запит на доступ"
+    "message": "Зараз ви не можете подати запит на доступ"
   },
   "pamUnavailableBannerBody": {
-    "message": "Правила доступу для цих облікових даних не дозволяють надсилати запити з вашої поточної мережі або в цей час."
+    "message": "Правило доступу для цих облікових даних не дозволяє запити з вашої поточної мережі або в цей час."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Готово до використання"
   },
   "pamApprovedAccessUntilToday": {
-    "message": "Ви зможете користуватися цими обліковими даними до $TIME$ сьогодні.",
+    "message": "Ви зможете користуватися цими обліковими даними сьогодні до $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9267,7 +9267,7 @@
     }
   },
   "pamApprovedAccessUntil": {
-    "message": "Ви зможете користуватися цими обліковими даними до $TIME$ $DATE$.",
+    "message": "Ви зможете користуватися цими обліковими даними до $DATE$, $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9280,7 +9280,7 @@
     }
   },
   "pamRequestAccessBannerBody": {
-    "message": "Реквізити залишаються прихованими до моменту надання доступу."
+    "message": "Облікові дані маскуються доки не надано доступ."
   },
   "pamRequestAccessBannerHeading": {
     "message": "Ви можете подати запит на доступ"
@@ -9290,7 +9290,7 @@
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
-    "message": "Подача запиту на доступ неможлива, якщо у вас немає ліцензії.",
+    "message": "Подання запиту на доступ неможливе, якщо у вас немає ліцензії.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
   },
   "pamUnlicensedBannerBodyV2": {
@@ -9302,7 +9302,7 @@
     "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestAccessBannerMaxDuration": {
-    "message": "Доступ на суму до $DURATION$",
+    "message": "Доступ тривалістю до $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9311,7 +9311,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Доступ на строк до $DURATION$. Якщо ви відповідаєте умовам, ви отримаєте миттєве схвалення.",
+    "message": "Доступ тривалістю до $DURATION$. Якщо ви відповідаєте умовам, то миттєво отримаєте затвердження.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9320,13 +9320,13 @@
     }
   },
   "pamRequestAccessButton": {
-    "message": "Запросити доступ"
+    "message": "Подати запит на доступ"
   },
   "pamRequestSlotTaken": {
-    "message": "Наразі хтось інший має доступ до цього запису. Ви можете подати запит на доступ, але не зможете розпочати роботу, доки ця особа не завершить свою."
+    "message": "Зараз хтось інший має доступ до цього запису. Ви можете подати запит на доступ, але не зможете розпочати його, доки інший користувач не завершить свій."
   },
   "pamRequestSlotTakenUntil": {
-    "message": "Наразі хтось інший має доступ до цього запису. Ви можете подати запит на доступ, але розпочати роботу з ним ви зможете лише о $TIME$.",
+    "message": "Зараз хтось інший має доступ до цього запису. Ви можете подати запит на доступ, але не зможете розпочати його до $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9338,16 +9338,16 @@
     "message": "Скасувати запит"
   },
   "pamKeepRequest": {
-    "message": "Залишити запит"
+    "message": "Зберегти запит"
   },
   "pamCancelRequestTitle": {
     "message": "Скасувати запит на доступ"
   },
   "pamCancelRequestPendingConfirm": {
-    "message": "Це призведе до відкликання вашого запиту до того, як особа, що затверджує, ухвалить рішення щодо нього. Ви можете подати новий запит у будь-який час."
+    "message": "Це призведе до відкликання вашого запиту, і він не розглядатиметься. Ви можете будь-коли подати новий запит."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "Це призведе до скасування доступу, який вже було затверджено. Ви можете подати новий запит, але його доведеться затверджувати заново."
+    "message": "Це призведе до скасування доступу, який вже було затверджено. Ви можете подати новий запит, але його доведеться затверджувати знову."
   },
   "pamCancelRequestCanceledToast": {
     "message": "Запит скасовано"
@@ -9359,13 +9359,13 @@
     "message": "Надіслати запит"
   },
   "requestAccessModalDurationV2": {
-    "message": "На який термін вам це потрібно?"
+    "message": "На який термін вам потрібен доступ?"
   },
   "requestAccessModalDurationHint": {
-    "message": "Ви отримаєте сповіщення після затвердження. Відлік часу почнеться лише після того, як ви почнете користуватися цими обліковими даними."
+    "message": "Ви отримаєте сповіщення після затвердження. Відлік часу розпочнеться лише тоді, коли ви почнете користуватися цими обліковими даними."
   },
   "requestAccessModalDetailsHeading": {
-    "message": "Запит деталей"
+    "message": "Подробиці запиту"
   },
   "requestAccessModalStartDate": {
     "message": "Дата початку"
@@ -9380,7 +9380,7 @@
     "message": "Час завершення"
   },
   "requestAccessModalEndNotAfterStart": {
-    "message": "Кінець повинен бути після початку."
+    "message": "Завершення має бути після початку."
   },
   "requestAccessModalStartNow": {
     "message": "$TIME$ (зараз)",
@@ -9395,13 +9395,13 @@
     "message": "Власний час…"
   },
   "requestAccessModalCustomEndOption": {
-    "message": "Власна дата й час завершення…"
+    "message": "Власні дата й час завершення…"
   },
   "requestAccessModalShowStartPresets": {
-    "message": "Показати запропоновані часи початку"
+    "message": "Показати пропозиції часу початку"
   },
   "requestAccessModalShowEndPresets": {
-    "message": "Повернутися до рекомендованих термінів"
+    "message": "Повернутися до рекомендованої тривалості"
   },
   "requestAccessModalDurationUntil": {
     "message": "$DURATION$, до $END$",
@@ -9434,10 +9434,10 @@
     }
   },
   "requestAccessModalWindowInPast": {
-    "message": "Зазначений період вже закінчився. Оберіть іншу дату або час."
+    "message": "Запитаний період вже завершився. Виберіть іншу дату або час."
   },
   "requestAccessModalWindowExceedsMax": {
-    "message": "Вікно не може перевищувати $DURATION$.",
+    "message": "Період не може перевищувати $DURATION$.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9446,38 +9446,38 @@
     }
   },
   "requestAccessModalReasonRequiredV2": {
-    "message": "Навіщо вам це потрібно?"
+    "message": "Нащо це вам?"
   },
   "requestAccessModalReasonOptionalV2": {
-    "message": "Навіщо вам це потрібно?"
+    "message": "Нащо це вам?"
   },
   "requestAccessModalReasonPlaceholderV2": {
-    "message": "наприклад, щоквартальний аудит, коли потрібно виконати кілька запитів у режимі «тільки для читання»"
+    "message": "наприклад, квартальний аудит, коли потрібно виконати кілька запитів у режимі \"тільки читання\""
   },
   "requestAccessModalAutomaticReasonHintV2": {
-    "message": "Буде видно особі, яка затверджує, та збережено в журналі аудиту."
+    "message": "Видимий особі, яка затверджує, та зберігається у журналі аудиту."
   },
   "requestAccessModalHumanReasonHintV2": {
-    "message": "Буде видно особі, яка затверджує, та збережено в журналі аудиту."
+    "message": "Видимий особі, яка затверджує, та зберігається у журналі аудиту."
   },
   "requestAccessModalGenericError": {
-    "message": "Не вдалося запросити доступ. Спробуйте ще раз."
+    "message": "Не вдалося подати запит на доступ. Повторіть спробу."
   },
   "requestAccessModalAlreadyActive": {
     "message": "Ви вже маєте активний доступ до цього запису."
   },
   "requestAccessModalApprovedSuccessV2": {
-    "message": "Доступ затверджено. Виберіть «Почати доступ», щоб розпочати."
+    "message": "Доступ затверджено. Виберіть \"Почати доступ\"."
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Запитано доступ"
   },
   "cancelAnytime": {
-    "message": "Скасувати будь-коли",
+    "message": "Можна скасувати будь-коли",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Безпечна оплата через Stripe",
+    "message": "Безпечне оформлення замовлення через Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {

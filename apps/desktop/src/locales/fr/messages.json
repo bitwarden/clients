@@ -972,11 +972,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Application de bureau",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Application de bureau $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -986,7 +986,7 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Appareillage d'application invalide",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
@@ -2428,7 +2428,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 élément",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -3373,7 +3373,7 @@
     "message": "Personnalisé"
   },
   "deleteSend": {
-    "message": "Delete Send",
+    "message": "Supprimer le Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
@@ -3406,25 +3406,25 @@
     "message": "Désactivé"
   },
   "removeAuth": {
-    "message": "Remove password or email verification"
+    "message": "Supprimer la vérification par mot de passe ou par courriel"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "Mot de passe ou courriel de vérification supprimé"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "Êtes-vous sûr de vouloir supprimer les exigences de vérification par mot de passe ou courriel de ce Send ?"
   },
   "removePassword": {
     "message": "Supprimer le mot de passe"
   },
   "removeEmailVerification": {
-    "message": "Remove email verification"
+    "message": "Supprimer la vérification par courriel"
   },
   "removedPassword": {
     "message": "Mot de passe supprimé"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "Courriel de vérification supprimé"
   },
   "removeSendPasswordConfirmation": {
     "message": "Are you sure you want to remove the password requirement from this Send?",
