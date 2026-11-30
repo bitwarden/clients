@@ -50,6 +50,56 @@ describe("settings search registry", () => {
     expect(ssh.every((e) => e.page === "integrations")).toBe(true);
   });
 
+  it("puts the agent access settings on the integrations page, in template order", () => {
+    const agent = SETTINGS_SEARCH_ENTRIES.filter((e) => e.id.toLowerCase().includes("agentaccess"));
+    expect(agent.map((e) => e.id)).toEqual([
+      "agentAccessUnavailable",
+      "enableAgentAccess",
+      "agentAccessConnect",
+      "agentAccessPromptBehavior",
+    ]);
+    expect(agent.every((e) => e.page === "integrations")).toBe(true);
+  });
+
+  describe("agent access search", () => {
+    // Searches the real English copy so keyword and label changes are covered.
+    const translate = (key: string) =>
+      (messages[key] as { message?: string } | undefined)?.message ?? key;
+
+    it.each(["claude", "codex", "mcp", "ai", "agent", "assistant", "llm", "bw-access"])(
+      "finds the agent access switch for %s",
+      (query) => {
+        const ids = searchSettings(SETTINGS_SEARCH_ENTRIES, query, translate, () => true).map(
+          (r) => r.entry.id,
+        );
+        expect(ids).toContain("enableAgentAccess");
+      },
+    );
+
+    it("finds the connect row while agent access is on", () => {
+      const ids = searchSettings(
+        SETTINGS_SEARCH_ENTRIES,
+        "connect an agent",
+        translate,
+        () => true,
+      ).map((r) => r.entry.id);
+
+      expect(ids[0]).toBe("agentAccessConnect");
+    });
+
+    it("falls back to the switch for connect searches while agent access is off", () => {
+      const off = (id: string) =>
+        !["agentAccessUnavailable", "agentAccessConnect", "agentAccessPromptBehavior"].includes(id);
+
+      for (const query of ["connect an agent", "set up claude", "setup codex"]) {
+        const ids = searchSettings(SETTINGS_SEARCH_ENTRIES, query, translate, off).map(
+          (r) => r.entry.id,
+        );
+        expect(ids).toEqual(["enableAgentAccess"]);
+      }
+    });
+  });
+
   describe("findability", () => {
     // Searches the real English copy so label and keyword changes are covered.
     const translate = (key: string) =>
@@ -71,6 +121,8 @@ describe("settings search registry", () => {
     it.each([
       ["ssh", "enableSshAgent"],
       ["ssh agent", "enableSshAgent"],
+      ["agent", "agentAccessUnavailable"],
+      ["agent access", "agentAccessUnavailable"],
     ])("finds %s -> %s", (query, id) => {
       expect(search(query)).toContain(id);
     });
@@ -83,7 +135,7 @@ describe("settings search registry", () => {
       expect(search(query)).toEqual(expected);
     });
 
-    it.each(["ssh", "ssh agent"])(
+    it.each(["ssh", "ssh agent", "agent", "agent access"])(
       "ranks run in the background below every row whose label or keywords match %s",
       (query) => {
         const ids = search(query);

@@ -18,6 +18,7 @@ manual_test = []
 file_secure_storage = ["desktop_core/file_secure_storage"]
 
 [dependencies]
+agent_access = { path = "../agent_access" }
 anyhow = { workspace = true }
 async-trait = { workspace = true }
 autofill_provider = { path = "../autofill_provider", features = ["napi"] }
