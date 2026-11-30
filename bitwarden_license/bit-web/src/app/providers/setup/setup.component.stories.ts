@@ -2,14 +2,10 @@ import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
-import { action } from "storybook/actions";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { ProviderApiServiceAbstraction, ProviderResponse } from "@bitwarden/common/provider";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { ToastService } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
@@ -79,14 +75,8 @@ export default {
           },
         },
         { provide: SyncService, useValue: { fullSync: async () => true } },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
         { provide: BraintreeService, useValue: mockBraintreeService },
         { provide: StripeService, useValue: mockStripeService },
-        { provide: LogService, useValue: { warning: () => {}, error: () => {} } },
       ],
     }),
     applicationConfig({

@@ -3,7 +3,7 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 import { action } from "storybook/actions";
 
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/provider";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ManageClientNameDialogComponent } from "./manage-client-name-dialog.component";
@@ -29,7 +29,6 @@ export default {
           },
         },
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
       ],
     }),
     applicationConfig({

@@ -7,16 +7,9 @@ import { action } from "storybook/actions";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ProviderApiServiceAbstraction, ProviderResponse } from "@bitwarden/common/provider";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import {
-  AvatarComponent,
-  ContainerComponent,
-  DialogService,
-  ToastService,
-} from "@bitwarden/components";
+import { AvatarComponent, ContainerComponent, DialogService } from "@bitwarden/components";
 import { DangerZoneComponent } from "@bitwarden/web-vault/app/auth/settings/account/danger-zone.component";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
@@ -72,9 +65,7 @@ export default {
           provide: ApiService,
           useValue: { getProviderClients: async () => ({ data: [] as unknown[] }) },
         },
-        { provide: PlatformUtilsService, useValue: { isSelfHost: () => false } },
         { provide: SyncService, useValue: { fullSync: async () => true } },
-        { provide: LogService, useValue: { error: action("LogService.error") } },
         {
           provide: ConfigService,
           useValue: {
@@ -82,7 +73,6 @@ export default {
           },
         },
         { provide: DialogService, useValue: { openSimpleDialog: async () => true } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
       ],
     }),
     applicationConfig({

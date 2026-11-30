@@ -8,7 +8,6 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ButtonModule, SvgModule, TypographyModule } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -32,10 +31,6 @@ function storyProviders(authStatus: AuthenticationStatus) {
     {
       provide: ApiService,
       useValue: { postProviderUserAccept: async (): Promise<void> => undefined },
-    },
-    {
-      provide: PlatformUtilsService,
-      useValue: { showToast: () => {} },
     },
   ];
 }

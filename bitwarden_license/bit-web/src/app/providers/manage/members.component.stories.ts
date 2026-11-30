@@ -18,7 +18,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
   ProviderService,
   ProviderUserStatusType,
@@ -35,9 +34,7 @@ import {
   ScrollLayoutDirective,
   SearchModule,
   StorybookGlobalStateProvider,
-  ToastService,
 } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { MemberActionsService } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.service";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
@@ -103,7 +100,6 @@ export default {
           },
         },
         { provide: UserNamePipe, useValue: { transform: (u: { name?: string }) => u?.name ?? "" } },
-        { provide: LogService, useValue: { error: action("LogService.error") } },
         {
           provide: MemberActionsService,
           useValue: {
@@ -181,14 +177,6 @@ export default {
           useValue: {
             getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.VFO1Foundation),
           },
-        },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
-        {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") },
         },
       ],
     }),

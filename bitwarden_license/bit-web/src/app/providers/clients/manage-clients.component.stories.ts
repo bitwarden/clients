@@ -9,7 +9,6 @@ import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstract
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
   ProviderApiServiceAbstraction,
   ProviderService,
@@ -22,7 +21,6 @@ import {
   DialogService,
   LayoutComponent,
   StorybookGlobalStateProvider,
-  ToastService,
 } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
@@ -132,14 +130,6 @@ export default {
             open: action("DialogService.open"),
             openSimpleDialog: async () => true,
           },
-        },
-        {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") },
-        },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
         },
         {
           provide: WebProviderService,

@@ -10,7 +10,7 @@ import {
   Provider,
   AddableOrganizationResponse,
 } from "@bitwarden/common/provider";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { WebProviderService } from "../services/web-provider.service";
@@ -41,7 +41,6 @@ export default {
       providers: [
         { provide: DIALOG_DATA, useValue: { provider } },
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
         {
           provide: WebProviderService,
           useValue: {

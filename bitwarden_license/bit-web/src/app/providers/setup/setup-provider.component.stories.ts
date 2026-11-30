@@ -5,7 +5,6 @@ import { of } from "rxjs";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { SetupProviderComponent } from "./setup-provider.component";
@@ -38,7 +37,6 @@ export default {
       providers: [
         importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
-        { provide: PlatformUtilsService, useValue: { isSelfHost: () => false } },
       ],
     }),
   ],

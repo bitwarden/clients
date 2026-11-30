@@ -18,7 +18,6 @@ import {
   FormFieldModule,
   IconButtonModule,
   RadioButtonModule,
-  ToastService,
 } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -66,7 +65,6 @@ function storyMeta(dialogParams: AddEditMemberDialogParams) {
           provide: DialogService,
           useValue: { openSimpleDialog: async () => true },
         },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
         UserNamePipe,
       ],
     },

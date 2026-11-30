@@ -12,7 +12,6 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import {
   ProviderService,
@@ -145,10 +144,6 @@ export default {
           useValue: { open: (): undefined => undefined, openSimpleDialog: async () => true },
         },
         { provide: OrganizationService, useValue: { organizations$: () => of([]) } },
-        {
-          provide: PlatformUtilsService,
-          useValue: { isSelfHost: () => false, copyToClipboard: () => {} },
-        },
         {
           provide: SyncService,
           useValue: { fullSync: async () => true, getLastSync: async () => new Date() },
