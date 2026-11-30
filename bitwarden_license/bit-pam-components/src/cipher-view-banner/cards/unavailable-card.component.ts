@@ -6,7 +6,10 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { BannerCardHeaderComponent } from "./banner-card-header.component";
 
-/** No request right now: the rule refuses it, or another member holds its only lease. */
+/**
+ * The rule refuses a new request right now, or another member holds its only lease under an
+ * auto-approving rule, where a request would be accepted but could not start yet.
+ */
 @Component({
   selector: "app-pam-unavailable-card",
   changeDetection: ChangeDetectionStrategy.OnPush,

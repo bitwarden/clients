@@ -1825,8 +1825,9 @@ surface CipherViewBanner {
     -- actions), approved request (start only), pending request (withdraw),
     -- unavailable (the rule refuses a request right now, so it offers nothing; or
     -- another member holds the rule's single active lease, which never names them:
-    -- an automatic rule then refuses the request itself, a human-approval rule still
-    -- takes a request, and an approved request waits to start),
+    -- request access stays available, since the server takes the request under either
+    -- kind of rule, but an automatic rule's request cannot start until the slot frees,
+    -- and an approved request waits to start),
     -- access ended (a held lease ran out while the item was open; it offers request
     -- access again where the rule allows one), or none of those (request access,
     -- which opens RequestAccessModal). Also the surface that reveals the
@@ -2180,8 +2181,8 @@ surface RequestDetailView {
                   or (request.status = approved and request.lease = null))
              and now < request.lease_not_after
         -- Start session waits while another member holds the cipher's single active
-        -- lease (RuleAllowsLease is false): the dialog badges the request Unavailable
-        -- and disables the action, and the server re-checks at start.
+        -- lease (RuleAllowsLease is false): the dialog badges the request Unavailable,
+        -- the action stays available, and the server re-checks at start.
         MemberActivatesLease(viewer, request)
             when request.requester = viewer
              and request.status = approved

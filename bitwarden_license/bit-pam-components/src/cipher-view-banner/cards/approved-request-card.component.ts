@@ -28,8 +28,8 @@ import { injectPopupLayout } from "../cipher-view-banner-layout";
 import { BannerCardHeaderComponent } from "./banner-card-header.component";
 
 /**
- * An approved request the requester has not started yet. Start access stays disabled while another
- * member holds the rule's single active lease.
+ * An approved request the requester has not started yet. While another member holds the rule's
+ * single active lease, the card says so, but Start access stays clickable and the server decides.
  */
 @Component({
   selector: "app-pam-approved-request-card",

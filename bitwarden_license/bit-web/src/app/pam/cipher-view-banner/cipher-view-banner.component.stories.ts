@@ -248,7 +248,7 @@ export const SlotTakenHumanApproval: Story = {
   ],
 };
 
-/** Another member holds the single active lease, so an auto-approving rule refuses the request. */
+/** Another member holds the single active lease; an auto-approving rule's request can't start yet. */
 export const SlotTakenAutomatic: Story = {
   decorators: [pam({ state: () => ({ badgeState: "privileged" }), slotTaken: true })],
 };
