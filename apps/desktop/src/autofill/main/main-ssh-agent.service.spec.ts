@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
 
+import { mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+
 import { ipcMain } from "electron";
 
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -85,6 +89,127 @@ describe("MainSshAgentService", () => {
       "sshagent.listkeysresponse",
     ])("should register the %s IPC handler", (channel) => {
       expect(ipcHandlers.has(channel)).toBe(true);
+    });
+  });
+
+  describe("SSH agent setup wiring", () => {
+    let fakeHome: string;
+
+    beforeEach(() => {
+      // Keep the setup service away from the real home directory.
+      fakeHome = mkdtempSync(join(tmpdir(), "bw-main-ssh-agent-spec-"));
+      process.env.BITWARDEN_SSH_SETUP_HOME = fakeHome;
+    });
+
+    afterEach(() => {
+      delete process.env.BITWARDEN_SSH_SETUP_HOME;
+      rmSync(fakeHome, { recursive: true, force: true });
+    });
+
+    it("registers the setup IPC handlers", () => {
+      for (const channel of [
+        "sshagent.setup.getEnvironment",
+        "sshagent.setup.getStatus",
+        "sshagent.setup.getPlan",
+        "sshagent.setup.apply",
+        "sshagent.setup.undo",
+        "sshagent.setup.verify",
+        "sshagent.setup.restartAgent",
+      ]) {
+        expect(ipcHandlers.has(channel)).toBe(true);
+      }
+    });
+
+    it("reports the running state and the start error class to the setup environment", async () => {
+      new MainSshAgentService(mockLogService, mockMessagingService);
+      (sshagent.SshAgentState.serve as jest.Mock).mockRejectedValueOnce(
+        new Error("Address already in use (os error 48)"),
+      );
+      await ipcHandlers.get("sshagent.init")!({});
+
+      const env = await ipcHandlers.get("sshagent.setup.getEnvironment")!({});
+
+      expect(env).toMatchObject({ agentRunning: false, startErrorCode: "address-in-use" });
+    });
+  });
+
+  describe("restart and start failures", () => {
+    const setupEnv = () => ipcHandlers.get("sshagent.setup.getEnvironment")!({});
+
+    it("does not start a second agent when init is called while running", async () => {
+      (sshagent.SshAgentState.serve as jest.Mock).mockClear();
+
+      await ipcHandlers.get("sshagent.init")!({});
+
+      expect(sshagent.SshAgentState.serve).not.toHaveBeenCalled();
+    });
+
+    it("stops the running agent and starts a new one on restart", async () => {
+      (sshagent.SshAgentState.serve as jest.Mock).mockClear();
+      mockAgentState.stop.mockClear();
+
+      const env = await ipcHandlers.get("sshagent.setup.restartAgent")!({});
+
+      expect(mockAgentState.stop).toHaveBeenCalledTimes(1);
+      expect(sshagent.SshAgentState.serve).toHaveBeenCalledTimes(1);
+      expect(env).toMatchObject({ agentEnabled: true, agentRunning: true });
+    });
+
+    it("stops an agent that finishes starting after stop was requested", async () => {
+      await ipcHandlers.get("sshagent.stop")!({});
+      mockAgentState.stop.mockClear();
+      let finishStart!: (state: typeof mockAgentState) => void;
+      (sshagent.SshAgentState.serve as jest.Mock).mockImplementationOnce(
+        () => new Promise((resolve) => (finishStart = resolve)),
+      );
+
+      const init = ipcHandlers.get("sshagent.init")!({});
+      const stop = ipcHandlers.get("sshagent.stop")!({});
+      finishStart(mockAgentState);
+      await Promise.all([init, stop]);
+
+      expect(mockAgentState.stop).toHaveBeenCalledTimes(1);
+      expect(await setupEnv()).toMatchObject({ agentEnabled: false, agentRunning: false });
+    });
+
+    it("reports the new error class when the restart fails", async () => {
+      (sshagent.SshAgentState.serve as jest.Mock).mockRejectedValueOnce(
+        new Error("Permission denied: /home/someone/.bitwarden-ssh-agent.sock"),
+      );
+
+      const env = await ipcHandlers.get("sshagent.setup.restartAgent")!({});
+
+      expect(env).toMatchObject({ agentRunning: false, startErrorCode: "permission-denied" });
+    });
+
+    it("reports a failed native module as bridge-failed", async () => {
+      const serve = sshagent.SshAgentState.serve;
+      (sshagent.SshAgentState as { serve: unknown }).serve = undefined;
+      try {
+        await ipcHandlers.get("sshagent.stop")!({});
+        await ipcHandlers.get("sshagent.init")!({});
+      } finally {
+        (sshagent.SshAgentState as { serve: unknown }).serve = serve;
+      }
+
+      expect(await setupEnv()).toMatchObject({
+        agentRunning: false,
+        startErrorCode: "bridge-failed",
+      });
+    });
+
+    it("never sends the raw error, paths or user names to the renderer", async () => {
+      (sshagent.SshAgentState.serve as jest.Mock).mockRejectedValueOnce(
+        new Error("boom at /Users/someone/.bitwarden-ssh-agent.sock"),
+      );
+      await ipcHandlers.get("sshagent.stop")!({});
+      await ipcHandlers.get("sshagent.init")!({});
+
+      const env = await setupEnv();
+
+      expect(env.startErrorCode).toBe("unknown");
+      expect(JSON.stringify(env)).not.toContain("someone");
+      expect(JSON.stringify(env)).not.toContain("boom");
     });
   });
 

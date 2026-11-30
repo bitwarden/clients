@@ -33,6 +33,7 @@ export const SETTINGS_SEARCH_ENTRY_IDS = Object.freeze([
   "runInBackground",
   "openAtLogin",
   "enableSshAgent",
+  "sshAgentSetup",
   "sshAgentPromptBehavior",
   "agentAccessUnavailable",
   "enableAgentAccess",
@@ -167,6 +168,11 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
     page: "integrations",
     labelKey: "enableSshAgent",
     descriptionKey: "enableSshAgentDesc",
+    keywords: ["sshAgentHeader"],
+  },
+  sshAgentSetup: {
+    page: "integrations",
+    labelKey: "sshAgentSetupStatusLabel",
     keywords: ["sshAgentHeader"],
   },
   sshAgentPromptBehavior: {

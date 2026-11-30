@@ -111,6 +111,7 @@ import {
   SettingsSearchEntryId,
   withSettingsSearchOverrides,
 } from "./settings-search/settings-search.registry";
+import { SshAgentSetupStatusComponent } from "./ssh-agent-setup/ssh-agent-setup-status.component";
 
 type SettingsPage = "security" | "vault" | "general" | "integrations" | "advanced";
 
@@ -144,6 +145,7 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     SegmentedCardComponent,
     SelectModule,
     SettingsSearchComponent,
+    SshAgentSetupStatusComponent,
     SvgComponent,
     SwitchComponent,
     TypographyModule,
@@ -193,6 +195,7 @@ export class SettingsComponent implements OnInit {
         return this.supportsBiometric() && !!value.biometric && this.isMac;
       case "openAtLogin":
         return this.showOpenAtLoginOption;
+      case "sshAgentSetup":
       case "sshAgentPromptBehavior":
         return !!value.enableSshAgent;
       case "agentAccessUnavailable":
@@ -603,6 +606,7 @@ export class SettingsComponent implements OnInit {
       )
       .subscribe();
 
+    // The SSH agent setup dialog can turn the setting on, so keep the switch in step with it.
     this.desktopSettingsService.sshAgentEnabled$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => {

@@ -10,7 +10,22 @@ import {
   AGENT_ACCESS_IPC_CHANNELS,
   AUTOTYPE_MVP_IPC_CHANNELS,
   SSH_AGENT_IPC_CHANNELS,
+  SSH_AGENT_SETUP_IPC_CHANNELS,
 } from "./models/ipc-channels";
+import { SshAgentSetupApi } from "./models/ssh-agent-setup";
+
+const sshAgentSetup: SshAgentSetupApi = {
+  getEnvironment: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.GET_ENVIRONMENT),
+  getStatus: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.GET_STATUS),
+  getPlan: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.GET_PLAN),
+  getConflictIds: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.GET_CONFLICT_IDS),
+  apply: (planId: string, stepIds: string[]) =>
+    ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.APPLY, planId, stepIds),
+  undo: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.UNDO),
+  verify: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.VERIFY),
+  restartAgent: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.RESTART_AGENT),
+  restartApp: () => ipcRenderer.invoke(SSH_AGENT_SETUP_IPC_CHANNELS.RESTART_APP),
+};
 
 const sshAgent = {
   init: async () => {
@@ -28,6 +43,7 @@ const sshAgent = {
     return ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.IS_LOADED);
   },
   stop: async () => ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.STOP),
+  setup: sshAgentSetup,
 };
 
 const agentAccess = {

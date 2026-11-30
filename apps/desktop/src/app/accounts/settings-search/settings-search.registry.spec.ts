@@ -46,7 +46,11 @@ describe("settings search registry", () => {
 
   it("puts the SSH agent settings on the integrations page", () => {
     const ssh = SETTINGS_SEARCH_ENTRIES.filter((e) => e.id.toLowerCase().includes("ssh"));
-    expect(ssh.map((e) => e.id)).toEqual(["enableSshAgent", "sshAgentPromptBehavior"]);
+    expect(ssh.map((e) => e.id)).toEqual([
+      "enableSshAgent",
+      "sshAgentSetup",
+      "sshAgentPromptBehavior",
+    ]);
     expect(ssh.every((e) => e.page === "integrations")).toBe(true);
   });
 
@@ -119,7 +123,11 @@ describe("settings search registry", () => {
     );
 
     it.each([
-      ["ssh", "enableSshAgent"],
+      ["ssh", "sshAgentSetup"],
+      ["git", "sshAgentSetup"],
+      ["ssh and git", "sshAgentSetup"],
+      ["use with ssh", "sshAgentSetup"],
+      ["ssh agent", "sshAgentSetup"],
       ["ssh agent", "enableSshAgent"],
       ["agent", "agentAccessUnavailable"],
       ["agent access", "agentAccessUnavailable"],
@@ -128,8 +136,12 @@ describe("settings search registry", () => {
     });
 
     it.each([
-      ["ssh", ["sshAgentPromptBehavior", "enableSshAgent", "runInBackground"]],
-      ["ssh agent", ["sshAgentPromptBehavior", "enableSshAgent", "runInBackground"]],
+      ["ssh", ["sshAgentPromptBehavior", "enableSshAgent", "sshAgentSetup", "runInBackground"]],
+      [
+        "ssh agent",
+        ["sshAgentPromptBehavior", "enableSshAgent", "sshAgentSetup", "runInBackground"],
+      ],
+      ["git", ["sshAgentSetup"]],
       ["timeout", ["sessionTimeout"]],
     ])("ranks %s with description-only matches last", (query, expected) => {
       expect(search(query)).toEqual(expected);
@@ -144,9 +156,22 @@ describe("settings search registry", () => {
       },
     );
 
+    it("ranks the SSH client setup row above run in the background for ssh agent", () => {
+      const ids = search("ssh agent");
+      expect(ids.indexOf("sshAgentSetup")).toBeLessThan(ids.indexOf("runInBackground"));
+    });
+
     it("does not index the run in the background description as keywords", () => {
       const entry = SETTINGS_SEARCH_ENTRIES.find((e) => e.id === "runInBackground");
       expect(entry?.keywords).toEqual(["startupHeader"]);
+    });
+
+    it("finds the SSH client setup row when only it is visible", () => {
+      const onlySetup = (id: string) => id === "sshAgentSetup";
+      const ids = searchSettings(SETTINGS_SEARCH_ENTRIES, "ssh", translate, onlySetup).map(
+        (r) => r.entry.id,
+      );
+      expect(ids).toEqual(["sshAgentSetup"]);
     });
   });
 

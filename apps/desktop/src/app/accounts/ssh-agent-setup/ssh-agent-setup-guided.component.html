@@ -1,0 +1,56 @@
+<div class="tw-flex tw-flex-col tw-gap-4" data-testid="ssh-agent-setup-guided">
+  <p
+    bitTypography="body1"
+    noMargin
+    tabindex="-1"
+    class="tw-text-fg-heading focus:tw-outline-none"
+    id="ssh-agent-setup_text_guided"
+    data-view-heading
+    data-testid="ssh-agent-setup-guided-lead"
+  >
+    {{ (windows() ? "sshAgentSetupGuidedLeadWindows" : "sshAgentSetupGuidedLeadShell") | i18n }}
+  </p>
+
+  <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-3 tw-p-0">
+    @for (row of rows(); track row.id) {
+      <li [attr.data-testid]="'ssh-agent-setup-command-' + row.id">
+        @if (row.descriptionKey; as descriptionKey) {
+          <p
+            bitTypography="body2"
+            class="tw-mb-2 tw-font-medium tw-text-fg-heading"
+            [id]="'ssh-agent-setup-guided_text_command-' + row.id"
+          >
+            {{ descriptionKey | i18n }}
+          </p>
+        }
+        <div class="tw-flex tw-items-start tw-gap-2">
+          <pre
+            class="tw-m-0 tw-min-w-0 tw-flex-1 tw-whitespace-pre-wrap tw-break-words tw-rounded-md tw-bg-bg-secondary tw-p-3 tw-font-mono tw-text-xs tw-text-fg-body"
+          ><code>{{ row.command }}</code></pre>
+          <button
+            type="button"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            startIcon="bwi-clone"
+            showToast
+            [id]="'ssh-agent-setup-guided_button_copy-' + row.id"
+            [appCopyClick]="row.command"
+            [valueLabel]="'sshAgentSetupCommand' | i18n"
+          >
+            {{ "copy" | i18n }}
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <p
+    bitTypography="helper"
+    noMargin
+    class="tw-text-fg-body-subtle"
+    data-testid="ssh-agent-setup-guided-about"
+  >
+    {{ (windows() ? "sshAgentSetupGuidedAboutWindows" : "sshAgentSetupGuidedAboutShell") | i18n }}
+  </p>
+</div>

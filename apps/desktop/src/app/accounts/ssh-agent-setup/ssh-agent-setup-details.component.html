@@ -1,0 +1,26 @@
+@if (facts().length > 0) {
+  <div data-testid="ssh-agent-setup-technical-details">
+    <button
+      type="button"
+      bitLink
+      bitTypography="body2"
+      [startIcon]="disclosure.open() ? 'bwi-angle-down' : 'bwi-angle-right'"
+      [id]="'ssh-agent-setup_button_technical-details-' + scope()"
+      [bitDisclosureTriggerFor]="disclosure"
+    >
+      {{ "sshAgentSetupTechnicalDetails" | i18n }}
+    </button>
+    <bit-disclosure #disclosure class="tw-block">
+      <dl class="tw-m-0 tw-mt-1 tw-flex tw-flex-col tw-gap-1">
+        @for (fact of facts(); track $index) {
+          <div class="tw-flex tw-flex-wrap tw-gap-x-2" bitTypography="helper">
+            <dt class="tw-text-fg-body-subtle">{{ fact.labelKey | i18n }}</dt>
+            <dd class="tw-m-0 tw-min-w-0 tw-break-words tw-font-mono tw-text-fg-body">
+              <app-ssh-agent-setup-path [text]="fact.value" />
+            </dd>
+          </div>
+        }
+      </dl>
+    </bit-disclosure>
+  </div>
+}
