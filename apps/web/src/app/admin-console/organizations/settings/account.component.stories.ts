@@ -14,9 +14,8 @@ import { OrganizationKeysResponse } from "@bitwarden/common/admin-console/models
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ItemModule, ToastService } from "@bitwarden/components";
+import { DialogService, ItemModule } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
@@ -81,8 +80,6 @@ const mockActivatedRoute = {
   params: of({ organizationId: ORG_ID }),
 };
 
-const mockPlatformUtilsService = { isSelfHost: () => false };
-
 const mockKeyService = {
   orgKeys$: () => of({}),
 };
@@ -107,8 +104,6 @@ const mockOrganizationService = {
 const mockDialogService = {
   openSimpleDialog: () => Promise.resolve(false),
 };
-
-const mockToastService = { showToast: () => {} };
 
 const mockOrganizationApiService = {
   get: () => Promise.resolve(mockOrganizationResponse),
@@ -135,14 +130,12 @@ export default {
       providers: [
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Router, useValue: mockRouter },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: KeyService, useValue: mockKeyService },
         { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: OrganizationService, useValue: mockOrganizationService },
         { provide: OrganizationApiServiceAbstraction, useValue: mockOrganizationApiService },
         { provide: DialogService, useValue: mockDialogService },
-        { provide: ToastService, useValue: mockToastService },
       ],
     }),
     applicationConfig({

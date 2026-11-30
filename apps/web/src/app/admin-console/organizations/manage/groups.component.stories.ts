@@ -8,14 +8,12 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
   DialogService,
   IconModule,
   ScrollLayoutDirective,
   ScrollLayoutHostDirective,
-  ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
@@ -85,9 +83,6 @@ const mockDialogService = {
   openSimpleDialog: () => Promise.resolve(false),
 };
 
-const mockToastService = { showToast: () => {} };
-const mockLogService = { error: () => {} };
-
 const mockActivatedRoute = {
   params: of({ organizationId: ORG_ID }),
   queryParams: of({}),
@@ -123,8 +118,6 @@ export default {
         { provide: KeyService, useValue: mockKeyService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: DialogService, useValue: mockDialogService },
-        { provide: ToastService, useValue: mockToastService },
-        { provide: LogService, useValue: mockLogService },
       ],
     }),
     applicationConfig({

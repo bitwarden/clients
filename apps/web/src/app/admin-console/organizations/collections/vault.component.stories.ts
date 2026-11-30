@@ -28,8 +28,6 @@ import {
   Environment,
   EnvironmentService,
 } from "@bitwarden/common/platform/abstractions/environment.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
@@ -45,13 +43,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import {
-  DialogService,
-  LayoutComponent,
-  StorybookGlobalStateProvider,
-  ToastService,
-} from "@bitwarden/components";
-import { ConsoleLogService } from "@bitwarden/logging";
+import { LayoutComponent, StorybookGlobalStateProvider } from "@bitwarden/components";
 import { MessageListener, MessageSender } from "@bitwarden/messaging";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
@@ -371,13 +363,6 @@ const rootProviders = [
   { provide: CipherArchiveService, useValue: mockCipherArchiveService },
   { provide: BillingApiServiceAbstraction, useValue: {} },
   { provide: ApiService, useValue: {} },
-  {
-    provide: PlatformUtilsService,
-    useValue: { isSelfHost: () => false, copyToClipboard: () => {} },
-  },
-  { provide: LogService, useFactory: () => new ConsoleLogService(true) },
-  { provide: DialogService, useValue: {} },
-  { provide: ToastService, useValue: { showToast: () => {} } },
   { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
   { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
   { provide: CoachmarkService, useValue: mockCoachmarkService },

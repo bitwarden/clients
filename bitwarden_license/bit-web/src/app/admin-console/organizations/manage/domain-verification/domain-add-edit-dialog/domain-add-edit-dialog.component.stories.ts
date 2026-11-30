@@ -8,9 +8,8 @@ import { OrgDomainApiServiceAbstraction } from "@bitwarden/common/admin-console/
 import { OrgDomainServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization-domain/org-domain.service.abstraction";
 import { OrganizationDomainResponse } from "@bitwarden/common/admin-console/abstractions/organization-domain/responses/organization-domain.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogRef, DIALOG_DATA, DialogService, ToastService } from "@bitwarden/components";
+import { DialogRef, DIALOG_DATA, DialogService } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
@@ -77,14 +76,6 @@ export default {
         {
           provide: DialogService,
           useValue: { openSimpleDialog: async () => true },
-        },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
-        {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") },
         },
       ],
     }),

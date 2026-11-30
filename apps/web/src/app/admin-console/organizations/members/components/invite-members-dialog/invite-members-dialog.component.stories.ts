@@ -12,12 +12,9 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import {
   OrganizationInviteLinkService,
   OrganizationInviteLinkView,
@@ -55,22 +52,9 @@ const mockAccountService = {
   activeAccount$: of({ id: "user-1" as UserId, email: "test@example.com" }),
 };
 
-const mockToastService = {
-  showToast: () => {},
-};
-
-const mockPlatformUtilsService = {
-  copyToClipboard: () => {},
-  isSelfHost: () => false,
-};
-
 const mockEventCollectionService = {
   collect: () => Promise.resolve(),
   collectMany: () => Promise.resolve(),
-};
-
-const mockLogService = {
-  error: () => {},
 };
 
 const mockServerSettingsService = {
@@ -231,14 +215,11 @@ export default {
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DialogService, useValue: mockDialogService },
         { provide: AccountService, useValue: mockAccountService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: GroupApiService, useValue: mockGroupApiService },
         { provide: UserAdminService, useValue: mockUserAdminService },
         { provide: CollectionAdminService, useValue: mockCollectionAdminService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: MemberActionsService, useValue: mockMemberActionsService },
         { provide: EventCollectionService, useValue: mockEventCollectionService },
-        { provide: LogService, useValue: mockLogService },
         { provide: DefaultServerSettingsService, useValue: mockServerSettingsService },
         {
           provide: OrganizationDomainsService,
@@ -293,10 +274,6 @@ const makeRender =
             getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.InviteLinkAutoConfirm),
             getFeatureFlag: () => Promise.resolve(false),
           },
-        },
-        {
-          provide: ValidationService,
-          useValue: { showError: () => {} },
         },
       ],
     },

@@ -9,7 +9,7 @@ import {
 } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Guid, UserId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -45,10 +45,6 @@ const mockOrganizationUserApiService = {
   putOrganizationUserBulkEnablePam: () => Promise.resolve(),
 };
 
-const mockToastService = {
-  showToast: () => {},
-};
-
 const mockDialogRef = {
   close: () => {},
 };
@@ -61,7 +57,6 @@ export default {
       imports: [BulkEnablePrivilegedControlsDialogComponent],
       providers: [
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: DialogRef, useValue: mockDialogRef },
         {
           provide: DIALOG_DATA,

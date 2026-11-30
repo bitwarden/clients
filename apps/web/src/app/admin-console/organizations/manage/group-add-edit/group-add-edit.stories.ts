@@ -15,16 +15,8 @@ import { OrganizationData } from "@bitwarden/common/admin-console/models/data/or
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import {
-  CopyClickDirective,
-  DIALOG_DATA,
-  DialogRef,
-  DialogService,
-  ToastService,
-} from "@bitwarden/components";
+import { CopyClickDirective, DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { InternalGroupApiService } from "../../core";
@@ -126,9 +118,6 @@ const mockGroupDetailsWithExternalId = new GroupDetailsView({
 
 const mockDialogRef = { close: () => {} };
 const mockDialogService = { openSimpleDialog: () => Promise.resolve(false) };
-const mockToastService = { showToast: () => {} };
-const mockLogService = { error: () => {} };
-const mockPlatformUtilsService = { isSelfHost: () => false, copyToClipboard: () => {} };
 
 const mockApiService = {
   getGroupUsers: () => Promise.resolve(["u-1"]),
@@ -161,9 +150,6 @@ function makeGroupService(group?: GroupDetailsView) {
 const sharedProviders = [
   { provide: DialogRef, useValue: mockDialogRef },
   { provide: DialogService, useValue: mockDialogService },
-  { provide: ToastService, useValue: mockToastService },
-  { provide: LogService, useValue: mockLogService },
-  { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
   { provide: ApiService, useValue: mockApiService },
   { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
   { provide: CollectionAdminService, useValue: mockCollectionAdminService },

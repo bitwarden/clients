@@ -18,7 +18,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // FIXME: migrate to a non-legacy service
 // eslint-disable-next-line no-restricted-imports
@@ -106,10 +106,6 @@ export function policyDrawerMeta(
             useValue: {
               authStatusFor$: () => of(AuthenticationStatus.Unlocked),
             },
-          },
-          {
-            provide: ToastService,
-            useValue: { showToast: () => {} },
           },
           {
             provide: KeyService,

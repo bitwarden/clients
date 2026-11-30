@@ -14,13 +14,11 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
 import { ProviderService } from "@bitwarden/common/provider";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { DialogService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService, RoutedVaultFilterModel } from "@bitwarden/vault";
 
@@ -96,7 +94,6 @@ function readOnlyCollection(): TreeNode<CollectionAdminView> {
 }
 
 const mockCollectionAdminService: Partial<CollectionAdminService> = {};
-const mockDialogService: Partial<DialogService> = {};
 const mockRestrictedItemTypesService: Partial<RestrictedItemTypesService> = { restricted$: of([]) };
 
 const noop = () => of([]);
@@ -115,7 +112,6 @@ const rootProviders = [
       }),
     },
   },
-  { provide: PlatformUtilsService, useValue: { isSelfHost: () => false } },
   {
     provide: SyncService,
     useValue: { activeUserLastSync$: noop, getLastSync: () => Promise.resolve(null) },
@@ -198,7 +194,6 @@ export default {
       imports: [VaultHeaderComponent, StubHeaderComponent],
       providers: [
         { provide: CollectionAdminService, useValue: mockCollectionAdminService },
-        { provide: DialogService, useValue: mockDialogService },
         { provide: RestrictedItemTypesService, useValue: mockRestrictedItemTypesService },
         { provide: CoachmarkService, useValue: mockCoachmarkService },
       ],
