@@ -113,7 +113,8 @@ describe("SendV2Component", () => {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: of(false) },
+          // premiumTrial$ is read by the trial chip in the header; null renders nothing.
+          useValue: { hasPremiumFromAnySource$: of(false), premiumTrial$: () => of(null) },
         },
         { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
         { provide: LogService, useValue: mock<LogService>() },
