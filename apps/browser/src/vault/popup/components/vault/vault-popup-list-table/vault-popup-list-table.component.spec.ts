@@ -351,7 +351,10 @@ describe("VaultPopupListTableComponent", () => {
         { provide: TotpService, useValue: {} },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => of(true) },
+          useValue: {
+            hasPremiumFromAnySource$: () => of(true),
+            hasPremiumFromPaidOrOrganization$: () => of(true),
+          },
         },
         // The rows' more-options menu hosts the share entry point, which asks whether the
         // item can be shared. Stubbed so the real service is not constructed.

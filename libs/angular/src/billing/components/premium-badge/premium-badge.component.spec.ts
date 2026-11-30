@@ -33,7 +33,9 @@ describe("PremiumBadgeComponent", () => {
       flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
     );
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
-    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+    billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$.mockReturnValue(
+      hasPremium$,
+    );
 
     await TestBed.configureTestingModule({
       imports: [PremiumBadgeComponent],
@@ -69,6 +71,25 @@ describe("PremiumBadgeComponent", () => {
   const iconButton = () => fixture.debugElement.query(By.directive(BitIconButtonComponent));
   const badge = () => fixture.debugElement.query(By.directive(BadgeComponent));
   const clickEvent = () => ({ stopPropagation: jest.fn(), preventDefault: jest.fn() }) as any;
+
+  it("stays visible during a reverse Premium trial, when the user can use premium features", async () => {
+    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
+    hasPremium$.next(false);
+
+    await render();
+
+    expect(chip()).not.toBeNull();
+  });
+
+  it("is hidden for a user with premium personally or from an organization", async () => {
+    hasPremium$.next(true);
+
+    await render();
+
+    expect(chip()).toBeNull();
+    expect(iconButton()).toBeNull();
+    expect(badge()).toBeNull();
+  });
 
   describe("flag off", () => {
     it("renders today's Upgrade chip and calls promptForPremium on click", async () => {

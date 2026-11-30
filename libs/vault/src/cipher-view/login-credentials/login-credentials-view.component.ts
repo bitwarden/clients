@@ -15,7 +15,7 @@ import {
   computed,
 } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
-import { Observable, switchMap } from "rxjs";
+import { Observable, of, switchMap } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -140,6 +140,14 @@ export class LoginCredentialsViewComponent implements OnChanges {
         return this.hasAnonymousPremium$;
       }
     }),
+  );
+  /**
+   * The upgrade badge decides for itself whether a signed-in user still has premium to buy, so it
+   * stays visible during a reverse Premium trial. It only needs hiding here in an anonymous
+   * context that was told the user is premium.
+   */
+  hideUpgradeBadge$: Observable<boolean> = this.activeUserId$.pipe(
+    switchMap((userId) => (userId ? of(false) : this.hasAnonymousPremium$)),
   );
   showPasswordCount: boolean = false;
   passwordRevealed: boolean = false;

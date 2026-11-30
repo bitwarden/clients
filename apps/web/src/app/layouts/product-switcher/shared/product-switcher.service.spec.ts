@@ -371,7 +371,9 @@ describe("ProductSwitcherService", () => {
   describe("shouldShowPremiumUpgradeButton$", () => {
     it("returns false when there is no active account", async () => {
       accountService.activeAccount$ = of(null);
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+      billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$.mockReturnValue(
+        of(false),
+      );
 
       initiateService();
 
@@ -381,29 +383,42 @@ describe("ProductSwitcherService", () => {
     });
 
     it("returns true when account exists and user has no premium", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+      billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$.mockReturnValue(
+        of(false),
+      );
 
       initiateService();
 
       const shouldShow = await firstValueFrom(service.shouldShowPremiumUpgradeButton$);
 
       expect(shouldShow).toBe(true);
-      expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
-        userId,
+      expect(
+        billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$,
+      ).toHaveBeenCalledWith(userId);
+    });
+
+    it("returns true for a user in a reverse Premium trial, who can still buy premium", async () => {
+      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$.mockReturnValue(
+        of(false),
       );
+
+      initiateService();
+
+      expect(await firstValueFrom(service.shouldShowPremiumUpgradeButton$)).toBe(true);
     });
 
     it("returns false when account exists but user has premium", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(true));
 
       initiateService();
 
       const shouldShow = await firstValueFrom(service.shouldShowPremiumUpgradeButton$);
 
       expect(shouldShow).toBe(false);
-      expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
-        userId,
-      );
+      expect(
+        billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$,
+      ).toHaveBeenCalledWith(userId);
     });
   });
 });
