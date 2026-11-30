@@ -499,11 +499,70 @@ describe("LockComponent", () => {
       expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
     });
 
+    it("leaves the popout open after the unlock", async () => {
+      const closeSpy = jest.spyOn(window, "close").mockImplementation(() => {});
+
+      await component.onPrfUnlockSuccess(mockUserKey);
+
+      expect(mockLockComponentService.closeBrowserExtensionPopout).not.toHaveBeenCalled();
+      expect(closeSpy).not.toHaveBeenCalled();
+      closeSpy.mockRestore();
+    });
+
     it("throws when there is no active account", async () => {
       component.activeAccount = null;
 
       await expect(component.onPrfUnlockSuccess(mockUserKey)).rejects.toThrow("No active user.");
       expect(mockUnlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("popout with a passkey on Linux in the toolbar popup", () => {
+    // only a click on the passkey button may open a popout (R3, R6)
+    const linuxPopupOptions = {
+      masterPassword: { enabled: true },
+      pin: { enabled: true },
+      biometrics: { enabled: false, biometricsStatus: BiometricsStatus.PlatformUnsupported },
+      prf: { enabled: true, popoutOnClick: true },
+    } as UnlockOptions;
+    const activeAccount = { id: userId, email: "test@example.com", name: "Test" } as Account;
+
+    beforeEach(() => {
+      mockLockComponentService.getAvailableUnlockOptions$.mockReturnValue(of(linuxPopupOptions));
+      mockBiometricService.getBiometricsStatusForUser.mockResolvedValue(
+        BiometricsStatus.PlatformUnsupported,
+      );
+    });
+
+    it("does not open a popout on render", async () => {
+      // the options poll runs on a timer, so wait a tick instead of whenStable()
+      await component.ngOnInit();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      component.ngOnDestroy();
+
+      expect(component.unlockOptions).toEqual(linuxPopupOptions);
+      expect(mockLockComponentService.popOutBrowserExtension).not.toHaveBeenCalled();
+    });
+
+    it("does not open a popout on an account change", async () => {
+      component.activeAccount = activeAccount;
+
+      await component["handleActiveAccountChange"](activeAccount);
+
+      expect(component.unlockOptions).toEqual(linuxPopupOptions);
+      expect(mockLockComponentService.popOutBrowserExtension).not.toHaveBeenCalled();
+    });
+
+    it("does not open a popout after a master password unlock", async () => {
+      component.activeAccount = activeAccount;
+      mockPolicyService.masterPasswordPolicyOptions$.mockReturnValue(of(undefined));
+
+      await component.successfulMasterPasswordUnlock({
+        userKey: new SymmetricCryptoKey(new Uint8Array(64)) as UserKey,
+        masterPassword: "test-password",
+      });
+
+      expect(mockLockComponentService.popOutBrowserExtension).not.toHaveBeenCalled();
     });
   });
 

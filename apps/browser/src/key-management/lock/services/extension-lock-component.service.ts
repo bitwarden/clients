@@ -59,6 +59,18 @@ export class ExtensionLockComponentService implements LockComponentService {
     return "unlockWithBiometrics";
   }
 
+  /**
+   * The security key prompt takes focus on Linux and closes the toolbar popup, so passkey unlock
+   * must run in a popout there. Depends on the platform and window only, not on enrollment.
+   */
+  private async shouldPopOutPrfUnlock(): Promise<boolean> {
+    if (BrowserPopupUtils.inPopout(global.window) || BrowserPopupUtils.inSidebar(global.window)) {
+      return false;
+    }
+    const platformInfo = await BrowserApi.getPlatformInfo();
+    return platformInfo.os === "linux";
+  }
+
   getAvailableUnlockOptions$(userId: UserId): Observable<UnlockOptions> {
     return combineLatest([
       combineLatest([
@@ -85,7 +97,8 @@ export class ExtensionLockComponentService implements LockComponentService {
       defer(() => this.pinService.isPinDecryptionAvailable(userId)),
       defer(async () => {
         const available = await this.webAuthnPrfUnlockService.isPrfUnlockAvailable(userId);
-        return { available };
+        const popoutOnClick = await this.shouldPopOutPrfUnlock();
+        return { available, popoutOnClick };
       }),
     ]).pipe(
       map(([biometricsStatus, userDecryptionOptions, pinDecryptionAvailable, prfUnlockInfo]) => {
@@ -102,6 +115,7 @@ export class ExtensionLockComponentService implements LockComponentService {
           },
           prf: {
             enabled: prfUnlockInfo.available,
+            popoutOnClick: prfUnlockInfo.popoutOnClick,
           },
         };
         return unlockOpts;

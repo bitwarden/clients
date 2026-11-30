@@ -10,6 +10,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { AsyncActionsModule, ButtonModule, DialogService } from "@bitwarden/components";
 
+import { LockComponentService, UnlockOptions } from "../services/lock-component.service";
 import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.service";
 
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -27,7 +28,7 @@ import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.servic
           buttonType="secondary"
           block
           (click)="unlockViaPrf()"
-          [disabled]="unlocking"
+          [disabled]="unlocking || !prfOptions()"
           [loading]="unlocking"
           data-testid="unlock-with-passkey-button"
         >
@@ -42,7 +43,7 @@ import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.servic
           buttonType="secondary"
           block
           (click)="unlockViaPrf()"
-          [disabled]="unlocking"
+          [disabled]="unlocking || !prfOptions()"
           [loading]="unlocking"
           data-testid="unlock-with-passkey-button"
         >
@@ -55,6 +56,11 @@ import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.servic
 })
 export class UnlockViaPrfComponent implements OnInit {
   readonly formButton = input<boolean>(false);
+  /**
+   * The `prf` part of the unlock options. Null until the options have loaded; the button stays
+   * disabled until then because `popoutOnClick` decides what a click does.
+   */
+  readonly prfOptions = input<UnlockOptions["prf"] | null>(null);
   readonly unlockSuccess = output<UserKey>();
 
   unlocking = false;
@@ -67,6 +73,7 @@ export class UnlockViaPrfComponent implements OnInit {
     private dialogService: DialogService,
     private i18nService: I18nService,
     private logService: LogService,
+    private lockComponentService: LockComponentService,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -78,13 +85,21 @@ export class UnlockViaPrfComponent implements OnInit {
   }
 
   async unlockViaPrf(): Promise<void> {
-    if (!this.userId || !this.isAvailable) {
+    const prfOptions = this.prfOptions();
+    if (!this.userId || !this.isAvailable || !prfOptions) {
       return;
     }
 
     this.unlocking = true;
 
     try {
+      if (prfOptions.popoutOnClick) {
+        // The security key prompt would close this window and lose the unlock result, so the
+        // user completes the unlock in the popout instead.
+        await this.lockComponentService.popOutBrowserExtension();
+        return;
+      }
+
       const userKey = await this.webAuthnPrfUnlockService.unlockVaultWithPrf(this.userId);
       this.unlockSuccess.emit(userKey);
     } catch (error) {

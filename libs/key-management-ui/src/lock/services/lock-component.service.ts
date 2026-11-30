@@ -26,6 +26,13 @@ export type UnlockOptions = {
   };
   prf: {
     enabled: boolean;
+    /**
+     * Whether a click on "Unlock with passkey" must open the lock screen in a popout instead of
+     * starting the passkey in the current window. The browser client sets it to true on Linux in
+     * the toolbar popup, where the security key prompt takes focus and closes the popup before the
+     * unlock result arrives. Other clients leave it unset, which means false.
+     */
+    popoutOnClick?: boolean;
   };
 };
 
