@@ -806,6 +806,22 @@ describe("AccessRequestDialogComponent", () => {
       expect(component["badge"]()?.badgeState).toEqual({ kind: "ready" });
     });
 
+    it("reads a pre-check that throws at once as free, and still asks on the next reload", async () => {
+      detail.canStartLease.mockImplementation(() => {
+        throw new Error("boom");
+      });
+      detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));
+      await createSettled();
+
+      expect(component["badge"]()?.badgeState).toEqual({ kind: "ready" });
+
+      detail.canStartLease.mockResolvedValue(false);
+      detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));
+      await settle();
+
+      expect(component["badge"]()?.badgeState).toEqual({ kind: "unavailable" });
+    });
+
     it("asks only when the viewer could start the request", async () => {
       detail.viewer$.next("approver");
       detail.request$.next(request({ status: "approved", leaseNotAfter: FUTURE }));

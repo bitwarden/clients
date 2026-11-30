@@ -13,7 +13,7 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterModule } from "@angular/router";
-import { catchError, filter, from, map, of, switchMap } from "rxjs";
+import { catchError, defer, filter, map, of, switchMap } from "rxjs";
 
 import { NoResults } from "@bitwarden/assets/svg";
 import {
@@ -360,13 +360,14 @@ export class AccessRequestDialogComponent implements OnInit {
    * Another member holds the item's single active lease, so the badge reads Unavailable. Start
    * session stays clickable, since a freed slot sends this user nothing: a click asks again and the
    * server decides. Asked again on every reload of the request; a failed pre-check reads as free.
+   * `defer` routes a synchronous throw to `catchError` too, so it can't end the stream.
    */
   protected readonly slotTaken = toSignal(
     toObservable(computed(() => (this.canStart() ? this.request() : null))).pipe(
       switchMap((request) =>
         request == null
           ? of(false)
-          : from(this.detail.canStartLease(request)).pipe(
+          : defer(() => this.detail.canStartLease(request)).pipe(
               map((canStartLease) => !canStartLease),
               catchError((e: unknown) => {
                 this.logService.error(e);
