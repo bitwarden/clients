@@ -19,6 +19,11 @@
   </ng-container>
 
   <ng-container slot="callout">
+    <!-- The side nav hides its footer when the footer is empty, so the chip is only added for a
+    user who was given a reverse Premium trial. -->
+    @if (hasPremiumTrial()) {
+      <app-premium-trial-chip class="tw-self-start"></app-premium-trial-chip>
+    }
     @if (vfo1FoundationEnabled()) {
       <vault-tour-callout></vault-tour-callout>
     }
