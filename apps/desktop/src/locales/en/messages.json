@@ -2151,6 +2151,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Show website icons and retrieve change password URLs"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Use saved login URIs to find icons and change password URLs. No information is collected or saved."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Show buttons next to items to copy your username, password, or verification code."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Show quick copy actions in vault"
   },
@@ -2159,6 +2165,12 @@
   },
   "runInBackground": {
     "message": "Keep Bitwarden running in the background"
+  },
+  "runInBackgroundDescVfo1": {
+    "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
+  },
+  "runInBackgroundDescMacVfo1": {
+    "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent or browser integration."
   },
   "runInBackgroundDesc": {
     "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
@@ -2837,6 +2849,105 @@
   },
   "additionalTouchIdSettings": {
     "message": "Additional Touch ID settings"
+  },
+  "unlockMethodsHeader": {
+    "message": "Unlock options"
+  },
+  "clipboardHeader": {
+    "message": "Clipboard",
+    "description": "Section heading on the device settings page for clipboard options, such as clearing copied values."
+  },
+  "vaultDisplayHeader": {
+    "message": "Vault display",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Appearance",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Startup and background",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "integrationsHeader": {
+    "message": "Integrations",
+    "description": "Section heading on the device settings page for integrations with other apps, such as browser integration."
+  },
+  "autotypeHeader": {
+    "message": "Autotype",
+    "description": "Section heading on the device settings page for the autotype feature, which types credentials into other apps."
+  },
+  "privacyHeader": {
+    "message": "Privacy",
+    "description": "Section heading on the device settings page for privacy options."
+  },
+  "advancedHeader": {
+    "message": "Advanced",
+    "description": "Section heading on the device settings page for advanced options."
+  },
+  "sshAgentHeader": {
+    "message": "SSH agent",
+    "description": "Section heading on the device settings page for the SSH agent options. SSH is a technical acronym and should stay as is."
+  },
+  "browsersHeader": {
+    "message": "Browsers",
+    "description": "Sub-heading in the browsers and passkeys section for browser integration options."
+  },
+  "passkeysHeader": {
+    "message": "Passkeys",
+    "description": "Sub-heading in the browsers and passkeys section for passkey options."
+  },
+  "syncHeader": {
+    "message": "Sync",
+    "description": "Section heading for options related to syncing the vault."
+  },
+  "syncVaultHeading": {
+    "message": "Vault sync",
+    "description": "Heading above the button and status for syncing the vault with the server."
+  },
+  "lastSyncLabel": {
+    "message": "Last sync:",
+    "description": "Label shown before the date and time of the last successful vault sync. The value is displayed right after the colon."
+  },
+  "settingsNavAccount": {
+    "message": "Account settings",
+    "description": "Label of the navigation item that opens the settings that apply to the current account."
+  },
+  "settingsNavDevice": {
+    "message": "Desktop app settings"
+  },
+  "settingsScopeSecurityDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "settingsScopeVaultDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "These settings apply to all Bitwarden accounts you use on desktop app."
+  },
+  "performanceHeader": {
+    "message": "Performance",
+    "description": "Section heading on the device settings page for performance options, such as hardware acceleration."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
+  },
+  "enableHardwareAccelerationDescVfo1": {
+    "message": "Turn off only if you have display issues. Requires restart.",
+    "description": "Helper text under the checkbox that enables hardware acceleration. Hardware acceleration uses the computer's graphics processor to draw the app."
+  },
+  "allowScreenshotsDescVfo1": {
+    "message": "Allow Bitwarden to be captured in screenshots and remote desktop sessions. Turning this off may block Bitwarden on some external displays.",
+    "description": "Helper text under the checkbox that allows the app window to be captured in screenshots and screen sharing."
+  },
+  "enableAutotypeShortcutPreviewVfo1": {
+    "message": "Enable autotype shortcut (feature preview)",
+    "description": "Label of the checkbox that turns on the autotype keyboard shortcut. The text in parentheses marks the feature as a preview that is still being tested."
   },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
@@ -7879,5 +7990,73 @@
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "minimizeOnCopyToClipboardDescVfo1": {
+    "message": "Minimize app when copying an item's data to the clipboard."
+  },
+  "sshAgentPromptBehaviorVfo1": {
+    "message": "SSH agent approval"
+  },
+  "sshAgentPromptBehaviorAlwaysVfo1": {
+    "message": "Every time"
+  },
+  "sshAgentPromptBehaviorRememberUntilLockVfo1": {
+    "message": "Until vault locks"
+  },
+  "languageDescVfo1": {
+    "message": "Change the language used by the app. Restart is required."
+  },
+  "themeDescVfo1": {
+    "message": "Change the app's color theme."
+  },
+  "searchSettingsVfo1": {
+    "message": "Search settings",
+    "description": "Accessible label and placeholder of the search field at the top of the desktop Settings navigation."
+  },
+  "settingsSearchResultsVfo1": {
+    "message": "Settings search results",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResultsVfo1": {
+    "message": "No settings found",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResultVfo1": {
+    "message": "1 setting found",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCountVfo1": {
+    "message": "$COUNT$ settings found",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTimeoutVfo1": {
+    "message": "Lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometricsVfo1": {
+    "message": "Biometrics, fingerprint, face recognition",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsThemeVfo1": {
+    "message": "Dark mode, light mode, colors",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAutotypeVfo1": {
+    "message": "Keyboard shortcut, hotkey, type password",
+    "description": "Comma-separated search synonyms for the autotype settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsScreenshotsVfo1": {
+    "message": "Screen capture, screen recording, screen sharing",
+    "description": "Comma-separated search synonyms for the allow screenshots setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsHardwareAccelerationVfo1": {
+    "message": "GPU, graphics, rendering",
+    "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
