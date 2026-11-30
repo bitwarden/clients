@@ -681,7 +681,10 @@ const buildProviders = (args: StoryArgs) => {
     // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
     { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$: EMPTY } },
     // Welcomes a new reverse Premium trial user once; the stories have no trial.
-    { provide: PremiumTrialWelcomeService, useValue: { conditionallyOpen: async () => undefined } },
+    {
+      provide: PremiumTrialWelcomeService,
+      useValue: { conditionallyOpen: async (): Promise<undefined> => undefined },
+    },
     {
       provide: OrganizationService,
       useValue: { hasOrganizations: () => of(false), memberOrganizations$: () => of([]) },
