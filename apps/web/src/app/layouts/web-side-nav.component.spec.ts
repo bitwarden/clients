@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA } from "@angular/core";
+import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
@@ -29,10 +29,13 @@ import { WebSideNavComponent } from "./web-side-nav.component";
 })
 class StubPremiumTrialChipComponent {}
 
-/** Renders only the callout slot, which is where the side nav puts the trial chip. */
+/** Renders the two slots the trial chip can go in, marked so a test can tell them apart. */
 @Component({
   selector: "bit-side-nav",
-  template: `<ng-content select="[slot=callout]"></ng-content>`,
+  template: `
+    <div data-slot="footer"><ng-content select="[slot=footer]"></ng-content></div>
+    <div data-slot="callout"><ng-content select="[slot=callout]"></ng-content></div>
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class StubSideNavComponent {}
@@ -42,15 +45,21 @@ describe("WebSideNavComponent", () => {
   let fixture: ComponentFixture<WebSideNavComponent>;
   let premiumTrial$: BehaviorSubject<PremiumTrial | null>;
 
+  const version = signal<"default" | "vfo1">("default");
+
+  const chips = () => fixture.nativeElement.querySelectorAll("app-premium-trial-chip");
   const chip = () => fixture.nativeElement.querySelector("app-premium-trial-chip");
+  const chipIn = (slot: "footer" | "callout") =>
+    fixture.nativeElement.querySelector(`[data-slot=${slot}] app-premium-trial-chip`);
 
   beforeEach(async () => {
     premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
+    version.set("default");
 
     await TestBed.configureTestingModule({
       imports: [WebSideNavComponent],
       providers: [
-        { provide: SideNavService, useValue: { version: () => "default", open: () => true } },
+        { provide: SideNavService, useValue: { version, open: () => true } },
         {
           provide: ProductSwitcherService,
           useValue: { shouldShowPremiumUpgradeButton$: of(false) },
@@ -104,6 +113,24 @@ describe("WebSideNavComponent", () => {
     fixture.detectChanges();
 
     expect(chip()).not.toBeNull();
+  });
+
+  // The two versions of the side nav render different slots. A chip in the wrong one is not shown.
+  it("puts the chip in the footer of the current side nav", () => {
+    premiumTrial$.next({ status: PremiumTrialStatus.Active, daysRemaining: 25 } as PremiumTrial);
+    fixture.detectChanges();
+
+    expect(chipIn("footer")).not.toBeNull();
+    expect(chips()).toHaveLength(1);
+  });
+
+  it("puts the chip in the callout slot of the redesigned side nav", () => {
+    version.set("vfo1");
+    premiumTrial$.next({ status: PremiumTrialStatus.Active, daysRemaining: 25 } as PremiumTrial);
+    fixture.detectChanges();
+
+    expect(chipIn("callout")).not.toBeNull();
+    expect(chips()).toHaveLength(1);
   });
 
   it("keeps the chip after the trial has ended", () => {

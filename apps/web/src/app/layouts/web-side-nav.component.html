@@ -18,10 +18,18 @@
     }
   </ng-container>
 
+  <!-- The current side nav has no callout slot; its footer sits in the same place, at the bottom
+  of the navigation. -->
+  @if (hasPremiumTrial() && sideNavService.version() === "default") {
+    <div slot="footer" class="tw-px-4 tw-pt-3" data-testid="premium-trial-chip-footer">
+      <app-premium-trial-chip></app-premium-trial-chip>
+    </div>
+  }
+
   <ng-container slot="callout">
     <!-- The side nav hides its footer when the footer is empty, so the chip is only added for a
     user who was given a reverse Premium trial. -->
-    @if (hasPremiumTrial()) {
+    @if (hasPremiumTrial() && sideNavService.version() === "vfo1") {
       <app-premium-trial-chip class="tw-self-start"></app-premium-trial-chip>
     }
     @if (vfo1FoundationEnabled()) {
