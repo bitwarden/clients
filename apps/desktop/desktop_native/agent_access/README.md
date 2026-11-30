@@ -73,8 +73,17 @@ transport is generic: it checks the envelope and the app does the rest.
   that reserve can still finish after the client has been told `timeout`, and its result is
   dropped. Edits and restores converge when repeated. Creates, moves and deletes do not, so after
   a `timeout` for one, check the vault before repeating it.
-- Operations that need no approval (`status`) are answered while the vault is locked, ahead of any
-  open dialog.
+- Operations that need no approval (`status`, `lock`) are answered while the vault is locked, ahead
+  of any open dialog. `sync` and `unlock` wait for the user to unlock the vault, and `sync` answers
+  `rateLimited` at once, without that wait, when one ran in the last 30 seconds.
+- `lock` answers before it locks. The renderer sends the reply through the main process and only
+  then locks, because locking the only unlocked account reloads the renderer. The main process
+  resolves the pending request while handling that reply, so the reload cannot drop it. Manual
+  check: with one account unlocked, call `lock` from an MCP client and confirm the tool result
+  arrives while the lock screen appears.
+- Unlock waits that time out are not counted by the denial limiter, so a looping agent can bring
+  the window to the front repeatedly, up to the in-flight cap. Counting them would block an agent
+  whose only fault is that the user was away.
 
 ## Client
 
@@ -98,6 +107,10 @@ destructive and idempotent hints, and drives both `tools/list` and dispatch:
 
 - `run_with_credential` (`run`, output captured, 1 MiB per stream)
 - `status`, an operation that reports `{locked, lastSync}` and opens no dialog
+- `lock`, which locks the vault and opens no dialog and returns `{locked: true}` (with
+  `loggedOut: true` when no account is signed in; `error` when the account cannot lock, since
+  locking it would log the user out); `sync`, which forces a full sync, and `unlock`,
+  which waits for the user to unlock the app; neither opens an approval dialog
 
 No tool result carries a secret value. As a second check, `mcp` withholds any operation result with
 a secret-named key (`password`, `totp`, `notes`, `fields`, `accessUrl`, `key`, `privateKey`,

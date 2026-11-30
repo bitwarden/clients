@@ -122,7 +122,10 @@ async fn test_serves_the_tools_without_returning_secrets() {
         .iter()
         .map(|tool| tool["name"].clone())
         .collect();
-    assert_eq!(names, ["run_with_credential", "status"]);
+    assert_eq!(
+        names,
+        ["run_with_credential", "status", "lock", "sync", "unlock"]
+    );
 
     let params = json!({ "name": "status", "arguments": {} });
     let result = server.call(10, "tools/call", params).await;
@@ -136,6 +139,34 @@ async fn test_serves_the_tools_without_returning_secrets() {
     };
     assert_eq!(op, "status");
     assert!(args.into_map().is_empty());
+
+    // The session tools reach the desktop app by name and pass its result through.
+    for (id, op, answer) in [
+        (20, "lock", r#"{"locked":true}"#),
+        (21, "sync", r#"{"synced":true}"#),
+        (22, "sync", r#"{"synced":false,"rateLimited":true}"#),
+        (23, "unlock", r#"{"locked":false}"#),
+    ] {
+        *stub.result.lock().expect("lock") = answer.into();
+        let params = json!({ "name": op, "arguments": {} });
+        let result = server.call(id, "tools/call", params).await;
+        assert_eq!(result["isError"], false, "{op}");
+        assert_eq!(result["content"][0]["text"], answer, "{op}");
+        let Some(RequestKind::Operation { op: sent, args }) = stub.seen.lock().expect("lock").pop()
+        else {
+            panic!("expected an operation request");
+        };
+        assert_eq!(sent, op);
+        assert!(args.into_map().is_empty());
+    }
+
+    // An argument, a password above all, never reaches the desktop app.
+    let seen = stub.seen.lock().expect("lock").len();
+    let params = json!({ "name": "unlock", "arguments": { "password": "hunter2" } });
+    let result = server.call(24, "tools/call", params).await;
+    assert_eq!(result["isError"], true);
+    assert!(!result.to_string().contains("hunter2"));
+    assert_eq!(stub.seen.lock().expect("lock").len(), seen);
 
     // A result with a secret's key is withheld, whatever the desktop app meant by it.
     *stub.result.lock().expect("lock") = r#"{"locked":false,"password":"hunter2"}"#.into();

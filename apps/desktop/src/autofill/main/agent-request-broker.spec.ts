@@ -74,6 +74,19 @@ describe("AgentRequestBroker", () => {
     await expect(answer).resolves.toBe("approved");
   });
 
+  it("does not deliver an answered request again when a renderer restarts", async () => {
+    broker.rendererStarted();
+    const answer = broker.request({ q: "a" }, inAMinute());
+    const [id] = ids();
+    broker.answer(id, "approved");
+    await answer;
+    messaging.send.mockClear();
+
+    broker.rendererStarted();
+
+    expect(messaging.send).not.toHaveBeenCalled();
+  });
+
   it("resolves at the deadline and ignores a late answer", async () => {
     broker.rendererStarted();
     const answer = broker.request({ q: "a" }, Date.now() + 1_000);

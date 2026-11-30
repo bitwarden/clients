@@ -23,9 +23,9 @@ const VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-
 const INSTRUCTIONS: &str = "\
 These tools reach the user's Bitwarden vault through the Bitwarden desktop app, which must be \
 running. Most calls open a dialog there and wait, up to a minute, for the user to approve or deny \
-it; status opens none. Secret values never come back to you: run_with_credential puts a login into \
-a command's environment and returns the command's output with those values replaced by \
-[redacted].";
+it; status, lock, sync and unlock open none. Secret values never come back to you: \
+run_with_credential puts a login into a command's environment and returns the command's output \
+with those values replaced by [redacted].";
 
 /// Result keys that name a secret. A desktop app should never send them; a result that has one is
 /// withheld in case it does. Compared case-insensitively, at any depth. This backs up the
@@ -79,7 +79,7 @@ struct Tool {
     kind: Kind,
 }
 
-static TOOLS: [Tool; 2] = [
+static TOOLS: [Tool; 5] = [
     Tool {
         name: "run_with_credential",
         description: "Run a command with a login from the user's Bitwarden vault in its \
@@ -102,6 +102,43 @@ static TOOLS: [Tool; 2] = [
         idempotent: true,
         open_world: false,
         kind: Kind::Op("status"),
+    },
+    Tool {
+        name: "lock",
+        description: "Lock the user's Bitwarden vault. Returns JSON {locked: true}, plus \
+            loggedOut: true when no account is signed in. Answers an error when the account \
+            cannot be locked, because locking it would log the user out. Works while the vault \
+            is locked and opens no dialog.",
+        schema: no_arguments_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("lock"),
+    },
+    Tool {
+        name: "sync",
+        description: "Sync the user's Bitwarden vault with the server. Returns JSON {synced}, or \
+            {synced: false, rateLimited: true} when called again within 30 seconds. Waits for the \
+            user to unlock the vault if it is locked.",
+        schema: no_arguments_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: true,
+        kind: Kind::Op("sync"),
+    },
+    Tool {
+        name: "unlock",
+        description: "Ask the user to unlock their Bitwarden vault. The desktop app comes to the \
+            front and the user unlocks it there; no password passes through this tool. Waits up \
+            to a minute and returns JSON {locked: false} once the vault is unlocked.",
+        schema: no_arguments_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("unlock"),
     },
 ];
 
@@ -245,13 +282,26 @@ fn run_schema() -> Value {
     })
 }
 
-/// The desktop app checks the arguments for the operation; this only needs a JSON object.
+/// The desktop app checks the arguments for the operation; this needs a JSON object, and none at
+/// all for a tool whose schema has no properties, so nothing an agent adds to `unlock` (a password,
+/// say) ever leaves this process.
 fn parse_op(op: &'static str, arguments: &Value) -> Result<Call, String> {
     let args = match arguments {
         Value::Null => Map::new(),
         Value::Object(args) => args.clone(),
         _ => return Err("arguments must be an object".to_owned()),
     };
+    let takes_none = TOOLS
+        .iter()
+        .find(|tool| matches!(tool.kind, Kind::Op(name) if name == op))
+        .is_some_and(|tool| {
+            (tool.schema)()["properties"]
+                .as_object()
+                .is_some_and(Map::is_empty)
+        });
+    if takes_none && !args.is_empty() {
+        return Err(format!("{op} takes no arguments"));
+    }
     Ok(Call::Op {
         op,
         args: args.into(),
@@ -479,7 +529,10 @@ mod tests {
             .iter()
             .map(|tool| &tool["name"])
             .collect();
-        assert_eq!(names, ["run_with_credential", "status"]);
+        assert_eq!(
+            names,
+            ["run_with_credential", "status", "lock", "sync", "unlock"]
+        );
     }
 
     #[test]
@@ -540,11 +593,7 @@ mod tests {
 
     #[test]
     fn test_parses_an_operation_call() {
-        for (arguments, expected) in [
-            (Value::Null, json!({})),
-            (json!({}), json!({})),
-            (json!({ "a": 1 }), json!({ "a": 1 })),
-        ] {
+        for (arguments, expected) in [(Value::Null, json!({})), (json!({}), json!({}))] {
             let Ok(Call::Op { op, args }) = parse_op("status", &arguments) else {
                 panic!("expected an operation");
             };
@@ -554,6 +603,93 @@ mod tests {
         }
         for arguments in [json!([]), json!("x"), json!(1)] {
             assert!(parse_op("status", &arguments).is_err(), "{arguments}");
+        }
+    }
+
+    fn tool(name: &str) -> Value {
+        tools()
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == name)
+            .unwrap()
+            .clone()
+    }
+
+    #[test]
+    fn test_the_session_tools_are_described_by_what_they_do() {
+        // (name, readOnly, destructive, idempotent, openWorld)
+        for (name, read_only, destructive, idempotent, open_world) in [
+            ("status", true, false, true, false),
+            ("lock", false, false, true, false),
+            ("sync", false, false, true, true),
+            ("unlock", false, false, true, false),
+        ] {
+            assert_eq!(
+                tool(name)["annotations"],
+                json!({
+                    "readOnlyHint": read_only,
+                    "destructiveHint": destructive,
+                    "idempotentHint": idempotent,
+                    "openWorldHint": open_world,
+                }),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_the_session_tools_take_no_arguments() {
+        for name in ["status", "lock", "sync", "unlock"] {
+            assert_eq!(
+                tool(name)["inputSchema"],
+                json!({ "type": "object", "properties": {}, "additionalProperties": false }),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_a_session_tool_rejects_any_argument() {
+        for op in ["status", "lock", "sync", "unlock"] {
+            for arguments in [
+                json!({ "password": "hunter2" }),
+                json!({ "a": 1 }),
+                json!({ "": null }),
+            ] {
+                let Err(problem) = parse_op(op, &arguments) else {
+                    panic!("{op} accepted {arguments}");
+                };
+
+                assert_eq!(problem, format!("{op} takes no arguments"));
+                assert!(!problem.contains("hunter2"));
+            }
+            assert!(parse_op(op, &json!({})).is_ok(), "{op}");
+            assert!(parse_op(op, &Value::Null).is_ok(), "{op}");
+        }
+    }
+
+    #[test]
+    fn test_unlock_with_a_password_is_a_tool_error() {
+        let reply = request(
+            "tools/call",
+            json!({ "name": "unlock", "arguments": { "password": "hunter2" } }),
+        );
+
+        assert_eq!(reply["result"]["isError"], true);
+        assert!(!reply.to_string().contains("hunter2"));
+    }
+
+    #[test]
+    fn test_the_guard_passes_the_session_results() {
+        for result in [
+            r#"{"locked":true}"#,
+            r#"{"locked":false}"#,
+            r#"{"synced":true}"#,
+            r#"{"synced":false}"#,
+            r#"{"synced":false,"rateLimited":true}"#,
+        ] {
+            assert!(guard(result).is_ok(), "{result}");
         }
     }
 

@@ -1,9 +1,13 @@
 import { inject, Injectable } from "@angular/core";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
+import { ToastService } from "@bitwarden/components";
+import { LockService } from "@bitwarden/unlock";
 
 import {
   AgentOperationRequestKind,
@@ -15,6 +19,8 @@ import {
 import {
   AgentOperation,
   AgentOperationArgumentError,
+  AgentOperationCancelledError,
+  AgentOperationRefusedError,
   AgentOperationTier,
   AgentOperationTierOffError,
 } from "./agent-operation";
@@ -32,12 +38,20 @@ export class AgentOperationService {
     sessionOperations({
       authService: inject(AuthService),
       syncService: inject(SyncService),
+      lockService: inject(LockService),
+      toastService: inject(ToastService),
+      i18nService: inject(I18nService),
+      vaultTimeoutSettingsService: inject(VaultTimeoutSettingsService),
     }).map((operation) => [operation.name, operation]),
   );
 
   /** Unknown operations wait too, so a request is never answered faster than a known one. */
   requiresUnlock(op: string): boolean {
-    return this.operations.get(op)?.requiresUnlock ?? true;
+    const operation = this.operations.get(op);
+    if (operation == null) {
+      return true;
+    }
+    return operation.requiresUnlock && !(operation.answersWithoutUnlock?.() ?? false);
   }
 
   /** Undefined for an unknown operation, which fails later with the same error as any other. */
@@ -45,11 +59,18 @@ export class AgentOperationService {
     return this.operations.get(op)?.tier;
   }
 
+  /** The toast copy for waiting on an unlock; undefined when the operation never waits. */
+  unlockMessagesOf(op: string): { required: string; timeout: string } | undefined {
+    const operation = this.operations.get(op);
+    return operation?.requiresUnlock ? operation.unlockMessages : undefined;
+  }
+
   async run(
     request: AgentRequest<AgentOperationRequestKind>,
     userId: UserId | undefined,
     signal: AbortSignal,
     tierOn: () => Promise<boolean>,
+    afterReply: (action: () => Promise<void>) => void,
   ): Promise<AgentOutcome> {
     const { op, argsJson } = request.kind;
     const operation = this.operations.get(op);
@@ -72,6 +93,7 @@ export class AgentOperationService {
         requester: request.requester,
         deadline: request.deadline,
         signal,
+        afterReply,
         assertTierOn: async () => {
           if (!(await tierOn())) {
             throw new AgentOperationTierOffError();
@@ -84,6 +106,10 @@ export class AgentOperationService {
       }
       if (e instanceof AgentOperationArgumentError) {
         this.logService.warning(`Agent operation ${op} rejected its arguments: ${e.message}`);
+      } else if (e instanceof AgentOperationRefusedError) {
+        this.logService.warning(`Agent operation ${op} was refused: ${e.message}`);
+      } else if (e instanceof AgentOperationCancelledError) {
+        this.logService.warning(`Agent operation ${op} stopped: ${e.message}`);
       } else {
         this.logService.error(`Agent operation ${op} failed`, e);
       }

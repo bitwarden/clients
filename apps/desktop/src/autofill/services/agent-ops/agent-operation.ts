@@ -10,7 +10,7 @@ import { AgentRequester } from "../../models/agent-request";
 export type AgentOperationTier = "session" | AgentCapabilityTier;
 
 export type AgentOperationContext = {
-  /** The active account. Always set for an operation that requires unlock. */
+  /** The active account. Set for an operation that requires unlock and is not answered early. */
   userId: UserId | undefined;
   requester: AgentRequester;
   /** Epoch ms. An operation must not start changing anything after it. */
@@ -23,6 +23,12 @@ export type AgentOperationContext = {
    * the user turns the tier off.
    */
   assertTierOn: () => Promise<void>;
+  /**
+   * Queues work to run once the answer has reached the main process. Use it for anything that
+   * can reload the renderer, which would drop an answer still in flight. It runs only for an
+   * approved answer, and a failure is logged, not reported to the agent.
+   */
+  afterReply: (action: () => Promise<void>) => void;
 };
 
 /** Thrown by `assertTierOn`; the request is answered as disabled. */
@@ -30,6 +36,45 @@ export class AgentOperationTierOffError extends Error {}
 
 /** Thrown by `validate` with text meant for the log; the agent only gets a fixed error. */
 export class AgentOperationArgumentError extends Error {}
+
+/** Thrown when a well-formed request is refused for a reason that is not its arguments. */
+export class AgentOperationRefusedError extends Error {}
+
+/** Thrown when the gate cancelled the request or its deadline passed before the work finished. */
+export class AgentOperationCancelledError extends Error {}
+
+/**
+ * Waits for `work`, but stops at the deadline or when the gate cancels. The work itself keeps
+ * running, so this only frees the gate's queue.
+ */
+export function untilCancelled<T>(
+  work: Promise<T>,
+  { signal, deadline }: Pick<AgentOperationContext, "signal" | "deadline">,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const cancel = () => reject(new AgentOperationCancelledError("cancelled or past its deadline"));
+    if (signal.aborted) {
+      cancel();
+      return;
+    }
+    const timer = setTimeout(cancel, Math.max(0, deadline - Date.now()));
+    signal.addEventListener("abort", cancel, { once: true });
+    const settle = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+    };
+    work.then(
+      (value) => {
+        settle();
+        resolve(value);
+      },
+      (error: unknown) => {
+        settle();
+        reject(error);
+      },
+    );
+  });
+}
 
 /**
  * One operation an agent can ask for. `validate` turns the untrusted arguments into the value
@@ -41,8 +86,22 @@ export type AgentOperation<TParsed = unknown> = {
   /** The name on the wire; must be one of the operations the native side accepts. */
   name: string;
   tier: AgentOperationTier;
-  /** False answers while the vault is locked and opens no dialog. */
-  requiresUnlock: boolean;
   validate: (args: Record<string, unknown>) => TParsed;
   execute: (parsed: TParsed, context: AgentOperationContext) => Promise<unknown>;
-};
+} & (
+  | {
+      /** False answers while the vault is locked and opens no dialog. */
+      requiresUnlock: false;
+    }
+  | {
+      requiresUnlock: true;
+      /** i18n keys for the toasts shown while waiting for an unlock. */
+      unlockMessages: { required: string; timeout: string };
+      /**
+       * True when the request can be answered right now without the vault, so it neither focuses
+       * the window nor waits for an unlock. Checked when the request arrives; `execute` must
+       * still cope with the answer having changed by then.
+       */
+      answersWithoutUnlock?: () => boolean;
+    }
+);

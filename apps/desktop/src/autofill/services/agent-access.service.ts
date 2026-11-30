@@ -250,6 +250,10 @@ export class AgentAccessService implements OnDestroy {
       return outcome;
     };
     const tierOn = async () => (await this.tierRefusal(request)) == null;
+    const afterReply: Array<() => Promise<void>> = [];
+    const queueAfterReply = (action: () => Promise<void>): void => {
+      afterReply.push(action);
+    };
     const common = {
       label: `agent ${request.kind.type} request`,
       refuseEarly: () => this.refusalBeforeGate(request),
@@ -260,8 +264,18 @@ export class AgentAccessService implements OnDestroy {
       locked: { status: AgentOutcomeStatus.Locked },
       expired: { status: AgentOutcomeStatus.Timeout },
       expiredMessage: "agentAccessRequestExpired",
-      respond: (outcome: AgentOutcome) =>
-        ipc.autofill.agentAccess.respond(request.requestId, outcome),
+      respond: async (outcome: AgentOutcome) => {
+        try {
+          await ipc.autofill.agentAccess.respond(request.requestId, outcome);
+        } finally {
+          // Once the invoke has resolved, main holds the answer and delivers it itself, so work
+          // that reloads the renderer can no longer lose it. If the invoke rejects the agent never
+          // gets the reply and times out, but a lock still runs: locking is the safe direction.
+          if (outcome.status === AgentOutcomeStatus.Approved) {
+            await this.runAfterReply(afterReply);
+          }
+        }
+      },
     };
 
     if (request.kind.type === "operation" && !this.operations.requiresUnlock(request.kind.op)) {
@@ -269,17 +283,25 @@ export class AgentAccessService implements OnDestroy {
       return {
         ...common,
         handle: (userId, signal) =>
-          guarded(signal, () => this.operations.run(operation, userId, signal, tierOn)),
+          guarded(signal, () =>
+            this.operations.run(operation, userId, signal, tierOn, queueAfterReply),
+          ),
       };
     }
+    const unlockMessages = (request.kind.type === "operation"
+      ? this.operations.unlockMessagesOf(request.kind.op)
+      : undefined) ?? {
+      required: "agentAccessUnlockRequired",
+      timeout: "agentAccessUnlockTimeout",
+    };
     return {
       ...common,
       unlock: {
-        requiredMessage: "agentAccessUnlockRequired",
-        timeoutMessage: "agentAccessUnlockTimeout",
+        requiredMessage: unlockMessages.required,
+        timeoutMessage: unlockMessages.timeout,
       },
       handle: (userId, signal) =>
-        guarded(signal, () => this.handle(request, userId, signal, tierOn)),
+        guarded(signal, () => this.handle(request, userId, signal, tierOn, queueAfterReply)),
     };
   }
 
@@ -288,6 +310,7 @@ export class AgentAccessService implements OnDestroy {
     userId: UserId,
     signal: AbortSignal,
     tierOn: () => Promise<boolean>,
+    afterReply: (action: () => Promise<void>) => void,
   ): Promise<AgentOutcome> {
     switch (request.kind.type) {
       case "credential":
@@ -302,7 +325,18 @@ export class AgentAccessService implements OnDestroy {
           userId,
           signal,
           tierOn,
+          afterReply,
         );
+    }
+  }
+
+  private async runAfterReply(actions: Array<() => Promise<void>>) {
+    for (const action of actions.splice(0)) {
+      try {
+        await action();
+      } catch (e: unknown) {
+        this.logService.error("Agent operation failed after its answer was sent", e);
+      }
     }
   }
 

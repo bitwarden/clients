@@ -8560,6 +8560,24 @@
   "agentAccessUnlockTimeout": {
     "message": "A login request expired. Try again from the app."
   },
+  "agentAccessUnlockOperationRequired": {
+    "message": "An app asked you to unlock your vault. Unlock it to continue."
+  },
+  "agentAccessUnlockOperationTimeout": {
+    "message": "The request to unlock your vault expired. Try again from the app."
+  },
+  "agentAccessSyncUnlockRequired": {
+    "message": "Unlock your vault to let an app sync it."
+  },
+  "agentAccessSyncUnlockTimeout": {
+    "message": "A sync request expired. Try again from the app."
+  },
+  "agentAccessVaultLocked": {
+    "message": "An app locked your vault."
+  },
+  "agentAccessVaultLockFailed": {
+    "message": "An app asked to lock your vault, but it could not be locked. Lock it yourself."
+  },
   "agentAccessRememberScopeCommand": {
     "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
     "description": "Shown when the remember checkbox is checked and a command will run.",

@@ -5,6 +5,7 @@ import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
@@ -15,6 +16,7 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { LockService, LockSource } from "@bitwarden/unlock";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
 import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
@@ -71,6 +73,7 @@ describe("AgentAccessService", () => {
   let ciphers: CipherView[];
   let dialogResult: ApproveAgentRequestResult | undefined;
   let respond: jest.Mock;
+  let fullSync: jest.Mock;
   const cipherService = mock<CipherService>();
   const dialogService = mock<DialogService>();
   const reprompt = mock<PasswordRepromptService>();
@@ -115,6 +118,7 @@ describe("AgentAccessService", () => {
     ciphers = [login("c1")];
     dialogResult = { approved: true, cipherId: "c1" };
     respond = jest.fn().mockResolvedValue(undefined);
+    fullSync = jest.fn().mockResolvedValue(true);
     (global as any).ipc = {
       autofill: {
         agentAccess: {
@@ -143,24 +147,31 @@ describe("AgentAccessService", () => {
     status = new BehaviorSubject(AuthenticationStatus.Unlocked);
     lastSync = new Date("2026-11-30T10:00:00.000Z");
     const auth = { activeAccountStatus$: status };
+    const i18n = mock<I18nService>();
+    i18n.t.mockImplementation((key: string) => key);
     const gate = new AgentRequestGate(
       auth as any,
       { activeAccount$: account } as any,
-      mock<ToastService>(),
-      mock<I18nService>(),
+      toast,
+      i18n,
       mock<LogService>(),
     );
     TestBed.configureTestingModule({
       providers: [
         { provide: AccountService, useValue: { activeAccount$: account } },
         { provide: AuthService, useValue: auth },
-        { provide: SyncService, useValue: { lastSync$: () => of(lastSync) } },
+        { provide: SyncService, useValue: { lastSync$: () => of(lastSync), fullSync } },
+        { provide: LockService, useValue: mock<LockService>() },
+        {
+          provide: VaultTimeoutSettingsService,
+          useValue: mock<VaultTimeoutSettingsService>(),
+        },
         { provide: CipherService, useValue: cipherService },
         { provide: DialogService, useValue: dialogService },
         { provide: AgentRequestGate, useValue: gate },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: ToastService, useValue: toast },
-        { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: I18nService, useValue: i18n },
         { provide: PasswordRepromptService, useValue: reprompt },
         { provide: CopyCipherFieldService, useValue: copyCipherField },
         { provide: TotpService, useValue: { getCode$ } },
@@ -236,6 +247,187 @@ describe("AgentAccessService", () => {
       await flush();
 
       expect(answer().credential).toBeUndefined();
+    });
+  });
+
+  describe("session operations that wait for an unlock", () => {
+    const unlock: AgentRequestKind = { type: "operation", op: "unlock", argsJson: "{}" };
+    const sync: AgentRequestKind = { type: "operation", op: "sync", argsJson: "{}" };
+
+    it.each([
+      [
+        "unlock",
+        unlock,
+        "agentAccessUnlockOperationRequired",
+        "agentAccessUnlockOperationTimeout",
+        '{"locked":false}',
+      ],
+      [
+        "sync",
+        sync,
+        "agentAccessSyncUnlockRequired",
+        "agentAccessSyncUnlockTimeout",
+        '{"synced":true}',
+      ],
+    ] as [string, AgentRequestKind, string, string, string][])(
+      "%s focuses the window, says why, and answers once the vault is unlocked",
+      async (_, kind, required, _timeout, resultJson) => {
+        status.next(AuthenticationStatus.Locked);
+        send(kind);
+        await flush();
+
+        expect(ipc.platform.focusWindow).toHaveBeenCalled();
+        expect(toast.showToast).toHaveBeenCalledWith({ variant: "info", message: required });
+        expect(respond).not.toHaveBeenCalled();
+        expect(fullSync).not.toHaveBeenCalled();
+
+        status.next(AuthenticationStatus.Unlocked);
+        await flush();
+
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(answer()).toEqual({ status: "approved", resultJson });
+      },
+    );
+
+    it("answers a rate limited sync without focusing the window or waiting", async () => {
+      send(sync);
+      await flush();
+      respond.mockClear();
+      jest.mocked(ipc.platform.focusWindow).mockClear();
+      status.next(AuthenticationStatus.Locked);
+
+      send(sync);
+      await flush();
+
+      expect(ipc.platform.focusWindow).not.toHaveBeenCalled();
+      expect(answer()).toEqual({
+        status: "approved",
+        resultJson: '{"synced":false,"rateLimited":true}',
+      });
+    });
+
+    it("syncs only after the unlock", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send(sync);
+      await flush();
+      status.next(AuthenticationStatus.Unlocked);
+      await flush();
+
+      expect(fullSync).toHaveBeenCalledTimes(1);
+      expect(fullSync).toHaveBeenCalledWith(true);
+    });
+
+    it.each([
+      ["unlock", unlock, "agentAccessUnlockOperationTimeout"],
+      ["sync", sync, "agentAccessSyncUnlockTimeout"],
+    ] as [string, AgentRequestKind, string][])(
+      "%s answers locked at the deadline, says so, and counts no denial",
+      async (_, kind, timeout) => {
+        status.next(AuthenticationStatus.Locked);
+        for (let i = 0; i < 4; i++) {
+          send(kind, Date.now() + 20);
+          await new Promise<void>((resolve) => setTimeout(resolve, 60));
+
+          expect(answer()).toEqual({ status: "locked" });
+        }
+
+        expect(toast.showToast).toHaveBeenCalledWith({ variant: "error", message: timeout });
+        expect(toast.showToast).not.toHaveBeenCalledWith(
+          expect.objectContaining({ variant: "warning" }),
+        );
+        expect(fullSync).not.toHaveBeenCalled();
+
+        status.next(AuthenticationStatus.Unlocked);
+        send(kind);
+        await flush();
+
+        expect(answer().status).toBe("approved");
+      },
+    );
+
+    it("does not use the login request copy", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send(unlock);
+      await flush();
+
+      expect(toast.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ message: "agentAccessUnlockRequired" }),
+      );
+    });
+
+    it("still uses the login request copy for a credential request", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send(github);
+      await flush();
+
+      expect(toast.showToast).toHaveBeenCalledWith({
+        variant: "info",
+        message: "agentAccessUnlockRequired",
+      });
+    });
+
+    it("lock answers while locked, with no unlock wait and no toast", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send({ type: "operation", op: "lock", argsJson: "{}" });
+      await flush();
+
+      expect(answer()).toEqual({ status: "approved", resultJson: '{"locked":true}' });
+      expect(toast.showToast).not.toHaveBeenCalled();
+    });
+
+    it("lock locks an unlocked vault and tells the user, after the answer is sent", async () => {
+      const order: string[] = [];
+      respond.mockImplementation(async () => void order.push("respond"));
+      jest.mocked(TestBed.inject(LockService).lock).mockImplementation(async () => {
+        order.push("lock");
+      });
+      jest.mocked(TestBed.inject(VaultTimeoutSettingsService).canLock).mockResolvedValue(true);
+      send({ type: "operation", op: "lock", argsJson: "{}" });
+      await flush();
+
+      expect(order).toEqual(["respond", "lock"]);
+      expect(TestBed.inject(LockService).lock).toHaveBeenCalledWith("user-1", LockSource.Manual);
+      expect(toast.showToast).toHaveBeenCalledWith({
+        variant: "info",
+        message: "agentAccessVaultLocked",
+      });
+      expect(answer().status).toBe("approved");
+    });
+
+    it("lock logs a failed lock after the answer and tells the user", async () => {
+      const error = new Error("timed out");
+      jest.mocked(TestBed.inject(LockService).lock).mockRejectedValue(error);
+      jest.mocked(TestBed.inject(VaultTimeoutSettingsService).canLock).mockResolvedValue(true);
+      send({ type: "operation", op: "lock", argsJson: "{}" });
+      await flush();
+
+      expect(answer().status).toBe("approved");
+      expect(TestBed.inject(LogService).error).toHaveBeenCalledWith(
+        "Agent operation failed after its answer was sent",
+        error,
+      );
+      expect(toast.showToast).toHaveBeenLastCalledWith({
+        variant: "error",
+        message: "agentAccessVaultLockFailed",
+      });
+    });
+
+    it("lock still locks when the answer could not be sent", async () => {
+      respond.mockRejectedValue(new Error("ipc closed"));
+      jest.mocked(TestBed.inject(VaultTimeoutSettingsService).canLock).mockResolvedValue(true);
+      send({ type: "operation", op: "lock", argsJson: "{}" });
+      await flush();
+
+      expect(TestBed.inject(LockService).lock).toHaveBeenCalled();
+    });
+
+    it("lock does not lock for a request that is not approved", async () => {
+      jest.mocked(TestBed.inject(VaultTimeoutSettingsService).canLock).mockResolvedValue(false);
+      send({ type: "operation", op: "lock", argsJson: "{}" });
+      await flush();
+
+      expect(answer()).toEqual({ status: "error" });
+      expect(TestBed.inject(LockService).lock).not.toHaveBeenCalled();
     });
   });
 
@@ -491,7 +683,7 @@ describe("AgentAccessService", () => {
       expect(answer()).toEqual({ status: "denied" });
     });
 
-    it.each(["status"])(
+    it.each(["status", "lock", "sync", "unlock"])(
       "still answers the %s session operation from a blocked requester",
       async (op) => {
         await deny(3);
