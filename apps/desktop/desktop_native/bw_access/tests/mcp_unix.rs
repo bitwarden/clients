@@ -124,7 +124,16 @@ async fn test_serves_the_tools_without_returning_secrets() {
         .collect();
     assert_eq!(
         names,
-        ["run_with_credential", "status", "lock", "sync", "unlock"]
+        [
+            "run_with_credential",
+            "status",
+            "lock",
+            "sync",
+            "unlock",
+            "list",
+            "get",
+            "generate"
+        ]
     );
 
     let params = json!({ "name": "status", "arguments": {} });
@@ -166,6 +175,24 @@ async fn test_serves_the_tools_without_returning_secrets() {
     let result = server.call(24, "tools/call", params).await;
     assert_eq!(result["isError"], true);
     assert!(!result.to_string().contains("hunter2"));
+    assert_eq!(stub.seen.lock().expect("lock").len(), seen);
+
+    // The read tools forward their arguments; a secret object never leaves this process.
+    *stub.result.lock().expect("lock") = r#"{"folders":[]}"#.into();
+    let params = json!({ "name": "list", "arguments": { "type": "folders" } });
+    let result = server.call(30, "tools/call", params).await;
+    assert_eq!(result["isError"], false);
+    let Some(RequestKind::Operation { op, args }) = stub.seen.lock().expect("lock").pop() else {
+        panic!("expected an operation request");
+    };
+    assert_eq!(op, "list");
+    assert_eq!(args.into_map()["type"], "folders");
+
+    let seen = stub.seen.lock().expect("lock").len();
+    let params = json!({ "name": "get", "arguments": { "object": "password", "id": "x" } });
+    let result = server.call(31, "tools/call", params).await;
+    assert_eq!(result["isError"], true);
+    assert!(result.to_string().contains("run_with_credential"));
     assert_eq!(stub.seen.lock().expect("lock").len(), seen);
 
     // A result with a secret's key is withheld, whatever the desktop app meant by it.

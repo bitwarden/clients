@@ -32,7 +32,9 @@ const MAX_OP_LEN: usize = 64;
 
 /// The operations this build accepts. The desktop app maps each to a handler; the transport only
 /// checks the name, never the arguments.
-pub const OPERATIONS: &[&str] = &["status", "lock", "sync", "unlock"];
+pub const OPERATIONS: &[&str] = &[
+    "status", "lock", "sync", "unlock", "list", "get", "generate",
+];
 
 /// What a desktop app answers to a request it cannot parse, which includes a request kind that
 /// only a newer app knows.

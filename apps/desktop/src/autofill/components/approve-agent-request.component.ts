@@ -308,7 +308,7 @@ export class ApproveAgentRequestComponent {
 
 /** How long Allow stays disabled after the dialog opens. */
 const ALLOW_DELAY_MS = 700;
-const MAX_NAME_LENGTH = 64;
+export const MAX_NAME_LENGTH = 64;
 /** Item names and usernames wrap in full; this is only a safety cap against absurd input. */
 const MAX_ITEM_LENGTH = 512;
 const MAX_PATH_LENGTH = 512;
@@ -325,7 +325,7 @@ const INVISIBLE =
   /(?!\u200d|\ufe0f)(?:[\p{Cc}\p{Cf}\p{Variation_Selector}\u115f\u1160\u3164\u2028\u2029])/gu;
 
 /** Text from the requester or a shared item: strip what hides or reorders text, and cap it. */
-function clean(text: string, max: number): string {
+export function clean(text: string, max: number): string {
   return truncate(text.replace(INVISIBLE, ""), max);
 }
 

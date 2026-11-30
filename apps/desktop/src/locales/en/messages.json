@@ -2901,6 +2901,129 @@
   "settingsScopeAccountDesc": {
     "message": "These settings apply to your account on this device only."
   },
+  "agentAccessOperationDetails": {
+    "message": "What this request does",
+    "description": "Heading above the list of what an app asked to do with the vault, in the approval dialog."
+  },
+  "agentAccessOperationOnce": {
+    "message": "If you select Allow, Bitwarden does only what is listed, once. This request expires at $TIME$.",
+    "description": "Note in the approval dialog for a vault request. $TIME$ is a local time such as 3:41 PM.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "3:41 PM"
+      }
+    }
+  },
+  "agentAccessOperationRemember": {
+    "message": "Don't ask again for this request until your vault locks",
+    "description": "Checkbox in the approval dialog for a read-only request."
+  },
+  "agentAccessOperationRememberScope": {
+    "message": "Until your vault locks, any app signed by $DEVELOPER$ can make this same request without asking.",
+    "description": "Shown when the checkbox is ticked. $DEVELOPER$ is the verified developer name.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessOperationAutoApproved": {
+    "message": "Answered a request from an app you approved earlier.",
+    "description": "Toast shown when a remembered approval is used instead of a dialog."
+  },
+  "agentAccessOperationDangerWarning": {
+    "message": "This can't be undone easily. Check the details before you allow it.",
+    "description": "Warning in the approval dialog for a request that deletes or removes something."
+  },
+  "agentAccessOperationBecomes": {
+    "message": "becomes",
+    "description": "Read aloud between the old and the new value of a change in the approval dialog."
+  },
+  "agentAccessUnverifiedValue": {
+    "message": "Agent description (unverified)",
+    "description": "Badge next to a value the requesting app wrote itself, in the approval dialog."
+  },
+  "agentAccessReadUnlockRequired": {
+    "message": "Unlock your vault to answer a request from an app."
+  },
+  "agentAccessReadUnlockTimeout": {
+    "message": "A request from an app expired. Try again from the app."
+  },
+  "agentAccessListItemsTitle": {
+    "message": "Allow an app to see a list of your items?"
+  },
+  "agentAccessGetItemTitle": {
+    "message": "Allow an app to see an item?"
+  },
+  "agentAccessGetUsernameTitle": {
+    "message": "Allow an app to see a username?"
+  },
+  "agentAccessGetUriTitle": {
+    "message": "Allow an app to see an item's websites?"
+  },
+  "agentAccessGetExposedTitle": {
+    "message": "Allow an app to check a password against known breaches?"
+  },
+  "agentAccessRowItemsFound": {
+    "message": "Items found"
+  },
+  "agentAccessRowShares": {
+    "message": "What the app gets",
+    "description": "Label of the lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessRowWithheld": {
+    "message": "What the app doesn't get",
+    "description": "Label of the line that says what a read-only request does not give the app."
+  },
+  "agentAccessRowTrash": {
+    "message": "In trash",
+    "description": "Label of a row showing that a request is about items in the trash."
+  },
+  "agentAccessRowService": {
+    "message": "Online service"
+  },
+  "agentAccessGetsItemList": {
+    "message": "The app gets the name, type, websites, folder, collections and organization of each item found.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsItemList": {
+    "message": "The app doesn't get usernames, passwords, notes or custom field values.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessGetsItem": {
+    "message": "The app gets this item's name, type, websites, folder, collections, organization, username and custom field names.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsItem": {
+    "message": "The app doesn't get the password, verification code, notes or custom field values.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessGetsUsername": {
+    "message": "The app gets this item's username.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsUsername": {
+    "message": "The app doesn't get the password or any other details.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessGetsUri": {
+    "message": "The app gets the websites saved for this item.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsUri": {
+    "message": "The app doesn't get the username, password or any other details.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessGetsExposed": {
+    "message": "The app gets how many times this item's password appears in known breaches.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsExposed": {
+    "message": "The app doesn't get the password. Only part of its hash is sent to check it, and the password never leaves your device.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },

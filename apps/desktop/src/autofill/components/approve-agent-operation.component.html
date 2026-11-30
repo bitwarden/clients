@@ -1,0 +1,168 @@
+<form bit-dialog [formGroup]="form" background="alt" dialogSize="large">
+  <span bitDialogTitle data-testid="agent-operation-title">{{ title }}</span>
+  <div bitDialogContent>
+    @if (!app.verified) {
+      <bit-callout type="warning" class="tw-mb-4" data-testid="agent-operation-unverified-warning">
+        {{ "agentAccessUnverifiedWarning" | i18n }}
+      </bit-callout>
+    } @else if (severity === "danger") {
+      <bit-callout type="danger" class="tw-mb-4" data-testid="agent-operation-danger-warning">
+        {{ "agentAccessOperationDangerWarning" | i18n }}
+      </bit-callout>
+    }
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="detailsId">
+      {{ "agentAccessOperationDetails" | i18n }}
+    </h3>
+    <bit-card
+      class="tw-mb-6"
+      role="group"
+      [attr.aria-labelledby]="detailsId"
+      data-testid="agent-operation-details"
+    >
+      <dl class="tw-m-0 tw-flex tw-flex-col tw-gap-4" bitTypography="body1">
+        @for (row of rows; track $index) {
+          <div data-testid="agent-operation-row">
+            <dt bitTypography="helper" class="tw-text-muted">
+              {{ row.label }}
+              @if (row.fromAgent) {
+                <span bitBadge size="small" variant="warning" class="tw-ml-1">
+                  {{ "agentAccessUnverifiedValue" | i18n }}
+                </span>
+              }
+            </dt>
+            <dd class="tw-m-0 tw-flex tw-items-start tw-gap-1">
+              @if (row.before != null || row.after != null) {
+                <span class="tw-min-w-0 tw-break-words tw-text-main">
+                  <span class="tw-text-muted" data-testid="agent-operation-before">{{
+                    row.before
+                  }}</span>
+                  <span aria-hidden="true"> → </span>
+                  <span class="tw-sr-only">{{ "agentAccessOperationBecomes" | i18n }}</span>
+                  <span data-testid="agent-operation-after">{{ row.after }}</span>
+                </span>
+              } @else if (row.masked) {
+                <span
+                  class="tw-min-w-0 tw-break-all tw-text-main"
+                  data-testid="agent-operation-value"
+                  >{{ isRevealed(row) ? row.value : mask }}</span
+                >
+                <button
+                  type="button"
+                  bitIconButton="bwi-eye"
+                  buttonType="subtleGhost"
+                  size="small"
+                  class="tw-min-h-[24px] tw-flex-none -tw-my-1"
+                  data-testid="agent-operation-reveal"
+                  [label]="'toggleVisibility' | i18n"
+                  [attr.aria-pressed]="isRevealed(row)"
+                  (click)="toggle(row)"
+                ></button>
+              } @else {
+                <span
+                  class="tw-min-w-0 tw-break-words tw-text-main"
+                  data-testid="agent-operation-value"
+                  >{{ row.value }}</span
+                >
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </bit-card>
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="requesterId">
+      {{ "agentAccessRequestedBy" | i18n }}
+    </h3>
+    <bit-card
+      class="tw-mb-2"
+      role="group"
+      [attr.aria-labelledby]="requesterId"
+      data-testid="agent-operation-requester"
+    >
+      <div
+        bitTypography="body1"
+        class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-2 tw-gap-y-1"
+        data-testid="agent-operation-signer"
+      >
+        <span class="tw-min-w-0 tw-break-words tw-font-medium tw-text-main">{{ app.name }}</span>
+        <span bitBadge size="small" [variant]="app.verified ? 'success' : 'warning'">
+          {{ (app.verified ? "agentAccessSigned" : "agentAccessNotVerified") | i18n }}
+        </span>
+      </div>
+      @if (app.verified) {
+        <div
+          bitTypography="body2"
+          class="tw-break-words tw-text-muted"
+          data-testid="agent-operation-developer"
+        >
+          {{ app.developer }}
+          @if (app.via) {
+            <span aria-hidden="true"> · </span>{{ "agentAccessVia" | i18n: app.via }}
+          }
+        </div>
+      }
+    </bit-card>
+
+    @if (remembersOffered) {
+      <bit-form-control disableMargin class="tw-mt-4">
+        <input
+          type="checkbox"
+          bitCheckbox
+          formControlName="remember"
+          id="approve-agent-operation_input_remember"
+        />
+        <bit-label>{{ "agentAccessOperationRemember" | i18n }}</bit-label>
+      </bit-form-control>
+    }
+
+    <!-- Outside the cards, so the live region announces only this sentence, not a card. -->
+    <p
+      bitTypography="body2"
+      class="tw-m-0 tw-mt-4 tw-text-main"
+      [class.tw-font-medium]="note().strong"
+      [id]="noteId"
+      data-testid="agent-operation-note"
+      aria-live="polite"
+    >
+      {{ note().key | i18n: note().arg }}
+    </p>
+  </div>
+  <ng-container bitDialogFooter>
+    <!-- Allow is never the submit button, and the safe choice takes the focus, so a stray Enter refuses. -->
+    @if (app.verified && severity !== "danger") {
+      <ng-container [ngTemplateOutlet]="allowButton" />
+      <ng-container [ngTemplateOutlet]="denyButton" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="denyButton" />
+      <ng-container [ngTemplateOutlet]="allowButton" />
+    }
+  </ng-container>
+
+  <ng-template #allowButton>
+    <button
+      type="button"
+      bitButton
+      [buttonType]="severity === 'danger' ? 'danger' : app.verified ? 'primary' : 'secondary'"
+      id="approve-agent-operation_button_allow"
+      data-testid="agent-operation-allow"
+      [disabled]="!canApprove()"
+      (click)="approve()"
+    >
+      {{ (app.verified ? "agentAccessAllow" : "agentAccessAllowAnyway") | i18n }}
+    </button>
+  </ng-template>
+  <ng-template #denyButton>
+    <button
+      type="button"
+      bitButton
+      [buttonType]="app.verified && severity !== 'danger' ? 'secondary' : 'primary'"
+      id="approve-agent-operation_button_deny"
+      data-testid="agent-operation-deny"
+      appAutofocus
+      (click)="deny()"
+    >
+      {{ "agentAccessDeny" | i18n }}
+    </button>
+  </ng-template>
+</form>

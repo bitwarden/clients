@@ -1,6 +1,8 @@
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { AgentCapabilityTier } from "../../models/agent-access-setting";
+import { AgentOperationSummary } from "../../models/agent-operation-summary";
 import { AgentRequester } from "../../models/agent-request";
 
 /**
@@ -8,6 +10,18 @@ import { AgentRequester } from "../../models/agent-request";
  * tier joins the others when its setting lands.
  */
 export type AgentOperationTier = "session" | AgentCapabilityTier;
+
+export type AgentOperationApproval = {
+  summary: AgentOperationSummary;
+  /**
+   * Makes the approval one the user can ask to remember until the vault locks. It names exactly
+   * what was approved, so a later request is remembered only when it asks for the same thing.
+   * Only a read can be remembered, whatever is passed here.
+   */
+  rememberScope?: string;
+  /** Asks for the master password after the dialog when the item requires it. */
+  reprompt?: CipherView;
+};
 
 export type AgentOperationContext = {
   /** The active account. Set for an operation that requires unlock and is not answered early. */
@@ -24,12 +38,28 @@ export type AgentOperationContext = {
    */
   assertTierOn: () => Promise<void>;
   /**
+   * Throws, so the request is answered as a timeout, unless at least {@link MIN_TIME_TO_WRITE_MS}
+   * remain before the deadline. Call it right after `assertTierOn`, before the first write: the
+   * router has stopped listening by the deadline, so a write finishing later would be dropped
+   * and the agent would retry it.
+   */
+  assertTimeToWrite: () => void;
+  /**
    * Queues work to run once the answer has reached the main process. Use it for anything that
    * can reload the renderer, which would drop an answer still in flight. It runs only for an
    * approved answer, and a failure is logged, not reported to the agent.
    */
   afterReply: (action: () => Promise<void>) => void;
+  /**
+   * Asks the user, in the operation dialog, to approve what the summary describes. Resolves once
+   * the user has approved, or the approval was remembered. Throws when the user denied it or it
+   * ran out of time, so the code after it runs only with an approval.
+   */
+  approve: (approval: AgentOperationApproval) => Promise<void>;
 };
+
+/** The time a write needs for its server call, kept back from the deadline before it starts. */
+export const MIN_TIME_TO_WRITE_MS = 15_000;
 
 /** Thrown by `assertTierOn`; the request is answered as disabled. */
 export class AgentOperationTierOffError extends Error {}
@@ -39,6 +69,15 @@ export class AgentOperationArgumentError extends Error {}
 
 /** Thrown when a well-formed request is refused for a reason that is not its arguments. */
 export class AgentOperationRefusedError extends Error {}
+
+/** Thrown by `approve` when the user denied the request or the dialog was closed under them. */
+export class AgentOperationDeniedError extends Error {}
+
+/** Thrown by `approve` when the request's deadline passed before the user answered. */
+export class AgentOperationExpiredError extends Error {}
+
+/** Thrown when nothing in the vault matches what the agent asked for. */
+export class AgentOperationNotFoundError extends Error {}
 
 /** Thrown when the gate cancelled the request or its deadline passed before the work finished. */
 export class AgentOperationCancelledError extends Error {}

@@ -2,6 +2,9 @@ import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from "rxjs";
 
+import { CollectionService } from "@bitwarden/admin-console/common";
+import { AuditService } from "@bitwarden/common/abstractions/audit.service";
+import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
@@ -12,6 +15,7 @@ import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -19,7 +23,9 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
+import { FingerprintPhraseService } from "../../app/accounts/settings-account/security-and-danger";
 import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
+import { ApproveAgentOperationComponent } from "../components/approve-agent-operation.component";
 import {
   ApproveAgentRequestParams,
   ApproveAgentRequestResult,
@@ -79,6 +85,8 @@ describe("AgentAccessService", () => {
   const reprompt = mock<PasswordRepromptService>();
   const copyCipherField = mock<CopyCipherFieldService>();
   const getCode$ = jest.fn();
+  const folderService = mock<FolderService>();
+  const auditService = mock<AuditService>();
   let service: AgentAccessService;
 
   const claude: AgentRequester = {
@@ -175,6 +183,11 @@ describe("AgentAccessService", () => {
         { provide: PasswordRepromptService, useValue: reprompt },
         { provide: CopyCipherFieldService, useValue: copyCipherField },
         { provide: TotpService, useValue: { getCode$ } },
+        { provide: FolderService, useValue: folderService },
+        { provide: CollectionService, useValue: mock<CollectionService>() },
+        { provide: OrganizationService, useValue: mock<OrganizationService>() },
+        { provide: AuditService, useValue: auditService },
+        { provide: FingerprintPhraseService, useValue: mock<FingerprintPhraseService>() },
         {
           provide: MessageListener,
           useValue: {
@@ -247,6 +260,177 @@ describe("AgentAccessService", () => {
       await flush();
 
       expect(answer().credential).toBeUndefined();
+    });
+  });
+
+  describe("read operations", () => {
+    const listItems: AgentRequestKind = {
+      type: "operation",
+      op: "list",
+      argsJson: '{"type":"items"}',
+    };
+    const listFolders: AgentRequestKind = {
+      type: "operation",
+      op: "list",
+      argsJson: '{"type":"folders"}',
+    };
+    const guid = "00000000-0000-4000-8000-000000000001";
+
+    beforeEach(() => {
+      ciphers = [login(guid, { name: "GitHub", isDeleted: false })];
+      (cipherService.cipherListViews$ as jest.Mock).mockImplementation(() => of(ciphers));
+      cipherService.getAllDecryptedForIds.mockImplementation(async () => ciphers);
+      folderService.folderViews$.mockReturnValue(of([]));
+    });
+
+    it("answers a list of items with summaries after the user allows", async () => {
+      send(listItems);
+      await flush();
+
+      expect(dialogService.open).toHaveBeenCalledTimes(1);
+      expect(dialogService.open.mock.calls[0][0]).toBe(ApproveAgentOperationComponent);
+      const result = JSON.parse(answer().resultJson);
+      expect(answer().status).toBe("approved");
+      expect(result.items).toEqual([expect.objectContaining({ id: guid, name: "GitHub" })]);
+      expect(answer().resultJson).not.toContain("hunter2");
+    });
+
+    it("answers a list of folders without a dialog", async () => {
+      send(listFolders);
+      await flush();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(answer()).toEqual({ status: "approved", resultJson: '{"folders":[]}' });
+    });
+
+    it("answers denied when the user refuses, and returns nothing", async () => {
+      dialogResult = { approved: false };
+      send(listItems);
+      await flush();
+
+      expect(answer()).toEqual({ status: "denied" });
+      expect(cipherService.getAllDecryptedForIds).not.toHaveBeenCalled();
+    });
+
+    it("answers disabled while the read tier is off, with no dialog", async () => {
+      capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES, read: false });
+      send(listItems);
+      await flush();
+
+      expect(answer()).toEqual({ status: "disabled" });
+      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(cipherService.cipherListViews$).not.toHaveBeenCalled();
+    });
+
+    it("answers disabled when the tier is turned off while the dialog is open", async () => {
+      dialogService.open.mockImplementation(() => {
+        capabilities.next({ ...DEFAULT_AGENT_CAPABILITIES, read: false });
+        return { closed: of({ approved: true }), close: jest.fn() } as any;
+      });
+      send(listItems);
+      await flush();
+
+      expect(answer()).toEqual({ status: "disabled" });
+      expect(cipherService.getAllDecryptedForIds).not.toHaveBeenCalled();
+    });
+
+    it("waits for an unlock before reading, and says why", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send(listFolders);
+      await flush();
+
+      expect(toast.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "agentAccessReadUnlockRequired" }),
+      );
+      expect(respond).not.toHaveBeenCalled();
+    });
+
+    it("answers generate while the vault is locked, with no value", async () => {
+      status.next(AuthenticationStatus.Locked);
+      send({ type: "operation", op: "generate", argsJson: "{}" });
+      await flush();
+
+      expect(answer().status).toBe("approved");
+      expect(JSON.parse(answer().resultJson).generated).toBe(false);
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("answers error for a get of a password, and opens no dialog", async () => {
+      send({
+        type: "operation",
+        op: "get",
+        argsJson: JSON.stringify({ object: "password", id: guid }),
+      });
+      await flush();
+
+      expect(answer()).toEqual({ status: "error" });
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("answers not found for an item that does not exist", async () => {
+      ciphers = [];
+      send({
+        type: "operation",
+        op: "get",
+        argsJson: JSON.stringify({ object: "item", id: guid }),
+      });
+      await flush();
+
+      expect(answer()).toEqual({ status: "notFound" });
+    });
+
+    describe("remembering a read", () => {
+      beforeEach(() => {
+        prompt.next(AgentAccessPromptType.RememberUntilLock);
+        dialogResult = { approved: true, remember: true };
+      });
+
+      it("skips the dialog for the same read from the same developer", async () => {
+        send(listItems);
+        await flush();
+        send(listItems);
+        await flush();
+
+        expect(dialogService.open).toHaveBeenCalledTimes(1);
+        expect(respond).toHaveBeenCalledTimes(2);
+        expect(answer().status).toBe("approved");
+      });
+
+      it("asks again after the vault locks", async () => {
+        send(listItems);
+        await flush();
+        status.next(AuthenticationStatus.Locked);
+        status.next(AuthenticationStatus.Unlocked);
+        send(listItems);
+        await flush();
+
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+      });
+
+      it("asks again for a read of something else", async () => {
+        send(listItems);
+        await flush();
+        send({ ...listItems, argsJson: '{"type":"items","search":"git"}' });
+        await flush();
+
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+      });
+
+      it("does not remember a read for an item that asks for the master password", async () => {
+        ciphers = [login(guid, { reprompt: CipherRepromptType.Password })];
+        const get: AgentRequestKind = {
+          type: "operation",
+          op: "get",
+          argsJson: JSON.stringify({ object: "username", id: guid }),
+        };
+
+        send(get);
+        await flush();
+        send(get);
+        await flush();
+
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
