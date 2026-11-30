@@ -81,6 +81,33 @@ import { DesktopSettingsService } from "../../platform/services/desktop-settings
 import { DesktopHeaderComponent } from "../layout/header/desktop-header.component";
 import { NativeMessagingManifestService } from "../services/native-messaging-manifest.service";
 
+import {
+  SettingsEmergencyAccessGranteeComponent,
+  SettingsEmergencyAccessTrustedComponent,
+} from "./settings-account/emergency-access";
+import {
+  SettingsDomainRulesComponent,
+  SettingsOrganizationsComponent,
+  SettingsSponsoredFamiliesComponent,
+} from "./settings-account/org-and-misc";
+import {
+  SettingsPremiumBillingLicenseComponent,
+  SettingsPremiumBillingPremiumComponent,
+  SettingsPremiumBillingSubscriptionComponent,
+} from "./settings-account/premium-billing";
+import {
+  SettingsProfileApiKeyComponent,
+  SettingsProfileDetailsComponent,
+} from "./settings-account/profile";
+import {
+  SettingsSecurityAndDangerDangerZoneComponent,
+  SettingsSecurityAndDangerSignInComponent,
+} from "./settings-account/security-and-danger";
+import { SettingsTwoFactorProvidersComponent } from "./settings-account/two-factor";
+import {
+  EncryptionKeyCardComponent,
+  PasskeyLoginCardComponent,
+} from "./settings-account/webauthn-keys-rotation";
 import { SettingsComponent } from "./settings.component";
 
 @Component({
@@ -92,6 +119,62 @@ import { SettingsComponent } from "./settings.component";
 class MockSessionTimeoutSettingsComponent {
   readonly refreshTimeoutActionSettings = input<any>();
 }
+
+/** Account settings cards, replaced by empty stubs so this spec does not need their services. */
+const realAccountCards = [
+  SettingsProfileDetailsComponent,
+  SettingsProfileApiKeyComponent,
+  SettingsOrganizationsComponent,
+  SettingsSponsoredFamiliesComponent,
+  SettingsSecurityAndDangerDangerZoneComponent,
+  SettingsPremiumBillingPremiumComponent,
+  SettingsPremiumBillingSubscriptionComponent,
+  SettingsPremiumBillingLicenseComponent,
+  SettingsSecurityAndDangerSignInComponent,
+  SettingsTwoFactorProvidersComponent,
+  PasskeyLoginCardComponent,
+  EncryptionKeyCardComponent,
+  SettingsEmergencyAccessTrustedComponent,
+  SettingsEmergencyAccessGranteeComponent,
+  SettingsDomainRulesComponent,
+];
+
+const accountCardSelectors = {
+  account: [
+    "app-settings-profile-details",
+    "app-settings-org-and-misc-organizations",
+    "app-settings-org-and-misc-sponsored-families",
+    "app-settings-security-and-danger-danger-zone",
+  ],
+  premium: [
+    "app-settings-premium-billing-premium",
+    "app-settings-premium-billing-subscription",
+    "app-settings-premium-billing-license",
+  ],
+  security: [
+    "app-settings-security-and-danger-sign-in",
+    "app-settings-two-factor-providers",
+    "app-settings-webauthn-keys-rotation-passkey-login",
+    "app-settings-webauthn-keys-rotation-encryption-key",
+    "app-settings-profile-api-key",
+  ],
+  emergencyAccess: [
+    "app-settings-emergency-access-trusted",
+    "app-settings-emergency-access-grantee",
+  ],
+  vault: ["app-settings-org-and-misc-domain-rules"],
+} as const;
+
+const stubAccountCards = Object.values(accountCardSelectors)
+  .flat()
+  .map((selector) =>
+    Component({
+      selector,
+      standalone: true,
+      template: "",
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })(class {}),
+  );
 
 const makePolicy = (enabled: boolean) =>
   new Policy({
@@ -233,7 +316,12 @@ describe("SettingsComponent", () => {
 
     TestBed.overrideComponent(SettingsComponent, {
       add: {
-        imports: [MockSessionTimeoutSettingsComponent, MockPageComponent, MockHeaderComponent],
+        imports: [
+          MockSessionTimeoutSettingsComponent,
+          MockPageComponent,
+          MockHeaderComponent,
+          ...stubAccountCards,
+        ],
         providers: [
           {
             provide: DialogService,
@@ -242,7 +330,12 @@ describe("SettingsComponent", () => {
         ],
       },
       remove: {
-        imports: [SessionTimeoutSettingsComponent, PageComponent, DesktopHeaderComponent],
+        imports: [
+          SessionTimeoutSettingsComponent,
+          PageComponent,
+          DesktopHeaderComponent,
+          ...realAccountCards,
+        ],
         providers: [DialogService],
       },
     });
@@ -425,9 +518,18 @@ describe("SettingsComponent", () => {
     const navButton = (id: string): HTMLButtonElement =>
       fixture.nativeElement.querySelector(`#settings_button_nav-${id}`);
 
-    const pageIds = ["security", "vault", "general", "integrations", "advanced"];
+    const pageIds = [
+      "account",
+      "premium",
+      "security",
+      "emergencyAccess",
+      "vault",
+      "general",
+      "integrations",
+      "advanced",
+    ];
 
-    it("lists the account scope pages first, in order, then the device pages", () => {
+    it("lists the account pages first, in order, then the device pages", () => {
       const ids = Array.from(
         fixture.nativeElement.querySelectorAll("nav button") as NodeListOf<HTMLButtonElement>,
       ).map((button) => button.id.replace("settings_button_nav-", ""));
@@ -440,49 +542,65 @@ describe("SettingsComponent", () => {
         Array.from(accountGroup.querySelectorAll("button")).map((button) =>
           button.id.replace("settings_button_nav-", ""),
         ),
-      ).toEqual(["security", "vault"]);
+      ).toEqual(["account", "premium", "security", "emergencyAccess", "vault"]);
     });
 
     it("marks only the active page with aria-current", () => {
-      expect(navButton("security").getAttribute("aria-current")).toBe("page");
+      expect(navButton("account").getAttribute("aria-current")).toBe("page");
       pageIds
-        .filter((id) => id !== "security")
+        .filter((id) => id !== "account")
         .forEach((id) => expect(navButton(id).getAttribute("aria-current")).toBeNull());
 
       navButton("vault").click();
       fixture.detectChanges();
 
       expect(navButton("vault").getAttribute("aria-current")).toBe("page");
-      expect(navButton("security").getAttribute("aria-current")).toBeNull();
+      expect(navButton("account").getAttribute("aria-current")).toBeNull();
     });
 
     const pageOf = (id: string): HTMLElement | null =>
       fixture.nativeElement.querySelector(`#settings-heading-${id}`)?.parentElement ?? null;
 
+    const renderedCards = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll("*"))
+        .map((el) => el.tagName.toLowerCase())
+        // The header search box is not a page card.
+        .filter((tag) => tag.startsWith("app-settings-") && tag !== "app-settings-search");
+
+    const allCardSelectors = Object.values(accountCardSelectors).flat();
+
     it("creates only the initial page when Settings opens", () => {
-      expect(pageOf("security")).not.toBeNull();
+      expect(pageOf("account")).not.toBeNull();
       pageIds
-        .filter((id) => id !== "security")
+        .filter((id) => id !== "account")
         .forEach((id) => {
           expect(pageOf(id)).toBeNull();
           expect(fixture.nativeElement.querySelector(`#settings-heading-${id}`)).toBeNull();
         });
+
+      // Only the account page's cards exist; no other page's card has been instantiated.
+      expect(renderedCards(fixture.nativeElement)).toEqual(accountCardSelectors.account);
+      allCardSelectors
+        .filter((selector) => !accountCardSelectors.account.includes(selector))
+        .forEach((selector) => expect(fixture.nativeElement.querySelector(selector)).toBeNull());
     });
 
     it("creates a page the first time it is shown", () => {
-      navButton("general").click();
+      navButton("security").click();
       fixture.detectChanges();
 
-      expect(pageOf("general")).not.toBeNull();
+      expect(renderedCards(pageOf("security")!)).toEqual(accountCardSelectors.security);
       // Pages that were never shown are still not created.
-      expect(pageOf("vault")).toBeNull();
-      expect(pageOf("advanced")).toBeNull();
+      expect(pageOf("premium")).toBeNull();
+      expect(pageOf("emergencyAccess")).toBeNull();
     });
 
     it("keeps a visited page alive instead of re-creating it on the next visit", () => {
+      navButton("security").click();
+      fixture.detectChanges();
       const securityPage = pageOf("security");
-      const timeoutRow = fixture.nativeElement.querySelector("#settings-row-sessionTimeout");
-      expect(timeoutRow).not.toBeNull();
+      const apiKeyCard = fixture.nativeElement.querySelector("app-settings-profile-api-key");
+      expect(apiKeyCard).not.toBeNull();
 
       navButton("vault").click();
       fixture.detectChanges();
@@ -492,27 +610,27 @@ describe("SettingsComponent", () => {
       navButton("security").click();
       fixture.detectChanges();
       expect(pageOf("security")).toBe(securityPage);
-      expect(fixture.nativeElement.querySelector("#settings-row-sessionTimeout")).toBe(timeoutRow);
+      expect(fixture.nativeElement.querySelector("app-settings-profile-api-key")).toBe(apiKeyCard);
       expect(pageOf("security")!.hidden).toBe(false);
     });
 
     it("creates the page when it is changed programmatically", () => {
-      (component as any).page.set("advanced");
+      (component as any).page.set("emergencyAccess");
       fixture.detectChanges();
 
-      expect(pageOf("advanced")).not.toBeNull();
-      expect(pageOf("advanced")!.hidden).toBe(false);
-      expect(pageOf("general")).toBeNull();
+      expect(pageOf("emergencyAccess")).not.toBeNull();
+      expect(pageOf("emergencyAccess")!.hidden).toBe(false);
+      expect(pageOf("premium")).toBeNull();
     });
 
     it("shows only the selected page and hides the other visited pages", () => {
-      expect(pageOf("security")!.hidden).toBe(false);
+      expect(pageOf("account")!.hidden).toBe(false);
 
-      navButton("vault").click();
+      navButton("emergencyAccess").click();
       fixture.detectChanges();
 
-      expect(pageOf("vault")!.hidden).toBe(false);
-      expect(pageOf("security")!.hidden).toBe(true);
+      expect(pageOf("emergencyAccess")!.hidden).toBe(false);
+      expect(pageOf("account")!.hidden).toBe(true);
     });
 
     it("keeps form controls of pages that were never shown in the form", () => {
@@ -522,17 +640,32 @@ describe("SettingsComponent", () => {
       );
     });
 
-    it("gives every page a focusable h2 and its scope line", () => {
-      const scopeDesc: Record<string, string> = {
-        security: "settingsScopeSecurityDesc",
-        vault: "settingsScopeVaultDesc",
-      };
-      Object.entries(scopeDesc).forEach(([id, desc]) => {
+    it.each(Object.entries(accountCardSelectors))(
+      "places the %s cards on that page, in order",
+      (pageId, selectors) => {
+        showPage(pageId);
+
+        expect(renderedCards(pageOf(pageId)!)).toEqual(selectors);
+      },
+    );
+
+    it("keeps the danger zone as the last card on the account page", () => {
+      const page: HTMLElement = fixture.nativeElement.querySelector(
+        "#settings-heading-account",
+      ).parentElement;
+
+      expect(page.lastElementChild?.tagName.toLowerCase()).toBe(
+        "app-settings-security-and-danger-danger-zone",
+      );
+    });
+
+    it("gives every new page a focusable h2 and the account scope line", () => {
+      ["account", "premium", "emergencyAccess"].forEach((id) => {
         showPage(id);
         const heading: HTMLElement = fixture.nativeElement.querySelector(`#settings-heading-${id}`);
         expect(heading.tagName).toBe("H2");
         expect(heading.getAttribute("tabindex")).toBe("-1");
-        expect(heading.nextElementSibling?.textContent?.trim()).toBe(desc);
+        expect(heading.nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
       });
     });
 
@@ -546,6 +679,16 @@ describe("SettingsComponent", () => {
       TestBed.tick();
 
       expect(document.activeElement?.id).toBe("settings-heading-vault");
+    });
+
+    it("moves focus to the heading of a new account page", () => {
+      document.body.appendChild(fixture.nativeElement);
+
+      navButton("emergencyAccess").click();
+      fixture.detectChanges();
+      TestBed.tick();
+
+      expect(document.activeElement?.id).toBe("settings-heading-emergencyAccess");
     });
   });
 
@@ -2302,6 +2445,56 @@ describe("SettingsComponent", () => {
       enabled.next(false);
 
       expect(component["form"].value.enableAgentAccess).toBe(false);
+    });
+  });
+
+  describe("account page search entries", () => {
+    it.each([
+      ["profileName", "account"],
+      ["changeEmail", "account"],
+      ["avatarColor", "account"],
+      ["deauthorizeSessions", "account"],
+      ["purgeVault", "account"],
+      ["deleteAccount", "account"],
+      ["premiumStatus", "premium"],
+      ["licenseFile", "premium"],
+      ["changePassword", "security"],
+      ["fingerprintPhrase", "security"],
+      ["newDeviceLoginProtection", "security"],
+      ["twoFactorWebVault", "security"],
+      ["passkeyLogin", "security"],
+      ["kdfSettings", "security"],
+      ["apiKey", "security"],
+      ["emergencyAccessTrusted", "emergencyAccess"],
+      ["emergencyAccessGrantee", "emergencyAccess"],
+    ] as const)(
+      "navigates to the %s page (%s) when its search result is selected",
+      async (id, page) => {
+        await component.ngOnInit();
+        showPage("vault");
+
+        const entry = component["searchEntries"].find((e) => e.id === id)!;
+        component["onSearchSelected"]({ entry, viaKeyboard: false });
+        TestBed.tick();
+        fixture.detectChanges();
+
+        expect(component["page"]()).toBe(page);
+        expect(
+          (fixture.nativeElement as HTMLElement).querySelector(`#settings-heading-${page}`),
+        ).not.toBeNull();
+      },
+    );
+
+    it("only offers the master password rows in search for users with a master password", async () => {
+      userVerificationService.hasMasterPassword.mockResolvedValue(false);
+      await component.ngOnInit();
+      expect(component["isSearchVisible"]("changePassword")).toBe(false);
+      expect(component["isSearchVisible"]("kdfSettings")).toBe(false);
+
+      userVerificationService.hasMasterPassword.mockResolvedValue(true);
+      await component.ngOnInit();
+      expect(component["isSearchVisible"]("changePassword")).toBe(true);
+      expect(component["isSearchVisible"]("kdfSettings")).toBe(true);
     });
   });
 

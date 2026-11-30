@@ -1,0 +1,134 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-sponsored-families-header">
+    <h3
+      id="settings-sponsored-families-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "sponsoredFamilies" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      <div class="tw-p-4" id="settings-row-sponsoredFamilies">
+        <p class="tw-mb-2 tw-text-sm tw-text-fg-body">
+          {{ "sponsoredFamiliesEligibleV2" | i18n }}
+        </p>
+        <p class="tw-mb-1 tw-text-sm tw-text-fg-body">
+          {{ "sponsoredFamiliesIncludeMessageV2" | i18n }}:
+        </p>
+        <ul class="tw-mb-0 tw-ps-5 tw-text-sm tw-text-fg-body">
+          <li>{{ "sponsoredFamiliesPremiumAccess" | i18n }}</li>
+          <li>{{ "sponsoredFamiliesSharedFoldersForFamilyMembers" | i18n }}</li>
+        </ul>
+
+        @if (redeemOptions().length > 0) {
+          <div
+            [formGroup]="form"
+            class="tw-mt-4 tw-flex tw-flex-col tw-gap-4"
+            data-testid="settings-sponsored-families-redeem"
+          >
+            <bit-form-field disableMargin>
+              <bit-label>{{ "familiesSponsoringOrgSelect" | i18n }}</bit-label>
+              <bit-select
+                id="settings-sponsored-families_select_organization"
+                formControlName="organizationId"
+                [items]="redeemOptions()"
+              />
+            </bit-form-field>
+            <bit-form-field disableMargin>
+              <bit-label>{{ "sponsoredFamiliesEmail" | i18n }}</bit-label>
+              <input
+                bitInput
+                id="settings-sponsored-families_input_email"
+                type="email"
+                inputmode="email"
+                formControlName="email"
+              />
+            </bit-form-field>
+            <div class="tw-flex tw-justify-end">
+              <button
+                type="button"
+                id="settings-sponsored-families_button_redeem"
+                bitButton
+                buttonType="primary"
+                size="small"
+                [bitAction]="redeem"
+              >
+                {{ "redeem" | i18n }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @for (row of sponsorships(); track row.organization.id) {
+        @let org = row.organization;
+        <div
+          class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+          data-testid="settings-sponsorship"
+        >
+          <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
+            <span bitTypography="body2" class="tw-truncate tw-font-medium tw-text-fg-heading">
+              <span class="tw-sr-only">{{ "recipient" | i18n }}:</span>
+              {{ org.familySponsorshipFriendlyName }}
+            </span>
+            <span class="tw-truncate tw-text-xs tw-text-fg-body-subtle">
+              <span class="tw-sr-only">{{ "sponsoringOrg" | i18n }}:</span>
+              {{ org.name }}
+            </span>
+          </div>
+          <span
+            bitBadge
+            size="small"
+            [variant]="row.pendingDeletion ? 'danger' : 'success'"
+            data-testid="settings-sponsorship-status"
+          >
+            <span class="tw-sr-only">{{ "status" | i18n }}:</span>
+            {{ row.statusText }}
+          </span>
+          @if (!row.pendingDeletion) {
+            <button
+              type="button"
+              [id]="'settings-sponsored-families_button_options-' + org.id"
+              bitIconButton="bwi-ellipsis-v"
+              buttonType="subtleGhost"
+              size="small"
+              [label]="'options' | i18n"
+              [bitMenuTriggerFor]="sponsorshipMenu"
+            ></button>
+            <bit-menu #sponsorshipMenu>
+              @if (row.canResend) {
+                <button
+                  type="button"
+                  [id]="'settings-sponsored-families_button_resend-' + org.id"
+                  bitMenuItem
+                  [attr.aria-label]="'resendEmailLabel' | i18n: org.familySponsorshipFriendlyName"
+                  (click)="resendEmail(org)"
+                >
+                  {{ "resendEmail" | i18n }}
+                </button>
+              }
+              <button
+                type="button"
+                [id]="'settings-sponsored-families_button_remove-' + org.id"
+                bitMenuItem
+                variant="danger"
+                [attr.aria-label]="'revokeAccountMessage' | i18n: org.familySponsorshipFriendlyName"
+                (click)="removeSponsorship(org)"
+              >
+                {{ "remove" | i18n }}
+              </button>
+            </bit-menu>
+          }
+        </div>
+      }
+
+      @if (sponsorships().length > 0) {
+        <div class="tw-p-4">
+          <p class="tw-mb-0 tw-text-xs tw-text-fg-body-subtle">
+            {{ "sponsoredFamiliesLeaveCopy" | i18n }}
+          </p>
+        </div>
+      }
+    </bit-card-segmented>
+  </div>
+}

@@ -98,6 +98,33 @@ import { DesktopHeaderComponent } from "../layout/header/desktop-header.componen
 import { NativeMessagingManifestService } from "../services/native-messaging-manifest.service";
 
 import {
+  SettingsEmergencyAccessGranteeComponent,
+  SettingsEmergencyAccessTrustedComponent,
+} from "./settings-account/emergency-access";
+import {
+  SettingsDomainRulesComponent,
+  SettingsOrganizationsComponent,
+  SettingsSponsoredFamiliesComponent,
+} from "./settings-account/org-and-misc";
+import {
+  SettingsPremiumBillingLicenseComponent,
+  SettingsPremiumBillingPremiumComponent,
+  SettingsPremiumBillingSubscriptionComponent,
+} from "./settings-account/premium-billing";
+import {
+  SettingsProfileApiKeyComponent,
+  SettingsProfileDetailsComponent,
+} from "./settings-account/profile";
+import {
+  SettingsSecurityAndDangerDangerZoneComponent,
+  SettingsSecurityAndDangerSignInComponent,
+} from "./settings-account/security-and-danger";
+import { SettingsTwoFactorProvidersComponent } from "./settings-account/two-factor";
+import {
+  EncryptionKeyCardComponent,
+  PasskeyLoginCardComponent,
+} from "./settings-account/webauthn-keys-rotation";
+import {
   clearSettingsRowHighlight,
   revealSettingsRow,
 } from "./settings-search/reveal-settings-row";
@@ -113,7 +140,15 @@ import {
 } from "./settings-search/settings-search.registry";
 import { SshAgentSetupStatusComponent } from "./ssh-agent-setup/ssh-agent-setup-status.component";
 
-type SettingsPage = "security" | "vault" | "general" | "integrations" | "advanced";
+type SettingsPage =
+  | "account"
+  | "premium"
+  | "security"
+  | "emergencyAccess"
+  | "vault"
+  | "general"
+  | "integrations"
+  | "advanced";
 
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -151,11 +186,29 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     TypographyModule,
     SessionTimeoutSettingsComponent,
     PremiumBadgeComponent,
+    SettingsProfileDetailsComponent,
+    SettingsProfileApiKeyComponent,
+    SettingsOrganizationsComponent,
+    SettingsSponsoredFamiliesComponent,
+    SettingsSecurityAndDangerDangerZoneComponent,
+    SettingsPremiumBillingPremiumComponent,
+    SettingsPremiumBillingSubscriptionComponent,
+    SettingsPremiumBillingLicenseComponent,
+    SettingsSecurityAndDangerSignInComponent,
+    SettingsTwoFactorProvidersComponent,
+    PasskeyLoginCardComponent,
+    EncryptionKeyCardComponent,
+    SettingsEmergencyAccessTrustedComponent,
+    SettingsEmergencyAccessGranteeComponent,
+    SettingsDomainRulesComponent,
   ],
 })
 export class SettingsComponent implements OnInit {
   protected readonly accountPages = [
+    { id: "account", labelKey: "account", icon: "bwi-user" },
+    { id: "premium", labelKey: "premium", icon: "bwi-premium" },
     { id: "security", labelKey: "security", icon: "bwi-lock" },
+    { id: "emergencyAccess", labelKey: "emergencyAccess", icon: "bwi-users" },
     { id: "vault", labelKey: "vault", icon: "bwi-vault" },
   ] as const;
   protected readonly appPages = [
@@ -163,7 +216,7 @@ export class SettingsComponent implements OnInit {
     { id: "integrations", labelKey: "integrationsHeader", icon: "bwi-puzzle" },
     { id: "advanced", labelKey: "advancedHeader", icon: "bwi-sliders" },
   ] as const;
-  protected readonly page = signal<SettingsPage>("security");
+  protected readonly page = signal<SettingsPage>("account");
   /**
    * Pages whose content has been shown at least once. A page's cards are created the first time the
    * page is shown (so they do not all load their data when Settings opens) and then kept alive and
@@ -193,6 +246,9 @@ export class SettingsComponent implements OnInit {
         );
       case "autoPromptBiometrics":
         return this.supportsBiometric() && !!value.biometric && this.isMac;
+      case "changePassword":
+      case "kdfSettings":
+        return this.userHasMasterPassword();
       case "openAtLogin":
         return this.showOpenAtLoginOption;
       case "sshAgentSetup":

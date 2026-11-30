@@ -1,5 +1,13 @@
 /** Pages of the desktop Settings view, matching the `page()` signal in `SettingsComponent`. */
-export type SettingsSearchPage = "security" | "vault" | "general" | "integrations" | "advanced";
+export type SettingsSearchPage =
+  | "account"
+  | "premium"
+  | "security"
+  | "emergencyAccess"
+  | "vault"
+  | "general"
+  | "integrations"
+  | "advanced";
 
 export interface SettingsSearchPageInfo {
   /** i18n key of the page name shown in the Settings nav. */
@@ -9,7 +17,10 @@ export interface SettingsSearchPageInfo {
 }
 
 export const SETTINGS_SEARCH_PAGES: Readonly<Record<SettingsSearchPage, SettingsSearchPageInfo>> = {
+  account: { labelKey: "account", scopeLabelKey: "settingsNavAccount" },
+  premium: { labelKey: "premium", scopeLabelKey: "settingsNavAccount" },
   security: { labelKey: "security", scopeLabelKey: "settingsNavAccount" },
+  emergencyAccess: { labelKey: "emergencyAccess", scopeLabelKey: "settingsNavAccount" },
   vault: { labelKey: "vault", scopeLabelKey: "settingsNavAccount" },
   general: { labelKey: "general", scopeLabelKey: "settingsNavDevice" },
   integrations: { labelKey: "integrationsHeader", scopeLabelKey: "settingsNavDevice" },
@@ -18,11 +29,28 @@ export const SETTINGS_SEARCH_PAGES: Readonly<Record<SettingsSearchPage, Settings
 
 /** Every searchable setting row, in page and template order (this order is the tiebreak order of results). */
 export const SETTINGS_SEARCH_ENTRY_IDS = Object.freeze([
+  "profileName",
+  "changeEmail",
+  "avatarColor",
+  "deauthorizeSessions",
+  "purgeVault",
+  "deleteAccount",
+  "premiumStatus",
+  "licenseFile",
   "unlockWithPin",
   "unlockWithBiometrics",
   "requireMasterPasswordOnAppRestart",
   "autoPromptBiometrics",
   "sessionTimeout",
+  "changePassword",
+  "fingerprintPhrase",
+  "newDeviceLoginProtection",
+  "twoFactorWebVault",
+  "passkeyLogin",
+  "kdfSettings",
+  "apiKey",
+  "emergencyAccessTrusted",
+  "emergencyAccessGrantee",
   "syncVault",
   "clearClipboard",
   "minimizeOnCopyToClipboard",
@@ -74,6 +102,107 @@ type EntryDefinition = Omit<SettingsSearchEntry, "id" | "rowId">;
 
 /** Keyed by id so the compiler enforces exactly one definition per `SettingsSearchEntryId`. */
 const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
+  profileName: {
+    page: "account",
+    labelKey: "profile",
+    keywords: ["name", "settingsSearchKeywordsProfileVfo1"],
+  },
+  changeEmail: {
+    page: "account",
+    labelKey: "changeEmail",
+    keywords: ["profile", "email"],
+  },
+  avatarColor: {
+    page: "account",
+    labelKey: "avatarColorVfo1",
+    descriptionKey: "avatarColorDescVfo1",
+    keywords: ["profile", "settingsSearchKeywordsAvatarVfo1"],
+  },
+  deauthorizeSessions: {
+    page: "account",
+    labelKey: "deauthorizeSessions",
+    descriptionKey: "deauthorizeSessionsRowDescVfo1",
+    keywords: ["dangerZone", "settingsSearchKeywordsDeauthorizeSessionsVfo1"],
+  },
+  purgeVault: {
+    page: "account",
+    labelKey: "purgeVault",
+    descriptionKey: "purgeVaultRowDescVfo1",
+    keywords: ["dangerZone", "settingsSearchKeywordsPurgeVaultVfo1"],
+  },
+  deleteAccount: {
+    page: "account",
+    labelKey: "deleteAccount",
+    descriptionKey: "deleteAccountRowDescVfo1",
+    keywords: ["dangerZone", "settingsSearchKeywordsDeleteAccountVfo1"],
+  },
+  premiumStatus: {
+    page: "premium",
+    labelKey: "premiumMembership",
+    keywords: ["settingsSearchKeywordsPremiumVfo1"],
+  },
+  licenseFile: {
+    page: "premium",
+    labelKey: "licenseFile",
+    keywords: ["premiumLicenseHeaderVfo1", "updateLicense", "uploadLicense"],
+  },
+  changePassword: {
+    page: "security",
+    labelKey: "masterPassword",
+    descriptionKey: "changeMasterPasswordDescVfo1",
+    keywords: [
+      "signInAndSecurityVfo1",
+      "changeMasterPassword",
+      "settingsSearchKeywordsPasswordVfo1",
+    ],
+  },
+  fingerprintPhrase: {
+    page: "security",
+    labelKey: "fingerprintPhrase",
+    descriptionKey: "fingerprintPhraseDescVfo1",
+    keywords: ["signInAndSecurityVfo1", "viewFingerprintPhraseVfo1"],
+  },
+  newDeviceLoginProtection: {
+    page: "security",
+    labelKey: "newDeviceLoginProtectionTitleVfo1",
+    descriptionKey: "newDeviceLoginProtectionDescVfo1",
+    keywords: ["signInAndSecurityVfo1", "settingsSearchKeywordsNewDeviceVfo1"],
+  },
+  twoFactorWebVault: {
+    page: "security",
+    labelKey: "twoStepLogin",
+    keywords: ["twoStepLoginWebVaultOnlyVfo1", "settingsSearchKeywordsTwoStepVfo1"],
+  },
+  passkeyLogin: {
+    page: "security",
+    labelKey: "logInWithPasskey",
+    descriptionKey: "loginWithPasskeyInfo",
+    keywords: ["settingsPasskeyLoginWebVaultOnlyVfo1", "settingsSearchKeywordsPasskeyLoginVfo1"],
+  },
+  kdfSettings: {
+    page: "security",
+    labelKey: "encKeySettings",
+    descriptionKey: "encryptionKeySettingsIncreaseImproveSecurity",
+    keywords: ["settingsEncryptionKeyHeaderVfo1", "settingsSearchKeywordsKdfVfo1"],
+  },
+  apiKey: {
+    page: "security",
+    labelKey: "personalApiKeyVfo1",
+    descriptionKey: "userApiKeyDesc",
+    keywords: ["apiKey", "viewApiKey", "rotateApiKey", "settingsSearchKeywordsApiKeyVfo1"],
+  },
+  emergencyAccessTrusted: {
+    page: "emergencyAccess",
+    labelKey: "trustedEmergencyContacts",
+    descriptionKey: "emergencyAccessDesc",
+    keywords: ["addEmergencyContact", "settingsSearchKeywordsEmergencyAccessVfo1"],
+  },
+  emergencyAccessGrantee: {
+    page: "emergencyAccess",
+    labelKey: "designatedEmergencyContacts",
+    descriptionKey: "designatedEmergencyContactsDescVfo1",
+    keywords: ["settingsSearchKeywordsEmergencyAccessVfo1"],
+  },
   sessionTimeout: {
     page: "security",
     labelKey: "sessionTimeoutHeader",

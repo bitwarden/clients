@@ -1,0 +1,120 @@
+<div role="group" aria-labelledby="settings-sign-in-security-header">
+  <h3
+    id="settings-sign-in-security-header"
+    bitTypography="h6"
+    class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+  >
+    {{ "signInAndSecurityVfo1" | i18n }}
+  </h3>
+  <bit-card-segmented>
+    @if (hasMasterPassword()) {
+      <div
+        id="settings-row-changePassword"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0 tw-flex-1">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "masterPassword" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "changeMasterPasswordDescVfo1" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-sign-in-security_button_change-password"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          [bitAction]="changePassword"
+        >
+          {{ "changeMasterPassword" | i18n }}
+        </button>
+      </div>
+    }
+    @if (devicesEnabled()) {
+      <div
+        id="settings-row-devices"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0 tw-flex-1">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "devices" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "devicesDescVfo1" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-sign-in-security_button_devices"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          (click)="openDevices()"
+        >
+          {{ "manageDevicesVfo1" | i18n }}
+        </button>
+      </div>
+    }
+    <div
+      id="settings-row-fingerprintPhrase"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "fingerprintPhrase" | i18n }}
+        </div>
+        <div class="tw-text-sm tw-text-fg-body-subtle">
+          {{ "fingerprintPhraseDescVfo1" | i18n }}
+        </div>
+      </div>
+      <button
+        type="button"
+        id="settings-sign-in-security_button_fingerprint-phrase"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        (click)="openFingerprintPhrase()"
+      >
+        {{ "viewFingerprintPhraseVfo1" | i18n }}
+      </button>
+    </div>
+    <div
+      id="settings-row-newDeviceLoginProtection"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "newDeviceLoginProtectionTitleVfo1" | i18n }}
+        </div>
+        <div class="tw-text-sm tw-text-fg-body-subtle">
+          {{ "newDeviceLoginProtectionDescVfo1" | i18n }}
+        </div>
+      </div>
+      <span
+        class="tw-text-sm tw-font-semibold"
+        [class.tw-text-fg-brand]="verifyNewDeviceLogin()"
+        [class.tw-text-fg-body-subtle]="!verifyNewDeviceLogin()"
+        data-testid="settings-new-device-login-protection-state"
+      >
+        {{ (verifyNewDeviceLogin() ? "turnedOn" : "turnedOff") | i18n }}
+      </span>
+      <button
+        type="button"
+        id="settings-sign-in-security_button_new-device-login-protection"
+        bitButton
+        [buttonType]="verifyNewDeviceLogin() ? 'danger' : 'secondary'"
+        size="small"
+        (click)="openNewDeviceLoginProtection()"
+      >
+        {{
+          (verifyNewDeviceLogin()
+            ? "turnOffNewDeviceLoginProtection"
+            : "turnOnNewDeviceLoginProtection"
+          ) | i18n
+        }}
+      </button>
+    </div>
+  </bit-card-segmented>
+</div>

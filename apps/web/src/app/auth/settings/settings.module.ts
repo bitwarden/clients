@@ -1,9 +1,9 @@
 import { NgModule } from "@angular/core";
 
+import { EmergencyAccessModule } from "@bitwarden/angular/auth/emergency-access";
 import { PasswordCalloutComponent } from "@bitwarden/auth/angular";
 
 import { SharedModule } from "../../shared";
-import { EmergencyAccessModule } from "../emergency-access";
 
 import { WebauthnLoginSettingsModule } from "./webauthn-login-settings";
 

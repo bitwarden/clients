@@ -14,6 +14,7 @@ import {
   takeUntil,
 } from "rxjs";
 
+import { ApiKeyComponent } from "@bitwarden/angular/auth/profile";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import {
   getOrganizationById,
@@ -37,7 +38,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
-import { ApiKeyComponent } from "../../../auth/settings/security/api-key.component";
 import { AccountFingerprintComponent } from "../../../key-management/account-fingerprint/account-fingerprint.component";
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";

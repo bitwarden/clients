@@ -17,3 +17,4 @@ export { SessionTimeoutSettingsComponentService } from "./session-timeout/servic
 export { SessionTimeoutInputComponent } from "./session-timeout/components/session-timeout-input.component";
 export { KeyRotationDialogComponent } from "./key-rotation/key-rotation-dialog.component";
 export { KeyManagementUiModule } from "./key-management-ui.module";
+export { ChangeKdfConfirmationComponent } from "./webauthn-keys-rotation/change-kdf/change-kdf-confirmation.component";

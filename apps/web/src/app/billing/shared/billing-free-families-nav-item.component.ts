@@ -1,9 +1,8 @@
 import { Component } from "@angular/core";
 import { Observable } from "rxjs";
 
+import { FreeFamiliesPolicyService } from "@bitwarden/angular/billing/sponsored-families/free-families-policy.service";
 import { NavigationModule } from "@bitwarden/components";
-
-import { FreeFamiliesPolicyService } from "../services/free-families-policy.service";
 
 import { BillingSharedModule } from "./billing-shared.module";
 

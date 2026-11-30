@@ -1,0 +1,72 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-premium-billing-premium-header">
+    <h3
+      id="settings-premium-billing-premium-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "premium" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      <div
+        id="settings-row-premiumStatus"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "premiumMembership" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="premium-status-detail">
+            @switch (status()) {
+              @case (PremiumStatus.Personal) {
+                @if (subscriptionError()) {
+                  {{ "premiumDetailsUnavailableVfo1" | i18n }}
+                } @else if (date(); as d) {
+                  {{ d.key | i18n: (d.date | date: "mediumDate") }}
+                } @else {
+                  {{ "premiumPersonalDescVfo1" | i18n }}
+                }
+              }
+              @case (PremiumStatus.Organization) {
+                {{ "premiumFromOrganizationVfo1" | i18n }}
+              }
+              @default {
+                {{ "premiumFreePlanDescVfo1" | i18n }}
+              }
+            }
+          </div>
+        </div>
+        <span bitBadge size="small" [variant]="badgeVariant()" data-testid="premium-status-badge">
+          {{ (status() === PremiumStatus.Free ? "premiumNotActiveVfo1" : "active") | i18n }}
+        </span>
+      </div>
+
+      @if (showUpgrade()) {
+        <div
+          id="settings-row-upgradePremium"
+          class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+        >
+          <div class="tw-min-w-0">
+            <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+              {{ "upgradeToPremium" | i18n }}
+            </div>
+            <div class="tw-text-sm tw-text-fg-body-subtle">
+              {{ "upgradePremiumDescVfo1" | i18n }}
+            </div>
+          </div>
+          <button
+            type="button"
+            id="settings-premium-billing-premium_button_upgrade"
+            bitButton
+            buttonType="primary"
+            size="small"
+            class="tw-shrink-0"
+            (click)="upgrade()"
+          >
+            {{ "upgrade" | i18n }}
+          </button>
+        </div>
+      }
+    </bit-card-segmented>
+  </div>
+}

@@ -1,0 +1,86 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-organizations-header">
+    <h3
+      id="settings-organizations-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "organizations" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      @for (row of rows(); track row.organization.id; let first = $first) {
+        @let org = row.organization;
+        <div
+          class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+          [id]="first ? 'settings-row-organizations' : null"
+          data-testid="settings-organization"
+        >
+          <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-gap-1">
+            <span bitTypography="body2" class="tw-truncate tw-font-medium tw-text-fg-heading">
+              {{ org.name }}
+            </span>
+            <span class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+              @if (row.roleKey) {
+                <span
+                  bitBadge
+                  size="small"
+                  variant="subtle"
+                  data-testid="settings-organization-role"
+                >
+                  <span class="tw-sr-only">{{ "role" | i18n }}:</span>
+                  {{ row.roleKey | i18n }}
+                </span>
+              }
+              @for (badge of row.statusBadges; track badge.key) {
+                <span
+                  bitBadge
+                  size="small"
+                  [variant]="badge.variant"
+                  data-testid="settings-organization-status"
+                >
+                  {{ badge.key | i18n }}
+                </span>
+              }
+            </span>
+          </div>
+          @if (row.showUnlinkSso || row.showLeave) {
+            <button
+              type="button"
+              [id]="'settings-organizations_button_options-' + org.id"
+              bitIconButton="bwi-ellipsis-v"
+              buttonType="subtleGhost"
+              size="small"
+              [label]="'organizationOptionsVfo1' | i18n: org.name"
+              [bitMenuTriggerFor]="organizationMenu"
+            ></button>
+            <bit-menu #organizationMenu>
+              @if (row.showUnlinkSso) {
+                <button
+                  type="button"
+                  [id]="'settings-organizations_button_unlink-sso-' + org.id"
+                  bitMenuItem
+                  (click)="unlinkSso(org)"
+                >
+                  <bit-icon fixedWidth name="bwi-minus-circle" slot="start" />
+                  {{ "unlinkSso" | i18n }}
+                </button>
+              }
+              @if (row.showLeave) {
+                <button
+                  type="button"
+                  [id]="'settings-organizations_button_leave-' + org.id"
+                  bitMenuItem
+                  variant="danger"
+                  (click)="leave(org)"
+                >
+                  <bit-icon fixedWidth name="bwi-sign-out" slot="start" />
+                  {{ "leaveOrganization" | i18n }}
+                </button>
+              }
+            </bit-menu>
+          }
+        </div>
+      }
+    </bit-card-segmented>
+  </div>
+}
