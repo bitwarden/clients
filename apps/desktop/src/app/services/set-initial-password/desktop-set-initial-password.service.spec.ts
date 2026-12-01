@@ -21,7 +21,7 @@ import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG, EncryptService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { DesktopSetInitialPasswordService } from "./desktop-set-initial-password.service";
@@ -121,7 +121,6 @@ describe("DesktopSetInitialPasswordService", () => {
       credentials = {
         newPassword: "newPassword123!",
         salt: "user@example.com" as MasterPasswordSalt,
-        kdfConfig: DEFAULT_KDF_CONFIG,
         newPasswordHint: "newPasswordHint",
         orgSsoIdentifier: "orgSsoIdentifier",
         orgId: "orgId" as OrganizationId,
