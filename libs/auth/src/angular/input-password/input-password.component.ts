@@ -46,7 +46,7 @@ import {
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KdfConfigService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG, KdfConfig } from "@bitwarden/legacy-crypto";
+import { KdfConfig } from "@bitwarden/legacy-crypto";
 
 import { PasswordCalloutComponent } from "../password-callout/password-callout.component";
 import { compareInputs, ValidationGoal } from "../validators/compare-inputs.validator";
@@ -326,13 +326,13 @@ export class InputPasswordComponent implements OnInit {
       }
 
       // 1. Determine kdfConfig
-      //   - SetInitialPasswordAccountRegistration: no account yet -> default
-      //   - SetInitialPasswordAuthedUser: no master-password unlock data, so no KDF. Callers either
-      //     let the SDK choose it or pick one themselves.
+      //   - SetInitialPasswordAccountRegistration, SetInitialPasswordAuthedUser: no master-password
+      //     unlock data, so no KDF. The caller or the SDK chooses it.
       //   - other flows: KDF from the master-password unlock data
-      if (this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration) {
-        this.kdfConfig = DEFAULT_KDF_CONFIG;
-      } else if (this.flow === InputPasswordFlow.SetInitialPasswordAuthedUser) {
+      if (
+        this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration ||
+        this.flow === InputPasswordFlow.SetInitialPasswordAuthedUser
+      ) {
         this.kdfConfig = null;
       } else {
         if (!this.userId) {

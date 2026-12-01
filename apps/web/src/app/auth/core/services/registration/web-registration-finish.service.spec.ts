@@ -10,7 +10,6 @@ import {
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 // eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG } from "@bitwarden/legacy-crypto";
 
 import { WebRegistrationFinishService } from "./web-registration-finish.service";
 
@@ -125,7 +124,6 @@ describe("WebRegistrationFinishService", () => {
     const salesAssistedToken = "salesAssistedToken";
     const passwordInputResult: PasswordInputResult = {
       newPassword: "newPassword",
-      kdfConfig: DEFAULT_KDF_CONFIG,
       newPasswordHint: "newPasswordHint",
       salt: "salt" as MasterPasswordSalt,
     };
@@ -429,7 +427,6 @@ describe("WebRegistrationFinishService", () => {
     const emailVerificationToken = "emailVerificationToken";
     const passwordInputResult: PasswordInputResult = {
       newPassword: "newPassword",
-      kdfConfig: DEFAULT_KDF_CONFIG,
       newPasswordHint: "newPasswordHint",
       salt: "salt" as MasterPasswordSalt,
     };
