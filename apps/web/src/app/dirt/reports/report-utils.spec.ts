@@ -136,7 +136,7 @@ describe("exportToCSV", () => {
       },
     ];
 
-    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData);
+    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData, expect.anything());
   });
 
   it("should use original keys if headers are not provided", () => {
@@ -157,7 +157,7 @@ describe("exportToCSV", () => {
       },
     ];
 
-    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData);
+    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData, expect.anything());
   });
 
   it("should mix original keys if headers are not fully provided", () => {
@@ -182,7 +182,7 @@ describe("exportToCSV", () => {
       },
     ];
 
-    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData);
+    expect(papa.unparse).toHaveBeenCalledWith(expectedMappedData, expect.anything());
   });
 });
 
@@ -196,19 +196,19 @@ describe("exportToCSV output", () => {
   });
 
   it.each([
-    ["a plain name", "Plain", "Plain"],
+    ["a plain name", "Plain", '"Plain"'],
     ["a comma", "Comma, value", '"Comma, value"'],
     ["an embedded quote", 'Quote "x"', '"Quote ""x"""'],
     ["a line break", "Line\nbreak", '"Line\nbreak"'],
-    ["a leading minus", "-leading", "-leading"],
-    ["a leading equals", "=1+1", "=1+1"],
-    ["a leading apostrophe", "'quoted", "'quoted"],
+    ["a leading minus", "-leading", '"\'-leading"'],
+    ["a leading equals", "=1+1", '"\'=1+1"'],
+    ["a leading apostrophe", "'quoted", '"\'quoted"'],
   ])("should write a name with %s into the name cell", (_case, name, expectedCell) => {
     const csv = exportToCSV([{ email: "user@example.com", name }], {
       email: "Email Address",
       name: "Full Name",
     });
 
-    expect(csv).toBe(`Email Address,Full Name\r\nuser@example.com,${expectedCell}`);
+    expect(csv).toBe(`"Email Address","Full Name"\r\n"user@example.com",${expectedCell}`);
   });
 });
