@@ -196,6 +196,28 @@ export class DefaultSdkService implements SdkService {
     userId: UserId,
     request: SdkUnlockRequest,
   ): Promise<Rc<PasswordManagerClient> | null> {
+    return this.unlockLiveClient(userId, request, false);
+  }
+
+  /**
+   * Locks the user's live client and unlocks it again with the request, so it holds the new user
+   * key. Organization keys follow in {@link setOrgKeys}.
+   *
+   * Rejects if another unlock reaches the client in between, since the key it holds is then not
+   * known to be the new one.
+   */
+  async rekey(
+    userId: UserId,
+    request: SdkUnlockRequest,
+  ): Promise<Rc<PasswordManagerClient> | null> {
+    return this.unlockLiveClient(userId, request, true);
+  }
+
+  private async unlockLiveClient(
+    userId: UserId,
+    request: SdkUnlockRequest,
+    rekey: boolean,
+  ): Promise<Rc<PasswordManagerClient> | null> {
     // `null` makes the caller fall back to unlocking through a register client.
     if (!(await this.longLivedEnabled(userId))) {
       return null;
@@ -214,14 +236,21 @@ export class DefaultSdkService implements SdkService {
     }
 
     const unlocked = await this.withClient(userId, async (client) => {
+      const keyState = this.keyState(userId);
+      if (rekey) {
+        keyState.next("locked");
+        await client.unlock().lock();
+      }
       const alreadyUnlocked = await this.unlockClient(client, {
         ...request,
         email,
         kdfParams: kdfConfig.toSdkConfig(),
         upgradeToken: v2UpgradeToken ?? undefined,
       });
+      if (rekey && alreadyUnlocked) {
+        throw new Error(`The SDK client of user (${userId}) was unlocked while re-keying`);
+      }
       // A client that was already unlocked keeps its keys, so a ready client stays ready.
-      const keyState = this.keyState(userId);
       if (!alreadyUnlocked || keyState.value === "locked") {
         keyState.next("unlocked");
       }
