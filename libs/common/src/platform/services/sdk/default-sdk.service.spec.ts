@@ -887,10 +887,19 @@ describe("DefaultSdkService", () => {
         unlockClient.unlock.mockRejectedValue(new Error("wrong password"));
 
         await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("wrong password");
-        await service.setOrgKeys(userId, {});
 
-        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+      });
+
+      it("becomes false when a ready client is unlocked afresh", async () => {
+        await startUnlocked();
+        await service.lock(userId);
+        await service.setOrgKeys(userId, {});
+        const tracker = new ObservableTracker(service.cryptoReady$(userId));
+
+        await service.unlock(userId, unlockRequest);
+
+        expect(tracker.emissions).toEqual([true, false]);
       });
 
       it("becomes false on lock", async () => {
@@ -910,14 +919,19 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
-      it("does not become ready when organization keys arrive after a lock", async () => {
+      it("applies organization keys to a locked client and rejects with the SDK's error", async () => {
         service = createService();
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
+        const error = new Error("missing private key");
+        crypto.initialize_org_crypto.mockRejectedValue(error);
 
-        await expect(service.setOrgKeys(userId, {})).resolves.toBeUndefined();
+        await expect(
+          service.setOrgKeys(userId, {
+            [Utils.newGuid() as OrganizationId]: "2.org-key" as UnsignedSharedKey,
+          }),
+        ).rejects.toBe(error);
 
-        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 

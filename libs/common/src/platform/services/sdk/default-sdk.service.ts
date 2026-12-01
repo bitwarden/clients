@@ -86,12 +86,6 @@ class JsTokenProvider implements TokenProvider {
   }
 }
 
-/**
- * How far a user's live client is unlocked. `locked` holds no user key, `unlocked` holds the user
- * key without the organization keys applied yet, and `ready` can decrypt.
- */
-type ClientKeyState = "locked" | "unlocked" | "ready";
-
 const LIFETIME_TRACK_GROUP = PerfTrackGroup.Sdk;
 const LIFETIME_TRACK = "Lifetime";
 const CRYPTO_TRACK_GROUP = PerfTrackGroup.Unlock;
@@ -113,8 +107,7 @@ export class DefaultSdkService implements SdkService {
   private logouts = new Map<UserId, number>();
   /** The rollout flag, captured per user on first use and kept for the life of the service. */
   private enabled = new Map<UserId, Promise<boolean>>();
-  /** How far each user's live client is unlocked. See {@link keyState}. */
-  private keyStates = new Map<UserId, BehaviorSubject<ClientKeyState>>();
+  private readySubjects = new Map<UserId, BehaviorSubject<boolean>>();
   /** Users whose access token is watched to create and remove their client. */
   private watchedUsers = new Set<UserId>();
 
@@ -178,7 +171,7 @@ export class DefaultSdkService implements SdkService {
     // so there is no window in which the state shows a user key that the client cannot decrypt with.
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
-        longLived ? this.keyState(userId).pipe(map((state) => state === "ready")) : of(true),
+        longLived ? this.cryptoReadySubject(userId).asObservable() : of(true),
       ),
       distinctUntilChanged(),
     );
@@ -236,9 +229,9 @@ export class DefaultSdkService implements SdkService {
     }
 
     const unlocked = await this.withClient(userId, async (client) => {
-      const keyState = this.keyState(userId);
+      const ready = this.cryptoReadySubject(userId);
       if (rekey) {
-        keyState.next("locked");
+        ready.next(false);
         await client.unlock().lock();
       }
       const alreadyUnlocked = await this.unlockClient(client, {
@@ -250,9 +243,10 @@ export class DefaultSdkService implements SdkService {
       if (rekey && alreadyUnlocked) {
         throw new Error(`The SDK client of user (${userId}) was unlocked while re-keying`);
       }
-      // A client that was already unlocked keeps its keys, so a ready client stays ready.
-      if (!alreadyUnlocked || keyState.value === "locked") {
-        keyState.next("unlocked");
+      // A client that was already unlocked keeps its keys, so a ready client stays ready. A
+      // freshly unlocked client is ready once its organization keys are applied.
+      if (!alreadyUnlocked) {
+        ready.next(false);
       }
     });
 
@@ -274,7 +268,7 @@ export class DefaultSdkService implements SdkService {
       return;
     }
 
-    this.keyState(userId).next("locked");
+    this.cryptoReadySubject(userId).next(false);
     try {
       await this.withClient(userId, (client) => client.unlock().lock());
     } catch (e) {
@@ -315,19 +309,13 @@ export class DefaultSdkService implements SdkService {
     }
 
     await this.withClient(userId, async (client) => {
-      const keyState = this.keyState(userId);
-      // A locked client gets its organization keys from the unlock that follows.
-      if (keyState.value === "locked") {
-        return;
-      }
-
+      const ready = this.cryptoReadySubject(userId);
       try {
         await client.crypto().initialize_org_crypto({
           organizationKeys: new Map(Object.entries(orgKeys).map(([k, v]) => [asUuid(k), v])),
         });
       } catch (e) {
-        if (keyState.value !== "ready") {
-          keyState.next("locked");
+        if (!ready.value) {
           try {
             await client.unlock().lock();
           } catch (lockError) {
@@ -336,7 +324,7 @@ export class DefaultSdkService implements SdkService {
         }
         throw e;
       }
-      keyState.next("ready");
+      ready.next(true);
     });
   }
 
@@ -361,13 +349,13 @@ export class DefaultSdkService implements SdkService {
   }
 
   /**
-   * Starts locked and outlives the client, so a user who logs in again starts locked.
+   * Starts from false and outlives the client, so a user who logs in again starts not ready.
    */
-  private keyState(userId: UserId): BehaviorSubject<ClientKeyState> {
-    let subject = this.keyStates.get(userId);
+  private cryptoReadySubject(userId: UserId): BehaviorSubject<boolean> {
+    let subject = this.readySubjects.get(userId);
     if (subject == null) {
-      subject = new BehaviorSubject<ClientKeyState>("locked");
-      this.keyStates.set(userId, subject);
+      subject = new BehaviorSubject(false);
+      this.readySubjects.set(userId, subject);
     }
     return subject;
   }
@@ -415,7 +403,7 @@ export class DefaultSdkService implements SdkService {
   }
 
   private removeClient(userId: UserId): void {
-    this.keyState(userId).next("locked");
+    this.cryptoReadySubject(userId).next(false);
     if (this.clients$.value[userId] != null) {
       this.publish(userId, undefined);
     }
