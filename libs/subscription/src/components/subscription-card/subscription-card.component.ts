@@ -42,6 +42,7 @@ type Callout = Maybe<{
     buttonType: ButtonType;
     action: SubscriptionCardAction;
     endIcon?: BitwardenIcon;
+    disabled?: boolean;
   }[];
 }>;
 
@@ -184,6 +185,7 @@ export class SubscriptionCardComponent {
                 buttonType: "unstyled",
                 action: SubscriptionCardActions.ReinstateSubscription,
                 endIcon: "bwi-arrow-right",
+                disabled: this.subscriptionChangesBlocked(),
               },
             ],
           };
@@ -258,12 +260,6 @@ export class SubscriptionCardComponent {
       }
     }
   });
-
-  protected isCallToActionDisabled(action: SubscriptionCardAction): boolean {
-    return (
-      this.subscriptionChangesBlocked() && action === SubscriptionCardActions.ReinstateSubscription
-    );
-  }
 
   readonly cancelAt = computed<Maybe<Date>>(() => {
     const subscription = this.subscription();
