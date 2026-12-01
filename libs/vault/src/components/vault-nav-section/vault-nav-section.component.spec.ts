@@ -241,6 +241,8 @@ describe("VaultNavSectionComponent", () => {
     }).compileComponents();
 
     // Nav items only render their text when the side nav is expanded.
+    // Push mode, as on a wide viewport — an open overlay nav closes itself on navigation.
+    TestBed.inject(SideNavService).isPushMode.set(true);
     TestBed.inject(SideNavService).open.set(true);
 
     fixture = TestBed.createComponent(VaultNavSectionComponent);

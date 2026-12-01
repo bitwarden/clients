@@ -20,7 +20,6 @@ import { AccountService, Account } from "@bitwarden/common/auth/abstractions/acc
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   VaultTimeoutAction,
   VaultTimeoutSettingsService,
@@ -45,7 +44,6 @@ import {
   positionFixedWrapperDecorator,
 } from "@bitwarden/components/src/stories/storybook-decorators";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService } from "@bitwarden/vault";
@@ -377,66 +375,9 @@ export const WithAllOptions: Story = {
 
 /**
  * A realistic side nav: the product switcher plus a fuller set of items, including
- * nested nav groups. The v1/v2 layout is driven by the `VFO1Foundation` feature flag —
- * see the `RealisticSideNav` (v1) and `RealisticSideNavV2` (v2) stories.
+ * nested nav groups.
  */
-const RealisticTemplate: StoryObj<
-  NavigationProductSwitcherComponent & MockProvidersDirective & MockOrgsDirective
-> = {
-  render: (args) => ({
-    props: { ...args, logo: PasswordManagerLogo },
-    template: `
-      <bit-layout>
-        <bit-side-nav>
-          <bit-nav-logo [openIcon]="logo" route="." label="Bitwarden"></bit-nav-logo>
-          <bit-nav-item text="Vault" icon="bwi-lock" route="vault"></bit-nav-item>
-          <bit-nav-item text="Send" icon="bwi-send" route="send"></bit-nav-item>
-          <bit-nav-group text="All items" route="all" [open]="true">
-
-            <bit-nav-group text="Engineering" icon="bwi-shared-folder" route="eng">
-              <bit-nav-item text="Frontend" route="eng-fe"></bit-nav-item>
-              <bit-nav-item text="Backend" route="eng-be"></bit-nav-item>
-            </bit-nav-group>
-            <bit-nav-group text="Operations" icon="bwi-shared-folder" route="ops">
-              <bit-nav-item text="Infrastructure" route="ops-infra"></bit-nav-item>
-              <bit-nav-item text="Support" route="ops-support"></bit-nav-item>
-            </bit-nav-group>
-            <bit-berry slot="end" variant="primary" [value]="1"></bit-berry>
-          </bit-nav-group>
-          <bit-nav-group text="Tools" icon="bwi-key" route="tools" [open]="true">
-            <bit-nav-item text="Generator" route="generator"></bit-nav-item>
-            <bit-nav-item text="Import" route="import"></bit-nav-item>
-            <bit-nav-item text="Export" route="export"></bit-nav-item>
-          </bit-nav-group>
-          <bit-nav-item text="Reports" icon="bwi-file-text" route="reports"></bit-nav-item>
-          <bit-nav-item text="Settings" icon="bwi-cog" route="settings"></bit-nav-item>
-          <ng-container slot="product-switcher">
-            <bit-nav-divider></bit-nav-divider>
-            <navigation-product-switcher [mockOrgs]="mockOrgs" [mockProviders]="mockProviders"></navigation-product-switcher>
-          </ng-container>
-        </bit-side-nav>
-        <router-outlet></router-outlet>
-      </bit-layout>
-    `,
-  }),
-  args: {
-    mockOrgs: [
-      {
-        id: "org-a",
-        canManageUsers: true,
-        canAccessSecretsManager: true,
-        enabled: true,
-      },
-    ] as Organization[],
-    mockProviders: [{ id: "provider-a" }] as Provider[],
-  },
-};
-
-export const RealisticSideNav = {
-  ...RealisticTemplate,
-};
-
-export const RealisticSideNavV2: Story = {
+export const RealisticSideNav: Story = {
   render: (args) => ({
     props: { ...args, logo: SideNavLogo },
     template: `
@@ -501,15 +442,14 @@ export const RealisticSideNavV2: Story = {
     ] as Organization[],
     mockProviders: [{ id: "provider-a" }] as Provider[],
   },
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 /**
- * Same as `RealisticSideNavV2`, but collapsed to the icon rail, with the account menu in its
+ * Same as `RealisticSideNav`, but collapsed to the icon rail, with the account menu in its
  * icon-only trigger state. Collapsed items have no visible label, so this is the story that shows
  * the `bitTooltip` affordance naming them on hover and keyboard focus.
  */
-export const RealisticSideNavV2CollapsedAccount: Story = {
+export const RealisticSideNavCollapsedAccount: Story = {
   decorators: [collapsedSideNavDecorator],
   render: (args) => ({
     props: { ...args, logo: SideNavLogo },
@@ -571,5 +511,4 @@ export const RealisticSideNavV2CollapsedAccount: Story = {
     ] as Organization[],
     mockProviders: [{ id: "provider-a" }] as Provider[],
   },
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };

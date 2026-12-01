@@ -3,7 +3,7 @@
     <bit-breadcrumb [route]="['..']">{{ "pamAccessRules" | i18n }}</bit-breadcrumb>
   </bit-breadcrumbs>
 
-  <!-- Inside the h1, so the sr-only label keeps "On"/"Off" from reading as part of the title.
+  <!-- Renders beside the h1. The sr-only label gives the bare "On"/"Off" its context.
        Reflects the saved rule, not the unsaved Status checkbox. -->
   <span slot="title-suffix" class="tw-flex tw-h-full tw-items-center">
     @if (existing(); as rule) {

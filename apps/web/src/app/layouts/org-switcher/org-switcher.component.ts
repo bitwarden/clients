@@ -1,6 +1,5 @@
 import { AsyncPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input, model } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { combineLatest, map, Observable, of, switchMap } from "rxjs";
 
@@ -8,8 +7,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import type { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   A11yTitleDirective,
   IconModule,
@@ -36,12 +33,6 @@ export class OrgSwitcherComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly organizationService = inject(OrganizationService);
   private readonly accountService = inject(AccountService);
-
-  /** Under VFO1, "Add plan" in Settings replaces the "New organization" entry. */
-  protected readonly vfo1Enabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   protected readonly organizations$: Observable<Organization[]> =
     this.accountService.activeAccount$.pipe(
@@ -83,7 +74,8 @@ export class OrgSwitcherComponent {
   readonly open = model(false);
 
   /**
-   * Visibility of the New Organization button
+   * @deprecated No longer has any effect — "Add plan" in Settings replaced the "New organization"
+   * entry. Kept until consumers stop binding it.
    */
   readonly hideNewButton = input(false);
 

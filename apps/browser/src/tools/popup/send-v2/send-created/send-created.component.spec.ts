@@ -106,6 +106,7 @@ describe("SendCreatedComponent", () => {
               createdSend: "createdSend",
               createdSendSuccessfully: "createdSendSuccessfully",
               popOutNewWindow: "popOutNewWindow",
+              appLogoLabel: "appLogoLabel",
               sendExpiresInHours: (hours) => `sendExpiresInHours ${hours}`,
               sendExpiresInHoursSingle: "sendExpiresInHoursSingle",
               sendExpiresInDays: (days) => `sendExpiresInDays ${days}`,
