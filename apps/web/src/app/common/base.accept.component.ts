@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Directive, OnInit } from "@angular/core";
+import { Directive, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import { Subject, firstValueFrom } from "rxjs";
 import { first, switchMap, takeUntil } from "rxjs/operators";
@@ -12,7 +12,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 @Directive()
 export abstract class BaseAcceptComponent implements OnInit {
-  loading = true;
+  readonly loading = signal(true);
   authed = false;
   email: string;
   actionPromise: Promise<any>;
@@ -74,7 +74,7 @@ export abstract class BaseAcceptComponent implements OnInit {
             this.router.navigate(["/"]);
           }
 
-          this.loading = false;
+          this.loading.set(false);
         }),
         takeUntil(this.destroy$),
       )
