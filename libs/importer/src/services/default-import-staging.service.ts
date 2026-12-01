@@ -3,12 +3,14 @@ import { BehaviorSubject, Observable } from "rxjs";
 import {
   FileStepReturn,
   ImportStagingServiceAbstraction,
+  OnePasswordStepReturn,
   StagedImport,
 } from "./import-staging.service.abstraction";
 
 export class DefaultImportStagingService implements ImportStagingServiceAbstraction {
   private readonly stagedSubject = new BehaviorSubject<StagedImport | undefined>(undefined);
   private fileStepReturn: FileStepReturn | undefined;
+  private onePasswordStepReturn: OnePasswordStepReturn | undefined;
 
   readonly staged$: Observable<StagedImport | undefined> = this.stagedSubject.asObservable();
 
@@ -47,5 +49,19 @@ export class DefaultImportStagingService implements ImportStagingServiceAbstract
     this.fileStepReturn?.file.bytes.fill(0);
     this.fileStepReturn?.keyFile?.bytes.fill(0);
     this.fileStepReturn = undefined;
+  }
+
+  returnToOnePasswordStep(state: OnePasswordStepReturn): void {
+    this.onePasswordStepReturn = state;
+  }
+
+  takeOnePasswordStepReturn(): OnePasswordStepReturn | undefined {
+    const state = this.onePasswordStepReturn;
+    this.onePasswordStepReturn = undefined;
+    return state;
+  }
+
+  discardOnePasswordStepReturn(): void {
+    this.onePasswordStepReturn = undefined;
   }
 }

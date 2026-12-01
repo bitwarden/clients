@@ -3,7 +3,11 @@ import { firstValueFrom } from "rxjs";
 import { ImportResult } from "../models/import-result";
 
 import { DefaultImportStagingService } from "./default-import-staging.service";
-import { FileStepReturn, StagedImport } from "./import-staging.service.abstraction";
+import {
+  FileStepReturn,
+  OnePasswordStepReturn,
+  StagedImport,
+} from "./import-staging.service.abstraction";
 
 describe("DefaultImportStagingService", () => {
   let sut: DefaultImportStagingService;
@@ -125,6 +129,53 @@ describe("DefaultImportStagingService", () => {
       expect(() => sut.discardFileStepReturn()).not.toThrow();
       sut.returnToFileStep({ ...returned(), keyFile: null });
       expect(() => sut.discardFileStepReturn()).not.toThrow();
+    });
+  });
+
+  describe("a 1Password import handed back to step 2", () => {
+    const returned = (): OnePasswordStepReturn => ({
+      account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
+      error: {
+        screen: "credentials",
+        secretKey: "A3-KEY",
+        rejection: { field: "secretKey", message: "bad key" },
+      },
+    });
+
+    it("hands it over once", () => {
+      sut.returnToOnePasswordStep(returned());
+
+      expect(sut.takeOnePasswordStepReturn()).toEqual(returned());
+      expect(sut.takeOnePasswordStepReturn()).toBeUndefined();
+    });
+
+    it("keeps it when the staged import is cleared, as leaving the location step does", () => {
+      sut.stage({ kind: "onepassword", account: returned().account, signIn: { method: "sso" } });
+      sut.returnToOnePasswordStep(returned());
+
+      sut.clear();
+
+      expect(sut.current()).toBeUndefined();
+      expect(sut.takeOnePasswordStepReturn()).toEqual(returned());
+    });
+
+    it("drops one nobody took when discarded", () => {
+      sut.returnToOnePasswordStep(returned());
+
+      sut.discardOnePasswordStepReturn();
+
+      expect(sut.takeOnePasswordStepReturn()).toBeUndefined();
+    });
+
+    it("stages and clears an account without touching any bytes", () => {
+      sut.stage({
+        kind: "onepassword",
+        account: returned().account,
+        signIn: { method: "password", secretKey: "A3-KEY", password: "pw" },
+      });
+
+      expect(() => sut.clear()).not.toThrow();
+      expect(sut.current()).toBeUndefined();
     });
   });
 

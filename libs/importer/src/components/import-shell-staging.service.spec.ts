@@ -32,4 +32,17 @@ describe("ImportShellStagingService", () => {
     expect(Array.from(bytes)).toEqual([0, 0]);
     expect(sut.takeFileStepReturn()).toBeUndefined();
   });
+
+  it("drops a 1Password import returned to step 2 that nobody took when it is destroyed", () => {
+    TestBed.configureTestingModule({ providers: [ImportShellStagingService] });
+    const sut = TestBed.inject(ImportShellStagingService);
+    sut.returnToOnePasswordStep({
+      account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
+      error: { screen: "account", field: "email", message: "bad email" },
+    });
+
+    TestBed.resetTestingModule();
+
+    expect(sut.takeOnePasswordStepReturn()).toBeUndefined();
+  });
 });
