@@ -170,6 +170,37 @@ describe("MemberExportService", () => {
       expect(csvData).toBeDefined();
     });
 
+    it.each([
+      ["a plain name", "Plain", "Plain"],
+      ["a comma", "Comma, value", '"Comma, value"'],
+      ["an embedded quote", 'Quote "x"', '"Quote ""x"""'],
+      ["a line break", "Line\nbreak", '"Line\nbreak"'],
+      ["a leading minus", "-leading", "-leading"],
+      ["a leading equals", "=1+1", "=1+1"],
+      ["a leading apostrophe", "'quoted", "'quoted"],
+    ])("should write a name with %s into the name cell", (_case, name, expectedCell) => {
+      const members: OrganizationUserView[] = [
+        {
+          email: "user@example.com",
+          name,
+          status: OrganizationUserStatusType.Confirmed,
+          type: OrganizationUserType.User,
+          twoFactorEnabled: false,
+          resetPasswordEnrolled: false,
+          accessSecretsManager: false,
+          groupNames: [],
+        } as OrganizationUserView,
+      ];
+
+      service.getMemberExport(members);
+
+      const csvData = fileDownloadService.download.mock.calls[0][0].blobData as string;
+      expect(csvData).toBe(
+        "Email,Name,Status,Role,Two-step Login,Account Recovery,Secrets Manager,Groups\r\n" +
+          `user@example.com,${expectedCell},Confirmed,User,Disabled,Not Enrolled,Disabled,`,
+      );
+    });
+
     it("should handle empty members array", () => {
       const result = service.getMemberExport([]);
 
