@@ -15,11 +15,13 @@ import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
@@ -184,6 +186,8 @@ describe("AgentAccessService", () => {
         { provide: CopyCipherFieldService, useValue: copyCipherField },
         { provide: TotpService, useValue: { getCode$ } },
         { provide: FolderService, useValue: folderService },
+        { provide: FolderApiServiceAbstraction, useValue: mock<FolderApiServiceAbstraction>() },
+        { provide: KeyService, useValue: mock<KeyService>() },
         { provide: CollectionService, useValue: mock<CollectionService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: AuditService, useValue: auditService },

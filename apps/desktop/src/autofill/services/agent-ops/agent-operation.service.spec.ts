@@ -16,9 +16,14 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { FolderData } from "@bitwarden/common/vault/models/data/folder.data";
+import { Folder } from "@bitwarden/common/vault/models/domain/folder";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -57,6 +62,9 @@ describe("AgentOperationService", () => {
   const passwordRepromptService = mock<PasswordRepromptService>();
   const remembered = new Set<string>();
   const confirm = jest.fn();
+  const folderService = mock<FolderService>();
+  const folderApiService = mock<FolderApiServiceAbstraction>();
+  const keyService = mock<KeyService>();
   let promptBehavior: AgentAccessPromptType;
   const userId = "user-1" as UserId;
   const signal = new AbortController().signal;
@@ -91,6 +99,13 @@ describe("AgentOperationService", () => {
     remembered.clear();
     promptBehavior = AgentAccessPromptType.Always;
     passwordRepromptService.passwordRepromptCheck.mockResolvedValue(true);
+    folderService.folderViews$.mockReturnValue(of([]));
+    folderService.encrypt.mockResolvedValue({} as Folder);
+    keyService.userKey$.mockReturnValue(of({} as never));
+    folderApiService.save.mockResolvedValue({
+      id: "22222222-2222-4222-8222-222222222222",
+      revisionDate: "2026-02-02T00:00:00.000Z",
+    } as FolderData);
     TestBed.configureTestingModule({
       providers: [
         { provide: LogService, useValue: logService },
@@ -122,7 +137,9 @@ describe("AgentOperationService", () => {
           },
         },
         { provide: CipherService, useValue: mock<CipherService>() },
-        { provide: FolderService, useValue: mock<FolderService>() },
+        { provide: FolderService, useValue: folderService },
+        { provide: FolderApiServiceAbstraction, useValue: folderApiService },
+        { provide: KeyService, useValue: keyService },
         { provide: CollectionService, useValue: mock<CollectionService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: AuditService, useValue: mock<AuditService>() },
@@ -848,6 +865,54 @@ describe("AgentOperationService", () => {
         await run(requester);
 
         expect(remembered.size).toBe(0);
+      });
+
+      it("never remembers any registered operation outside the read tier", async () => {
+        const registry = (service as unknown as { operations: Map<string, AgentOperation> })
+          .operations;
+        const writes = [...registry.values()].filter(
+          (operation) => operation.tier !== "read" && operation.tier !== "session",
+        );
+        expect(writes.map((operation) => operation.name)).toEqual(
+          expect.arrayContaining(["create_folder", "edit_folder"]),
+        );
+        const folderId = "22222222-2222-4222-8222-222222222222";
+        folderService.folderViews$.mockReturnValue(
+          of([Object.assign(new FolderView(), { id: folderId, name: "Work" })]),
+        );
+        const args: Record<string, unknown> = {
+          create_folder: { name: "New" },
+          edit_folder: { id: folderId, name: "New" },
+        };
+        confirm.mockImplementation(async (open: () => unknown) => {
+          open();
+          return { approved: true, remember: true };
+        });
+
+        for (const operation of writes) {
+          dialogService.open.mockClear();
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const asked = request(operation.name, args[operation.name] ?? {});
+            const outcome = await service.run(
+              { ...asked, requester: developer },
+              userId,
+              signal,
+              tierOn,
+              afterReply,
+            );
+            expect(outcome.status).toBe("approved");
+          }
+
+          expect(dialogService.open).toHaveBeenCalledTimes(2);
+          for (const [, options] of dialogService.open.mock.calls) {
+            expect(options).toEqual(
+              expect.objectContaining({
+                data: expect.objectContaining({ rememberable: false }),
+              }),
+            );
+          }
+          expect(remembered.size).toBe(0);
+        }
       });
 
       it("keeps one developer's approval from answering another's request", async () => {

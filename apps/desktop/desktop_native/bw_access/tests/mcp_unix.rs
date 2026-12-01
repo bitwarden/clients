@@ -132,7 +132,9 @@ async fn test_serves_the_tools_without_returning_secrets() {
             "unlock",
             "list",
             "get",
-            "generate"
+            "generate",
+            "create_folder",
+            "edit_folder"
         ]
     );
 

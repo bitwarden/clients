@@ -11,8 +11,10 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
 import { LockService } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -43,6 +45,7 @@ import {
   AgentOperationTierOffError,
   MIN_TIME_TO_WRITE_MS,
 } from "./agent-operation";
+import { folderWriteOperations } from "./folder.operations";
 import { sessionOperations } from "./session.operations";
 import { vaultReadOperations } from "./vault-read.operations";
 
@@ -69,6 +72,12 @@ export class AgentOperationService {
         toastService: this.toastService,
         i18nService: this.i18nService,
         vaultTimeoutSettingsService: inject(VaultTimeoutSettingsService),
+      }),
+      ...folderWriteOperations({
+        folderService: inject(FolderService),
+        folderApiService: inject(FolderApiServiceAbstraction),
+        keyService: inject(KeyService),
+        i18nService: this.i18nService,
       }),
       ...vaultReadOperations({
         cipherService: inject(CipherService),

@@ -3024,6 +3024,31 @@
     "message": "The app doesn't get the password. Only part of its hash is sent to check it, and the password never leaves your device.",
     "description": "Line under the lead sentence that says what the request does not give the app."
   },
+  "agentAccessWriteUnlockRequired": {
+    "message": "Unlock your vault so an app can ask to change it."
+  },
+  "agentAccessWriteUnlockTimeout": {
+    "message": "A request from an app to change your vault expired. Try again from the app."
+  },
+  "agentAccessCreateFolderTitle": {
+    "message": "Allow an app to create a folder?"
+  },
+  "agentAccessEditFolderTitle": {
+    "message": "Allow an app to rename a folder?"
+  },
+  "agentAccessRowFolderName": {
+    "message": "Folder name"
+  },
+  "agentAccessRowChange": {
+    "message": "What changes",
+    "description": "Label of a row in the approval dialog that says what the request does to the vault."
+  },
+  "agentAccessChangeCreateFolder": {
+    "message": "A new folder is added to your vault. Nothing else changes."
+  },
+  "agentAccessChangeEditFolder": {
+    "message": "The folder gets the new name. The items in it stay where they are."
+  },
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },
