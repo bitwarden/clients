@@ -313,16 +313,19 @@ describe("DefaultSdkService", () => {
     describe("push methods", () => {
       const userId = "0da62ebd-98bb-4f42-a846-64e8555087d7" as UserId;
 
-      it("resolves unlock with null without creating a client", async () => {
-        await expect(
-          service.unlock(userId, {
-            userId: asUuid(userId),
-            method: { clientManagedState: {} },
-            accountCryptographicState: mock<WrappedAccountCryptographicState>(),
-          }),
-        ).resolves.toBeNull();
-        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
-      });
+      it.each(["unlock", "rekey"] as const)(
+        "resolves %s with null without creating a client",
+        async (method) => {
+          await expect(
+            service[method](userId, {
+              userId: asUuid(userId),
+              method: { clientManagedState: {} },
+              accountCryptographicState: mock<WrappedAccountCryptographicState>(),
+            }),
+          ).resolves.toBeNull();
+          expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+        },
+      );
 
       it("resolves lock, setFlags and setOrgKeys without creating a client", async () => {
         await expect(service.lock(userId)).resolves.toBeUndefined();
@@ -723,6 +726,61 @@ describe("DefaultSdkService", () => {
 
         await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("init failed");
         expect(mockClient.free).toHaveBeenCalled();
+      });
+    });
+
+    describe("rekey", () => {
+      it("locks the live client, then unlocks it with the request", async () => {
+        await startUnlocked();
+        unlockClient.lock.mockClear();
+        unlockClient.unlock.mockClear();
+
+        const rc = await service.rekey(userId, unlockRequest);
+
+        expect(rc).toBe(await firstValueFrom(service.userClient$(userId)));
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenCalledWith({
+          legacy: {
+            ...unlockRequest,
+            email: "email",
+            kdfParams: PBKDF2KdfConfig.createDefault().toSdkConfig(),
+            upgradeToken: undefined,
+          },
+        });
+        expect(unlockClient.lock.mock.invocationCallOrder[0]).toBeLessThan(
+          unlockClient.unlock.mock.invocationCallOrder[0],
+        );
+      });
+
+      it("is not ready until the organization keys are applied again", async () => {
+        await startUnlocked();
+
+        await service.rekey(userId, unlockRequest);
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+
+        await service.setOrgKeys(userId, {});
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
+      });
+
+      it("rejects and stays not ready when another unlock reaches the client in between", async () => {
+        await startUnlocked();
+        unlockClient.unlock.mockRejectedValueOnce(unlockError("AlreadyUnlocked"));
+
+        await expect(service.rekey(userId, unlockRequest)).rejects.toThrow(
+          "unlocked while re-keying",
+        );
+
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+      });
+
+      it("rejects and stays not ready when unlocking with the new key fails", async () => {
+        await startUnlocked();
+        const error = unlockError("EncryptionSettings");
+        unlockClient.unlock.mockRejectedValueOnce(error);
+
+        await expect(service.rekey(userId, unlockRequest)).rejects.toBe(error);
+
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
     });
 

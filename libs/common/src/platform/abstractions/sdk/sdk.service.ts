@@ -164,6 +164,21 @@ export abstract class SdkService {
   ): Promise<Rc<PasswordManagerClient> | null>;
 
   /**
+   * Replace the user key of the user's live client: lock it, then unlock it with the request. For
+   * a user who is already unlocked and whose user key was rotated.
+   *
+   * Returns `null` in the same cases as {@link unlock}, and the caller falls back the same way.
+   *
+   * @param userId The user whose client to re-key
+   * @param request The data needed to unlock the client with the new user key
+   * @returns The re-keyed client, or `null` to fall back to the register client
+   */
+  abstract rekey(
+    userId: UserId,
+    request: SdkUnlockRequest,
+  ): Promise<Rc<PasswordManagerClient> | null>;
+
+  /**
    * Clear the in-memory user key (lock).
    * @param userId The user whose client to lock
    */

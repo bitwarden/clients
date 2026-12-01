@@ -54,6 +54,10 @@ export class MainSdkService implements SdkService {
     throw unsupported();
   }
 
+  async rekey(): Promise<Rc<PasswordManagerClient> | null> {
+    throw unsupported();
+  }
+
   async lock(userId: UserId): Promise<void> {
     throw unsupported();
   }
