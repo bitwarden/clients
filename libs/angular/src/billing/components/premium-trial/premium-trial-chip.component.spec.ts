@@ -154,6 +154,16 @@ describe("PremiumTrialChipComponent", () => {
     open.mockRestore();
   });
 
+  it("takes no space once the ended trial no longer wants attention", async () => {
+    trial$.next(endedTrial);
+    await render();
+
+    chipVisible$.next(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.classList).toContain("tw-hidden");
+  });
+
   it("disappears once the ended trial no longer wants attention", async () => {
     trial$.next(endedTrial);
     await render();
