@@ -252,7 +252,9 @@
         </bit-form-field>
       </div>
       @if (policyForm.errors?.["minExceedsMax"] && policyForm.touched) {
-        <bit-error>{{ "pamTargetSystemPolicyMinExceedsMax" | i18n }}</bit-error>
+        <bit-error
+          [error]="['minExceedsMax', { message: ('pamTargetSystemPolicyMinExceedsMax' | i18n) }]"
+        />
       }
 
       <fieldset class="tw-m-0 tw-border-0 tw-p-0">
@@ -300,12 +302,22 @@
       </fieldset>
       @if (policyForm.errors?.["noCharacterClass"] && policyForm.touched) {
         <div id="target-system-edit_error_character-class">
-          <bit-error>{{ "pamTargetSystemPolicyNoCharacterClass" | i18n }}</bit-error>
+          <bit-error
+            [error]="[
+              'noCharacterClass',
+              { message: ('pamTargetSystemPolicyNoCharacterClass' | i18n) },
+            ]"
+          />
         </div>
       }
       @if (policyForm.errors?.["belowStrengthFloor"] && policyForm.touched) {
         <div id="target-system-edit_error_strength-floor">
-          <bit-error>{{ "pamTargetSystemPolicyBelowStrengthFloor" | i18n }}</bit-error>
+          <bit-error
+            [error]="[
+              'belowStrengthFloor',
+              { message: ('pamTargetSystemPolicyBelowStrengthFloor' | i18n) },
+            ]"
+          />
         </div>
       }
     </bit-card>
