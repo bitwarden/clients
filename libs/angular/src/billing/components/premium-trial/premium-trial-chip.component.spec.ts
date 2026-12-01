@@ -64,6 +64,20 @@ describe("PremiumTrialChipComponent", () => {
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
   });
 
+  it("takes no space when the user has no trial to show", async () => {
+    await render();
+
+    // The chip sits in page headers; an empty but present element would shift its neighbours.
+    expect(fixture.nativeElement.classList).toContain("tw-hidden");
+  });
+
+  it("takes its space back when there is a trial to show", async () => {
+    trial$.next(activeTrial(12));
+    await render();
+
+    expect(fixture.nativeElement.classList).not.toContain("tw-hidden");
+  });
+
   it("renders nothing when the user has no trial to show", async () => {
     await render();
 
