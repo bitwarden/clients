@@ -19,6 +19,8 @@ export const AccessAuditEventKind = Object.freeze({
   LeaseExpired: "leaseExpired",
   CredentialAccessed: "credentialAccessed",
   CredentialAccessDenied: "credentialAccessDenied",
+  CredentialUngated: "credentialUngated",
+  VaultExported: "vaultExported",
   RuleCreated: "ruleCreated",
   RuleUpdated: "ruleUpdated",
   RuleDeleted: "ruleDeleted",
@@ -57,6 +59,7 @@ export const AccessAuditEventKind = Object.freeze({
   TargetSystemPolicyUpdated: "targetSystemPolicyUpdated",
   TargetSystemDeleted: "targetSystemDeleted",
   TargetSystemUpdated: "targetSystemUpdated",
+  RequestSubmissionRejected: "requestSubmissionRejected",
 } as const);
 export type AccessAuditEventKind = (typeof AccessAuditEventKind)[keyof typeof AccessAuditEventKind];
 
