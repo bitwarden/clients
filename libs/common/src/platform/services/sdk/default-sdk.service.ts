@@ -1,4 +1,5 @@
 import {
+  asapScheduler,
   BehaviorSubject,
   combineLatest,
   concatMap,
@@ -18,6 +19,10 @@ import {
   firstValueFrom,
   filter,
   of,
+  EMPTY,
+  mergeMap,
+  distinct,
+  observeOn,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -86,6 +91,13 @@ class JsTokenProvider implements TokenProvider {
   }
 }
 
+/** A token-only client build that failed. Unlocking rejects with its error until the next login. */
+class ClientBuildFailure {
+  constructor(readonly error: unknown) {}
+}
+
+type LiveClient = Rc<PasswordManagerClient> | ClientBuildFailure;
+
 const LIFETIME_TRACK_GROUP = PerfTrackGroup.Sdk;
 const LIFETIME_TRACK = "Lifetime";
 const CRYPTO_TRACK_GROUP = PerfTrackGroup.Unlock;
@@ -95,21 +107,13 @@ export class DefaultSdkService implements SdkService {
   private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient>>>();
 
   /**
-   * The live per-user clients of the long-lived path. A client exists while its user has an
-   * access token, and is removed on logout.
+   * The live per-user clients of the long-lived path, published by {@link clientLifetime$}. A
+   * client exists while its user has an access token, and is removed on logout.
    */
-  private clients$ = new BehaviorSubject<{
-    [userId: UserId]: Rc<PasswordManagerClient> | undefined;
-  }>({});
-  /** Dedupes concurrent token-only client builds for the same user. */
-  private creating = new Map<UserId, Promise<void>>();
-  /** Bumped on every logout and token removal, so a build that started before is never published. */
-  private logouts = new Map<UserId, number>();
+  private clients$ = new BehaviorSubject<{ [userId: UserId]: LiveClient | undefined }>({});
   /** The rollout flag, captured per user on first use and kept for the life of the service. */
   private enabled = new Map<UserId, Promise<boolean>>();
   private readySubjects = new Map<UserId, BehaviorSubject<boolean>>();
-  /** Users whose access token is watched to create and remove their client. */
-  private watchedUsers = new Set<UserId>();
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -153,9 +157,14 @@ export class DefaultSdkService implements SdkService {
     // Deferred to a microtask: `accounts$` can replay synchronously on subscribe, and resolving a
     // lazy dependency mid-construction is a DI cycle in Angular and an undefined field in the
     // CLI and browser background.
-    this.accountService.accounts$.subscribe(
-      (accounts) => void Promise.resolve().then(() => this.watchUsers(accounts)),
-    );
+    this.accountService.accounts$
+      .pipe(
+        observeOn(asapScheduler),
+        mergeMap((accounts) => Object.keys(accounts) as UserId[]),
+        distinct(),
+        mergeMap((userId) => this.userLifecycle$(userId)),
+      )
+      .subscribe();
   }
 
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
@@ -216,7 +225,7 @@ export class DefaultSdkService implements SdkService {
       return null;
     }
 
-    await this.ensureClient(userId);
+    await this.liveClient(userId);
 
     const [v2UpgradeToken, accounts, kdfConfig] = await Promise.all([
       firstValueFrom(this.v2UpgradeTokenStateService.v2UpgradeToken$(userId)),
@@ -280,7 +289,6 @@ export class DefaultSdkService implements SdkService {
    * Returns void: the logout service does not await it, so the flag is resolved in a `.then`.
    */
   logout(userId: UserId): void {
-    this.logouts.set(userId, (this.logouts.get(userId) ?? 0) + 1);
     void this.longLivedEnabled(userId).then((longLived) => {
       if (longLived) {
         this.removeClient(userId);
@@ -361,39 +369,67 @@ export class DefaultSdkService implements SdkService {
   }
 
   /**
-   * Watches the access token of every account: a token appearing (login) creates the user's
-   * client, and a token disappearing removes it. The token is also what covers logouts that do
-   * not call {@link logout}.
+   * Follows the access token of one account for the life of the service: while the token exists
+   * (logged in), a long-lived user has a client, and when it disappears the client is removed. The
+   * token is also what covers logouts that do not call {@link logout}.
    */
-  private watchUsers(accounts: Record<UserId, AccountInfo>): void {
-    for (const userId of Object.keys(accounts) as UserId[]) {
-      if (this.watchedUsers.has(userId)) {
-        continue;
-      }
-      this.watchedUsers.add(userId);
+  private userLifecycle$(userId: UserId): Observable<never> {
+    return this.loggedIn$(userId).pipe(
+      switchMap((loggedIn) => {
+        if (!loggedIn) {
+          // Only a long-lived user ever has a client, so this is inert on the reactive path.
+          this.removeClient(userId);
+          return EMPTY;
+        }
+        return defer(() => this.longLivedEnabled(userId)).pipe(
+          switchMap((longLived) => (longLived ? this.clientLifetime$(userId) : EMPTY)),
+        );
+      }),
+      catchError((e: unknown) => {
+        this.logService.error(`Failed to watch the access token of user (${userId})`, e);
+        return EMPTY;
+      }),
+    );
+  }
 
-      this.loggedIn$(userId)
-        .pipe(
-          concatMap(async (loggedIn) => {
-            if (!loggedIn) {
-              // Only a long-lived user ever has a client, so this is inert on the reactive path.
-              this.logouts.set(userId, (this.logouts.get(userId) ?? 0) + 1);
-              this.removeClient(userId);
-              return;
-            }
+  /**
+   * Builds the user's token-only client and publishes it, or publishes the build failure. Never
+   * emits or completes on its own.
+   *
+   * Unsubscribing removes what it published. A client that finishes building after the
+   * unsubscribe is freed without being published.
+   */
+  private clientLifetime$(userId: UserId): Observable<never> {
+    return new Observable<never>(() => {
+      let closed = false;
+      let published: LiveClient | undefined;
 
-            if (await this.longLivedEnabled(userId)) {
-              this.ensureClient(userId).catch((e) =>
-                this.logService.error(`Failed to create the SDK client for user (${userId})`, e),
-              );
-            }
-          }),
-        )
-        .subscribe({
-          error: (e: unknown) =>
-            this.logService.error(`Failed to watch the access token of user (${userId})`, e),
-        });
-    }
+      this.buildTokenOnlyClient(userId).then(
+        (client) => {
+          if (closed) {
+            client.free();
+            return;
+          }
+          published = new Rc(client);
+          this.publish(userId, published);
+        },
+        (e: unknown) => {
+          if (closed) {
+            return;
+          }
+          this.logService.error(`Failed to create the SDK client for user (${userId})`, e);
+          published = new ClientBuildFailure(e);
+          this.publish(userId, published);
+        },
+      );
+
+      return () => {
+        closed = true;
+        if (published != null && this.clients$.value[userId] === published) {
+          this.publish(userId, undefined);
+        }
+      };
+    });
   }
 
   private loggedIn$(userId: UserId): Observable<boolean> {
@@ -429,44 +465,41 @@ export class DefaultSdkService implements SdkService {
    * disposes the client.
    */
   private longLivedUserClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
-    return combineLatest([this.loggedIn$(userId), this.clients$]).pipe(
-      takeWhile(([loggedIn]) => loggedIn, false),
-      map(([, clients]) => clients[userId]),
-      filter(
-        (client): client is Rc<PasswordManagerClient> =>
-          client != null && !client.isMarkedForDisposal,
-      ),
+    return this.liveClient$(userId).pipe(
+      filter((client): client is Rc<PasswordManagerClient> => client instanceof Rc),
       distinctUntilChanged(),
       throwIfEmpty(() => new UserNotLoggedInError(userId)),
     );
   }
 
-  /** Idempotent, and dedupes concurrent builds. The only path to a new long-lived client. */
-  private ensureClient(userId: UserId): Promise<void> {
-    if (this.clients$.value[userId] != null) {
-      return Promise.resolve();
-    }
-
-    let creation = this.creating.get(userId);
-    if (creation == null) {
-      const logouts = this.logouts.get(userId);
-      creation = this.buildTokenOnlyClient(userId)
-        .then(async (client) => {
-          const loggedIn = await firstValueFrom(this.loggedIn$(userId));
-          if (
-            loggedIn &&
-            this.logouts.get(userId) === logouts &&
-            this.clients$.value[userId] == null
-          ) {
-            this.publish(userId, new Rc(client));
-          } else {
-            client.free();
+  /**
+   * Resolves with the user's client once it is built, and rejects with the build's error if the
+   * build failed, or with {@link UserNotLoggedInError} if the user is or becomes logged out first.
+   */
+  private liveClient(userId: UserId): Promise<Rc<PasswordManagerClient>> {
+    return firstValueFrom(
+      this.liveClient$(userId).pipe(
+        map((client) => {
+          if (client instanceof ClientBuildFailure) {
+            throw client.error;
           }
-        })
-        .finally(() => this.creating.delete(userId));
-      this.creating.set(userId, creation);
-    }
-    return creation;
+          return client;
+        }),
+        throwIfEmpty(() => new UserNotLoggedInError(userId)),
+      ),
+    );
+  }
+
+  /** The user's published client or build failure, completing when the user has no access token. */
+  private liveClient$(userId: UserId): Observable<LiveClient> {
+    return combineLatest([this.loggedIn$(userId), this.clients$]).pipe(
+      takeWhile(([loggedIn]) => loggedIn, false),
+      map(([, clients]) => clients[userId]),
+      filter(
+        (client): client is LiveClient =>
+          client != null && !(client instanceof Rc && client.isMarkedForDisposal),
+      ),
+    );
   }
 
   /** Builds a client that can make authenticated requests but holds no keys. */
@@ -520,7 +553,7 @@ export class DefaultSdkService implements SdkService {
     fn: (client: PasswordManagerClient) => Promise<void>,
   ): Promise<Rc<PasswordManagerClient> | undefined> {
     const rc = this.clients$.value[userId];
-    if (rc == null || rc.isMarkedForDisposal) {
+    if (!(rc instanceof Rc) || rc.isMarkedForDisposal) {
       return undefined;
     }
 
@@ -529,10 +562,12 @@ export class DefaultSdkService implements SdkService {
     return rc;
   }
 
-  private publish(userId: UserId, rc: Rc<PasswordManagerClient> | undefined) {
+  private publish(userId: UserId, client: LiveClient | undefined) {
     const previous = this.clients$.value[userId];
-    this.clients$.next({ ...this.clients$.value, [userId]: rc });
-    previous?.markForDisposal();
+    this.clients$.next({ ...this.clients$.value, [userId]: client });
+    if (previous instanceof Rc) {
+      previous.markForDisposal();
+    }
   }
 
   /**

@@ -613,15 +613,39 @@ describe("DefaultSdkService", () => {
           new Promise((resolve) => (resolveClient = resolve)),
         );
         service = createService();
-        const tracker = new ObservableTracker(service.userClient$(userId), false);
+        const next = jest.fn();
+        service.userClient$(userId).subscribe({ next, error: () => {} });
         await settle();
 
         service.logout(userId);
+        await logOut();
         resolveClient(mockClient);
         await settle();
 
         expect(mockClient.free).toHaveBeenCalledTimes(1);
-        expect(tracker.emissions).toHaveLength(0);
+        expect(next).not.toHaveBeenCalled();
+      });
+
+      it("publishes only the build of the latest login when an earlier build finishes late", async () => {
+        let resolveStale!: (client: PasswordManagerClient) => void;
+        sdkClientFactory.createSdkClient.mockReturnValueOnce(
+          new Promise((resolve) => (resolveStale = resolve)),
+        );
+        service = createService();
+        await settle();
+        await logOut();
+        const freshClient = createMockClient();
+        sdkClientFactory.createSdkClient.mockResolvedValue(freshClient);
+        hasAccessToken$.next(true);
+        await settle();
+
+        resolveStale(mockClient);
+        await settle();
+
+        expect(mockClient.free).toHaveBeenCalledTimes(1);
+        const rc = await firstValueFrom(service.userClient$(userId));
+        using ref = rc.take();
+        expect(ref.value).toBe(freshClient);
       });
     });
 
@@ -701,14 +725,54 @@ describe("DefaultSdkService", () => {
         expect(unlockClient.lock).not.toHaveBeenCalled();
       });
 
-      it("throws when there is no client to unlock", async () => {
-        sdkClientFactory.createSdkClient.mockImplementation(async () => {
-          service.logout(userId);
-          return mockClient;
-        });
+      it("waits for the client being built, then unlocks it", async () => {
+        let resolveClient!: (client: PasswordManagerClient) => void;
+        sdkClientFactory.createSdkClient.mockReturnValue(
+          new Promise((resolve) => (resolveClient = resolve)),
+        );
+        service = createService();
+        await settle();
+
+        const unlock = service.unlock(userId, unlockRequest);
+        await settle();
+        expect(unlockClient.unlock).not.toHaveBeenCalled();
+        resolveClient(mockClient);
+
+        await expect(unlock).resolves.toBe(await firstValueFrom(service.userClient$(userId)));
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
+      });
+
+      it("rejects with UserNotLoggedInError when the user is not logged in", async () => {
+        hasAccessToken$.next(false);
         service = createService();
 
-        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow();
+        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow(UserNotLoggedInError);
+        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+      });
+
+      it("rejects with UserNotLoggedInError when the token is removed while the client builds", async () => {
+        sdkClientFactory.createSdkClient.mockReturnValue(new Promise(() => {}));
+        service = createService();
+        await settle();
+
+        const unlock = expect(service.unlock(userId, unlockRequest)).rejects.toThrow(
+          UserNotLoggedInError,
+        );
+        await logOut();
+
+        await unlock;
+      });
+
+      it("builds the client again when the user logs in after a failed build", async () => {
+        sdkClientFactory.createSdkClient.mockRejectedValueOnce(new Error("build failed"));
+        service = createService();
+        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("build failed");
+
+        await logOut();
+        hasAccessToken$.next(true);
+
+        await expect(service.unlock(userId, unlockRequest)).resolves.not.toBeNull();
+        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(2);
       });
 
       it("rejects when the client cannot be built", async () => {
