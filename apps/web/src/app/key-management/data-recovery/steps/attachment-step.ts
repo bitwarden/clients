@@ -15,21 +15,22 @@ import { RecoveryStep, RecoveryWorkingData } from "./recovery-step";
 import { errorMessage, ownership } from "./step-utils";
 
 /** An attachment together with the vault item that holds it. */
-type AttachmentRef = {
+type CipherAttachmentPair = {
   /** The encrypted item, which carries the ownership and permission details. */
   cipher: Cipher;
-  /** The decrypted item, which the attachment upgrade needs. */
-  view: CipherView;
+  /** The attachment as decrypted during diagnostics. Repairs decrypt the item again. */
   attachment: AttachmentView;
 };
 
-/** Result of downloading and decrypting an attachment's file contents: the table's "Contents". */
-const ContentCheck = Object.freeze({
-  Decrypted: "decrypted",
-  Undecryptable: "undecryptable",
-  NotChecked: "notChecked",
+/** The group of the class comment's table an attachment falls into. */
+const Diagnosis = Object.freeze({
+  Healthy: "healthy",
+  Unchecked: "unchecked",
+  NameLost: "nameLost",
+  Unrecoverable: "unrecoverable",
+  NeedsUpgrade: "needsUpgrade",
 } as const);
-type ContentCheck = (typeof ContentCheck)[keyof typeof ContentCheck];
+type Diagnosis = (typeof Diagnosis)[keyof typeof Diagnosis];
 
 /**
  * Above this size a failed decryption isn't trusted to mean broken contents. The decryption
@@ -38,8 +39,8 @@ type ContentCheck = (typeof ContentCheck)[keyof typeof ContentCheck];
  */
 const MAX_BYTES_TO_JUDGE_UNRECOVERABLE = 100 * 1024 * 1024;
 
-function label(ref: AttachmentRef): string {
-  return `Attachment ${ref.attachment.id} on cipher ${ref.cipher.id} (${ownership(ref.cipher)})`;
+function label(pair: CipherAttachmentPair): string {
+  return `Attachment ${pair.attachment.id} on cipher ${pair.cipher.id} (${ownership(pair.cipher)})`;
 }
 
 /** Renaming saves the item, which needs write access. */
@@ -89,10 +90,10 @@ export class AttachmentStep implements RecoveryStep {
   title = "recoveryStepAttachmentTitle";
   message?: string;
 
-  private unchecked: AttachmentRef[] = [];
-  private nameLost: AttachmentRef[] = [];
-  private unrecoverable: AttachmentRef[] = [];
-  private needsUpgrade: AttachmentRef[] = [];
+  private unchecked: CipherAttachmentPair[] = [];
+  private nameLost: CipherAttachmentPair[] = [];
+  private unrecoverable: CipherAttachmentPair[] = [];
+  private needsUpgrade: CipherAttachmentPair[] = [];
 
   constructor(
     private cipherService: CipherService,
@@ -120,45 +121,43 @@ export class AttachmentStep implements RecoveryStep {
       return false;
     }
 
+    // 1. Pair every attachment with its encrypted item, which carries the ownership and
+    //    permission details the repairs need.
     const encryptedById = new Map(workingData.ciphers.map((c) => [c.id, c]));
-    const refs: AttachmentRef[] = [];
+    const pairs: CipherAttachmentPair[] = [];
     for (const view of workingData.decryptedCiphers) {
       const cipher = encryptedById.get(view.id);
       if (cipher == null) {
         continue;
       }
       for (const attachment of view.attachments ?? []) {
-        refs.push({ cipher, view, attachment });
+        pairs.push({ cipher, attachment });
       }
     }
-    logger.record(`Checking ${refs.length} attachments`);
+    logger.record(`Checking ${pairs.length} attachments`);
 
-    // One at a time, so only one decrypted file is held in memory.
-    for (const ref of refs) {
-      // The SDK flags a broken file name and a broken attachment key the same way, and with a
-      // broken key the view has no key, like a legacy attachment. The content check below settles
-      // it: decryption fails whenever the key is broken.
-      const nameOrKeyBroken = ref.attachment.hasDecryptionError;
-      if (nameOrKeyBroken) {
-        logger.record(`${label(ref)} has an undecryptable file name or key`);
-      }
-
-      // Follows the table in the class comment, row by row. If only the file name is broken, the
-      // contents still decrypt.
-      const check = await this.checkContents(ref, workingData.userId, logger);
-      if (check === ContentCheck.NotChecked) {
-        this.unchecked.push(ref);
-      } else if (nameOrKeyBroken && check === ContentCheck.Decrypted) {
-        logger.record(`${label(ref)} has readable contents and can be renamed`);
-        this.nameLost.push(ref);
-      } else if (check === ContentCheck.Undecryptable) {
-        this.unrecoverable.push(ref);
-      } else if (ref.attachment.key == null) {
-        logger.record(`${label(ref)} uses old encryption`);
-        this.needsUpgrade.push(ref);
+    // 2. Sort each attachment into a group of the class comment's table. One at a time, so only
+    //    one decrypted file is held in memory.
+    for (const pair of pairs) {
+      switch (await this.diagnose(pair, workingData.userId, logger)) {
+        case Diagnosis.Unchecked:
+          this.unchecked.push(pair);
+          break;
+        case Diagnosis.NameLost:
+          this.nameLost.push(pair);
+          break;
+        case Diagnosis.Unrecoverable:
+          this.unrecoverable.push(pair);
+          break;
+        case Diagnosis.NeedsUpgrade:
+          this.needsUpgrade.push(pair);
+          break;
+        case Diagnosis.Healthy:
+          break;
       }
     }
 
+    // 3. Tell the user what Repair will do, and what it can't.
     this.logSummary(logger);
     this.updateMessage();
 
@@ -170,111 +169,128 @@ export class AttachmentStep implements RecoveryStep {
   }
 
   /**
-   * Downloads the attachment the same way the vault does and decrypts it. Only a failed decryption
-   * of a file small enough to judge counts as undecryptable; anything else means it couldn't be
-   * checked. The decrypted contents are discarded.
+   * Downloads the attachment the same way the vault does, decrypts it, and places it in a group of
+   * the class comment's table. Only a failed decryption of a file small enough to judge counts as
+   * unrecoverable; anything else that goes wrong means it couldn't be checked. The decrypted
+   * contents are discarded.
    */
-  private async checkContents(
-    ref: AttachmentRef,
+  private async diagnose(
+    pair: CipherAttachmentPair,
     userId: UserId,
     logger: LogRecorder,
-  ): Promise<ContentCheck> {
-    const url = await this.downloadUrl(ref, userId, logger);
-    if (url == null) {
-      return ContentCheck.NotChecked;
+  ): Promise<Diagnosis> {
+    // The SDK flags a broken file name and a broken attachment key the same way, and with a
+    // broken key the view has no key, like a legacy attachment. The content check below settles
+    // it: decryption fails whenever the key is broken.
+    const nameOrKeyBroken = pair.attachment.hasDecryptionError;
+    if (nameOrKeyBroken) {
+      logger.record(`${label(pair)} has an undecryptable file name or key`);
     }
 
     let encryptedContent: Uint8Array;
     try {
-      const response = await fetch(url, { cache: "no-store" });
-      if (response.status !== 200) {
-        logger.record(`${label(ref)} could not be downloaded: HTTP ${response.status}`);
-        return ContentCheck.NotChecked;
-      }
-      encryptedContent = new Uint8Array(await response.arrayBuffer());
+      encryptedContent = await this.fetchAttachmentData(pair, userId);
     } catch (error) {
-      logger.record(`${label(ref)} could not be downloaded: ${errorMessage(error)}`);
-      return ContentCheck.NotChecked;
+      logger.record(`${label(pair)} could not be downloaded: ${errorMessage(error)}`);
+      return Diagnosis.Unchecked;
     }
 
     try {
       await this.cipherEncryptionService.decryptAttachmentContent(
-        ref.cipher,
-        ref.attachment,
+        pair.cipher,
+        pair.attachment,
         encryptedContent,
         userId,
       );
-      return ContentCheck.Decrypted;
     } catch (error) {
       // The service swallows the SDK error, so this is usually a generic "no elements" error.
-      const size = Math.max(Number(ref.attachment.size) || 0, encryptedContent.byteLength);
+      const size = Math.max(Number(pair.attachment.size) || 0, encryptedContent.byteLength);
       if (size > MAX_BYTES_TO_JUDGE_UNRECOVERABLE) {
         logger.record(
-          `${label(ref)} failed to decrypt but is too large (${size} bytes) to treat as unrecoverable: ${errorMessage(error)}`,
+          `${label(pair)} failed to decrypt but is too large (${size} bytes) to treat as unrecoverable: ${errorMessage(error)}`,
         );
-        return ContentCheck.NotChecked;
+        return Diagnosis.Unchecked;
       }
-      logger.record(`${label(ref)} has undecryptable contents: ${errorMessage(error)}`);
-      return ContentCheck.Undecryptable;
+      logger.record(`${label(pair)} has undecryptable contents: ${errorMessage(error)}`);
+      return Diagnosis.Unrecoverable;
     }
+
+    // The contents decrypt, so only the file name is broken and the attachment survives a rename.
+    if (nameOrKeyBroken) {
+      logger.record(`${label(pair)} has readable contents and can be renamed`);
+      return Diagnosis.NameLost;
+    }
+    if (pair.attachment.key == null) {
+      logger.record(`${label(pair)} uses old encryption`);
+      return Diagnosis.NeedsUpgrade;
+    }
+    return Diagnosis.Healthy;
   }
 
-  private async downloadUrl(
-    ref: AttachmentRef,
+  /** Downloads the attachment's encrypted contents the same way the vault does. */
+  private async fetchAttachmentData(
+    pair: CipherAttachmentPair,
     userId: UserId,
-    logger: LogRecorder,
-  ): Promise<string | undefined> {
-    if (ref.attachment.id == null) {
-      logger.record(`Attachment without an ID on cipher ${ref.cipher.id} could not be checked`);
-      return undefined;
+  ): Promise<Uint8Array> {
+    const response = await fetch(await this.downloadUrl(pair, userId), { cache: "no-store" });
+    if (response.status !== 200) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  private async downloadUrl(pair: CipherAttachmentPair, userId: UserId): Promise<string> {
+    if (pair.attachment.id == null) {
+      throw new Error("the attachment has no ID");
     }
 
     try {
       return await this.cipherSdkService.getAttachmentDownloadUrl(
-        ref.cipher.id as CipherId,
-        ref.attachment.id,
+        pair.cipher.id as CipherId,
+        pair.attachment.id,
         userId,
       );
     } catch (error) {
       // Older attachments have no download endpoint; the vault falls back to the stored URL.
       if (isCipherGetAttachmentDownloadUrlError(error) && error.variant === "NotFound") {
-        return ref.attachment.url;
+        return pair.attachment.url;
       }
-      logger.record(`${label(ref)} download URL could not be fetched: ${errorMessage(error)}`);
-      return undefined;
+      throw new Error(`download URL could not be fetched: ${errorMessage(error)}`);
     }
   }
 
-  private upgradable(): AttachmentRef[] {
-    return this.needsUpgrade.filter((ref) => canDelete(ref.cipher));
+  private upgradable(): CipherAttachmentPair[] {
+    return this.needsUpgrade.filter((pair) => canDelete(pair.cipher));
   }
 
-  private deletable(): AttachmentRef[] {
-    return this.unrecoverable.filter((ref) => ref.attachment.id != null && canDelete(ref.cipher));
+  private deletable(): CipherAttachmentPair[] {
+    return this.unrecoverable.filter(
+      (pair) => pair.attachment.id != null && canDelete(pair.cipher),
+    );
   }
 
-  private notDeletable(): AttachmentRef[] {
+  private notDeletable(): CipherAttachmentPair[] {
     const deletable = this.deletable();
-    return this.unrecoverable.filter((ref) => !deletable.includes(ref));
+    return this.unrecoverable.filter((pair) => !deletable.includes(pair));
   }
 
-  private renamable(): AttachmentRef[] {
-    return this.nameLost.filter((ref) => canEdit(ref.cipher));
+  private renamable(): CipherAttachmentPair[] {
+    return this.nameLost.filter((pair) => canEdit(pair.cipher));
   }
 
   /** Attachments with an issue the user isn't allowed to repair. */
-  private notActionable(): AttachmentRef[] {
+  private notActionable(): CipherAttachmentPair[] {
     return [
-      ...this.needsUpgrade.filter((ref) => !canDelete(ref.cipher)),
-      ...this.nameLost.filter((ref) => !canEdit(ref.cipher)),
+      ...this.needsUpgrade.filter((pair) => !canDelete(pair.cipher)),
+      ...this.nameLost.filter((pair) => !canEdit(pair.cipher)),
       ...this.notDeletable(),
     ];
   }
 
   private logSummary(logger: LogRecorder) {
-    const count = (refs: AttachmentRef[]) => {
-      const organization = refs.filter((ref) => ref.cipher.organizationId != null).length;
-      return `${refs.length} (${refs.length - organization} personal, ${organization} organization)`;
+    const count = (pairs: CipherAttachmentPair[]) => {
+      const organization = pairs.filter((pair) => pair.cipher.organizationId != null).length;
+      return `${pairs.length} (${pairs.length - organization} personal, ${organization} organization)`;
     };
     logger.record(`Attachments that could not be checked: ${count(this.unchecked)}`);
     logger.record(`Attachments with a lost file name: ${count(this.nameLost)}`);
@@ -345,36 +361,36 @@ export class AttachmentStep implements RecoveryStep {
 
     logger.record(`Renaming ${renamable.length} attachments with a lost file name`);
     let failed = 0;
-    for (const ref of renamable) {
+    for (const pair of renamable) {
       try {
-        // Read and decrypt the item again rather than trusting diagnostics: an earlier repair may
-        // already have changed it, and the save has to send its current revision date.
-        const current = await this.cipherService.get(ref.cipher.id, userId);
-        const currentView = await this.cipherEncryptionService.decrypt(current, userId);
-        const attachment = currentView.attachments?.find((a) => a.id === ref.attachment.id);
+        const currentView = await this.currentView(pair, userId);
+        const attachment = currentView.attachments?.find((a) => a.id === pair.attachment.id);
 
         if (attachment == null) {
-          logger.record(`${label(ref)} was already removed`);
+          logger.record(`${label(pair)} was already removed`);
           continue;
         }
         if (!attachment.hasDecryptionError) {
-          logger.record(`${label(ref)} was already renamed`);
+          logger.record(`${label(pair)} was already renamed`);
           continue;
         }
 
-        attachment.fileName = this.i18nService.t("recoveredAttachmentFileName", ref.attachment.id!);
+        attachment.fileName = this.i18nService.t(
+          "recoveredAttachmentFileName",
+          pair.attachment.id!,
+        );
         const renamed = await this.cipherService.updateWithServer(currentView, userId);
-        logger.record(`${label(ref)} was renamed`);
+        logger.record(`${label(pair)} was renamed`);
 
         // A legacy attachment couldn't be upgraded while its name was broken: the upgrade
         // decrypts the name first. Now that it has one, upgrade it in the same repair.
-        if (attachment.key == null && canDelete(ref.cipher)) {
-          await this.cipherService.upgradeOldCipherAttachments(renamed, userId, ref.attachment.id);
-          logger.record(`${label(ref)} was upgraded after being renamed`);
+        if (attachment.key == null && canDelete(pair.cipher)) {
+          await this.cipherService.upgradeOldCipherAttachments(renamed, userId, pair.attachment.id);
+          logger.record(`${label(pair)} was upgraded after being renamed`);
         }
       } catch (error) {
         failed++;
-        logger.record(`${label(ref)} could not be renamed or upgraded: ${errorMessage(error)}`);
+        logger.record(`${label(pair)} could not be renamed or upgraded: ${errorMessage(error)}`);
       }
     }
     return failed;
@@ -393,14 +409,17 @@ export class AttachmentStep implements RecoveryStep {
 
     logger.record(`Upgrading ${upgradable.length} attachments with old encryption`);
     let failed = 0;
-    for (const ref of upgradable) {
+    for (const pair of upgradable) {
       try {
-        // The view is from diagnostics; the SDK reads the item's current state itself.
-        await this.cipherService.upgradeOldCipherAttachments(ref.view, userId, ref.attachment.id);
-        logger.record(`${label(ref)} was upgraded`);
+        await this.cipherService.upgradeOldCipherAttachments(
+          await this.currentView(pair, userId),
+          userId,
+          pair.attachment.id,
+        );
+        logger.record(`${label(pair)} was upgraded`);
       } catch (error) {
         failed++;
-        logger.record(`${label(ref)} could not be upgraded: ${errorMessage(error)}`);
+        logger.record(`${label(pair)} could not be upgraded: ${errorMessage(error)}`);
       }
     }
     return failed;
@@ -440,20 +459,29 @@ export class AttachmentStep implements RecoveryStep {
     }
 
     let failed = 0;
-    for (const ref of deletable) {
+    for (const pair of deletable) {
       try {
         await this.cipherService.deleteAttachmentWithServer(
-          ref.cipher.id,
-          ref.attachment.id!,
+          pair.cipher.id,
+          pair.attachment.id!,
           userId,
           false,
         );
-        logger.record(`${label(ref)} was deleted`);
+        logger.record(`${label(pair)} was deleted`);
       } catch (error) {
         failed++;
-        logger.record(`${label(ref)} could not be deleted: ${errorMessage(error)}`);
+        logger.record(`${label(pair)} could not be deleted: ${errorMessage(error)}`);
       }
     }
     return failed;
+  }
+
+  /**
+   * Reads and decrypts the item again rather than trusting diagnostics: an earlier repair may
+   * already have changed it, and a save has to send its current revision date.
+   */
+  private async currentView(pair: CipherAttachmentPair, userId: UserId): Promise<CipherView> {
+    const current = await this.cipherService.get(pair.cipher.id, userId);
+    return this.cipherEncryptionService.decrypt(current, userId);
   }
 }

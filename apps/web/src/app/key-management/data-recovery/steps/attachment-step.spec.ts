@@ -618,15 +618,19 @@ describe("AttachmentStep", () => {
       expect(renamed).toEqual(["recoveredAttachmentFileName:a1", "recoveredAttachmentFileName:a2"]);
     });
 
-    it("upgrades legacy attachments without asking", async () => {
+    it("upgrades legacy attachments without asking, using the item as it is now", async () => {
       const item = personalItem("cipher-1", [attachment("a1", { legacy: true })]);
       const workingData = workingDataWith([item]);
       await step.runDiagnostics(workingData, logger);
+      const currentView = { id: "cipher-1" } as CipherView;
+      cipherService.get.mockResolvedValue(item.cipher);
+      cipherEncryptionService.decrypt.mockResolvedValue(currentView);
 
       await step.runRecovery(workingData, logger);
 
+      expect(cipherService.get).toHaveBeenCalledWith("cipher-1", userId);
       expect(cipherService.upgradeOldCipherAttachments).toHaveBeenCalledWith(
-        item.view,
+        currentView,
         userId,
         "a1",
       );
