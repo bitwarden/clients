@@ -69,3 +69,40 @@ export class CollectionAccessDetailsResponse extends CollectionDetailsResponse {
     }
   }
 }
+
+/**
+ * A collection and the users and groups assigned to it, as returned for reports by
+ * `GET /organizations/{id}/collections/access`.
+ *
+ * Carries only the fields the reports read. It does not include the caller's own permissions on
+ * the collection, the organization ID or the external ID.
+ */
+export class CollectionAccessReportResponse extends BaseResponse {
+  id: CollectionId;
+  /** The encrypted collection name. */
+  name: string;
+  type: CollectionType;
+  /** The email of the member who owns a My Items collection. Undefined for shared collections. */
+  defaultUserCollectionEmail: string | undefined;
+  users: SelectionReadOnlyResponse[] = [];
+  groups: SelectionReadOnlyResponse[] = [];
+
+  constructor(response: any) {
+    super(response);
+    this.id = this.getResponseProperty("Id");
+    this.name = this.getResponseProperty("Name");
+    this.type = this.getResponseProperty("Type") ?? CollectionTypes.SharedCollection;
+    this.defaultUserCollectionEmail =
+      this.getResponseProperty("DefaultUserCollectionEmail") ?? undefined;
+
+    const users = this.getResponseProperty("Users");
+    if (users != null) {
+      this.users = users.map((u: any) => new SelectionReadOnlyResponse(u));
+    }
+
+    const groups = this.getResponseProperty("Groups");
+    if (groups != null) {
+      this.groups = groups.map((g: any) => new SelectionReadOnlyResponse(g));
+    }
+  }
+}
