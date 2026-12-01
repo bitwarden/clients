@@ -143,7 +143,8 @@ export class V2KeyRotationMigration implements EncryptedMigration {
   /**
    * The rotation writes the new user key and account cryptographic state to state, but the user's
    * SDK client, and the keys derived from the user key (auto-unlock, biometrics), still hold the
-   * old one. Unlocking again with the new key brings them in line.
+   * old one. Unlocking again with the new key as a key rotation re-keys the client and brings them
+   * in line.
    *
    * The user is already unlocked, so the unlock is reported as a key rotation: listeners that
    * finish an unlock (the lock screen) must not run a second time, while the shared unlock peer
