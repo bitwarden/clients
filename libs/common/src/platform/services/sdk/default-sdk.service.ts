@@ -246,7 +246,7 @@ export class DefaultSdkService implements SdkService {
               await this.initializeClient(userId, client);
 
               // Returns a locked SDK client, if any of these values are missing
-              if (accountCryptographicState == null || userKey == null) {
+              if (kdfParams == null || accountCryptographicState == null || userKey == null) {
                 return client;
               }
 
