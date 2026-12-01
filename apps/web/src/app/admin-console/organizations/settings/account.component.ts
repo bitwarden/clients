@@ -35,7 +35,6 @@ import { BreadcrumbsModule, DialogService, ItemModule, ToastService } from "@bit
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
 import { ApiKeyComponent } from "../../../auth/settings/security/api-key.component";
@@ -58,7 +57,6 @@ import { DeleteOrganizationDialogResult, openDeleteOrganizationDialog } from "./
     ItemModule,
     AccountFingerprintComponent,
     DangerZoneComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class AccountComponent implements OnInit, OnDestroy {
@@ -122,7 +120,6 @@ export class AccountComponent implements OnInit, OnDestroy {
     private dialogService: DialogService,
     private formBuilder: FormBuilder,
     private toastService: ToastService,
-    private vfo1TerminologyService: Vfo1TerminologyService,
   ) {}
 
   async ngOnInit() {
@@ -240,11 +237,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.toastService.showToast({
       variant: "success",
       title: undefined,
-      message: this.i18nService.t(
-        this.vfo1TerminologyService.enabled()
-          ? "updatedSharedFolderManagement"
-          : "updatedCollectionManagement",
-      ),
+      message: this.i18nService.t("updatedSharedFolderManagement"),
     });
   };
 

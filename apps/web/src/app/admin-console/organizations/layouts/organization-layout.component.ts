@@ -39,7 +39,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { getById } from "@bitwarden/common/platform/misc";
 import { ProviderService, ProviderStatusType, Provider } from "@bitwarden/common/provider";
 import { BannerModule, BerryComponent, SvgModule, TooltipDirective } from "@bitwarden/components";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 import { NonIndividualSubscriber } from "@bitwarden/web-vault/app/billing/types";
 import { TaxIdWarningComponent } from "@bitwarden/web-vault/app/billing/warnings/components";
@@ -69,8 +68,6 @@ type NeedsConfirmation = { count: number; tooltip: string; ariaLabel: string };
     OrgSwitcherComponent,
     BannerModule,
     TaxIdWarningComponent,
-    Vfo1IconPipe,
-    Vfo1I18nPipe,
     PamOrgNavSlotComponent,
     BerryComponent,
     TooltipDirective,

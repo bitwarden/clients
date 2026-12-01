@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { BehaviorSubject, of } from "rxjs";
+import { of } from "rxjs";
 
 import { InitiationPath, ProductType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -43,20 +42,12 @@ class MockOrganizationPlansComponent {
 class MockContainerComponent {}
 
 describe("CreateOrganizationComponent", () => {
-  // `Vfo1TerminologyService` reads the VFO1 flag from ConfigService to pick the page copy.
-  const vfo1Enabled = new BehaviorSubject(false);
-  const getFeatureFlag$ = jest.fn(() => vfo1Enabled);
-
   beforeEach(async () => {
-    vfo1Enabled.next(false);
-    getFeatureFlag$.mockClear();
-
     await TestBed.configureTestingModule({
       imports: [CreateOrganizationComponent, RouterModule.forRoot([])],
       providers: [
         { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: ConfigService, useValue: { getFeatureFlag$ } },
       ],
     })
       .overrideComponent(CreateOrganizationComponent, {
@@ -111,28 +102,6 @@ describe("CreateOrganizationComponent", () => {
       component.ngOnInit();
 
       expect(component["initiationPath"]).toBe(InitiationPath.NewOrganizationCreationInProduct);
-    });
-  });
-
-  describe("page copy", () => {
-    function renderedText(): string {
-      return render().nativeElement.textContent ?? "";
-    }
-
-    it("renders the legacy description when the VFO1 foundation flag is off", () => {
-      const text = renderedText();
-
-      expect(text).toContain("newOrganizationDesc");
-      expect(text).not.toContain("addPlanDesc");
-    });
-
-    it("renders the Add plan description when the VFO1 foundation flag is on", () => {
-      vfo1Enabled.next(true);
-
-      const text = renderedText();
-
-      expect(text).toContain("addPlanDesc");
-      expect(text).not.toContain("newOrganizationDesc");
     });
   });
 

@@ -31,7 +31,6 @@ import {
   SectionHeaderComponent,
 } from "@bitwarden/components";
 import { safeProvider } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
@@ -39,8 +38,8 @@ import { SharedModule } from "../../../shared";
 import {
   BasePolicyEditDefinition,
   PolicyDialogComponent,
-  policyTitleKeys,
-  policyDescriptionKeys,
+  policyDescriptionKey,
+  policyTitleKey,
 } from "./base-policy-edit.component";
 import { PolicyEditDrawerComponent } from "./policy-edit-drawer.component";
 import { PolicyListService, PolicySection } from "./policy-list.service";
@@ -48,14 +47,7 @@ import { POLICY_EDIT_REGISTER } from "./policy-register-token";
 
 @Component({
   templateUrl: "policies.component.html",
-  imports: [
-    SharedModule,
-    HeaderModule,
-    SectionHeaderComponent,
-    ItemModule,
-    BreadcrumbsModule,
-    Vfo1I18nPipe,
-  ],
+  imports: [SharedModule, HeaderModule, SectionHeaderComponent, ItemModule, BreadcrumbsModule],
   providers: [
     safeProvider({
       provide: PolicyListService,
@@ -124,8 +116,8 @@ export class PoliciesComponent {
       }),
     );
 
-  protected readonly nameKeys = policyTitleKeys;
-  protected readonly descriptionKeys = policyDescriptionKeys;
+  protected readonly titleKey = policyTitleKey;
+  protected readonly descriptionKey = policyDescriptionKey;
 
   protected readonly policySections$: Observable<PolicySection[]> = this.organization$.pipe(
     switchMap((organization) =>

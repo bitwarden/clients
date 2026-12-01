@@ -21,11 +21,7 @@
     <app-pam-org-nav-slot [organization]="organization" />
 
     @if (canShowVaultTab(organization)) {
-      <bit-nav-item
-        [icon]="'bwi-collection-shared' | vfo1Icon"
-        [text]="'collections' | vfo1I18n: 'sharedFolders'"
-        route="vault"
-      >
+      <bit-nav-item icon="bwi-shared-folder" [text]="'sharedFolders' | i18n" route="vault">
       </bit-nav-item>
     }
 
