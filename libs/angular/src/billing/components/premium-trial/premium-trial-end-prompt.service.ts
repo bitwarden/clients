@@ -20,7 +20,7 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
-import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
+import { BILLING_DISK, BILLING_MEMORY, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import {
   PremiumTrialEndedDialogComponent,
@@ -61,6 +61,21 @@ export const PREMIUM_TRIAL_REMINDER_SHOWN = new UserKeyDefinition<boolean>(
   },
 );
 
+/**
+ * Whether the trial-ended prompt has been shown to the account since the app started. Held in
+ * memory state, not in this service, because the browser extension builds a new popup, and a new
+ * copy of this service, every time it is opened; memory state there belongs to the background and
+ * lasts until the browser restarts.
+ */
+export const PREMIUM_TRIAL_ENDED_PROMPT_SHOWN = new UserKeyDefinition<boolean>(
+  BILLING_MEMORY,
+  "premiumTrialEndedPromptShown",
+  {
+    deserializer: (shown) => shown,
+    clearOn: ["logout"],
+  },
+);
+
 type DuePrompt =
   | { kind: "reminder"; userId: UserId; daysRemaining: number }
   | {
@@ -74,7 +89,8 @@ type DuePrompt =
  * - **Reminder.** Once for each account on a device, the first time the app is open with 3 to 5
  *   days left. In the last 2 days the trial hub carries the message instead.
  * - **Trial ended.** On the day the trial ends and for 7 days after, once each time the app is
- *   started, until the user chooses the Free plan. An account that has bought premium, or gets it
+ *   started (for the browser extension, each time the browser is), until the user chooses the
+ *   Free plan. An account that has bought premium, or gets it
  *   from an organization, has no trial to report and is not prompted.
  */
 @Injectable({ providedIn: "root" })
@@ -83,9 +99,6 @@ export class PremiumTrialEndPromptService {
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly dialogService = inject(DialogService);
   private readonly stateProvider = inject(StateProvider);
-
-  /** Accounts already shown the trial-ended prompt since the app started. */
-  private readonly endedPromptShownThisSession = new Set<UserId>();
 
   /**
    * Shows the reminder and the trial-ended prompt when they are due, for as long as this is
@@ -150,10 +163,11 @@ export class PremiumTrialEndPromptService {
       this.billingAccountProfileStateService.premiumTrial$(userId),
       this.acknowledgedState(userId).state$,
       this.reminderShownState(userId).state$,
+      this.endedPromptShownState(userId).state$,
     ]).pipe(
-      map(([trial, acknowledged, reminderShown]): DuePrompt | null => {
+      map(([trial, acknowledged, reminderShown, endedPromptShown]): DuePrompt | null => {
         if (this.isEndPending(trial, acknowledged)) {
-          return this.endedPromptShownThisSession.has(userId) ? null : { kind: "ended", userId };
+          return endedPromptShown ? null : { kind: "ended", userId };
         }
         if (
           trial?.status === PremiumTrialStatus.Active &&
@@ -185,7 +199,7 @@ export class PremiumTrialEndPromptService {
       return;
     }
 
-    this.endedPromptShownThisSession.add(prompt.userId);
+    await this.endedPromptShownState(prompt.userId).update(() => true);
     await this.openTrialEnded(prompt.userId);
   }
 
@@ -199,6 +213,10 @@ export class PremiumTrialEndPromptService {
 
   private acknowledgedState(userId: UserId) {
     return this.stateProvider.getUser(userId, PREMIUM_TRIAL_END_ACKNOWLEDGED);
+  }
+
+  private endedPromptShownState(userId: UserId) {
+    return this.stateProvider.getUser(userId, PREMIUM_TRIAL_ENDED_PROMPT_SHOWN);
   }
 
   private reminderShownState(userId: UserId) {
