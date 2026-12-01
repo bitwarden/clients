@@ -16,6 +16,7 @@ import {
   PersonalSubscriptionPricingTierId,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -270,6 +271,73 @@ describe("UpgradePaymentComponent", () => {
       expect(mockToastService.showToast).toHaveBeenCalledWith(
         expect.objectContaining({ variant: "error" }),
       );
+    }));
+  });
+
+  describe("submit — success toast", () => {
+    // The flag is read at construction, so each test rebuilds the component after setting it.
+    const createFixture = (
+      planId: PersonalSubscriptionPricingTierId,
+      featureBasedUpgradePaths: boolean,
+    ) => {
+      mockConfigService.getFeatureFlag$.mockImplementation((flag: string) =>
+        of(
+          flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? featureBasedUpgradePaths : false,
+        ),
+      );
+
+      fixture.destroy();
+      fixture = TestBed.createComponent(UpgradePaymentComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput("selectedPlanId", planId);
+      fixture.componentRef.setInput("account", mockAccount);
+      jest.spyOn(component as any, "isFormValid").mockReturnValue(true);
+      fixture.detectChanges();
+
+      const tier =
+        planId === PersonalSubscriptionPricingTierIds.Families ? mockFamiliesTier : mockPremiumTier;
+      (component as any).selectedPlan.set({ tier: planId, details: tier });
+    };
+
+    const submitWithResult = async (status: UpgradePaymentStatus) => {
+      jest
+        .spyOn(component as any, "processUpgrade")
+        .mockResolvedValue({ status, organizationId: null });
+
+      await component["submit"]();
+    };
+
+    it("shows the existing Premium message when the feature-based upgrade paths flag is off", fakeAsync(async () => {
+      createFixture(PersonalSubscriptionPricingTierIds.Premium, false);
+
+      await submitWithResult(UpgradePaymentStatus.UpgradedToPremium);
+
+      expect(mockToastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "premiumUpdated",
+      });
+    }));
+
+    it("shows the upgraded to Premium message when the feature-based upgrade paths flag is on", fakeAsync(async () => {
+      createFixture(PersonalSubscriptionPricingTierIds.Premium, true);
+
+      await submitWithResult(UpgradePaymentStatus.UpgradedToPremium);
+
+      expect(mockToastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "upgradedToPremium",
+      });
+    }));
+
+    it("keeps the Families message when the feature-based upgrade paths flag is on", fakeAsync(async () => {
+      createFixture(PersonalSubscriptionPricingTierIds.Families, true);
+
+      await submitWithResult(UpgradePaymentStatus.UpgradedToFamilies);
+
+      expect(mockToastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "familiesUpdated",
+      });
     }));
   });
 

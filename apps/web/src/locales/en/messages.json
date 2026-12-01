@@ -5149,6 +5149,10 @@
   "premiumUpdated": {
     "message": "You've upgraded to Premium."
   },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade your account to a Premium membership and unlock some great additional features."
   },

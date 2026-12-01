@@ -36,6 +36,8 @@ import {
   PersonalSubscriptionPricingTierId,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import { ButtonModule, DialogModule, ToastService } from "@bitwarden/components";
@@ -143,6 +145,13 @@ export class UpgradePaymentComponent implements OnInit, AfterViewInit {
   );
 
   private readonly invoicePreviewService = inject(InvoicePreviewService);
+  private readonly configService = inject(ConfigService);
+
+  // Read at construction so the success toast never awaits a flag read after payment succeeds.
+  private readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   private readonly previewCart = signal<Cart | null>(null);
 
@@ -314,9 +323,12 @@ export class UpgradePaymentComponent implements OnInit, AfterViewInit {
           message: this.i18nService.t("familiesUpdated"),
         });
       } else if (result.status === UpgradePaymentStatus.UpgradedToPremium) {
+        // TODO: PM-44281 - drop the premiumUpdated branch when PM42214_FeatureBasedUpgradePaths is removed
         this.toastService.showToast({
           variant: "success",
-          message: this.i18nService.t("premiumUpdated"),
+          message: this.i18nService.t(
+            this.featureBasedUpgradePaths() ? "upgradedToPremium" : "premiumUpdated",
+          ),
         });
       }
       this.complete.emit(result);
