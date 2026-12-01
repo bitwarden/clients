@@ -1,5 +1,13 @@
 <bit-dialog [title]="'premiumTrialWelcomeTitle' | i18n">
   <div bitDialogContent>
+    <!-- Decorative: the text beside it says everything, so it is hidden from screen readers. -->
+    <div
+      class="tw-mb-4 tw-flex tw-justify-center tw-rounded-lg tw-bg-bg-brand-softer tw-py-6"
+      aria-hidden="true"
+      data-testid="premium-trial-welcome-illustration"
+    >
+      <bit-svg class="tw-block tw-w-40" [content]="vaultIllustration"></bit-svg>
+    </div>
     <p bitTypography="body1" class="tw-m-0" data-testid="premium-trial-welcome-body">
       {{ "premiumTrialWelcomeBody" | i18n: trialLengthDays }}
     </p>
