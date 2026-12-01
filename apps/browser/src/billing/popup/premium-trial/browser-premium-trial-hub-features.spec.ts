@@ -3,22 +3,22 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
-
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
+  PremiumTrialFeature,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  let healthEnabled$: BehaviorSubject<boolean>;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+  let available$: BehaviorSubject<PremiumTrialFeature[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let sut: BrowserPremiumTrialHubFeatures;
 
   beforeEach(() => {
-    healthEnabled$ = new BehaviorSubject<boolean>(true);
+    available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>({
       health: false,
       shareViaLink: false,
@@ -27,8 +27,10 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
-        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
-        { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        {
+          provide: PremiumTrialProgressService,
+          useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
+        },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -37,7 +39,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   const topFeatures = () => firstValueFrom(sut.topFeatures$(userId));
   const testIds = async () => (await topFeatures()).map((f) => f.testId);
 
-  it("offers Health, share via link and send files when Health is available", async () => {
+  it("offers Health, share via link and send files when the user can open them all", async () => {
     expect(await testIds()).toEqual([
       "premium-trial-hub-health",
       "premium-trial-hub-share",
@@ -45,11 +47,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     ]);
   });
 
-  it("leaves out Health when the user cannot open it", async () => {
-    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
-    healthEnabled$.next(false);
-
+  it("leaves out a feature the user cannot open", async () => {
+    available$.next([ShareViaLink, SendFiles]);
     expect(await testIds()).toEqual(["premium-trial-hub-share", "premium-trial-hub-send"]);
+
+    available$.next([Health, SendFiles]);
+    expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
   });
 
   it("points each feature at its extension tab", async () => {

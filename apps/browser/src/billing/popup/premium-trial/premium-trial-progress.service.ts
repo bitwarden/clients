@@ -10,6 +10,8 @@ import {
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -26,6 +28,14 @@ export type PremiumTrialProgress = {
   /** The user has created a Send that carries a file. */
   sendFiles: boolean;
 };
+
+/** The top premium features, in the order the trial introduces them. */
+export const PremiumTrialFeature = Object.freeze({
+  Health: "health",
+  ShareViaLink: "shareViaLink",
+  SendFiles: "sendFiles",
+} as const);
+export type PremiumTrialFeature = (typeof PremiumTrialFeature)[keyof typeof PremiumTrialFeature];
 
 /** The part of the progress this service remembers itself. Health keeps its own record. */
 export type PremiumTrialFeaturesTried = Pick<PremiumTrialProgress, "shareViaLink" | "sendFiles">;
@@ -56,9 +66,28 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<PremiumTrialFe
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
   private readonly accountService = inject(AccountService);
+  private readonly configService = inject(ConfigService);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly sendService = inject(SendService);
   private readonly stateProvider = inject(StateProvider);
+
+  /**
+   * The top features this user can open, in order. Health and sharing by link each have their own
+   * feature flag, and Health its own organization rules, all separate from the trial. A feature
+   * the user cannot open is not suggested to them.
+   */
+  availableFeatures$(userId: UserId): Observable<PremiumTrialFeature[]> {
+    return combineLatest([
+      this.healthAccessService.healthEnabled$(userId),
+      this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
+    ]).pipe(
+      map(([healthEnabled, sharingEnabled]) => [
+        ...(healthEnabled ? [PremiumTrialFeature.Health] : []),
+        ...(sharingEnabled ? [PremiumTrialFeature.ShareViaLink] : []),
+        PremiumTrialFeature.SendFiles,
+      ]),
+    );
+  }
 
   /**
    * Emits the user's progress, and again whenever it changes. While subscribed, anything newly
