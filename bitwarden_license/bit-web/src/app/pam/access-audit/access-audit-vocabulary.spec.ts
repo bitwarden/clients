@@ -23,6 +23,7 @@ describe("access-audit event vocabulary", () => {
         "leaseExtended",
         "leaseRevoked",
         "leaseExpired",
+        "leaseEndedByRequestor",
         "credentialAccessed",
         "credentialAccessDenied",
         "credentialUngated",
