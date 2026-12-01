@@ -1,10 +1,6 @@
 <ng-container *ngIf="state === RegistrationStartState.USER_DATA_ENTRY">
   <form [formGroup]="formGroup" [bitSubmit]="submit">
-    <auth-registration-env-selector
-      (selectedRegionChange)="handleSelectedRegionChange($event)"
-    ></auth-registration-env-selector>
-
-    <bit-form-field>
+    <bit-form-field disableMargin>
       <bit-label>{{ "emailAddress" | i18n }}</bit-label>
       <input
         id="register-start_form_input_email"
@@ -14,6 +10,15 @@
         [attr.readonly]="emailReadonly ? true : null"
       />
     </bit-form-field>
+
+    <!-- Server the account will be created on. A sibling of the form field (not a bit-hint) so it
+         stays visible while the email field shows a validation error. -->
+    <environment-selector
+      inline
+      label="creatingAccountOn"
+      triggerId="register-start_button_server"
+      class="tw-mb-4 bit-compact:tw-mb-3"
+    ></environment-selector>
 
     <bit-form-field>
       <bit-label>{{ "name" | i18n }}</bit-label>
