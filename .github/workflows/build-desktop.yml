@@ -1744,7 +1744,7 @@ jobs:
         run: npm run build:${{ matrix.variant }}
 
       - name: Download Browser artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ${{ matrix.browser_artifact_prefix }}dist-safari-*
           merge-multiple: true
@@ -2324,7 +2324,7 @@ jobs:
         run: npm run build:${{ matrix.variant }}
 
       - name: Download Browser artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ${{ matrix.browser_artifact_prefix }}dist-safari-*
           merge-multiple: true
@@ -2607,7 +2607,7 @@ jobs:
           persist-credentials: false
 
       - name: Download deb artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-amd64.deb
           path: apps/desktop/artifacts/linux/deb
@@ -2649,7 +2649,7 @@ jobs:
           persist-credentials: false
 
       - name: Download appimage artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-x86_64.AppImage
           path: apps/desktop/artifacts/linux/appimage
@@ -2689,7 +2689,7 @@ jobs:
           persist-credentials: false
 
       - name: Download appimage artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-x86_64.AppImage
           path: apps/desktop/artifacts/linux/appimage
@@ -2743,7 +2743,7 @@ jobs:
           persist-credentials: false
 
       - name: Download flatpak artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-com.bitwarden.${{ matrix.os == 'ubuntu-22.04' && 'desktop' || 'desktop-arm64' }}.flatpak
           path: apps/desktop/artifacts/linux/flatpak/
@@ -2794,7 +2794,7 @@ jobs:
           persist-credentials: false
 
       - name: Download snap artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-bitwarden_${{ env._PACKAGE_VERSION }}_${{ env._CPU_ARCH }}.snap
           path: apps/desktop/artifacts/linux/snap
@@ -2837,7 +2837,7 @@ jobs:
           persist-credentials: false
 
       - name: Download dmg artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-universal.dmg
           path: apps/desktop/artifacts/macos/dmg
@@ -2893,7 +2893,7 @@ jobs:
           persist-credentials: false
 
       - name: Download portable artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: oss-Bitwarden-Portable-${{ env._PACKAGE_VERSION }}.exe
           path: apps/desktop/artifacts/windows/portable
