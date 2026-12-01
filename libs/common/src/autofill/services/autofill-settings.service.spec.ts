@@ -112,7 +112,7 @@ describe("AutofillSettingsService", () => {
   });
 
   describe("filterInlineMenuByFieldValue$", () => {
-    it("emits false by default", async () => {
+    it("emits false by default when the feature flag is on", async () => {
       await expect(
         firstValueFrom(autofillSettingsService.filterInlineMenuByFieldValue$),
       ).resolves.toBe(false);
@@ -126,40 +126,27 @@ describe("AutofillSettingsService", () => {
       ).resolves.toBe(true);
     });
 
-    it("emits false when the feature flag is off, even if the stored value is true", async () => {
+    it("emits undefined when the feature flag is off, even if the stored value is true", async () => {
       inlineMenuFilteringFlag$.next(false);
       await autofillSettingsService.setFilterInlineMenuByFieldValue(true);
 
       await expect(
         firstValueFrom(autofillSettingsService.filterInlineMenuByFieldValue$),
-      ).resolves.toBe(false);
+      ).resolves.toBeUndefined();
     });
 
     it("follows changes to the feature flag", async () => {
       await autofillSettingsService.setFilterInlineMenuByFieldValue(true);
-      const { emissions, subscription } = collectEmissions(
-        autofillSettingsService.filterInlineMenuByFieldValue$,
+      const emissions: (boolean | undefined)[] = [];
+      const subscription = autofillSettingsService.filterInlineMenuByFieldValue$.subscribe(
+        (value) => emissions.push(value),
       );
 
       inlineMenuFilteringFlag$.next(false);
       inlineMenuFilteringFlag$.next(true);
 
-      expect(emissions).toEqual([true, false, true]);
+      expect(emissions).toEqual([true, undefined, true]);
       subscription.unsubscribe();
-    });
-  });
-
-  describe("filterInlineMenuByFieldValueAvailable$", () => {
-    it("reflects the feature flag", async () => {
-      await expect(
-        firstValueFrom(autofillSettingsService.filterInlineMenuByFieldValueAvailable$),
-      ).resolves.toBe(true);
-
-      inlineMenuFilteringFlag$.next(false);
-
-      await expect(
-        firstValueFrom(autofillSettingsService.filterInlineMenuByFieldValueAvailable$),
-      ).resolves.toBe(false);
     });
   });
 });

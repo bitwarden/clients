@@ -719,7 +719,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    * Gets the setting that enables filtering the inline menu ciphers by the focused field's value.
    */
   private async getFilterInlineMenuByFieldValue(): Promise<boolean> {
-    return await firstValueFrom(this.autofillSettingsService.filterInlineMenuByFieldValue$);
+    return (
+      (await firstValueFrom(this.autofillSettingsService.filterInlineMenuByFieldValue$)) === true
+    );
   }
 
   /**

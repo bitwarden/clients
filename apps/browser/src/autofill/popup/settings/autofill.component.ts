@@ -162,9 +162,8 @@ export class AutofillComponent implements OnInit {
   showInlineMenuIdentities: boolean = true;
   showInlineMenuCards: boolean = true;
   showInlineMenuSshKeys: boolean = true;
-  filterInlineMenuByFieldValue: boolean = false;
-  protected readonly filterInlineMenuByFieldValueAvailable$: Observable<boolean> =
-    this.autofillSettingsService.filterInlineMenuByFieldValueAvailable$;
+  /** `undefined` when the feature is unavailable. */
+  filterInlineMenuByFieldValue: boolean | undefined;
   autofillOnPageLoadDefault: boolean = false;
   autofillOnPageLoadOptions: { name: string; value: boolean }[];
   enableContextMenuItem: boolean = false;
@@ -701,6 +700,10 @@ export class AutofillComponent implements OnInit {
   }
 
   async updateFilterInlineMenuByFieldValue() {
+    if (this.filterInlineMenuByFieldValue === undefined) {
+      return;
+    }
+
     await this.autofillSettingsService.setFilterInlineMenuByFieldValue(
       this.filterInlineMenuByFieldValue,
     );

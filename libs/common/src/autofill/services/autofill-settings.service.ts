@@ -171,14 +171,11 @@ export abstract class AutofillSettingsServiceAbstraction {
   showInlineMenuSshKeys$: Observable<boolean>;
   setShowInlineMenuSshKeys: (newValue: boolean) => Promise<void>;
   /**
-   * Reports whether inline menu filtering is available, per the
+   * Whether the user has enabled filtering the inline menu by the entered field value.
+   * Emits `undefined` when the feature is unavailable, per the
    * {@link FeatureFlag.EnableInlineMenuFiltering} flag.
    */
-  filterInlineMenuByFieldValueAvailable$: Observable<boolean>;
-  /**
-   * Emits `false` unless filtering is available and the user has enabled it.
-   */
-  filterInlineMenuByFieldValue$: Observable<boolean>;
+  filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
   setFilterInlineMenuByFieldValue: (newValue: boolean) => Promise<void>;
   honorBitwardenIgnoreAttribute$: Observable<boolean>;
   setHonorBitwardenIgnoreAttribute: (newValue: boolean) => Promise<void>;
@@ -233,8 +230,7 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
   readonly showInlineMenuSshKeys$: Observable<boolean>;
 
   private filterInlineMenuByFieldValueState: ActiveUserState<boolean>;
-  readonly filterInlineMenuByFieldValueAvailable$: Observable<boolean>;
-  readonly filterInlineMenuByFieldValue$: Observable<boolean>;
+  readonly filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
 
   private honorBitwardenIgnoreAttributeState: GlobalState<boolean>;
   readonly honorBitwardenIgnoreAttribute$: Observable<boolean>;
@@ -334,16 +330,17 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
     this.filterInlineMenuByFieldValueState = this.stateProvider.getActive(
       FILTER_INLINE_MENU_BY_FIELD_VALUE,
     );
-    this.filterInlineMenuByFieldValueAvailable$ = this.configService
+    this.filterInlineMenuByFieldValue$ = this.configService
       .getFeatureFlag$(FeatureFlag.EnableInlineMenuFiltering)
       .pipe(
         map((featureFlag) => featureFlag === true),
         distinctUntilChanged(),
+        switchMap((available) =>
+          available
+            ? this.filterInlineMenuByFieldValueState.state$.pipe(map((enabled) => enabled ?? false))
+            : of(undefined),
+        ),
       );
-    this.filterInlineMenuByFieldValue$ = combineLatest([
-      this.filterInlineMenuByFieldValueState.state$,
-      this.filterInlineMenuByFieldValueAvailable$,
-    ]).pipe(map(([enabled, available]) => available && (enabled ?? false)));
 
     this.honorBitwardenIgnoreAttributeState = this.stateProvider.getGlobal(
       HONOR_BITWARDEN_IGNORE_ATTRIBUTE,

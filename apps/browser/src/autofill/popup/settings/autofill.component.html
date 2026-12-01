@@ -128,7 +128,7 @@
           </bit-hint>
         </bit-form-control>
         <bit-form-control
-          *ngIf="enableInlineMenu && (filterInlineMenuByFieldValueAvailable$ | async)"
+          *ngIf="enableInlineMenu && filterInlineMenuByFieldValue !== undefined"
           class="tw-ml-5"
         >
           <input
