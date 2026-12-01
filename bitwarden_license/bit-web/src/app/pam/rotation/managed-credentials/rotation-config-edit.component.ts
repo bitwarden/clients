@@ -112,6 +112,8 @@ const ROTATION_CONFIG_EDIT_TABS = ["configuration", "history"] as const;
 
 export type RotationConfigEditTab = (typeof ROTATION_CONFIG_EDIT_TABS)[number];
 
+const ADD_TARGET_SYSTEM_OPTION = "__add-target-system__";
+
 function setControlEnabled(control: AbstractControl, enabled: boolean): void {
   if (enabled) {
     control.enable();
@@ -329,6 +331,11 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
     rotateOnAccessEnd: [false],
   });
 
+  /** Sentinel value of the picker's last option; it launches target creation and is never kept. */
+  protected readonly addTargetSystemOption = ADD_TARGET_SYSTEM_OPTION;
+
+  private readonly lastTargetId = signal("");
+
   private readonly selectedTargetId = toSignal(
     this.createForm.controls.targetSystemId.valueChanges,
     { initialValue: "" },
@@ -411,6 +418,15 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
   private readonly configTargetSystem = computed(() => {
     const targetSystemId = this.config()?.targetSystemId;
     return this.allTargetSystems().find((s) => s.id === targetSystemId) ?? null;
+  });
+
+  /**
+   * True once the config's target is loaded and doesn't confirm it can end sessions, so the server
+   * would refuse `terminateSessions`.
+   */
+  private readonly configTargetRefusesTermination = computed(() => {
+    const target = this.configTargetSystem();
+    return target != null && target.sealed?.supportsSessionTermination !== true;
   });
 
   private readonly connectorState = computed<ConnectorState>(() => {
@@ -689,7 +705,7 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
     if (sealed != null) {
       this.accountForm.patchValue({
         accountIdentity: sealed.accountIdentity,
-        terminateSessions: sealed.terminateSessions,
+        terminateSessions: sealed.terminateSessions && !this.configTargetRefusesTermination(),
       });
     }
   }
@@ -765,7 +781,16 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
   private coupleTargetControls(): void {
     this.createForm.controls.targetSystemId.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.applyTargetCoupling());
+      .subscribe((value) => {
+        if (value === ADD_TARGET_SYSTEM_OPTION) {
+          // Put the previous choice back first, so the draft never holds the sentinel.
+          this.createForm.controls.targetSystemId.setValue(this.lastTargetId());
+          void this.createTargetSystem();
+          return;
+        }
+        this.lastTargetId.set(value ?? "");
+        this.applyTargetCoupling();
+      });
   }
 
   private applyTargetCoupling(): void {
@@ -841,7 +866,7 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
       cipherId: existing.cipherId,
       targetSystemId: existing.targetSystemId,
       accountIdentity: account.accountIdentity,
-      terminateSessions: account.terminateSessions,
+      terminateSessions: account.terminateSessions && !this.configTargetRefusesTermination(),
       scheduleCron: settings.scheduleCron ?? undefined,
       rotateOnAccessEnd: settings.rotateOnAccessEnd,
     };
