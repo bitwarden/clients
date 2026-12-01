@@ -134,6 +134,7 @@ describe("DataRecoveryComponent", () => {
           const mockStep = mock<RecoveryStep>();
           mockStep.title = "mockStep";
           mockStep.message = undefined;
+          mockStep.repairedItems = undefined;
           mockStep.runDiagnostics.mockResolvedValue(true);
           mockStep.canRecover.mockReturnValue(false);
           return mockStep;
@@ -141,6 +142,18 @@ describe("DataRecoveryComponent", () => {
 
       // Replace recovery steps with mocks
       component["recoverySteps"] = mockSteps;
+    });
+
+    it("links to the items a step repaired, by name", async () => {
+      mockSteps[4].repairedItems = [{ id: "cipher-1", name: "My login" }];
+
+      await component.runDiagnostics();
+      fixture.detectChanges();
+
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector("a[href*='cipher-1']");
+      expect(link.textContent?.trim()).toBe("My login");
+      expect(link.getAttribute("href")).toContain("itemId=cipher-1");
+      expect(link.getAttribute("href")).toContain("action=view");
     });
 
     it("should not run if already running", async () => {
@@ -249,6 +262,8 @@ describe("DataRecoveryComponent", () => {
         isPrivateKeyCorrupt: false,
         ciphers: [],
         decryptedCiphers: [],
+        partlyCorruptedCipherIds: new Set(),
+        fieldsRemovedCipherIds: new Set(),
         folders: [],
       };
 

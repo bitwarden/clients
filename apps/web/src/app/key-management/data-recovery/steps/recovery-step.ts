@@ -16,6 +16,9 @@ export abstract class RecoveryStep {
   /** Localized detail about the outcome, shown under the step once diagnostics have run. */
   message?: string;
 
+  /** Items this step repaired on this page, shown as links so the user can check them. */
+  repairedItems?: RepairedItem[];
+
   /**
    * Runs diagnostics on the provided working data.
    * Returns true if no issues were found, false otherwise.
@@ -33,6 +36,9 @@ export abstract class RecoveryStep {
   abstract runRecovery(workingData: RecoveryWorkingData, logger: LogRecorder): Promise<void>;
 }
 
+/** A vault item a repair changed, with its name for display only. Never logged. */
+export type RepairedItem = { id: string; name: string };
+
 /**
  * Data used during the recovery process, passed between steps.
  */
@@ -47,5 +53,15 @@ export type RecoveryWorkingData = {
    * step couldn't decrypt at all, so later steps can tell "nothing decrypted" from "didn't run".
    */
   decryptedCiphers: CipherView[] | null;
+  /**
+   * IDs of items with some fields that fail to decrypt, filled in by the cipher step's
+   * diagnostics. With strict decryption off, these can still be in `decryptedCiphers`.
+   */
+  partlyCorruptedCipherIds: Set<string>;
+  /**
+   * IDs of items whose corrupted fields the cipher step removed during Repair, so the attachment
+   * step can check attachments that diagnostics couldn't reach.
+   */
+  fieldsRemovedCipherIds: Set<string>;
   folders: Folder[];
 };

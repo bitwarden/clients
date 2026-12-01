@@ -1,4 +1,4 @@
-import { CipherListView } from "@bitwarden/sdk-internal";
+import { CipherDecryptionReport, CipherListView } from "@bitwarden/sdk-internal";
 
 import { UserId, OrganizationId } from "../../types/guid";
 import { UserKey } from "../../types/key";
@@ -112,4 +112,33 @@ export abstract class CipherEncryptionService {
     encryptedContent: Uint8Array,
     userId: UserId,
   ): Promise<Uint8Array>;
+  /**
+   * Reports, for each cipher, which of its fields fail to decrypt. The result is the same whether
+   * or not strict cipher decryption is enabled. Reports name fields by path and position only and
+   * never contain vault data. Attachments are not inspected.
+   *
+   * @param ciphers The encrypted cipher objects
+   * @param userId The user ID whose keys will be used for decryption
+   *
+   * @returns A promise that resolves to one report per cipher, in the same order
+   */
+  abstract inspectDecryption(ciphers: Cipher[], userId: UserId): Promise<CipherDecryptionReport[]>;
+  /**
+   * Removes the fields of a cipher that fail to decrypt and saves it to the server, leaving every
+   * other value and the attachments unchanged. A name that fails to decrypt is replaced with
+   * `replacementName`. The server rejects the update if the cipher changed since it was fetched.
+   *
+   * Unlike the decrypt methods, errors are rethrown so callers can report the reason.
+   *
+   * @param cipher The encrypted cipher to repair
+   * @param replacementName The localized name to use when the name can't be decrypted
+   * @param userId The user ID whose keys will be used
+   *
+   * @returns A promise that resolves to the saved cipher
+   */
+  abstract removeUndecryptableFields(
+    cipher: Cipher,
+    replacementName: string,
+    userId: UserId,
+  ): Promise<Cipher>;
 }

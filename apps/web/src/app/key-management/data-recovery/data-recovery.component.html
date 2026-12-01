@@ -75,6 +75,25 @@
             @if (step.message) {
               <p bitTypography="body2" class="tw-mb-0 tw-text-danger">{{ step.message }}</p>
             }
+            @if (step.repairedItems?.length) {
+              <p bitTypography="body2" class="tw-mb-0 tw-mt-1">
+                {{ "recoveryRepairedItemsDesc" | i18n }}
+              </p>
+              <ul
+                class="tw-mb-0 tw-mt-1 tw-max-h-40 tw-list-none tw-space-y-1 tw-overflow-y-auto tw-pl-0"
+              >
+                @for (item of step.repairedItems; track item.id) {
+                  <li>
+                    <a
+                      bitLink
+                      routerLink="/vault"
+                      [queryParams]="{ itemId: item.id, action: 'view' }"
+                      >{{ item.name }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            }
           </div>
         </div>
       }

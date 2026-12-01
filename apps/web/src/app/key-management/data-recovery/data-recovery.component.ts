@@ -30,6 +30,7 @@ import {
   RecoveryStep,
   PrivateKeyStep,
   RecoveryWorkingData,
+  RepairedItem,
   FolderStep,
   CipherStep,
   AttachmentStep,
@@ -47,6 +48,7 @@ interface StepState {
   title: string;
   status: StepStatus;
   message?: string;
+  repairedItems?: RepairedItem[];
 }
 
 @Component({
@@ -139,6 +141,8 @@ export class DataRecoveryComponent {
       isPrivateKeyCorrupt: false,
       ciphers: [],
       decryptedCiphers: null,
+      partlyCorruptedCipherIds: new Set(),
+      fieldsRemovedCipherIds: new Set(),
       folders: [],
     };
 
@@ -170,6 +174,7 @@ export class DataRecoveryComponent {
         const success = await step.runDiagnostics(this.workingData, this.logger);
         currentSteps[i].status = success ? StepStatus.Completed : StepStatus.Failed;
         currentSteps[i].message = step.message;
+        currentSteps[i].repairedItems = step.repairedItems;
         if (!success) {
           hasAnyFailures = true;
         }
