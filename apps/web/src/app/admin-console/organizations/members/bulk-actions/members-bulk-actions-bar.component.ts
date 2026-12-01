@@ -92,8 +92,8 @@ const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: Bitward
   restore: { labelKey: "restoreAccess", icon: "bwi-plus-circle" },
   revoke: { labelKey: "revokeAccess", icon: "bwi-minus-circle" },
   addToSecretsManager: { labelKey: "addToSecretsManager", icon: "bwi-cog" },
-  addToPrivilegedControls: { labelKey: "addToPrivilegedControls", icon: "bwi-shield" },
-  remove: { labelKey: "removeFromOrg", icon: "bwi-close" },
+  addToPrivilegedControls: { labelKey: "addToPrivilegedControls", icon: "bwi-key" },
+  remove: { labelKey: "removeFromOrg", icon: "bwi-clear" },
   delete: { labelKey: "delete", icon: "bwi-trash" },
 };
 
@@ -108,6 +108,8 @@ type BarAction = {
   action: MemberBulkAction;
   labelKey: string;
   icon: BitwardenIcon;
+  /** Destructive actions use the danger menu item when they sit in the bar's menu. */
+  variant: "primary" | "danger";
   run: () => void;
 };
 
@@ -197,6 +199,7 @@ export class MembersBulkActionsBarComponent {
     return {
       action,
       ...ACTION_DISPLAY[action],
+      variant: DESTRUCTIVE_ACTIONS.has(action) ? "danger" : "primary",
       // Confirm, Revoke, Add to Secrets Manager, Add to Privileged Controls, Remove and Delete are
       // wired in later tickets of this stack; until then they show but do nothing.
       run: () => void this.runners[action]?.(),

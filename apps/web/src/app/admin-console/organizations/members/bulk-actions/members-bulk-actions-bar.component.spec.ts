@@ -267,6 +267,19 @@ describe("MembersBulkActionsBarComponent", () => {
       expect(menu()).toEqual(["remove"]);
     });
 
+    it("styles destructive menu actions as danger items, the rest as primary", async () => {
+      const members = [member(OrganizationUserStatusType.Confirmed, { claimed: true })];
+      await setup(members, organization({ useSecretsManager: true }));
+      selectionModel.select(...members);
+
+      expect(
+        component["menuActions"]().map(({ action, variant }) => ({ action, variant })),
+      ).toEqual([{ action: "delete", variant: "danger" }]);
+      expect(
+        component["inlineActions"]().find((a) => a.action === "addToSecretsManager")?.variant,
+      ).toBe("primary");
+    });
+
     it("moves Delete into the menu alongside a non-destructive action", async () => {
       const members = [member(OrganizationUserStatusType.Confirmed, { claimed: true })];
       await setup(members, organization({ useSecretsManager: true }));
