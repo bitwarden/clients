@@ -1,3 +1,7 @@
+import { mock } from "jest-mock-extended";
+
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+
 import { createChromeTabMock } from "../../autofill/spec/autofill-mocks";
 import { BrowserApi } from "../browser/browser-api";
 
@@ -15,7 +19,10 @@ describe("IpcContentScriptManagerService", () => {
       .mockResolvedValue([createChromeTabMock({ id: 1 }), createChromeTabMock({ id: 2 })]);
     jest.spyOn(BrowserApi, "executeScriptInTab").mockResolvedValue(undefined);
 
-    service = new IpcContentScriptManagerService();
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag.mockResolvedValue(true);
+
+    service = new IpcContentScriptManagerService(configService);
   });
 
   afterEach(() => {

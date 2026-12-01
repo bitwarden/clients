@@ -73,7 +73,7 @@ jobs:
       # The SDK package can be built from a fork pull request, so it is only type-checked in a
       # separate job without secrets or an OIDC token.
       - name: Upload SDK package
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-internal-package
           path: ./sdk-internal
