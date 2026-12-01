@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, DestroyRef, OnInit } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import {
@@ -163,7 +163,9 @@ export class AutofillComponent implements OnInit {
   showInlineMenuCards: boolean = true;
   showInlineMenuSshKeys: boolean = true;
   /** `undefined` when the feature is unavailable. */
-  filterInlineMenuByFieldValue: boolean | undefined;
+  protected readonly filterInlineMenuByFieldValue = toSignal(
+    this.autofillSettingsService.filterInlineMenuByFieldValue$,
+  );
   autofillOnPageLoadDefault: boolean = false;
   autofillOnPageLoadOptions: { name: string; value: boolean }[];
   enableContextMenuItem: boolean = false;
@@ -263,10 +265,6 @@ export class AutofillComponent implements OnInit {
 
     this.showInlineMenuSshKeys = await firstValueFrom(
       this.autofillSettingsService.showInlineMenuSshKeys$,
-    );
-
-    this.filterInlineMenuByFieldValue = await firstValueFrom(
-      this.autofillSettingsService.filterInlineMenuByFieldValue$,
     );
 
     this.enableInlineMenuOnIconSelect =
@@ -699,14 +697,8 @@ export class AutofillComponent implements OnInit {
     await this.autofillSettingsService.setShowInlineMenuSshKeys(this.showInlineMenuSshKeys);
   }
 
-  async updateFilterInlineMenuByFieldValue() {
-    if (this.filterInlineMenuByFieldValue === undefined) {
-      return;
-    }
-
-    await this.autofillSettingsService.setFilterInlineMenuByFieldValue(
-      this.filterInlineMenuByFieldValue,
-    );
+  async updateFilterInlineMenuByFieldValue(newValue: boolean) {
+    await this.autofillSettingsService.setFilterInlineMenuByFieldValue(newValue);
   }
 
   getMatchHints() {
