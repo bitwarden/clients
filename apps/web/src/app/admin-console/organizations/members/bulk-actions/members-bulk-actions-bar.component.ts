@@ -158,9 +158,11 @@ export class MembersBulkActionsBarComponent {
           ? members.filter((member) => !member.isSelf(organization))
           : members;
         // `[].every()` is true, so an empty target list must not qualify.
-        return (
-          targets.length > 0 && targets.every((member) => canPerformAction(member, organization))
-        );
+        if (targets.length === 0) {
+          return false;
+        }
+
+        return targets.every((member) => canPerformAction(member, organization));
       })
       .map(({ action }) => action);
   });
