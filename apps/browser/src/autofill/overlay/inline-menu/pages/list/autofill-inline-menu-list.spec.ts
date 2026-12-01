@@ -198,8 +198,10 @@ describe("AutofillInlineMenuList", () => {
         expect(InlineMenuPrompt).toHaveBeenCalledWith(
           expect.objectContaining({
             actionDataTestId: "inline-menu-new-item-button",
+            handleKeyUp: expect.any(Function),
             secondaryAction: expect.objectContaining({
               actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
             }),
           }),
         );
@@ -219,8 +221,10 @@ describe("AutofillInlineMenuList", () => {
 
         expect(InlineMenuCipherList).toHaveBeenCalledWith(
           expect.objectContaining({
+            onListEdgeReached: expect.any(Function),
             newItem: expect.objectContaining({
               actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
             }),
           }),
         );
@@ -939,6 +943,95 @@ describe("AutofillInlineMenuList", () => {
         expect(
           autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
         ).not.toBeNull();
+      });
+
+      describe("keyboard navigation when the filter matches nothing", () => {
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              ciphers: [],
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+        });
+
+        it("moves focus from the new item button to the button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalledTimes(2);
+        });
+
+        it("moves focus from the button to the new item button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(newItemButton, "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(newItemButton.focus).toHaveBeenCalledTimes(2);
+        });
+      });
+
+      describe("keyboard navigation", () => {
+        let fillCipherElements: NodeListOf<HTMLElement>;
+
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+          fillCipherElements =
+            autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll<HTMLElement>(
+              ".fill-cipher-button",
+            );
+        });
+
+        it("focuses the button when ArrowDown is pressed on the last cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[fillCipherElements.length - 1].dispatchEvent(
+            new KeyboardEvent("keyup", { code: "ArrowDown" }),
+          );
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("focuses the button when ArrowUp is pressed on the first cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[0].dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("moves focus to the first cipher on ArrowDown and the last cipher on ArrowUp", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(fillCipherElements[0], "focus");
+          jest.spyOn(fillCipherElements[fillCipherElements.length - 1], "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(fillCipherElements[0].focus).toHaveBeenCalled();
+          expect(fillCipherElements[fillCipherElements.length - 1].focus).toHaveBeenCalled();
+        });
       });
 
       it("asks the background to show all items when clicked", async () => {

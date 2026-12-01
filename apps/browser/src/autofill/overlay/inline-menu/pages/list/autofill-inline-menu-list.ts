@@ -63,6 +63,8 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   private inlineMenuFilterIsActive = false;
   /** Conditionally set in buildNewItemButton, cleared on container reset. */
   private newItemButtonElement?: HTMLButtonElement;
+  /** Set while the list is filtered; arrow-key navigation moves here at the list edges. */
+  private showAllItemsButtonElement?: HTMLButtonElement;
   /** Conditionally set in buildPasskeysHeadingElements, may be undefined when no passkeys. */
   private passkeysHeadingElement?: HTMLLIElement;
   /** Conditionally set in buildPasskeysHeadingElements, may be undefined when no login heading. */
@@ -729,9 +731,10 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
             inlineMenuCipherId: cipher.id,
           }),
         onTotpPeriodElapsed: () => this.postMessageToParent({ command: "refreshOverlayCiphers" }),
-        onListEdgeReached: this.showInlineMenuAccountCreation
-          ? () => this.newItemButtonElement?.focus()
-          : undefined,
+        onListEdgeReached:
+          this.showInlineMenuAccountCreation || this.inlineMenuFilterIsActive
+            ? () => this.getListEdgeActionElement()?.focus()
+            : undefined,
         newItem: this.getLitCipherListActionProps(),
       }),
     );
@@ -739,6 +742,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.newItemButtonElement = this.showInlineMenuAccountCreation
       ? (this.litHost?.querySelector<HTMLButtonElement>(
           "[data-testid='inline-menu-new-item-button']",
+        ) ?? undefined)
+      : undefined;
+    this.showAllItemsButtonElement = this.inlineMenuFilterIsActive
+      ? (this.litHost?.querySelector<HTMLButtonElement>(
+          "[data-testid='inline-menu-show-all-items-button']",
         ) ?? undefined)
       : undefined;
   }
@@ -827,7 +835,15 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
         "inline-menu-list-container--with-new-item-button",
       );
       this.newItemButtonElement = undefined;
+      this.showAllItemsButtonElement = undefined;
     }
+  }
+
+  /**
+   * Gets the action below the cipher list that keyboard navigation moves to at the list edges.
+   */
+  private getListEdgeActionElement() {
+    return this.newItemButtonElement ?? this.showAllItemsButtonElement;
   }
 
   /**
@@ -851,6 +867,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
         this.litHost?.querySelector<HTMLButtonElement>(
           "[data-testid='inline-menu-new-item-button']",
         ) ?? undefined;
+      this.showAllItemsButtonElement = this.inlineMenuFilterIsActive
+        ? (this.litHost?.querySelector<HTMLButtonElement>(
+            "[data-testid='inline-menu-show-all-items-button']",
+          ) ?? undefined)
+        : undefined;
       return;
     }
 
@@ -862,6 +883,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     this.inlineMenuListContainer.append(noItemsMessage, newItemButton);
     if (this.inlineMenuFilterIsActive) {
+      this.newItemButtonElement!.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
       this.appendShowAllItemsButton();
     }
   }
@@ -946,6 +968,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       actionText,
       i18n: { actionAria: actionText },
       handleAction: this.handleShowAllItemsAction,
+      handleKeyUp: this.handleNewItemButtonKeyUpEvent,
       actionDataTestId: "inline-menu-show-all-items-button",
     };
   }
@@ -964,6 +987,8 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     );
     showAllItemsButton.textContent = this.getTranslation("inlineMenuShowAllItems");
     showAllItemsButton.addEventListener(EVENTS.CLICK, this.handleShowAllItemsAction);
+    showAllItemsButton.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
+    this.showAllItemsButtonElement = showAllItemsButton;
 
     this.inlineMenuListContainer.appendChild(this.buildButtonContainer(showAllItemsButton));
   }
@@ -1435,8 +1460,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   };
 
   /**
-   * Handles the keyup event for the "New Item" button. Allows for keyboard navigation
-   * between ciphers elements if the other ciphers exist in the inline menu.
+   * Handles the keyup event for the "New Item" and "Show all items" buttons. Allows for keyboard navigation
+   * between ciphers elements if the other ciphers exist in the inline menu. When there are no ciphers,
+   * moves focus between the two buttons.
    *
    * @param event - The captured keyup event.
    */
@@ -1450,6 +1476,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       !listenedForKeys.has(event.code) ||
       !(event.target instanceof Element)
     ) {
+      return;
+    }
+
+    if (!this.ciphers.length) {
+      this.focusCounterpartNoResultsAction(event.target);
       return;
     }
 
@@ -1475,6 +1506,18 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     ) as HTMLButtonElement;
     lastFillButton?.focus();
   };
+
+  /**
+   * Moves focus between the "New Item" and "Show all items" buttons in the empty list view.
+   *
+   * @param currentActionElement - The element that received the keyboard event.
+   */
+  private focusCounterpartNoResultsAction(currentActionElement: Element) {
+    const counterpartElement = this.newItemButtonElement?.contains(currentActionElement)
+      ? this.showAllItemsButtonElement
+      : this.newItemButtonElement;
+    counterpartElement?.focus();
+  }
 
   /**
    * Builds the button that facilitates viewing a cipher in the vault.
@@ -2053,8 +2096,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
-    if (this.newItemButtonElement) {
-      this.newItemButtonElement.focus();
+    const listEdgeActionElement = this.getListEdgeActionElement();
+    if (listEdgeActionElement) {
+      listEdgeActionElement.focus();
       return;
     }
 
@@ -2087,8 +2131,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
-    if (this.newItemButtonElement) {
-      this.newItemButtonElement.focus();
+    const listEdgeActionElement = this.getListEdgeActionElement();
+    if (listEdgeActionElement) {
+      listEdgeActionElement.focus();
       return;
     }
 
