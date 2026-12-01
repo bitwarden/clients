@@ -1,0 +1,187 @@
+import { TestBed } from "@angular/core/testing";
+import { BehaviorSubject, firstValueFrom } from "rxjs";
+
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
+import { StateProvider } from "@bitwarden/state";
+
+import {
+  BrowserPremiumTrialChipBerry,
+  PREMIUM_TRIAL_BERRIES_CLEARED,
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+} from "./premium-trial-berry.service";
+import {
+  PremiumTrialFeature,
+  PremiumTrialProgress,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
+import { PREMIUM_TRIAL_TOUR } from "./premium-trial-tour.service";
+import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
+
+describe("PremiumTrialBerryService", () => {
+  const userId = "00000000-0000-0000-0000-000000000001" as UserId;
+  const endDate = new Date("2027-01-31T08:30:00.000Z");
+  const activeTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Active,
+    daysRemaining: 30,
+  };
+  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const { Chip, HealthTab, SendTab, CreateSend } = PremiumTrialBerry;
+  const nothingTried: PremiumTrialProgress = {
+    health: false,
+    shareViaLink: false,
+    sendFiles: false,
+  };
+
+  let trial$: BehaviorSubject<PremiumTrial | null>;
+  let progress$: BehaviorSubject<PremiumTrialProgress>;
+  let stateProvider: FakeStateProvider;
+  let sut: PremiumTrialBerryService;
+
+  const visible = async () => [...(await firstValueFrom(sut.visible$(userId)))];
+  const welcomeShown = () =>
+    stateProvider.getUser(userId, PREMIUM_TRIAL_WELCOME_SHOWN).update(() => true);
+  const coachMarksShown = (...shown: PremiumTrialFeature[]) =>
+    stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR).update(() => ({ started: true, shown }));
+
+  beforeEach(() => {
+    trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
+    progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
+    stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
+
+    TestBed.configureTestingModule({
+      providers: [
+        BrowserPremiumTrialChipBerry,
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => trial$ },
+        },
+        { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        { provide: StateProvider, useValue: stateProvider },
+      ],
+    });
+    sut = TestBed.inject(PremiumTrialBerryService);
+  });
+
+  it("shows no dots to a new trial user who has been shown nothing yet", async () => {
+    expect(await visible()).toEqual([]);
+  });
+
+  it("puts a dot on the chip once the welcome has been shown", async () => {
+    await welcomeShown();
+
+    expect(await visible()).toEqual([Chip]);
+  });
+
+  it("puts a dot on the Health tab once its coach mark has been shown", async () => {
+    await coachMarksShown(PremiumTrialFeature.Health);
+
+    expect(await visible()).toEqual([HealthTab]);
+  });
+
+  it("puts dots on the Send tab and Create Send once the Send coach mark has been shown", async () => {
+    await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
+    progress$.next({ ...nothingTried, health: true });
+
+    expect(await visible()).toEqual([SendTab, CreateSend]);
+  });
+
+  it("has no dot for the share via link coach mark, whose target cannot carry one yet", async () => {
+    await coachMarksShown(PremiumTrialFeature.ShareViaLink);
+
+    expect(await visible()).toEqual([]);
+  });
+
+  it("drops a feature's dots once the feature has been tried", async () => {
+    await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
+    progress$.next({ health: true, shareViaLink: false, sendFiles: true });
+
+    expect(await visible()).toEqual([]);
+  });
+
+  it("clears a dot for good, and only that dot", async () => {
+    await coachMarksShown(PremiumTrialFeature.SendFiles);
+
+    await sut.clear(userId, SendTab);
+
+    expect(await visible()).toEqual([CreateSend]);
+    expect(
+      await firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$),
+    ).toEqual([SendTab]);
+  });
+
+  it("records a cleared dot once", async () => {
+    await sut.clear(userId, Chip);
+    await sut.clear(userId, Chip);
+
+    expect(
+      await firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$),
+    ).toEqual([Chip]);
+  });
+
+  it.each([
+    ["has no trial", null],
+    ["has a trial that ended", endedTrial],
+  ])("shows no dots to a user who %s", async (_, trial) => {
+    await welcomeShown();
+    await coachMarksShown(PremiumTrialFeature.Health);
+    trial$.next(trial);
+
+    expect(await visible()).toEqual([]);
+  });
+
+  describe("clearForUrl", () => {
+    beforeEach(async () => {
+      await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
+    });
+
+    it("clears the Health tab's dot on arriving at Health", async () => {
+      await sut.clearForUrl(userId, "/tabs/health");
+
+      expect(await visible()).toEqual([SendTab, CreateSend]);
+    });
+
+    it("clears the Send tab's dot on arriving at Send, and leaves the one on Create Send", async () => {
+      await sut.clearForUrl(userId, "/tabs/send");
+
+      expect(await visible()).toEqual([HealthTab, CreateSend]);
+    });
+
+    it("clears nothing on any other tab", async () => {
+      await sut.clearForUrl(userId, "/tabs/vault");
+
+      expect(await visible()).toEqual([HealthTab, SendTab, CreateSend]);
+    });
+  });
+
+  describe("BrowserPremiumTrialChipBerry", () => {
+    let chipBerry: BrowserPremiumTrialChipBerry;
+
+    beforeEach(() => {
+      chipBerry = TestBed.inject(BrowserPremiumTrialChipBerry);
+    });
+
+    it("reports the chip's dot", async () => {
+      expect(await firstValueFrom(chipBerry.visible$(userId))).toBe(false);
+
+      await welcomeShown();
+
+      expect(await firstValueFrom(chipBerry.visible$(userId))).toBe(true);
+    });
+
+    it("clears the chip's dot", async () => {
+      await welcomeShown();
+
+      await chipBerry.clear(userId);
+
+      expect(await firstValueFrom(chipBerry.visible$(userId))).toBe(false);
+    });
+  });
+});

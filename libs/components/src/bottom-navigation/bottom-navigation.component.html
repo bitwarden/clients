@@ -22,7 +22,10 @@
                 <div class="tw-relative">
                   @if (button.showBerry) {
                     <div class="tw-flex tw-absolute tw-top-0 tw-right-0">
-                      <bit-berry type="status" variant="danger"></bit-berry>
+                      <bit-berry
+                        type="status"
+                        [variant]="button.berryVariant ?? 'danger'"
+                      ></bit-berry>
                     </div>
                   }
                   <bit-svg
