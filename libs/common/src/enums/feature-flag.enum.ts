@@ -150,8 +150,8 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.AccessIntelligenceNewArchitecture]: FALSE,
   [FeatureFlag.PasskeyLoginReport]: FALSE,
   [FeatureFlag.AccessIntelligenceAdoptionUxImprovements]: FALSE,
-  [FeatureFlag.BrowserExtensionHealthReport]: FALSE,
-  [FeatureFlag.HealthReportExclusions]: FALSE,
+  [FeatureFlag.BrowserExtensionHealthReport]: true,
+  [FeatureFlag.HealthReportExclusions]: true,
   [FeatureFlag.AccessIntelligencePerformanceAtScale]: FALSE,
 
   /* Vault */
