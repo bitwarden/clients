@@ -149,21 +149,26 @@ export class AccountRecoveryDialogComponent {
     resetTwoFactor: [{ value: false, disabled: !this.dialogData.twoFactorEnabled }],
   });
 
-  protected readonly showSoleOwnerCallout$ = combineLatest([
+  protected readonly showOtherOrganizationsCallout$ = combineLatest([
     defer(() =>
       this.organizationUserApiService.getOrganizationUserResetPasswordDetails(
         this.dialogData.organizationId,
         this.dialogData.organizationUserId,
       ),
     ).pipe(
-      map((details) => details.isSoleOwnerOfOtherOrganization),
+      map((details) => details.isMemberOfOtherOrganizations),
       // Submitting fetches the details again and surfaces any error there
       catchError(() => of(false)),
     ),
     this.form.controls.resetMasterPassword.valueChanges.pipe(
       startWith(this.form.controls.resetMasterPassword.value),
     ),
-  ]).pipe(map(([isSoleOwner, resetMasterPassword]) => isSoleOwner && resetMasterPassword === true));
+  ]).pipe(
+    map(
+      ([isMemberOfOtherOrganizations, resetMasterPassword]) =>
+        isMemberOfOtherOrganizations && resetMasterPassword === true,
+    ),
+  );
 
   constructor(
     @Inject(DIALOG_DATA) protected readonly dialogData: AccountRecoveryDialogData,
