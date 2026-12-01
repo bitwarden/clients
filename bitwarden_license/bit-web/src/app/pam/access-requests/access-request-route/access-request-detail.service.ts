@@ -161,6 +161,15 @@ export class AccessRequestDetailService {
     await this.fetch(id);
   }
 
+  /**
+   * Whether the request's item has its single-active-lease slot free, so the requester could start
+   * now. A hint: the server re-checks at start.
+   */
+  async canStartLease(request: AccessRequestView): Promise<boolean> {
+    const preCheck = await this.requestsApi.preCheck(uuidAsString(request.cipherId));
+    return preCheck.canStartLease;
+  }
+
   async activate(): Promise<void> {
     const id = this._request$.value?.id;
     if (id == null) {
@@ -201,7 +210,10 @@ export class AccessRequestDetailService {
     await this.fetch(id);
   }
 
-  /** Withdraws an approval the requester has not started yet. */
+  /**
+   * Withdraws an approval the requester has not started yet. The server requires a managing
+   * approver to say why and shows the note to the requester.
+   */
   async withdrawApproval(reason: string): Promise<void> {
     const id = this._request$.value?.id;
     if (id == null) {

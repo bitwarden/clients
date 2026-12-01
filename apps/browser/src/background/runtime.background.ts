@@ -1,11 +1,12 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom, map, mergeMap } from "rxjs";
+import { filter, firstValueFrom, map, mergeMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AutofillOverlayVisibility, ExtensionCommand } from "@bitwarden/common/autofill/constants";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -27,7 +28,6 @@ import {
   openSsoAuthResultPopout,
   openTwoFactorAuthWebAuthnPopout,
 } from "../auth/popup/utils/auth-popout-window";
-import { AutofillOrchestrator } from "../autofill/background/abstractions/autofill-orchestrator";
 import {
   ADD_TO_LOCKED_VAULT_PENDING_NOTIFICATIONS,
   LockedVaultPendingNotificationsData,
@@ -35,17 +35,18 @@ import {
   RETRY_WHEN_UNLOCK_COMPLETED,
 } from "../autofill/background/abstractions/notification.background";
 import {
-  FillAssistEvent,
   FillAssistEventReceiver,
+  isFillAssistEvent,
 } from "../autofill/background/fill-assist-event-receiver";
 import { isDefaultPasswordManagerPromptFeatureEnabled } from "../autofill/default-password-manager-prompt-feature.util";
 import { DefaultPasswordManagerPromptStateAccessor } from "../autofill/default-password-manager-prompt-state.accessor";
 import { completePendingDefaultPasswordManagerApply } from "../autofill/default-password-manager-session.util";
 import { AutofillMessageCommand } from "../autofill/enums/autofill-message.enums";
+import { AUTOFILL_DENIED, AutofillOrchestrator } from "../autofill/orchestration";
 import { AutofillLifecycleService } from "../autofill/services/abstractions/autofill-lifecycle.service";
 import { AutofillService } from "../autofill/services/abstractions/autofill.service";
+import { CipherUse } from "../autofill/services/abstractions/fill-cipher-policy";
 import { FORCE_TARGETING_RULES_UPDATE_COMMAND } from "../autofill/services/targeting-rules-data.service";
-import { AUTOFILL_DENIED } from "../autofill/types/fill-result";
 import { getSubFrameUrlVariations } from "../autofill/utils/url-variations";
 import { BrowserApi } from "../platform/browser/browser-api";
 import BrowserPopupUtils from "../platform/browser/browser-popup-utils";
@@ -54,6 +55,7 @@ import BrowserInitialInstallService from "../platform/services/browser-initial-i
 import { BrowserPlatformUtilsService } from "../platform/services/platform-utils/browser-platform-utils.service";
 import { isValidVaultReferrer } from "../platform/utils/valid-vault-referrer";
 import { getWebExtSender } from "../platform/utils/web-ext-sender";
+import { GET_CIPHER_LIST_VIEWS } from "../vault/services/foreground-cipher.service";
 
 import MainBackground from "./main.background";
 
@@ -123,6 +125,7 @@ export default class RuntimeBackground {
         "fillCipherForPopup",
         "getBitwardenAutofillAttributeSettings",
         VaultMessages.checkBwInstalled,
+        GET_CIPHER_LIST_VIEWS,
       ];
 
       if (messagesWithResponse.includes(msg.command)) {
@@ -179,6 +182,17 @@ export default class RuntimeBackground {
         }
         return await this.autofillOrchestrator.collectPageDetails(targetTab);
       }
+      case GET_CIPHER_LIST_VIEWS: {
+        // The list views are decrypted vault data, so only extension pages get them.
+        if (!BrowserApi.senderIsInternal(sender, this.logService)) {
+          return [];
+        }
+        return await firstValueFrom(
+          this.main.cipherService
+            .cipherListViewsIncludingRestricted$(msg.userId)
+            .pipe(filter((views) => views != null)),
+        );
+      }
       case "fillCipherForPopup": {
         // The popup keeps the reprompt and TOTP copy in the foreground but dispatches the fill here.
         // The cipher is referenced by id and re-fetched below so decrypted vault data never crosses
@@ -197,8 +211,11 @@ export default class RuntimeBackground {
         if (activeUserId == null) {
           return AUTOFILL_DENIED;
         }
-        const ciphers = await this.main.cipherService.getAllDecrypted(activeUserId);
-        const cipher = ciphers.find((candidate) => candidate.id === msg.cipherId);
+        const [cipher] = await this.main.fillCipherPolicy.ciphersForIds(
+          activeUserId,
+          [msg.cipherId],
+          CipherUse.UserFill,
+        );
         if (cipher == null) {
           return AUTOFILL_DENIED;
         }
@@ -276,10 +293,13 @@ export default class RuntimeBackground {
         // Rules are matched against the sender frame's URL rather than the tab's to minimize
         // selector collisions between frames with similar in-frame markup.
         const senderURL = await BrowserApi.getSenderFrameUrl(sender);
-        const targetingRulesForUrl =
+        const targetingRules =
           await this.main.domainSettingsService.getTargetingRulesForUrl(senderURL);
+        const ruleFailureFallback = await this.configService.getFeatureFlag(
+          FeatureFlag.FillAssistRuleFallback,
+        );
 
-        return targetingRulesForUrl;
+        return { targetingRules, ruleFailureFallback };
       }
       case "getBitwardenAutofillAttributeSettings": {
         const [honorBitwardenIgnoreAttribute, honorBitwardenAutofillAttribute] = await Promise.all([
@@ -288,20 +308,6 @@ export default class RuntimeBackground {
         ]);
 
         return { honorBitwardenIgnoreAttribute, honorBitwardenAutofillAttribute };
-      }
-      case "fillAssistEmit": {
-        // Trusted-sender gate: only the content-script emitter routes this message.
-        // Content scripts carry a sender.tab; popup and options senders do not.
-        // Chrome's extension model (no `externally_connectable` in the manifest) is
-        // the backstop that keeps page-origin dispatches off this listener entirely.
-        if (!sender.tab?.id) {
-          return;
-        }
-        this.fillAssistEventReceiver.receive({
-          name: msg.name,
-          payload: msg.payload,
-        } satisfies FillAssistEvent);
-        return;
       }
       case "runFillAssistHeuristicFallback": {
         // Trusted-sender gate: only the content-script emitter routes this message.
@@ -415,6 +421,19 @@ export default class RuntimeBackground {
 
   async processMessage(msg: any) {
     switch (msg.command) {
+      case "fillAssistEmit": {
+        // Combined tag and shape check. The guard rejects anything not tagged
+        // by the chrome.runtime ingest boundary, and narrows the type so the
+        // message passes through to the receiver without a cast. Handled on
+        // the `allMessages$` ingest path so the external tag is applied by
+        // the time this handler runs.
+        if (!isFillAssistEvent(msg)) {
+          this.logService.warning("Discarded malformed fillAssistEmit message.");
+          return;
+        }
+        this.fillAssistEventReceiver.receive(msg);
+        return;
+      }
       case "loggedIn":
       case "unlocked": {
         let item: LockedVaultPendingNotificationsData;
@@ -495,12 +514,7 @@ export default class RuntimeBackground {
         break;
       case "syncCompleted":
         if (msg.successfully) {
-          setTimeout(async () => {
-            await this.main.refreshMenu();
-          }, 2000);
           await this.configService.ensureConfigFetched();
-          await this.main.updateOverlayCiphers();
-
           await this.autofillService.setAutoFillOnPageLoadOrgPolicy();
         }
         break;
@@ -527,9 +541,6 @@ export default class RuntimeBackground {
         break;
       }
       case "bgUpdateContextMenu":
-      case "editedCipher":
-      case "addedCipher":
-      case "deletedCipher":
         await this.main.refreshMenu();
         break;
       case "bgReseedStorage": {
