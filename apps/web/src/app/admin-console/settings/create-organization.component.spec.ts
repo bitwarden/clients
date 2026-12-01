@@ -43,8 +43,7 @@ class MockOrganizationPlansComponent {
 class MockContainerComponent {}
 
 describe("CreateOrganizationComponent", () => {
-  // The VFO1 flag drives both the page copy and the breadcrumbs — `Vfo1TerminologyService` reads
-  // it from ConfigService too — so each nested describe sets it before rendering.
+  // `Vfo1TerminologyService` reads the VFO1 flag from ConfigService to pick the page copy.
   const vfo1Enabled = new BehaviorSubject(false);
   const getFeatureFlag$ = jest.fn(() => vfo1Enabled);
 
@@ -80,13 +79,9 @@ describe("CreateOrganizationComponent", () => {
     return fixture;
   }
 
-  // `showBreadcrumbs` uses `toSignal`, which requires an injection context, so build the
-  // component inside one rather than calling the constructor bare.
   function createComponent(queryParams: Record<string, unknown>): CreateOrganizationComponent {
     const route = { queryParams: of(queryParams) } as unknown as ActivatedRoute;
-    return TestBed.runInInjectionContext(
-      () => new CreateOrganizationComponent(route, TestBed.inject(ConfigService)),
-    );
+    return new CreateOrganizationComponent(route);
   }
 
   describe("initiationPath derivation from the product query param", () => {
@@ -147,8 +142,6 @@ describe("CreateOrganizationComponent", () => {
     }
 
     it("renders a header breadcrumb that navigates back to settings", () => {
-      vfo1Enabled.next(true);
-
       const breadcrumbs = renderBreadcrumbs();
       expect(breadcrumbs).not.toBeNull();
 
@@ -157,16 +150,10 @@ describe("CreateOrganizationComponent", () => {
       expect(links[0].nativeElement.getAttribute("href")).toBe("/settings");
     });
 
-    it("renders the current page breadcrumb when the VFO1 feature flag is enabled", () => {
-      vfo1Enabled.next(true);
-
+    it("renders the current page breadcrumb", () => {
       const crumbs = renderBreadcrumbs().queryAll(By.css("span[bitOverflowItem]"));
       expect(crumbs).toHaveLength(2);
       expect(crumbs[1].nativeElement.textContent.trim()).toBe("addPlan");
-    });
-
-    it("renders no breadcrumbs when the VFO1 feature flag is disabled", () => {
-      expect(renderBreadcrumbs()).toBeNull();
     });
   });
 });

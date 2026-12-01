@@ -929,7 +929,6 @@ const routes: Routes = [
       {
         path: "setup/families-for-enterprise",
         component: FamiliesForEnterpriseSetupComponent,
-        // Tab title is VFO1-gated: the legacy page keeps the default title until the switch.
         resolve: { title: sponsoredFamiliesTitleResolver },
       },
     ],

@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, inject } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterModule } from "@angular/router";
 import {
   combineLatest,
@@ -91,11 +91,6 @@ export class OrganizationLayoutComponent {
   private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
 
   protected readonly logo = AdminConsoleLogo;
-
-  protected readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   protected readonly orgFilter = (org: Organization) => canAccessOrgAdmin(org);
 

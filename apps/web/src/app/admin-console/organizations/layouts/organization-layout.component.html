@@ -5,15 +5,11 @@
     *ngIf="organization$ | async as organization"
   >
     <bit-nav-logo [openIcon]="logo" route="." [label]="'adminConsole' | i18n"></bit-nav-logo>
-    @if (vfo1Enabled()) {
-      <org-switcher
-        slot="header"
-        [filter]="orgFilter"
-        [hideNewButton]="hideNewOrgButton$ | async"
-      ></org-switcher>
-    } @else {
-      <org-switcher [filter]="orgFilter" [hideNewButton]="hideNewOrgButton$ | async"></org-switcher>
-    }
+    <org-switcher
+      slot="header"
+      [filter]="orgFilter"
+      [hideNewButton]="hideNewOrgButton$ | async"
+    ></org-switcher>
 
     @if (canShowAccessIntelligenceTab(organization)) {
       <bit-nav-item
