@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { logInToWebVault } from "../../../src/login";
 import { test } from "../../../src/seeder/fixtures";
+import { IS_DEV_SERVER } from "../../../src/server";
 import { GatedItem } from "../../../src/web/pam/gated-item";
 import { seedGatedItem, seedPamMember, seedPamOrganization } from "../../../src/web/pam/seed";
 
@@ -47,12 +48,13 @@ test("a second member cannot start access while another member holds the one lea
   const refused = await secondItem.startAccess();
 
   // Then the start is refused, and the request stays approved
-  expect(refused.ok()).toBe(false);
+  expect(refused.status()).toBe(409);
   await expect(secondItem.approvedCard).toBeVisible();
   await expect(secondItem.passwordField).toBeHidden();
 
   // And once the first member ends their lease, the second member can start theirs
   await firstItem.endAccess();
+  await expect(firstItem.requestCard).toBeVisible();
   await secondItem.startAccess();
   await expect(secondItem.activeLeaseCard).toBeVisible();
   await expect(secondItem.passwordField).toBeVisible();
@@ -78,6 +80,8 @@ test("a member outside a rule's IP allowlist cannot request access", async ({ pa
 });
 
 test("a member inside a rule's IP allowlist requests and starts access", async ({ page, play }) => {
+  test.skip(!IS_DEV_SERVER, "Only the dev server's proxy reaches the API from loopback.");
+
   // Given a rule that allows requests from the member's address
   const organization = await seedPamOrganization(play);
   const member = await seedPamMember(play, organization);
