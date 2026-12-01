@@ -102,6 +102,7 @@
     <button
       bitMenuItem
       type="button"
+      [variant]="additional.variant()"
       [disabled]="additional.disabled()"
       (click)="additional.action()()"
     >
