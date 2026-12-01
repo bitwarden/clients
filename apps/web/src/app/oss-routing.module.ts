@@ -278,11 +278,6 @@ const routes: Routes = [
             component: LoginSecondaryContentComponent,
             outlet: "secondary",
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
