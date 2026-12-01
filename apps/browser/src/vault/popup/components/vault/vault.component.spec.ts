@@ -28,6 +28,10 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -56,6 +60,8 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialBerryAnchorComponent } from "../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
+import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
@@ -156,6 +162,26 @@ class PremiumTrialChipStubComponent {}
 })
 class PremiumTrialTourStubComponent {
   readonly enabled = input(false);
+}
+
+@Component({
+  selector: "app-premium-trial-chip-popover",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipPopoverStubComponent {
+  readonly show = input(false);
+}
+
+@Component({
+  selector: "app-premium-trial-berry-anchor",
+  standalone: true,
+  template: "<ng-content></ng-content>",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialBerryAnchorStubComponent {
+  readonly berry = input<string>();
 }
 
 @Component({
@@ -345,8 +371,11 @@ describe("VaultComponent", () => {
 
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
 
+  const premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
+
   const billingSvc = {
     hasPremiumFromAnySource$: (_: string) => hasPremiumFromAnySource$,
+    premiumTrial$: (_: string) => premiumTrial$,
   };
 
   const serverSettings$ = new BehaviorSubject<ServerSettings>(new ServerSettings());
@@ -501,6 +530,8 @@ describe("VaultComponent", () => {
           PopOutComponent,
           PremiumTrialChipComponent,
           PremiumTrialTourComponent,
+          PremiumTrialChipPopoverComponent,
+          PremiumTrialBerryAnchorComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -523,6 +554,8 @@ describe("VaultComponent", () => {
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
           PremiumTrialTourStubComponent,
+          PremiumTrialChipPopoverStubComponent,
+          PremiumTrialBerryAnchorStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -1415,6 +1448,76 @@ describe("VaultComponent", () => {
     }));
   });
 
+  describe("empty vault for a reverse Premium trial", () => {
+    const byTestId = (fixture: ComponentFixture<VaultComponent>, id: string) =>
+      fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
+
+    function renderEmptyVault(trial: PremiumTrial | null) {
+      premiumTrial$.next(trial);
+      (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(true);
+      const fixture = TestBed.createComponent(VaultComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    afterEach(() => {
+      premiumTrial$.next(null);
+      (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(false);
+    });
+
+    it("asks a user in a running trial to import, with the trial's wording", fakeAsync(() => {
+      const fixture = renderEmptyVault({
+        endDate: new Date("2027-01-31T08:30:00.000Z"),
+        status: PremiumTrialStatus.Active,
+        daysRemaining: 30,
+      });
+
+      expect(byTestId(fixture, "premium-trial-empty-vault-body")).not.toBeNull();
+      expect(byTestId(fixture, "premium-trial-import-items")).not.toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain("emptyVaultDescription");
+      flush();
+    }));
+
+    it("opens the importer from the trial's Import items button", fakeAsync(() => {
+      configSvc.getFeatureFlag.mockResolvedValue(false);
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      const fixture = renderEmptyVault({
+        endDate: new Date("2027-01-31T08:30:00.000Z"),
+        status: PremiumTrialStatus.Active,
+        daysRemaining: 30,
+      });
+
+      byTestId(fixture, "premium-trial-import-items").nativeElement.click();
+      tick();
+
+      expect(navigate).toHaveBeenCalledWith(["/import"]);
+      flush();
+    }));
+
+    it.each([
+      ["has no trial", null],
+      [
+        "has a trial that ended",
+        {
+          endDate: new Date("2026-11-01T08:30:00.000Z"),
+          status: PremiumTrialStatus.Ended,
+          daysRemaining: 0,
+        } as PremiumTrial,
+      ],
+    ])(
+      "keeps the usual empty vault for a user who %s",
+      fakeAsync((_: string, trial: PremiumTrial | null) => {
+        const fixture = renderEmptyVault(trial);
+
+        expect(byTestId(fixture, "premium-trial-import-items")).toBeNull();
+        expect(fixture.nativeElement.textContent).toContain("emptyVaultDescription");
+        flush();
+      }),
+    );
+  });
+
   describe("NewExperienceDialog", () => {
     function initVault() {
       const fixture = TestBed.createComponent(VaultComponent);
@@ -1508,6 +1611,51 @@ describe("VaultComponent", () => {
       expect(tourEnabled()).toBe(true);
       flush();
     }));
+
+    describe("after the trial welcome", () => {
+      const popoverShown = (fixture: ComponentFixture<VaultComponent>) =>
+        fixture.debugElement
+          .query(By.directive(PremiumTrialChipPopoverStubComponent))
+          .componentInstance.show() as boolean;
+
+      function initVaultWithFixture() {
+        const fixture = TestBed.createComponent(VaultComponent);
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        return fixture;
+      }
+
+      it("points at the trial chip when the welcome is closed without a choice", fakeAsync(() => {
+        premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+        const fixture = initVaultWithFixture();
+
+        expect(popoverShown(fixture)).toBe(true);
+        flush();
+      }));
+
+      it.each([PremiumTrialWelcomeResult.ImportItems, PremiumTrialWelcomeResult.AddItem])(
+        "does not point at the chip when the user chose %s",
+        fakeAsync((choice: PremiumTrialWelcomeResult) => {
+          configSvc.getFeatureFlag.mockResolvedValue(false);
+          jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+          premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(choice);
+
+          const fixture = initVaultWithFixture();
+
+          expect(popoverShown(fixture)).toBe(false);
+          flush();
+        }),
+      );
+
+      it("does not point at the chip on an open that did not show the welcome", fakeAsync(() => {
+        const fixture = initVaultWithFixture();
+
+        expect(popoverShown(fixture)).toBe(false);
+        flush();
+      }));
+    });
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);

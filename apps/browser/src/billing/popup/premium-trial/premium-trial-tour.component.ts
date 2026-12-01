@@ -24,6 +24,7 @@ import {
 } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { findAnchor } from "./find-anchor";
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { PremiumTrialTourService } from "./premium-trial-tour.service";
 
@@ -59,10 +60,6 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
     position: "above-center",
   },
 };
-
-/** How long to wait for the element a coach mark points at, such as the first item in the list. */
-const ANCHOR_WAIT_MS = 2000;
-const ANCHOR_POLL_MS = 100;
 
 /**
  * Shows the coach mark for the stop of the reverse Premium trial tour that is due, pointing at
@@ -166,7 +163,8 @@ export class PremiumTrialTourComponent {
     if (this.coachmarkService.isRunning()) {
       return;
     }
-    const anchor = await this.findAnchor(TOUR_STOPS[stop].anchorSelector);
+    // The item list loads after the page does, so the anchor may take a moment to appear.
+    const anchor = await findAnchor(this.document, TOUR_STOPS[stop].anchorSelector);
     if (anchor == null) {
       return;
     }
@@ -182,17 +180,5 @@ export class PremiumTrialTourComponent {
 
   protected close(): void {
     this.popoverRef()?.close();
-  }
-
-  /** The element may not be rendered yet: the item list loads after the page does. */
-  private async findAnchor(selector: string): Promise<HTMLElement | null> {
-    for (let waited = 0; waited <= ANCHOR_WAIT_MS; waited += ANCHOR_POLL_MS) {
-      const anchor = this.document.querySelector<HTMLElement>(selector);
-      if (anchor != null) {
-        return anchor;
-      }
-      await new Promise((resolve) => setTimeout(resolve, ANCHOR_POLL_MS));
-    }
-    return null;
   }
 }

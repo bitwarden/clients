@@ -7,7 +7,10 @@ import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@s
 import { BehaviorSubject, of, EMPTY } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
-import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialChipBerry,
+  PremiumTrialEndPromptService,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm/angular";
@@ -28,6 +31,10 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -81,6 +88,10 @@ import {
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
+import {
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+} from "../../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
@@ -345,6 +356,13 @@ type StoryArgs = {
    * prior interaction recorded in state.
    */
   showAtRiskSecuredBanner?: boolean;
+  /**
+   * Puts the user in a reverse Premium trial that has just been welcomed: the chip shows with its
+   * teal dot, and an empty vault asks for an import.
+   */
+  premiumTrial?: boolean;
+  /** With `premiumTrial`: the welcome was closed without a choice, so the chip's popover opens. */
+  premiumTrialWelcomeClosed?: boolean;
 };
 
 /** Avoids constructing the real service, which needs OrganizationService/CollectionService/etc. */
@@ -430,6 +448,13 @@ const buildAtRiskTasks = (args: StoryArgs) => {
     ),
     completed: [] as SecurityTask[],
   };
+};
+
+/** Day 1 of a reverse Premium trial. A fixed date keeps the stories identical from run to run. */
+const STORY_PREMIUM_TRIAL: PremiumTrial = {
+  endDate: new Date("2027-01-31T08:30:00.000Z"),
+  status: PremiumTrialStatus.Active,
+  daysRemaining: 30,
 };
 
 const buildProviders = (args: StoryArgs) => {
@@ -673,21 +698,42 @@ const buildProviders = (args: StoryArgs) => {
       useValue: {
         hasPremiumFromAnySource$: () => of(false),
         hasPremiumFromPaidOrOrganization$: () => of(false),
-        // Read by the trial chip in the header. No trial, so the chip renders nothing.
-        premiumTrial$: () => of(null),
+        // Read by the trial chip in the header, and by the empty vault. Without a trial the chip
+        // renders nothing.
+        premiumTrial$: () => of(args.premiumTrial ? STORY_PREMIUM_TRIAL : null),
       },
     },
     // The trial chip in the header gets this from the app's root injector.
     { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
-    // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
+    // Opens a dialog when a reverse Premium trial ends; the stories' trial has not ended.
     {
       provide: PremiumTrialEndPromptService,
-      useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+      useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(!!args.premiumTrial) },
     },
-    // Welcomes a new reverse Premium trial user once; the stories have no trial.
+    // Welcomes a new reverse Premium trial user once. `null` is a welcome closed without a choice.
     {
       provide: PremiumTrialWelcomeService,
-      useValue: { conditionallyOpen: async (): Promise<undefined> => undefined },
+      useValue: {
+        conditionallyOpen: async (): Promise<null | undefined> =>
+          args.premiumTrialWelcomeClosed ? null : undefined,
+      },
+    },
+    // The trial's teal dots: on the chip and "Import items" once the welcome has been shown.
+    {
+      provide: PremiumTrialBerryService,
+      useValue: {
+        visible$: () =>
+          of(
+            new Set<PremiumTrialBerry>(
+              args.premiumTrial ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
+            ),
+          ),
+        clear: async (): Promise<void> => {},
+      },
+    },
+    {
+      provide: PremiumTrialChipBerry,
+      useValue: { visible$: () => of(!!args.premiumTrial), clear: async (): Promise<void> => {} },
     },
     // Shows the trial tour's coach marks; the stories have no trial, so no stop is ever due.
     {
@@ -788,6 +834,13 @@ const buildProviders = (args: StoryArgs) => {
           yourVaultIsEmpty: "Your vault is empty",
           emptyVaultDescription: "Add an item to get started protecting your accounts.",
           newLogin: "New login",
+          // Reverse Premium trial
+          premiumTrialDaysRemaining: "__$1__ days",
+          premiumTrialEmptyVaultBody:
+            "Add logins, IDs, cards, and other items to get started using Premium features.",
+          premiumTrialExploreAnytimeTitle: "Explore Premium anytime",
+          premiumTrialExploreAnytimeBody:
+            "Open your trial anytime from here to see everything that's included.",
           // No-results state
           noItemsMatchSearch: "No items match your search",
           clearFiltersOrTryAnother: "Clear filters or try another search term",
@@ -994,6 +1047,19 @@ const buildStory = (args: StoryArgs): Story => ({
 export const Populated: Story = buildStory({});
 
 export const EmptyVault: Story = buildStory({ emptyVault: true });
+
+/**
+ * A user in a reverse Premium trial with nothing in their vault is asked to import, since the
+ * trial's tour of premium features starts from an import. The chip and the button carry teal dots.
+ */
+export const EmptyVaultInPremiumTrial: Story = buildStory({ emptyVault: true, premiumTrial: true });
+
+/** The same user after closing the trial welcome without choosing: a popover points at the chip. */
+export const EmptyVaultAfterPremiumTrialWelcome: Story = buildStory({
+  emptyVault: true,
+  premiumTrial: true,
+  premiumTrialWelcomeClosed: true,
+});
 
 /** A search term is active and matched nothing. With the flag on the table stays mounted. */
 export const NoSearchResults: Story = buildStory({

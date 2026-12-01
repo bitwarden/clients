@@ -49,6 +49,7 @@ import { InternalOrganizationServiceAbstraction } from "@bitwarden/common/admin-
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumTrialStatus } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -88,6 +89,8 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialBerryAnchorComponent } from "../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
+import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
@@ -147,6 +150,8 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupHeaderComponent,
     PopOutComponent,
     PremiumTrialChipComponent,
+    PremiumTrialBerryAnchorComponent,
+    PremiumTrialChipPopoverComponent,
     PremiumTrialTourComponent,
     CurrentAccountComponent,
     StatusLockupComponent,
@@ -326,6 +331,18 @@ export class VaultComponent implements OnInit, OnDestroy {
    * waits for it, so a coach mark does not open underneath a prompt.
    */
   protected readonly firstRunPromptsOpened = signal(false);
+
+  /** Set when the trial welcome is closed without a choice, which brings in the chip's popover. */
+  protected readonly explorePremiumAnytime = signal(false);
+
+  /** A user in a running reverse Premium trial gets the trial's own empty-vault prompt. */
+  protected readonly inPremiumTrial = toSignal(
+    this.activeUserId$.pipe(
+      switchMap((userId) => this.billingAccountService.premiumTrial$(userId)),
+      map((trial) => trial?.status === PremiumTrialStatus.Active),
+    ),
+    { initialValue: false },
+  );
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */
@@ -582,6 +599,9 @@ export class VaultComponent implements OnInit, OnDestroy {
       await this.router.navigate(["/add-cipher"], {
         queryParams: { type: CipherType.Login.toString() },
       });
+    } else {
+      // Closed without choosing: point out where the trial can be found again.
+      this.explorePremiumAnytime.set(true);
     }
     return true;
   }
