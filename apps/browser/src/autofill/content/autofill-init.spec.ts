@@ -78,6 +78,19 @@ describe("AutofillInit", () => {
       );
     });
 
+    it("removes the extension message listener on pagehide", () => {
+      jest.spyOn(EventSecurity, "isEventTrusted").mockReturnValue(true);
+      autofillInit.init();
+
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+      expect(chrome.runtime.onMessage.removeListener).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+      expect(chrome.runtime.onMessage.removeListener).toHaveBeenCalledWith(
+        autofillInit["handleExtensionMessage"],
+      );
+    });
+
     it("registers the contextmenu listener", () => {
       jest.spyOn(document, "addEventListener");
 

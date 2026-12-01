@@ -73,7 +73,11 @@ document.addEventListener("contextmenu", (event) => {
 
 // Runs when a context menu item this script backs is clicked: 'Copy Custom
 // Field Name', or webmapper's selector-capture items.
-chrome.runtime.onMessage.addListener((event, sender, sendResponse) => {
+const handleExtensionMessage = (
+  event: any,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response?: any) => void,
+) => {
   if (event.command === "getClickedElement") {
     const identifier = getClickedElementIdentifier();
     if (sendResponse) {
@@ -101,5 +105,15 @@ chrome.runtime.onMessage.addListener((event, sender, sendResponse) => {
   if (event.command === WebmapperCommand.GetContainerCandidates) {
     sendResponse(buildContainerCandidates(webmapperTarget, event.fieldSelectors ?? []));
     return true;
+  }
+};
+
+chrome.runtime.onMessage.addListener(handleExtensionMessage);
+
+// Safari keeps the page in memory while a runtime.onMessage listener is registered
+// https://bugs.webkit.org/show_bug.cgi?id=325706
+window.addEventListener("pagehide", (event) => {
+  if (EventSecurity.isEventTrusted(event) && !event.persisted) {
+    chrome.runtime.onMessage.removeListener(handleExtensionMessage);
   }
 });

@@ -270,7 +270,20 @@ class AutofillInit implements AutofillInitInterface {
   private setupExtensionMessageListeners() {
     chrome.runtime.onMessage.addListener(this.handleExtensionMessage);
     globalThis.document.addEventListener("contextmenu", this.handleContextMenuClick);
+    globalThis.addEventListener("pagehide", this.handlePageHide);
   }
+
+  /**
+   * Removes the extension message listener when the page is discarded.
+   * @see https://bugs.webkit.org/show_bug.cgi?id=325706
+   *
+   * @param event - The pagehide event.
+   */
+  private readonly handlePageHide = (event: PageTransitionEvent) => {
+    if (EventSecurity.isEventTrusted(event) && !event.persisted) {
+      chrome.runtime.onMessage.removeListener(this.handleExtensionMessage);
+    }
+  };
 
   /**
    * Saves a local copy of the last element that was clicked to create the context menu.
@@ -337,6 +350,7 @@ class AutofillInit implements AutofillInitInterface {
   destroy() {
     this.stopMonitoring();
     globalThis.document.removeEventListener("contextmenu", this.handleContextMenuClick);
+    globalThis.removeEventListener("pagehide", this.handlePageHide);
     chrome.runtime.onMessage.removeListener(this.handleExtensionMessage);
     this.lastContextMenuClickedElement = null;
     this.autofillOverlayContentService?.destroy();

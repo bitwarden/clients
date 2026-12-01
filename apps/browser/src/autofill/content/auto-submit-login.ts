@@ -14,6 +14,7 @@ import {
   elementIsTypeSubmitElement,
   sendExtensionMessage,
 } from "../utils";
+import { EventSecurity } from "../utils/event-security";
 import { getSubmitButtonKeywordsSet } from "../utils/qualification";
 
 (function (globalContext) {
@@ -35,6 +36,14 @@ import { getSubmitButtonKeywordsSet } from "../utils/qualification";
    * Initializes the auto-submit workflow with a delay to ensure that all page content is loaded.
    */
   function init() {
+    // Safari keeps the page in memory while a runtime.onMessage listener is registered
+    // https://bugs.webkit.org/show_bug.cgi?id=325706
+    globalContext.addEventListener("pagehide", (event) => {
+      if (EventSecurity.isEventTrusted(event) && !event.persisted) {
+        chrome.runtime.onMessage.removeListener(handleExtensionMessage);
+      }
+    });
+
     const triggerOnPageLoad = () => setAutoSubmitLoginTimeout(250);
     if (globalContext.document.readyState === "complete") {
       triggerOnPageLoad();

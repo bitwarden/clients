@@ -1,5 +1,6 @@
 import { AutofillerCommand, AutofillMessageCommand } from "../enums/autofill-message.enums";
 import { setupExtensionDisconnectAction } from "../utils";
+import { EventSecurity } from "../utils/event-security";
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", loadAutofiller);
@@ -75,5 +76,13 @@ function loadAutofiller() {
   function setupExtensionEventListeners() {
     setupExtensionDisconnectAction(handleExtensionDisconnect);
     chrome.runtime.onMessage.addListener(handleExtensionMessage);
+
+    // Safari keeps the page in memory while a runtime.onMessage listener is registered
+    // https://bugs.webkit.org/show_bug.cgi?id=325706
+    window.addEventListener("pagehide", (event) => {
+      if (EventSecurity.isEventTrusted(event) && !event.persisted) {
+        chrome.runtime.onMessage.removeListener(handleExtensionMessage);
+      }
+    });
   }
 }
