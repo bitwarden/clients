@@ -1,11 +1,13 @@
 import { OverlayContainer } from "@angular/cdk/overlay";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -19,7 +21,11 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { LogService } from "@bitwarden/logging";
 import { ShareLinkService } from "@bitwarden/tools-share";
-import { CopyCipherFieldService, VaultCopyButtonsService } from "@bitwarden/vault";
+import {
+  ARCHIVE_NUDGE_OPTIONS,
+  CopyCipherFieldService,
+  VaultCopyButtonsService,
+} from "@bitwarden/vault";
 
 import { VaultCipherRowComponent } from "./vault-cipher-row.component";
 
@@ -42,9 +48,11 @@ describe("VaultCipherRowComponent", () => {
   let fixture: ComponentFixture<VaultCipherRowComponent<CipherViewLike>>;
   let overlayContainer: OverlayContainer;
   let showQuickCopyActions$: BehaviorSubject<boolean>;
+  let upgradePathsFlag: boolean;
 
   beforeEach(async () => {
     showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
+    upgradePathsFlag = false;
 
     await TestBed.configureTestingModule({
       imports: [VaultCipherRowComponent],
@@ -56,13 +64,20 @@ describe("VaultCipherRowComponent", () => {
         { provide: AccountService, useValue: mock<AccountService>() },
         { provide: CipherService, useValue: mock<CipherService>() },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
         {
           provide: BillingAccountProfileStateService,
           useValue: mock<BillingAccountProfileStateService>(),
         },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(true)) },
+          useValue: {
+            getFeatureFlag$: jest
+              .fn()
+              .mockImplementation((flag: FeatureFlag) =>
+                of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : true),
+              ),
+          },
         },
         {
           provide: EnvironmentService,
@@ -161,6 +176,85 @@ describe("VaultCipherRowComponent", () => {
 
       const content = openOptionsMenuAndGetContent();
       expect(content).not.toContain("appcopyfield");
+    });
+  });
+
+  describe("archive upgrade", () => {
+    let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+    let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+    let emitted: jest.SpyInstance;
+
+    const render = () => {
+      fixture = TestBed.createComponent(VaultCipherRowComponent);
+      fixture.componentRef.setInput("cipher", createLoginCipher());
+      fixture.componentRef.setInput("disabled", false);
+      fixture.componentRef.setInput("userCanArchive", false);
+      emitted = jest.spyOn(fixture.componentInstance["onEvent"], "emit");
+    };
+
+    const clickArchiveUpgrade = () => {
+      openOptionsMenuAndGetContent();
+      const archiveUpgrade = Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLButtonElement>("button"),
+      ).find((button) => button.querySelector("app-premium-badge"));
+      expect(archiveUpgrade).toBeTruthy();
+
+      archiveUpgrade!.click();
+    };
+
+    beforeEach(() => {
+      Object.assign(TestBed.inject(AccountService), { activeAccount$: of(null) });
+      premiumUpgradeNudgeService = TestBed.inject(
+        PremiumUpgradeNudgeService,
+      ) as MockProxy<PremiumUpgradeNudgeService>;
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+      premiumUpgradePromptService = TestBed.inject(
+        PremiumUpgradePromptService,
+      ) as MockProxy<PremiumUpgradePromptService>;
+    });
+
+    it("prompts from the badge with feature-based upgrade paths off", () => {
+      render();
+
+      clickArchiveUpgrade();
+
+      expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    it("opens the archive nudge with feature-based upgrade paths on", () => {
+      upgradePathsFlag = true;
+      render();
+
+      clickArchiveUpgrade();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        ARCHIVE_NUDGE_OPTIONS,
+      );
+      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    });
+
+    it("archives the item when the nudge reports Premium", async () => {
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+      render();
+
+      await fixture.componentInstance["onArchiveUpgrade"]();
+
+      expect(emitted).toHaveBeenCalledWith({
+        type: "archive",
+        items: [fixture.componentInstance["cipher"]()],
+      });
+    });
+
+    it("does not archive the item when the nudge is shown", async () => {
+      render();
+
+      await fixture.componentInstance["onArchiveUpgrade"]();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        ARCHIVE_NUDGE_OPTIONS,
+      );
+      expect(emitted).not.toHaveBeenCalled();
     });
   });
 

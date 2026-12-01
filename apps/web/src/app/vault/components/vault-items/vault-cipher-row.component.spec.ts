@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
@@ -12,8 +12,13 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
+import {
+  Environment,
+  EnvironmentService,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -27,6 +32,7 @@ import { IconButtonModule, MenuModule } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 import { ShareLinkMenuItemDirective, ShareLinkService } from "@bitwarden/tools-share";
 import {
+  ARCHIVE_NUDGE_OPTIONS,
   CopyCipherFieldService,
   OrganizationNameBadgeComponent,
   VaultCopyButtonsService,
@@ -66,8 +72,14 @@ describe("VaultCipherRowComponent", () => {
   let component: VaultCipherRowComponent<CipherViewLike>;
   let fixture: ComponentFixture<VaultCipherRowComponent<CipherViewLike>>;
   let overlayContainer: OverlayContainer;
+  let upgradePathsFlag: boolean;
+
+  const getFeatureFlag$ = (flag: FeatureFlag) =>
+    of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : false);
 
   beforeEach(async () => {
+    upgradePathsFlag = false;
+
     await TestBed.configureTestingModule({
       declarations: [VaultCipherRowComponent],
       imports: [
@@ -96,9 +108,10 @@ describe("VaultCipherRowComponent", () => {
         { provide: AccountService, useValue: mock<AccountService>() },
         { provide: CipherService, useValue: mock<CipherService>() },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(false)) },
+          useValue: { getFeatureFlag$: jest.fn().mockImplementation(getFeatureFlag$) },
         },
         {
           provide: BillingAccountProfileStateService,
@@ -227,6 +240,92 @@ describe("VaultCipherRowComponent", () => {
     });
   });
 
+  describe("archive upgrade", () => {
+    let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+    let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+    let emitted: jest.SpyInstance;
+
+    const clickArchiveUpgrade = () => {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]').click();
+      fixture.detectChanges();
+
+      const archiveUpgrade = Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLButtonElement>("button"),
+      ).find((button) => button.querySelector("app-premium-badge"));
+      expect(archiveUpgrade).toBeTruthy();
+
+      archiveUpgrade!.click();
+    };
+
+    beforeEach(() => {
+      // A full row renders the item icon and the badge's `*appNotPremium`, which read these.
+      Object.assign(TestBed.inject(EnvironmentService), {
+        environment$: of(mock<Environment>({ getIconsUrl: () => "" })),
+      });
+      Object.assign(TestBed.inject(AccountService), { activeAccount$: of(null) });
+
+      const cipher = new CipherView();
+      cipher.id = "cipher-1";
+      cipher.name = "Login";
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      cipher.deletedDate = null;
+      cipher.archivedDate = null;
+
+      component.cipher = cipher;
+      component.disabled = false;
+      component.userCanArchive = false;
+
+      premiumUpgradeNudgeService = TestBed.inject(
+        PremiumUpgradeNudgeService,
+      ) as MockProxy<PremiumUpgradeNudgeService>;
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+      premiumUpgradePromptService = TestBed.inject(
+        PremiumUpgradePromptService,
+      ) as MockProxy<PremiumUpgradePromptService>;
+      emitted = jest.spyOn(component.onEvent, "emit");
+    });
+
+    it("prompts from the badge with feature-based upgrade paths off", () => {
+      clickArchiveUpgrade();
+
+      expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    it("opens the archive nudge with feature-based upgrade paths on", () => {
+      upgradePathsFlag = true;
+      fixture = TestBed.createComponent(VaultCipherRowComponent);
+      fixture.componentInstance.cipher = component.cipher;
+      fixture.componentInstance.userCanArchive = false;
+
+      clickArchiveUpgrade();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        ARCHIVE_NUDGE_OPTIONS,
+      );
+      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    });
+
+    it("archives the item when the nudge reports Premium", async () => {
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+      await component["onArchiveUpgrade"]();
+
+      expect(emitted).toHaveBeenCalledWith({ type: "archive", items: [component.cipher] });
+    });
+
+    it("does not archive the item when the nudge is shown", async () => {
+      await component["onArchiveUpgrade"]();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        ARCHIVE_NUDGE_OPTIONS,
+      );
+      expect(emitted).not.toHaveBeenCalled();
+    });
+  });
+
   describe("showAssignToCollections", () => {
     let archivedCipher: CipherView;
 
@@ -339,9 +438,10 @@ describe("VaultCipherRowComponent", () => {
           { provide: AccountService, useValue: mock<AccountService>() },
           { provide: CipherService, useValue: mock<CipherService>() },
           { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+          { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
           {
             provide: ConfigService,
-            useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(false)) },
+            useValue: { getFeatureFlag$: jest.fn().mockImplementation(getFeatureFlag$) },
           },
           {
             provide: BillingAccountProfileStateService,
