@@ -139,6 +139,7 @@ apps/web/src/app/core                  @bitwarden/team-platform-dev
 apps/web/src/app/shared                @bitwarden/team-platform-dev
 apps/web/src/translation-constants.ts  @bitwarden/team-platform-dev
 # Workflows
+.github/workflows/auto-label-pr-sdlc.yml                @bitwarden/team-platform-dev
 .github/workflows/automatic-issue-responses.yml         @bitwarden/team-platform-dev
 .github/workflows/automatic-pull-request-responses.yml  @bitwarden/team-platform-dev
 .github/workflows/build-browser-target.yml              @bitwarden/team-platform-dev
