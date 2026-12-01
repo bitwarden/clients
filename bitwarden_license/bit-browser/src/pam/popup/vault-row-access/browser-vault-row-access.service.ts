@@ -35,6 +35,7 @@ import {
 } from "@bitwarden/bit-pam";
 import {
   AccessBadgeTickerService,
+  AccessRequestCancelService,
   ExtendLeaseDialogComponent,
 } from "@bitwarden/bit-pam-components";
 import { VaultRowSubtitle } from "@bitwarden/browser/vault/popup/components/vault/vault-row-slots/vault-row-subtitle.token";
@@ -63,7 +64,7 @@ const SUBTITLE_SEPARATOR = " • ";
 
 /**
  * The status each popup vault row shows for a privileged-control item, off the SDK's badge
- * ranking, and the request, start, extend and end actions its overflow menu offers. Binds
+ * ranking, and the request, start, cancel, extend and end actions its overflow menu offers. Binds
  * `VAULT_ROW_SUBTITLE` and backs `VAULT_ROW_ICON` and `VAULT_ROW_ACTIONS`. Nothing is reported until
  * the member is known to be licensed.
  */
@@ -78,6 +79,7 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
   private readonly accessRequestSdkService = inject(AccessRequestSdkService);
   private readonly accessLeaseSdkService = inject(AccessLeaseSdkService);
   private readonly accessRefreshService = inject(AccessRefreshService);
+  private readonly accessRequestCancelService = inject(AccessRequestCancelService);
   private readonly ticker = inject(AccessBadgeTickerService);
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
@@ -135,13 +137,18 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
           );
     return combineLatest([this.pamEnabled$, unlicensed$, governed$]).pipe(
       distinctUntilChanged(([a, b, c], [d, e, f]) => a === d && b === e && c === f),
-      switchMap(([enabled, unlicensed, governed]) =>
-        !enabled || unlicensed || !governed
-          ? of(null)
-          : this.rowState
-              .state$(cipherId)
-              .pipe(switchMap((state) => this.toStatus$(cipherId, state))),
-      ),
+      switchMap(([enabled, unlicensed, governed]) => {
+        if (!enabled || !governed) {
+          return of(null);
+        }
+        if (unlicensed) {
+          // A member without a license can't request, but the row still has to read as privileged.
+          return of(restricted ? this.unlicensedStatus() : null);
+        }
+        return this.rowState
+          .state$(cipherId)
+          .pipe(switchMap((state) => this.toStatus$(cipherId, state)));
+      }),
       tap((status) => this.record(cipherId, status)),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
@@ -164,7 +171,8 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
 
   /**
    * The row menu's access actions: Request access (disabled unless requestable) or Start access on
-   * a gated row, Extend and End access while active. Each reads the status its row last reported.
+   * a gated row, Cancel request while a request is pending or approved but not started, Extend and
+   * End access while active. Each reads the status its row last reported.
    */
   rowActions(): readonly VaultItemsTableRowAction<CipherViewLike>[] {
     const statusOf = (cipher: CipherViewLike) => this.reportedStatus(cipher);
@@ -188,6 +196,16 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
         },
         disabled: (cipher) => statusOf(cipher)?.kind !== "request",
         run: (cipher) => this.requestAccess(cipher),
+      },
+      {
+        id: "pamCancelRequest",
+        label: this.i18nService.t("pendingStateCancelRequest"),
+        icon: "bwi-close",
+        show: (cipher) => {
+          const kind = statusOf(cipher)?.kind;
+          return gated(cipher) && (kind === "pending" || kind === "ready");
+        },
+        run: (cipher) => this.cancelRequest(cipher),
       },
       {
         id: "pamExtendAccess",
@@ -282,6 +300,15 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
     return of(this.staticStatus(badge));
   }
 
+  /** A gated item the member has no license to request: the lock, labelled just "Privileged". */
+  private unlicensedStatus(): VaultRowAccessStatus {
+    return {
+      kind: "unavailable",
+      label: this.i18nService.t("pamAccessBadgePrivileged"),
+      canExtend: false,
+    };
+  }
+
   private staticStatus(badge: Exclude<AccessBadgeState, { kind: "active" }>): VaultRowAccessStatus {
     const status = (kind: VaultRowAccessStatus["kind"], key: string): VaultRowAccessStatus => ({
       kind,
@@ -323,16 +350,13 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
     );
   }
 
-  /** Whole hours ("8h"), then minutes ("14m"), then "<1m": a row needs no finer than a minute. */
+  /** Hours and minutes ("1h 59m", "8h"), then minutes ("14m"), then "<1m": a row needs no finer than a minute. */
   private countdownLabel(locale: string, remainingMs: number): string {
     if (remainingMs < 60_000) {
       return this.i18nService.t("pamAccessBadgeLessThanMinuteLeft");
     }
     const totalMinutes = Math.ceil(remainingMs / 60_000);
-    const duration =
-      totalMinutes < 60
-        ? formatRemaining(locale, totalMinutes * 60_000)
-        : formatRemaining(locale, Math.floor(totalMinutes / 60) * 3_600_000);
+    const duration = formatRemaining(locale, totalMinutes * 60_000);
     return this.i18nService.t("pamAccessBadgeTimeLeft", duration);
   }
 
@@ -374,6 +398,14 @@ export class BrowserVaultRowAccessService implements VaultRowSubtitle {
       });
       this.rowState.invalidate(cipherId);
     }
+  }
+
+  /** The shared cancel flow confirms, toasts the outcome and announces the change. */
+  async cancelRequest(cipher: CipherViewLike): Promise<void> {
+    if (cipher.id == null) {
+      return;
+    }
+    await this.accessRequestCancelService.cancelOutstandingRequest(String(cipher.id));
   }
 
   /** A denied extension resolves rather than throws, so the returned status picks the toast. */
