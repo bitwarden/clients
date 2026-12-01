@@ -376,7 +376,10 @@ describe("VaultComponent", () => {
       providers: [
         provideNoopAnimations(),
         // Opens a dialog when a reverse Premium trial ends; not under test here.
-        { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$: EMPTY } },
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+        },
         { provide: VaultPopupItemsService, useValue: itemsSvc },
         { provide: VaultPopupListFiltersService, useValue: filtersSvc },
         {

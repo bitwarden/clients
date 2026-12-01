@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Subscription } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -10,41 +10,66 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
 
 import {
-  PREMIUM_TRIAL_END_PROMPT_SHOWN,
+  PREMIUM_TRIAL_END_ACKNOWLEDGED,
+  PREMIUM_TRIAL_REMINDER_SHOWN,
   PremiumTrialEndPromptService,
 } from "./premium-trial-end-prompt.service";
-import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
+import {
+  PremiumTrialEndedDialogComponent,
+  PremiumTrialEndedResult,
+} from "./premium-trial-ended-dialog.component";
+import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
+import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
 
 describe("PremiumTrialEndPromptService", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
-  const endDate = new Date("2027-01-31T08:30:00.000Z");
-  const activeTrial: PremiumTrial = {
-    endDate,
+  const DAY = 24 * 60 * 60 * 1000;
+
+  const activeTrial = (daysRemaining: number): PremiumTrial => ({
+    endDate: new Date(Date.now() + daysRemaining * DAY),
     status: PremiumTrialStatus.Active,
-    daysRemaining: 1,
-  };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+    daysRemaining,
+  });
+  const endedTrial = (daysAgo: number): PremiumTrial => ({
+    endDate: new Date(Date.now() - daysAgo * DAY),
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+  });
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let stateProvider: FakeStateProvider;
   let dialogService: MockProxy<DialogService>;
   let sut: PremiumTrialEndPromptService;
-  let subscription: Subscription;
+  let subscription: Subscription | undefined;
 
-  /** Lets the state write and the dialog call, which follow the trial emission, finish. */
+  /** Lets the state writes and dialog calls that follow a trial emission finish. */
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  const shown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_PROMPT_SHOWN);
+  const acknowledged = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_ACKNOWLEDGED);
+  const reminderShown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_REMINDER_SHOWN);
+
+  /** Makes every dialog close at once with the given result. */
+  const dialogsCloseWith = (result: unknown) =>
+    dialogService.open.mockReturnValue({ closed: of(result) } as DialogRef<unknown>);
+
+  const opened = (component: unknown) =>
+    dialogService.open.mock.calls.filter(([c]) => c === component).length;
+
+  const watch = async () => {
+    subscription = sut.promptWhenTrialEnds$.subscribe();
+    await settle();
+  };
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(null);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     dialogService = mock<DialogService>();
+    dialogsCloseWith(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -62,56 +87,146 @@ describe("PremiumTrialEndPromptService", () => {
 
   afterEach(() => subscription?.unsubscribe());
 
-  it("shows the prompt when the account's trial has ended", async () => {
-    trial$.next(endedTrial);
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
+  describe("reminder", () => {
+    it.each([5, 4, 3])("reminds the user with %i days left", async (daysRemaining) => {
+      trial$.next(activeTrial(daysRemaining));
+      await watch();
 
-    expect(dialogService.open).toHaveBeenCalledWith(PremiumTrialEndedDialogComponent);
+      expect(dialogService.open).toHaveBeenCalledWith(PremiumTrialReminderDialogComponent, {
+        data: { daysRemaining },
+      });
+    });
+
+    it.each([
+      ["more than 5 days are left", 6],
+      // In the last two days the trial hub carries the message instead.
+      ["2 days are left", 2],
+      ["1 day is left", 1],
+    ])("does not remind the user when %s", async (_, daysRemaining) => {
+      trial$.next(activeTrial(daysRemaining));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("reminds the user only once on a device", async () => {
+      trial$.next(activeTrial(5));
+      await watch();
+      trial$.next(activeTrial(4));
+      await settle();
+      subscription?.unsubscribe();
+      await watch();
+
+      expect(opened(PremiumTrialReminderDialogComponent)).toBe(1);
+      expect(await firstValueFrom(reminderShown().state$)).toBe(true);
+    });
   });
 
-  it("shows the prompt when the trial ends while the app is open", async () => {
-    trial$.next(activeTrial);
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
-    expect(dialogService.open).not.toHaveBeenCalled();
+  describe("trial ended", () => {
+    it.each([0, 3, 6])("shows the prompt %i days after the trial ended", async (daysAgo) => {
+      trial$.next(endedTrial(daysAgo));
+      await watch();
 
-    trial$.next(endedTrial);
-    await settle();
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
 
-    expect(dialogService.open).toHaveBeenCalledTimes(1);
-  });
+    it("does not show the prompt more than 7 days after the trial ended", async () => {
+      trial$.next(endedTrial(8));
+      await watch();
 
-  it("does not show the prompt a second time on the same device", async () => {
-    await shown().update(() => true);
-    trial$.next(endedTrial);
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
 
-    expect(dialogService.open).not.toHaveBeenCalled();
-  });
+    it("shows the prompt when the trial ends while the app is open", async () => {
+      trial$.next(activeTrial(1));
+      await watch();
+      expect(dialogService.open).not.toHaveBeenCalled();
 
-  it("records that the prompt was shown, so reopening the app does not repeat it", async () => {
-    trial$.next(endedTrial);
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
-    subscription.unsubscribe();
+      trial$.next(endedTrial(0));
+      await settle();
 
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
 
-    expect(dialogService.open).toHaveBeenCalledTimes(1);
-  });
+    it("shows the prompt once for each start of the app while the user has not chosen", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      // The same screen is opened again without restarting the app.
+      subscription?.unsubscribe();
+      await watch();
 
-  it.each([
-    ["is still in their trial", activeTrial],
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+      // Closing the prompt without choosing leaves the question open for the next start.
+      expect(await firstValueFrom(acknowledged().state$)).toBeFalsy();
+    });
+
+    it("records the choice of the Free plan and confirms it", async () => {
+      dialogsCloseWith(PremiumTrialEndedResult.DowngradeToFree);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(await firstValueFrom(acknowledged().state$)).toBe(true);
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(1);
+    });
+
+    it("does not confirm the Free plan when the user chooses to keep premium", async () => {
+      dialogsCloseWith(PremiumTrialEndedResult.KeepPremium);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(await firstValueFrom(acknowledged().state$)).toBeFalsy();
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(0);
+    });
+
+    it("does not show the prompt again once the user has chosen the Free plan", async () => {
+      await acknowledged().update(() => true);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
     // Also the case for a user who bought premium or gets it from an organization.
-    ["has no trial to report", null],
-  ])("does not show the prompt to a user who %s", async (_, trial) => {
-    trial$.next(trial);
-    subscription = sut.promptWhenTrialEnds$.subscribe();
-    await settle();
+    it("does not show anything to a user with no trial to report", async () => {
+      trial$.next(null);
+      await watch();
 
-    expect(dialogService.open).not.toHaveBeenCalled();
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("chipVisible$", () => {
+    const visible = () => firstValueFrom(sut.chipVisible$(userId));
+
+    it("is shown during the trial", async () => {
+      trial$.next(activeTrial(25));
+
+      expect(await visible()).toBe(true);
+    });
+
+    it("is shown for 7 days after the trial ends", async () => {
+      trial$.next(endedTrial(6));
+
+      expect(await visible()).toBe(true);
+    });
+
+    it("is hidden once the user has chosen the Free plan", async () => {
+      await acknowledged().update(() => true);
+      trial$.next(endedTrial(1));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden more than 7 days after the trial ended", async () => {
+      trial$.next(endedTrial(8));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden for a user with no trial to report", async () => {
+      trial$.next(null);
+
+      expect(await visible()).toBe(false);
+    });
   });
 });

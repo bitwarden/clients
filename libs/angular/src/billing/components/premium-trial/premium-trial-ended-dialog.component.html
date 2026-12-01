@@ -1,13 +1,30 @@
 <bit-dialog [title]="'premiumTrialEndedTitle' | i18n">
   <div bitDialogContent>
-    <p
-      bitTypography="body2"
-      class="tw-text-muted tw-mt-0 tw-mb-4"
-      data-testid="premium-trial-ended-day"
-    >
-      {{ day }}
+    <p bitTypography="body1" class="tw-mt-0 tw-mb-4" data-testid="premium-trial-ended-body">
+      {{ "premiumTrialEndedBody" | i18n }}
     </p>
-    <p bitTypography="body1" class="tw-m-0">{{ "premiumTrialEndedBody" | i18n }}</p>
+    <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialEndedLoseAccess" | i18n }}</h3>
+    <ul
+      class="tw-list-none tw-p-0 tw-m-0 tw-grid tw-grid-flow-col tw-grid-rows-3 tw-grid-cols-2 tw-gap-2"
+      data-testid="premium-trial-ended-lost-features"
+    >
+      @for (feature of lostFeatures(); track feature.key) {
+        <li bitTypography="body2" class="tw-flex tw-items-center tw-gap-2">
+          <bit-icon [name]="feature.icon" class="tw-text-muted"></bit-icon>
+          {{ feature.key | i18n }}
+        </li>
+      }
+    </ul>
+    @if (verificationCodesWarning(); as warning) {
+      <p
+        bitTypography="helper"
+        class="tw-text-danger tw-mt-4 tw-mb-0 tw-flex tw-items-center tw-gap-2"
+        data-testid="premium-trial-ended-totp-warning"
+      >
+        <bit-icon name="bwi-error"></bit-icon>
+        {{ warning }}
+      </p>
+    }
   </div>
   <ng-container bitDialogFooter>
     <button
@@ -17,16 +34,16 @@
       data-testid="premium-trial-ended-keep-premium"
       (click)="keepPremium()"
     >
-      {{ "premiumTrialKeepPremium" | i18n }}
+      {{ keepPremiumLabel() }}
     </button>
     <button
       type="button"
       bitButton
       buttonType="secondary"
-      bitDialogClose
-      data-testid="premium-trial-ended-not-now"
+      data-testid="premium-trial-ended-downgrade"
+      (click)="downgradeToFree()"
     >
-      {{ "notNow" | i18n }}
+      {{ "premiumTrialEndedDowngrade" | i18n }}
     </button>
   </ng-container>
 </bit-dialog>

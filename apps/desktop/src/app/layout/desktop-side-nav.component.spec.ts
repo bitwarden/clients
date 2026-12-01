@@ -1,12 +1,14 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, map, of } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialChipComponent,
+  PremiumTrialEndPromptService,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
-  BillingAccountProfileStateService,
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -66,11 +68,10 @@ describe("DesktopSideNavComponent", () => {
           useValue: configService,
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
+        // The side nav asks the prompt service whether the chip has anything to show.
         {
-          provide: BillingAccountProfileStateService,
-          useValue: mock<BillingAccountProfileStateService>({
-            premiumTrial$: () => premiumTrial$,
-          }),
+          provide: PremiumTrialEndPromptService,
+          useValue: { chipVisible$: () => premiumTrial$.pipe(map((trial) => trial != null)) },
         },
       ],
     })
@@ -150,7 +151,7 @@ describe("DesktopSideNavComponent", () => {
     expect(chips()).toHaveLength(1);
   });
 
-  it("keeps the chip after the trial has ended", () => {
+  it("keeps the chip while an ended trial still wants attention", () => {
     premiumTrial$.next({ status: PremiumTrialStatus.Ended } as PremiumTrial);
     fixture.detectChanges();
 

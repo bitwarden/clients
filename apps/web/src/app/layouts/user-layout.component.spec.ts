@@ -216,7 +216,10 @@ describe("UserLayoutComponent", () => {
         },
         { provide: PolicyService, useValue: policyService },
         // Opens a dialog when a reverse Premium trial ends; not under test here.
-        { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$: EMPTY } },
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: SyncService, useValue: mock<SyncService>() },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
