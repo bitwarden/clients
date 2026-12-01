@@ -220,7 +220,8 @@ jobs:
             libs/components/**/*.scss
             libs/components/**/*.css
             libs/components/tailwind.config*.js
-          # preview.tsx imports these; test-locales forbids changing existing strings, so edits never change a snapshot
+          # preview.tsx imports these. test-locales forbids changing existing strings, so only a new key with
+          # different text in a higher-precedence catalog changes a story without retesting it.
           untraced: |
             apps/web/src/locales/en/messages.json
             apps/browser/src/_locales/en/messages.json

@@ -20,12 +20,12 @@ import docJson from "../documentation.json";
 
 setCompodocJson(docJson);
 
-// Keys every Angular client defines (web's text); lib stories using any other key show the ⚠ marker.
-const sharedI18nMessages: LocaleMessages = Object.fromEntries(
-  Object.entries(webMessages as LocaleMessages).filter(
-    ([key]) => key in browserMessages && key in desktopMessages,
-  ),
-);
+// Every client's keys, web's text first, so adding or removing a key in one client doesn't change a story.
+const sharedI18nMessages: LocaleMessages = {
+  ...desktopMessages,
+  ...browserMessages,
+  ...webMessages,
+};
 
 const wrapperDecorator = componentWrapperDecorator((story) => {
   return /*html*/ `
