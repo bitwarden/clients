@@ -166,7 +166,10 @@ describe("DesktopLayoutComponent", () => {
       providers: [
         { provide: I18nService, useValue: i18nService },
         // Opens a dialog when a reverse Premium trial ends; not under test here.
-        { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$: EMPTY } },
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },

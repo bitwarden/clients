@@ -678,7 +678,10 @@ const buildProviders = (args: StoryArgs) => {
     // The trial chip in the header gets this from the app's root injector.
     { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
     // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
-    { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$: EMPTY } },
+    {
+      provide: PremiumTrialEndPromptService,
+      useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+    },
     {
       provide: OrganizationService,
       useValue: { hasOrganizations: () => of(false), memberOrganizations$: () => of([]) },

@@ -103,8 +103,8 @@ describe("PremiumTrialHubComponent", () => {
 
   it.each([
     [30, 1],
-    [26, 5],
-    [1, 30],
+    [25, 5],
+    [3, 27],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -112,6 +112,37 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
       `premiumTrialHubSubtitle:${day}:30`,
+    );
+  });
+
+  it("keeps its usual title while more than two days are left", async () => {
+    trial$.next(trialWith(3));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialHubTitle");
+    expect(fixture.nativeElement.textContent).not.toContain("premiumTrialAlmostOverTitle");
+  });
+
+  it("says the trial is almost over with two days left", async () => {
+    trial$.next(trialWith(2));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitle:28:30:2",
+    );
+  });
+
+  it("uses the one-day wording on the last day", async () => {
+    trial$.next(trialWith(1));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:29:30",
     );
   });
 

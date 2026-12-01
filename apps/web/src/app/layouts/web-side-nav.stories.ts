@@ -4,7 +4,10 @@ import { RouterModule } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { Observable, of } from "rxjs";
 
-import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialEndPromptService,
+  PremiumTrialHubFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -65,6 +68,15 @@ const withTrial = (trial: PremiumTrial | null) =>
           premiumTrial$: (): Observable<PremiumTrial | null> => of(trial),
           hasPremiumFromAnySource$: (): Observable<boolean> => of(trial != null),
           hasPremiumFromPaidOrOrganization$: (): Observable<boolean> => of(false),
+        },
+      },
+      // In production the side nav and the chip ask this service whether the chip has anything to
+      // show; here it is visible whenever there is a trial.
+      {
+        provide: PremiumTrialEndPromptService,
+        useValue: {
+          chipVisible$: (): Observable<boolean> => of(trial != null),
+          openTrialEnded: async (): Promise<void> => {},
         },
       },
     ],

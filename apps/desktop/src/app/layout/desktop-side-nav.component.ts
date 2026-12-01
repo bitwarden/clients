@@ -1,11 +1,13 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { map, of, switchMap } from "rxjs";
+import { of, switchMap } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialChipComponent,
+  PremiumTrialEndPromptService,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { NavigationModule, SideNavService, SideNavVariant } from "@bitwarden/components";
@@ -30,15 +32,17 @@ export class DesktopSideNavComponent {
   protected readonly sideNavService = inject(SideNavService);
 
   private readonly accountService = inject(AccountService);
-  private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
+  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
 
-  /** Whether the active user was given a reverse Premium trial, running or ended. */
+  /**
+   * Whether the trial chip has anything to show: during a reverse Premium trial, and for a few
+   * days after it ends until the user chooses the Free plan.
+   */
   protected readonly hasPremiumTrial = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) =>
-        account ? this.billingAccountProfileStateService.premiumTrial$(account.id) : of(null),
+        account ? this.premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
       ),
-      map((trial) => trial != null),
     ),
     { initialValue: false },
   );

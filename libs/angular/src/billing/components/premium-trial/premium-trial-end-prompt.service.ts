@@ -1,46 +1,81 @@
 import { inject, Injectable } from "@angular/core";
 import {
+  combineLatest,
   distinctUntilChanged,
   EMPTY,
   exhaustMap,
   filter,
+  firstValueFrom,
   from,
   map,
   Observable,
   switchMap,
-  take,
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
+  PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
-import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
+import {
+  PremiumTrialEndedDialogComponent,
+  PremiumTrialEndedResult,
+} from "./premium-trial-ended-dialog.component";
+import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
+import { PREMIUM_TRIAL_ALMOST_OVER_DAYS } from "./premium-trial-hub.component";
+import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
+
+/** The trial-ended prompt and chip are shown on the day the trial ends and for this many days after. */
+export const PREMIUM_TRIAL_ENDED_PROMPT_DAYS = 7;
+
+/** The reminder is shown once, the first time the app is opened with this many days or fewer left. */
+export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
- * Whether this device has already told the account that its reverse Premium trial ended. Kept
- * through logout, so signing out and back in does not show the prompt again.
+ * Whether the account chose the Free plan on this device when its reverse Premium trial ended.
+ * Kept through logout, so signing out and back in does not bring the prompt back.
  */
-export const PREMIUM_TRIAL_END_PROMPT_SHOWN = new UserKeyDefinition<boolean>(
+export const PREMIUM_TRIAL_END_ACKNOWLEDGED = new UserKeyDefinition<boolean>(
   BILLING_DISK,
-  "premiumTrialEndPromptShown",
+  "premiumTrialEndAcknowledged",
+  {
+    deserializer: (acknowledged) => acknowledged,
+    clearOn: [],
+  },
+);
+
+/** Whether this device has shown the account the "trial ends in a few days" reminder. */
+export const PREMIUM_TRIAL_REMINDER_SHOWN = new UserKeyDefinition<boolean>(
+  BILLING_DISK,
+  "premiumTrialReminderShown",
   {
     deserializer: (shown) => shown,
     clearOn: [],
   },
 );
 
+type DuePrompt =
+  | { kind: "reminder"; userId: UserId; daysRemaining: number }
+  | {
+      kind: "ended";
+      userId: UserId;
+    };
+
 /**
- * Shows the "Your Premium trial has ended" prompt once for each account on a device.
+ * Decides when a reverse Premium trial's end is put in front of the user.
  *
- * The prompt is shown the first time the account is seen with an ended trial: when the trial runs
- * out while the app is open, or the next time the app is opened afterwards. An account that has
- * since bought premium, or gets it from an organization, has no trial to report and is not prompted.
+ * - **Reminder.** Once for each account on a device, the first time the app is open with 3 to 5
+ *   days left. In the last 2 days the trial hub carries the message instead.
+ * - **Trial ended.** On the day the trial ends and for 7 days after, once each time the app is
+ *   started, until the user chooses the Free plan. An account that has bought premium, or gets it
+ *   from an organization, has no trial to report and is not prompted.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialEndPromptService {
@@ -49,36 +84,120 @@ export class PremiumTrialEndPromptService {
   private readonly dialogService = inject(DialogService);
   private readonly stateProvider = inject(StateProvider);
 
+  /** Accounts already shown the trial-ended prompt since the app started. */
+  private readonly endedPromptShownThisSession = new Set<UserId>();
+
   /**
-   * Shows the prompt when it is due, for as long as this is subscribed to. Subscribe from a screen
-   * that is only shown to a signed-in user with an unlocked vault, so the prompt never opens over
-   * the login or lock screen.
+   * Shows the reminder and the trial-ended prompt when they are due, for as long as this is
+   * subscribed to. Subscribe from a screen that is only shown to a signed-in user with an
+   * unlocked vault, so a prompt never opens over the login or lock screen.
    */
   readonly promptWhenTrialEnds$: Observable<void> = this.accountService.activeAccount$.pipe(
-    switchMap((account) => (account ? this.trialEndedUnannounced$(account.id) : EMPTY)),
-    // One prompt at a time: an account switch while a prompt is being opened does not stack another.
-    exhaustMap((userId) => from(this.show(userId))),
+    switchMap((account) => (account ? this.duePrompt$(account.id) : EMPTY)),
+    // One prompt at a time: nothing else opens until the user has dealt with the current one.
+    exhaustMap((prompt) => from(this.show(prompt))),
   );
 
-  /** Emits the user's id when their trial has ended and this device has not said so yet. */
-  private trialEndedUnannounced$(userId: UserId): Observable<UserId> {
-    return this.billingAccountProfileStateService.premiumTrial$(userId).pipe(
-      map((trial) => trial?.status === PremiumTrialStatus.Ended),
+  /**
+   * Emits `true` while an ended trial still wants the user's attention: the trial has ended, less
+   * than 7 days ago, and the user has not chosen the Free plan on this device.
+   */
+  trialEndPending$(userId: UserId): Observable<boolean> {
+    return combineLatest([
+      this.billingAccountProfileStateService.premiumTrial$(userId),
+      this.acknowledgedState(userId).state$,
+    ]).pipe(
+      map(([trial, acknowledged]) => this.isEndPending(trial, acknowledged)),
       distinctUntilChanged(),
-      filter((ended) => ended),
-      switchMap(() => this.shownState(userId).state$.pipe(take(1))),
-      filter((shown) => !shown),
-      map(() => userId),
     );
   }
 
-  private async show(userId: UserId): Promise<void> {
-    // Recorded before the dialog opens, so a second window or a quick reopen cannot show it twice.
-    await this.shownState(userId).update(() => true);
-    PremiumTrialEndedDialogComponent.open(this.dialogService);
+  /**
+   * Emits whether the trial chip should be shown: during the trial, and after it ends for as long
+   * as {@link trialEndPending$} holds.
+   */
+  chipVisible$(userId: UserId): Observable<boolean> {
+    return combineLatest([
+      this.billingAccountProfileStateService.premiumTrial$(userId),
+      this.acknowledgedState(userId).state$,
+    ]).pipe(
+      map(
+        ([trial, acknowledged]) =>
+          trial?.status === PremiumTrialStatus.Active || this.isEndPending(trial, acknowledged),
+      ),
+      distinctUntilChanged(),
+    );
   }
 
-  private shownState(userId: UserId) {
-    return this.stateProvider.getUser(userId, PREMIUM_TRIAL_END_PROMPT_SHOWN);
+  /**
+   * Opens the trial-ended prompt. If the user chooses the Free plan, records that and confirms it,
+   * after which neither the prompt nor the chip is shown to this account on this device again.
+   */
+  async openTrialEnded(userId: UserId): Promise<void> {
+    const result = await firstValueFrom(
+      PremiumTrialEndedDialogComponent.open(this.dialogService).closed,
+    );
+    if (result !== PremiumTrialEndedResult.DowngradeToFree) {
+      return;
+    }
+
+    await this.acknowledgedState(userId).update(() => true);
+    PremiumTrialFreePlanDialogComponent.open(this.dialogService);
+  }
+
+  private duePrompt$(userId: UserId): Observable<DuePrompt> {
+    return combineLatest([
+      this.billingAccountProfileStateService.premiumTrial$(userId),
+      this.acknowledgedState(userId).state$,
+      this.reminderShownState(userId).state$,
+    ]).pipe(
+      map(([trial, acknowledged, reminderShown]): DuePrompt | null => {
+        if (this.isEndPending(trial, acknowledged)) {
+          return this.endedPromptShownThisSession.has(userId) ? null : { kind: "ended", userId };
+        }
+        if (
+          trial?.status === PremiumTrialStatus.Active &&
+          !reminderShown &&
+          trial.daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS &&
+          trial.daysRemaining > PREMIUM_TRIAL_ALMOST_OVER_DAYS
+        ) {
+          return { kind: "reminder", userId, daysRemaining: trial.daysRemaining };
+        }
+        return null;
+      }),
+      filter((prompt) => prompt != null),
+    );
+  }
+
+  private async show(prompt: DuePrompt): Promise<void> {
+    if (prompt.kind === "reminder") {
+      // Recorded before the dialog opens, so a second window or a quick reopen cannot show it twice.
+      await this.reminderShownState(prompt.userId).update(() => true);
+      await firstValueFrom(
+        PremiumTrialReminderDialogComponent.open(this.dialogService, {
+          daysRemaining: prompt.daysRemaining,
+        }).closed,
+      );
+      return;
+    }
+
+    this.endedPromptShownThisSession.add(prompt.userId);
+    await this.openTrialEnded(prompt.userId);
+  }
+
+  private isEndPending(trial: PremiumTrial | null, acknowledged: boolean | null): boolean {
+    return (
+      trial?.status === PremiumTrialStatus.Ended &&
+      !acknowledged &&
+      Date.now() < trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY
+    );
+  }
+
+  private acknowledgedState(userId: UserId) {
+    return this.stateProvider.getUser(userId, PREMIUM_TRIAL_END_ACKNOWLEDGED);
+  }
+
+  private reminderShownState(userId: UserId) {
+    return this.stateProvider.getUser(userId, PREMIUM_TRIAL_REMINDER_SHOWN);
   }
 }
