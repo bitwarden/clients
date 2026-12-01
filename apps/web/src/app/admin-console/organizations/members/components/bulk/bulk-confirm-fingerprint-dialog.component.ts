@@ -1,17 +1,22 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   AvatarModule,
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitTableV2Component,
   ButtonModule,
+  defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogRef,
   DialogService,
   LinkModule,
-  TableModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -41,11 +46,15 @@ export type BulkConfirmFingerprintDialogData = {
   imports: [
     AvatarIdPipe,
     AvatarModule,
+    BitCellComponent,
+    BitCellDefDirective,
+    BitColumnComponent,
+    BitHeaderCellComponent,
+    BitTableV2Component,
     ButtonModule,
     DialogModule,
     I18nPipe,
     LinkModule,
-    TableModule,
     TypographyModule,
     UserNamePipe,
   ],
@@ -56,6 +65,8 @@ export class BulkConfirmFingerprintDialogComponent {
   private readonly i18nService = inject(I18nService);
 
   protected readonly rows = this.data.rows;
+
+  protected readonly table = defineTable<BulkConfirmFingerprintRow>(signal(this.rows));
 
   protected readonly title =
     this.rows.length === 1

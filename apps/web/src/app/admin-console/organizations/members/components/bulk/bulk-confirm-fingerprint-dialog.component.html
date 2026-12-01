@@ -1,4 +1,4 @@
-<bit-dialog dialogSize="large" [title]="title">
+<bit-dialog [title]="title">
   <ng-container bitDialogContent>
     <p bitTypography="body1">
       {{ "fingerprintEnsureIntegrityVerifyEach" | i18n }}
@@ -10,34 +10,30 @@
         >{{ "learnMore" | i18n }}</a
       >
     </p>
-    <bit-table>
-      <ng-container header>
-        <tr>
-          <th bitCell colspan="2">{{ "member" | i18n }}</th>
-          <th bitCell>{{ "fingerprintPhraseHeader" | i18n }}</th>
-        </tr>
-      </ng-container>
-      <ng-template body>
-        @for (row of rows; track row.member.id) {
-          <tr bitRow alignContent="middle">
-            <td bitCell class="tw-w-5">
-              <bit-avatar
-                [text]="row.member | userName"
-                [id]="row.member | avatarId"
-                [color]="row.member.avatarColor"
-              ></bit-avatar>
-            </td>
-            <td bitCell>
-              {{ row.member.email }}
-              @if (row.member.name) {
-                <small class="tw-text-muted tw-block">{{ row.member.name }}</small>
-              }
-            </td>
-            <td bitCell data-testid="fingerprint-phrase">{{ row.fingerprint }}</td>
-          </tr>
-        }
-      </ng-template>
-    </bit-table>
+    <bit-table-v2 [tableDef]="table">
+      <bit-column>
+        <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.member; let row">
+          <bit-avatar
+            slot="start"
+            size="sm"
+            [text]="row.member | userName"
+            [id]="row.member | avatarId"
+            [color]="row.member.avatarColor"
+          ></bit-avatar>
+          {{ row.member.name ?? row.member.email }}
+          @if (row.member.name) {
+            <span slot="secondary">{{ row.member.email }}</span>
+          }
+        </bit-cell>
+      </bit-column>
+      <bit-column>
+        <bit-header-cell>{{ "fingerprintPhraseHeader" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.fingerprint; let row" [truncate]="false">
+          <span data-testid="fingerprint-phrase">{{ row.fingerprint }}</span>
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
   </ng-container>
   <ng-container bitDialogFooter>
     <button bitButton type="button" buttonType="primary" (click)="confirm()">
