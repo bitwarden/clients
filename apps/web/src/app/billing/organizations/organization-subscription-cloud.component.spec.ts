@@ -17,6 +17,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { SubscriptionCardActions, SubscriptionPreview } from "@bitwarden/subscription";
 
@@ -284,6 +285,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: LogService, useValue: mock<LogService>() },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: ApiService, useValue: mock<ApiService>() },
         {
           provide: OrganizationApiServiceAbstraction,
@@ -2054,6 +2056,120 @@ describe("OrganizationSubscriptionCloudComponent", () => {
 
       expect(openRestartDialog).not.toHaveBeenCalled();
       expect(changePlan).toHaveBeenCalledWith(ProductTierType.Enterprise);
+    });
+  });
+
+  describe("reinstate", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let organizationApiService: jest.Mocked<OrganizationApiServiceAbstraction>;
+    let toastService: jest.Mocked<ToastService>;
+    let validationService: jest.Mocked<ValidationService>;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      organizationApiService = TestBed.inject(
+        OrganizationApiServiceAbstraction,
+      ) as jest.Mocked<OrganizationApiServiceAbstraction>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({ detectChanges: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server reinstates the subscription", async () => {
+      organizationApiService.reinstate.mockResolvedValue(undefined);
+
+      await component.reinstate();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "subscriptionIsNowActive" }),
+      );
+    });
+
+    it("shows the server's error when the server refuses to reinstate", async () => {
+      const error = new Error("refused");
+      organizationApiService.reinstate.mockRejectedValue(error);
+
+      await component.reinstate();
+
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+    });
+
+    it("does not show the success toast when the server refuses to reinstate", async () => {
+      organizationApiService.reinstate.mockRejectedValue(new Error("refused"));
+
+      await component.reinstate();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("removeSponsorship", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let apiService: jest.Mocked<ApiService>;
+    let toastService: jest.Mocked<ToastService>;
+    let validationService: jest.Mocked<ValidationService>;
+
+    const removeSponsorshipButton = (): HTMLButtonElement =>
+      fixture.debugElement
+        .queryAll(By.css("button"))
+        .map((button) => button.nativeElement as HTMLButtonElement)
+        .find((button) => button.textContent?.trim() === "removeSponsorship")!;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      apiService = TestBed.inject(ApiService) as jest.Mocked<ApiService>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({
+        organization: buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          subscription: { items: [{ sponsoredSubscriptionItem: true }], cancelled: false } as any,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server removes the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockResolvedValue(undefined);
+
+      await component.removeSponsorship();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removeSponsorshipSuccess" }),
+      );
+    });
+
+    it("rejects with the server's error when the server refuses to remove the sponsorship", async () => {
+      const error = new Error("refused");
+      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
+
+      await expect(component.removeSponsorship()).rejects.toBe(error);
+    });
+
+    it("does not show the success toast when the server refuses to remove the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockRejectedValue(new Error("refused"));
+
+      await expect(component.removeSponsorship()).rejects.toThrow();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("shows the server's error when the Remove sponsorship button's request is refused", async () => {
+      const error = new Error("refused");
+      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
+
+      removeSponsorshipButton().click();
+      await fixture.whenStable();
+
+      expect(validationService.showError).toHaveBeenCalledWith(error);
     });
   });
 
