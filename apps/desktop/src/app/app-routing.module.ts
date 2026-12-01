@@ -225,11 +225,6 @@ export const routes: Routes = [
           { path: "", component: LoginSecondaryContentComponent, outlet: "secondary" },
           {
             path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-          {
-            path: "",
             component: AccountSwitcherV2Component,
             outlet: "header-actions",
           },
