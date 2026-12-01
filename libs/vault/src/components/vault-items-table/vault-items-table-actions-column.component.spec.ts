@@ -337,7 +337,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
     });
 
     it.each([true, false])(
-      "shows the archive upgrade nudge and never runs the action when the nudge resolves %s",
+      "asks the nudge service with the archive options and never runs the action when it resolves %s",
       async (hasPremium) => {
         premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(hasPremium);
         const run = jest.fn();
@@ -355,6 +355,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
         );
         expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
         expect(run).not.toHaveBeenCalled();
+        expect(document.querySelectorAll("[bitMenuItem]")).toHaveLength(0);
       },
     );
   });
