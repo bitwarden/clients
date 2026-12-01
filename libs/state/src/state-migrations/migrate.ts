@@ -85,12 +85,13 @@ import { RenameOrganizationInviteToDirect } from "./migrations/84-rename-organiz
 import { RemoveBiometricClientKeyHalf } from "./migrations/85-remove-biometric-client-key-half";
 import { RemoveMasterKeyEncryptedUserKey } from "./migrations/86-remove-master-key-encrypted-user-key";
 import { MigratePoliciesNewToPolicies } from "./migrations/87-migrate-policies-new-to-policies";
-import { RemoveKdfConfig } from "./migrations/88-remove-kdf-config";
+import { RenameKeyConnectorConversionSsoIdentifier } from "./migrations/88-rename-key-connector-conversion-sso-identifier";
+import { RemoveKdfConfig } from "./migrations/89-remove-kdf-config";
 import { MoveBrowserSettingsToGlobal } from "./migrations/9-move-browser-settings-to-global";
 import { MinVersionMigrator } from "./migrations/min-version";
 
 export const MIN_VERSION = 3;
-export const CURRENT_VERSION = 88;
+export const CURRENT_VERSION = 89;
 export type MinVersion = typeof MIN_VERSION;
 
 export function createMigrationBuilder() {
@@ -180,7 +181,8 @@ export function createMigrationBuilder() {
     .with(RemoveBiometricClientKeyHalf, 84, 85)
     .with(RemoveMasterKeyEncryptedUserKey, 85, 86)
     .with(MigratePoliciesNewToPolicies, 86, 87)
-    .with(RemoveKdfConfig, 87, CURRENT_VERSION);
+    .with(RenameKeyConnectorConversionSsoIdentifier, 87, 88)
+    .with(RemoveKdfConfig, 88, CURRENT_VERSION);
 }
 
 export async function currentVersion(

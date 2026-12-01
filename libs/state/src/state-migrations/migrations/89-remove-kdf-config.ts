@@ -10,7 +10,7 @@ export const KDF_CONFIG: KeyDefinitionLike = {
  * Removes the orphaned KDF config. The KDF is read from the master-password unlock data instead
  * (backfilled by migration 73), so the persisted value is dropped rather than left on disk.
  */
-export class RemoveKdfConfig extends Migrator<87, 88> {
+export class RemoveKdfConfig extends Migrator<88, 89> {
   async migrate(helper: MigrationHelper): Promise<void> {
     await Promise.all(
       (await helper.getAccounts()).map(async ({ userId }) => {

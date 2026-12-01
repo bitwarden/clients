@@ -1,10 +1,10 @@
 import { mockMigrationHelper, runMigrator } from "../migration-helper.spec";
 import { IRREVERSIBLE } from "../migrator";
 
-import { KDF_CONFIG, RemoveKdfConfig } from "./88-remove-kdf-config";
+import { KDF_CONFIG, RemoveKdfConfig } from "./89-remove-kdf-config";
 
 describe("RemoveKdfConfig", () => {
-  const sut = new RemoveKdfConfig(87, 88);
+  const sut = new RemoveKdfConfig(88, 89);
 
   const accounts = {
     user1: { email: "user1@email.com", name: "User 1", emailVerified: true },
@@ -21,7 +21,7 @@ describe("RemoveKdfConfig", () => {
           user_user1_kdfConfig_kdfConfig: { kdfType: 0, iterations: 600000 },
           user_user2_kdfConfig_kdfConfig: { kdfType: 1, iterations: 3, memory: 64, parallelism: 4 },
         },
-        87,
+        88,
       );
 
       await sut.migrate(helper);
