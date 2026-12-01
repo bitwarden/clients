@@ -33,6 +33,14 @@
       [loading]="submitting"
       [primaryButtonText]="{ key: 'createAccount' }"
       (onPasswordFormSubmit)="handlePasswordFormSubmit($event)"
-    ></auth-input-password>
+    >
+      <environment-selector
+        slot="below-new-password"
+        inline
+        disabled
+        label="creatingAccountOn"
+        triggerId="registration-finish_button_server"
+      ></environment-selector>
+    </auth-input-password>
   }
 }
