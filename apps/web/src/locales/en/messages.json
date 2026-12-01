@@ -22192,8 +22192,5 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
-  },
-  "turboSnapUntracedTest": {
-    "message": "TurboSnap untraced test"
   }
 }
