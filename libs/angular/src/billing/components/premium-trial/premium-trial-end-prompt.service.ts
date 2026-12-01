@@ -95,7 +95,7 @@ export class PremiumTrialEndPromptService {
   readonly promptWhenTrialEnds$: Observable<void> = this.accountService.activeAccount$.pipe(
     switchMap((account) => (account ? this.duePrompt$(account.id) : EMPTY)),
     // One prompt at a time: nothing else opens until the user has dealt with the current one.
-    exhaustMap((prompt) => from(this.show(prompt))),
+    exhaustMap((prompt) => from(this.showDuePrompt(prompt))),
   );
 
   /**
@@ -169,7 +169,11 @@ export class PremiumTrialEndPromptService {
     );
   }
 
-  private async show(prompt: DuePrompt): Promise<void> {
+  /**
+   * Opens the prompt that is due and waits for the user to close it. The reminder is recorded as
+   * shown for good; the trial-ended prompt is only recorded for this start of the app.
+   */
+  private async showDuePrompt(prompt: DuePrompt): Promise<void> {
     if (prompt.kind === "reminder") {
       // Recorded before the dialog opens, so a second window or a quick reopen cannot show it twice.
       await this.reminderShownState(prompt.userId).update(() => true);
