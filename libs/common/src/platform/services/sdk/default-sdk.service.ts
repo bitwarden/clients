@@ -35,6 +35,8 @@ import {
   WrappedAccountCryptographicState,
   Kdf,
   V2UpgradeToken,
+  InitUserCryptoRequest,
+  isUnlockError,
 } from "@bitwarden/sdk-internal";
 
 import { ApiService } from "../../../abstractions/api.service";
@@ -84,6 +86,12 @@ class JsTokenProvider implements TokenProvider {
   }
 }
 
+/**
+ * How far a user's live client is unlocked. `locked` holds no user key, `unlocked` holds the user
+ * key without the organization keys applied yet, and `ready` can decrypt.
+ */
+type ClientKeyState = "locked" | "unlocked" | "ready";
+
 const LIFETIME_TRACK_GROUP = PerfTrackGroup.Sdk;
 const LIFETIME_TRACK = "Lifetime";
 const CRYPTO_TRACK_GROUP = PerfTrackGroup.Unlock;
@@ -105,14 +113,10 @@ export class DefaultSdkService implements SdkService {
   private logouts = new Map<UserId, number>();
   /** The rollout flag, captured per user on first use and kept for the life of the service. */
   private enabled = new Map<UserId, Promise<boolean>>();
-  private readySubjects = new Map<UserId, BehaviorSubject<boolean>>();
+  /** How far each user's live client is unlocked. See {@link keyState}. */
+  private keyStates = new Map<UserId, BehaviorSubject<ClientKeyState>>();
   /** Users whose access token is watched to create and remove their client. */
   private watchedUsers = new Set<UserId>();
-  /**
-   * Clients that may hold user keys. Only these need clearing before an unlock: clearing also
-   * clears the user key in state, which another process of the same client may already rely on.
-   */
-  private keyedClients = new WeakSet<PasswordManagerClient>();
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -174,7 +178,7 @@ export class DefaultSdkService implements SdkService {
     // so there is no window in which the state shows a user key that the client cannot decrypt with.
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
-        longLived ? this.cryptoReadySubject(userId).asObservable() : of(true),
+        longLived ? this.keyState(userId).pipe(map((state) => state === "ready")) : of(true),
       ),
       distinctUntilChanged(),
     );
@@ -182,7 +186,8 @@ export class DefaultSdkService implements SdkService {
 
   /**
    * Unlocks the user crypto of the user's live client and returns that client. Organization keys
-   * follow in {@link setOrgKeys}.
+   * follow in {@link setOrgKeys}. A client that is already unlocked keeps the keys it holds, and
+   * the unlock succeeds.
    *
    * The returned {@link Rc} is the one the service keeps for the life of the client, so taking a
    * reference and disposing it never frees the client.
@@ -209,20 +214,17 @@ export class DefaultSdkService implements SdkService {
     }
 
     const unlocked = await this.withClient(userId, async (client) => {
-      // Not ready from the moment the keys are cleared. A failure after this point leaves the
-      // client locked, which consumers see as a lock.
-      this.cryptoReadySubject(userId).next(false);
-      // A client that still holds keys hard-errors `CryptoInitialization` on initialization.
-      if (this.keyedClients.has(client)) {
-        await this.clearKeys(client);
-      }
-      this.keyedClients.add(client);
-      await client.crypto().initialize_user_crypto({
+      const alreadyUnlocked = await this.unlockClient(client, {
         ...request,
         email,
         kdfParams: kdfConfig.toSdkConfig(),
         upgradeToken: v2UpgradeToken ?? undefined,
       });
+      // A client that was already unlocked keeps its keys, so a ready client stays ready.
+      const keyState = this.keyState(userId);
+      if (!alreadyUnlocked || keyState.value === "locked") {
+        keyState.next("unlocked");
+      }
     });
 
     if (unlocked == null) {
@@ -233,7 +235,7 @@ export class DefaultSdkService implements SdkService {
 
   /**
    * Clears the keys of the user's live client. The client instance is kept, so a later
-   * {@link unlock} re-initializes the same instance.
+   * {@link unlock} unlocks the same instance.
    *
    * Never rejects: the lock service wipes the rest of the user's decrypted state after this
    * resolves, and a rejection would leave the vault unlocked.
@@ -243,9 +245,9 @@ export class DefaultSdkService implements SdkService {
       return;
     }
 
-    this.cryptoReadySubject(userId).next(false);
+    this.keyState(userId).next("locked");
     try {
-      await this.withClient(userId, (client) => this.clearKeys(client));
+      await this.withClient(userId, (client) => client.unlock().lock());
     } catch (e) {
       this.logService.error(`Failed to lock the SDK client for user (${userId})`, e);
     }
@@ -284,8 +286,9 @@ export class DefaultSdkService implements SdkService {
     }
 
     await this.withClient(userId, async (client) => {
+      const keyState = this.keyState(userId);
       // A locked client gets its organization keys from the unlock that follows.
-      if (!this.keyedClients.has(client)) {
+      if (keyState.value === "locked") {
         return;
       }
 
@@ -294,16 +297,17 @@ export class DefaultSdkService implements SdkService {
           organizationKeys: new Map(Object.entries(orgKeys).map(([k, v]) => [asUuid(k), v])),
         });
       } catch (e) {
-        if (!this.cryptoReadySubject(userId).value) {
+        if (keyState.value !== "ready") {
+          keyState.next("locked");
           try {
-            await this.clearKeys(client);
+            await client.unlock().lock();
           } catch (lockError) {
             this.logService.error(`Failed to lock the SDK client for user (${userId})`, lockError);
           }
         }
         throw e;
       }
-      this.cryptoReadySubject(userId).next(true);
+      keyState.next("ready");
     });
   }
 
@@ -328,13 +332,13 @@ export class DefaultSdkService implements SdkService {
   }
 
   /**
-   * Starts from false and outlives the client, so a user who logs in again starts not ready.
+   * Starts locked and outlives the client, so a user who logs in again starts locked.
    */
-  private cryptoReadySubject(userId: UserId): BehaviorSubject<boolean> {
-    let subject = this.readySubjects.get(userId);
+  private keyState(userId: UserId): BehaviorSubject<ClientKeyState> {
+    let subject = this.keyStates.get(userId);
     if (subject == null) {
-      subject = new BehaviorSubject(false);
-      this.readySubjects.set(userId, subject);
+      subject = new BehaviorSubject<ClientKeyState>("locked");
+      this.keyStates.set(userId, subject);
     }
     return subject;
   }
@@ -382,7 +386,7 @@ export class DefaultSdkService implements SdkService {
   }
 
   private removeClient(userId: UserId): void {
-    this.cryptoReadySubject(userId).next(false);
+    this.keyState(userId).next("locked");
     if (this.clients$.value[userId] != null) {
       this.publish(userId, undefined);
     }
@@ -468,10 +472,25 @@ export class DefaultSdkService implements SdkService {
     return client;
   }
 
-  /** The SDK clears its in-memory keys before anything that can fail, so the client is unkeyed. */
-  private async clearKeys(client: PasswordManagerClient): Promise<void> {
-    this.keyedClients.delete(client);
-    await client.unlock().lock();
+  /**
+   * Unlocks `client` with the request. A client that already holds a user key keeps it, whichever
+   * key that is.
+   *
+   * @returns Whether the client already held a user key
+   */
+  private async unlockClient(
+    client: PasswordManagerClient,
+    request: InitUserCryptoRequest,
+  ): Promise<boolean> {
+    try {
+      await client.unlock().unlock({ legacy: request });
+      return false;
+    } catch (e) {
+      if (isUnlockError(e) && e.variant === "AlreadyUnlocked") {
+        return true;
+      }
+      throw e;
+    }
   }
 
   /**

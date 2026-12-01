@@ -11,6 +11,7 @@ import {
   CryptoClient,
   PasswordManagerClient,
   UnlockClient,
+  UnlockError,
   UnsignedSharedKey,
   WrappedAccountCryptographicState,
 } from "@bitwarden/sdk-internal";
@@ -43,6 +44,13 @@ import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
 
 import { DefaultSdkService } from "./default-sdk.service";
+
+// The real guard needs the WASM module, so this mirrors it: the SDK's UnlockError is an Error
+// named "UnlockError".
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isUnlockError: (e: unknown) => e instanceof Error && e.name === "UnlockError",
+}));
 
 class TestSdkLoadService extends SdkLoadService {
   protected override load(): Promise<void> {
@@ -382,8 +390,19 @@ describe("DefaultSdkService", () => {
       crypto = mock<CryptoClient>();
       crypto.get_user_encryption_key.mockResolvedValue(userKey.toBase64());
       mockClient.crypto.mockReturnValue(crypto);
+      // Behaves like the SDK: unlocking a client that holds a user key fails with
+      // `AlreadyUnlocked` and leaves the key alone, and locking clears the key.
+      let clientHoldsUserKey = false;
       unlockClient = mock<UnlockClient>();
-      unlockClient.lock.mockResolvedValue(undefined);
+      unlockClient.unlock.mockImplementation(async () => {
+        if (clientHoldsUserKey) {
+          throw unlockError("AlreadyUnlocked");
+        }
+        clientHoldsUserKey = true;
+      });
+      unlockClient.lock.mockImplementation(async () => {
+        clientHoldsUserKey = false;
+      });
       mockClient.unlock.mockReturnValue(unlockClient);
       sdkClientFactory.createSdkClient.mockResolvedValue(mockClient);
     });
@@ -411,7 +430,7 @@ describe("DefaultSdkService", () => {
         using ref = rc.take();
         expect(ref.value).toBe(mockClient);
         expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-        expect(crypto.initialize_user_crypto).not.toHaveBeenCalled();
+        expect(unlockClient.unlock).not.toHaveBeenCalled();
       });
 
       it("registers the state bridge on the token-only client", async () => {
@@ -625,50 +644,58 @@ describe("DefaultSdkService", () => {
         expect(rc!.isMarkedForDisposal).toBe(false);
       });
 
-      it("initializes the user crypto from the request and the user's state", async () => {
+      it("unlocks the client with the request and the user's state", async () => {
         service = createService();
 
         await service.unlock(userId, unlockRequest);
 
-        expect(crypto.initialize_user_crypto).toHaveBeenCalledWith({
-          ...unlockRequest,
-          email: "email",
-          kdfParams: PBKDF2KdfConfig.createDefault().toSdkConfig(),
-          upgradeToken: undefined,
+        expect(unlockClient.unlock).toHaveBeenCalledWith({
+          legacy: {
+            ...unlockRequest,
+            email: "email",
+            kdfParams: PBKDF2KdfConfig.createDefault().toSdkConfig(),
+            upgradeToken: undefined,
+          },
         });
       });
 
-      it("clears the keys of an unlocked client before initializing the user crypto", async () => {
-        await startUnlocked();
-        unlockClient.lock.mockClear();
-        crypto.initialize_user_crypto.mockClear();
-
-        await service.unlock(userId, unlockRequest);
-
-        const lock = unlockClient.lock;
-        const initialize = crypto.initialize_user_crypto;
-        expect(lock.mock.invocationCallOrder[0]).toBeLessThan(
-          initialize.mock.invocationCallOrder[0],
-        );
-      });
-
-      it("does not clear a token-only client, so the user key in state is left alone", async () => {
+      it("never locks the client before unlocking it, so the user key in state is left alone", async () => {
         service = createService();
 
         await service.unlock(userId, unlockRequest);
 
         expect(unlockClient.lock).not.toHaveBeenCalled();
-        expect(crypto.initialize_user_crypto).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
       });
 
-      it("clears a client whose earlier unlock failed after initialization started", async () => {
+      it("succeeds on a client that is already unlocked, and keeps it ready", async () => {
+        await startUnlocked();
+        unlockClient.lock.mockClear();
+        const tracker = new ObservableTracker(service.cryptoReady$(userId));
+
+        const rc = await service.unlock(userId, unlockRequest);
+
+        expect(rc).toBe(await firstValueFrom(service.userClient$(userId)));
+        expect(unlockClient.lock).not.toHaveBeenCalled();
+        expect(tracker.emissions).toEqual([true]);
+      });
+
+      it("rejects with any other unlock error", async () => {
         service = createService();
-        crypto.initialize_user_crypto.mockRejectedValueOnce(new Error("wrong password"));
+        const error = unlockError("EncryptionSettings");
+        unlockClient.unlock.mockRejectedValueOnce(error);
+
+        await expect(service.unlock(userId, unlockRequest)).rejects.toBe(error);
+      });
+
+      it("unlocks a client whose earlier unlock failed", async () => {
+        service = createService();
+        unlockClient.unlock.mockRejectedValueOnce(new Error("wrong password"));
         await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("wrong password");
 
-        await service.unlock(userId, unlockRequest);
+        await expect(service.unlock(userId, unlockRequest)).resolves.not.toBeNull();
 
-        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(unlockClient.lock).not.toHaveBeenCalled();
       });
 
       it("throws when there is no client to unlock", async () => {
@@ -704,7 +731,7 @@ describe("DefaultSdkService", () => {
         await startUnlocked();
         const before = await firstValueFrom(service.userClient$(userId));
         unlockClient.lock.mockClear();
-        crypto.initialize_user_crypto.mockClear();
+        unlockClient.unlock.mockClear();
 
         await service.lock(userId);
 
@@ -712,7 +739,8 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.userClient$(userId))).resolves.toBe(before);
 
         await expect(service.unlock(userId, unlockRequest)).resolves.toBe(before);
-        expect(crypto.initialize_user_crypto).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
         expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
         expect(mockClient.free).not.toHaveBeenCalled();
       });
@@ -786,7 +814,7 @@ describe("DefaultSdkService", () => {
         expect(tracker.emissions).toEqual([true]);
       });
 
-      it("keeps its value when unlock fails before the keys are cleared", async () => {
+      it("keeps its value when unlock fails before reaching the client", async () => {
         await startUnlocked();
         kdfConfigService.getKdfConfig$.calledWith(userId).mockReturnValue(of(null));
 
@@ -796,12 +824,14 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
       });
 
-      it("is false when unlock fails after the keys are cleared", async () => {
-        await startUnlocked();
-        crypto.initialize_user_crypto.mockRejectedValue(new Error("wrong password"));
+      it("stays false when unlocking a locked client fails", async () => {
+        service = createService();
+        unlockClient.unlock.mockRejectedValue(new Error("wrong password"));
 
         await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("wrong password");
+        await service.setOrgKeys(userId, {});
 
+        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
@@ -906,6 +936,10 @@ describe("DefaultSdkService", () => {
     }
   });
 });
+
+function unlockError(variant: UnlockError["variant"]): UnlockError {
+  return Object.assign(new Error(variant), { name: "UnlockError" as const, variant });
+}
 
 function createMockClient(): MockProxy<PasswordManagerClient> {
   const client = mock<PasswordManagerClient>();
