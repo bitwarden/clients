@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, Observable, filter, firstValueFrom, map, of, throwError } from "rxjs";
+import { Observable, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -13,7 +13,6 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { MessageSender } from "@bitwarden/messaging";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../spec/fake-account-service";
@@ -40,6 +39,7 @@ import { CipherRepromptType } from "../enums/cipher-reprompt-type";
 import { CipherType } from "../enums/cipher-type";
 import { CipherPermissionsApi } from "../models/api/cipher-permissions.api";
 import { CipherData } from "../models/data/cipher.data";
+import { LocalData } from "../models/data/local.data";
 import { Cipher } from "../models/domain/cipher";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
@@ -47,7 +47,7 @@ import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
 import { CipherService } from "./cipher.service";
-import { DECRYPTED_CIPHERS, ENCRYPTED_CIPHERS } from "./key-state/ciphers.state";
+import { ENCRYPTED_CIPHERS, LOCAL_DATA_KEY } from "./key-state/ciphers.state";
 
 const ENCRYPTED_TEXT = "This data has been encrypted";
 function encryptText(clearText: string | Uint8Array) {
@@ -110,7 +110,6 @@ describe("Cipher Service", () => {
   const logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
   const stateProvider = new FakeStateProvider(accountService);
   const cipherEncryptionService = mock<CipherEncryptionService>();
-  const messageSender = mock<MessageSender>();
   const cipherSdkService = mock<CipherSdkService>();
 
   const userId = "TestUserId" as UserId;
@@ -151,7 +150,6 @@ describe("Cipher Service", () => {
       accountService,
       logService,
       cipherEncryptionService,
-      messageSender,
       cipherSdkService,
     );
 
@@ -383,158 +381,6 @@ describe("Cipher Service", () => {
     });
   });
 
-  describe("getRotatedData", () => {
-    const originalUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    const newUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    let decryptedCiphers: BehaviorSubject<Record<CipherId, CipherView>>;
-    let failedCiphers: BehaviorSubject<CipherView[]>;
-    let encryptedKey: EncString;
-
-    beforeEach(() => {
-      configService.checkServerMeetsVersionRequirement$.mockReturnValue(of(true));
-
-      const keys = { userKey: originalUserKey } as CipherDecryptionKeys;
-      keyService.cipherDecryptionKeys$.mockReturnValue(of(keys));
-
-      const cipher1 = new CipherView(encryptionContext.cipher);
-      cipher1.id = "Cipher 1" as CipherId;
-      cipher1.organizationId = null;
-      const cipher2 = new CipherView(encryptionContext.cipher);
-      cipher2.id = "Cipher 2" as CipherId;
-      cipher2.organizationId = null;
-
-      decryptedCiphers = new BehaviorSubject({ [cipher1.id]: cipher1, [cipher2.id]: cipher2 });
-      jest
-        .spyOn(cipherService, "cipherViews$")
-        .mockImplementation((userId: UserId) =>
-          decryptedCiphers.pipe(map((ciphers) => Object.values(ciphers))),
-        );
-
-      failedCiphers = new BehaviorSubject<CipherView[]>([]);
-      jest
-        .spyOn(cipherService, "failedToDecryptCiphers$")
-        .mockImplementation((userId: UserId) => failedCiphers);
-
-      encryptService.unwrapSymmetricKey.mockResolvedValue(
-        new SymmetricCryptoKey(new Uint8Array(32)),
-      );
-      encryptedKey = new EncString("Re-encrypted Cipher Key");
-      encryptService.wrapSymmetricKey.mockResolvedValue(encryptedKey);
-
-      cipherEncryptionService.encryptCipherForRotation.mockImplementation((cipher: CipherView) =>
-        Promise.resolve({
-          cipher: Object.assign(new Cipher(cipherData), {
-            id: cipher.id as CipherId,
-            key: encryptedKey,
-          }),
-          encryptedFor: mockUserId,
-        }),
-      );
-    });
-
-    it("returns re-encrypted user ciphers", async () => {
-      const result = await cipherService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result[0]).toMatchObject({ id: "Cipher 1", key: "Re-encrypted Cipher Key" });
-      expect(result[1]).toMatchObject({ id: "Cipher 2", key: "Re-encrypted Cipher Key" });
-    });
-
-    it("excludes partial (PAM-gated) ciphers from rotation", async () => {
-      // The real cipherViews$ chain is what drops partials, so undo the beforeEach's mock.
-      (cipherService.cipherViews$ as jest.Mock).mockRestore();
-      stateProvider.singleUser
-        .getFake(mockUserId, ENCRYPTED_CIPHERS)
-        .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
-
-      const normal = new CipherView(encryptionContext.cipher);
-      normal.id = "normal" as CipherId;
-      normal.organizationId = null;
-      normal.partial = false;
-
-      const partial = new CipherView(encryptionContext.cipher);
-      partial.id = "partial" as CipherId;
-      partial.organizationId = null;
-      partial.partial = true;
-
-      jest
-        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
-        .mockResolvedValue([normal, partial]);
-
-      const result = await cipherService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      // Rotating a partial would overwrite its suppressed fields with blanks.
-      expect(cipherEncryptionService.encryptCipherForRotation).toHaveBeenCalledTimes(1);
-      expect(cipherEncryptionService.encryptCipherForRotation).toHaveBeenCalledWith(
-        normal,
-        mockUserId,
-        newUserKey,
-      );
-      expect(result).toHaveLength(1);
-      expect(result[0]).toMatchObject({ id: "normal" });
-    });
-
-    it("throws if the original user key is null", async () => {
-      await expect(cipherService.getRotatedData(null!, newUserKey, mockUserId)).rejects.toThrow(
-        "Original user key is required to rotate ciphers",
-      );
-    });
-
-    it("throws if the new user key is null", async () => {
-      await expect(
-        cipherService.getRotatedData(originalUserKey, null!, mockUserId),
-      ).rejects.toThrow("New user key is required to rotate ciphers");
-    });
-
-    it("throws if the user has any failed to decrypt ciphers", async () => {
-      const badCipher = new CipherView(encryptionContext.cipher);
-      badCipher.id = "Cipher 3";
-      badCipher.organizationId = null;
-      badCipher.decryptionFailure = true;
-      failedCiphers.next([badCipher]);
-      await expect(
-        cipherService.getRotatedData(originalUserKey, newUserKey, mockUserId),
-      ).rejects.toThrow("Cannot rotate ciphers when decryption failures are present");
-    });
-
-    it("uses the sdk to re-encrypt ciphers", async () => {
-      cipherEncryptionService.encryptCipherForRotation.mockResolvedValue({
-        cipher: encryptionContext.cipher,
-        encryptedFor: mockUserId,
-      });
-
-      const result = await cipherService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result).toHaveLength(2);
-      expect(cipherEncryptionService.encryptCipherForRotation).toHaveBeenCalledWith(
-        expect.any(CipherView),
-        mockUserId,
-        newUserKey,
-      );
-    });
-
-    it("sends overlay update when cipherViews$ emits", async () => {
-      (cipherService.cipherViews$ as jest.Mock)?.mockRestore();
-      stateProvider.singleUser
-        .getFake(mockUserId, ENCRYPTED_CIPHERS)
-        .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
-
-      const decryptedView = new CipherView(encryptionContext.cipher);
-      jest
-        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
-        .mockResolvedValue([decryptedView]);
-
-      const sendSpy = jest.spyOn(messageSender, "send");
-
-      await firstValueFrom(
-        cipherService
-          .cipherViews$(mockUserId)
-          .pipe(filter((cipherViews): cipherViews is CipherView[] => cipherViews != null)),
-      );
-      expect(sendSpy).toHaveBeenCalledWith("updateOverlayCiphers");
-      expect(sendSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe("decrypt", () => {
     it("should call decrypt method of CipherEncryptionService", async () => {
       cipherEncryptionService.decrypt.mockResolvedValue(new CipherView(encryptionContext.cipher));
@@ -654,6 +500,70 @@ describe("Cipher Service", () => {
 
         expect(result).toEqual([normalListView, partialListView]);
       });
+
+      it("attaches localData to list views without decrypting again when it changes", async () => {
+        const emitted: CipherListView[][] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views as CipherListView[]));
+        await new Promise((resolve) => setTimeout(resolve));
+
+        const lastUsedDate = Date.now();
+        stateProvider.singleUser
+          .getFake(mockUserId, LOCAL_DATA_KEY)
+          .nextState({ normal: { lastUsedDate } } as unknown as Record<CipherId, LocalData>);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(cipherService["decryptCiphersWithSdk"]).toHaveBeenCalledTimes(1);
+        expect(emitted).toHaveLength(2);
+        expect(emitted.at(-1)?.[0].localData?.lastUsedDate).toBe(
+          new Date(lastUsedDate).toISOString(),
+        );
+        stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
+        subscription.unsubscribe();
+      });
+
+      it("leaves list views without localData untouched", async () => {
+        stateProvider.singleUser
+          .getFake(mockUserId, LOCAL_DATA_KEY)
+          .nextState({ other: { lastUsedDate: Date.now() } } as unknown as Record<
+            CipherId,
+            LocalData
+          >);
+
+        const result = await firstValueFrom(
+          cipherService.cipherListViewsIncludingRestricted$(mockUserId),
+        );
+
+        expect(result[0]).toBe(normalListView);
+        stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
+      });
+
+      it("keeps list views decrypted after a cache clear that finishes late", async () => {
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // Clearing writes state first, which is slow while the background is busy decrypting.
+        let finishStateClear!: () => void;
+        jest
+          .spyOn(cipherService as any, "clearDecryptedCiphersState")
+          .mockReturnValue(new Promise<void>((resolve) => (finishStateClear = resolve)));
+        const clearing = cipherService.clearCache(mockUserId);
+
+        // A decrypt of the latest ciphers completes while the clear is still running.
+        stateProvider.singleUser
+          .getFake(mockUserId, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+        await new Promise((resolve) => setTimeout(resolve));
+        finishStateClear();
+        await clearing;
+
+        expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
+        subscription.unsubscribe();
+      });
     });
 
     it("getAllDecrypted excludes restricted ciphers (all imperative consumers: export, reports, autofill, CLI...)", async () => {
@@ -667,25 +577,26 @@ describe("Cipher Service", () => {
     });
 
     it("getAllDecryptedCiphersOfType excludes restricted ciphers (autofill card/identity suggestions)", async () => {
+      const card = { type: { card: {} } };
+      (cipherService as any).cipherListViewsIncludingRestricted$ = jest.fn().mockReturnValue(
+        of([
+          { ...card, id: "card-normal", partial: false },
+          { ...card, id: "card-partial", partial: true },
+          { type: { login: {} }, id: "login", partial: false },
+        ]),
+      );
       const normalCard = new CipherView(encryptionContext.cipher);
-      normalCard.id = "card-normal" as CipherId;
-      normalCard.type = CipherType.Card;
-      normalCard.partial = false;
-
-      const partialCard = new CipherView(encryptionContext.cipher);
-      partialCard.id = "card-partial" as CipherId;
-      partialCard.type = CipherType.Card;
-      partialCard.partial = true;
-
-      jest
-        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
-        .mockResolvedValue([normalCard, partialCard]);
+      const decryptIds = jest
+        .spyOn(cipherService as any, "decryptIds")
+        .mockResolvedValue([normalCard]);
 
       const result = await (cipherService as any).getAllDecryptedCiphersOfType(
         [CipherType.Card],
         mockUserId,
       );
 
+      // Only the matching, non-partial cipher is fully decrypted.
+      expect(decryptIds).toHaveBeenCalledWith(mockUserId, ["card-normal"]);
       expect(result).toEqual([normalCard]);
     });
 
@@ -1659,46 +1570,42 @@ describe("Cipher Service", () => {
   });
 
   describe("getAllDecrypted()", () => {
-    beforeEach(() => {
-      // Clear the decrypted cache to ensure we test the decrypt path
-      stateProvider.singleUser.getFake(mockUserId, DECRYPTED_CIPHERS).nextState({});
-    });
-
     it("should use SDK to list and decrypt ciphers", async () => {
       const mockCipherView1 = new CipherView();
       mockCipherView1.name = "Test Cipher 1";
       const mockCipherView2 = new CipherView();
       mockCipherView2.name = "Test Cipher 2";
 
-      const sdkServiceSpy = jest.spyOn(cipherSdkService, "getAllDecrypted").mockResolvedValue({
-        successes: [mockCipherView1, mockCipherView2],
-        failures: [],
-      });
+      jest
+        .spyOn(cipherService, "ciphers$")
+        .mockReturnValue(
+          of({ a: { ...cipherData, id: "a" }, b: { ...cipherData, id: "b" } } as Record<
+            CipherId,
+            CipherData
+          >),
+        );
+      cipherEncryptionService.decrypt
+        .mockResolvedValueOnce(mockCipherView1)
+        .mockResolvedValueOnce(mockCipherView2);
 
       const result = await cipherService.getAllDecrypted(mockUserId);
 
-      expect(sdkServiceSpy).toHaveBeenCalledWith(mockUserId);
+      expect(cipherEncryptionService.decrypt).toHaveBeenCalledTimes(2);
       expect(result).toHaveLength(2);
       expect(result[0]).toBeInstanceOf(CipherView);
       expect(result[1]).toBeInstanceOf(CipherView);
     });
 
-    it("should serve the decrypted cache without calling the SDK when the cache is populated", async () => {
-      const cachedView = new CipherView();
-      cachedView.id = "cached-cipher-id" as CipherId;
-      cachedView.name = "Cached Cipher";
+    it("decrypts on every call", async () => {
+      jest
+        .spyOn(cipherService, "ciphers$")
+        .mockReturnValue(of({ a: { ...cipherData, id: "a" } } as Record<CipherId, CipherData>));
+      cipherEncryptionService.decrypt.mockResolvedValue(new CipherView());
 
-      stateProvider.singleUser
-        .getFake(mockUserId, DECRYPTED_CIPHERS)
-        .nextState({ [cachedView.id]: cachedView });
+      await cipherService.getAllDecrypted(mockUserId);
+      await cipherService.getAllDecrypted(mockUserId);
 
-      const sdkServiceSpy = jest.spyOn(cipherSdkService, "getAllDecrypted");
-
-      const result = await cipherService.getAllDecrypted(mockUserId);
-
-      expect(sdkServiceSpy).not.toHaveBeenCalled();
-      expect(result).toHaveLength(1);
-      expect(result[0].name).toBe("Cached Cipher");
+      expect(cipherEncryptionService.decrypt).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1889,7 +1796,10 @@ describe("Cipher Service", () => {
       const sdkView = new CipherView();
       sdkView.id = cipherId;
       sdkView.localData = undefined;
-      cipherSdkService.getAllDecrypted.mockResolvedValue({ successes: [sdkView], failures: [] });
+      jest
+        .spyOn(cipherService, "ciphers$")
+        .mockReturnValue(of({ [cipherId]: { ...cipherData, id: cipherId } }));
+      cipherEncryptionService.decrypt.mockResolvedValue(sdkView);
 
       const [result] = await cipherService.getAllDecrypted(userId);
 
@@ -1904,12 +1814,57 @@ describe("Cipher Service", () => {
 
       const sdkView = new CipherView();
       sdkView.id = cipherId;
-      cipherSdkService.getAllDecrypted.mockResolvedValue({ successes: [sdkView], failures: [] });
+      jest
+        .spyOn(cipherService, "ciphers$")
+        .mockReturnValue(of({ [cipherId]: { ...cipherData, id: cipherId } }));
+      cipherEncryptionService.decrypt.mockResolvedValue(sdkView);
 
       const result = await cipherService.getAllDecrypted(userId);
 
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe(cipherId);
+    });
+  });
+
+  describe("decrypting only the ciphers needed", () => {
+    const otherId = "other-cipher-id" as CipherId;
+    const id = cipherData.id as CipherId;
+    const viewOf = (viewId: string, partial = false) =>
+      Object.assign(new CipherView(), { id: viewId, partial });
+
+    beforeEach(() => {
+      stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS).nextState({
+        [id]: cipherData,
+        [otherId]: { ...cipherData, id: otherId },
+      } as Record<CipherId, CipherData>);
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      (cipherService as any).cipherListViewsIncludingRestricted$ = jest
+        .fn()
+        .mockReturnValue(of([{ id }, { id: otherId }]));
+    });
+
+    it("getAllDecryptedForUrl fully decrypts the matching ciphers only, never the whole vault", async () => {
+      jest.spyOn(cipherService, "filterCiphersForUrl").mockResolvedValue([{ id } as any]);
+      cipherEncryptionService.decryptManyLegacy.mockResolvedValue([[viewOf(id)], []]);
+      const wholeVault = jest.spyOn(cipherService as any, "getAllDecryptedIncludingRestricted");
+
+      const result = await cipherService.getAllDecryptedForUrl("https://example.com", mockUserId);
+
+      const [decrypted] = cipherEncryptionService.decryptManyLegacy.mock.calls[0];
+      expect(decrypted.map((cipher) => cipher.id)).toEqual([id]);
+      expect(result.map((cipher) => cipher.id)).toEqual([id]);
+      expect(wholeVault).not.toHaveBeenCalled();
+    });
+
+    it("getAllDecryptedForIds keeps the requested order and drops partial ciphers", async () => {
+      cipherEncryptionService.decryptManyLegacy.mockResolvedValue([
+        [viewOf(id, true), viewOf(otherId)],
+        [],
+      ]);
+
+      const result = await cipherService.getAllDecryptedForIds(mockUserId, [otherId, id]);
+
+      expect(result.map((cipher) => cipher.id)).toEqual([otherId]);
     });
   });
 
@@ -1974,6 +1929,20 @@ describe("Cipher Service", () => {
       expect(cipherEncryptionService.encrypt).toHaveBeenCalledWith(sdkCipherView, mockUserId);
       expect(result).toBe(encryptedCipher);
     });
+
+    it("returns the input cipher without encrypting when the result is restricted", async () => {
+      const restrictedView = new CipherView(cipher);
+      restrictedView.partial = true;
+
+      jest
+        .spyOn(cipherSdkService, "saveCollectionsWithServerAdmin")
+        .mockResolvedValue(restrictedView);
+
+      const result = await cipherService.saveCollectionsWithServerAdmin(cipher);
+
+      expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
+      expect(result).toBe(cipher);
+    });
   });
 
   describe("saveCollectionsWithServer()", () => {
@@ -2017,6 +1986,21 @@ describe("Cipher Service", () => {
       expect(deleteSpy).toHaveBeenCalledWith(cipher.id, mockUserId);
       expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
       expect(result).toBeUndefined();
+    });
+
+    it("returns the stored cipher without encrypting when the result is restricted", async () => {
+      const restrictedView = new CipherView(cipher);
+      restrictedView.partial = true;
+      const storedCipher = new Cipher(cipherData);
+
+      jest.spyOn(cipherSdkService, "saveCollectionsWithServer").mockResolvedValue(restrictedView);
+      const getSpy = jest.spyOn(cipherService, "get").mockResolvedValue(storedCipher);
+
+      const result = await cipherService.saveCollectionsWithServer(cipher, mockUserId);
+
+      expect(getSpy).toHaveBeenCalledWith(cipher.id, mockUserId);
+      expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
+      expect(result).toBe(storedCipher);
     });
   });
 });

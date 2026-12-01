@@ -8,7 +8,10 @@ import { BehaviorSubject, EMPTY, firstValueFrom, from, fromEvent } from "rxjs";
 import { catchError, concatMap, map, switchMap, timeout } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
-import { AutotypeShortcutComponent } from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
+import {
+  AutotypeShortcutComponent,
+  formatAutotypeShortcut,
+} from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { getFirstPolicy } from "@bitwarden/common/admin-console/services/policy/default-policy.service";
@@ -155,6 +158,11 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly isLinux: boolean;
   protected readonly isMac: boolean;
   protected readonly showOpenAtLoginOption: boolean;
+  /**
+   * @deprecated DuckDuckGo dropped support for the integration here
+   * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a
+   * transition period.
+   */
   protected readonly showDuckDuckGoIntegrationOption: boolean;
   protected readonly runInBackgroundText: string;
   protected readonly runInBackgroundDescText: string;
@@ -843,7 +851,7 @@ export class SettingsDialogComponent implements OnInit {
   }
 
   private getFormattedAutotypeShortcutText(shortcut: string[]) {
-    return shortcut ? shortcut.join("+").replace("Super", "Win") : null;
+    return shortcut ? formatAutotypeShortcut(shortcut) : null;
   }
 
   static open(dialogService: DialogService) {

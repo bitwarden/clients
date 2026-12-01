@@ -2,33 +2,18 @@ import {
   ACCESS_RULE_DURATION_PRESETS,
   DEFAULT_ACCESS_RULE_DURATION_SECONDS,
   REQUEST_ACCESS_DURATION_PRESETS,
+  extensionDurationOptions,
+  maxRequestDurationSeconds,
   pickDurationUnit,
   requestDurationOptions,
   snapToNearestAccessRuleDuration,
   snapToNearestDuration,
+  withStoredDurations,
 } from "./lease-window.utils";
 
+const seconds = (options: { seconds: number }[]) => options.map((o) => o.seconds);
+
 describe("ACCESS_RULE_DURATION_PRESETS", () => {
-  it("labels the 24-hour preset to match what the list renders for the same value", () => {
-    // `pickDurationUnit` promotes 86400s to "1 day" in the list; the editor's label must match.
-    const preset = ACCESS_RULE_DURATION_PRESETS.find((p) => p.seconds === 24 * 60 * 60);
-
-    expect(preset?.labelKey).toBe("pamAccessRuleDuration1d");
-  });
-
-  it("labels every multi-day preset in the unit the list promotes it to", () => {
-    const dayPresets = ACCESS_RULE_DURATION_PRESETS.filter(
-      (p) => pickDurationUnit(p.seconds).unit === "day",
-    );
-
-    expect(dayPresets.map((p) => [p.seconds, p.labelKey])).toEqual([
-      [24 * 60 * 60, "pamAccessRuleDuration1d"],
-      [2 * 24 * 60 * 60, "pamAccessRuleDuration2d"],
-      [7 * 24 * 60 * 60, "pamAccessRuleDuration7d"],
-      [30 * 24 * 60 * 60, "pamAccessRuleDuration30d"],
-    ]);
-  });
-
   it("offers the presets in ascending order, so the pickers read low to high", () => {
     const seconds = ACCESS_RULE_DURATION_PRESETS.map((p) => p.seconds);
 
@@ -85,9 +70,31 @@ describe("snapToNearestAccessRuleDuration", () => {
   });
 });
 
-describe("requestDurationOptions", () => {
-  const seconds = (options: { seconds: number }[]) => options.map((o) => o.seconds);
+describe("maxRequestDurationSeconds", () => {
+  const DAY = 24 * 60 * 60;
 
+  it("is the longest preset, not the one-year ceiling, for a rule with no maximum", () => {
+    expect(maxRequestDurationSeconds(365 * DAY, 60 * 60)).toBe(DAY);
+  });
+
+  it("is the rule's cap when it sits below the longest preset", () => {
+    expect(maxRequestDurationSeconds(4 * 60 * 60, 60 * 60)).toBe(4 * 60 * 60);
+  });
+
+  it("is the rule's cap when it sits between presets", () => {
+    expect(maxRequestDurationSeconds(45 * 60, 15 * 60)).toBe(45 * 60);
+  });
+
+  it("is the rule's cap when it is longer than every preset", () => {
+    expect(maxRequestDurationSeconds(7 * DAY, 60 * 60)).toBe(7 * DAY);
+  });
+
+  it("is a default longer than every preset, since the picker offers it", () => {
+    expect(maxRequestDurationSeconds(365 * DAY, 2 * DAY)).toBe(2 * DAY);
+  });
+});
+
+describe("requestDurationOptions", () => {
   it("drops presets above the rule's cap", () => {
     expect(seconds(requestDurationOptions(30 * 60, 15 * 60))).toEqual([15 * 60, 30 * 60]);
   });
@@ -104,17 +111,8 @@ describe("requestDurationOptions", () => {
     );
   });
 
-  it("keeps the i18n label of a preset-backed option", () => {
-    const [first] = requestDurationOptions(30 * 60, 15 * 60);
-
-    expect(first.labelKey).toBe("pamAccessRuleDuration15m");
-  });
-
-  it("offers the cap itself when no preset matches it, unlabelled for value formatting", () => {
-    const options = requestDurationOptions(45 * 60, 15 * 60);
-
-    expect(seconds(options)).toEqual([15 * 60, 30 * 60, 45 * 60]);
-    expect(options[2].labelKey).toBeUndefined();
+  it("offers the cap itself when no preset matches it", () => {
+    expect(seconds(requestDurationOptions(45 * 60, 15 * 60))).toEqual([15 * 60, 30 * 60, 45 * 60]);
   });
 
   it("stays non-empty for a cap below the smallest preset", () => {
@@ -135,5 +133,60 @@ describe("requestDurationOptions", () => {
   it("ignores a default above the cap rather than offering an over-cap option", () => {
     // The server clamps the default, so this only guards a malformed pair.
     expect(seconds(requestDurationOptions(30 * 60, 4 * 60 * 60))).toEqual([15 * 60, 30 * 60]);
+  });
+});
+
+describe("extensionDurationOptions", () => {
+  it("drops presets above the rule's cap", () => {
+    expect(seconds(extensionDurationOptions(60 * 60))).toEqual([30 * 60, 60 * 60]);
+  });
+
+  it("offers the cap itself when no preset matches it", () => {
+    expect(seconds(extensionDurationOptions(45 * 60))).toEqual([30 * 60, 45 * 60]);
+  });
+
+  it("stays non-empty for a cap below the smallest preset", () => {
+    expect(seconds(extensionDurationOptions(15 * 60))).toEqual([15 * 60]);
+  });
+});
+
+describe("withStoredDurations", () => {
+  it("returns the presets unchanged when every stored value is a preset or absent", () => {
+    expect(
+      seconds(withStoredDurations(ACCESS_RULE_DURATION_PRESETS, 3600, null, undefined)),
+    ).toEqual(seconds([...ACCESS_RULE_DURATION_PRESETS]));
+  });
+
+  it("adds an off-preset stored value in order", () => {
+    const result = seconds(withStoredDurations(ACCESS_RULE_DURATION_PRESETS, 50 * 60, 3 * 86400));
+
+    expect(result).toContain(50 * 60);
+    expect(result).toContain(3 * 86400);
+    expect(result).toEqual([...result].sort((a, b) => a - b));
+    expect(result).toHaveLength(ACCESS_RULE_DURATION_PRESETS.length + 2);
+  });
+
+  it("does not duplicate a value stored twice", () => {
+    const result = seconds(withStoredDurations(ACCESS_RULE_DURATION_PRESETS, 50 * 60, 50 * 60));
+
+    expect(result.filter((s) => s === 50 * 60)).toHaveLength(1);
+  });
+
+  it("places multi-day values past the 30 day preset, up to the server's 365 day ceiling", () => {
+    const DAY = 86400;
+    const result = seconds(
+      withStoredDurations(ACCESS_RULE_DURATION_PRESETS, 3 * DAY, 60 * DAY, 365 * DAY),
+    );
+
+    // 3 days is not a preset (2 and 7 are), so it slots between them.
+    expect(result.slice(-6)).toEqual([2 * DAY, 3 * DAY, 7 * DAY, 30 * DAY, 60 * DAY, 365 * DAY]);
+    expect(result.slice(-2)).toEqual([60 * DAY, 365 * DAY]);
+    expect(result).toEqual([...result].sort((a, b) => a - b));
+  });
+
+  it("ignores non-positive values", () => {
+    expect(seconds(withStoredDurations(ACCESS_RULE_DURATION_PRESETS, 0, -5))).toEqual(
+      seconds([...ACCESS_RULE_DURATION_PRESETS]),
+    );
   });
 });

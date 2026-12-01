@@ -12,10 +12,10 @@ import {
   LeasingErrorService,
 } from "@bitwarden/bit-pam";
 import {
+  CipherViewBannerComponent,
   ItemDetailsStateBadgeComponent,
   AccessRequestCancelService,
   MyLeasesService,
-  CipherViewBannerComponent,
 } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -104,13 +104,14 @@ function provideStoryCipherView() {
       provide: EnvironmentService,
       useValue: { environment$: of({ getIconsUrl: () => "https://icons.bitwarden.net" }) },
     },
-    { provide: DomainSettingsService, useValue: { showFavicons$: of(true) } },
+    // Favicons off, so snapshots don't depend on remote favicon fetches.
+    { provide: DomainSettingsService, useValue: { showFavicons$: of(false) } },
     { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
     { provide: OrganizationService, useValue: { organizations$: () => of([]) } },
     { provide: CollectionService, useValue: { decryptedCollections$: () => of([]) } },
     { provide: FolderService, useValue: { getDecrypted$: () => of(undefined) } },
     { provide: TaskService, useValue: { pendingTasks$: () => of([]) } },
-    { provide: PlatformUtilsService, useValue: { launchUri: () => {} } },
+    { provide: PlatformUtilsService, useValue: { launchUri: () => {}, copyToClipboard: () => {} } },
     {
       provide: DialogService,
       useValue: {
