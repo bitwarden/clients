@@ -26,7 +26,7 @@ publish = false
 aes = "=0.8.4"
 aes-gcm = "=0.11.0"
 anyhow = "=1.0.103"
-arboard = { version = "=3.6.1", default-features = false }
+arboard = { version = "=3.7.0", default-features = false }
 ashpd = "=0.13.11"
 async-trait = "=0.1.89"
 base64 = "=0.22.1"
