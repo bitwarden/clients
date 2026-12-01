@@ -119,7 +119,7 @@
     "css-loader": "7.1.4",
     "electron": "45.4.1",
     "electron-builder": "26.18.0",
-    "electron-log": "5.4.3",
+    "electron-log": "5.4.4",
     "electron-reload": "2.0.0-alpha.1",
     "electron-store": "12.0.0",
     "electron-updater": "6.8.11",
