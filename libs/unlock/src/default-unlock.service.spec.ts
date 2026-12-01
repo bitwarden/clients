@@ -469,10 +469,10 @@ describe("DefaultUnlockService", () => {
       expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
     });
 
-    it("fails the unlock and locks the live client when a lock lands before the organization keys apply", async () => {
+    it("fails the unlock and locks the live client when a lock leaves it not ready", async () => {
       sdkService.unlock.mockResolvedValue(liveClient());
       sdkService.lock.mockResolvedValue(undefined);
-      // The lock cleared the client, so applying the organization keys leaves it not ready.
+      // A lock landed after the organization keys were applied.
       sdkService.cryptoReady$.mockReturnValue(of(false));
       const action = jest.fn().mockResolvedValue(undefined);
       service.registerOnUnlockAction(action);
