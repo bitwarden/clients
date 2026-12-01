@@ -1,7 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
-import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
+import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
   MasterKeyWrappedUserKey,
   MasterPasswordSalt,
@@ -17,7 +17,7 @@ import { DefaultKdfConfigService } from "./kdf-config.service";
 describe("KdfConfigService", () => {
   let sutKdfConfigService: DefaultKdfConfigService;
 
-  let masterPasswordService: MockProxy<InternalMasterPasswordServiceAbstraction>;
+  let masterPasswordService: MockProxy<MasterPasswordServiceAbstraction>;
   let unlockData$: BehaviorSubject<MasterPasswordUnlockData | null>;
   const mockUserId = Utils.newGuid() as UserId;
 
@@ -30,7 +30,7 @@ describe("KdfConfigService", () => {
 
   beforeEach(() => {
     unlockData$ = new BehaviorSubject<MasterPasswordUnlockData | null>(null);
-    masterPasswordService = mock<InternalMasterPasswordServiceAbstraction>();
+    masterPasswordService = mock<MasterPasswordServiceAbstraction>();
     masterPasswordService.masterPasswordUnlockData$.mockReturnValue(unlockData$);
     sutKdfConfigService = new DefaultKdfConfigService(masterPasswordService);
   });

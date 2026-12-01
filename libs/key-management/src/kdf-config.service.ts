@@ -1,6 +1,6 @@
 import { map, Observable } from "rxjs";
 
-import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
+import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { UserId } from "@bitwarden/common/types/guid";
 // eslint-disable-next-line no-restricted-imports
 import { KdfConfig } from "@bitwarden/legacy-crypto";
@@ -8,7 +8,7 @@ import { KdfConfig } from "@bitwarden/legacy-crypto";
 import { KdfConfigService } from "./abstractions/kdf-config.service";
 
 export class DefaultKdfConfigService implements KdfConfigService {
-  constructor(private masterPasswordService: InternalMasterPasswordServiceAbstraction) {}
+  constructor(private masterPasswordService: MasterPasswordServiceAbstraction) {}
 
   getKdfConfig$(userId: UserId): Observable<KdfConfig | null> {
     if (userId == null) {
