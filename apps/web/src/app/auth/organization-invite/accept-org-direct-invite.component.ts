@@ -96,7 +96,7 @@ export class AcceptOrgDirectInviteComponent implements OnInit {
     // through to the current raw-passthrough interpolation for unmapped strings so we never
     // drop information when the server adds a new error. The expired-token special case above
     // collapses into the map once it has a mapped key. Same treatment will benefit the other
-    // 5 `BaseAcceptComponent` subclasses.
+    // `BaseAcceptComponent` subclasses.
     return errorMessage != null
       ? this.i18nService.t("inviteAcceptFailedShort", errorMessage)
       : this.i18nService.t(this.failedMessage);

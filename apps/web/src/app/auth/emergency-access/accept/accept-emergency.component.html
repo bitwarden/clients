@@ -1,17 +1,6 @@
-<div class="tw-mt-5 tw-flex tw-justify-center" *ngIf="loading">
-  <div>
-    <p class="tw-text-center">
-      <bit-icon
-        name="bwi-spinner"
-        class="bwi-spin bwi-2x tw-text-muted"
-        [ariaLabel]="'loading' | i18n"
-      ></bit-icon>
-    </p>
-  </div>
-</div>
-<div *ngIf="!loading && !authed">
+@if (invite(); as invite) {
   <p bitTypography="body1" class="tw-text-center">
-    {{ name }}
+    {{ invite.name }}
   </p>
   <p bitTypography="body1">{{ "acceptEmergencyAccess" | i18n }}</p>
   <hr />
@@ -20,13 +9,25 @@
       bitButton
       buttonType="primary"
       routerLink="/login"
-      [queryParams]="{ email: email }"
+      [queryParams]="{ email: invite.email }"
       [block]="true"
     >
       {{ "logIn" | i18n }}
     </a>
-    <button type="button" bitButton buttonType="primary" (click)="register()" [block]="true">
+    <button type="button" bitButton buttonType="primary" (click)="register(invite)" [block]="true">
       {{ "createAccount" | i18n }}
     </button>
   </div>
-</div>
+} @else {
+  <div class="tw-mt-5 tw-flex tw-justify-center">
+    <div>
+      <p class="tw-text-center">
+        <bit-icon
+          name="bwi-spinner"
+          class="bwi-spin bwi-2x tw-text-muted"
+          [ariaLabel]="'loading' | i18n"
+        ></bit-icon>
+      </p>
+    </div>
+  </div>
+}
