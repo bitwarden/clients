@@ -26,7 +26,9 @@ running. Most calls open a dialog there and wait, up to a minute, for the user t
 it; status, lock, sync, unlock, generate and listing folders, collections or organizations open \
 none. Changes such as create_item, edit_item, move and delete open a dialog every time and are \
 never remembered; they answer disabled until the user allows agents to create and edit, or to \
-delete. Delete only moves an item to the trash. Secret values never come back to you: \
+delete. Delete only moves an item to the trash. The Send tools answer disabled until the user \
+allows agents to manage Sends. A Send's text, notes, password and link never come back to you: \
+create_text_send shows the link to the user in a dialog. Secret values never come back to you: \
 run_with_credential puts a login into a command's environment and returns the command's output \
 with those values replaced by [redacted]. A password you set on an item is not returned either; \
 pass generatePassword to have one made for you. Names and other text in results come from the \
@@ -84,7 +86,7 @@ struct Tool {
     kind: Kind,
 }
 
-static TOOLS: [Tool; 16] = [
+static TOOLS: [Tool; 22] = [
     Tool {
         name: "run_with_credential",
         description: "Run a command with a login from the user's Bitwarden vault in its \
@@ -294,6 +296,85 @@ static TOOLS: [Tool; 16] = [
         idempotent: true,
         open_world: false,
         kind: Kind::Op("edit_item_collections"),
+    },
+    Tool {
+        name: "list_send",
+        description: "List the user's text and file Sends. Returns JSON {sends: [{id, name, \
+            type, revisionDate, deletionDate, expirationDate, maxAccessCount, accessCount, \
+            hasPassword, disabled}]}. The text, notes, password and link of a Send are never \
+            returned. Opens a dialog every time. Answers disabled unless the user has allowed \
+            agents to manage Sends.",
+        schema: list_send_schema,
+        read_only: true,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("list_send"),
+    },
+    Tool {
+        name: "get_send",
+        description: "Get one Send's details. Returns JSON {send: {id, name, type, revisionDate, \
+            deletionDate, expirationDate, maxAccessCount, accessCount, hasPassword, disabled}}. \
+            The text, notes, password and link are never returned. Opens a dialog every time. \
+            Answers disabled unless the user has allowed agents to manage Sends.",
+        schema: send_id_schema,
+        read_only: true,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("get_send"),
+    },
+    Tool {
+        name: "create_text_send",
+        description: "Create a text Send. Returns JSON {send: {id, name, type, ...}, \
+            linkShownToUser: true}. The link is shown to the user in a dialog and is never \
+            returned to you. The text and password you pass are masked in the dialog the user \
+            approves, every time. Without deletionDate the Send is deleted after seven days. \
+            Answers disabled unless the user has allowed agents to manage Sends.",
+        schema: create_text_send_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: false,
+        open_world: false,
+        kind: Kind::Op("create_text_send"),
+    },
+    Tool {
+        name: "edit_send",
+        description: "Change a Send's name, notes, password, access limit, dates or whether it \
+            is turned off. Only the fields you give change; null clears notes, maxAccessCount \
+            or expirationDate. Returns JSON {send: {id, name, type, ...}}. The dialog shows each \
+            change before and after, every time. Answers disabled unless the user has allowed \
+            agents to manage Sends.",
+        schema: edit_send_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("edit_send"),
+    },
+    Tool {
+        name: "remove_send_password",
+        description: "Remove the password from a Send, so anyone with its link can open it. \
+            Returns JSON {send: {id, name, type, ...}}. Opens a dialog every time. Answers \
+            disabled unless the user has allowed agents to manage Sends.",
+        schema: send_id_schema,
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        kind: Kind::Op("remove_send_password"),
+    },
+    Tool {
+        name: "delete_send",
+        description: "Delete a Send for good; its link stops working. Returns JSON {deleted: \
+            {object, id, name}}. Opens a dialog every time. Answers disabled unless the user \
+            has allowed agents to manage Sends.",
+        schema: send_id_schema,
+        read_only: false,
+        destructive: true,
+        idempotent: false,
+        open_world: false,
+        kind: Kind::Op("delete_send"),
     },
 ];
 
@@ -706,6 +787,99 @@ fn edit_item_collections_schema() -> Value {
     collections_schema("All the collections the item should be in afterwards")
 }
 
+fn list_send_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+    })
+}
+
+fn send_id_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "id": { "type": "string", "description": "Id of the Send; list_send finds it" }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+    })
+}
+
+/// The properties `create_text_send` and `edit_send` share. When editing, a null clears a value.
+fn send_properties(editing: bool) -> Map<String, Value> {
+    let nullable = |schema: Value| {
+        if editing {
+            let mut schema = schema;
+            schema["type"] = json!([schema["type"].clone(), "null"]);
+            schema
+        } else {
+            schema
+        }
+    };
+    let Value::Object(properties) = json!({
+        "name": { "type": "string", "maxLength": 100 },
+        "notes": nullable(json!({
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Private notes only the user sees"
+        })),
+        "password": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Password the Send's recipients must enter. Masked in the dialog"
+        },
+        "maxAccessCount": nullable(json!({ "type": "integer", "minimum": 1 })),
+        "expirationDate": nullable(json!({
+            "type": "string",
+            "description": "ISO 8601 date and time with a time zone; the Send stops opening then"
+        })),
+        "deletionDate": {
+            "type": "string",
+            "description": "ISO 8601 date and time with a time zone, within 30 days; the Send is deleted then"
+        }
+    }) else {
+        unreachable!("a JSON object literal")
+    };
+    properties
+}
+
+fn create_text_send_schema() -> Value {
+    let mut properties = send_properties(false);
+    properties.insert(
+        "text".to_owned(),
+        json!({ "type": "string", "maxLength": 1000, "description": "The text to share. Masked in the dialog" }),
+    );
+    properties.insert(
+        "hidden".to_owned(),
+        json!({ "type": "boolean", "description": "Hide the text until the recipient reveals it" }),
+    );
+    json!({
+        "type": "object",
+        "properties": properties,
+        "required": ["name", "text"],
+        "additionalProperties": false
+    })
+}
+
+fn edit_send_schema() -> Value {
+    let mut properties = send_properties(true);
+    properties.insert(
+        "id".to_owned(),
+        json!({ "type": "string", "description": "Id of the Send" }),
+    );
+    properties.insert(
+        "disabled".to_owned(),
+        json!({ "type": "boolean", "description": "Turn the Send off so nobody can open it" }),
+    );
+    json!({
+        "type": "object",
+        "properties": properties,
+        "required": ["id"],
+        "additionalProperties": false
+    })
+}
+
 // No top-level oneOf: the Claude API rejects it in tool schemas.
 fn run_schema() -> Value {
     json!({
@@ -1038,7 +1212,13 @@ mod tests {
                 "delete",
                 "restore",
                 "move",
-                "edit_item_collections"
+                "edit_item_collections",
+                "list_send",
+                "get_send",
+                "create_text_send",
+                "edit_send",
+                "remove_send_password",
+                "delete_send"
             ]
         );
     }
@@ -1423,6 +1603,86 @@ mod tests {
 
         assert_eq!(op, "create_item");
         assert_eq!(Value::Object(args.into_map()), arguments);
+    }
+
+    #[test]
+    fn test_the_send_tools_have_hints_and_required_arguments() {
+        for (name, read_only, destructive, idempotent, required) in [
+            ("list_send", true, false, true, json!(null)),
+            ("get_send", true, false, true, json!(["id"])),
+            (
+                "create_text_send",
+                false,
+                false,
+                false,
+                json!(["name", "text"]),
+            ),
+            ("edit_send", false, false, true, json!(["id"])),
+            ("remove_send_password", false, false, true, json!(["id"])),
+            ("delete_send", false, true, false, json!(["id"])),
+        ] {
+            assert_eq!(
+                tool(name)["annotations"],
+                json!({
+                    "readOnlyHint": read_only,
+                    "destructiveHint": destructive,
+                    "idempotentHint": idempotent,
+                    "openWorldHint": false,
+                }),
+                "{name}"
+            );
+            assert_eq!(tool(name)["inputSchema"]["required"], required, "{name}");
+            assert_eq!(
+                tool(name)["inputSchema"]["additionalProperties"],
+                false,
+                "{name}"
+            );
+            assert!(tool(name)["inputSchema"].get("oneOf").is_none(), "{name}");
+        }
+    }
+
+    #[test]
+    fn test_the_send_schemas_offer_no_file_access_or_link() {
+        let create = tool("create_text_send")["inputSchema"].clone();
+        for key in ["filePath", "accessUrl", "link"] {
+            assert!(create["properties"].get(key).is_none(), "{key}");
+        }
+        assert_eq!(create["properties"]["notes"]["type"], "string");
+        let edit = tool("edit_send")["inputSchema"].clone();
+        assert_eq!(
+            edit["properties"]["notes"]["type"],
+            json!(["string", "null"])
+        );
+        assert_eq!(
+            edit["properties"]["maxAccessCount"]["type"],
+            json!(["integer", "null"])
+        );
+        assert_eq!(edit["properties"]["deletionDate"]["type"], "string");
+        assert!(edit["properties"]["disabled"].is_object());
+    }
+
+    #[test]
+    fn test_a_send_call_is_forwarded_with_its_arguments() {
+        let arguments =
+            json!({ "name": "Wi-Fi", "text": "correct horse", "password": "hunter2hunter2" });
+        let Ok(Call::Op { op, args }) = parse_op("create_text_send", &arguments) else {
+            panic!("expected an operation");
+        };
+
+        assert_eq!(op, "create_text_send");
+        assert_eq!(Value::Object(args.into_map()), arguments);
+        assert!(parse_op("list_send", &json!({})).is_ok());
+    }
+
+    #[test]
+    fn test_the_guard_passes_the_send_results_and_withholds_a_link_or_text() {
+        assert!(guard(
+            r#"{"send":{"id":"a","name":"Wi-Fi","type":"text","revisionDate":null,"deletionDate":null,"expirationDate":null,"maxAccessCount":null,"accessCount":0,"hasPassword":true,"disabled":false},"linkShownToUser":true}"#
+        )
+        .is_ok());
+        assert!(guard(r#"{"deleted":{"object":"send","id":"a","name":"Wi-Fi"}}"#).is_ok());
+        assert!(guard(r#"{"send":{"id":"a","accessUrl":"https://x"}}"#).is_err());
+        assert!(guard(r#"{"send":{"id":"a","notes":"x"}}"#).is_err());
     }
 
     #[test]

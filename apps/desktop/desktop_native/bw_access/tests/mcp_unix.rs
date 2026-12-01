@@ -140,7 +140,13 @@ async fn test_serves_the_tools_without_returning_secrets() {
             "delete",
             "restore",
             "move",
-            "edit_item_collections"
+            "edit_item_collections",
+            "list_send",
+            "get_send",
+            "create_text_send",
+            "edit_send",
+            "remove_send_password",
+            "delete_send"
         ]
     );
 

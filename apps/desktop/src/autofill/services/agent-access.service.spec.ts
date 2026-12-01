@@ -11,10 +11,14 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
+import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
+import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
@@ -27,6 +31,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { DialogService, ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
@@ -199,6 +204,11 @@ describe("AgentAccessService", () => {
           provide: PasswordGenerationServiceAbstraction,
           useValue: mock<PasswordGenerationServiceAbstraction>(),
         },
+        { provide: SendService, useValue: mock<SendService>() },
+        { provide: SendApiService, useValue: mock<SendApiService>() },
+        { provide: SendDecryptionService, useValue: mock<SendDecryptionService>() },
+        { provide: SendPolicyService, useValue: mock<SendPolicyService>() },
+        { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
         { provide: KeyService, useValue: mock<KeyService>() },
         { provide: CollectionService, useValue: mock<CollectionService>() },
         { provide: ApiService, useValue: mock<ApiService>() },

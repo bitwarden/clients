@@ -3160,6 +3160,93 @@
   "agentAccessChangeCollections": {
     "message": "Everyone with access to an added collection can see this item. People who only have access through a removed collection lose it."
   },
+  "agentAccessListSendsTitle": {
+    "message": "Allow an app to see a list of your Sends?"
+  },
+  "agentAccessGetSendTitle": {
+    "message": "Allow an app to see a Send?"
+  },
+  "agentAccessRowSendsFound": {
+    "message": "Sends found"
+  },
+  "agentAccessGetsSendList": {
+    "message": "The app gets the name, type, dates and access count of each Send, and whether it has a password or is turned off.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsSend": {
+    "message": "The app doesn't get the text, notes, password or link.",
+    "description": "Line under the lead sentence when an app reads a Send. It says what the request does not give the app."
+  },
+  "agentAccessGetsSend": {
+    "message": "The app gets this Send's name, type, dates and access count, and whether it has a password or is turned off.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessCreateSendTitle": {
+    "message": "Allow an app to create a Send?"
+  },
+  "agentAccessChangeCreateSend": {
+    "message": "A new Send with these details is created. Bitwarden shows you its link next. The app doesn't get the link."
+  },
+  "agentAccessEditSendTitle": {
+    "message": "Allow an app to change a Send?"
+  },
+  "agentAccessChangeEditSend": {
+    "message": "Only the details in this request change. The text of the Send and its link stay the same."
+  },
+  "agentAccessRemoveSendPasswordTitle": {
+    "message": "Allow an app to remove a Send's password?"
+  },
+  "agentAccessChangeRemoveSendPassword": {
+    "message": "Anyone with the link can open this Send without a password."
+  },
+  "agentAccessDeleteSendTitle": {
+    "message": "Allow an app to delete a Send?"
+  },
+  "agentAccessChangeDeleteSend": {
+    "message": "The Send is permanently deleted, and its link stops working."
+  },
+  "agentAccessSendLinkTitle": {
+    "message": "Send link"
+  },
+  "agentAccessSendLinkPassword": {
+    "message": "This Send has a password. The link does not include it."
+  },
+  "agentAccessSendLinkShareNote": {
+    "message": "Anyone with the link can open this Send. Share it only with people you trust.",
+    "description": "Note under the Send link after an app creates a Send. The intro already says the app didn't get the link."
+  },
+  "agentAccessUnverifiedLegend": {
+    "message": "Values marked Unverified came from the app. Bitwarden didn't check them.",
+    "description": "One line shown once above the request details when any value came from the app. \"Unverified\" is the badge text."
+  },
+  "agentAccessValueCurrent": {
+    "message": "Current",
+    "description": "Label before the value a field has now, in a change the app asks for."
+  },
+  "agentAccessValueNew": {
+    "message": "New",
+    "description": "Label before the value a field will have after the change."
+  },
+  "agentAccessOperationUnverifiedTitle": {
+    "message": "Check who's asking",
+    "description": "Title of the warning in the operation approval dialog when Bitwarden can't verify who made the app. Sentence case."
+  },
+  "agentAccessOperationCheckTitle": {
+    "message": "Check before you allow",
+    "description": "Title of the notice about what a request will do, when it is risky or hard to undo."
+  },
+  "agentAccessTypeNameToConfirm": {
+    "message": "Type this name to allow the request",
+    "description": "Label of the box a user types a name into before a risky request can be allowed. The exact name is shown after the label."
+  },
+  "agentAccessConfirmMatchHint": {
+    "message": "Allow turns on when the name matches.",
+    "description": "Shown under the box where the user types a name, until the typed text matches. \"Allow\" is the button label."
+  },
+  "agentAccessSendLinkCreated": {
+    "message": "An app created this Send. The app didn't get its link.",
+    "description": "Shown after an app creates a Send. The Send's name is in the card that follows."
+  },
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },

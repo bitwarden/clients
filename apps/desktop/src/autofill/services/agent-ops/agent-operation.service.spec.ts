@@ -14,9 +14,17 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { Send } from "@bitwarden/common/tools/send/models/domain/send";
+import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
+import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
+import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
+import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
+import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
@@ -32,6 +40,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { DialogService, ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -162,7 +171,12 @@ describe("AgentOperationService", () => {
         },
         { provide: FolderService, useValue: folderService },
         { provide: FolderApiServiceAbstraction, useValue: folderApiService },
+        { provide: SendService, useValue: mock<SendService>() },
+        { provide: SendApiService, useValue: mock<SendApiService>() },
+        { provide: SendDecryptionService, useValue: mock<SendDecryptionService>() },
+        { provide: SendPolicyService, useValue: mock<SendPolicyService>() },
         { provide: PolicyService, useValue: policyService },
+        { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
         { provide: KeyService, useValue: keyService },
         { provide: CollectionService, useValue: collectionService },
         { provide: ApiService, useValue: mock<ApiService>() },
@@ -908,8 +922,47 @@ describe("AgentOperationService", () => {
             "restore",
             "move",
             "edit_item_collections",
+            "list_send",
+            "get_send",
+            "create_text_send",
+            "edit_send",
+            "remove_send_password",
+            "delete_send",
           ]),
         );
+        const sendId = "b1111111-1111-4111-8111-111111111111";
+        const send = Object.assign(new SendView(), {
+          id: sendId,
+          name: "Wi-Fi",
+          type: SendType.Text,
+          authType: AuthType.Password,
+          revisionDate: new Date("2026-01-01T00:00:00.000Z"),
+          deletionDate: new Date(Date.now() + 48 * 3_600_000),
+        });
+        const sendService = TestBed.inject(SendService);
+        Object.defineProperty(sendService, "sendViews$", { get: () => of([send]) });
+        const sendPolicyService = TestBed.inject(SendPolicyService);
+        for (const [key, value] of Object.entries({
+          disableSend$: false,
+          whoCanAccess$: null,
+          allowedSendTypes$: [SendType.Text],
+          deletionDatePolicyInfo$: { deletionHours: null, orgId: null },
+          sendAuthRequired$: false,
+        })) {
+          Object.defineProperty(sendPolicyService, key, { get: () => of(value) });
+        }
+        const createdSend = Object.assign(new SendView(), send, {
+          id: "b2222222-2222-4222-8222-222222222222",
+          accessId: "access",
+          key: new Uint8Array(16),
+        });
+        jest.mocked(TestBed.inject(SendApiService).saveView).mockResolvedValue({} as Send);
+        jest
+          .mocked(TestBed.inject(SendDecryptionService).decryptSend)
+          .mockResolvedValue(createdSend);
+        jest
+          .mocked(TestBed.inject(EnvironmentService).getEnvironment$)
+          .mockReturnValue(of({ getSendUrl: () => "https://vault.example.com/#/send/" } as never));
         const folderId = "22222222-2222-4222-8222-222222222222";
         const orgId = "33333333-3333-4333-8333-333333333333";
         const collectionId = "44444444-4444-4444-8444-444444444444";
@@ -979,6 +1032,12 @@ describe("AgentOperationService", () => {
             organizationId: orgId,
             collectionIds: [collectionId],
           },
+          list_send: {},
+          get_send: { id: sendId },
+          create_text_send: { name: "Notes", text: "some shared text" },
+          edit_send: { id: sendId, name: "Renamed" },
+          remove_send_password: { id: sendId },
+          delete_send: { id: sendId },
         };
         confirm.mockImplementation(async (open: () => unknown) => {
           open();

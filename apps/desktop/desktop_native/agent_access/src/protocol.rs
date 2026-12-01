@@ -48,6 +48,12 @@ pub const OPERATIONS: &[&str] = &[
     "restore",
     "move",
     "edit_item_collections",
+    "list_send",
+    "get_send",
+    "create_text_send",
+    "edit_send",
+    "remove_send_password",
+    "delete_send",
 ];
 
 /// What a desktop app answers to a request it cannot parse, which includes a request kind that

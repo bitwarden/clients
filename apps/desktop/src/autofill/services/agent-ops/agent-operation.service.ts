@@ -8,9 +8,13 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
+import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
+import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
@@ -20,12 +24,17 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { DialogService, ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { LockService } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
 import { FingerprintPhraseService } from "../../../app/accounts/settings-account/security-and-danger";
 import { DesktopSettingsService } from "../../../platform/services/desktop-settings.service";
 import { ApproveAgentOperationComponent } from "../../components/approve-agent-operation.component";
+import {
+  AgentSendLinkComponent,
+  AgentSendLinkParams,
+} from "../../components/approve-agent-send-link.component";
 import { AgentAccessPromptType } from "../../models/agent-access-setting";
 import {
   AgentOperationRequestKind,
@@ -52,6 +61,7 @@ import {
 } from "./agent-operation";
 import { folderWriteOperations } from "./folder.operations";
 import { itemWriteOperations } from "./item.operations";
+import { sendOperations } from "./send.operations";
 import { sessionOperations } from "./session.operations";
 import { vaultReadOperations } from "./vault-read.operations";
 
@@ -98,6 +108,15 @@ export class AgentOperationService {
         passwordGenerationService: inject(PasswordGenerationServiceAbstraction),
         i18nService: this.i18nService,
       }),
+      ...sendOperations({
+        sendService: inject(SendService),
+        sendApiService: inject(SendApiService),
+        sendDecryptionService: inject(SendDecryptionService),
+        sendPolicyService: inject(SendPolicyService),
+        environmentService: inject(EnvironmentService),
+        showSendLink: (params) => this.showSendLink(params),
+        i18nService: this.i18nService,
+      }),
       ...vaultReadOperations({
         cipherService: inject(CipherService),
         folderService: inject(FolderService),
@@ -109,6 +128,13 @@ export class AgentOperationService {
       }),
     ].map((operation) => [operation.name, operation]),
   );
+
+  private async showSendLink(params: AgentSendLinkParams): Promise<void> {
+    ipc.platform.focusWindow();
+    await firstValueFrom(AgentSendLinkComponent.open(this.dialogService, params).closed, {
+      defaultValue: undefined,
+    });
+  }
 
   /** Unknown operations wait too, so a request is never answered faster than a known one. */
   requiresUnlock(op: string): boolean {
