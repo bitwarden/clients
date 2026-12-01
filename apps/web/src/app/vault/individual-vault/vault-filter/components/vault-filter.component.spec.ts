@@ -6,6 +6,9 @@ import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
@@ -22,6 +25,7 @@ import {
 import { DialogService, ToastService } from "@bitwarden/components";
 import { CipherListView, CipherListViewType } from "@bitwarden/sdk-internal";
 import {
+  ARCHIVE_NUDGE_OPTIONS,
   VaultFilterServiceAbstraction as VaultFilterService,
   CipherTypeFilter,
   ControlledAccessFilter,
@@ -61,6 +65,7 @@ describe("VaultFilterComponent", () => {
   let restrictedSubject: BehaviorSubject<RestrictedCipherType[]>;
   let policyService: MockProxy<PolicyService>;
   let vfo1Enabled: jest.Mock<boolean, []>;
+  let upgradePathsFlag: boolean;
 
   beforeEach(async () => {
     vaultFilterService = mock<VaultFilterService>();
@@ -92,6 +97,15 @@ describe("VaultFilterComponent", () => {
 
     vfo1Enabled = jest.fn<boolean, []>().mockReturnValue(false);
 
+    upgradePathsFlag = false;
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockImplementation(
+      (flag) =>
+        of(
+          flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : false,
+        ) as never,
+    );
+
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
 
@@ -121,6 +135,8 @@ describe("VaultFilterComponent", () => {
         { provide: CipherService, useValue: cipherService },
         { provide: CipherArchiveService, useValue: mock<CipherArchiveService>() },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
+        { provide: ConfigService, useValue: configService },
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
         { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
       ],
@@ -370,6 +386,89 @@ describe("VaultFilterComponent", () => {
       const filters = await component.buildAllFilters();
 
       expect(filters.controlledAccessFilter).toBeDefined();
+    });
+  });
+
+  describe("addArchiveFilter", () => {
+    let cipherArchiveService: MockProxy<CipherArchiveService>;
+    let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+    let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+
+    const premiumOptions = async () =>
+      (await component["addArchiveFilter"](USER_ID)).premiumOptions;
+
+    beforeEach(() => {
+      cipherArchiveService = TestBed.inject(
+        CipherArchiveService,
+      ) as MockProxy<CipherArchiveService>;
+      cipherArchiveService.archivedCiphers$.mockReturnValue(of([]));
+      cipherArchiveService.userHasPremium$.mockReturnValue(of(false));
+      premiumUpgradeNudgeService = TestBed.inject(
+        PremiumUpgradeNudgeService,
+      ) as MockProxy<PremiumUpgradeNudgeService>;
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+      premiumUpgradePromptService = TestBed.inject(
+        PremiumUpgradePromptService,
+      ) as MockProxy<PremiumUpgradePromptService>;
+    });
+
+    describe("with feature-based upgrade paths off", () => {
+      it("blocks the filter with today's upgrade prompt for a user with an empty archive", async () => {
+        await (await premiumOptions()).blockFilterAction();
+
+        expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("leaves the badge to its own click", async () => {
+        expect((await premiumOptions()).badgeAction).toBeUndefined();
+      });
+    });
+
+    describe("with feature-based upgrade paths on", () => {
+      beforeEach(() => {
+        upgradePathsFlag = true;
+      });
+
+      it("blocks the filter with the archive nudge for a user with an empty archive", async () => {
+        await (await premiumOptions()).blockFilterAction();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("does not block the filter for a user with archived items", async () => {
+        cipherArchiveService.archivedCiphers$.mockReturnValue(of([{}] as never));
+
+        expect((await premiumOptions()).blockFilterAction).toBeUndefined();
+      });
+
+      it("does not block the filter for a Premium user", async () => {
+        cipherArchiveService.userHasPremium$.mockReturnValue(of(true));
+
+        expect((await premiumOptions()).blockFilterAction).toBeUndefined();
+      });
+
+      it("opens the archive nudge from the badge for a user with an empty archive", async () => {
+        await (await premiumOptions()).badgeAction();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+      });
+
+      it("opens the archive nudge from the badge for a user with archived items", async () => {
+        cipherArchiveService.archivedCiphers$.mockReturnValue(of([{}] as never));
+
+        await (await premiumOptions()).badgeAction();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
     });
   });
 

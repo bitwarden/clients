@@ -99,6 +99,9 @@ export class VaultFilterSectionComponent {
   protected readonly premiumFeature = computed(
     () => this.section().premiumOptions?.showBadgeForNonPremium,
   );
+  protected readonly premiumBadgeAction = computed(
+    () => this.section().premiumOptions?.badgeAction,
+  );
   protected readonly divider = computed(() => this.section().divider);
 
   private injectors = new Map<string, Injector>();

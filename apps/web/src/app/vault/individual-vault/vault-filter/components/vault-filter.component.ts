@@ -18,6 +18,9 @@ import { getFirstPolicy } from "@bitwarden/common/admin-console/services/policy/
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
@@ -31,6 +34,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { DialogService, ToastService } from "@bitwarden/components";
 import {
+  ARCHIVE_NUDGE_OPTIONS,
   VaultFilterServiceAbstraction as VaultFilterService,
   VaultFilterList,
   VaultFilterSection,
@@ -85,6 +89,8 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
 
   protected organizationWarningsService = inject(OrganizationWarningsService);
   private vfo1TerminologyService = inject(Vfo1TerminologyService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private controlledAccessFilter: VaultControlledAccessFilter | null = inject(
     VAULT_CONTROLLED_ACCESS_FILTER,
     { optional: true },
@@ -460,12 +466,13 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
   }
 
   protected async addArchiveFilter(userId: UserId): Promise<VaultFilterSection> {
-    const [hasArchivedCiphers, userHasPremium] = await firstValueFrom(
+    const [hasArchivedCiphers, userHasPremium, featureBasedUpgradePaths] = await firstValueFrom(
       combineLatest([
         this.cipherArchiveService
           .archivedCiphers$(userId)
           .pipe(map((archivedCiphers) => archivedCiphers.length > 0)),
         this.cipherArchiveService.userHasPremium$(userId),
+        this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
       ]),
     );
 
@@ -496,10 +503,21 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       premiumOptions: {
         showBadgeForNonPremium: true,
         blockFilterAction: promptForPremiumOnFilter
-          ? async () => await this.premiumUpgradePromptService.promptForPremium()
+          ? async () => {
+              if (featureBasedUpgradePaths) {
+                await this.showArchiveUpgradeNudge();
+              } else {
+                await this.premiumUpgradePromptService.promptForPremium();
+              }
+            }
           : undefined,
+        badgeAction: featureBasedUpgradePaths ? () => this.showArchiveUpgradeNudge() : undefined,
       },
     };
     return archiveFilterSection;
+  }
+
+  private async showArchiveUpgradeNudge(): Promise<void> {
+    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
   }
 }
