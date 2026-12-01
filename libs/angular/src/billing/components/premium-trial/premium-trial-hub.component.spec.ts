@@ -28,6 +28,8 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { DialogRef, DialogService } from "@bitwarden/components";
 
 import {
+  PremiumTrialExploreFeature,
+  PremiumTrialExploreFeatures,
   PremiumTrialHubFeatures,
   PremiumTrialTopFeature,
   PremiumTrialTopFeatures,
@@ -42,6 +44,8 @@ describe("PremiumTrialHubComponent", () => {
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
   let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
+  /** Undefined stands for a client that supplies no "Explore more" features. */
+  let exploreMoreFeatures: PremiumTrialExploreFeature[] | undefined;
 
   const health = PremiumTrialTopFeatures.health(["/health"]);
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
@@ -73,7 +77,13 @@ describe("PremiumTrialHubComponent", () => {
         { provide: DialogRef, useValue: dialogRef },
         { provide: DialogService, useValue: mock<DialogService>() },
         // Both are provided by the host app's root injector in production.
-        { provide: PremiumTrialHubFeatures, useValue: { topFeatures$: () => topFeatures$ } },
+        {
+          provide: PremiumTrialHubFeatures,
+          useValue: {
+            topFeatures$: () => topFeatures$,
+            ...(exploreMoreFeatures ? { exploreMoreFeatures$: () => of(exploreMoreFeatures) } : {}),
+          },
+        },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
         // Components inside the dialog read the real router, so it is provided and spied on.
@@ -93,6 +103,7 @@ describe("PremiumTrialHubComponent", () => {
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
+    exploreMoreFeatures = undefined;
     billingApiService = mock<BillingApiServiceAbstraction>();
     billingApiService.getPremiumPlan.mockResolvedValue({
       seat: { price: 19.8 },
@@ -221,5 +232,157 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(dialogRef.close).toHaveBeenCalled();
     expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+  });
+
+  describe("progress", () => {
+    const tried = (feature: PremiumTrialTopFeature) => ({ ...feature, completed: true });
+    const explore = [
+      PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
+      PremiumTrialExploreFeatures.archive(["/archive"]),
+      PremiumTrialExploreFeatures.verificationCodes(),
+      PremiumTrialExploreFeatures.emergencyAccess(),
+      PremiumTrialExploreFeatures.prioritySupport(),
+    ];
+
+    it("marks a tried feature completed and stops offering it", async () => {
+      topFeatures$.next([tried(health), share, send]);
+
+      await render();
+
+      const row = byTestId("premium-trial-hub-health");
+      expect(row.nativeElement.textContent).toContain("premiumTrialFeatureCompleted");
+      expect(row.nativeElement.textContent).not.toContain("premiumTrialHealthReportsDesc");
+      expect(row.nativeElement.tagName).not.toBe("BUTTON");
+      row.nativeElement.click();
+      await fixture.whenStable();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("keeps offering the features not yet tried", async () => {
+      topFeatures$.next([tried(health), share, send]);
+
+      await render();
+
+      expect(byTestId("premium-trial-hub-share").nativeElement.tagName).toBe("BUTTON");
+      expect(byTestId("premium-trial-hub-share").nativeElement.textContent).not.toContain(
+        "premiumTrialFeatureCompleted",
+      );
+      expect(byTestId("premium-trial-hub-complete-count")).toBeNull();
+      expect(byTestId("premium-trial-hub-also-included")).not.toBeNull();
+    });
+
+    it("folds the top features to a count once all are tried", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+
+      await render();
+
+      expect(byTestId("premium-trial-hub-complete-count").nativeElement.textContent).toContain(
+        "premiumTrialFeaturesComplete:3:3",
+      );
+      const toggle = byTestId("premium-trial-hub-top-features-toggle").nativeElement;
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        fixture.nativeElement.querySelector("#premium-trial-hub-top-features").classList,
+      ).toContain("tw-hidden");
+    });
+
+    it("counts against the features offered when Health is left out", async () => {
+      topFeatures$.next([tried(share), tried(send)]);
+
+      await render();
+
+      expect(byTestId("premium-trial-hub-complete-count").nativeElement.textContent).toContain(
+        "premiumTrialFeaturesComplete:2:2",
+      );
+    });
+
+    it("unfolds the completed features when the heading is selected", async () => {
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      const toggle = byTestId("premium-trial-hub-top-features-toggle").nativeElement;
+      toggle.click();
+      fixture.detectChanges();
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      expect(
+        fixture.nativeElement.querySelector("#premium-trial-hub-top-features").classList,
+      ).not.toContain("tw-hidden");
+    });
+
+    it("replaces what else is included with more to explore once all are tried", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+
+      await render();
+
+      expect(byTestId("premium-trial-hub-also-included")).toBeNull();
+      expect(text()).toContain("premiumTrialExploreMore");
+      for (const feature of explore) {
+        expect(text()).toContain(feature.titleKey);
+        expect(text()).toContain(feature.descriptionKey);
+      }
+    });
+
+    it("does not offer more to explore before all are tried", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), send]);
+
+      await render();
+
+      expect(text()).not.toContain("premiumTrialExploreMore");
+      expect(byTestId("premium-trial-hub-also-included")).not.toBeNull();
+    });
+
+    it("keeps what else is included in a client with nothing more to explore", async () => {
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+
+      await render();
+
+      expect(text()).not.toContain("premiumTrialExploreMore");
+      expect(byTestId("premium-trial-hub-also-included")).not.toBeNull();
+    });
+
+    it("closes and goes to an explore feature that can be tried here", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      byTestId("premium-trial-hub-explore-archive").nativeElement.click();
+      await fixture.whenStable();
+
+      expect(dialogRef.close).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(["/archive"]);
+    });
+
+    it("links to a help article for an explore feature that cannot be tried here", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      const link = byTestId("premium-trial-hub-explore-emergency-access").nativeElement;
+
+      expect(link.tagName).toBe("A");
+      expect(link.getAttribute("href")).toBe("https://bitwarden.com/help/emergency-access/");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.textContent).toContain("learnMore");
+    });
+
+    it("folds the explore section away when its heading is selected", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      const toggle = byTestId("premium-trial-hub-explore-more-toggle").nativeElement;
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      toggle.click();
+      fixture.detectChanges();
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        fixture.nativeElement.querySelector("#premium-trial-hub-explore-more").classList,
+      ).toContain("tw-hidden");
+    });
   });
 });
