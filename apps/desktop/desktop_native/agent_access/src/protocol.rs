@@ -42,6 +42,12 @@ pub const OPERATIONS: &[&str] = &[
     "generate",
     "create_folder",
     "edit_folder",
+    "create_item",
+    "edit_item",
+    "delete",
+    "restore",
+    "move",
+    "edit_item_collections",
 ];
 
 /// What a desktop app answers to a request it cannot parse, which includes a request kind that

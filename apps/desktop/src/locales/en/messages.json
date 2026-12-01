@@ -2942,8 +2942,8 @@
     "description": "Read aloud between the old and the new value of a change in the approval dialog."
   },
   "agentAccessUnverifiedValue": {
-    "message": "Agent description (unverified)",
-    "description": "Badge next to a value the requesting app wrote itself, in the approval dialog."
+    "message": "Unverified",
+    "description": "Small badge next to a value the requesting app wrote itself. Bitwarden did not check it. Keep it short."
   },
   "agentAccessReadUnlockRequired": {
     "message": "Unlock your vault to answer a request from an app."
@@ -3048,6 +3048,117 @@
   },
   "agentAccessChangeEditFolder": {
     "message": "The folder gets the new name. The items in it stay where they are."
+  },
+  "agentAccessNoFolder": {
+    "message": "No folder"
+  },
+  "agentAccessValueEmpty": {
+    "message": "Empty",
+    "description": "Shown in the approval dialog for a field that has no value now."
+  },
+  "agentAccessValueCleared": {
+    "message": "Removed",
+    "description": "Shown in the approval dialog when a request clears a field."
+  },
+  "agentAccessGeneratedPassword": {
+    "message": "A new password is generated and saved, $LENGTH$ characters long. You will not see it.",
+    "description": "Row in the approval dialog.",
+    "placeholders": {
+      "length": {
+        "content": "$1",
+        "example": "14"
+      }
+    }
+  },
+  "agentAccessGeneratedPassphrase": {
+    "message": "A new passphrase is generated and saved, $WORDS$ words long. You will not see it.",
+    "description": "Row in the approval dialog.",
+    "placeholders": {
+      "words": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "agentAccessRowFieldAdded": {
+    "message": "Custom field added"
+  },
+  "agentAccessRowFieldUpdated": {
+    "message": "Custom field updated"
+  },
+  "agentAccessRowFieldValue": {
+    "message": "Custom field value"
+  },
+  "agentAccessCreateItemTitle": {
+    "message": "Allow an app to create an item?"
+  },
+  "agentAccessChangeCreateItem": {
+    "message": "A new item with these details is added to your personal vault. Nothing else changes."
+  },
+  "agentAccessEditItemTitle": {
+    "message": "Allow an app to change an item?"
+  },
+  "agentAccessChangeEditItem": {
+    "message": "Only the fields in this request change. Everything else on the item stays as it is."
+  },
+  "agentAccessDeleteItemTitle": {
+    "message": "Allow an app to move an item to the trash?"
+  },
+  "agentAccessChangeDeleteItem": {
+    "message": "The item moves to the trash. You can restore it until it's permanently deleted."
+  },
+  "agentAccessDeleteFolderTitle": {
+    "message": "Allow an app to delete a folder?"
+  },
+  "agentAccessChangeDeleteFolder": {
+    "message": "The folder is deleted. The items in it are not deleted. They are no longer in a folder."
+  },
+  "agentAccessRestoreItemTitle": {
+    "message": "Allow an app to restore an item from the trash?"
+  },
+  "agentAccessChangeRestoreItem": {
+    "message": "The item comes back from the trash to where it was."
+  },
+  "agentAccessMoveItemTitle": {
+    "message": "Allow an app to move an item to an organization?"
+  },
+  "agentAccessChangeMove": {
+    "message": "Everyone with access to these collections can see this item, including its password and notes. The item cannot go back to your personal vault."
+  },
+  "agentAccessEditCollectionsTitle": {
+    "message": "Allow an app to change an item's collections?"
+  },
+  "agentAccessRowCollectionsAdded": {
+    "message": "Added to collections"
+  },
+  "agentAccessRowCollectionsRemoved": {
+    "message": "Removed from collections"
+  },
+  "agentAccessRowAccess": {
+    "message": "People with access"
+  },
+  "agentAccessAccessCounts": {
+    "message": "$MEMBERS$ members, $GROUPS$ groups",
+    "description": "How many members and groups can open the collections an item is moved to.",
+    "placeholders": {
+      "members": {
+        "content": "$1",
+        "example": "12"
+      },
+      "groups": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "agentAccessAccessUnknown": {
+    "message": "Only organization admins can see how many members and groups this reaches"
+  },
+  "agentAccessRowCollectionsKept": {
+    "message": "Stays in collections"
+  },
+  "agentAccessChangeCollections": {
+    "message": "Everyone with access to an added collection can see this item. People who only have access through a removed collection lose it."
   },
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."

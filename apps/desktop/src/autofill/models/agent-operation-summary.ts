@@ -32,4 +32,9 @@ export type AgentOperationSummary = {
   rows: AgentOperationRow[];
   /** True when a master password prompt follows the approval. */
   reprompts?: boolean;
+  /**
+   * Text the user has to type before Allow works, for a change that cannot be taken back easily.
+   * It comes from what the desktop looked up, never from the agent.
+   */
+  confirmText?: string;
 };

@@ -1,16 +1,15 @@
 import { firstValueFrom } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { KeyService } from "@bitwarden/key-management";
 
+import { allowOnly, plainText, requiredGuid } from "./agent-arguments";
 import {
   AgentOperation,
-  AgentOperationArgumentError,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
 } from "./agent-operation";
@@ -30,46 +29,17 @@ export const MAX_FOLDER_NAME_LENGTH = 100;
 type CreateFolderArgs = { name: string };
 type EditFolderArgs = { id: string; name: string };
 
-function allowOnly(args: Record<string, unknown>, allowed: readonly string[], name: string) {
-  const unknown = Object.keys(args).find((key) => !allowed.includes(key));
-  if (unknown != null) {
-    throw new AgentOperationArgumentError(`${name} does not take ${JSON.stringify(unknown)}`);
-  }
-}
-
-/**
- * A name that sanitizing would change is refused instead of cleaned, so the name the user
- * approves is exactly the name that is saved.
- */
-function folderName(args: Record<string, unknown>): string {
-  const name = args["name"];
-  if (typeof name !== "string" || name.trim() === "") {
-    throw new AgentOperationArgumentError("name must be a non-empty string");
-  }
-  if (Array.from(name).length > MAX_FOLDER_NAME_LENGTH) {
-    throw new AgentOperationArgumentError(
-      `name must be at most ${MAX_FOLDER_NAME_LENGTH} characters`,
-    );
-  }
-  const trimmed = name.trim();
-  if (sanitizeAgentText(trimmed) !== trimmed) {
-    throw new AgentOperationArgumentError("name has control or invisible characters");
-  }
-  return trimmed;
-}
-
 export function validateCreateFolder(args: Record<string, unknown>): CreateFolderArgs {
   allowOnly(args, ["name"], "create_folder");
-  return { name: folderName(args) };
+  return { name: plainText(args["name"], "name", MAX_FOLDER_NAME_LENGTH) };
 }
 
 export function validateEditFolder(args: Record<string, unknown>): EditFolderArgs {
   allowOnly(args, ["id", "name"], "edit_folder");
-  const id = args["id"];
-  if (typeof id !== "string" || !Utils.isGuid(id)) {
-    throw new AgentOperationArgumentError("id must be a folder id");
-  }
-  return { id, name: folderName(args) };
+  return {
+    id: requiredGuid(args, "id"),
+    name: plainText(args["name"], "name", MAX_FOLDER_NAME_LENGTH),
+  };
 }
 
 export function folderWriteOperations({

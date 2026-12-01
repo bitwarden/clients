@@ -19,6 +19,7 @@ import {
 import { FingerprintPhraseService } from "../../../app/accounts/settings-account/security-and-danger";
 import { AgentOperationRow } from "../../models/agent-operation-summary";
 
+import { allowOnly } from "./agent-arguments";
 import {
   AgentOperation,
   AgentOperationArgumentError,
@@ -101,13 +102,6 @@ export type GenerateArgs = {
   separator: string;
   capitalize: boolean;
 };
-
-function allowOnly(args: Record<string, unknown>, allowed: readonly string[], name: string) {
-  const unknown = Object.keys(args).find((key) => !allowed.includes(key));
-  if (unknown != null) {
-    throw new AgentOperationArgumentError(`${name} does not take ${JSON.stringify(unknown)}`);
-  }
-}
 
 function optionalText(args: Record<string, unknown>, key: string): string | undefined {
   const value = args[key];

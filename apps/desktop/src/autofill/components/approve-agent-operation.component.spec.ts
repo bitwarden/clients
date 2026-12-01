@@ -23,7 +23,7 @@ describe("ApproveAgentOperationComponent", () => {
   const verifiedApp: AgentProcess = {
     name: "Claude Code",
     pid: 1,
-    signer: { kind: "developerId", id: "TEAM1", organization: "Anthropic PBC", valid: true },
+    signer: { kind: "developerId", id: "TEAM1", organization: "Example Software Inc", valid: true },
   };
   const unverifiedApp: AgentProcess = { name: "Claude Code", pid: 1 };
   const summary: AgentOperationSummary = {
@@ -50,6 +50,8 @@ describe("ApproveAgentOperationComponent", () => {
   });
 
   async function render(data: ApproveAgentOperationParams, advance = ALLOW_DELAY) {
+    fixture?.nativeElement.parentElement?.remove();
+    TestBed.resetTestingModule();
     jest.useFakeTimers();
     dialogRef = { close: jest.fn() };
     const i18n = mock<I18nService>();
@@ -72,7 +74,10 @@ describe("ApproveAgentOperationComponent", () => {
     });
     await testBed.compileComponents();
     fixture = TestBed.createComponent(ApproveAgentOperationComponent);
-    document.body.appendChild(fixture.nativeElement);
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.appendChild(fixture.nativeElement);
+    document.body.appendChild(dialog);
     fixture.detectChanges();
     jest.advanceTimersByTime(advance);
     fixture.detectChanges();
@@ -81,7 +86,7 @@ describe("ApproveAgentOperationComponent", () => {
   }
 
   afterEach(() => {
-    fixture.nativeElement.remove();
+    fixture.nativeElement.parentElement?.remove();
     jest.useRealTimers();
   });
 
@@ -170,7 +175,7 @@ describe("ApproveAgentOperationComponent", () => {
     it("shows a verified developer without a warning", async () => {
       const el = await render(params(verifiedApp));
 
-      expect(text(el, "[data-testid=agent-operation-developer]")).toBe("Anthropic PBC");
+      expect(text(el, "[data-testid=agent-operation-developer]")).toBe("Example Software Inc");
       expect(el.querySelector("[data-testid=agent-operation-unverified-warning]")).toBeNull();
       expect(text(el, "[data-testid=agent-operation-allow]")).toBe("agentAccessAllow");
     });
@@ -231,7 +236,7 @@ describe("ApproveAgentOperationComponent", () => {
       tick(el);
 
       expect(text(el, "[data-testid=agent-operation-note]")).toBe(
-        "agentAccessOperationRememberScope(Anthropic PBC)",
+        "agentAccessOperationRememberScope(Example Software Inc)",
       );
     });
 
@@ -299,6 +304,275 @@ describe("ApproveAgentOperationComponent", () => {
       byId(el, "approve-agent-operation_button_allow").click();
 
       expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+    });
+  });
+
+  describe("a request that needs typed confirmation", () => {
+    const typed = () =>
+      params(verifiedApp, { summary: { ...summary, confirmText: "Acme Corp", severity: "warn" } });
+
+    const type = (el: HTMLElement, value: string) => {
+      const input = el.querySelector<HTMLInputElement>(
+        "[data-testid=agent-operation-confirm-input]",
+      )!;
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+    };
+
+    it("keeps Allow off until the text is typed", async () => {
+      const el = await render(typed());
+      const allow = byId(el, "approve-agent-operation_button_allow");
+
+      expect(allow.disabled).toBe(true);
+      type(el, "Acme");
+      expect(allow.disabled).toBe(true);
+      type(el, "Acme Corp");
+      expect(allow.disabled).toBe(false);
+      allow.click();
+
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+    });
+
+    it("does not allow with the wrong text, however the dialog is used", async () => {
+      const el = await render(typed());
+
+      type(el, "acme corp");
+      byId(el, "approve-agent-operation_button_allow").click();
+
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it("asks for no text when none is set", async () => {
+      const el = await render(params(verifiedApp));
+
+      expect(el.querySelector("[data-testid=agent-operation-confirm-input]")).toBeNull();
+    });
+  });
+
+  const withRows = (
+    rows: AgentOperationSummary["rows"],
+    extra: Partial<AgentOperationSummary> = {},
+  ) => params(verifiedApp, { summary: { ...summary, rows, ...extra } });
+  const consequence = {
+    kind: "consequence" as const,
+    label: "What changes",
+    value: "The item is deleted.",
+  };
+  const testId = (el: HTMLElement, id: string) => el.querySelector(`[data-testid=${id}]`);
+
+  describe("the consequence", () => {
+    it("is lifted out of the details card", async () => {
+      const el = await render(withRows([{ label: "Name", value: "A" }, consequence]));
+
+      expect(all(el, "[data-testid=agent-operation-consequence]")).toEqual([
+        "The item is deleted.",
+      ]);
+      expect(all(el, "[data-testid=agent-operation-row]")).toEqual(["NameA"]);
+      expect(testId(el, "agent-operation-danger-warning")).toBeNull();
+    });
+
+    it("stays an ordinary row when the agent supplied it", async () => {
+      const el = await render(withRows([{ ...consequence, fromAgent: true }]));
+
+      expect(testId(el, "agent-operation-consequence")).toBeNull();
+      expect(all(el, "[data-testid=agent-operation-row]").length).toBe(1);
+    });
+
+    it("sits in a danger callout, next to the unverified warning", async () => {
+      const el = await render(
+        params(unverifiedApp, {
+          summary: { ...summary, severity: "danger", rows: [consequence] },
+        }),
+        DANGER_DELAY,
+      );
+
+      expect(testId(el, "agent-operation-unverified-warning")).not.toBeNull();
+      expect(text(el, "[data-testid=agent-operation-danger-warning]")).toContain(
+        "The item is deleted.",
+      );
+      expect(el.querySelector("[data-testid=agent-operation-details]")).toBeNull();
+    });
+
+    it("sits in a warning callout for a warn request", async () => {
+      const el = await render(withRows([consequence], { severity: "warn" }));
+
+      expect(testId(el, "agent-operation-warn-warning")).not.toBeNull();
+    });
+
+    it("is a plain lead for an info request", async () => {
+      const el = await render(withRows([consequence]));
+
+      expect(testId(el, "agent-operation-consequence")).not.toBeNull();
+      expect(testId(el, "agent-operation-warn-warning")).toBeNull();
+      expect(testId(el, "agent-operation-danger-warning")).toBeNull();
+    });
+
+    it("falls back to the generic danger text when a danger request has none", async () => {
+      const el = await render(withRows([{ label: "Name", value: "A" }], { severity: "danger" }));
+
+      expect(text(el, "[data-testid=agent-operation-danger-warning]")).toContain(
+        "agentAccessOperationDangerWarning",
+      );
+    });
+
+    it("is read first by the dialog description, and the note alone without one", async () => {
+      const withOne = await render(withRows([consequence]));
+      expect(withOne.closest("[role=dialog]")!.getAttribute("aria-describedby")).toBe(
+        "approve-agent-operation_consequence approve-agent-operation_note",
+      );
+
+      const without = await render(params(verifiedApp));
+      expect(without.closest("[role=dialog]")!.getAttribute("aria-describedby")).toBe(
+        "approve-agent-operation_note",
+      );
+    });
+  });
+
+  describe("what the app does not get", () => {
+    const withheld = { kind: "withheld" as const, label: "x", value: "No password." };
+
+    it("is lifted out of the details card", async () => {
+      const el = await render(withRows([{ label: "Name", value: "A" }, consequence, withheld]));
+
+      expect(all(el, "[data-testid=agent-operation-withheld]")).toEqual(["No password."]);
+      expect(all(el, "[data-testid=agent-operation-row]")).toEqual(["NameA"]);
+    });
+
+    it("stays a marked row when the agent wrote it", async () => {
+      const el = await render(withRows([{ ...withheld, fromAgent: true }]));
+
+      expect(testId(el, "agent-operation-withheld")).toBeNull();
+      expect(all(el, "[data-testid=agent-operation-row]").length).toBe(1);
+      expect(testId(el, "agent-operation-row")!.textContent).toContain(
+        "agentAccessUnverifiedValue",
+      );
+    });
+
+    it("is read by the dialog description even without a consequence", async () => {
+      const el = await render(withRows([withheld]));
+
+      expect(el.closest("[role=dialog]")!.getAttribute("aria-describedby")).toBe(
+        "approve-agent-operation_consequence approve-agent-operation_note",
+      );
+    });
+
+    it("sits outside the danger callout", async () => {
+      const el = await render(withRows([consequence, withheld], { severity: "danger" }));
+
+      const callout = testId(el, "agent-operation-danger-warning")!;
+      expect(callout.textContent).toContain(consequence.value);
+      expect(callout.textContent).not.toContain("No password.");
+      expect(callout.contains(testId(el, "agent-operation-withheld"))).toBe(false);
+    });
+  });
+
+  describe("long content", () => {
+    it("keeps the confirmation field and the note in the pinned decision block", async () => {
+      const el = await render(
+        params(verifiedApp, { summary: { ...summary, confirmText: "Acme", severity: "warn" } }),
+      );
+
+      const decision = testId(el, "agent-operation-decision")!;
+      for (const id of [
+        "agent-operation-confirm-input",
+        "agent-operation-confirm-hint",
+        "agent-operation-note",
+      ]) {
+        expect(decision.querySelector(`[data-testid=${id}]`)).not.toBeNull();
+      }
+    });
+
+    it("wraps long names after separators without changing them", async () => {
+      const el = await render(
+        withRows([{ label: "Collections", values: ["Engineering/Platform/Reviews"] }], {
+          confirmText: "Ops/Team",
+        }),
+      );
+
+      const value = testId(el, "agent-operation-value")!;
+      expect(value.querySelectorAll("wbr").length).toBe(3);
+      expect(value.textContent!.trim()).toBe("Engineering/Platform/Reviews");
+      expect(testId(el, "agent-operation-confirm-text")!.textContent!.trim()).toBe("Ops/Team");
+      expect(testId(el, "agent-operation-values")!.className).not.toContain("tw-border-s-2");
+    });
+
+    it("gives the unverified warning a sentence-case title", async () => {
+      const el = await render(params(unverifiedApp));
+
+      expect(testId(el, "agent-operation-unverified-warning")!.getAttribute("title")).toBe(
+        "agentAccessOperationUnverifiedTitle",
+      );
+    });
+  });
+
+  describe("the details card", () => {
+    it("shows the legend only when a value came from the agent", async () => {
+      const el = await render(params(verifiedApp));
+      expect(testId(el, "agent-operation-unverified-legend")).not.toBeNull();
+
+      const none = await render(withRows([{ label: "Name", value: "A" }]));
+      expect(testId(none, "agent-operation-unverified-legend")).toBeNull();
+    });
+
+    it("shows a list of values as one row with a count", async () => {
+      const el = await render(withRows([{ label: "Collections", values: ["A", "B", "C"] }]));
+
+      expect(all(el, "[data-testid=agent-operation-row]").length).toBe(1);
+      expect(all(el, "[data-testid=agent-operation-value]")).toEqual(["A", "B", "C"]);
+      expect(text(el, "[data-testid=agent-operation-row] dt")).toBe("Collections3");
+    });
+
+    it("says so when a value is cut at the cap", async () => {
+      const el = await render(withRows([{ label: "Notes", value: "x".repeat(4001) }]));
+
+      expect(text(el, "[data-testid=agent-operation-shortened]")).toBe(
+        "agentAccessShortened(4000)",
+      );
+      const short = await render(withRows([{ label: "Notes", value: "x".repeat(4000) }]));
+      expect(testId(short, "agent-operation-shortened")).toBeNull();
+    });
+  });
+
+  describe("the requester", () => {
+    it("says so when the name was cut", async () => {
+      const long = { ...verifiedApp, name: "n".repeat(200) };
+      const el = await render(params(long));
+
+      expect(text(el, "[data-testid=agent-operation-signer-shortened]")).toBe(
+        "agentAccessShortened(64)",
+      );
+    });
+
+    it("keeps the developer testid on the developer only", async () => {
+      const el = await render(params(verifiedApp));
+
+      expect(text(el, "[data-testid=agent-operation-developer]")).toBe("Example Software Inc");
+    });
+  });
+
+  describe("typed confirmation hint", () => {
+    it("explains why Allow is off, then goes away", async () => {
+      const el = await render(
+        params(verifiedApp, { summary: { ...summary, confirmText: "Acme", severity: "warn" } }),
+      );
+      const allow = byId(el, "approve-agent-operation_button_allow");
+      const hint = el.querySelector("[data-testid=agent-operation-confirm-hint]")!;
+
+      expect(hint.id).toBe("approve-agent-operation_confirm-hint");
+      expect(allow.getAttribute("aria-describedby")).toBe(hint.id);
+      expect(text(el, "[data-testid=agent-operation-confirm-text]")).toBe("Acme");
+      expect(allow.getAttribute("type")).toBe("button");
+
+      const input = el.querySelector<HTMLInputElement>(
+        "[data-testid=agent-operation-confirm-input]",
+      )!;
+      input.value = "Acme";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      expect(testId(el, "agent-operation-confirm-hint")).toBeNull();
+      expect(allow.getAttribute("aria-describedby")).toBeNull();
     });
   });
 

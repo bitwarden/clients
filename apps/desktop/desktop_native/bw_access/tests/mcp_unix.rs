@@ -134,7 +134,13 @@ async fn test_serves_the_tools_without_returning_secrets() {
             "get",
             "generate",
             "create_folder",
-            "edit_folder"
+            "edit_folder",
+            "create_item",
+            "edit_item",
+            "delete",
+            "restore",
+            "move",
+            "edit_item_collections"
         ]
     );
 

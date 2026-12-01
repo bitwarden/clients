@@ -1,10 +1,28 @@
+import { mock } from "jest-mock-extended";
+import { of } from "rxjs";
+
+import { CollectionService } from "@bitwarden/admin-console/common";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
+import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
+import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
+import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { FieldType } from "@bitwarden/common/vault/enums";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
+import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
+import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 
 import {
   S,
@@ -13,6 +31,7 @@ import {
   assertSurfacesLeakNothing,
   sendWithSentinels,
 } from "./agent-leak.spec-util";
+import { AgentOperationApproval, AgentOperationContext } from "./agent-operation";
 import {
   projectCipherDetail,
   projectCipherSummary,
@@ -25,6 +44,131 @@ import {
   cipherSecrets,
   sendSecrets,
 } from "./agent-secret-scan";
+import { itemWriteOperations } from "./item.operations";
+
+const WRITE_ORG = "33333333-3333-4333-8333-333333333333";
+const WRITE_COLLECTION = "55555555-5555-4555-8555-555555555555";
+const WRITE_ID = "11111111-1111-4111-8111-111111111111";
+
+describe("item write handlers over every item type", () => {
+  const cipherService = mock<CipherService>();
+  const authorization = mock<CipherAuthorizationService>();
+  const i18nService = mock<I18nService>();
+  const collectionService = mock<CollectionService>();
+  const organizationService = mock<OrganizationService>();
+  const folderService = mock<FolderService>();
+  const restrictedItemTypesService = mock<RestrictedItemTypesService>();
+  Object.defineProperty(restrictedItemTypesService, "restricted$", { get: () => of([]) });
+  const policyService = mock<PolicyService>();
+  policyService.policyAppliesToUser$.mockReturnValue(of(false));
+
+  const operations = Object.fromEntries(
+    itemWriteOperations({
+      cipherService,
+      cipherAuthorizationService: authorization,
+      folderService,
+      folderApiService: mock<FolderApiServiceAbstraction>(),
+      collectionService,
+      organizationService,
+      apiService: mock<ApiService>(),
+      restrictedItemTypesService,
+      policyService,
+      passwordGenerationService: mock<PasswordGenerationServiceAbstraction>(),
+      i18nService,
+    }).map((operation) => [operation.name, operation]),
+  );
+
+  it.each(allCiphers().map((cipher) => [cipher.id, cipher]))(
+    "edit, delete, restore, move and collections leak nothing for %s",
+    async (_label, source) => {
+      const cipher = Object.assign(new CipherView(), source) as CipherView;
+      cipher.id = WRITE_ID;
+      cipher.edit = true;
+      cipher.viewPassword = true;
+      const surfaces: string[] = [];
+      const approvals: AgentOperationApproval[] = [];
+
+      i18nService.t.mockImplementation((key: string, ...args: string[]) =>
+        [key, ...args].join(" "),
+      );
+      cipherService.getAllDecryptedForIds.mockImplementation(async () => [cipher]);
+      cipherService.updateWithServer.mockImplementation(async (view) => view);
+      cipherService.shareWithServer.mockResolvedValue({} as Cipher);
+      cipherService.softDeleteWithServer.mockResolvedValue(undefined as never);
+      cipherService.restoreWithServer.mockResolvedValue(undefined as never);
+      cipherService.get.mockResolvedValue({ id: WRITE_ID, collectionIds: [] } as unknown as Cipher);
+      cipherService.saveCollectionsWithServer.mockImplementation(async (c) => c);
+      cipherService.decrypt.mockImplementation(async () => cipher);
+      authorization.canEditCipher$.mockReturnValue(of(true));
+      authorization.canDeleteCipher$.mockReturnValue(of(true));
+      authorization.canRestoreCipher$.mockReturnValue(of(true));
+      folderService.folderViews$.mockReturnValue(of([]));
+      organizationService.organizations$.mockReturnValue(
+        of([
+          {
+            id: WRITE_ORG,
+            name: "Acme",
+            enabled: true,
+            canViewAllCollections: false,
+          } as Organization,
+        ]),
+      );
+      const collection = new CollectionView({
+        id: WRITE_COLLECTION,
+        organizationId: WRITE_ORG,
+        name: "Finance",
+      } as never);
+      collection.manage = true;
+      collectionService.decryptedCollections$.mockReturnValue(of([collection]));
+
+      const context = (): AgentOperationContext => ({
+        userId: "user-1" as UserId,
+        requester: { app: { pid: 1, name: "agent" }, chain: [], bundledCli: false },
+        deadline: Date.now() + 60_000,
+        signal: new AbortController().signal,
+        afterReply: jest.fn(),
+        assertTierOn: async () => undefined,
+        assertTimeToWrite: () => undefined,
+        approve: async (approval) => {
+          approvals.push(approval);
+        },
+      });
+      const attempt = async (name: string, args: Record<string, unknown>) => {
+        const operation = operations[name];
+        try {
+          surfaces.push(
+            JSON.stringify(await operation.execute(operation.validate(args), context())),
+          );
+        } catch (error) {
+          surfaces.push((error as Error).message);
+        }
+      };
+
+      await attempt("edit_item", { id: WRITE_ID, name: "Renamed" });
+      await attempt("delete", { object: "item", id: WRITE_ID });
+      cipher.deletedDate = new Date();
+      await attempt("restore", { id: WRITE_ID });
+      cipher.deletedDate = undefined as never;
+      cipher.organizationId = undefined as never;
+      await attempt("move", {
+        itemId: WRITE_ID,
+        organizationId: WRITE_ORG,
+        collectionIds: [WRITE_COLLECTION],
+      });
+      cipher.organizationId = WRITE_ORG;
+      cipher.collectionIds = [];
+      await attempt("edit_item_collections", {
+        itemId: WRITE_ID,
+        organizationId: WRITE_ORG,
+        collectionIds: [WRITE_COLLECTION],
+      });
+
+      surfaces.push(JSON.stringify(approvals.map((approval) => approval.summary)));
+      expect(approvals.length).toBeGreaterThan(0);
+      expect(() => assertSurfacesLeakNothing(surfaces)).not.toThrow();
+    },
+  );
+});
 
 describe("agent projections", () => {
   describe.each(allCiphers().map((cipher) => [cipher.id, cipher]))(

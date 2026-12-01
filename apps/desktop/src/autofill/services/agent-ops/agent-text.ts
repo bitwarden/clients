@@ -10,10 +10,15 @@ export function sanitizeAgentText(value: string | null | undefined): string {
   if (value == null) {
     return "";
   }
-  const cleaned = value
+  const cleaned = stripUnsafeText(value);
+  const points = Array.from(cleaned);
+  return points.length > MAX_NAME_LENGTH ? points.slice(0, MAX_NAME_LENGTH).join("") : cleaned;
+}
+
+/** {@link sanitizeAgentText} without the length cut, for text that must be shown whole. */
+export function stripUnsafeText(value: string): string {
+  return value
     .replace(/[\t\n\r\u2028\u2029]/g, " ")
     .replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}\p{Variation_Selector}]/gu, "")
     .trim();
-  const points = Array.from(cleaned);
-  return points.length > MAX_NAME_LENGTH ? points.slice(0, MAX_NAME_LENGTH).join("") : cleaned;
 }

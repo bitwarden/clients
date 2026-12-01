@@ -2,8 +2,10 @@ import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -13,7 +15,10 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
 import { LockService } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
@@ -46,6 +51,7 @@ import {
   MIN_TIME_TO_WRITE_MS,
 } from "./agent-operation";
 import { folderWriteOperations } from "./folder.operations";
+import { itemWriteOperations } from "./item.operations";
 import { sessionOperations } from "./session.operations";
 import { vaultReadOperations } from "./vault-read.operations";
 
@@ -77,6 +83,19 @@ export class AgentOperationService {
         folderService: inject(FolderService),
         folderApiService: inject(FolderApiServiceAbstraction),
         keyService: inject(KeyService),
+        i18nService: this.i18nService,
+      }),
+      ...itemWriteOperations({
+        cipherService: inject(CipherService),
+        cipherAuthorizationService: inject(CipherAuthorizationService),
+        folderService: inject(FolderService),
+        folderApiService: inject(FolderApiServiceAbstraction),
+        collectionService: inject(CollectionService),
+        organizationService: inject(OrganizationService),
+        apiService: inject(ApiService),
+        restrictedItemTypesService: inject(RestrictedItemTypesService),
+        policyService: inject(PolicyService),
+        passwordGenerationService: inject(PasswordGenerationServiceAbstraction),
         i18nService: this.i18nService,
       }),
       ...vaultReadOperations({

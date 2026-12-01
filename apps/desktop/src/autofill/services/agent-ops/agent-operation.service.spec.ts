@@ -6,8 +6,11 @@ import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
@@ -18,11 +21,16 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderData } from "@bitwarden/common/vault/models/data/folder.data";
+import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { Folder } from "@bitwarden/common/vault/models/domain/folder";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { PasswordRepromptService } from "@bitwarden/vault";
@@ -65,6 +73,11 @@ describe("AgentOperationService", () => {
   const folderService = mock<FolderService>();
   const folderApiService = mock<FolderApiServiceAbstraction>();
   const keyService = mock<KeyService>();
+  const cipherService = mock<CipherService>();
+  const policyService = mock<PolicyService>();
+  const cipherAuthorizationService = mock<CipherAuthorizationService>();
+  const collectionService = mock<CollectionService>();
+  const organizationService = mock<OrganizationService>();
   let promptBehavior: AgentAccessPromptType;
   const userId = "user-1" as UserId;
   const signal = new AbortController().signal;
@@ -87,6 +100,7 @@ describe("AgentOperationService", () => {
   });
 
   beforeEach(() => {
+    policyService.policyAppliesToUser$.mockReturnValue(of(false));
     queued = [];
     status = AuthenticationStatus.Unlocked;
     lastSync = null;
@@ -136,12 +150,23 @@ describe("AgentOperationService", () => {
             },
           },
         },
-        { provide: CipherService, useValue: mock<CipherService>() },
+        { provide: CipherService, useValue: cipherService },
+        { provide: CipherAuthorizationService, useValue: cipherAuthorizationService },
+        {
+          provide: RestrictedItemTypesService,
+          useValue: { restricted$: of([]) },
+        },
+        {
+          provide: PasswordGenerationServiceAbstraction,
+          useValue: mock<PasswordGenerationServiceAbstraction>(),
+        },
         { provide: FolderService, useValue: folderService },
         { provide: FolderApiServiceAbstraction, useValue: folderApiService },
+        { provide: PolicyService, useValue: policyService },
         { provide: KeyService, useValue: keyService },
-        { provide: CollectionService, useValue: mock<CollectionService>() },
-        { provide: OrganizationService, useValue: mock<OrganizationService>() },
+        { provide: CollectionService, useValue: collectionService },
+        { provide: ApiService, useValue: mock<ApiService>() },
+        { provide: OrganizationService, useValue: organizationService },
         { provide: AuditService, useValue: mock<AuditService>() },
         { provide: FingerprintPhraseService, useValue: mock<FingerprintPhraseService>() },
       ],
@@ -874,15 +899,86 @@ describe("AgentOperationService", () => {
           (operation) => operation.tier !== "read" && operation.tier !== "session",
         );
         expect(writes.map((operation) => operation.name)).toEqual(
-          expect.arrayContaining(["create_folder", "edit_folder"]),
+          expect.arrayContaining([
+            "create_folder",
+            "edit_folder",
+            "create_item",
+            "edit_item",
+            "delete",
+            "restore",
+            "move",
+            "edit_item_collections",
+          ]),
         );
         const folderId = "22222222-2222-4222-8222-222222222222";
+        const orgId = "33333333-3333-4333-8333-333333333333";
+        const collectionId = "44444444-4444-4444-8444-444444444444";
+        const itemIds = {
+          edit: "a1111111-1111-4111-8111-111111111111",
+          trashed: "a2222222-2222-4222-8222-222222222222",
+          personal: "a3333333-3333-4333-8333-333333333333",
+          org: "a4444444-4444-4444-8444-444444444444",
+        };
+        const item = (id: string, extra: Partial<CipherView> = {}) =>
+          Object.assign(new CipherView(), {
+            id,
+            name: "Mail",
+            type: CipherType.SecureNote,
+            edit: true,
+            viewPassword: true,
+            revisionDate: new Date("2026-01-01T00:00:00.000Z"),
+            ...extra,
+          });
+        const items = new Map([
+          [itemIds.edit, item(itemIds.edit)],
+          [itemIds.trashed, item(itemIds.trashed, { deletedDate: new Date() })],
+          [itemIds.personal, item(itemIds.personal)],
+          [
+            itemIds.org,
+            item(itemIds.org, { organizationId: orgId, collectionIds: ["x"] } as never),
+          ],
+        ]);
         folderService.folderViews$.mockReturnValue(
           of([Object.assign(new FolderView(), { id: folderId, name: "Work" })]),
+        );
+        cipherService.getAllDecryptedForIds.mockImplementation(async (_, ids) =>
+          ids.flatMap((id) => (items.has(id) ? [items.get(id)!] : [])),
+        );
+        cipherService.createWithServer.mockResolvedValue(item(itemIds.edit));
+        cipherService.updateWithServer.mockResolvedValue(item(itemIds.edit));
+        cipherService.shareWithServer.mockResolvedValue({} as Cipher);
+        cipherService.get.mockResolvedValue({ id: itemIds.org, collectionIds: ["x"] } as Cipher);
+        cipherService.saveCollectionsWithServer.mockImplementation(async (cipher) => cipher);
+        cipherService.decrypt.mockResolvedValue(items.get(itemIds.org)!);
+        cipherAuthorizationService.canEditCipher$.mockReturnValue(of(true));
+        cipherAuthorizationService.canDeleteCipher$.mockReturnValue(of(true));
+        cipherAuthorizationService.canRestoreCipher$.mockReturnValue(of(true));
+        organizationService.organizations$.mockReturnValue(
+          of([{ id: orgId, name: "Acme", enabled: true } as never]),
+        );
+        collectionService.decryptedCollections$.mockReturnValue(
+          of([
+            Object.assign(
+              new CollectionView({ id: collectionId, organizationId: orgId } as never),
+              {
+                manage: true,
+              },
+            ),
+          ]),
         );
         const args: Record<string, unknown> = {
           create_folder: { name: "New" },
           edit_folder: { id: folderId, name: "New" },
+          create_item: { type: "note", name: "Memo" },
+          edit_item: { id: itemIds.edit, name: "Other" },
+          delete: { object: "item", id: itemIds.edit },
+          restore: { id: itemIds.trashed },
+          move: { itemId: itemIds.personal, organizationId: orgId, collectionIds: [collectionId] },
+          edit_item_collections: {
+            itemId: itemIds.org,
+            organizationId: orgId,
+            collectionIds: [collectionId],
+          },
         };
         confirm.mockImplementation(async (open: () => unknown) => {
           open();

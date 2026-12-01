@@ -3,8 +3,10 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
@@ -20,7 +22,10 @@ import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folde
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KeyService } from "@bitwarden/key-management";
 import { LockService, LockSource } from "@bitwarden/unlock";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
@@ -187,8 +192,16 @@ describe("AgentAccessService", () => {
         { provide: TotpService, useValue: { getCode$ } },
         { provide: FolderService, useValue: folderService },
         { provide: FolderApiServiceAbstraction, useValue: mock<FolderApiServiceAbstraction>() },
+        { provide: CipherAuthorizationService, useValue: mock<CipherAuthorizationService>() },
+        { provide: RestrictedItemTypesService, useValue: mock<RestrictedItemTypesService>() },
+        { provide: PolicyService, useValue: mock<PolicyService>() },
+        {
+          provide: PasswordGenerationServiceAbstraction,
+          useValue: mock<PasswordGenerationServiceAbstraction>(),
+        },
         { provide: KeyService, useValue: mock<KeyService>() },
         { provide: CollectionService, useValue: mock<CollectionService>() },
+        { provide: ApiService, useValue: mock<ApiService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: AuditService, useValue: auditService },
         { provide: FingerprintPhraseService, useValue: mock<FingerprintPhraseService>() },
