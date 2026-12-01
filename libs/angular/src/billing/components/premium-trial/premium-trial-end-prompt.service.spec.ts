@@ -160,6 +160,19 @@ describe("PremiumTrialEndPromptService", () => {
       expect(await firstValueFrom(acknowledged().state$)).toBeFalsy();
     });
 
+    // The browser extension builds a new popup, and a new copy of this service, on every open.
+    it("does not show the prompt again when the extension popup is reopened", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      subscription?.unsubscribe();
+
+      const reopenedPopup = TestBed.runInInjectionContext(() => new PremiumTrialEndPromptService());
+      subscription = reopenedPopup.promptWhenTrialEnds$.subscribe();
+      await settle();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
     it("records the choice of the Free plan and confirms it", async () => {
       dialogsCloseWith(PremiumTrialEndedResult.DowngradeToFree);
       trial$.next(endedTrial(1));
