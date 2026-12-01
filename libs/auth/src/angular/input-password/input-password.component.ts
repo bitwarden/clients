@@ -326,18 +326,17 @@ export class InputPasswordComponent implements OnInit {
       }
 
       // 1. Determine kdfConfig
-      if (this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration) {
+      // Users setting an initial password have no KDF yet (no master-password unlock data).
+      if (
+        this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration ||
+        this.flow === InputPasswordFlow.SetInitialPasswordAuthedUser
+      ) {
         this.kdfConfig = DEFAULT_KDF_CONFIG;
       } else {
         if (!this.userId) {
           throw new Error("userId not found.");
         }
         this.kdfConfig = await firstValueFrom(this.kdfConfigService.getKdfConfig$(this.userId));
-
-        // Users setting an initial password have no KDF yet (no master-password unlock data).
-        if (this.flow === InputPasswordFlow.SetInitialPasswordAuthedUser) {
-          this.kdfConfig ??= DEFAULT_KDF_CONFIG;
-        }
       }
 
       if (this.kdfConfig == null) {
