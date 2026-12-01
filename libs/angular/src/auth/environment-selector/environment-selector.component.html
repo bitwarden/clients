@@ -1,4 +1,4 @@
-<div class="tw-mb-1">
+@if (visible()) {
   <bit-menu #environmentOptions>
     @for (region of availableRegions(); track region.key) {
       <button
@@ -16,28 +16,56 @@
         <span>{{ region.domain }}</span>
       </button>
     }
-    <button
-      bitMenuItem
-      type="button"
-      [attr.aria-pressed]="selectedRegion() ? 'false' : 'true'"
-      (click)="toggle(Region.SelfHosted)"
-    >
-      <bit-icon
-        name="bwi-check"
-        class="bwi-fw bwi-sm"
-        style="padding-bottom: 1px"
-        [style.visibility]="selectedRegion() ? 'hidden' : 'visible'"
-      ></bit-icon>
-      <span>{{ "selfHostedServer" | i18n }}</span>
-    </button>
+    @if (showSelfHostedOption) {
+      <button
+        bitMenuItem
+        type="button"
+        [attr.aria-pressed]="selectedRegion() ? 'false' : 'true'"
+        (click)="toggle(Region.SelfHosted)"
+      >
+        <bit-icon
+          name="bwi-check"
+          class="bwi-fw bwi-sm"
+          style="padding-bottom: 1px"
+          [style.visibility]="selectedRegion() ? 'hidden' : 'visible'"
+        ></bit-icon>
+        <span>{{ "selfHostedServer" | i18n }}</span>
+      </button>
+    }
   </bit-menu>
-  <div bitTypography="body2">
-    {{ "accessing" | i18n }}:
-    <button [bitMenuTriggerFor]="environmentOptions" bitLink type="button">
-      <b class="tw-text-primary-600 tw-font-medium">{{
-        selectedRegion()?.domain || ("selfHostedServer" | i18n)
-      }}</b>
-      <bit-icon name="bwi-angle-down" class="bwi-fw bwi-sm"></bit-icon>
-    </button>
-  </div>
-</div>
+
+  @if (inline()) {
+    {{ label() | i18n }}:
+    @if (disabled()) {
+      <button type="button" bitLink disabled [attr.id]="triggerId()">
+        {{ serverName() }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        bitLink
+        [attr.id]="triggerId()"
+        [bitMenuTriggerFor]="environmentOptions"
+        #trigger="menuTrigger"
+        [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
+      >
+        {{ serverName() }}
+      </button>
+    }
+  } @else {
+    <div class="tw-mb-1">
+      <div bitTypography="body2">
+        {{ label() | i18n }}:
+        <button
+          [bitMenuTriggerFor]="environmentOptions"
+          bitLink
+          type="button"
+          [attr.id]="triggerId()"
+        >
+          <b class="tw-text-primary-600 tw-font-medium">{{ serverName() }}</b>
+          <bit-icon name="bwi-angle-down" class="bwi-fw bwi-sm"></bit-icon>
+        </button>
+      </div>
+    </div>
+  }
+}
