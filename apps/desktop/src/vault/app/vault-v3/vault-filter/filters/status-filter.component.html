@@ -5,7 +5,18 @@
   [text]="archiveFilter.name | i18n"
   [attr.aria-pressed]="activeFilter()?.isArchived"
 >
-  @if (!(canArchive$ | async)) {
+  @if (!(canArchive$ | async) && featureBasedUpgradePaths()) {
+    <button
+      type="button"
+      slot="end"
+      class="tw-border-0 tw-bg-transparent tw-p-0.5 tw-cursor-pointer tw-rounded-full focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus"
+      [attr.aria-label]="'upgradeToPremium' | i18n"
+      (click)="onArchiveUpgrade()"
+      id="status-filter_button_archive-premium-upgrade"
+    >
+      <app-premium-badge />
+    </button>
+  } @else if (!(canArchive$ | async)) {
     <ng-container slot="end">
       <app-premium-badge [iconOnly]="true" />
     </ng-container>
