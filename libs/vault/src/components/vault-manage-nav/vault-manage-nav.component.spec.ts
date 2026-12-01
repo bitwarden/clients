@@ -5,6 +5,10 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -14,6 +18,7 @@ import { NavigationModule, SideNavService } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 
 import { ARCHIVE_ROUTE, FOLDERS_ROUTE, TRASH_ROUTE } from "../../models/vault-scope";
+import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 
 import { VaultManageNavComponent } from "./vault-manage-nav.component";
 
@@ -45,10 +50,13 @@ describe("VaultManageNavComponent", () => {
 
   const canArchive$ = new BehaviorSubject<boolean>(true);
   const archivedCiphers$ = new BehaviorSubject<unknown[]>([]);
+  const upgradePathsFlag$ = new BehaviorSubject<boolean>(false);
 
   const i18nService = mock<I18nService>();
   const cipherArchiveService = mock<CipherArchiveService>();
   const premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+  const premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
+  const configService = mock<ConfigService>();
 
   const navItem = (text: string) =>
     fixture.debugElement
@@ -62,6 +70,14 @@ describe("VaultManageNavComponent", () => {
     jest.clearAllMocks();
     canArchive$.next(true);
     archivedCiphers$.next([]);
+    upgradePathsFlag$.next(false);
+
+    configService.getFeatureFlag$.mockImplementation((flag) =>
+      flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
+        ? (upgradePathsFlag$ as never)
+        : (of(false) as never),
+    );
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
 
     i18nService.t.mockImplementation((key: string) => key);
     cipherArchiveService.userCanArchive$.mockReturnValue(canArchive$);
@@ -88,6 +104,12 @@ describe("VaultManageNavComponent", () => {
         { provide: I18nService, useValue: i18nService },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
+        { provide: ConfigService, useValue: configService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
       ],
     }).compileComponents();
@@ -173,6 +195,92 @@ describe("VaultManageNavComponent", () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).not.toBeNull();
+    });
+
+    it("keeps the Upgrade chip and its prompt with feature-based upgrade paths off", async () => {
+      canArchive$.next(false);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector("app-premium-badge")).toBeNull();
+      fixture.nativeElement.querySelector("button[bit-chip-action]").click();
+      await fixture.whenStable();
+
+      expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    describe("with feature-based upgrade paths on", () => {
+      const premiumUpgradeButton = (): HTMLButtonElement | null =>
+        fixture.nativeElement.querySelector("#vault-manage-nav_button_archive-premium-upgrade");
+
+      beforeEach(async () => {
+        upgradePathsFlag$.next(true);
+        canArchive$.next(false);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      });
+
+      it("replaces the Upgrade chip with the Premium badge", () => {
+        expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).toBeNull();
+        expect(premiumUpgradeButton()?.querySelector("app-premium-badge")).not.toBeNull();
+      });
+
+      it("shows no Premium badge to a user who can archive", () => {
+        canArchive$.next(true);
+        fixture.detectChanges();
+
+        expect(premiumUpgradeButton()).toBeNull();
+        expect(fixture.nativeElement.querySelector("app-premium-badge")).toBeNull();
+      });
+
+      it("opens the archive nudge when a user with nothing archived selects Archive", async () => {
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+        clickNavItem("archiveNoun");
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+      });
+
+      it("navigates to the archive when the nudge reports Premium", async () => {
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+        clickNavItem("archiveNoun");
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith(["/vault", ARCHIVE_ROUTE]);
+      });
+
+      it("opens the archive without a nudge when the user has archived items", async () => {
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+        archivedCiphers$.next([{}]);
+
+        clickNavItem("archiveNoun");
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith(["/vault", ARCHIVE_ROUTE]);
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("opens the archive nudge from the Premium badge for a user with archived items", async () => {
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+        archivedCiphers$.next([{}]);
+
+        premiumUpgradeButton()!.click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+      });
     });
   });
 

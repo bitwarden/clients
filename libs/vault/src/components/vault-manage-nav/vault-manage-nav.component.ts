@@ -3,14 +3,19 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { isActive, QueryParamsHandling, Router } from "@angular/router";
 import { firstValueFrom, switchMap } from "rxjs";
 
+import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ChipActionComponent, NavigationModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { vaultScopeCommands, VaultScopeType } from "../../models/vault-scope";
+import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { EXACT_PATH } from "../../routing/exact-path";
 
 /**
@@ -27,11 +32,13 @@ import { EXACT_PATH } from "../../routing/exact-path";
     // Matches `bit-nav-section`'s own item spacing
     class: "tw-flex tw-flex-col tw-gap-0.5",
   },
-  imports: [ChipActionComponent, I18nPipe, NavigationModule],
+  imports: [ChipActionComponent, I18nPipe, NavigationModule, PremiumBadgeComponent],
 })
 export class VaultManageNavComponent {
   private readonly accountService = inject(AccountService);
   private readonly cipherArchiveService = inject(CipherArchiveService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
 
@@ -45,6 +52,11 @@ export class VaultManageNavComponent {
       switchMap((userId) => this.cipherArchiveService.userCanArchive$(userId)),
     ),
     { initialValue: true },
+  );
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
   );
 
   protected readonly showArchivePremiumBadge = computed(() => !this.userCanArchive());
@@ -94,8 +106,17 @@ export class VaultManageNavComponent {
       const hasArchivedCiphers =
         (await firstValueFrom(this.cipherArchiveService.archivedCiphers$(userId))).length > 0;
       if (!hasArchivedCiphers) {
-        await this.premiumUpgradePromptService.promptForPremium();
-        return;
+        if (!this.featureBasedUpgradePaths()) {
+          await this.premiumUpgradePromptService.promptForPremium();
+          return;
+        }
+        if (
+          !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+            ARCHIVE_NUDGE_OPTIONS,
+          ))
+        ) {
+          return;
+        }
       }
     }
     await this.router.navigate(this.archiveRoute);
@@ -103,5 +124,9 @@ export class VaultManageNavComponent {
 
   protected async promptForPremium() {
     await this.premiumUpgradePromptService.promptForPremium();
+  }
+
+  protected async onArchiveUpgrade() {
+    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
   }
 }
