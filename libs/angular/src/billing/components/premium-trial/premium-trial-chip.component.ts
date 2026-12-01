@@ -25,6 +25,9 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
  */
 @Component({
   selector: "app-premium-trial-chip",
+  // With nothing to show, the chip must take no space: an empty element in a page header is still
+  // a flex item, and its gap would shift the buttons beside it for every user without a trial.
+  host: { "[class.tw-hidden]": "!trial()" },
   template: `
     @if (visible() && trial()) {
       <button
