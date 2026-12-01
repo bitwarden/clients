@@ -70,6 +70,10 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in
   `request-window-fields/`): seven states, six off `cipher_access_state()` (including Unavailable,
   when the rule refuses a request right now, and Access ended) and the licensing block (PM-39423).
+  Unavailable also renders for the rule's single-active-lease slot, but not off
+  `cipher_access_state()`: that comes off a separate `preCheck` read (`canStartLease`), and only
+  under an auto-approving rule (`requestBlockedBySlot`), since a human-approval request is still
+  worth making while the slot is held.
   The Request access card, and the Access ended card when a new request is possible, hold the
   Request access button, which folds the request form out in the item view, or opens it in a bottom
   sheet where `CIPHER_VIEW_BANNER_LAYOUT` says `popup` (the extension, which also puts the actions
@@ -143,9 +147,12 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   here: for one item, the SDK ranks the three states into `CipherAccessStateView.badgeState`, and
   `cipherAccessBadgeState()` only adapts that onto the presentation model (a `kind`
   discriminant, a parsed `Date`).
-  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are the
-  one exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
-  ranks the caller's own requests the same way, so the list needs no request per row.
+  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are one
+  exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
+  ranks the caller's own requests the same way, so the list needs no request per row. The other
+  is temporary: `withSlotTaken$` (item-details host) re-badges `privileged` and `ready` as
+  `unavailable` off `preCheck().canStartLease`, since `cipher_access_state()` carries no slot.
+  Remove it once the SDK ranks Unavailable itself (PAM-717).
   `ENDING_SOON_THRESHOLD_MS` (`access-badge-state.ts`) is the five-minute cutoff at which an
   active lease escalates to the danger recipe, a fixed cutoff, not a fraction of the lease's
   length (PM-40498). It is exported rather than private to the badge because the cipher-view
