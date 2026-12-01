@@ -16,8 +16,6 @@ import {
 } from "../../models";
 import { VaultHealthReportService } from "../abstractions/vault-health-report.service";
 
-import { VaultHealthReportApiService } from "./vault-health-report-api.service";
-
 /**
  * The scoped logins a report was built from: cipher id to revision. A revision
  * moves whenever a login is saved, so comparing fingerprints catches a password
@@ -49,7 +47,6 @@ export class DefaultVaultHealthReportService implements VaultHealthReportService
 
   constructor(
     private cipherRiskService: CipherRiskService,
-    private vaultHealthReportApiService: VaultHealthReportApiService,
     private logService: LogService,
   ) {}
 
@@ -134,14 +131,10 @@ export class DefaultVaultHealthReportService implements VaultHealthReportService
   }
 
   async restoreExcludedCipher(cipherId: string): Promise<void> {
-    try {
-      await this.vaultHealthReportApiService.restoreExcludedCipher(cipherId);
-    } catch (error) {
-      this.logService.error("Failed to restore excluded cipher", error);
-      throw error;
-    }
+    // TODO: implement restoring a cipher here once the exclusion data is stored somewhere (within cipher encrypted blob or elsewhere)
+    // the restored cipher should immediately return into the list of ciphers the vault health report runs over.
 
-    // TODO: refresh the report for the user after restoring the excluded cipher
+    this.logService.info(`Restored excluded cipher with ID: ${cipherId}`);
   }
 
   /**

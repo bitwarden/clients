@@ -11,10 +11,8 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import {
   DefaultVaultHealthReportService,
-  VaultHealthReportApiService,
   VaultHealthReportService,
 } from "@bitwarden/common/dirt/vault-health/services";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -103,14 +101,9 @@ import "../platform/popup/locales";
     { provide: LASTPASS_IMPORT_PAGE_FOCUS, useClass: BrowserLastPassImportPageFocus },
     { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     safeProvider({
-      provide: VaultHealthReportApiService,
-      useClass: VaultHealthReportApiService,
-      deps: [ApiService],
-    }),
-    safeProvider({
       provide: VaultHealthReportService,
       useClass: DefaultVaultHealthReportService,
-      deps: [CipherRiskService, VaultHealthReportApiService, LogService],
+      deps: [CipherRiskService, LogService],
     }),
   ],
   bootstrap: [AppComponent],
