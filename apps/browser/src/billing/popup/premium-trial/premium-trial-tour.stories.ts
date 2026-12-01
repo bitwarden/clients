@@ -48,10 +48,8 @@ class ItemMoreOptionsStandInComponent {}
 @Component({
   selector: "app-premium-trial-tour-story",
   template: `
-    <div
-      class="tw-flex tw-h-[600px] tw-w-[380px] tw-flex-col tw-border tw-border-solid tw-border-secondary-300"
-    >
-      <div class="tw-grow tw-p-3 tw-pt-64">
+    <div class="tw-flex tw-w-96 tw-flex-col tw-border tw-border-solid tw-border-secondary-300">
+      <div class="tw-grow tw-p-3 tw-pb-12 tw-pt-72">
         <bit-item-group>
           @for (name of ["Amazon", "Instagram"]; track name) {
             <bit-item>
