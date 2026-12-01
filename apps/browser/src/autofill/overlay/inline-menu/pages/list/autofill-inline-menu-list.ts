@@ -945,7 +945,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     return {
       actionText,
       i18n: { actionAria: actionText },
-      handleAction: (event) => this.handleShowAllItemsAction(event as MouseEvent),
+      handleAction: this.handleShowAllItemsAction,
       actionDataTestId: "inline-menu-show-all-items-button",
     };
   }
@@ -972,7 +972,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    * Handles the click event for the "Show all items" button.
    * Sends a message to the parent window to display the unfiltered ciphers.
    */
-  private handleShowAllItemsAction = (event: MouseEvent) => {
+  private handleShowAllItemsAction = (event: Event) => {
     if (!EventSecurity.isEventTrusted(event)) {
       return;
     }
