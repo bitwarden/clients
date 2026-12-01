@@ -455,7 +455,6 @@ describe("WebRegistrationFinishService", () => {
       expect(sdkRequest).toEqual(
         expect.objectContaining({
           email,
-          salt: passwordInputResult.salt,
           master_password: passwordInputResult.newPassword,
           master_password_hint: passwordInputResult.newPasswordHint,
           email_verification_token: emailVerificationToken,

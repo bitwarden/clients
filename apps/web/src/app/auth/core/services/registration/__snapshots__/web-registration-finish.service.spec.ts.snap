@@ -15,7 +15,6 @@ exports[`WebRegistrationFinishService finishRegistration() - SDK flow forwards t
   "provider_invite_token": undefined,
   "provider_user_id": undefined,
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
 
@@ -34,7 +33,6 @@ exports[`WebRegistrationFinishService finishRegistration() - SDK flow forwards t
   "provider_invite_token": undefined,
   "provider_user_id": undefined,
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
 
@@ -53,7 +51,6 @@ exports[`WebRegistrationFinishService finishRegistration() - SDK flow forwards t
   "provider_invite_token": "providerInviteToken",
   "provider_user_id": "00000000-0000-0000-0000-000000000002",
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
 
@@ -72,7 +69,6 @@ exports[`WebRegistrationFinishService finishRegistration() - SDK flow populates 
   "provider_invite_token": undefined,
   "provider_user_id": undefined,
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
 
@@ -94,7 +90,6 @@ exports[`WebRegistrationFinishService finishRegistration() - SDK flow populates 
   "provider_invite_token": undefined,
   "provider_user_id": undefined,
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
 
@@ -113,6 +108,5 @@ exports[`WebRegistrationFinishService finishRegistration() — SDK flow only del
   "provider_invite_token": undefined,
   "provider_user_id": undefined,
   "sales_assisted_token": undefined,
-  "salt": "salt",
 }
 `;
