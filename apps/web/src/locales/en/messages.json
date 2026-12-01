@@ -22193,7 +22193,7 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
-  "selfServeBlocked": {
+  "subscriptionChangesBlocked": {
     "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   }
 }

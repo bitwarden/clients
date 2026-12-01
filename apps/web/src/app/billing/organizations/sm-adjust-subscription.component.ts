@@ -2,13 +2,14 @@
 // @ts-strict-ignore
 import {
   Component,
+  effect,
   EventEmitter,
   Input,
-  OnChanges,
+  input,
   OnDestroy,
   OnInit,
   Output,
-  SimpleChanges,
+  untracked,
 } from "@angular/core";
 import { FormBuilder, Validators } from "@angular/forms";
 import { Subject, firstValueFrom, takeUntil } from "rxjs";
@@ -82,16 +83,14 @@ export interface SecretsManagerSubscriptionOptions {
   templateUrl: "sm-adjust-subscription.component.html",
   imports: [SharedModule],
 })
-export class SecretsManagerAdjustSubscriptionComponent implements OnChanges, OnInit, OnDestroy {
+export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDestroy {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() organizationId: string;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() options: SecretsManagerSubscriptionOptions;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() disabled = false;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onAdjusted = new EventEmitter();
@@ -144,12 +143,11 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnChanges, OnI
     private toastService: ToastService,
     private internalOrganizationService: InternalOrganizationServiceAbstraction,
     private accountService: AccountService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.disabled) {
-      this.applyDisabled();
-    }
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
   }
 
   ngOnInit() {
@@ -158,14 +156,14 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnChanges, OnI
       const maxAutoscaleServiceAccountsControl =
         this.formGroup.controls.maxAutoscaleServiceAccounts;
 
-      if (value.limitSeats && !this.disabled) {
+      if (value.limitSeats && !this.disabled()) {
         maxAutoscaleSeatsControl.setValidators([Validators.min(value.seatCount)]);
         maxAutoscaleSeatsControl.enable({ emitEvent: false });
       } else {
         maxAutoscaleSeatsControl.disable({ emitEvent: false });
       }
 
-      if (value.limitServiceAccounts && !this.disabled) {
+      if (value.limitServiceAccounts && !this.disabled()) {
         maxAutoscaleServiceAccountsControl.setValidators([
           Validators.min(value.additionalServiceAccounts + this.options.baseServiceAccountCount),
         ]);
@@ -235,8 +233,8 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnChanges, OnI
    * Disables without emitting, so the valueChanges handler cannot re-enable a control. Enabling
    * emits, so the handler restores the limit controls to match their checkboxes.
    */
-  private applyDisabled() {
-    if (this.disabled) {
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
       this.formGroup.disable({ emitEvent: false });
     } else {
       this.formGroup.enable();

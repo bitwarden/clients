@@ -55,7 +55,7 @@
           <billing-subscription-card
             [title]="cardTitle()"
             [subscription]="subscription"
-            [selfServeBlocked]="selfServeBlocked()"
+            [subscriptionChangesBlocked]="subscriptionChangesBlocked()"
             (callToActionClicked)="handleCardAction($event)"
           >
             <app-organization-scheduled-price-increase-warning [organization]="org" />
@@ -77,7 +77,7 @@
             bitButton
             buttonType="secondary"
             type="button"
-            [disabled]="selfServeBlocked()"
+            [disabled]="subscriptionChangesBlocked()"
             (click)="changePlan()"
           >
             {{ "changeBillingPlan" | i18n }}
@@ -91,7 +91,7 @@
             [plan]="orgSub.plan"
             [organization]="org"
             [customerDiscount]="customerDiscount()"
-            [disabled]="selfServeBlocked()"
+            [disabled]="subscriptionChangesBlocked()"
             (onSubscribe)="subscriptionAdjusted()"
           ></sm-subscribe-standalone>
         </div>
@@ -108,7 +108,7 @@
             [customerDiscount]="customerDiscount()"
             [passwordManagerSeats]="orgSub.seats"
             [passwordManagerMaxAutoscaleSeats]="orgSub.maxAutoscaleSeats"
-            [disabled]="selfServeBlocked()"
+            [disabled]="subscriptionChangesBlocked()"
             (purchased)="subscriptionAdjusted()"
           />
         </div>
@@ -154,7 +154,7 @@
           [interval]="billingInterval()"
           [currentSeatCount]="seats()"
           [maxAutoscaleSeats]="maxAutoscaleSeats()"
-          [disabled]="selfServeBlocked()"
+          [disabled]="subscriptionChangesBlocked()"
           (onAdjusted)="subscriptionAdjusted()"
         ></app-adjust-subscription>
       }
@@ -195,7 +195,7 @@
                 bitButton
                 buttonType="secondary"
                 type="button"
-                [disabled]="selfServeBlocked()"
+                [disabled]="subscriptionChangesBlocked()"
                 [bitAction]="adjustStorage(true)"
               >
                 {{ "addStorage" | i18n }}
@@ -204,7 +204,7 @@
                 bitButton
                 buttonType="secondary"
                 type="button"
-                [disabled]="selfServeBlocked()"
+                [disabled]="subscriptionChangesBlocked()"
                 [bitAction]="adjustStorage(false)"
               >
                 {{ "removeStorage" | i18n }}
@@ -219,7 +219,7 @@
         <app-sm-adjust-subscription
           [organizationId]="organizationId"
           [options]="smOptions()"
-          [disabled]="selfServeBlocked()"
+          [disabled]="subscriptionChangesBlocked()"
           (onAdjusted)="subscriptionAdjusted()"
         ></app-sm-adjust-subscription>
       }
@@ -229,7 +229,7 @@
         <app-privileged-controls-adjust-subscription
           [organizationId]="typedOrganizationId"
           [options]="pamOptions"
-          [disabled]="selfServeBlocked()"
+          [disabled]="subscriptionChangesBlocked()"
           (adjusted)="subscriptionAdjusted()"
         ></app-privileged-controls-adjust-subscription>
       }

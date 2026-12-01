@@ -90,7 +90,7 @@
       {{ maxServiceAccountTotalCost | currency: "$" }} / {{ options.interval | i18n }}
     </bit-hint>
   </bit-form-field>
-  <button type="submit" bitButton buttonType="primary" bitFormButton [disabled]="disabled">
+  <button type="submit" bitButton buttonType="primary" bitFormButton [disabled]="disabled()">
     {{ "save" | i18n }}
   </button>
   <bit-error-summary [formGroup]="formGroup" class="tw-mt-2"></bit-error-summary>

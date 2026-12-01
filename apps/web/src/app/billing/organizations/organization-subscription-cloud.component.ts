@@ -217,11 +217,11 @@ export class OrganizationSubscriptionCloudComponent {
   );
 
   /**
-   * True when the subscription has a schedule that was not made through self-serve, so changes
+   * True when the subscription has a schedule that was not made by our application code, so changes
    * must go through support. Self-serve controls stay visible but are disabled; Cancel is not.
    */
-  readonly selfServeBlocked = computed(
-    () => this.organizationSubscription()?.selfServeBlocked ?? false,
+  readonly subscriptionChangesBlocked = computed(
+    () => this.organizationSubscription()?.subscriptionChangesBlocked ?? false,
   );
 
   /**
@@ -598,8 +598,8 @@ export class OrganizationSubscriptionCloudComponent {
     if (sub == null) {
       return "";
     }
-    if (this.selfServeBlocked()) {
-      return this.i18nService.t("selfServeBlocked");
+    if (this.subscriptionChangesBlocked()) {
+      return this.i18nService.t("subscriptionChangesBlocked");
     }
     if (sub.planType === PlanType.Free) {
       return this.i18nService.t("subscriptionFreePlan", sub.seats.toString());

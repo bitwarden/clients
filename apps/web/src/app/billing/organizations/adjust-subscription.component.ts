@@ -2,13 +2,14 @@
 // @ts-strict-ignore
 import {
   Component,
+  effect,
   EventEmitter,
   Input,
-  OnChanges,
+  input,
   OnDestroy,
   OnInit,
   Output,
-  SimpleChanges,
+  untracked,
 } from "@angular/core";
 import { FormBuilder, Validators } from "@angular/forms";
 import { Subject, firstValueFrom, takeUntil } from "rxjs";
@@ -36,7 +37,7 @@ import { SharedModule } from "../../shared";
 })
 // FIXME(https://bitwarden.atlassian.net/browse/PM-28231): Use Component suffix
 // eslint-disable-next-line @angular-eslint/component-class-suffix
-export class AdjustSubscription implements OnChanges, OnInit, OnDestroy {
+export class AdjustSubscription implements OnInit, OnDestroy {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() organizationId: string;
@@ -52,9 +53,7 @@ export class AdjustSubscription implements OnChanges, OnInit, OnDestroy {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() interval = "year";
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() disabled = false;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onAdjusted = new EventEmitter();
@@ -74,19 +73,18 @@ export class AdjustSubscription implements OnChanges, OnInit, OnDestroy {
     private toastService: ToastService,
     private internalOrganizationService: InternalOrganizationServiceAbstraction,
     private accountService: AccountService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.disabled) {
-      this.applyDisabled();
-    }
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
   }
 
   ngOnInit() {
     this.adjustSubscriptionForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
       const maxAutoscaleSeatsControl = this.adjustSubscriptionForm.controls.newMaxSeats;
 
-      if (value.limitSubscription && !this.disabled) {
+      if (value.limitSubscription && !this.disabled()) {
         maxAutoscaleSeatsControl.setValidators([Validators.min(value.newSeatCount)]);
         maxAutoscaleSeatsControl.enable({ emitEvent: false });
       } else {
@@ -167,8 +165,8 @@ export class AdjustSubscription implements OnChanges, OnInit, OnDestroy {
    * Disables without emitting, so the valueChanges handler cannot re-enable a control. Enabling
    * emits, so the handler restores the seat limit control to match the limit checkbox.
    */
-  private applyDisabled() {
-    if (this.disabled) {
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
       this.adjustSubscriptionForm.disable({ emitEvent: false });
     } else {
       this.adjustSubscriptionForm.enable();

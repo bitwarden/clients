@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
+import { Component, effect, EventEmitter, Input, input, Output, untracked } from "@angular/core";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -27,7 +27,7 @@ import { BillingSharedModule, secretsManagerSubscribeFormFactory } from "../shar
   templateUrl: "sm-subscribe-standalone.component.html",
   imports: [BillingSharedModule],
 })
-export class SecretsManagerSubscribeStandaloneComponent implements OnChanges {
+export class SecretsManagerSubscribeStandaloneComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() plan: PlanResponse;
@@ -37,9 +37,7 @@ export class SecretsManagerSubscribeStandaloneComponent implements OnChanges {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() customerDiscount: BillingCustomerDiscount;
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() disabled = false;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onSubscribe = new EventEmitter<void>();
@@ -55,12 +53,11 @@ export class SecretsManagerSubscribeStandaloneComponent implements OnChanges {
     private organizationService: InternalOrganizationServiceAbstraction,
     private toastService: ToastService,
     private accountService: AccountService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.disabled) {
-      this.applyDisabled();
-    }
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
   }
 
   submit = async () => {
@@ -102,8 +99,8 @@ export class SecretsManagerSubscribeStandaloneComponent implements OnChanges {
    * Disables without emitting, so sm-subscribe's handler cannot re-enable the seat controls.
    * Enabling emits, so that handler disables the seat controls again while the checkbox is clear.
    */
-  private applyDisabled() {
-    if (this.disabled) {
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
       this.formGroup.disable({ emitEvent: false });
     } else {
       this.formGroup.enable();

@@ -280,8 +280,8 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   // The org has a hand-made subscription schedule, so plan changes go through support.
-  protected get selfServeBlocked(): boolean {
-    return this.sub?.selfServeBlocked ?? false;
+  protected get subscriptionChangesBlocked(): boolean {
+    return this.sub?.subscriptionChangesBlocked ?? false;
   }
 
   // Block submission until the cost preview has loaded so a plan change can't be committed
@@ -781,7 +781,7 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   submit = async () => {
-    if (this.selfServeBlocked) {
+    if (this.subscriptionChangesBlocked) {
       return;
     }
 

@@ -886,14 +886,14 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       );
 
     const render = async (options: {
-      selfServeBlocked: boolean;
+      subscriptionChangesBlocked: boolean;
       organization?: Organization;
       subscription?: Partial<OrganizationSubscriptionResponse>;
     }) => {
       createComponent({
         organization: options.organization ?? buildOrganization({ canEditSubscription: true }),
         subscription: buildSubscriptionResponse({
-          selfServeBlocked: options.selfServeBlocked,
+          subscriptionChangesBlocked: options.subscriptionChangesBlocked,
           ...options.subscription,
         }),
         detectChanges: true,
@@ -903,10 +903,10 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     };
 
     /** Renders an organization that shows the three adjust controls. */
-    const renderAdjustControls = (selfServeBlocked: boolean) => {
+    const renderAdjustControls = (subscriptionChangesBlocked: boolean) => {
       enableFlags();
       return render({
-        selfServeBlocked,
+        subscriptionChangesBlocked,
         organization: buildOrganization({
           canEditSubscription: true,
           useSecretsManager: true,
@@ -916,11 +916,11 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     };
 
     /** Renders an Enterprise organization that shows the subscribe and purchase controls. */
-    const renderPurchaseControls = (selfServeBlocked: boolean) => {
+    const renderPurchaseControls = (subscriptionChangesBlocked: boolean) => {
       enableFlags();
       const base = buildSubscriptionResponse();
       return render({
-        selfServeBlocked,
+        subscriptionChangesBlocked,
         organization: buildOrganization({
           canEditSubscription: true,
           useSecretsManager: false,
@@ -951,13 +951,13 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     const isDisabled = (button: HTMLButtonElement) =>
       button.getAttribute("aria-disabled") === "true";
 
-    it("shows the scheduled-update copy when selfServeBlocked", async () => {
-      await render({ selfServeBlocked: true });
+    it("shows the scheduled-update copy when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
 
-      expect(fixture.nativeElement.textContent).toContain("selfServeBlocked");
+      expect(fixture.nativeElement.textContent).toContain("subscriptionChangesBlocked");
     });
 
-    it("passes disabled to every adjustment control when selfServeBlocked", async () => {
+    it("passes disabled to every adjustment control when subscriptionChangesBlocked", async () => {
       await renderAdjustControls(true);
 
       expect([
@@ -967,7 +967,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       ]).toEqual([true, true, true]);
     });
 
-    it("passes disabled to the subscribe and purchase controls when selfServeBlocked", async () => {
+    it("passes disabled to the subscribe and purchase controls when subscriptionChangesBlocked", async () => {
       await renderPurchaseControls(true);
 
       expect([
@@ -976,8 +976,8 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       ]).toEqual([true, true]);
     });
 
-    it("disables Change plan and storage buttons when selfServeBlocked", async () => {
-      await render({ selfServeBlocked: true });
+    it("disables Change plan and storage buttons when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
 
       expect(
         ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
@@ -986,29 +986,29 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       ).toEqual([true, true, true]);
     });
 
-    it("leaves Cancel subscription enabled when selfServeBlocked", async () => {
-      await render({ selfServeBlocked: true });
+    it("leaves Cancel subscription enabled when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
 
       expect(isDisabled(buttonByText("cancelSubscription"))).toBe(false);
     });
 
-    it("disables the Reinstate call to action when selfServeBlocked", async () => {
+    it("disables the Reinstate call to action when subscriptionChangesBlocked", async () => {
       dataService.getSubscriptionPreview.mockResolvedValue({
         ...mockSubscriptionPreview,
         cancelAt: new Date("2026-01-01"),
       } as SubscriptionPreview);
 
       await render({
-        selfServeBlocked: true,
+        subscriptionChangesBlocked: true,
         subscription: { subscription: pendingCancellationSubscription },
       });
 
       expect(isDisabled(buttonByText("keepSubscription"))).toBe(true);
     });
 
-    describe("renders as today when selfServeBlocked is false", () => {
+    describe("renders as today when subscriptionChangesBlocked is false", () => {
       it("shows the usual subscription copy", async () => {
-        await render({ selfServeBlocked: false });
+        await render({ subscriptionChangesBlocked: false });
 
         expect(component.subscriptionDesc()).toBe("annualSubscriptionUserSeatsMessage");
       });
@@ -1033,7 +1033,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       });
 
       it("leaves Change plan and storage buttons enabled", async () => {
-        await render({ selfServeBlocked: false });
+        await render({ subscriptionChangesBlocked: false });
 
         expect(
           ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
@@ -1049,7 +1049,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         } as SubscriptionPreview);
 
         await render({
-          selfServeBlocked: false,
+          subscriptionChangesBlocked: false,
           subscription: { subscription: pendingCancellationSubscription },
         });
 

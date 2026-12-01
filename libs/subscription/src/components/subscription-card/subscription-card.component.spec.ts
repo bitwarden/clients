@@ -558,7 +558,7 @@ describe("SubscriptionCardComponent", () => {
     });
   });
 
-  describe("selfServeBlocked", () => {
+  describe("subscriptionChangesBlocked", () => {
     const isDisabled = (button: HTMLButtonElement) =>
       button.getAttribute("aria-disabled") === "true";
 
@@ -568,11 +568,11 @@ describe("SubscriptionCardComponent", () => {
         .map((button) => button.nativeElement as HTMLButtonElement);
 
     const renderBlocked = (subscription: SubscriptionPreview) => {
-      fixture.componentRef.setInput("selfServeBlocked", true);
+      fixture.componentRef.setInput("subscriptionChangesBlocked", true);
       setupComponent(subscription);
     };
 
-    it("disables only the Reinstate call to action when selfServeBlocked", () => {
+    it("disables only the Reinstate call to action when subscriptionChangesBlocked", () => {
       renderBlocked({
         ...baseSubscription,
         status: "active",
@@ -585,7 +585,7 @@ describe("SubscriptionCardComponent", () => {
       expect(isDisabled(reinstate)).toBe(true);
     });
 
-    it("leaves Update payment and Contact support enabled when selfServeBlocked", () => {
+    it("leaves Update payment and Contact support enabled when subscriptionChangesBlocked", () => {
       renderBlocked({
         ...baseSubscription,
         status: "incomplete",
@@ -596,7 +596,7 @@ describe("SubscriptionCardComponent", () => {
       expect(calloutButtons().map(isDisabled)).toEqual([false, false]);
     });
 
-    it("leaves Manage invoices enabled when selfServeBlocked", () => {
+    it("leaves Manage invoices enabled when subscriptionChangesBlocked", () => {
       renderBlocked({
         ...baseSubscription,
         status: "past_due",
@@ -607,7 +607,7 @@ describe("SubscriptionCardComponent", () => {
       expect(calloutButtons().map(isDisabled)).toEqual([false]);
     });
 
-    it("leaves the Reinstate call to action enabled when selfServeBlocked is false", () => {
+    it("leaves the Reinstate call to action enabled when subscriptionChangesBlocked is false", () => {
       setupComponent({
         ...baseSubscription,
         status: "active",

@@ -612,28 +612,28 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     jest.restoreAllMocks();
   });
 
-  const render = (selfServeBlocked: boolean) => {
-    component.sub = { selfServeBlocked } as any;
+  const render = (subscriptionChangesBlocked: boolean) => {
+    component.sub = { subscriptionChangesBlocked } as any;
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   };
 
-  it("shows only the scheduled-update message when selfServeBlocked", () => {
+  it("shows only the scheduled-update message when subscriptionChangesBlocked", () => {
     const element = render(true);
 
-    expect(element.textContent).toContain("selfServeBlocked");
+    expect(element.textContent).toContain("subscriptionChangesBlocked");
     expect(element.querySelector("bit-card")).toBeNull();
     expect(element.querySelector("button[type='submit']")).toBeNull();
   });
 
-  it("keeps the cancel button when selfServeBlocked", () => {
+  it("keeps the cancel button when subscriptionChangesBlocked", () => {
     const element = render(true);
 
     expect(element.textContent).toContain("cancel");
   });
 
-  it("does not call updateBillingAddress or upgrade when selfServeBlocked", async () => {
-    component.sub = { selfServeBlocked: true } as any;
+  it("does not call updateBillingAddress or upgrade when subscriptionChangesBlocked", async () => {
+    component.sub = { subscriptionChangesBlocked: true } as any;
     component.organizationId = "organization-id";
     component.organization = { hasPublicAndPrivateKeys: true } as any;
     component.paymentMethod = { type: "card" } as any;
@@ -647,7 +647,7 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
   it("renders plan options as today when not blocked", () => {
     const element = render(false);
 
-    expect(element.textContent).not.toContain("selfServeBlocked");
+    expect(element.textContent).not.toContain("subscriptionChangesBlocked");
     expect(element.querySelector("bit-card")).not.toBeNull();
     expect(element.querySelector("button[type='submit']")).not.toBeNull();
   });

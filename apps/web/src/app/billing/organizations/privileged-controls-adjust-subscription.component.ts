@@ -71,6 +71,12 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
   readonly disabled = input(false);
   readonly adjusted = output<void>();
 
+  /**
+   * `undefined` rather than `false` when enabled, because `bitFormButton` stops following the form's
+   * in-flight state once its `disabled` input is `false`.
+   */
+  protected readonly removeButtonDisabled = computed(() => this.disabled() || undefined);
+
   protected readonly formGroup = this.formBuilder.nonNullable.group({
     seatCount: this.formBuilder.control<number | null>(null),
     limitSeats: false,

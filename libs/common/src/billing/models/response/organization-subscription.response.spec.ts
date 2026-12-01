@@ -89,17 +89,17 @@ describe("OrganizationSubscriptionResponse", () => {
     });
   });
 
-  describe("selfServeBlocked", () => {
-    it("parses selfServeBlocked when the server sends true", () => {
-      const response = new OrganizationSubscriptionResponse({ SelfServeBlocked: true });
+  describe("subscriptionChangesBlocked", () => {
+    it("parses subscriptionChangesBlocked when the server sends true", () => {
+      const response = new OrganizationSubscriptionResponse({ SubscriptionChangesBlocked: true });
 
-      expect(response.selfServeBlocked).toBe(true);
+      expect(response.subscriptionChangesBlocked).toBe(true);
     });
 
-    it("defaults selfServeBlocked to false when the server omits it", () => {
+    it("defaults subscriptionChangesBlocked to false when the server omits it", () => {
       const response = new OrganizationSubscriptionResponse({});
 
-      expect(response.selfServeBlocked).toBe(false);
+      expect(response.subscriptionChangesBlocked).toBe(false);
     });
   });
 });
