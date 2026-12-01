@@ -14,7 +14,10 @@ import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-a
 import { RegisterSendVerificationEmailRequest } from "@bitwarden/common/auth/models/request/registration/register-send-verification-email.request";
 import { RegisterStartOpenOrgInviteRequest } from "@bitwarden/common/auth/models/request/registration/register-start-open-org-invite.request";
 import { OrganizationInviteService } from "@bitwarden/common/auth/organization-invite";
-import { RegionConfig, Region } from "@bitwarden/common/platform/abstractions/environment.service";
+import {
+  EnvironmentService,
+  Region,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -30,7 +33,7 @@ import {
 } from "@bitwarden/components";
 
 import { JslibModule } from "../../../jslib.module";
-import { RegistrationEnvSelectorComponent } from "../registration-env-selector/registration-env-selector.component";
+import { EnvironmentSelectorComponent } from "../../environment-selector/environment-selector.component";
 
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums
@@ -61,7 +64,7 @@ const DEFAULT_MARKETING_EMAILS_PREF_BY_REGION: Record<Region, boolean> = {
     ButtonModule,
     LinkModule,
     SvgModule,
-    RegistrationEnvSelectorComponent,
+    EnvironmentSelectorComponent,
   ],
 })
 export class RegistrationStartComponent implements OnInit, OnDestroy {
@@ -109,6 +112,7 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
     private organizationInviteService: OrganizationInviteService,
     private i18nService: I18nService,
     private validationService: ValidationService,
+    private environmentService: EnvironmentService,
   ) {
     this.isSelfHost = platformUtilsService.isSelfHost();
   }
@@ -118,6 +122,7 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
     this.registrationStartStateChange.emit(this.state);
 
     this.listenForQueryParamChanges();
+    this.listenForEnvironmentChanges();
 
     /**
      * If the user has a login email, set the email field to the login email.
@@ -156,16 +161,20 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
     });
   }
 
-  setReceiveMarketingEmailsByRegion(region: RegionConfig | typeof Region.SelfHosted) {
-    let defaultValue;
-    if (region === Region.SelfHosted) {
-      defaultValue = DEFAULT_MARKETING_EMAILS_PREF_BY_REGION[region];
-    } else {
-      const regionKey = (region as RegionConfig).key;
-      defaultValue = DEFAULT_MARKETING_EMAILS_PREF_BY_REGION[regionKey];
-    }
+  /**
+   * The environment selector changes the (global) environment directly, so follow it to keep the
+   * marketing emails option in sync with the server the account is being created on.
+   */
+  private listenForEnvironmentChanges() {
+    this.environmentService.globalEnvironment$.pipe(takeUntil(this.destroy$)).subscribe((env) => {
+      const region = env.getRegion();
+      this.isSelfHost = region === Region.SelfHosted;
+      this.setReceiveMarketingEmailsByRegion(region);
+    });
+  }
 
-    this.receiveMarketingEmails.setValue(defaultValue);
+  private setReceiveMarketingEmailsByRegion(region: Region) {
+    this.receiveMarketingEmails.setValue(DEFAULT_MARKETING_EMAILS_PREF_BY_REGION[region]);
   }
 
   submit = async () => {
@@ -222,14 +231,6 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
     });
     this.registrationStartStateChange.emit(this.state);
   };
-
-  handleSelectedRegionChange(region: RegionConfig | typeof Region.SelfHosted | null) {
-    this.isSelfHost = region === Region.SelfHosted;
-
-    if (region !== null) {
-      this.setReceiveMarketingEmailsByRegion(region);
-    }
-  }
 
   private validateForm(): boolean {
     this.formGroup.markAllAsTouched();
