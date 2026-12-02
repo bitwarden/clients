@@ -8,14 +8,17 @@
     >
       <bit-svg class="tw-block tw-w-40" [content]="vaultIllustration"></bit-svg>
     </div>
-    <p bitTypography="body1" class="tw-m-0" data-testid="premium-trial-welcome-body">
+    <p bitTypography="body2" class="tw-m-0 tw-text-muted" data-testid="premium-trial-welcome-body">
       {{ "premiumTrialWelcomeBody" | i18n: trialLengthDays }}
     </p>
   </div>
-  <ng-container bitDialogFooter>
+  <!-- One above the other at the sheet's full width, as designed. The footer lays its content
+       out in a row, so the column is this element's own. -->
+  <div bitDialogFooter class="tw-flex tw-w-full tw-flex-col tw-gap-2">
     <button
       type="button"
       bitButton
+      block
       buttonType="primary"
       data-testid="premium-trial-welcome-import"
       (click)="importItems()"
@@ -25,11 +28,12 @@
     <button
       type="button"
       bitButton
-      buttonType="secondary"
+      block
+      buttonType="subtleGhost"
       data-testid="premium-trial-welcome-add-item"
       (click)="addItem()"
     >
       {{ "premiumTrialWelcomeAddItem" | i18n }}
     </button>
-  </ng-container>
+  </div>
 </bit-dialog>

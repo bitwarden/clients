@@ -51,6 +51,18 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     );
   });
 
+  it("stacks its two choices at full width, import first", () => {
+    const footer = fixture.debugElement.query(By.css("[bitDialogFooter]")).nativeElement;
+    const buttons = [...footer.querySelectorAll("button")] as HTMLButtonElement[];
+
+    expect(footer.classList).toContain("tw-flex-col");
+    expect(buttons.map((button) => button.getAttribute("data-testid"))).toEqual([
+      "premium-trial-welcome-import",
+      "premium-trial-welcome-add-item",
+    ]);
+    buttons.forEach((button) => expect(button.classList).toContain("tw-w-full"));
+  });
+
   it("closes with the import choice", () => {
     byTestId("premium-trial-welcome-import").nativeElement.click();
 
