@@ -26,7 +26,7 @@
         [collections]="itemViews().collections"
         [showEmptyDetails]="false"
       >
-        @if (!sendDisabled()) {
+        @if (!sendDisabled() && !(itemSendItemDeleted | async)) {
           <button
             bitButton
             buttonType="primary"
@@ -42,17 +42,19 @@
             {{ "copyShareLink" | i18n }}
           </button>
         }
-        <button
-          bitButton
-          buttonType="secondary"
-          block
-          type="button"
-          slot="button"
-          class="tw-mt-4"
-          (click)="goToItem()"
-        >
-          {{ "viewItem" | i18n }}
-        </button>
+        @if (!(itemSendItemDeleted | async)) {
+          <button
+            bitButton
+            buttonType="secondary"
+            block
+            type="button"
+            slot="button"
+            class="tw-mt-4"
+            (click)="goToItem()"
+          >
+            {{ "viewItem" | i18n }}
+          </button>
+        }
       </app-item-details-v2>
     }
     @if (!sendDisabled() && !editing() && !isItemTypeSend) {
