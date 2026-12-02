@@ -7973,15 +7973,6 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites using default match detection can't be used with browser login prompts. Autofill for browser login prompts will be turned off for this item."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Autofill for browser login prompts turned off"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "This item has master password re-prompt turned on, so autofill for browser login prompts was turned off. Save the item to keep this change."
-  },
   "itemSendDeletedItemCalloutTitle": {
     "message": "Shared item deleted",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
