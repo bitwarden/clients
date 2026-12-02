@@ -78,15 +78,18 @@ describe("AutofillInit", () => {
       );
     });
 
-    it("removes the extension message listener on pagehide", () => {
+    it("removes the extension message listener on pagehide and restores it on pageshow", () => {
       jest.spyOn(EventSecurity, "isEventTrusted").mockReturnValue(true);
       autofillInit.init();
 
       window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
-      expect(chrome.runtime.onMessage.removeListener).not.toHaveBeenCalled();
-
-      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
       expect(chrome.runtime.onMessage.removeListener).toHaveBeenCalledWith(
+        autofillInit["handleExtensionMessage"],
+      );
+
+      (chrome.runtime.onMessage.addListener as jest.Mock).mockClear();
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      expect(chrome.runtime.onMessage.addListener).toHaveBeenCalledWith(
         autofillInit["handleExtensionMessage"],
       );
     });

@@ -70,16 +70,19 @@ describe("AutoSubmitLogin content script", () => {
     );
   });
 
-  it("removes the extension message listener on pagehide", async () => {
+  it("removes the extension message listener on pagehide and restores it on pageshow", async () => {
     const { EventSecurity } = jest.requireActual("../utils/event-security");
     jest.spyOn(EventSecurity, "isEventTrusted").mockReturnValue(true);
     await initAutoSubmitWorkflow();
     const addListenerMock = chrome.runtime.onMessage.addListener as jest.Mock;
     const extensionMessageListener = addListenerMock.mock.calls.at(-1)[0];
 
-    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
-
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
     expect(chrome.runtime.onMessage.removeListener).toHaveBeenCalledWith(extensionMessageListener);
+
+    addListenerMock.mockClear();
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    expect(chrome.runtime.onMessage.addListener).toHaveBeenCalledWith(extensionMessageListener);
   });
 
   it("clears the filling flag at the start of each step so a stalled step cannot suppress the inline menu", async () => {
