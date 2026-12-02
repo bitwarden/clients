@@ -657,13 +657,13 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     ["no subscription is loaded", undefined],
   ])("continues past the block guard in submit when %s", async (_, sub) => {
     component.sub = sub as any;
-    const markAllAsTouched = jest.spyOn(component.formGroup, "markAllAsTouched");
-    // An invalid form makes submit stop at its validity check, right after the guard.
+    // An invalid form makes submit stop at its validity check, which runs after the guard and
+    // touches the form.
     component.formGroup.setErrors({ invalid: true });
 
     await component.submit();
 
-    expect(markAllAsTouched).toHaveBeenCalled();
+    expect(component.formGroup.touched).toBe(true);
     expect(organizationApiService.upgrade).not.toHaveBeenCalled();
   });
 });
