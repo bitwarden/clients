@@ -215,7 +215,7 @@ export class DefaultUnlockService implements UnlockService {
       method: initMethod,
     };
 
-    // A user's live SDK client unlocks directly and returns the unlocked client. The user key is
+    // A user's long-lived SDK client unlocks directly and returns the unlocked client. The user key is
     // read off that client to run the side effects; organization keys can only be built once it
     // exists, so they follow in the unlock side effects.
     const rc = await this.sdkService.unlock(userId, request);
@@ -323,7 +323,7 @@ export class DefaultUnlockService implements UnlockService {
         throw new Error(`The SDK client of user (${userId}) was locked during unlock`);
       }
     } catch (e) {
-      // Until the organization keys are applied, the user's live SDK client holds keys that the
+      // Until the organization keys are applied, the user's long-lived SDK client holds keys that the
       // rest of the client never got to use. A failed unlock must not leave them there while the
       // user is reported locked. Once they are applied, the client is ready and consistent with
       // state, so later failures leave the user unlocked. `lock` never rejects.
