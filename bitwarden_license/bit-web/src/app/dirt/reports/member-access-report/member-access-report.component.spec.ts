@@ -25,6 +25,7 @@ import {
   OrganizationUserApiService,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
+import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
@@ -181,6 +182,10 @@ function environmentProviders(): (Provider | EnvironmentProviders)[] {
     { provide: MemberAccessReportService, useValue: reportService },
     { provide: GroupApiService, useValue: mock<GroupApiService>() },
     { provide: OrganizationUserApiService, useValue: mock<OrganizationUserApiService>() },
+    {
+      provide: OrganizationUserReportDetailsApiService,
+      useValue: mock<OrganizationUserReportDetailsApiService>(),
+    },
     { provide: OrganizationUserService, useValue: mock<OrganizationUserService>() },
     { provide: SdkService, useValue: mock<SdkService>() },
     { provide: ApiService, useValue: mock<ApiService>() },

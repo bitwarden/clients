@@ -5,7 +5,7 @@ import { ListResponse } from "@bitwarden/common/models/response/list.response";
 
 import { OrganizationUserReportDetailsResponse } from "../../models";
 
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class OrganizationUserReportDetailsApiService {
   constructor(private apiService: ApiService) {}
 

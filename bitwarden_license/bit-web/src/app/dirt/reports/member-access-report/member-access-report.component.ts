@@ -8,6 +8,7 @@ import { BehaviorSubject, debounceTime, firstValueFrom, lastValueFrom, switchMap
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
+import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -68,6 +69,7 @@ import { MemberAccessReportViewV2 } from "./view/member-access-report.view";
         AccountService,
         // V2 dependencies
         OrganizationUserApiService,
+        OrganizationUserReportDetailsApiService,
         CipherService,
         LogService,
         GroupApiService,
@@ -163,6 +165,7 @@ export class MemberAccessReportComponent implements OnInit {
     try {
       const reportData = await this.reportService.generateMemberAccessReportViewV2(
         this.organizationId,
+        this.canManageUsers(),
       );
       this.dataSource.data = reportData;
     } catch (error) {
@@ -174,6 +177,7 @@ export class MemberAccessReportComponent implements OnInit {
   exportReportAction = async (): Promise<void> => {
     const exportItems = await this.reportService.generateUserReportExportItemsV2(
       this.organizationId,
+      this.canManageUsers(),
     );
 
     this.fileDownloadService.download({
@@ -193,6 +197,9 @@ export class MemberAccessReportComponent implements OnInit {
     );
     if (organization == undefined) {
       throw new Error("Organization not found");
+    }
+    if (user.member == undefined) {
+      return;
     }
 
     const dialog = EditMemberDialogComponent.open(this.dialogService, {

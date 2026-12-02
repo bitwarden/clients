@@ -6,6 +6,10 @@ import {
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import {
+  OrganizationUserReportDetailsApiService,
+  OrganizationUserReportDetailsResponse,
+} from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import {
   CollectionAccessDetailsResponse,
   CollectionAdminView,
   CollectionTypes,
@@ -43,6 +47,7 @@ describe("MemberAccessReportService", () => {
   const mockAccountService = mockAccountServiceWith(userId);
   const mockKeyService = mock<KeyService>();
   const mockOrganizationUserApiService = mock<OrganizationUserApiService>();
+  const mockReportDetailsApiService = mock<OrganizationUserReportDetailsApiService>();
   const mockCipherService = mock<CipherService>();
   const mockLogService = mock<LogService>();
   const mockGroupApiService = mock<GroupApiService>();
@@ -74,6 +79,7 @@ describe("MemberAccessReportService", () => {
       mockKeyService,
       mockAccountService,
       mockOrganizationUserApiService,
+      mockReportDetailsApiService,
       mockCipherService,
       mockLogService,
       mockGroupApiService,
@@ -365,8 +371,10 @@ describe("MemberAccessReportService", () => {
       } as ListResponse<OrganizationUserUserDetailsResponse>);
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([]);
 
-      const report =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const report = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(report).toHaveLength(1);
       expect(report[0].collectionsCount).toBe(1);
@@ -384,7 +392,7 @@ describe("MemberAccessReportService", () => {
       } as unknown as ListResponse<OrganizationUserUserDetailsResponse>);
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([]);
 
-      await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId, true);
 
       expect(reportApiService.getCollectionAccessDetails).toHaveBeenCalledWith(mockOrganizationId);
       expect(CollectionAdminView.fromCollectionAccessDetails).toHaveBeenCalledWith(
@@ -436,8 +444,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId1, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(2);
       expect(result).toEqual(
@@ -474,8 +484,10 @@ describe("MemberAccessReportService", () => {
       } as ListResponse<OrganizationUserUserDetailsResponse>);
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const [row] =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const [row] = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(row.member).toBeInstanceOf(OrganizationUserView);
       expect(row.member).toEqual(
@@ -525,8 +537,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId1, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -576,8 +590,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId3, [collectionId2]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -615,8 +631,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher("cipher-1", []),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       // User has no access, but will show with counts of 0 rather than being filtered out
       expect(result).toHaveLength(1);
@@ -654,8 +672,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher("cipher-1", [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result[0].name).toBe("user1@test.com");
     });
@@ -685,8 +705,10 @@ describe("MemberAccessReportService", () => {
       // No ciphers at all — the collection is truly empty
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -725,8 +747,10 @@ describe("MemberAccessReportService", () => {
 
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -757,8 +781,10 @@ describe("MemberAccessReportService", () => {
       // No ciphers
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -779,8 +805,10 @@ describe("MemberAccessReportService", () => {
         resetPasswordEnrolled: true,
       });
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -800,8 +828,10 @@ describe("MemberAccessReportService", () => {
         groupName: "Engineering Team",
       });
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       // Group name should be populated from API
@@ -819,8 +849,10 @@ describe("MemberAccessReportService", () => {
         },
       );
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       // Should produce 1 row (not 3) with totalItems = 3
       expect(result).toHaveLength(1);
@@ -869,8 +901,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId2, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       // Should produce 2 rows: one for direct access, one for group access
       // Each with 2 ciphers
@@ -911,8 +945,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId1, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -966,8 +1002,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher("cipher-2", [collectionId2]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       // Should have 2 rows, one per group
       expect(result).toHaveLength(2);
@@ -1014,8 +1052,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(zeroGuid, [collectionId1]), // Should be filtered out
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0].totalItems).toBe("1"); // Only counts valid cipher
@@ -1054,8 +1094,10 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId1, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       // Should have 2 items: user1 with access, user2 with no access
       expect(result).toHaveLength(2);
@@ -1103,8 +1145,10 @@ describe("MemberAccessReportService", () => {
       // No ciphers at all
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -1145,8 +1189,10 @@ describe("MemberAccessReportService", () => {
 
       mockCipherService.getAllFromApiForOrganization.mockResolvedValue([] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toMatchObject({
@@ -1166,8 +1212,10 @@ describe("MemberAccessReportService", () => {
         resetPasswordEnrolled: false,
       });
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result[0]).toMatchObject({
         twoStepLogin: "memberAccessReportTwoFactorEnabledFalse",
@@ -1181,8 +1229,10 @@ describe("MemberAccessReportService", () => {
         name: "User One",
       });
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toHaveProperty("collectionPermission");
@@ -1225,12 +1275,124 @@ describe("MemberAccessReportService", () => {
         createMockCipher(cipherId2, [collectionId1]),
       ] as CipherView[]);
 
-      const result =
-        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        true,
+      );
 
       expect(result).toHaveLength(2);
       expect(result.every((item) => item.collection === "Shared Collection")).toBe(true);
       expect(result.every((item) => item.totalItems === "2")).toBe(true);
+    });
+  });
+  describe("for report readers who cannot manage users", () => {
+    const groupId = "group-1";
+
+    beforeEach(() => {
+      mockOrganizationUserApiService.getAllUsers.mockClear();
+      mockReportDetailsApiService.getReportDetails.mockClear();
+      mockCollections([
+        createMockCollection(
+          "collection-1",
+          "Shared",
+          [{ id: "user-1", readOnly: false, hidePasswords: false, manage: false }],
+          [{ id: groupId, readOnly: false, hidePasswords: false, manage: false }],
+        ),
+      ] as CollectionAdminView[]);
+      mockGroupApiService.getAll.mockResolvedValue([createMockGroup(groupId, "Engineering")]);
+      mockReportDetailsApiService.getReportDetails.mockResolvedValue({
+        data: [
+          {
+            id: "user-1",
+            userId: "account-1",
+            name: "User One",
+            email: "user1@test.com",
+            avatarColor: "#175ddc",
+            twoFactorEnabled: true,
+            usesKeyConnector: false,
+            resetPasswordEnrolled: true,
+            groups: [],
+          },
+          {
+            id: "user-2",
+            userId: "account-2",
+            name: undefined,
+            email: "user2@test.com",
+            avatarColor: null,
+            twoFactorEnabled: false,
+            usesKeyConnector: true,
+            resetPasswordEnrolled: false,
+            groups: [groupId],
+          },
+        ],
+      } as unknown as ListResponse<OrganizationUserReportDetailsResponse>);
+      mockCipherService.getAllFromApiForOrganization.mockResolvedValue([
+        createMockCipher("cipher-1", ["collection-1"]),
+        createMockCipher("cipher-2", ["collection-1"]),
+      ] as CipherView[]);
+    });
+
+    it("generateMemberAccessReportViewV2 loads members from report-details instead of GET users", async () => {
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        false,
+      );
+
+      expect(mockReportDetailsApiService.getReportDetails).toHaveBeenCalledWith(mockOrganizationId);
+      expect(mockOrganizationUserApiService.getAllUsers).not.toHaveBeenCalled();
+      expect(result).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            userGuid: "user-1",
+            name: "User One",
+            collectionsCount: 1,
+            groupsCount: 0,
+            itemsCount: 2,
+            userIdFromOrgUser: "account-1",
+          }),
+          expect.objectContaining({
+            userGuid: "user-2",
+            name: "user2@test.com",
+            collectionsCount: 1,
+            groupsCount: 1,
+            itemsCount: 2,
+            usesKeyConnector: true,
+          }),
+        ]),
+      );
+    });
+
+    it("generateMemberAccessReportViewV2 leaves the member record out of each row", async () => {
+      const result = await memberAccessReportService.generateMemberAccessReportViewV2(
+        mockOrganizationId,
+        false,
+      );
+
+      expect(result).toHaveLength(2);
+      result.forEach((row) => expect(row.member).toBeUndefined());
+    });
+
+    it("generateUserReportExportItemsV2 exports report-details fields for each member", async () => {
+      const result = await memberAccessReportService.generateUserReportExportItemsV2(
+        mockOrganizationId,
+        false,
+      );
+
+      expect(mockOrganizationUserApiService.getAllUsers).not.toHaveBeenCalled();
+      expect(result).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            email: "user1@test.com",
+            twoStepLogin: "memberAccessReportTwoFactorEnabledTrue",
+            accountRecovery: "memberAccessReportAuthenticationEnabledTrue",
+          }),
+          expect.objectContaining({
+            email: "user2@test.com",
+            name: "user2@test.com",
+            group: "Engineering",
+          }),
+        ]),
+      );
     });
   });
 });
