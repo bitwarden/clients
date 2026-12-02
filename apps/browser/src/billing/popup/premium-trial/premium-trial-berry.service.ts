@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { combineLatest, distinctUntilChanged, map, Observable } from "rxjs";
+import { combineLatest, distinctUntilChanged, firstValueFrom, map, Observable } from "rxjs";
 
 import { PremiumTrialChipBerry } from "@bitwarden/angular/billing/components/premium-trial";
 import {
@@ -73,9 +73,12 @@ export class PremiumTrialBerryService {
         ];
         return due.filter((berry) => !(cleared ?? []).includes(berry));
       }),
-      distinctUntilChanged(
-        (a, b) => a.length === b.length && a.every((berry, i) => berry === b[i]),
-      ),
+      distinctUntilChanged((a, b) => {
+        if (a.length !== b.length) {
+          return false;
+        }
+        return a.every((berry, i) => berry === b[i]);
+      }),
       map((berries) => new Set(berries)),
     );
   }
@@ -92,14 +95,30 @@ export class PremiumTrialBerryService {
   /**
    * Clears a tab's dot when the user arrives on that tab. Selecting the tab is the usual way
    * there, and arriving another way, such as from the trial hub, is as good.
+   *
+   * Only a dot that is showing is cleared. A visit to the tab before its coach mark has been shown
+   * must not use up the dot the coach mark will leave behind.
    */
   async clearForUrl(userId: UserId, url: string): Promise<void> {
-    if (url.startsWith("/tabs/health")) {
-      await this.clear(userId, PremiumTrialBerry.HealthTab);
-    } else if (url.startsWith("/tabs/send")) {
-      await this.clear(userId, PremiumTrialBerry.SendTab);
+    const berry = tabBerryForUrl(url);
+    if (berry == null) {
+      return;
+    }
+    const visible = await firstValueFrom(this.visible$(userId));
+    if (visible.has(berry)) {
+      await this.clear(userId, berry);
     }
   }
+}
+
+function tabBerryForUrl(url: string): PremiumTrialBerry | undefined {
+  if (url.startsWith("/tabs/health")) {
+    return PremiumTrialBerry.HealthTab;
+  }
+  if (url.startsWith("/tabs/send")) {
+    return PremiumTrialBerry.SendTab;
+  }
+  return undefined;
 }
 
 /** Gives the shared trial chip its teal dot in the browser extension. */

@@ -83,7 +83,12 @@ export class PremiumTrialChipComponent {
   /** The teal dot, in a client that has one, until the chip is selected. */
   protected readonly berry = toSignal(
     this.accountService.activeAccount$.pipe(
-      switchMap((account) => (account && this.chipBerry?.visible$(account.id)) || of(false)),
+      switchMap((account) => {
+        if (!account) {
+          return of(false);
+        }
+        return this.chipBerry?.visible$(account.id) ?? of(false);
+      }),
     ),
     { initialValue: false },
   );
