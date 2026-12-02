@@ -34,48 +34,53 @@
           {{ "premiumTrialFeaturesComplete" | i18n: completedCount() : topFeatures().length }}
         </span>
         <!-- Out to the accordion's edges, over the padding its panel adds. -->
-        <div id="premium-trial-hub-top-features" role="list" class="-tw-mx-4 -tw-my-4">
-          <ng-container *ngTemplateOutlet="topFeatureRows"></ng-container>
-        </div>
+        <ng-container
+          *ngTemplateOutlet="topFeatureRows; context: { $implicit: '-tw-mx-4 -tw-my-4' }"
+        ></ng-container>
       </bit-accordion>
     } @else {
       <bit-card-segmented
-        id="premium-trial-hub-top-features"
         class="tw-mb-4 tw-overflow-hidden"
         data-testid="premium-trial-hub-top-features-card"
       >
         <h3 bitTypography="body1" class="tw-m-0 tw-bg-bg-secondary tw-p-3 tw-font-medium">
           {{ "premiumTrialTopFeatures" | i18n }}
         </h3>
-        <ng-container *ngTemplateOutlet="topFeatureRows"></ng-container>
+        <!-- The card draws a divider above the group; the first row already has its own. -->
+        <ng-container
+          *ngTemplateOutlet="topFeatureRows; context: { $implicit: '!tw-border-t-0' }"
+        ></ng-container>
       </bit-card-segmented>
     }
-    <ng-template #topFeatureRows>
-      @for (feature of topFeatures(); track feature.titleKey) {
-        <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
-          @if (feature.completed) {
-            <!-- A tried feature is no longer a suggestion, so it is not a button. -->
-            <bit-item-content [attr.data-testid]="feature.testId">
-              <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
-              <span slot="end" bitBadge variant="success" [truncate]="false">
-                {{ "premiumTrialFeatureCompleted" | i18n }}
-              </span>
-            </bit-item-content>
-          } @else {
-            <button
-              type="button"
-              bit-item-content
-              [truncate]="false"
-              [attr.data-testid]="feature.testId"
-              (click)="openFeature(feature)"
-            >
-              {{ feature.titleKey | i18n }}
-              <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
-              <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
-            </button>
-          }
-        </bit-item>
-      }
+    <!-- The group is inside the template so that each row finds it and takes the listitem role. -->
+    <ng-template #topFeatureRows let-groupClass>
+      <bit-item-group id="premium-trial-hub-top-features" [class]="groupClass">
+        @for (feature of topFeatures(); track feature.titleKey) {
+          <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
+            @if (feature.completed) {
+              <!-- A tried feature is no longer a suggestion, so it is not a button. -->
+              <bit-item-content [attr.data-testid]="feature.testId">
+                <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
+                <span slot="end" bitBadge variant="success" [truncate]="false">
+                  {{ "premiumTrialFeatureCompleted" | i18n }}
+                </span>
+              </bit-item-content>
+            } @else {
+              <button
+                type="button"
+                bit-item-content
+                [truncate]="false"
+                [attr.data-testid]="feature.testId"
+                (click)="openFeature(feature)"
+              >
+                {{ feature.titleKey | i18n }}
+                <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
+                <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
+              </button>
+            }
+          </bit-item>
+        }
+      </bit-item-group>
     </ng-template>
 
     @if (showExploreMore()) {
@@ -88,9 +93,8 @@
       >
         <!-- One shrinkable column: the accordion's panel is a grid that will not narrow below its
              content's longest line, which pushes the rows past its border. -->
-        <div
+        <bit-item-group
           id="premium-trial-hub-explore-more"
-          role="list"
           class="-tw-mx-4 -tw-my-4 tw-grid tw-grid-cols-1"
         >
           @for (feature of exploreMoreFeatures(); track feature.titleKey) {
@@ -130,7 +134,7 @@
               }
             </bit-item>
           }
-        </div>
+        </bit-item-group>
       </bit-accordion>
     } @else {
       <h3 bitTypography="body1" class="tw-mb-2 tw-font-medium">
