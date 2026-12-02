@@ -697,7 +697,8 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: BillingAccountProfileStateService,
       useValue: {
-        hasPremiumFromAnySource$: () => of(false),
+        // A reverse Premium trial counts as premium, which is what hides upgrade badges during it.
+        hasPremiumFromAnySource$: () => of(!!args.premiumTrial),
         hasPremiumFromPaidOrOrganization$: () => of(false),
         // Read by the trial chip in the header, and by the empty vault. Without a trial the chip
         // renders nothing.
