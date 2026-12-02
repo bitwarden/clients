@@ -5963,6 +5963,9 @@
   "importDelineaCsvInstructions": {
     "message": "Log in to Delinea, search for “Import/Export” -> select “Export” -> Select “CSV” as Export format -> Select “QuantumLock” as Authenticator type -> enter your password and select “Export” to save the CSV file."
   },
+  "importDevolutionsInstructions": {
+    "message": "In Devolutions Password Manager or Remote Desktop Manager, select the entries to export, then go to File → Export → Export Vault (or Export Selection) and choose a format (.rdm, .json, .csv, .xml, .xlsx or .html). Select a master key or password if one is required, and save the file."
+  },
   "confirmVaultImport": {
     "message": "Confirm vault import"
   },

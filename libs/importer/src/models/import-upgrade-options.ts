@@ -130,6 +130,16 @@ export const importUpgradeOptionsById = deepFreeze({
     loaders: [Loader.file],
     instructionKey: "importDelineaInstructions",
   },
+  devolutions: {
+    name: "Devolutions Password Manager",
+    featuredImporter: false,
+    isBrowser: false,
+    acceptedFileTypes: ["csv", "zip", "json", "xml", "rdm"],
+    pasteFormats: ["csv", "json", "xml"],
+    hasDirectImporter: false,
+    loaders: [Loader.file],
+    instructionKey: "importDevolutionsInstructions",
+  },
 } as const satisfies Record<string, ImportOptionData>);
 
 export type UpgradeImportType = keyof typeof importUpgradeOptionsById;

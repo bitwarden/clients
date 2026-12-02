@@ -146,6 +146,8 @@ export class ImportCommand {
         contents = await CliUtils.extractZipContent(filepath, "export.data");
       } else if (format === "protonpass" && filepath.endsWith(".zip")) {
         contents = await CliUtils.extractZipContent(filepath, "Proton Pass/data.json");
+      } else if (format === "devolutionscsv" && filepath.toLowerCase().endsWith(".zip")) {
+        contents = await CliUtils.extractZipContent(filepath, /\.csv$/i);
       } else {
         contents = await CliUtils.readFile(filepath);
       }

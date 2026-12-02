@@ -101,6 +101,10 @@ import {
   PasswordDepot17XmlImporter,
   DelineaXmlImporter,
   DelineaCsvImporter,
+  DevolutionsCsvImporter,
+  DevolutionsJsonImporter,
+  DevolutionsRdmImporter,
+  DevolutionsXmlImporter,
 } from "../importers";
 import { Importer } from "../importers/importer";
 import {
@@ -585,6 +589,15 @@ export class ImportService implements ImportServiceAbstraction {
         return new DelineaXmlImporter(this.logService);
       case "delineacsv":
         return new DelineaCsvImporter(this.logService);
+      case "devolutionscsv":
+        return new DevolutionsCsvImporter(this.logService);
+      case "devolutionsjson":
+        return new DevolutionsJsonImporter(this.logService);
+      case "devolutionsxml":
+        return new DevolutionsRdmImporter(
+          new DevolutionsJsonImporter(this.logService),
+          new DevolutionsXmlImporter(this.logService),
+        );
       default:
         return null;
     }
