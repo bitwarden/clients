@@ -1,5 +1,4 @@
 import {
-  asapScheduler,
   BehaviorSubject,
   combineLatest,
   concat,
@@ -22,7 +21,6 @@ import {
   of,
   mergeMap,
   distinct,
-  observeOn,
   NEVER,
   takeUntil,
   take,
@@ -108,6 +106,7 @@ export class DefaultSdkService implements SdkService {
   private users$ = new BehaviorSubject<ReadonlyMap<UserId, UserClient>>(new Map());
   /** The rollout flag, read once per user and kept for the life of the service. */
   private longLivedFlags = new Map<UserId, Promise<boolean>>();
+  private initialized = false;
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -147,13 +146,16 @@ export class DefaultSdkService implements SdkService {
     private logService: LogService,
     private tokenServiceProvider: () => TokenService,
     private userAgent: string | null = null,
-  ) {
-    // Deferred to a microtask: `accounts$` can replay synchronously on subscribe, and resolving a
-    // lazy dependency mid-construction is a DI cycle in Angular and an undefined field in the
-    // CLI and browser background.
+  ) {}
+
+  init(): void {
+    if (this.initialized) {
+      return;
+    }
+    this.initialized = true;
+
     this.accountService.accounts$
       .pipe(
-        observeOn(asapScheduler),
         mergeMap((accounts) => Object.keys(accounts) as UserId[]),
         distinct(),
       )
