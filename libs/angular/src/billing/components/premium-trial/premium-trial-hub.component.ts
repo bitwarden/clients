@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
@@ -8,6 +9,7 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
+  AccordionComponent,
   BadgeModule,
   BitwardenIcon,
   ButtonModule,
@@ -42,6 +44,7 @@ export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AccordionComponent,
     BadgeModule,
     ButtonModule,
     DialogModule,
@@ -49,6 +52,7 @@ export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
     IconModule,
     ItemModule,
     LinkModule,
+    NgTemplateOutlet,
     TypographyModule,
   ],
 })
@@ -83,9 +87,12 @@ export class PremiumTrialHubComponent {
 
   protected readonly exploreMoreFeatures = toSignal(
     this.accountService.activeAccount$.pipe(
-      switchMap(
-        (account) => (account && this.hubFeatures.exploreMoreFeatures$?.(account.id)) || of([]),
-      ),
+      switchMap((account) => {
+        if (!account) {
+          return of([]);
+        }
+        return this.hubFeatures.exploreMoreFeatures$?.(account.id) ?? of([]);
+      }),
     ),
     { initialValue: [] as PremiumTrialExploreFeature[] },
   );

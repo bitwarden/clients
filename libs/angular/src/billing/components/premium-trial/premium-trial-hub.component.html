@@ -10,124 +10,111 @@
     </p>
     @if (allCompleted()) {
       <!-- Every top feature is tried: the section folds to its heading and a count. -->
-      <h3 bitTypography="h6" class="tw-mb-2">
-        <button
-          type="button"
-          class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-border-0 tw-bg-transparent tw-p-0 tw-text-start tw-text-main"
-          aria-controls="premium-trial-hub-top-features"
-          data-testid="premium-trial-hub-top-features-toggle"
-          [attr.aria-expanded]="topFeaturesExpanded()"
-          (click)="topFeaturesExpanded.set(!topFeaturesExpanded())"
+      <bit-accordion
+        class="tw-mb-6"
+        size="sm"
+        height="auto"
+        data-testid="premium-trial-hub-top-features-accordion"
+        [title]="'premiumTrialTopFeatures' | i18n"
+        [(open)]="topFeaturesExpanded"
+      >
+        <span
+          slot="end"
+          bitBadge
+          variant="success"
+          [startIcon]="null"
+          [truncate]="false"
+          data-testid="premium-trial-hub-complete-count"
         >
-          <span class="tw-grow">{{ "premiumTrialTopFeatures" | i18n }}</span>
-          <span
-            bitBadge
-            variant="success"
-            [startIcon]="null"
-            [truncate]="false"
-            data-testid="premium-trial-hub-complete-count"
-          >
-            {{ "premiumTrialFeaturesComplete" | i18n: completedCount() : topFeatures().length }}
-          </span>
-          <bit-icon
-            [name]="topFeaturesExpanded() ? 'bwi-angle-up' : 'bwi-angle-down'"
-            aria-hidden="true"
-          ></bit-icon>
-        </button>
-      </h3>
+          {{ "premiumTrialFeaturesComplete" | i18n: completedCount() : topFeatures().length }}
+        </span>
+        <ng-container *ngTemplateOutlet="topFeatureList"></ng-container>
+      </bit-accordion>
     } @else {
       <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialTopFeatures" | i18n }}</h3>
+      <div class="tw-mb-6">
+        <ng-container *ngTemplateOutlet="topFeatureList"></ng-container>
+      </div>
     }
-    <bit-item-group
-      id="premium-trial-hub-top-features"
-      class="tw-block tw-mb-6"
-      [class.tw-hidden]="allCompleted() && !topFeaturesExpanded()"
-    >
-      @for (feature of topFeatures(); track feature.titleKey) {
-        <bit-item>
-          @if (feature.completed) {
-            <!-- A tried feature is no longer a suggestion, so it is not a button. -->
-            <bit-item-content [attr.data-testid]="feature.testId">
-              <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
-              <span slot="end" bitBadge variant="success" [truncate]="false">
-                {{ "premiumTrialFeatureCompleted" | i18n }}
-              </span>
-            </bit-item-content>
-          } @else {
-            <button
-              type="button"
-              bit-item-content
-              [attr.data-testid]="feature.testId"
-              (click)="openFeature(feature)"
-            >
-              {{ feature.titleKey | i18n }}
-              <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
-              <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
-            </button>
-          }
-        </bit-item>
-      }
-    </bit-item-group>
-
-    @if (showExploreMore()) {
-      <h3 bitTypography="h6" class="tw-mb-2">
-        <button
-          type="button"
-          class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-border-0 tw-bg-transparent tw-p-0 tw-text-start tw-text-main"
-          aria-controls="premium-trial-hub-explore-more"
-          data-testid="premium-trial-hub-explore-more-toggle"
-          [attr.aria-expanded]="exploreMoreExpanded()"
-          (click)="exploreMoreExpanded.set(!exploreMoreExpanded())"
-        >
-          <span class="tw-grow">{{ "premiumTrialExploreMore" | i18n }}</span>
-          <bit-icon
-            [name]="exploreMoreExpanded() ? 'bwi-angle-up' : 'bwi-angle-down'"
-            aria-hidden="true"
-          ></bit-icon>
-        </button>
-      </h3>
-      <bit-item-group
-        id="premium-trial-hub-explore-more"
-        class="tw-block"
-        [class.tw-hidden]="!exploreMoreExpanded()"
-      >
-        @for (feature of exploreMoreFeatures(); track feature.titleKey) {
+    <ng-template #topFeatureList>
+      <bit-item-group id="premium-trial-hub-top-features" class="tw-block">
+        @for (feature of topFeatures(); track feature.titleKey) {
           <bit-item>
-            @if (feature.route; as route) {
+            @if (feature.completed) {
+              <!-- A tried feature is no longer a suggestion, so it is not a button. -->
+              <bit-item-content [attr.data-testid]="feature.testId">
+                <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
+                <span slot="end" bitBadge variant="success" [truncate]="false">
+                  {{ "premiumTrialFeatureCompleted" | i18n }}
+                </span>
+              </bit-item-content>
+            } @else {
               <button
                 type="button"
                 bit-item-content
                 [attr.data-testid]="feature.testId"
-                (click)="openRoute(route)"
+                (click)="openFeature(feature)"
               >
                 {{ feature.titleKey | i18n }}
                 <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
                 <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
               </button>
-            } @else {
-              <bit-item-content>
-                {{ feature.titleKey | i18n }}
-                <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
-              </bit-item-content>
-              @if (feature.learnMoreUrl; as url) {
-                <bit-item-action slot="end" class="tw-flex tw-items-center tw-self-center">
-                  <a
-                    bitLink
-                    class="tw-whitespace-nowrap tw-px-3 tw-text-sm"
-                    target="_blank"
-                    rel="noreferrer"
-                    [href]="url"
-                    [attr.data-testid]="feature.testId"
-                    [attr.aria-label]="('learnMore' | i18n) + ': ' + (feature.titleKey | i18n)"
-                  >
-                    {{ "learnMore" | i18n }}
-                  </a>
-                </bit-item-action>
-              }
             }
           </bit-item>
         }
       </bit-item-group>
+    </ng-template>
+
+    @if (showExploreMore()) {
+      <bit-accordion
+        size="sm"
+        height="auto"
+        data-testid="premium-trial-hub-explore-more-accordion"
+        [title]="'premiumTrialExploreMore' | i18n"
+        [(open)]="exploreMoreExpanded"
+      >
+        <!-- One shrinkable column: the accordion's panel is a grid that will not narrow below its
+             content's longest line, which pushes the rows past its border. -->
+        <bit-item-group id="premium-trial-hub-explore-more" class="tw-grid tw-grid-cols-1">
+          @for (feature of exploreMoreFeatures(); track feature.titleKey) {
+            <bit-item>
+              @if (feature.route; as route) {
+                <button
+                  type="button"
+                  bit-item-content
+                  [truncate]="false"
+                  [attr.data-testid]="feature.testId"
+                  (click)="openRoute(route)"
+                >
+                  {{ feature.titleKey | i18n }}
+                  <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
+                  <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
+                </button>
+              } @else {
+                <bit-item-content [truncate]="false">
+                  {{ feature.titleKey | i18n }}
+                  <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
+                </bit-item-content>
+                @if (feature.learnMoreUrl; as url) {
+                  <bit-item-action slot="end" class="tw-flex tw-items-center tw-self-center">
+                    <a
+                      bitLink
+                      class="tw-whitespace-nowrap tw-px-3 tw-text-sm"
+                      target="_blank"
+                      rel="noreferrer"
+                      [href]="url"
+                      [attr.data-testid]="feature.testId"
+                      [attr.aria-label]="('learnMore' | i18n) + ': ' + (feature.titleKey | i18n)"
+                    >
+                      {{ "learnMore" | i18n }}
+                    </a>
+                  </bit-item-action>
+                }
+              }
+            </bit-item>
+          }
+        </bit-item-group>
+      </bit-accordion>
     } @else {
       <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialAlsoIncluded" | i18n }}</h3>
       <ul
