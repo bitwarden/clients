@@ -175,6 +175,16 @@ describe("OrganizationUserView", () => {
 
       expect(member.canBeActedOnBy(custom)).toBe(true);
     });
+
+    it.each([
+      ["a User", OrganizationUserType.User],
+      ["a Custom user", OrganizationUserType.Custom],
+    ])("doesn't let %s without Manage users act on anyone", (_, type) => {
+      const organization = createOrganization({ type, permissions: new PermissionsApi() });
+      const member = createMember(OrganizationUserStatusType.Confirmed);
+
+      expect(member.canBeActedOnBy(organization)).toBe(false);
+    });
   });
 
   describe("canRestoreAccess", () => {
@@ -279,6 +289,17 @@ describe("OrganizationUserView", () => {
       ).toBe(false);
     });
 
+    it("is false for a claimed member revoked while still invited", () => {
+      const member = new OrganizationUserView({
+        ...memberInit(),
+        userId: null as unknown as UserId,
+        status: OrganizationUserStatusType.Revoked,
+        claimedByOrganization: true,
+      });
+
+      expect(member.canDeleteAccount(createOrganization())).toBe(false);
+    });
+
     it("is false for a claimed Owner when the admin isn't one", () => {
       const member = createMember(
         OrganizationUserStatusType.Confirmed,
@@ -325,6 +346,17 @@ describe("OrganizationUserView", () => {
         false,
       );
     });
+
+    it("is false when the signed-in user can't manage users", () => {
+      const member = createMember(OrganizationUserStatusType.Confirmed);
+      const organization = createOrganization({
+        type: OrganizationUserType.Custom,
+        permissions: new PermissionsApi(),
+        useSecretsManager: true,
+      });
+
+      expect(member.canAddToSecretsManager(organization)).toBe(false);
+    });
   });
 
   describe("canAddToPrivilegedControls", () => {
@@ -352,6 +384,17 @@ describe("OrganizationUserView", () => {
 
       expect(member.canAddToPrivilegedControls(createOrganization({ usePam: true }))).toBe(false);
     });
+
+    it("is false when the signed-in user can't manage users", () => {
+      const member = createMember(OrganizationUserStatusType.Confirmed);
+      const organization = createOrganization({
+        type: OrganizationUserType.Custom,
+        permissions: new PermissionsApi(),
+        usePam: true,
+      });
+
+      expect(member.canAddToPrivilegedControls(organization)).toBe(false);
+    });
   });
 });
 
@@ -369,12 +412,16 @@ function memberInit() {
   };
 }
 
-/** An organization as seen by an Owner unless overridden. `isOwner` follows the real getter. */
+/**
+ * An organization as seen by an Owner unless overridden, with the Manage users permission a Custom
+ * user needs. `isOwner` and `canManageUsers` follow the real getters.
+ */
 function createOrganization(overrides: Partial<Organization> = {}): Organization {
   return Object.assign(Object.create(Organization.prototype) as Organization, {
     userId: "admin-user-id",
     type: OrganizationUserType.Owner,
     isProviderUser: false,
+    permissions: Object.assign(new PermissionsApi(), { manageUsers: true }),
     useSecretsManager: false,
     usePam: false,
     ...overrides,

@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from "@angular/core";
+import { TemplatePortal } from "@angular/cdk/portal";
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  TemplateRef,
+  viewChild,
+  ViewContainerRef,
+} from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom, Observable } from "rxjs";
 
@@ -13,6 +26,7 @@ import {
   BulkActionComponent,
   BulkActionsBarComponent,
   BulkAdditionalActionComponent,
+  LayoutFooterService,
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -78,11 +92,7 @@ const ACTION_RULES: ActionRule[] = [
 
 const DESTRUCTIVE_ACTIONS: ReadonlySet<MemberBulkAction> = new Set(["revoke", "remove", "delete"]);
 
-/**
- * Remove and Delete move into the bar's menu when a non-destructive action applies. Revoke stays
- * inline in bar order, per the Figma "Actions for invited members" frame (designer's call over the
- * ticket's wording).
- */
+/** Remove and Delete move into the bar's menu when a non-destructive action applies. */
 const MENU_WHEN_MIXED: ReadonlySet<MemberBulkAction> = new Set(["remove", "delete"]);
 
 const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: BitwardenIcon }> = {
@@ -114,6 +124,28 @@ type BarAction = {
 };
 
 /**
+ * Whether every selected member qualifies for the rule's action, leaving the admin out when the
+ * action excludes them. At least one member must remain, since an empty target list never qualifies.
+ */
+function qualifies(
+  { canPerformAction, excludesSelf }: ActionRule,
+  members: readonly OrganizationUserView[],
+  organization: Organization,
+): boolean {
+  let hasTarget = false;
+  for (const member of members) {
+    if (excludesSelf && member.isSelf(organization)) {
+      continue;
+    }
+    if (!canPerformAction(member, organization)) {
+      return false;
+    }
+    hasTarget = true;
+  }
+  return hasTarget;
+}
+
+/**
  * The Members v2 bulk actions bar. Shows the actions every selected member qualifies for, worked
  * out from the table's selection, so it updates on every selection change. Must sit inside the
  * members `bit-table-v2` (projected as its `bit-bulk-actions-bar`), which it reads the selection
@@ -134,6 +166,11 @@ export class MembersBulkActionsBarComponent {
   private readonly configService = inject(ConfigService);
   private readonly i18nService = inject(I18nService);
   private readonly toastService = inject(ToastService);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly layoutFooter = inject(LayoutFooterService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly barTemplate = viewChild.required<TemplateRef<unknown>>("bar");
 
   readonly organization = input.required<Organization>();
 
@@ -146,6 +183,19 @@ export class MembersBulkActionsBarComponent {
     initialValue: false,
   });
 
+  constructor() {
+    // Rendered into the layout's footer region rather than inline: inside the table, the bar's
+    // `position: fixed` resolves against the `cdk-virtual-scrollable` <main> (its `contain: strict`
+    // makes it the containing block), which scrolls the bar with the content and centers it on the
+    // viewport instead of the main content column. The portal keeps this component's injector, so
+    // the bar still reads the enclosing table's selection.
+    afterNextRender(() => {
+      const portal = new TemplatePortal(this.barTemplate(), this.viewContainerRef);
+      this.layoutFooter.attach(portal);
+      this.destroyRef.onDestroy(() => this.layoutFooter.detach(portal));
+    });
+  }
+
   private readonly selection = computed(() => this.table.selectionModel()?.selected() ?? []);
 
   /** The actions whose conditions every selected member meets, in bar order. */
@@ -155,17 +205,7 @@ export class MembersBulkActionsBarComponent {
     return ACTION_RULES.filter(
       ({ action }) => action !== "addToPrivilegedControls" || this.pamFlagEnabled(),
     )
-      .filter(({ canPerformAction, excludesSelf }) => {
-        const targets = excludesSelf
-          ? members.filter((member) => !member.isSelf(organization))
-          : members;
-        // `[].every()` is true, so an empty target list must not qualify.
-        if (targets.length === 0) {
-          return false;
-        }
-
-        return targets.every((member) => canPerformAction(member, organization));
-      })
+      .filter((rule) => qualifies(rule, members, organization))
       .map(({ action }) => action);
   });
 
