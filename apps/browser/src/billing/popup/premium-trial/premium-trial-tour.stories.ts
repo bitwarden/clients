@@ -15,6 +15,7 @@ import {
   VaultActive,
   VaultInactive,
 } from "@bitwarden/assets/svg";
+import { PopupWidthOptions } from "@bitwarden/browser/platform/browser/browser-popup-utils";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
@@ -44,12 +45,17 @@ import { PremiumTrialTourService } from "./premium-trial-tour.service";
 })
 class ItemMoreOptionsStandInComponent {}
 
-/** A popup-sized page with two vault items and the extension's tabs, for the tour to point at. */
+/**
+ * A page with two vault items and the extension's tabs, for the tour to point at. It fills the
+ * viewport, as the popup's page does, because a coach mark is kept inside the viewport and not
+ * inside any frame drawn on the page. Chromatic renders it at the popup's default and narrow widths.
+ */
 @Component({
   selector: "app-premium-trial-tour-story",
   template: `
-    <div class="tw-flex tw-w-96 tw-flex-col tw-border tw-border-solid tw-border-secondary-300">
-      <div class="tw-grow tw-p-3 tw-pb-12 tw-pt-72">
+    <!-- The negative margin takes off the padding Storybook puts round every story. -->
+    <div class="-tw-mx-5 tw-flex tw-flex-col">
+      <div class="tw-grow tw-p-3 tw-pb-12 tw-pt-96">
         <bit-item-group>
           @for (name of ["Amazon", "Instagram"]; track name) {
             <bit-item>
@@ -129,12 +135,17 @@ const meta: Meta<PremiumTrialTourStoryComponent> = {
   title: "Browser/Billing/Premium Trial/Tour",
   component: PremiumTrialTourStoryComponent,
   parameters: {
+    // No margin round the page: the coach mark is placed against the viewport's edges.
+    layout: "fullscreen",
     docs: {
       description: {
         component:
-          "The coach marks that introduce the top premium features to a user in a reverse Premium trial, on the extension's vault tab. One is shown for each visit, each after the feature before it has been tried. The design's illustrations are not built.",
+          "The coach marks that introduce the top premium features to a user in a reverse Premium trial, on the extension's vault tab. One is shown for each visit, each after the feature before it has been tried. The illustrations are the designer's own, from the design export.",
       },
     },
+    // The narrow width is included because the coach mark fills it, and its arrow then misses
+    // the Health tab. That is a known limit, not a snapshot to accept as correct.
+    chromatic: { viewports: [PopupWidthOptions.default, PopupWidthOptions.narrow] },
   },
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),

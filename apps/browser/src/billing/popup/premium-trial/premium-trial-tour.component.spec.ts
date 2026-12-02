@@ -6,7 +6,7 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PopoverRef, PopoverService } from "@bitwarden/components";
+import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
@@ -112,18 +112,16 @@ describe("PremiumTrialTourComponent", () => {
   });
 
   it.each([
-    [Health, "/tabs/health"],
-    [SendFiles, "/tabs/send"],
-  ])("points the %s coach mark at its tab, above it", async (stop, page) => {
+    [Health, "/tabs/health", "above-end"],
+    [SendFiles, "/tabs/send", "above-center"],
+  ])("points the %s coach mark at its tab, above it", async (stop, page, position) => {
     const tab = addTab(page);
     addTab("/tabs/vault");
     dueStop$.next(stop);
 
     await render();
 
-    expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), tab, {
-      position: "above-center",
-    });
+    expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), tab, { position });
   });
 
   it("points the share via link coach mark at the first item's more options button", async () => {
@@ -136,6 +134,47 @@ describe("PremiumTrialTourComponent", () => {
     expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), first, {
       position: "above-end",
     });
+  });
+
+  /** Renders what the coach mark shows, which the mocked PopoverService does not. */
+  const renderCoachMark = (): HTMLElement => {
+    const popover = popoverService.open.mock.calls[0][0] as PopoverComponent;
+    const view = popover.viewContainerRef.createEmbeddedView(popover.templateRef());
+    view.detectChanges();
+    return view.rootNodes.find((node): node is HTMLElement => node instanceof HTMLElement)!;
+  };
+
+  it.each([
+    [Health, "health.svg"],
+    [ShareViaLink, "share-via-link.svg"],
+    [SendFiles, "send-files.svg"],
+  ])("shows the %s coach mark's illustration as decoration", async (stop, file) => {
+    addTab(stop === SendFiles ? "/tabs/send" : "/tabs/health");
+    addAnchor("<app-item-more-options><button></button></app-item-more-options>");
+    dueStop$.next(stop);
+    await render();
+
+    const illustration = renderCoachMark().querySelector<HTMLImageElement>(
+      '[data-testid="premium-trial-tour-illustration"]',
+    )!;
+
+    expect(illustration.getAttribute("src")).toBe(`../../../images/premium-trial-tour/${file}`);
+    expect(illustration.getAttribute("alt")).toBe("");
+    expect(illustration.getAttribute("width")).toBe("336");
+    expect(illustration.getAttribute("height")).toBe("160");
+  });
+
+  it("puts the opening focus on its text, so the close button's tooltip stays hidden", async () => {
+    addTab("/tabs/health");
+    dueStop$.next(Health);
+    await render();
+
+    const coachMark = renderCoachMark();
+    const body = coachMark.querySelector<HTMLElement>('[data-testid="premium-trial-tour-body"]')!;
+
+    expect(body.hasAttribute("cdkFocusInitial")).toBe(true);
+    expect(body.getAttribute("tabindex")).toBe("-1");
+    expect(coachMark.querySelector('[data-testid="bit-popover-close"]')).not.toBeNull();
   });
 
   it("records the stop as shown before the coach mark opens", async () => {
