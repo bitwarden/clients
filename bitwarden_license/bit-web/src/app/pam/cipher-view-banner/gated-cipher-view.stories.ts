@@ -132,10 +132,7 @@ function provideStoryCipherView() {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: {
-        hasPremiumFromAnySource$: () => of(true),
-        hasPremiumFromPaidOrOrganization$: () => of(true),
-      },
+      useValue: { hasPremiumFromAnySource$: () => of(true) },
     },
     { provide: VaultSettingsService, useValue: { showAtRiskPasswordNotifications$: of(false) } },
     { provide: ViewPasswordHistoryService, useValue: { viewPasswordHistory: () => {} } },
