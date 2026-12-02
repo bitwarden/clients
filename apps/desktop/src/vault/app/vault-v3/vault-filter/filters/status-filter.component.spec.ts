@@ -45,8 +45,8 @@ describe("StatusFilterComponent", () => {
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
 
   const archiveNavItem = (): HTMLElement => fixture.nativeElement.querySelector("bit-nav-item");
-  const premiumUpgradeButton = (): HTMLButtonElement | null =>
-    fixture.nativeElement.querySelector("#status-filter_button_archive-premium-upgrade");
+  const premiumBadge = (): HTMLElement | null =>
+    fixture.nativeElement.querySelector("app-premium-badge");
   const handleArchiveFilter = () =>
     component["handleArchiveFilter"](new MouseEvent("click", { bubbles: true }));
 
@@ -115,11 +115,17 @@ describe("StatusFilterComponent", () => {
       expect(activeFilter.isArchived).toBe(false);
     });
 
-    it("renders the icon-only badge without a wrapping upgrade button", () => {
+    it("renders the icon-only badge", () => {
       expect(
         fixture.nativeElement.querySelector("app-premium-badge button[bitIconButton]"),
       ).not.toBeNull();
-      expect(premiumUpgradeButton()).toBeNull();
+    });
+
+    it("still badges Archive for a user with archived items", async () => {
+      archivedCiphers$.next([{}]);
+      await render();
+
+      expect(premiumBadge()).not.toBeNull();
     });
   });
 
@@ -166,25 +172,23 @@ describe("StatusFilterComponent", () => {
       expect(activeFilter.isArchived).toBe(false);
     });
 
-    it("opens the archive nudge from the Premium badge for a user with archived items", async () => {
+    it("shows a plain Premium badge to a free user with an empty archive", () => {
+      expect(premiumBadge()).not.toBeNull();
+      expect(premiumBadge()!.closest("button")).toBeNull();
+    });
+
+    it("shows no Premium badge to a user who still has archived items", async () => {
       archivedCiphers$.next([{}]);
+      await render();
 
-      premiumUpgradeButton()!.click();
-      await fixture.whenStable();
-
-      expect(premiumUpgradeButton()!.querySelector("app-premium-badge")).not.toBeNull();
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-        ARCHIVE_NUDGE_OPTIONS,
-      );
-      expect(activeFilter.isArchived).toBe(false);
+      expect(premiumBadge()).toBeNull();
     });
 
     it("shows no Premium badge to a user who can archive", async () => {
       canArchive$.next(true);
       await render();
 
-      expect(premiumUpgradeButton()).toBeNull();
-      expect(fixture.nativeElement.querySelector("app-premium-badge")).toBeNull();
+      expect(premiumBadge()).toBeNull();
     });
   });
 });

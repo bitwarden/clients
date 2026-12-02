@@ -420,8 +420,10 @@ describe("VaultFilterComponent", () => {
         expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
       });
 
-      it("leaves the badge to its own click", async () => {
-        expect((await premiumOptions()).badgeAction).toBeUndefined();
+      it("badges Archive for a user with archived items", async () => {
+        cipherArchiveService.archivedCiphers$.mockReturnValue(of([{}] as never));
+
+        expect((await premiumOptions()).showBadgeForNonPremium).toBe(true);
       });
     });
 
@@ -451,23 +453,14 @@ describe("VaultFilterComponent", () => {
         expect((await premiumOptions()).blockFilterAction).toBeUndefined();
       });
 
-      it("opens the archive nudge from the badge for a user with an empty archive", async () => {
-        await (await premiumOptions()).badgeAction();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-          ARCHIVE_NUDGE_OPTIONS,
-        );
+      it("badges Archive for a free user with an empty archive", async () => {
+        expect((await premiumOptions()).showBadgeForNonPremium).toBe(true);
       });
 
-      it("opens the archive nudge from the badge for a user with archived items", async () => {
+      it("does not badge Archive for a user with archived items", async () => {
         cipherArchiveService.archivedCiphers$.mockReturnValue(of([{}] as never));
 
-        await (await premiumOptions()).badgeAction();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-          ARCHIVE_NUDGE_OPTIONS,
-        );
-        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect((await premiumOptions()).showBadgeForNonPremium).toBeUndefined();
       });
     });
   });

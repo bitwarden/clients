@@ -55,8 +55,6 @@ export type VaultFilterSection = {
      * and custom behavior is needed when invoking the filter.
      */
     blockFilterAction?: () => Promise<void>;
-    /** When set, the premium badge renders inside a button that calls this action. */
-    badgeAction?: () => Promise<void>;
   };
 };
 

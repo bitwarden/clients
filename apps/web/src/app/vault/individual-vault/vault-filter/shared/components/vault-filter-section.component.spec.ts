@@ -4,10 +4,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { NotPremiumDirective } from "@bitwarden/angular/billing/directives/not-premium.directive";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
@@ -174,69 +172,5 @@ describe("VaultFilterSectionComponent controlled access selection", () => {
     const component = create([], { cipherTypeId: "login", controlledAccessId: "gone" });
 
     expect(component.isNodeSelected(allItemsNode)).toBe(false);
-  });
-});
-
-describe("VaultFilterSectionComponent premium badge", () => {
-  const vaultFilterService = mock<VaultFilterService>();
-  let fixture: ComponentFixture<VaultFilterSectionComponent>;
-
-  async function create(
-    premiumOptions: VaultFilterSection["premiumOptions"],
-    premium = false,
-  ): Promise<void> {
-    TestBed.resetTestingModule();
-    vaultFilterService.collapsedFilterNodes$ = of(new Set<string>());
-
-    TestBed.configureTestingModule({
-      imports: [CommonModule, JslibModule, NotPremiumDirective],
-      declarations: [VaultFilterSectionComponent],
-      schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: VaultFilterService, useValue: vaultFilterService },
-        { provide: CoachmarkService, useValue: mock<CoachmarkService>() },
-        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" as UserId }) } },
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => of(premium) },
-        },
-        { provide: I18nService, useValue: { t: (key: string): string => key } },
-      ],
-    });
-
-    fixture = TestBed.createComponent(VaultFilterSectionComponent);
-    fixture.componentInstance.activeFilter = {} as never;
-    fixture.componentRef.setInput("section", { ...collectionSection(), premiumOptions });
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
-
-  const upgradeButton = (): HTMLButtonElement | null =>
-    fixture.nativeElement.querySelector(
-      "#vault-filter-section_button_premium-upgrade-collection-1",
-    );
-
-  it("wraps the badge in a button that runs the badge action", async () => {
-    const badgeAction = jest.fn().mockResolvedValue(undefined);
-    await create({ showBadgeForNonPremium: true, badgeAction });
-
-    upgradeButton()!.click();
-
-    expect(upgradeButton()!.querySelector("app-premium-badge")).not.toBeNull();
-    expect(badgeAction).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders no badge button for a Premium user", async () => {
-    await create({ showBadgeForNonPremium: true, badgeAction: jest.fn() }, true);
-
-    expect(upgradeButton()).toBeNull();
-  });
-
-  it("renders the badge on its own without a badge action", async () => {
-    await create({ showBadgeForNonPremium: true });
-
-    expect(upgradeButton()).toBeNull();
-    expect(fixture.nativeElement.querySelector("app-premium-badge")).not.toBeNull();
   });
 });

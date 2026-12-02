@@ -1,4 +1,5 @@
 @let canArchive = canArchive$ | async;
+@let hasArchivedCiphers = hasArchivedCiphers$ | async;
 <bit-nav-item
   [icon]="archiveFilter.icon"
   [forceActiveStyles]="activeFilter()?.isArchived"
@@ -6,18 +7,7 @@
   [text]="archiveFilter.name | i18n"
   [attr.aria-pressed]="activeFilter()?.isArchived"
 >
-  @if (!canArchive && featureBasedUpgradePaths()) {
-    <button
-      type="button"
-      slot="end"
-      class="tw-border-0 tw-bg-transparent tw-p-0.5 tw-cursor-pointer tw-rounded-full focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus"
-      [attr.aria-label]="'upgradeToPremium' | i18n"
-      (click)="onArchiveUpgrade()"
-      id="status-filter_button_archive-premium-upgrade"
-    >
-      <app-premium-badge />
-    </button>
-  } @else if (!canArchive) {
+  @if (!canArchive && !(featureBasedUpgradePaths() && hasArchivedCiphers)) {
     <ng-container slot="end">
       <app-premium-badge [iconOnly]="true" />
     </ng-container>

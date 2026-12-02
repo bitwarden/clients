@@ -504,9 +504,8 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       },
       action: this.applyTypeFilter as (filterNode: TreeNode<VaultFilterType>) => Promise<void>,
       premiumOptions: {
-        showBadgeForNonPremium: true,
+        showBadgeForNonPremium: featureBasedUpgradePaths && hasArchivedCiphers ? undefined : true,
         blockFilterAction: promptForPremiumOnFilter ? upgrade : undefined,
-        badgeAction: featureBasedUpgradePaths ? upgrade : undefined,
       },
     };
     return archiveFilterSection;

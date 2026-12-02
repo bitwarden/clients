@@ -98,8 +98,4 @@ export class StatusFilterComponent {
       await this.premiumBadgeComponent()?.promptForPremium(event);
     }
   }
-
-  protected async onArchiveUpgrade() {
-    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
-  }
 }
