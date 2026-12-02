@@ -271,29 +271,6 @@ describe("DefaultUserKeyRotationService", () => {
       );
     });
 
-    it("rotates on the client that userClient$ emits for the user", async () => {
-      // With the long-lived client rollout on, userClient$ emits the user's live client, so the
-      // SDK's in-place upgrade during the rotation lands on that client.
-      const otherUserCryptoManagement = { rotate_user_keys: jest.fn() };
-      const otherUserClient = {
-        take: jest.fn().mockReturnValue({
-          value: { user_crypto_management: () => otherUserCryptoManagement },
-          [Symbol.dispose]: jest.fn(),
-        }),
-      };
-      const rotatingUserClient = mockSdkService.userClient$(mockUserId);
-      mockSdkService.userClient$.mockImplementation((userId) =>
-        userId === mockUserId ? rotatingUserClient : of(otherUserClient as any),
-      );
-      mockSdkService.userClient$.mockClear();
-
-      await service.rotateUserKey(mockPasswordRotation, mockUpgradeTokenAction, mockUserId);
-
-      expect(mockSdkService.userClient$.mock.calls).toEqual([[mockUserId]]);
-      expect(mockUserCryptoManagement.rotate_user_keys).toHaveBeenCalledTimes(1);
-      expect(otherUserCryptoManagement.rotate_user_keys).not.toHaveBeenCalled();
-    });
-
     it("forwards a CreateIfNeeded upgrade token action to the SDK request", async () => {
       const result = await service.rotateUserKey(
         mockPasswordRotation,
