@@ -9,7 +9,8 @@ import { I18nPipe } from "@bitwarden/ui-common";
  */
 @Component({
   template: `
-    <bit-dialog [title]="'premiumTrialFreePlanTitle' | i18n">
+    <bit-simple-dialog hideIcon>
+      <span bitDialogTitle>{{ "premiumTrialFreePlanTitle" | i18n }}</span>
       <div bitDialogContent>
         <p bitTypography="body1" class="tw-mt-0 tw-mb-4">
           {{ "premiumTrialFreePlanBody" | i18n }}
@@ -33,7 +34,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
           {{ "gotIt" | i18n }}
         </button>
       </ng-container>
-    </bit-dialog>
+    </bit-simple-dialog>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, TypographyModule],
