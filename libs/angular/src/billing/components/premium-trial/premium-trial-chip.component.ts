@@ -11,14 +11,16 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ChipActionComponent, DialogService } from "@bitwarden/components";
 
-import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
-
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 /**
  * Shows a user in a reverse Premium trial how many days are left, and opens the trial hub.
  * Renders nothing for anyone else: users who were not given a trial, and users who have premium
  * personally or from an organization.
+ *
+ * Shared by the browser extension, web vault and desktop app. The host app must provide
+ * `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in its root injector: the chip is
+ * constructed wherever it is placed, and the hub it opens is created outside the chip.
  */
 @Component({
   selector: "app-premium-trial-chip",
@@ -40,12 +42,6 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChipActionComponent],
-  // The popup has no app-wide PremiumUpgradePromptService. Each consumer provides the browser
-  // implementation itself, and without this the chip would fail to construct on every page that
-  // hosts it.
-  providers: [
-    { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
-  ],
 })
 export class PremiumTrialChipComponent {
   private readonly accountService = inject(AccountService);

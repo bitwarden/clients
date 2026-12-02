@@ -43,6 +43,7 @@ import {
 } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -673,6 +674,8 @@ const buildProviders = (args: StoryArgs) => {
         premiumTrial$: () => of(null),
       },
     },
+    // The trial chip in the header gets this from the app's root injector.
+    { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
     {
       provide: OrganizationService,
       useValue: { hasOrganizations: () => of(false), memberOrganizations$: () => of([]) },

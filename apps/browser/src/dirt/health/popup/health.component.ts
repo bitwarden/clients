@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-i
 import { filter, map, of, switchMap, take } from "rxjs";
 
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import {
@@ -34,6 +35,7 @@ import { HealthScanService } from "./services/health-scan.service";
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
+    PremiumTrialChipComponent,
     CurrentAccountComponent,
     I18nPipe,
     HealthIntroComponent,

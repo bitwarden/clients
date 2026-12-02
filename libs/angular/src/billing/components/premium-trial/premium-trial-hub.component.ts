@@ -21,18 +21,10 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
-import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
+import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial-hub-features";
 
 /** The length of a reverse Premium trial, used to show "Day n of 30". */
 export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
-
-type TopFeature = {
-  titleKey: string;
-  descriptionKey: string;
-  route: string[];
-  testId: string;
-};
 
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium
@@ -42,12 +34,7 @@ type TopFeature = {
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
-  // The dialog is created outside the component that opened it, and the popup has no app-wide
-  // PremiumUpgradePromptService, so the hub provides the browser implementation itself.
-  providers: [
-    CurrencyPipe,
-    { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
-  ],
+  providers: [CurrencyPipe],
 })
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
@@ -55,54 +42,22 @@ export class PremiumTrialHubComponent {
   private readonly billingApiService = inject(BillingApiServiceAbstraction);
   private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
-  private readonly healthAccessService = inject(HealthAccessService);
+  private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
 
-  private readonly healthFeature: TopFeature = {
-    titleKey: "premiumTrialHealthReports",
-    descriptionKey: "premiumTrialHealthReportsDesc",
-    route: ["/tabs/health"],
-    testId: "premium-trial-hub-health",
-  };
-
-  private readonly otherTopFeatures: TopFeature[] = [
-    {
-      titleKey: "premiumTrialShareViaLink",
-      descriptionKey: "premiumTrialShareViaLinkDesc",
-      route: ["/tabs/vault"],
-      testId: "premium-trial-hub-share",
-    },
-    {
-      titleKey: "premiumTrialSendFiles",
-      descriptionKey: "premiumTrialSendFilesDesc",
-      route: ["/tabs/send"],
-      testId: "premium-trial-hub-send",
-    },
-  ];
-
-  /**
-   * Health has its own availability rules (a feature flag, and no organization above Free or
-   * Families), separate from the trial. Its route guard turns away anyone who fails them, so the
-   * hub only offers Health to users who can open it.
-   */
-  private readonly healthEnabled = toSignal(
+  /** Supplied by the host app, which knows its own routes and which features this user can open. */
+  protected readonly topFeatures = toSignal(
     this.accountService.activeAccount$.pipe(
-      switchMap((account) =>
-        account ? this.healthAccessService.healthEnabled$(account.id) : of(false),
-      ),
+      switchMap((account) => (account ? this.hubFeatures.topFeatures$(account.id) : of([]))),
     ),
-    { initialValue: false },
-  );
-
-  protected readonly topFeatures = computed(() =>
-    this.healthEnabled() ? [this.healthFeature, ...this.otherTopFeatures] : this.otherTopFeatures,
+    { initialValue: [] as PremiumTrialTopFeature[] },
   );
 
   protected readonly alsoIncluded: { key: string; icon: BitwardenIcon }[] = [
     { key: "premiumTrialVerificationCodes", icon: "bwi-clock" },
-    { key: "emergencyAccess", icon: "bwi-user" },
+    { key: "premiumTrialEmergencyAccess", icon: "bwi-user" },
     { key: "premiumTrialFileAttachments", icon: "bwi-paperclip" },
     { key: "premiumTrialArchive", icon: "bwi-archive" },
   ];
@@ -150,7 +105,7 @@ export class PremiumTrialHubComponent {
     return dialogService.open(PremiumTrialHubComponent);
   }
 
-  protected async openFeature(feature: TopFeature): Promise<void> {
+  protected async openFeature(feature: PremiumTrialTopFeature): Promise<void> {
     await this.dialogRef.close();
     await this.router.navigate(feature.route);
   }

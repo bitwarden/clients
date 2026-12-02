@@ -1,3 +1,14 @@
+// IntersectionObserver is not available in JSDOM; mock it so DialogComponent scroll detection doesn't throw.
+Object.defineProperty(window, "IntersectionObserver", {
+  writable: true,
+  configurable: true,
+  value: jest.fn().mockImplementation(() => ({
+    observe: jest.fn(),
+    unobserve: jest.fn(),
+    disconnect: jest.fn(),
+  })),
+});
+
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
@@ -16,9 +27,11 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
-import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
-
+import {
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+  PremiumTrialTopFeatures,
+} from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 describe("PremiumTrialHubComponent", () => {
@@ -28,7 +41,11 @@ describe("PremiumTrialHubComponent", () => {
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
-  let healthEnabled$: BehaviorSubject<boolean>;
+  let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
+
+  const health = PremiumTrialTopFeatures.health(["/health"]);
+  const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
+  const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -39,7 +56,7 @@ describe("PremiumTrialHubComponent", () => {
   const text = () => fixture.nativeElement.textContent as string;
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
-  async function render({ useOwnUpgradePromptProvider = false } = {}) {
+  async function render() {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -55,18 +72,14 @@ describe("PremiumTrialHubComponent", () => {
         { provide: BillingApiServiceAbstraction, useValue: billingApiService },
         { provide: DialogRef, useValue: dialogRef },
         { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
+        // Both are provided by the host app's root injector in production.
+        { provide: PremiumTrialHubFeatures, useValue: { topFeatures$: () => topFeatures$ } },
+        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
     });
-    if (!useOwnUpgradePromptProvider) {
-      // Replaces the hub's own provider, which a module-level provider would not.
-      TestBed.overrideProvider(PremiumUpgradePromptService, {
-        useValue: premiumUpgradePromptService,
-      });
-    }
     await TestBed.compileComponents();
 
     navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
@@ -79,7 +92,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
-    healthEnabled$ = new BehaviorSubject<boolean>(true);
+    topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     billingApiService = mock<BillingApiServiceAbstraction>();
     billingApiService.getPremiumPlan.mockResolvedValue({
       seat: { price: 19.8 },
@@ -110,23 +123,22 @@ describe("PremiumTrialHubComponent", () => {
     expect(text()).toContain("premiumTrialSendFiles");
     const alsoIncluded = byTestId("premium-trial-hub-also-included").nativeElement.textContent;
     expect(alsoIncluded).toContain("premiumTrialVerificationCodes");
-    expect(alsoIncluded).toContain("emergencyAccess");
+    expect(alsoIncluded).toContain("premiumTrialEmergencyAccess");
     expect(alsoIncluded).toContain("premiumTrialFileAttachments");
     expect(alsoIncluded).toContain("premiumTrialArchive");
   });
 
-  it("constructs with its own browser upgrade prompt service, as the popup provides none", async () => {
-    await render({ useOwnUpgradePromptProvider: true });
+  it("says what happens when the trial ends", async () => {
+    await render();
 
-    expect(byTestId("premium-trial-hub-keep-premium")).not.toBeNull();
-    expect(fixture.debugElement.injector.get(PremiumUpgradePromptService)).toBeInstanceOf(
-      BrowserPremiumUpgradePromptService,
+    expect(byTestId("premium-trial-hub-trial-end-note").nativeElement.textContent).toContain(
+      "premiumTrialHubTrialEndNote",
     );
   });
 
-  it("leaves out Health reports when the user cannot open Health", async () => {
-    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
-    healthEnabled$.next(false);
+  it("offers only the features the host app supplies", async () => {
+    // A client leaves out features its user cannot open, such as Health in the extension.
+    topFeatures$.next([share, send]);
 
     await render();
 
@@ -136,11 +148,11 @@ describe("PremiumTrialHubComponent", () => {
     expect(byTestId("premium-trial-hub-send")).not.toBeNull();
   });
 
-  it("adds Health reports when Health becomes available", async () => {
-    healthEnabled$.next(false);
+  it("adds a feature when the host app starts supplying it", async () => {
+    topFeatures$.next([share, send]);
     await render();
 
-    healthEnabled$.next(true);
+    topFeatures$.next([health, share, send]);
     fixture.detectChanges();
 
     expect(byTestId("premium-trial-hub-health")).not.toBeNull();
@@ -165,9 +177,9 @@ describe("PremiumTrialHubComponent", () => {
   });
 
   it.each([
-    ["premium-trial-hub-health", ["/tabs/health"]],
-    ["premium-trial-hub-share", ["/tabs/vault"]],
-    ["premium-trial-hub-send", ["/tabs/send"]],
+    ["premium-trial-hub-health", ["/health"]],
+    ["premium-trial-hub-share", ["/vault"]],
+    ["premium-trial-hub-send", ["/send"]],
   ])("closes and goes to the feature when %s is selected", async (testId, route) => {
     await render();
 
