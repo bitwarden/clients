@@ -50,7 +50,6 @@ import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import { OrganizationUserView } from "@bitwarden/web-vault/app/admin-console/organizations/core";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { MemberAccessReportComponent } from "./member-access-report.component";
 import { MemberAccessReportApiService } from "./services/member-access-report-api.service";
@@ -116,7 +115,6 @@ export default {
     applicationConfig({
       providers: [
         // I18n and Routing
-        importProvidersFrom(PreloadedEnglishI18nModule),
         importProvidersFrom(RouterModule.forRoot([], { useHash: true })),
 
         // Platform Services

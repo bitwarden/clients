@@ -1,11 +1,9 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject } from "rxjs";
 import { userEvent, within } from "storybook/test";
 
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { IconButtonModule } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { buildChartThemeProviders, themeToolbarDecorator } from "../../v2/testing";
 import { TimePeriod } from "../period-selector/period-selector.types";
@@ -23,9 +21,6 @@ export default {
     moduleMetadata({
       imports: [IconButtonModule],
       providers: [...buildChartThemeProviders(theme$)],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
   args: {

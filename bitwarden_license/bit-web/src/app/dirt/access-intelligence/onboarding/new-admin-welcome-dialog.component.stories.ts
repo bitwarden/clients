@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { Router } from "@angular/router";
-import { applicationConfig, Meta, StoryObj, moduleMetadata } from "@storybook/angular";
+import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
@@ -11,7 +10,6 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 import { VaultCarouselModule } from "@bitwarden/vault";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { NewAdminWelcomeDialogComponent } from "./new-admin-welcome-dialog.component";
 import { OnboardingService } from "./services/onboarding.service";
@@ -27,9 +25,6 @@ export default {
   title: "DIRT/Access Intelligence/New Admin Welcome Dialog",
   component: NewAdminWelcomeDialogComponent,
   decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
     moduleMetadata({
       imports: [VaultCarouselModule, DialogModule, ButtonModule, TypographyModule],
       providers: [
