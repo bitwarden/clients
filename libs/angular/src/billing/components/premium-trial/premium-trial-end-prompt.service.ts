@@ -36,6 +36,13 @@ import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-di
  */
 export const PREMIUM_TRIAL_ENDED_PROMPT_DAYS = 7;
 
+/**
+ * A client that has not shown the trial-ended prompt yet stops offering it this many days after
+ * the trial ended. What a client remembers is kept on that client, so without this limit a new
+ * device, a fresh install or cleared site data would bring the prompt back months later.
+ */
+export const PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS = 30;
+
 /** The reminder is shown once, the first time the app is opened with this many days or fewer left. */
 export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
 
@@ -106,8 +113,8 @@ type DuePrompt =
  *
  * - **Reminder.** Once for each account on a device, the first time the app is open with 3 to 5
  *   days left. In the last 2 days the trial hub carries the message instead.
- * - **Trial ended.** From the first time this client is opened after the trial ends, and for 7
- *   days after that, once each time the app is started (for the browser extension, each time the
+ * - **Trial ended.** From the first time this client is opened after the trial ends, provided
+ *   that is within 30 days of the trial ending, and for 7 days after that, once each time the app is started (for the browser extension, each time the
  *   browser is), until the user chooses the Free plan. An account that has bought premium, or
  *   gets it from an organization, has no trial to report and is not prompted.
  *
@@ -133,8 +140,8 @@ export class PremiumTrialEndPromptService {
 
   /**
    * Emits `true` while an ended trial still wants the user's attention: the trial has ended, this
-   * client first showed that less than 7 days ago or has not shown it yet, and the user has not
-   * chosen the Free plan on this device.
+   * client first showed that less than 7 days ago or has not shown it yet, the trial ended less
+   * than 30 days ago, and the user has not chosen the Free plan on this device.
    */
   trialEndPending$(userId: UserId): Observable<boolean> {
     return combineLatest([
@@ -245,7 +252,8 @@ export class PremiumTrialEndPromptService {
     return (
       trial?.status === PremiumTrialStatus.Ended &&
       !acknowledged &&
-      // Not yet shown on this client: still pending, however long ago the trial ended.
+      Date.now() < trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS * MS_PER_DAY &&
+      // Not yet shown on this client: still pending, as long as the trial ended recently enough.
       (firstShown == null || Date.now() < firstShown + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY)
     );
   }
