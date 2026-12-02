@@ -37,6 +37,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { TaskService } from "@bitwarden/common/vault/tasks";
 import { DialogService } from "@bitwarden/components";
@@ -55,6 +56,8 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
+import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
 import BrowserPopupUtils from "../../../../platform/browser/browser-popup-utils";
 import { ImportConfirmationPopupService } from "../../../../tools/popup/settings/import/import-confirmation-popup.service";
@@ -344,6 +347,7 @@ describe("VaultComponent", () => {
 
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
+  const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -362,6 +366,8 @@ describe("VaultComponent", () => {
     // No import result is pending unless a test says so.
     importConfirmationPopupSvc.conditionallyOpen.mockReset();
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
+    premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
+    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     routeParams$.next(convertToParamMap({}));
     vaultNav$.next({ vaults: [], organizationDataOwnership: false });
@@ -443,6 +449,7 @@ describe("VaultComponent", () => {
           provide: ImportConfirmationPopupService,
           useValue: importConfirmationPopupSvc,
         },
+        { provide: PremiumTrialWelcomeService, useValue: premiumTrialWelcomeSvc },
         {
           provide: SearchService,
           useValue: { isCipherSearching$: of(false) },
@@ -1443,6 +1450,56 @@ describe("VaultComponent", () => {
       initVault();
 
       expect(newExperienceDialogSpy).toHaveBeenCalled();
+    }));
+
+    it("holds the dialog back on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+      initVault();
+
+      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
+    }));
+
+    it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(premiumTrialWelcomeSvc.conditionallyOpen).not.toHaveBeenCalled();
+    }));
+
+    it("opens the importer when the user chooses to import from the trial welcome", fakeAsync(() => {
+      configSvc.getFeatureFlag.mockResolvedValue(false);
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(
+        PremiumTrialWelcomeResult.ImportItems,
+      );
+
+      initVault();
+
+      expect(navigate).toHaveBeenCalledWith(["/import"]);
+    }));
+
+    it("starts a new login when the user chooses to add an item from the trial welcome", fakeAsync(() => {
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(
+        PremiumTrialWelcomeResult.AddItem,
+      );
+
+      initVault();
+
+      expect(navigate).toHaveBeenCalledWith(["/add-cipher"], {
+        queryParams: { type: CipherType.Login.toString() },
+      });
+    }));
+
+    it("stays on the vault when the user closes the trial welcome without choosing", fakeAsync(() => {
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+      initVault();
+
+      expect(navigate).not.toHaveBeenCalled();
     }));
 
     it("looks for an import result only after data ownership enforcement has finished", fakeAsync(() => {

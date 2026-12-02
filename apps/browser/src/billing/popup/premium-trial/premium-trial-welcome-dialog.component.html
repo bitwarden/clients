@@ -1,0 +1,27 @@
+<bit-dialog [title]="'premiumTrialWelcomeTitle' | i18n">
+  <div bitDialogContent>
+    <p bitTypography="body1" class="tw-m-0" data-testid="premium-trial-welcome-body">
+      {{ "premiumTrialWelcomeBody" | i18n: trialLengthDays }}
+    </p>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      data-testid="premium-trial-welcome-import"
+      (click)="importItems()"
+    >
+      {{ "importItems" | i18n }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      data-testid="premium-trial-welcome-add-item"
+      (click)="addItem()"
+    >
+      {{ "premiumTrialWelcomeAddItem" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>
