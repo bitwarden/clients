@@ -141,9 +141,8 @@ export class ProductSwitcherService {
       if (!account) {
         return of(false);
       }
-      // An offer to upgrade, so it stays visible during a reverse Premium trial.
       return this.billingAccountProfileStateService
-        .hasPremiumFromPaidOrOrganization$(account.id)
+        .hasPremiumFromAnySource$(account.id)
         .pipe(map((hasPremium) => !hasPremium));
     }),
   );

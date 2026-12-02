@@ -348,7 +348,6 @@ const mockLockService = {
 
 const mockBillingAccountProfileStateService = {
   hasPremiumFromAnySource$: () => of(false),
-  hasPremiumFromPaidOrOrganization$: () => of(false),
 };
 
 function makePolicyService(resetPasswordPolicyEnabled: boolean) {
