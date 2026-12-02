@@ -1,0 +1,190 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { provideRouter, Router } from "@angular/router";
+import { mock, MockProxy } from "jest-mock-extended";
+import { BehaviorSubject, of } from "rxjs";
+
+import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { DialogRef, DialogService } from "@bitwarden/components";
+
+import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
+
+import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
+
+describe("PremiumTrialHubComponent", () => {
+  let fixture: ComponentFixture<PremiumTrialHubComponent>;
+  let trial$: BehaviorSubject<PremiumTrial | null>;
+  let billingApiService: MockProxy<BillingApiServiceAbstraction>;
+  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let dialogRef: MockProxy<DialogRef>;
+  let navigate: jest.SpyInstance;
+  let healthEnabled$: BehaviorSubject<boolean>;
+
+  const trialWith = (daysRemaining: number): PremiumTrial => ({
+    endDate: new Date("2027-01-31T08:30:00.000Z"),
+    status: PremiumTrialStatus.Active,
+    daysRemaining,
+  });
+
+  const text = () => fixture.nativeElement.textContent as string;
+  const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
+
+  async function render({ useOwnUpgradePromptProvider = false } = {}) {
+    const accountService = mock<AccountService>();
+    accountService.activeAccount$ = of({ id: "user-1" } as Account);
+    const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
+    billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
+    const i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
+
+    TestBed.configureTestingModule({
+      imports: [PremiumTrialHubComponent],
+      providers: [
+        { provide: AccountService, useValue: accountService },
+        { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
+        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        { provide: DialogRef, useValue: dialogRef },
+        { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
+        { provide: I18nService, useValue: i18nService },
+        // Components inside the dialog read the real router, so it is provided and spied on.
+        provideRouter([]),
+      ],
+    });
+    if (!useOwnUpgradePromptProvider) {
+      // Replaces the hub's own provider, which a module-level provider would not.
+      TestBed.overrideProvider(PremiumUpgradePromptService, {
+        useValue: premiumUpgradePromptService,
+      });
+    }
+    await TestBed.compileComponents();
+
+    navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(PremiumTrialHubComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
+    healthEnabled$ = new BehaviorSubject<boolean>(true);
+    billingApiService = mock<BillingApiServiceAbstraction>();
+    billingApiService.getPremiumPlan.mockResolvedValue({
+      seat: { price: 19.8 },
+    } as PremiumPlanResponse);
+    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    dialogRef = mock<DialogRef>();
+  });
+
+  it.each([
+    [30, 1],
+    [26, 5],
+    [1, 30],
+  ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
+    trial$.next(trialWith(days));
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      `premiumTrialHubSubtitle:${day}:30`,
+    );
+  });
+
+  it("lists the three top features and what else is included", async () => {
+    await render();
+
+    expect(text()).toContain("premiumTrialHealthReports");
+    expect(text()).toContain("premiumTrialShareViaLink");
+    expect(text()).toContain("premiumTrialSendFiles");
+    const alsoIncluded = byTestId("premium-trial-hub-also-included").nativeElement.textContent;
+    expect(alsoIncluded).toContain("premiumTrialVerificationCodes");
+    expect(alsoIncluded).toContain("emergencyAccess");
+    expect(alsoIncluded).toContain("premiumTrialFileAttachments");
+    expect(alsoIncluded).toContain("premiumTrialArchive");
+  });
+
+  it("constructs with its own browser upgrade prompt service, as the popup provides none", async () => {
+    await render({ useOwnUpgradePromptProvider: true });
+
+    expect(byTestId("premium-trial-hub-keep-premium")).not.toBeNull();
+    expect(fixture.debugElement.injector.get(PremiumUpgradePromptService)).toBeInstanceOf(
+      BrowserPremiumUpgradePromptService,
+    );
+  });
+
+  it("leaves out Health reports when the user cannot open Health", async () => {
+    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
+    healthEnabled$.next(false);
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-health")).toBeNull();
+    expect(text()).not.toContain("premiumTrialHealthReports");
+    expect(byTestId("premium-trial-hub-share")).not.toBeNull();
+    expect(byTestId("premium-trial-hub-send")).not.toBeNull();
+  });
+
+  it("adds Health reports when Health becomes available", async () => {
+    healthEnabled$.next(false);
+    await render();
+
+    healthEnabled$.next(true);
+    fixture.detectChanges();
+
+    expect(byTestId("premium-trial-hub-health")).not.toBeNull();
+  });
+
+  it("quotes the yearly premium price per month on the upgrade button", async () => {
+    await render();
+
+    expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
+      "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
+  });
+
+  it("still offers the upgrade when the price cannot be loaded", async () => {
+    billingApiService.getPremiumPlan.mockRejectedValue(new Error("network"));
+
+    await render();
+
+    const label = byTestId("premium-trial-hub-keep-premium").nativeElement.textContent;
+    expect(label).toContain("premiumTrialKeepPremium");
+    expect(label).not.toContain("PerMonth");
+  });
+
+  it.each([
+    ["premium-trial-hub-health", ["/tabs/health"]],
+    ["premium-trial-hub-share", ["/tabs/vault"]],
+    ["premium-trial-hub-send", ["/tabs/send"]],
+  ])("closes and goes to the feature when %s is selected", async (testId, route) => {
+    await render();
+
+    byTestId(testId).nativeElement.click();
+    await fixture.whenStable();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(route);
+  });
+
+  it("closes and opens the upgrade prompt from the upgrade button", async () => {
+    await render();
+
+    byTestId("premium-trial-hub-keep-premium").nativeElement.click();
+    await fixture.whenStable();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+  });
+});

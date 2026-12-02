@@ -666,7 +666,12 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(false) },
+      useValue: {
+        hasPremiumFromAnySource$: () => of(false),
+        hasPremiumFromPaidOrOrganization$: () => of(false),
+        // Read by the trial chip in the header. No trial, so the chip renders nothing.
+        premiumTrial$: () => of(null),
+      },
     },
     {
       provide: OrganizationService,
