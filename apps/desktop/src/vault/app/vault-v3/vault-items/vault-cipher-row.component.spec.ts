@@ -6,7 +6,6 @@ import { BehaviorSubject, of } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -21,11 +20,7 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { LogService } from "@bitwarden/logging";
 import { ShareLinkService } from "@bitwarden/tools-share";
-import {
-  ARCHIVE_NUDGE_OPTIONS,
-  CopyCipherFieldService,
-  VaultCopyButtonsService,
-} from "@bitwarden/vault";
+import { CopyCipherFieldService, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { VaultCipherRowComponent } from "./vault-cipher-row.component";
 
@@ -64,7 +59,6 @@ describe("VaultCipherRowComponent", () => {
         { provide: AccountService, useValue: mock<AccountService>() },
         { provide: CipherService, useValue: mock<CipherService>() },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
-        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
         {
           provide: BillingAccountProfileStateService,
           useValue: mock<BillingAccountProfileStateService>(),
@@ -180,7 +174,6 @@ describe("VaultCipherRowComponent", () => {
   });
 
   describe("archive upgrade", () => {
-    let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
     let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
     let emitted: jest.SpyInstance;
 
@@ -204,10 +197,6 @@ describe("VaultCipherRowComponent", () => {
 
     beforeEach(() => {
       Object.assign(TestBed.inject(AccountService), { activeAccount$: of(null) });
-      premiumUpgradeNudgeService = TestBed.inject(
-        PremiumUpgradeNudgeService,
-      ) as MockProxy<PremiumUpgradeNudgeService>;
-      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
       premiumUpgradePromptService = TestBed.inject(
         PremiumUpgradePromptService,
       ) as MockProxy<PremiumUpgradePromptService>;
@@ -219,42 +208,20 @@ describe("VaultCipherRowComponent", () => {
       clickArchiveUpgrade();
 
       expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      expect(emitted).not.toHaveBeenCalled();
     });
 
-    it("opens the archive nudge with feature-based upgrade paths on", () => {
+    it("emits archive for the vault's archive gate with feature-based upgrade paths on", () => {
       upgradePathsFlag = true;
       render();
 
       clickArchiveUpgrade();
 
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-        ARCHIVE_NUDGE_OPTIONS,
-      );
-      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
-    });
-
-    it("archives the item when the nudge reports Premium", async () => {
-      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
-      render();
-
-      await fixture.componentInstance["onArchiveUpgrade"]();
-
       expect(emitted).toHaveBeenCalledWith({
         type: "archive",
         items: [fixture.componentInstance["cipher"]()],
       });
-    });
-
-    it("does not archive the item when the nudge is shown", async () => {
-      render();
-
-      await fixture.componentInstance["onArchiveUpgrade"]();
-
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-        ARCHIVE_NUDGE_OPTIONS,
-      );
-      expect(emitted).not.toHaveBeenCalled();
+      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
     });
   });
 

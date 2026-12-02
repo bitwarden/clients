@@ -149,9 +149,7 @@
         @if (!userCanArchive()) {
           <button
             bitMenuItem
-            (click)="
-              featureBasedUpgradePaths() ? onArchiveUpgrade() : badge.promptForPremium($event)
-            "
+            (click)="featureBasedUpgradePaths() ? archive() : badge.promptForPremium($event)"
             type="button"
           >
             <i class="bwi bwi-fw bwi-archive" aria-hidden="true"></i>

@@ -7,7 +7,6 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge/premium-badge.component";
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -28,7 +27,6 @@ import {
 import { ShareLinkMenuItemDirective } from "@bitwarden/tools-share";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
-  ARCHIVE_NUDGE_OPTIONS,
   GetOrgNameFromIdPipe,
   OrganizationNameBadgeComponent,
   VaultCopyButtonsService,
@@ -101,7 +99,6 @@ export class VaultCipherRowComponent<C extends CipherViewLike> {
   private i18nService = inject(I18nService);
   private vaultCopyButtonsService = inject(VaultCopyButtonsService);
   private readonly configService = inject(ConfigService);
-  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   protected readonly featureBasedUpgradePaths = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
@@ -217,15 +214,6 @@ export class VaultCipherRowComponent<C extends CipherViewLike> {
 
   protected archive() {
     this.onEvent.emit({ type: "archive", items: [this.cipher()] });
-  }
-
-  protected async onArchiveUpgrade() {
-    if (
-      !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS))
-    ) {
-      return;
-    }
-    this.archive();
   }
 
   protected unarchive() {
