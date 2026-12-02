@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -11,7 +11,6 @@ import { ProviderApiServiceAbstraction, ProviderResponse } from "@bitwarden/comm
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { AvatarComponent, ContainerComponent, DialogService } from "@bitwarden/components";
 import { DangerZoneComponent } from "@bitwarden/web-vault/app/auth/settings/account/danger-zone.component";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
 
 import { AccountComponent } from "./account.component";
@@ -74,9 +73,6 @@ export default {
         },
         { provide: DialogService, useValue: { openSimpleDialog: async () => true } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<AccountComponent>;

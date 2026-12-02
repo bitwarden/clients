@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -24,7 +24,6 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, StorybookGlobalStateProvider } from "@bitwarden/components";
 import { GlobalStateProvider, StateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ProviderWarningsService } from "../billing/providers/warnings/services";
 
@@ -107,7 +106,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
         {

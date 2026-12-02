@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -24,7 +23,6 @@ import {
 } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { WebProviderService } from "../services/web-provider.service";
 
@@ -143,7 +141,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
       ],

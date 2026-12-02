@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { action } from "storybook/actions";
 
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/provider";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ManageClientNameDialogComponent } from "./manage-client-name-dialog.component";
 
@@ -30,9 +28,6 @@ export default {
         },
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<ManageClientNameDialogComponent>;

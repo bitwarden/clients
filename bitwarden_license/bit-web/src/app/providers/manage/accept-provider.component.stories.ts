@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterModule, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -9,7 +8,6 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { ButtonModule, SvgModule, TypographyModule } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AcceptProviderComponent } from "./accept-provider.component";
 
@@ -52,10 +50,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
   ],
 } satisfies Meta<AcceptProviderComponent>;

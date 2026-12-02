@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -11,7 +10,6 @@ import {
   AddableOrganizationResponse,
 } from "@bitwarden/common/provider";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { WebProviderService } from "../services/web-provider.service";
 
@@ -49,9 +47,6 @@ export default {
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-story-1" }) } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<AddExistingOrganizationDialogComponent>;

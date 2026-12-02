@@ -1,5 +1,5 @@
 import { ScrollingModule } from "@angular/cdk/scrolling";
-import { ChangeDetectionStrategy, Component, importProvidersFrom, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import {
   applicationConfig,
@@ -37,7 +37,6 @@ import {
 } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { MemberActionsService } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.service";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
 
 import { MembersComponent } from "./members.component";
@@ -181,10 +180,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
-      ],
+      providers: [{ provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider }],
     }),
   ],
 } satisfies Meta<MembersComponent>;

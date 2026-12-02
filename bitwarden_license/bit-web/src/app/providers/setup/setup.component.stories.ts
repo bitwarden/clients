@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -13,7 +12,6 @@ import {
   EnterPaymentMethodComponent,
 } from "@bitwarden/web-vault/app/billing/payment/components";
 import { BraintreeService, StripeService } from "@bitwarden/web-vault/app/billing/services";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { SetupComponent } from "./setup.component";
 
@@ -78,9 +76,6 @@ export default {
         { provide: BraintreeService, useValue: mockBraintreeService },
         { provide: StripeService, useValue: mockStripeService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<SetupComponent>;
