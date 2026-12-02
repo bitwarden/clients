@@ -20,7 +20,11 @@ import { AccountCryptographicStateService } from "@bitwarden/common/key-manageme
 import { USER_KEY } from "@bitwarden/common/key-management/state-definitions";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import {
+  asUuid,
+  SdkClientLockedError,
+  SdkService,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { convertValues } from "@bitwarden/common/platform/misc/convert-values";
 import { USER_ENCRYPTED_ORGANIZATION_KEYS } from "@bitwarden/common/platform/services/key-state/org-keys.state";
@@ -152,7 +156,18 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     // because reading the state back right after the update is not guaranteed to be fresh.
     const sdkOrgKeys = await this.buildSdkOrgKeys(userId, encOrgKeyData);
     if (sdkOrgKeys != null) {
-      await this.sdkService.setOrgKeys(userId, sdkOrgKeys);
+      try {
+        await this.sdkService.setOrgKeys(userId, sdkOrgKeys);
+      } catch (e) {
+        // A lock can land between building the keys and the push. The locked client does not
+        // need them, and the next unlock applies the keys from state.
+        if (!(e instanceof SdkClientLockedError)) {
+          throw e;
+        }
+        this.logService.info(
+          `Organization keys were not applied for user ${userId} because the user's SDK client is locked`,
+        );
+      }
     }
 
     await this.stateProvider

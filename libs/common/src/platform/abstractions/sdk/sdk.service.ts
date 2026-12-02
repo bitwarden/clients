@@ -19,6 +19,15 @@ export class UserNotLoggedInError extends Error {
   }
 }
 
+/**
+ * The user's SDK client is locked, so the operation would have no user key to work with.
+ */
+export class SdkClientLockedError extends Error {
+  constructor(userId: UserId) {
+    super(`The SDK client of user (${userId}) is locked`);
+  }
+}
+
 export class InvalidUuid extends Error {
   constructor(uuid: string) {
     super(`Invalid UUID: ${uuid}`);
@@ -183,8 +192,8 @@ export abstract class SdkService {
   abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
 
   /**
-   * Apply organization keys to the user's long-lived client. Ignored unless the client holds a
-   * user key.
+   * Apply organization keys to the user's long-lived client. Rejects with
+   * {@link SdkClientLockedError} if the client is locked.
    * @param userId The user whose client to update
    * @param orgKeys The organization keys, each encapsulated to the user's public key
    */

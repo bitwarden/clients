@@ -39,7 +39,12 @@ import { LogService } from "../../abstractions/log.service";
 import { PlatformUtilsService } from "../../abstractions/platform-utils.service";
 import { SdkClientFactory } from "../../abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
-import { asUuid, SdkUnlockRequest, UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
+import {
+  asUuid,
+  SdkClientLockedError,
+  SdkUnlockRequest,
+  UserNotLoggedInError,
+} from "../../abstractions/sdk/sdk.service";
 import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
 
@@ -956,7 +961,7 @@ describe("DefaultSdkService", () => {
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
 
-        await service.setOrgKeys(userId, {});
+        await expect(service.setOrgKeys(userId, {})).rejects.toThrow(SdkClientLockedError);
 
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
         expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
@@ -979,7 +984,7 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
-      it("ignores organization keys pushed to a locked client", async () => {
+      it("rejects organization keys pushed to a locked client with SdkClientLockedError", async () => {
         service = createService();
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
@@ -988,7 +993,7 @@ describe("DefaultSdkService", () => {
           service.setOrgKeys(userId, {
             [Utils.newGuid() as OrganizationId]: "2.org-key" as UnsignedSharedKey,
           }),
-        ).resolves.toBeUndefined();
+        ).rejects.toThrow(SdkClientLockedError);
 
         expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);

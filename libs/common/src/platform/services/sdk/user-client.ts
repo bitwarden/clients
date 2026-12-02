@@ -9,7 +9,11 @@ import {
 
 import { OrganizationId, UserId } from "../../../types/guid";
 import { LogService } from "../../abstractions/log.service";
-import { asUuid, UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
+import {
+  asUuid,
+  SdkClientLockedError,
+  UserNotLoggedInError,
+} from "../../abstractions/sdk/sdk.service";
 import { Rc } from "../../misc/reference-counting/rc";
 
 /**
@@ -155,18 +159,23 @@ export class UserClient {
    * Applies organization keys and makes an `unlocked` client `ready`. On a `ready` client it
    * replaces the organization keys.
    *
-   * Does nothing in the other states. A `locked` client has no user key to complete, and the SDK
-   * would accept an empty set of keys without one, which must not count as ready. A lock that
-   * lands during an unlock therefore leaves the client locked and not ready.
+   * Rejects on a `locked` client without calling the SDK. A locked client has no user key to
+   * complete, and the SDK would accept an empty set of keys without one, which must not count as
+   * ready. An unlock that a lock overtakes therefore fails here. Does nothing while the client is
+   * being created or after disposal.
    *
    * Fails closed: if the keys cannot be applied to an `unlocked` client, the client is locked, so
    * the unlock ends in a lock instead of an unlocked user whose client never becomes ready. A
-   * failure on a `ready` client leaves it ready.
+   * failure on a `ready` client is rethrown, and the client stays in the `ready` state.
    *
+   * @throws {SdkClientLockedError} if the client is locked
    * @throws The SDK error when the keys cannot be applied
    */
   async setOrgKeys(orgKeys: Record<OrganizationId, UnsignedSharedKey>): Promise<void> {
     const from = this.state;
+    if (from.kind === "locked") {
+      throw new SdkClientLockedError(this.userId);
+    }
     if (from.kind !== "unlocked" && from.kind !== "ready") {
       return;
     }

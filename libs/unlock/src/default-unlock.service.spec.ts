@@ -10,7 +10,10 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
-import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import {
+  SdkClientLockedError,
+  SdkService,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Rc } from "@bitwarden/common/platform/misc/reference-counting/rc";
 import { USER_EVER_HAD_USER_KEY } from "@bitwarden/common/platform/services/key-state/user-key.state";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -466,6 +469,22 @@ describe("DefaultUnlockService", () => {
       await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
 
       expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+    });
+
+    it("fails the unlock and locks the live client when a lock lands before the organization keys are applied", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      const error = new SdkClientLockedError(mockUserId);
+      sdkService.setOrgKeys.mockRejectedValue(error);
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+      const otherProcess = jest.spyOn(service as any, "runUnlockActionInOtherProcess");
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+      expect(action).not.toHaveBeenCalled();
+      expect(otherProcess).not.toHaveBeenCalled();
     });
 
     it("fails the unlock and locks the live client when a lock leaves it not ready", async () => {
