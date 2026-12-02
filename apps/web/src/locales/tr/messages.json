@@ -651,7 +651,7 @@
   },
   "desktopApp": {
     "message": "Masaüstü uygulaması",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Masaüstü uygulaması $COUNT$",
@@ -663,6 +663,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Web sitesi eklendi"
   },
@@ -671,9 +675,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Web sitesi veya uygulama ekle"
-  },
-  "app": {
-    "message": "Uygulama"
   },
   "deleteWebsite": {
     "message": "Web sitesini sil"
@@ -946,6 +947,29 @@
   },
   "folderHintText": {
     "message": "Üst klasörün adının sonuna “/” ekleyerek klasörleri iç içe koyabilirsiniz. Örnek: Sosyal/Forumlar"
+  },
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "Bu klasörü kalıcı olarak silmek istediğinizden emin misiniz?"
@@ -1803,9 +1827,6 @@
   "me": {
     "message": "Ben"
   },
-  "myItems": {
-    "message": "Kayıtlarım"
-  },
   "myItemsV2": {
     "message": "Kayıtlarım"
   },
@@ -1879,6 +1900,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 kayıt",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Tümünü temizle"
@@ -3488,6 +3513,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
   },
   "dataExportSuccess": {
     "message": "Veriler başarıyla dışa aktarıldı"
@@ -5718,15 +5779,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Bitwarden $PLAN$ aboneliğinizi başlattığınız teşekkür ederiz!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "$PLAN$ için Bitwarden Secrets Manager'a kaydolduğunuz için teşekkür ederiz!",
     "placeholders": {
@@ -5735,22 +5787,6 @@
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "$TRIAL_LENGTH$ günlük ücretsiz $PLAN$ paketiniz $TRIAL_LENGTH$ gün sonra ücretli aboneliğe dönüştürülecektir.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Ekibinizin fatura e-postasına bir onay e-postası gönderdik: "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Deneme sürümünüz Privileged Controls'ü içerir."
@@ -5797,6 +5833,12 @@
   },
   "organizationReadyToGo": {
     "message": "Yeni kuruluşunuz hazır!"
+  },
+  "trialStarted": {
+    "message": "Trial started"
+  },
+  "trialActive": {
+    "message": "Your free trial is now active."
   },
   "organizationUpgraded": {
     "message": "Kuruluş yükseltildi"
@@ -5854,6 +5896,12 @@
   },
   "addGroup": {
     "message": "Grup ekle"
+  },
+  "addCollectionsToUseThisFilter": {
+    "message": "Add collections to use this filter."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Add shared folders to use this filter."
   },
   "editGroup": {
     "message": "Grubu düzenle"
@@ -5980,6 +6028,9 @@
   },
   "editMember": {
     "message": "Üyeyi düzenle"
+  },
+  "viewMember": {
+    "message": "View member"
   },
   "fieldOnTabRequiresAttention": {
     "message": "'$TAB$' sekmesindeki bir alanla ilgilenmeniz gerekiyor.",
@@ -6724,6 +6775,15 @@
   },
   "createdCollectionId": {
     "message": "$ID$ koleksiyonu oluşturuldu.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
+  "addedSharedFolderId": {
+    "message": "Shared folder added $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -8375,6 +8435,37 @@
     "message": "İyi",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
   },
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Change password"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
   "weak": {
     "message": "Zayıf",
     "description": "ex. A weak password. Scale: Very Weak -> Weak -> Good -> Strong"
@@ -8964,6 +9055,10 @@
     "message": "Bu Send'i kalıcı olarak silmek istediğinizden emin misiniz?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Are you sure you want to delete this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Silinme tarihi"
   },
@@ -9538,6 +9633,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Masaüstü uygulamasında otomatik doldurmayı tüm üyeler için varsayılan olarak açın. Bir klavye kısayolu ayarlayabilir ve üyelerin doldurmadan önce onaylaması gerekip gerekmediğini seçebilirsiniz. Bu özellik beta aşamasındadır."
+  },
+  "keyboardShortcut": {
+    "message": "Klavye kısayolu"
+  },
+  "appAutofillShortcut": {
+    "message": "Uygulama otomatik doldurma kısayolu"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Üyeler bu klavye kısayolunu istedikleri zaman değiştirebilir."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Bitwarden varsayılan kısayolunu kullanın: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Kendi özel kısayolunuzu girin."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Ctrl, Alt veya Win ile en az 1 harf ekleyin."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Doldurmadan önce her zaman sor"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
+  },
+  "invalidShortcut": {
+    "message": "Geçersiz kısayol"
   },
   "disableSend": {
     "message": "Send'i sil"
@@ -12785,6 +12913,18 @@
   "needsConfirmation": {
     "message": "Onay gerekli"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ members need confirmation",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 member needs confirmation"
+  },
   "memberRole": {
     "message": "Üye rolü"
   },
@@ -13656,8 +13796,33 @@
   "recoverAccount": {
     "message": "Hesabı kurtar"
   },
+  "recover": {
+    "message": "Kurtar",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "$NAME$ hesabını kurtar",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "$NAME$ için hiç işlem yok",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Bu üyenin parolasını veya iki aşamalı girişini sıfırladığınızda değişiklik kendisine bildirilir ve oturumu kapatılır."
+  },
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
   "accountRecoveryPolicyDescV2": {
     "message": "Ana parola, iki aşamalı giriş veya güvenilen cihazlar unutulduğunda ya da kaybolduğunda hesapları kurtarın."
@@ -14347,9 +14512,6 @@
   },
   "confirmationDetails": {
     "message": "Onay ayrıntıları"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Bitwarden Secrets Manager'a kaydolduğunuz için teşekkür ederiz!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "E-posta adresinize bir onay e-postası gönderdik:"
@@ -16438,14 +16600,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Güvenilmeyen şifreleme anahtarları"
   },
-  "atRiskPassword": {
-    "message": "Riskli parolalar"
-  },
   "vulnerablePassword": {
     "message": "Güvensiz parola."
-  },
-  "changeNow": {
-    "message": "Şimdi değiştir"
   },
   "removeUnlockWithPinPolicyTitle": {
     "message": "PIN ile Kilit Açmayı Kaldır"
@@ -16570,9 +16726,16 @@
     "message": "Hassas bilgileri güvenle paylaşın",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Dosyaları ve verileri istediğiniz kişilerle, istediğiniz platformda paylaşın. Bilgileriniz başkalarının eline geçmemesi için uçtan şifrelenecektir.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "generatorNudgeTitle": {
     "message": "Hızlıca parola oluşturun"
@@ -17387,8 +17550,8 @@
   "howToManageMyVault": {
     "message": "Kasamı nasıl yönetebilirim?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Kayıtları $ORGANIZATION$ kuruluşuna aktar",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17559,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$, güvenlik ve mevzuata uyum amacıyla tüm kayıtların kuruluşa ait olmasını zorunlu kılıyor.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Kayıtlarınızın sahipliğini devretmek için \"Kabul et\"e tıklayın."
   },
   "openTransferItemsHelpArticle": {
     "message": "Kayıt aktarımıyla ilgili yardım makalesini aç"
@@ -17913,11 +18073,11 @@
   "onePasswordCheckCredentials": {
     "message": "Bir hata oluştu. Kimlik bilgilerinizi kontrol edip yeniden deneyin."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Yalnızca parolayla giriş destekleniyor."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Yalnızca parolayla giriş destekleniyor. Yeniden deneyin veya farklı bir içe aktarma yöntemi kullanın."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Geçerli bir e-posta adresi girin veya farklı bir içe aktarma yöntemi kullanın."
@@ -17936,6 +18096,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Geçerli bir giriş adresi girin."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Gizli anahtar gereklidir."
@@ -17958,6 +18121,9 @@
   "onePasswordEmailHint": {
     "message": "1Password'e giriş yapmak için kullandığınız e-posta adresini girin"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Gizli anahtar"
   },
@@ -17966,6 +18132,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Hesabınız bir Gizli Anahtar ve parola ile korunuyor. Devam etmek için ikisini de girmeniz gerekecek."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper e-postası"
@@ -18425,7 +18615,7 @@
   "separateDomainsWithComma": {
     "message": "Etki alanlarını virgülle ayırın"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Birden fazla koleksiyonda bulunan kayıtları Kayıtlarım'a içe aktaramazsınız"
   },
   "searchDriversLicense": {
@@ -18921,6 +19111,12 @@
   "pamAuditKindCredentialAccessDenied": {
     "message": "Kimlik bilgisi erişimi reddedildi"
   },
+  "pamAuditKindCredentialUngated": {
+    "message": "Controlled access bypassed"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Vault exported"
+  },
   "pamAuditKindRuleCreated": {
     "message": "Erişim kuralı oluşturuldu"
   },
@@ -19164,8 +19360,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "En fazla $DURATION$ erişim, koşulları karşılarsanız anında onay",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19430,6 +19626,38 @@
   },
   "pamInboxLoadFailed": {
     "message": "Gelen kutusu yüklenemedi"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Could not load history"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ requests",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 request"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ of $TOTAL$ requests",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "İstek nedeni"
@@ -20133,47 +20361,6 @@
   },
   "resetToDefault": {
     "message": "Varsayılanı geri yükle"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "Tarayıcının oturum açma isteklerini otomatik doldur",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Bu hesap kaydıyla eşleşen web sitelerinden gelen temel HTTP kimlik doğrulama istemlerine yanıt ver."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Tarayıcı giriş istemlerini otomatik doldurma ile ilgili yardım makalesini aç"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Web siteleri bu istemleri sizin haberiniz olmadan tetikleyebilir ve bu da kimlik bilgilerinizi açığa çıkarabilir.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Bu ayarı kullanmak için bu hesap kaydının her web sitesi için \"Varsayılan\" dışında bir eşleşme algılama seçeneği belirleyin."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Tarayıcı giriş istemleri için otomatik doldurma açılsın mı?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Bu kayıt için ana parolayı yeniden sorma kapatılacak. İki ayar aynı anda açık olamaz."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Ana parolayı yeniden sorma açılsın mı?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Bu kayıt için tarayıcı giriş istemlerinde otomatik doldurma kapatılacak. İki ayar aynı anda açık olamaz."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Varsayılan eşleşme algılama kullanılsın mı?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Varsayılan eşleşme algılamayı kullanan web siteleri tarayıcı giriş istemleriyle kullanılamaz. Bu kayıt için tarayıcı giriş istemlerinde otomatik doldurma kapatılacak."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Tarayıcı giriş istemleri için otomatik doldurma kapatıldı"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Bu kayıtta ana parolayı yeniden sorma açık olduğundan tarayıcı giriş istemleri için otomatik doldurma kapatıldı. Bu değişikliği korumak için kaydı kaydedin."
   },
   "pamRotation": {
     "message": "Rotasyon"
@@ -21649,8 +21836,11 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra, değiştirmeden sonra etkin oturumları kapatabilir."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "Bu sistem türü, değiştirmeden sonra etkin oturumları kapatamaz."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Managed credentials set to sign out active sessions will stop once you save."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Bir sistem türü seçtiğinizde görünür."
@@ -21873,5 +22063,9 @@
         "example": "<a><code>1a2b3c4d</code></a>"
       }
     }
+  },
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
   }
 }

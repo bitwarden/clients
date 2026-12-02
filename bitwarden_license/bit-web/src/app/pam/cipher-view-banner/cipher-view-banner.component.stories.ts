@@ -14,6 +14,8 @@ import {
   MyLeasesService,
 } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -31,10 +33,22 @@ import {
   provideStoryLogService,
 } from "../testing/story-fixtures";
 
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
+
 const ORGANIZATION_ID = "org-1";
 
 function organization(licensed: boolean): Organization {
-  return Object.assign(new Organization(), {
+  return buildTestOrganization({
     id: ORGANIZATION_ID,
     enabled: true,
     usePam: true,
@@ -77,6 +91,7 @@ function pam(
     enabled?: boolean;
     maxDurationSeconds?: number;
     licensed?: boolean;
+    slotTaken?: boolean;
   } = {},
 ) {
   const {
@@ -85,6 +100,7 @@ function pam(
     enabled = true,
     maxDurationSeconds = 4 * 60 * 60,
     licensed = true,
+    slotTaken = false,
   } = options;
   return moduleMetadata({
     imports: [CipherViewBannerComponent],
@@ -111,6 +127,8 @@ function pam(
               hasActiveLease: false,
               maxDurationSeconds,
               defaultDurationSeconds: 60 * 60,
+              canStartLease: !slotTaken,
+              slotFreesAt: slotTaken ? liveFromNow(HOUR) : undefined,
             }),
           submitAccessRequest: () => Promise.resolve({}),
           activateAccessRequest: () => Promise.resolve({}),
@@ -206,6 +224,41 @@ export const PendingRequest: Story = {
 export const ApprovedReadyToStart: Story = {
   decorators: [
     pam({
+      state: () => ({
+        badgeState: "ready",
+        approvedRequest: accessRequest({
+          status: "approved",
+          leaseNotBefore: liveFromNow(0),
+          leaseNotAfter: liveFromNow(2 * HOUR),
+        }),
+      }),
+    }),
+  ],
+};
+
+/** Another member holds the single active lease; the request still goes through to an approver. */
+export const SlotTakenHumanApproval: Story = {
+  decorators: [
+    pam({
+      state: () => ({ badgeState: "privileged" }),
+      mode: "human",
+      maxDurationSeconds: 24 * 60 * 60,
+      slotTaken: true,
+    }),
+  ],
+};
+
+/** Another member holds the single active lease; an auto-approving rule's request can't start yet. */
+export const SlotTakenAutomatic: Story = {
+  decorators: [pam({ state: () => ({ badgeState: "privileged" }), slotTaken: true })],
+};
+
+/** Approved, but another member holds the single active lease; Start access stays clickable and the server decides. */
+export const SlotTakenApproved: Story = {
+  decorators: [
+    pam({
+      mode: "human",
+      slotTaken: true,
       state: () => ({
         badgeState: "ready",
         approvedRequest: accessRequest({
