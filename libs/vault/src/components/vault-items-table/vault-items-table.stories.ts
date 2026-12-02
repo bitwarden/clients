@@ -744,10 +744,7 @@ export default {
         // A free user, so the premium-gated Archive action shows its Upgrade badge.
         {
           provide: BillingAccountProfileStateService,
-          useValue: {
-            hasPremiumFromAnySource$: () => of(false),
-            hasPremiumFromPaidOrOrganization$: () => of(false),
-          },
+          useValue: { hasPremiumFromAnySource$: () => of(false) },
         },
         {
           provide: PremiumUpgradePromptService,
