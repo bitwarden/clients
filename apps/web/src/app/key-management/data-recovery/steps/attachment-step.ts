@@ -485,25 +485,7 @@ export class AttachmentStep implements RecoveryStep {
       for (const attachment of view.attachments ?? []) {
         const pair: CipherAttachmentPair = { cipher, attachment };
         try {
-          switch (await this.diagnose(pair, userId, logger)) {
-            case Diagnosis.NameLost:
-              if (canEdit(cipher)) {
-                await this.rename(pair, userId, logger);
-              }
-              break;
-            case Diagnosis.NeedsUpgrade:
-              if (canDelete(cipher)) {
-                await this.cipherService.upgradeOldCipherAttachments(view, userId, attachment.id);
-                logger.record(`${label(pair)} was upgraded`);
-              }
-              break;
-            case Diagnosis.Unchecked:
-            case Diagnosis.Unrecoverable:
-              logger.record(`${label(pair)} is left for the next run`);
-              break;
-            case Diagnosis.Healthy:
-              break;
-          }
+          await this.repairWithoutAsking(pair, view, userId, logger);
         } catch (error) {
           failed++;
           logger.record(`${label(pair)} could not be repaired: ${errorMessage(error)}`);
@@ -511,6 +493,27 @@ export class AttachmentStep implements RecoveryStep {
       }
     }
     return failed;
+  }
+
+  /**
+   * Diagnoses one attachment of a just-repaired item and does the repairs that keep data. Anything
+   * that would need deleting, or couldn't be checked, waits for the next run.
+   */
+  private async repairWithoutAsking(
+    pair: CipherAttachmentPair,
+    view: CipherView,
+    userId: UserId,
+    logger: LogRecorder,
+  ): Promise<void> {
+    const diagnosis = await this.diagnose(pair, userId, logger);
+    if (diagnosis === Diagnosis.NameLost && canEdit(pair.cipher)) {
+      await this.rename(pair, userId, logger);
+    } else if (diagnosis === Diagnosis.NeedsUpgrade && canDelete(pair.cipher)) {
+      await this.cipherService.upgradeOldCipherAttachments(view, userId, pair.attachment.id);
+      logger.record(`${label(pair)} was upgraded`);
+    } else if (diagnosis === Diagnosis.Unchecked || diagnosis === Diagnosis.Unrecoverable) {
+      logger.record(`${label(pair)} is left for the next run`);
+    }
   }
 
   /**

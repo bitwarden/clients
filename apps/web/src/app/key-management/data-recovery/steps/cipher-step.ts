@@ -105,7 +105,8 @@ export class CipherStep implements RecoveryStep {
     // Items whose corrupted fields can be removed are repaired that way, so they are left out of
     // the deletion checks below. With the strict flag off they decrypt and aren't failures anyway.
     await this.findFieldRepairs(checkable, workingData, logger);
-    const failures = allFailures.filter((c) => !this.fieldRepairs.some((r) => r.cipher === c));
+    const fieldRepairCipherIds = new Set(this.fieldRepairs.map((r) => r.cipher.id));
+    const failures = allFailures.filter((c) => !fieldRepairCipherIds.has(c.id));
     this.decryptableCiphers = checkable.filter((c) => !failures.includes(c));
     const keysWithDecryptableItems = new Set(this.decryptableCiphers.map(keyScope));
 
