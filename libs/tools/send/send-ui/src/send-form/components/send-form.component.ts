@@ -138,7 +138,7 @@ export class SendFormComponent implements AfterViewInit {
       if (sendView?.type !== SendType.Item || !sendView.data?.metadata?.itemId) {
         return false;
       }
-      return !cipherViews.some((cv) => cv.id === sendView.data?.metadata?.itemId);
+      return !cipherViews?.some((cv) => cv.id === sendView.data?.metadata?.itemId);
     }),
   );
 
