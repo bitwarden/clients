@@ -194,7 +194,6 @@ export default {
           provide: BillingAccountProfileStateService,
           useValue: {
             hasPremiumFromAnySource$: () => new BehaviorSubject(false),
-            hasPremiumFromPaidOrOrganization$: () => new BehaviorSubject(false),
           },
         },
         {
