@@ -28,8 +28,6 @@ describe("NewSendDropdownV2Component", () => {
     // Default: user has premium
     accountService.activeAccount$ = of({ id: "user-123" } as any);
     billingService.hasPremiumFromAnySource$.mockReturnValue(of(true));
-    // Read by the upgrade badge the dropdown renders.
-    billingService.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(true));
 
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
