@@ -132,11 +132,19 @@ describe("PremiumTrialEndPromptService", () => {
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
-    it("shows the prompt on the first open, however long ago the trial ended", async () => {
-      trial$.next(endedTrial(40));
+    it("shows the prompt on the first open after the week the trial ended", async () => {
+      trial$.next(endedTrial(20));
       await watch();
 
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("does not show the prompt for the first time more than 30 days after the trial ended", async () => {
+      // A new device, a fresh install or cleared site data: nothing is remembered here.
+      trial$.next(endedTrial(31));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
     });
 
     it("records when this client first showed the prompt, and only once", async () => {
@@ -247,7 +255,7 @@ describe("PremiumTrialEndPromptService", () => {
     });
 
     it("is shown after the trial ends until this client has shown the prompt for 7 days", async () => {
-      trial$.next(endedTrial(40));
+      trial$.next(endedTrial(20));
       expect(await visible()).toBe(true);
 
       await endFirstShown().update(() => Date.now() - 6 * DAY);
@@ -264,6 +272,12 @@ describe("PremiumTrialEndPromptService", () => {
     it("is hidden more than 7 days after this client first showed the prompt", async () => {
       await endFirstShown().update(() => Date.now() - 8 * DAY);
       trial$.next(endedTrial(9));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden on a client that never showed the prompt, 30 days after the trial ended", async () => {
+      trial$.next(endedTrial(31));
 
       expect(await visible()).toBe(false);
     });
