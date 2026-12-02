@@ -10,3 +10,6 @@ entering a password, use a `bitInput` with `type="password"` in a `bit-form-fiel
 
 Set `showCount` to number each character, so users can find a character by its position. The Login
 item form uses this.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002242-37074).
+Design plans to update this component; the update isn't designed or built yet.

@@ -22,7 +22,10 @@ A field is a label, a control and an optional hint. Field styling applies to eve
 `number`, `select`, `textarea`, `date` and so on.
 
 Set the right `type` attribute (e.g. `email`, `number`) so browsers offer the matching controls and
-validation.
+validation, and mobile devices show the matching keyboard, such as a number keyboard for a number
+field.
+
+Use the default field `size` unless the form or flow calls for `large`.
 
 Labels take an optional `end` slot for content that shouldn't truncate with a long label, such as an
 info link button or a badge.
@@ -36,8 +39,17 @@ info link button or a badge.
 </bit-label>
 ```
 
+### Field or card controls
+
+For checkboxes, radio buttons and switches, prefer the field form (`bit-form-control`) inside forms.
+It's lightweight, so long forms with other field types stay consistent and easy to scan. Prefer the
+card form (`bit-form-control-card`) in standalone patterns, such as wizards, where the options need
+more visual weight.
+
 ### Radio groups
 
+- Use radio buttons when users must select exactly one option from a set. Selecting one deselects
+  the others in the group.
 - Radio buttons always sit in a radio group: a main label plus radio buttons, each with its own
   label. The label's `end` slot works the same as on fields.
 - Make the whole control and label clickable.
@@ -49,7 +61,8 @@ info link button or a badge.
 
 ### Checkboxes
 
-- A checkbox toggles something on or off. It can stand alone or sit in a group.
+- Use checkboxes when users can select one, several or none of a set of options, or to turn a
+  single option on or off. A checkbox can stand alone or sit in a group.
 - A group gets its own label and any required or validation logic for the field.
 - Groups don't need a default selected value.
 - Helper text can go below each checkbox.
@@ -65,6 +78,9 @@ only come from the server.
 - On success, confirm with a success toast.
 - For server errors, a danger toast is fine. Give it 6 seconds plus 1 second for each additional 120
   words.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001048-4026),
+[control inputs](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001048-6033)
 
 [reactive]: https://angular.io/guide/reactive-forms
 [adr-0001]: https://contributing.bitwarden.com/architecture/adr/reactive-forms

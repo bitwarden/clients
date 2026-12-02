@@ -22,6 +22,17 @@ alignment, and they don't work with [virtual scrolling](#virtual-scrolling).
 The selection checkbox column is a fixed `56px`. If no visible column can grow, the first visible
 column's max becomes `1fr` so rows still fill their width.
 
+Design's widths, each including `16px` cell padding per side:
+
+- **Primary (first) column:** `"minmax(240px, 480px)"`.
+- **Text column:** `"minmax(176px, 400px)"`.
+- **Chip or badge column:** up to `280px`.
+- **Action column:** fixed. See [Sizing action columns](#sizing-action-columns).
+
+Design also sizes columns by their content: a text column's minimum is its header width when the
+values are shorter, a chip column hugs its longest chip, and the primary column shrinks last. The
+component doesn't do this yet. Design notes its default column sizing is still being refined.
+
 ### Columns without a data field
 
 For columns that don't map to a field, such as actions, name them with the second type parameter.
@@ -33,7 +44,7 @@ const table = defineTable<User, "actions">(users);
 
 ```html
 <bit-column>
-  <bit-header-cell><span class="tw-sr-only">Actions</span></bit-header-cell>
+  <bit-header-cell><span class="tw-sr-only">Options</span></bit-header-cell>
   <bit-cell *bitCellDef="table.columns.actions; let row">
     <button
       type="button"
@@ -46,8 +57,9 @@ const table = defineTable<User, "actions">(users);
 
 ### Sizing action columns
 
-Buttons don't shrink or truncate, so size the column for the buttons plus the cell's padding: `16px`
-each side, and `8px` before the `end` slot.
+Action columns have a fixed width set by their buttons; don't make them resize. Buttons don't shrink
+or truncate, so size the column for the buttons plus the cell's padding: `16px` each side, and `8px`
+before the `end` slot.
 
 | Column content                          | `slot="end"` | Default slot |
 | --------------------------------------- | ------------ | ------------ |
@@ -57,24 +69,11 @@ each side, and `8px` before the `end` slot.
 For more buttons in the `end` slot, add each one's width plus `8px`. Size text buttons for their
 longest translation, not the English label.
 
-### Revealing row actions on hover
+### Row actions
 
-Each `<bit-row>` is a `bitHoverRevealContainer`. Add `bitHoverReveal` to a cell's action to show it
-only while the row is hovered or focused. See
-[Hover Reveal](?path=/docs/component-library-hover-reveal--docs).
-
-```html
-<bit-cell *bitCellDef="table.columns.actions; let row">
-  <button
-    slot="end"
-    type="button"
-    bitHoverReveal
-    bitIconButton="bwi-pencil-square"
-    size="small"
-    [label]="'Edit ' + row.name"
-  ></button>
-</bit-cell>
-```
+Use up to three icon buttons per row, or text buttons for primary row actions. A link or a switch
+also works as a row action. Keep trailing actions visible; don't hide them behind hover with
+`bitHoverReveal`.
 
 ### Reordering and hiding columns
 
@@ -88,9 +87,10 @@ order.
 
 ### Letting the user choose columns
 
-Mark a column `removable` and give it a `label` for the Customize dialog. The table also needs a
-unique `stateKey`, registered in `TABLE_STATE_KEYS` (`table-state-keys.ts`), to store the user's
-choice. A Customize button then appears in the toolbar.
+Offer this only when the table has more than three columns. Mark a column `removable` and give it a
+`label` for the Customize dialog. The table also needs a unique `stateKey`, registered in
+`TABLE_STATE_KEYS` (`table-state-keys.ts`), to store the user's choice. A Customize button then
+appears in the toolbar.
 
 ```html
 <bit-table-v2 [tableDef]="table" stateKey="vaultItems">
@@ -145,8 +145,12 @@ class DemoStatusColumnComponent {
 
 ### Sorting
 
-Add `sortable` to a column to sort on header click. Clicks cycle unsorted, ascending, descending,
-ascending. Set the initial sort with `defaultSort`; if several columns set it, the first wins.
+Add `sortable` to a column to sort on header click. The first click sorts in the column's
+`defaultSort` direction, or ascending if it has none; later clicks flip the direction. Design
+specifies descending on the first click; the component doesn't do this yet.
+
+Set the initial sort with `defaultSort`; design's default order is `"desc"`. If several columns set
+it, the first wins.
 
 For a custom comparison, pass a `sortFn` that returns the ascending order. The table applies the
 direction:
@@ -166,7 +170,7 @@ persist and restore it.
 
 `<bit-cell>` has slots for richer cells: a leading icon or tile (`slot="start"`), the title (default
 slot), a subtitle (`slot="secondary"`) and a trailing control (`slot="end"`). Empty `secondary` and
-`end` slots are hidden. Set `truncate` to `false` to let the title and subtitle wrap.
+`end` slots are hidden. Leave `truncate` on: cell text truncates rather than wraps.
 
 ```html
 <bit-cell *bitCellDef="table.columns.name; let row">
@@ -175,6 +179,18 @@ slot), a subtitle (`slot="secondary"`) and a trailing control (`slot="end"`). Em
   <span slot="secondary">{{ row.email }}</span>
 </bit-cell>
 ```
+
+For the leading element in the first column:
+
+- **Icon tile:** a generic item or data type, such as a shared folder, a Send type, or an item with
+  no favicon.
+- **Favicon:** a web-based vault item with a site icon. Fall back to the matching icon tile.
+- **Avatar:** a member or other person.
+- **None:** when it doesn't help users recognize the row.
+
+Design specifies a "+N" chip when chips or badges overflow a cell, opening a popover with the rest,
+and nested rows with an expand toggle for items like shared folders. Both are designed, not built
+yet.
 
 ### Form controls in cells
 

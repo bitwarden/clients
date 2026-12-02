@@ -1,7 +1,9 @@
 ## Usage
 
-`<bit-item>` is a horizontal card with one or more interactive actions. Use it for standalone
-content, as an alternative to a table, or to list navigation links. [confirm: when not to use.
+`<bit-item>` is a horizontal card with one or more interactive actions. Use items for browsable sets
+where users scan, identify and act on individual items, especially with quick actions such as copy,
+open or launch. Use them for standalone content, as an alternative to a table, or to list
+navigation links. [confirm: when not to use.
 Likely: use `bit-table` when users compare values across several columns.]
 
 ### Content types
@@ -68,6 +70,12 @@ where the item is the main focus of the page. Compact mode applies its own tight
 Put secondary actions, commonly icon buttons or badge buttons, in `bit-item`'s `end` slot, outside
 `bit-item-content`. Wrap each one in `<bit-item-action>`.
 
+- Use at most four icon buttons.
+- Keep them to the most common operations for that item type, such as copy username, copy password,
+  open in browser or autofill. Put rarely used actions in a menu or the detail view.
+- Only use the elements the design allows in the `end` slot: text, a link, a berry, a badge,
+  buttons, icon buttons and a trailing chevron.
+
 ```html
 <bit-item>
   <button bit-item-content>...</button>
@@ -120,4 +128,8 @@ Long text truncates by default. To wrap it instead, pass `[truncate]="false"` to
 
 ### Item groups
 
-Wrap related items in `<bit-item-group>`.
+Wrap related items in `<bit-item-group>`. Group items when they're logically clustered, such as
+vault items by type or folder. Section headers that expand and collapse are designed, not built
+yet.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002009-7068)

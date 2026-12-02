@@ -32,3 +32,5 @@ Put `bit-dialog` on the `<form>` element instead of wrapping the dialog in a for
 ```html
 <form bit-dialog [formGroup]="formGroup" [bitSubmit]="submit">...</form>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002269-66756)

@@ -3,9 +3,9 @@
 Tiles are decorative by default; with an `ariaLabel` they get `role="img"`. What you're responsible
 for:
 
-- **An `ariaLabel` when the tile carries meaning** that no nearby text gives: a status (success,
-  error, warning) or a category or type.
-- **No `ariaLabel`** on decorative tiles, or when adjacent text already says the same thing.
+- **No `ariaLabel`** in most cases, since tiles are decorative.
+- **An `ariaLabel` only when the tile carries meaning** that no nearby text gives, such as a
+  status.
 
 ```html
 <!-- Carries meaning -->

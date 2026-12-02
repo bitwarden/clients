@@ -46,3 +46,6 @@ adds no padding.
 
 The default slot can also hold a title suffix, usually an icon or icon button; the header spaces
 its children for you. The end slot usually holds text or an icon button.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002242-53463).
+The design there is an update that isn't built yet.

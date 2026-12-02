@@ -34,3 +34,6 @@ with a class such as `tw-w-1/2`.
 - Wait 1 second after loading starts, by page load or user action, before showing the skeleton.
 - Ideally the skeleton is gone within 10 seconds. There's no enforced maximum; add one at your
   discretion.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002242-37084).
+Design is still working out how to structure the component.

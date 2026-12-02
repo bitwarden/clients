@@ -1,8 +1,9 @@
 ## Usage
 
 Use a callout for messages tied to part of a page, such as success or error messages, or
-information that complements the surrounding content. For messages that apply across pages, use a
-[banner](?path=/docs/component-library-banner--docs).
+information that complements the surrounding content. A callout sits in the flow of the page and is
+meant to interrupt the user. For messages that apply across pages, use a
+[banner](?path=/docs/component-library-banner--docs), which isn't meant to interrupt.
 
 ### Types
 
@@ -20,11 +21,13 @@ information that complements the surrounding content. For messages that apply ac
 
 ### Links and buttons
 
-For a single link or call to action, use an `info` callout with an inline link. For more than one,
-or when one needs more prominence, add buttons to the footer with `slot="end"`.
+For a single link or call to action, use a simple callout (no title) with an inline link. For more
+than one, or when one needs more prominence, use a complex callout: a title, with buttons in the
+footer (`slot="end"`).
 
 Match the button types to the callout type, solid first and outline second. An `info` callout uses
-`primary` and `primaryOutline`; a `warning` callout uses `warning` and `warningOutline`.
+`primary` and `primaryOutline`; a `warning` callout uses `warning` and `warningOutline`. You don't
+need both; with a single button, use the solid one.
 
 ### Icons
 
@@ -39,3 +42,5 @@ title; then set `accessibleName` (see Accessibility).
 ### Dismissing
 
 The close button only shows when you bind `(dismiss)`.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=34152-15242)

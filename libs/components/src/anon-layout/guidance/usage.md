@@ -3,9 +3,12 @@
 Use the anon layout for unauthenticated pages, where we don't know who the user is. Exceptions: the
 Unlock and View Send pages also use it.
 
+Design marks this layout (called "Auth layouts" in Figma) as to be deprecated. No replacement exists
+in code yet, so keep using it for these pages.
+
 Authenticated pages use the client's app layout instead: `WebLayoutComponent` in web and
-`DesktopLayoutComponent` in desktop, both built on `bit-layout`, and the popup page components in the
-browser extension.
+`DesktopLayoutComponent` in desktop, both built on `bit-layout`, and the popup page components in
+the browser extension.
 
 ### Set it up in the router
 
@@ -81,3 +84,5 @@ optional; see the interface for the full list.
   outlet: "environment-selector",
 },
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002689-52753)

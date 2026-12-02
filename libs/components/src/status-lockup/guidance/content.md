@@ -1,10 +1,13 @@
 ## Content
 
-The title, description and button labels are yours to write, and must be localized.
+The title, description and button label are yours to write, and must be localized. Use sentence
+case for all three.
 
-[confirm: no further copy rules are documented yet. Draft based on the product content style
-guide:]
-
-- Keep the title short and say what the state is: "No items found", "You don't have access".
-- In the description, say why and what to do next, in one or two sentences.
-- Start button labels with a verb: "New item", "Request access".
+- **Title:** short and specific. Aim for 3 to 6 words that describe the state, not the component:
+  "No logins yet", not "Empty state".
+- **Description:** 1 or 2 sentences. Explain the situation and, when you can, what the user can do
+  about it. Keep the tone helpful and reassuring. Avoid blame and technical language, especially in
+  error states.
+- **Button:** name the action with a verb phrase: "Add an item", "Try again", "Learn more".
+- **Graphic:** pick one that relates to the specific state. Don't reuse the same illustration for
+  different states in the same product area.

@@ -5,7 +5,8 @@ free-text matching, and a form `bit-select` when the choice is a form value rath
 
 ### Composition
 
-A chip is single-select by default; add `multiple` for a checkbox-style multi-select.
+A chip is single-select by default, with radio buttons; add `multiple` for a checkbox-style
+multi-select.
 
 ```html
 <bit-filter-menu key="type" placeholderText="Type" unsetLabel="All">
@@ -26,6 +27,11 @@ A chip is single-select by default; add `multiple` for a checkbox-style multi-se
 | `bit-filter-option`  | A selectable row with a radio/checkbox indicator; shows a count in a table (or an explicit `count`). Nests via literal markup. |
 | `bit-filter-section` | A labelled, optionally collapsible group of options; shows a count berry of its selected options.                              |
 | `bit-filter-divider` | A vertical rule for separating groups of chips in the chip row.                                                                |
+
+### Sections
+
+When a menu has several `bit-filter-section`s, set `collapsible` on each and separate them with a
+`bit-filter-option-divider`.
 
 ### Value
 
@@ -107,8 +113,23 @@ responsive dialog. It has no effect on a single-select chip.
 Option and section labels truncate and get a tooltip with the full text automatically. The chip's
 own label doesn't, so keep it short enough to read in place.
 
+### Menu size
+
+The menu is at least 288px wide, at most 512px wide and at most 384px tall, then scrolls. Design
+specifies a 280px default width, 400px maximum width and 600px maximum height; the component
+doesn't do this yet.
+
+### Small screens
+
+Inside `bit-table-toolbar`, the chips collapse into one button that opens a filter dialog when the
+toolbar is 640px wide or less, or the chips don't fit. Design specifies a full-width bottom sheet,
+anchored to the bottom of the page, whenever the viewport is below 640px; the component switches by
+toolbar width instead.
+
 ### Driving a table
 
 On their own, chips only track their selection. Project one into a `bit-table-v2` and it registers
 itself: its value lands in `table.filterValues()` under its `key`, where the table's
 `filter(row, values)` reads it. See [Table V2 › Filtering](?path=/docs/component-library-table-v2--docs).
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002012-11837)

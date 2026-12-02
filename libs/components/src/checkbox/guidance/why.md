@@ -2,5 +2,6 @@
 
 ### Switches for immediate changes
 
-[confirm: reason not written down. Likely: a checkbox suggests the choice is saved later with the
-form, while a switch suggests it applies now. Raise it for a form that mixes both kinds of options.]
+A checkbox represents a selection that typically takes effect only after a separate action, such as
+Save. A switch represents a setting that takes effect as soon as it's toggled. Raise it for a form
+that mixes both kinds of options.

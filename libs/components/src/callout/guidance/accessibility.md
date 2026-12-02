@@ -9,5 +9,5 @@ responsible for:
   "callout {number}, {type}".
 - **Contrast inside the callout.** The callout background is colored, so check links and buttons
   you add to the content. Only `info` [confirm: the old docs' `default` type was renamed `subtle`;
-  do `subtle` and `accent-primary` also meet this after the color refresh?] meet WCAG contrast with `primary` link and button styling. Use the
-  `secondary` `bitLink` style in the other types.
+  do `subtle` and `accent-primary` also meet this after the color refresh?] meet WCAG contrast with
+  `primary` link and button styling. Use the `secondary` `bitLink` style in the other types.

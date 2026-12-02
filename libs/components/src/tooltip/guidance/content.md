@@ -1,6 +1,5 @@
 ## Content
 
-[confirm: no copy rules are documented yet. Draft:]
-
-- Keep it to a short phrase. If it needs more than a sentence, use a popover.
-- Don't repeat the element's visible label.
+- Keep it concise: ideally one short phrase or sentence of no more than 10 words.
+- Use sentence case. Leave off trailing punctuation unless the text is a full sentence.
+- Don't restate the element's label. Only add information that helps the user understand it.

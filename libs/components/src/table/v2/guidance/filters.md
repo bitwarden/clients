@@ -74,9 +74,10 @@ filter = (row: Member, f: Filters) =>
   search).
 
 The filter row collapses into one trigger and dialog when it no longer fits on one line, and always
-at `sm` width or less. The toolbar's own width decides, not the viewport's. When collapsed, active
-filters show as dismissible chips under the search: one chip per single-select or toggle
-(`Type: Login`), and one chip per selected option of a multi-select, led by the filter's `icon`.
+at `sm` width or less, matching design's small toolbar. The toolbar's own width decides, not the
+viewport's. When collapsed, active filters show as dismissible chips under the search: one chip per
+single-select or toggle (`Type: Login`), and one chip per selected option of a multi-select, led by
+the filter's `icon`.
 
 ```html
 <bit-table-v2 [tableDef]="table">

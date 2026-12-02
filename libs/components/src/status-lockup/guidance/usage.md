@@ -11,18 +11,19 @@ attention.
 ### Slots
 
 - `[slot=graphic]`: optional. An illustration or icon, such as a `<bit-svg>` (sized to 80px for
-  you) or a `<bit-icon-tile>`. It's decorative; when no illustration fits the state, leave the slot
-  out.
+  you) or a `<bit-icon-tile>`, that relates to the state. Choose from the approved illustrations.
+  It's decorative; when no illustration fits the state, leave the slot out.
 - `[slot=title]`: required heading.
 - `[slot=description]`: required body text explaining the state and what to do next.
-- `[slot=button]`: optional. One or more actions, spaced for you.
+- `[slot=button]`: optional. One primary button that gives a clear next step to resolve or move
+  past the state.
 
 ```html
 <bit-status-lockup>
   <bit-svg slot="graphic" [content]="NoResults"></bit-svg>
   <ng-container slot="title">{{ "noItemsFound" | i18n }}</ng-container>
   <ng-container slot="description">{{ "noItemsFoundDesc" | i18n }}</ng-container>
-  <button slot="button" type="button" bitButton buttonType="secondary" startIcon="bwi-plus">
+  <button slot="button" type="button" bitButton buttonType="primary" startIcon="bwi-plus">
     {{ "newItem" | i18n }}
   </button>
 </bit-status-lockup>
@@ -36,3 +37,5 @@ attention.
 
 `base` switches to `small` on its own when its container is narrower than the `md` breakpoint
 (768px).
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002181-17270)

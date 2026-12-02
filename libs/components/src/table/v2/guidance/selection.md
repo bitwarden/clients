@@ -14,8 +14,9 @@ rebuilt on every change.
 </bit-table-v2>
 ```
 
-The header checkbox selects the filtered rows, and only the current page when paginated. Selection
-needs columns; it does nothing in a presentational table.
+The header checkbox selects the filtered rows, and only the current page when paginated. Design
+specifies the header checkbox toggles every row in the table; the component doesn't do this yet.
+Selection needs columns; it does nothing in a presentational table.
 
 ### Selecting a subset of rows
 
@@ -41,7 +42,8 @@ protected readonly selectionConfig = { multiple: true, max: 500 };
 ### Bulk actions
 
 Project a `<bit-bulk-actions-bar>` inside the table. It shows the selected count, and its clear
-button clears the selection. See
+button clears the selection. Design is exploring a toolbar drawer for bulk actions that replaces the
+filter chips while rows are selected; the table doesn't have it yet. See
 [Bulk Actions Bar](?path=/docs/component-library-bulk-actions-bar--docs).
 
 ```html

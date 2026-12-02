@@ -1,9 +1,15 @@
 ## Content
 
-[confirm: no copy rules are documented yet. Draft:]
+### Every popover
 
-- Give the popover a short `title` in sentence case that names the topic, such as "Password
-  history".
-- Keep the body to a few sentences. If it needs headings or a long list, link to the help site
-  instead.
-- For coachmarks, start the body with what the user can do, not the feature's name.
+- Always set a `title`, one or two lines long, in sentence case.
+- Keep the body to one to three lines.
+- If a standard popover has a button, label it "Got it", "OK" or "Close".
+
+### Coachmarks
+
+- Keep the content simple.
+- Show a step counter written as "1 of 4".
+- Always include Back, Next and close actions, so users can leave the walkthrough at any time.
+- Label the buttons "Back" and "Next" on middle steps, and "Back" and "Close" on the last step.
+- [confirm: draft] Start the body with what the user can do, not the feature's name.

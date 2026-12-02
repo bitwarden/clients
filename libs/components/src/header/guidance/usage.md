@@ -3,7 +3,15 @@
 `bit-header` shows a page's title, an optional icon, and the controls and navigation that belong to
 that page. It renders the page's `<h1>`, so use exactly one per page. Clients usually wrap it in
 their own header component (`app-header` in web, `app-desktop-header` in desktop) and project
-content through that rather than using `bit-header` directly.
+content through that rather than using `bit-header` directly. The browser extension uses its own
+`popup-header` instead.
+
+### Responsive layout
+
+With the `VFO1Foundation` flag on, the header lays out by its own width, not the screen's. Page
+controls move below the title and subtitle, above the tabs, when the header is narrower than 672px.
+Design specifies this by screen width: less padding from 640px to 768px, and controls stacked at
+640px and below. The component doesn't do this yet.
 
 ### Content slots
 
@@ -71,3 +79,5 @@ only looks one level into control flow, so keep the branches flat; nesting them 
 Remove the `@else if` branch along with the flag. See
 [Feature Flags](?path=/docs/documentation-feature-flags--docs) for previewing stories in either
 state.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002014-26114)

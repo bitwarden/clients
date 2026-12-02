@@ -18,9 +18,11 @@ which makes the width table wrong.
 
 ### Select-all covers only the current page
 
-[confirm the reason: likely so select-all never picks rows the user can't see.] Whether the selection
-survives a page change is still open (CL-1402); record the decision and its reason here once Design
-decides. Raise it when a destructive bulk action could reach rows on other pages.
+Design specifies select-all toggles every row in the table, so this is the component's behavior, not
+a design rule. [confirm: reason. Likely: so select-all never picks rows the user can't see.]
+Whether the selection survives a page change is still open (CL-1402); record the decision and its
+reason here once Design decides. Raise it when a destructive bulk action could reach rows on other
+pages.
 
 ### No grouping with a paginator
 

@@ -1,16 +1,15 @@
 ## Why
 
-### One primary button per group
+### One primary button per view
 
-[confirm: reason not written down. Likely: a single primary makes the main action obvious; two
-compete. Assumes the page has one main purpose. Raise it when a screen genuinely has two equal
-actions.]
+A single filled button marks the user's ideal action. Raise it when a screen genuinely has two
+equal actions.
 
-### Danger only in settings
+### Danger only for irreversible actions
 
-[confirm: reason not written down. Likely: red buttons in everyday flows raise alarm and get
-ignored. Assumes destructive actions live in settings. Raise it when a destructive action belongs
-in a main flow, such as deleting an item.]
+[confirm: reason not written down. Likely: red buttons on everyday actions raise alarm and get
+ignored. Raise it when an action is destructive but can be undone, such as moving an item to the
+trash.]
 
 ### Primary first in content, last in headers
 

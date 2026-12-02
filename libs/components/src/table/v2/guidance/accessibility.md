@@ -3,10 +3,9 @@
 Sort buttons set `aria-sort` and `aria-pressed`, rows show a focus ring when anything inside is
 focused, and the selection checkboxes are labelled. What you're responsible for:
 
-- **Column headers.** Give every column a header. A column with no visible header, such as actions,
-  still needs screen reader text.
-- **Repeated row actions.** Label each one with its row: "Edit Netflix", not "Edit". This includes
-  `bitHoverReveal` actions, which stay focusable while hidden.
+- **Column headers.** Give every column except the selection checkbox a text header. A trailing
+  action column with no visible header still needs screen reader text: "Options".
+- **Repeated row actions.** Label each one with its row: "Edit Netflix", not "Edit".
 - **Cell structure.** Don't span data across cells.
 - **Checkbox labels.** If a row needs more context than the default checkbox label, override it in
   the cell template.

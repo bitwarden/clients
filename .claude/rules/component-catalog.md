@@ -33,7 +33,7 @@ component, and read its code comments and stories for how.
 
 - `button`: actions with a text label.
 - `icon-button`: an action shown as an icon only.
-- `link`: navigation inside text, and low-emphasis actions.
+- `link`: navigation, anchors and external resources. Actions that change the UI use a button.
 - `button-group`: lays out related buttons with consistent spacing.
 - `menu`: a list of actions or options opened from a trigger.
 - `async-actions`: `bitAction` / `bitSubmit` for buttons that start a server call.
@@ -47,9 +47,9 @@ component, and read its code comments and stories for how.
 - `select`: pick one value from a list in a form.
 - `checkbox`: an option saved with a form.
 - `form-control`: `bit-form-control` or `bit-form-control-card` around a checkbox or
-  `input[type=radio][bitRadio]`; `bit-radio-group` for radio buttons. No guidance yet.
-  `radio-button` (`bit-radio-button`) is deprecated.
-- `multi-select`: pick several values from a list in a form. No guidance yet.
+  `input[type=radio][bitRadio]`; `bit-radio-group` for radio buttons. Field vs card and radio
+  rules are in `form/guidance/usage.md`. `radio-button` (`bit-radio-button`) is deprecated.
+- `multi-select`: pick several values from a list in a form. See `select/guidance/usage.md`.
 - `switch`: an on/off setting that takes effect immediately.
 - `toggle-group`: a quick filter where exactly one option is active.
 - `search`: filter or search a page, list or table.
@@ -92,26 +92,27 @@ component, and read its code comments and stories for how.
 
 - `header`: a page's title, icon and page-level controls; renders the `<h1>`.
 - `layout`: the app shell (`bit-layout`) and main content area (`bit-page`). No guidance yet.
-- `anon-layout`: unauthenticated pages.
+- `anon-layout`: unauthenticated pages. Design marks it to be deprecated; no replacement exists yet.
 - `landing-layout`: full-screen landing pages with header, hero, card and footer. No guidance yet.
-- `bottom-navigation`: tab bar for the browser extension popup. No guidance yet.
+- `bottom-navigation`: tab bar for the browser extension popup.
 - `overflow-list`: a non-wrapping row that hides items that don't fit, for a "More" menu. No
   guidance yet.
-- `navigation`: side nav sections.
+- `navigation`: side nav sections; `side-nav.md` covers the side nav itself.
 - `breadcrumbs`: where the user is in a hierarchy.
 - `tabs`: content in the same context that doesn't need to be seen at once.
 - `stepper`: a long task split into ordered steps.
 - `section`: groups related content on a page.
 - `container`: caps content width.
-- `card/base-card`: the standard card surface; usually use `bit-card`.
+- `card`: groups related content and actions (`bit-card`, `bit-card-segmented`).
+- `card/base-card`: the card surface without padding, for content that sets its own.
 - `hover-reveal`: secondary actions shown on hover or focus.
 - `a11y`: router focus management.
 
 ## Content
 
 - `typography`: `bitTypography` text styles.
-- `icon`: `bwi-*` font icons. `svg`: multi-color illustrations. `icon-tile`: an icon in a colored
-  square.
+- `icon`: `bwi-*` font icons. `svg`: multi-color illustrations. `icon-tile`: a decorative icon in a
+  colored square.
 - `avatar`: a user profile.
 - `kbd`: a keyboard shortcut hint.
 - `copy-click`: `appCopyClick` copies a value to the clipboard on click. No guidance yet.

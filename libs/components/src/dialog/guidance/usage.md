@@ -14,3 +14,11 @@ and interrupt when overused.
 
 [confirm: when not to use a dialog. Draft: for feedback that doesn't need to block the user, use a
 toast or a callout.]
+
+### Backdrop clicks
+
+Clicking the backdrop closes the dialog. When the user has to complete an action before returning to
+the page, such as a confirmation, set `disableClose`. It also stops Esc from closing the dialog.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002269-66756),
+[drawer](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002269-66761)

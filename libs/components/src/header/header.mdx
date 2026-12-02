@@ -1,6 +1,7 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import accessibility from "./guidance/accessibility.md?raw";
+import content from "./guidance/content.md?raw";
 import pageHeading from "./guidance/page-heading.md?raw";
 import usage from "./guidance/usage.md?raw";
 import * as stories from "./header.stories";
@@ -58,5 +59,7 @@ import { HeaderComponent } from "@bitwarden/components";
 ### With secondary content
 
 <Canvas of={stories.WithSecondaryContent} />
+
+<Markdown>{content}</Markdown>
 
 <Markdown>{accessibility}</Markdown>

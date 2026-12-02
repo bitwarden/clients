@@ -6,7 +6,8 @@ accounts apart, such as a personal and a work account in the account switcher.
 ### Static
 
 By default the avatar isn't interactive and has no hover or focus states. Use it inside a larger
-element, such as a list item, table row or card, to tell accounts apart.
+element, such as a list item, table row or card, to tell accounts apart. Don't add a status berry to
+a static avatar.
 
 ### Interactive
 
@@ -25,11 +26,12 @@ Prefer palette colors over custom colors.
 
 ### Status
 
-Project a status [berry](?path=/docs/component-library-berry--docs) into the `status` slot, choosing
-the variant that fits the status. The avatar sizes it and places it in the top end corner.
+Show a status only on an interactive avatar. Project a status
+[berry](?path=/docs/component-library-berry--docs) into the `status` slot, choosing the variant that
+fits the status. The avatar sizes it and places it in the top end corner.
 
 ```html
-<bit-avatar text="Walt Walterson" size="2xl">
+<button type="button" bit-avatar text="Walt Walterson" size="2xl">
   <bit-berry
     slot="status"
     type="status"
@@ -37,5 +39,12 @@ the variant that fits the status. The avatar sizes it and places it in the top e
     role="img"
     [attr.aria-label]="'online' | i18n"
   ></bit-berry>
-</bit-avatar>
+</button>
 ```
+
+### Not built yet
+
+Design also has an image avatar and an avatar label (name and helper text beside the avatar). These
+are designed, not built yet.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=33595-27003)

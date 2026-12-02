@@ -20,3 +20,5 @@ side nav is collapsed.
   </bit-nav-section-empty>
 </bit-nav-section>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002069-42448)

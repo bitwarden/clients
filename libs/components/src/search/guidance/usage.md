@@ -1,7 +1,9 @@
 ## Usage
 
-Use `bit-search` to filter or search the content of a page, list or table. Bind it with `ngModel` or
-a form control. For a field that is part of a form, use a regular input in `bit-form-field`.
+Use `bit-search` to help users find content on a page, list or table by entering keywords or
+queries. Bind it with `ngModel` or a form control. Don't use a regular text input in place of a
+search field. For a form field that collects data rather than searching, use an input in
+`bit-form-field`.
 
 ### Not inside a form
 
@@ -16,3 +18,5 @@ the search is inside that dialog.
 
 Turn it on for one search per view. With two, both handle the shortcut and the last one to handle
 it takes focus.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001048-4366)

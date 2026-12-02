@@ -38,7 +38,13 @@ defaults. The full list is in `default-positions.ts`.
 `[spotlight]="true"` dims the page around the anchor, for guided tours. Only one spotlight shows at a
 time: opening a second closes the first.
 
+Clicking outside a spotlight popover or pressing Esc doesn't close it; its close button and your own
+buttons do. For a coachmark without `spotlight`, set `closeOnBackdropClick` to `false` so a click
+outside doesn't end the walkthrough.
+
 ### Spacing
 
 The popover adds even spacing above and below its content. If the last element inside has its own
 bottom margin, remove it.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001403-2367)

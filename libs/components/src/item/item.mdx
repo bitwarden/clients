@@ -1,6 +1,7 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import accessibility from "./guidance/accessibility.md?raw";
+import content from "./guidance/content.md?raw";
 import usage from "./guidance/usage.md?raw";
 import why from "./guidance/why.md?raw";
 import * as stories from "./item.stories";
@@ -56,6 +57,8 @@ import { ItemModule } from "@bitwarden/components";
 ### Virtual scrolling
 
 <Canvas of={stories.VirtualScrolling} />
+
+<Markdown>{content}</Markdown>
 
 <Markdown>{accessibility}</Markdown>
 

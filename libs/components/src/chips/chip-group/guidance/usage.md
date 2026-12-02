@@ -63,3 +63,5 @@ Set `size` on the group, not per chip. It applies to the `+N` chip too.
 
 Each chip can have its own `startIcon`. Use the same icon across chips that mean the same kind of
 thing, such as a set of shared folders, so the icon reads as a category marker.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=37549-50983)

@@ -2,9 +2,8 @@
 
 ### The only message in its container
 
-[confirm: reason not written down. Likely: the lockup is sized and centered to be the focus, and
-competing content dilutes the message. Raise it when a state needs to sit beside a related list or
-form.]
+The lockup is designed to be the primary focus of the content area it fills, standing alone as the
+sole message. Raise it when a state needs to sit beside a related list or form.
 
 ### Fixed `<h3>` title
 

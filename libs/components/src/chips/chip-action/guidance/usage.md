@@ -32,3 +32,5 @@ Large is the default. Use `small` only when the layout or design guidance calls 
 
 Labels truncate at `tw-max-w-52`. To change that limit, pass another `tw-max-w-*` class to
 `maxWidthClass`.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=37549-50983)

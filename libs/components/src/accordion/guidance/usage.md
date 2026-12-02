@@ -54,3 +54,5 @@ group that contains forms.
 - Nest an accordion inside another accordion.
 - Leave an open panel empty, unless it shows an intentional empty state.
 - Mix slot content types inconsistently within one group.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40000655-24727)

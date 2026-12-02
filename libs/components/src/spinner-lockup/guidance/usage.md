@@ -3,7 +3,10 @@
 Use a spinner lockup when a loading state needs a visible title or description next to the spinner.
 For a spinner on its own, use [spinner](?path=/docs/component-library-spinner--docs). For progress
 you can measure, use the
-[progress bar lockup](?path=/docs/component-library-progress-progress-bar-lockup--docs). [confirm]
+[progress bar lockup](?path=/docs/component-library-progress-progress-bar-lockup--docs).
+
+Use it for waits that may be long, or where what's happening may be unclear to the user. Explaining
+it sets expectations and makes the wait feel shorter.
 
 ### Layout
 
@@ -31,3 +34,5 @@ Both accept HTML for emphasis and formatting.
   <span slot="description">This may take a minute.</span>
 </bit-spinner-lockup>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001375-412)

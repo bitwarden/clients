@@ -2,6 +2,7 @@ import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/bl
 
 import accessibility from "./guidance/accessibility.md?raw";
 import columns from "./guidance/columns.md?raw";
+import content from "./guidance/content.md?raw";
 import filters from "./guidance/filters.md?raw";
 import listPresentation from "./guidance/list-presentation.md?raw";
 import pagination from "./guidance/pagination.md?raw";
@@ -24,10 +25,6 @@ import * as stories from "./table-v2.stories";
 ### Mixed column widths
 
 <Canvas of={stories.ColumnSizing} />
-
-### Hover-revealed actions
-
-<Canvas of={stories.HoverReveal} />
 
 ### Form controls in rows
 
@@ -80,6 +77,8 @@ import * as stories from "./table-v2.stories";
 <Markdown>{listPresentation}</Markdown>
 
 <Markdown>{scrolling}</Markdown>
+
+<Markdown>{content}</Markdown>
 
 <Markdown>{accessibility}</Markdown>
 

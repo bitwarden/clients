@@ -26,3 +26,5 @@ Large is the default. Use `small` only when the layout or design guidance calls 
 ### Icons
 
 Use `startIcon` with a `bwi-*` name to add visual context, such as `bwi-user` or `bwi-folder`.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=37549-50983)

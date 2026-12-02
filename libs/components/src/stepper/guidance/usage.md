@@ -29,3 +29,6 @@ is `completed`. Earlier steps can't be selected from their headers.
 
 The stepper is vertical by default. A `horizontal` stepper switches to vertical when its container is
 too narrow for its steps.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002242-37079).
+The design there is an update that isn't built yet.
