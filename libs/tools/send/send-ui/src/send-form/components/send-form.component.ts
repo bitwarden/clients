@@ -21,6 +21,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
@@ -131,7 +132,7 @@ export class SendFormComponent implements AfterViewInit {
     toObservable(this.sendFormService.originalSendView),
     this.accountService.activeAccount$.pipe(
       getUserId,
-      switchMap((userId) => this.cipherService.cipherViews$(userId)),
+      switchMap((userId) => this.cipherService.cipherViews$(userId).pipe(filterOutNullish())),
     ),
   ]).pipe(
     map(([sendView, cipherViews]) => {
