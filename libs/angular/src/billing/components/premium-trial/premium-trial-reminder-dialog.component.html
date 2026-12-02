@@ -1,9 +1,10 @@
-<bit-dialog [title]="'premiumTrialReminderTitle' | i18n: data.daysRemaining">
-  <div bitDialogContent>
-    <p bitTypography="body1" class="tw-m-0" data-testid="premium-trial-reminder-body">
-      {{ "premiumTrialReminderBody" | i18n }}
-    </p>
-  </div>
+<bit-simple-dialog>
+  <span bitDialogTitle data-testid="premium-trial-reminder-title">
+    {{ "premiumTrialReminderTitle" | i18n: data.daysRemaining }}
+  </span>
+  <span bitDialogContent data-testid="premium-trial-reminder-body">
+    {{ "premiumTrialReminderBody" | i18n }}
+  </span>
   <ng-container bitDialogFooter>
     <button
       type="button"
@@ -24,4 +25,4 @@
       {{ "notNow" | i18n }}
     </button>
   </ng-container>
-</bit-dialog>
+</bit-simple-dialog>
