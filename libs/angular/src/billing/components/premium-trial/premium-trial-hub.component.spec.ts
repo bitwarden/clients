@@ -280,11 +280,16 @@ describe("PremiumTrialHubComponent", () => {
       expect(byTestId("premium-trial-hub-complete-count").nativeElement.textContent).toContain(
         "premiumTrialFeaturesComplete:3:3",
       );
-      const toggle = byTestId("premium-trial-hub-top-features-toggle").nativeElement;
+      const toggle = byTestId(
+        "premium-trial-hub-top-features-accordion",
+      ).nativeElement.querySelector("button");
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(
-        fixture.nativeElement.querySelector("#premium-trial-hub-top-features").classList,
-      ).toContain("tw-hidden");
+        fixture.nativeElement
+          .querySelector("#premium-trial-hub-top-features")
+          .closest("[data-accordion-content]")
+          .hasAttribute("inert"),
+      ).toBe(true);
     });
 
     it("counts against the features offered when Health is left out", async () => {
@@ -301,14 +306,19 @@ describe("PremiumTrialHubComponent", () => {
       topFeatures$.next([tried(health), tried(share), tried(send)]);
       await render();
 
-      const toggle = byTestId("premium-trial-hub-top-features-toggle").nativeElement;
+      const toggle = byTestId(
+        "premium-trial-hub-top-features-accordion",
+      ).nativeElement.querySelector("button");
       toggle.click();
       fixture.detectChanges();
 
       expect(toggle.getAttribute("aria-expanded")).toBe("true");
       expect(
-        fixture.nativeElement.querySelector("#premium-trial-hub-top-features").classList,
-      ).not.toContain("tw-hidden");
+        fixture.nativeElement
+          .querySelector("#premium-trial-hub-top-features")
+          .closest("[data-accordion-content]")
+          .hasAttribute("inert"),
+      ).toBe(false);
     });
 
     it("replaces what else is included with more to explore once all are tried", async () => {
@@ -374,15 +384,20 @@ describe("PremiumTrialHubComponent", () => {
       topFeatures$.next([tried(health), tried(share), tried(send)]);
       await render();
 
-      const toggle = byTestId("premium-trial-hub-explore-more-toggle").nativeElement;
+      const toggle = byTestId(
+        "premium-trial-hub-explore-more-accordion",
+      ).nativeElement.querySelector("button");
       expect(toggle.getAttribute("aria-expanded")).toBe("true");
       toggle.click();
       fixture.detectChanges();
 
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(
-        fixture.nativeElement.querySelector("#premium-trial-hub-explore-more").classList,
-      ).toContain("tw-hidden");
+        fixture.nativeElement
+          .querySelector("#premium-trial-hub-explore-more")
+          .closest("[data-accordion-content]")
+          .hasAttribute("inert"),
+      ).toBe(true);
     });
   });
 });
