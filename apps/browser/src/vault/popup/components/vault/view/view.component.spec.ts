@@ -252,7 +252,6 @@ describe("ViewComponent", () => {
           provide: BillingAccountProfileStateService,
           useValue: {
             hasPremiumFromAnySource$: jest.fn().mockReturnValue(of(false)),
-            hasPremiumFromPaidOrOrganization$: jest.fn().mockReturnValue(of(false)),
           },
         },
         {

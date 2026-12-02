@@ -152,7 +152,6 @@ const mockSubscriberBillingClient: Partial<SubscriberBillingClient> = {
 const mockBillingAccountProfileStateService = {
   hasPremiumPersonally$: () => of(false),
   hasPremiumFromAnySource$: () => of(false),
-  hasPremiumFromPaidOrOrganization$: () => of(false),
 };
 const mockPremiumOrgUpgradeService = {
   SubscriptionTierIdFromProductTier: () => "families",
