@@ -17,6 +17,7 @@ import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-
 import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
 import { SetInitialPasswordService } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.service.abstraction";
 import { RegistrationFinishService as RegistrationFinishServiceAbstraction } from "@bitwarden/angular/auth/registration";
+import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
 import { PremiumInterestStateService } from "@bitwarden/angular/billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
 import {
@@ -173,6 +174,7 @@ import {
   VFO1_VAULT_LIST_STEP,
   VFO1_WALKTHROUGH_STEPS,
 } from "@bitwarden/vault";
+import { WebPremiumTrialHubFeatures } from "@bitwarden/web-vault/app/billing/services/web-premium-trial-hub-features";
 import { WebPremiumUpgradeNudgeService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-nudge.service";
 import { WebVaultPremiumUpgradePromptService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-prompt.service";
 import { OrganizationOptionsComponent } from "@bitwarden/web-vault/app/vault/individual-vault/vault-filter/components/organization-options.component";
@@ -557,6 +559,12 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: VAULT_NAV_ORGANIZATION_OPTIONS,
     useValue: OrganizationOptionsComponent,
+  }),
+  // The trial chip opens the hub outside any page, so the hub's features are provided app-wide.
+  safeProvider({
+    provide: PremiumTrialHubFeatures,
+    useClass: WebPremiumTrialHubFeatures,
+    deps: [],
   }),
   safeProvider({
     provide: PremiumUpgradePromptService,
