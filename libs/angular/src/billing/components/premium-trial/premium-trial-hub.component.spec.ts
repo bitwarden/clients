@@ -193,6 +193,14 @@ describe("PremiumTrialHubComponent", () => {
     expect(alsoIncluded).toContain("premiumTrialArchive");
   });
 
+  it("says what happens when the trial ends", async () => {
+    await render();
+
+    expect(byTestId("premium-trial-hub-trial-end-note").nativeElement.textContent).toContain(
+      "premiumTrialHubTrialEndNote",
+    );
+  });
+
   it("offers only the features the host app supplies", async () => {
     // A client leaves out features its user cannot open, such as Health in the extension.
     topFeatures$.next([share, send]);
