@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -22,7 +21,6 @@ import { EncryptService } from "@bitwarden/legacy-crypto";
 import { LockService } from "@bitwarden/unlock";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 
-import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { HeaderModule } from "../../layouts/header/header.module";
 
 import { FreeBitwardenFamiliesComponent } from "./free-bitwarden-families.component";
@@ -86,9 +84,6 @@ export default {
         { provide: AvatarService, useValue: mockAvatarService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

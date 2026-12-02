@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -9,8 +8,6 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { SelfHostedPremiumComponent } from "./self-hosted-premium.component";
 
@@ -48,9 +45,6 @@ export default {
         { provide: EnvironmentService, useValue: mockEnvironmentService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta<SelfHostedPremiumComponent>;

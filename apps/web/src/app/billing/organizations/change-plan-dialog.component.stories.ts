@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -26,7 +25,6 @@ import { Cart } from "@bitwarden/pricing";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
-import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { BillingNotificationService } from "../services/billing-notification.service";
 import { InvoicePreviewService } from "../services/invoice-preview.service";
 
@@ -239,9 +237,6 @@ export default {
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

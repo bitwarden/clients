@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -16,7 +15,6 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
-import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { PremiumOrgUpgradeService } from "../individual/upgrade/premium-org-upgrade-payment/services/premium-org-upgrade.service";
 import { InvoicePreviewService } from "../services/invoice-preview.service";
 import { SubscriptionDiscountService } from "../services/subscription-discount.service";
@@ -188,9 +186,6 @@ export default {
         { provide: ConfigService, useValue: mockConfigService },
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

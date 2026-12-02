@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -24,7 +23,6 @@ import {
   EnterPaymentMethodComponent,
 } from "@bitwarden/web-vault/app/billing/payment/components";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { SharedModule } from "../../../shared";
 import { BraintreeService, StripeService } from "../../services";
 import { BillingNotificationService } from "../../services/billing-notification.service";
@@ -154,9 +152,6 @@ export default {
         { provide: StripeService, useValue: mockStripeService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;
