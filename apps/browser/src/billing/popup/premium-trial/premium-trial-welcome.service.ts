@@ -1,6 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
+import { PREMIUM_TRIAL_REMINDER_DAYS } from "@bitwarden/angular/billing/components/premium-trial";
 import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
@@ -35,7 +36,8 @@ export class PremiumTrialWelcomeService {
   private readonly stateProvider = inject(StateProvider);
 
   /**
-   * Opens the welcome if the user is in a running trial and has not seen it on this device.
+   * Opens the welcome if the user is in a running trial that is not in its last days, and has
+   * not seen it on this device.
    *
    * @returns `undefined` when the welcome was not opened; otherwise what the user chose, or `null`
    * when they closed it without choosing.
@@ -45,6 +47,13 @@ export class PremiumTrialWelcomeService {
       this.billingAccountProfileStateService.premiumTrial$(userId),
     );
     if (trial?.status !== PremiumTrialStatus.Active) {
+      return undefined;
+    }
+    // In the trial's last days the user is told it is ending. "We've unlocked Premium for your
+    // first 30 days" on top of that would contradict it, so the welcome is not shown that late.
+    // This is reached when the trial is turned on for an account part-way through one, or on a
+    // new install late in the trial.
+    if (trial.daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS) {
       return undefined;
     }
 
