@@ -164,6 +164,7 @@ describe("PremiumTrialHubComponent", () => {
     expect(card.tagName).toBe("BIT-CARD-SEGMENTED");
     expect(card.querySelector("h3").textContent).toContain("premiumTrialTopFeatures");
     expect(card.querySelectorAll("bit-item").length).toBe(3);
+    expect(card.querySelectorAll('[role="list"] > bit-item[role="listitem"]').length).toBe(3);
     expect(byTestId("premium-trial-hub-top-features-accordion")).toBeNull();
   });
 
@@ -300,6 +301,16 @@ describe("PremiumTrialHubComponent", () => {
       await render();
 
       expect(byTestId("premium-trial-hub-top-features-card")).toBeNull();
+      expect(
+        fixture.nativeElement.querySelectorAll(
+          '#premium-trial-hub-top-features[role="list"] > bit-item[role="listitem"]',
+        ).length,
+      ).toBe(3);
+      expect(
+        fixture.nativeElement.querySelectorAll(
+          '#premium-trial-hub-explore-more[role="list"] > bit-item[role="listitem"]',
+        ).length,
+      ).toBe(explore.length);
       expect(byTestId("premium-trial-hub-complete-count").nativeElement.textContent).toContain(
         "premiumTrialFeaturesComplete:3:3",
       );
