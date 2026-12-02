@@ -110,9 +110,12 @@ describe("DefaultSdkService", () => {
     environmentService.environment$ = new BehaviorSubject(mock<Environment>());
   });
 
-  /** The rollout flag is captured on first use, so stub it before creating the service. */
-  function createService(): DefaultSdkService {
-    return new DefaultSdkService(
+  /**
+   * The rollout flag is captured on first use, so stub it before creating the service. Calls
+   * `init` like app startup does, unless told not to.
+   */
+  function createService({ init = true }: { init?: boolean } = {}): DefaultSdkService {
+    const created = new DefaultSdkService(
       sdkClientFactory,
       environmentService,
       platformUtilsService,
@@ -129,6 +132,10 @@ describe("DefaultSdkService", () => {
       logService,
       () => tokenService,
     );
+    if (init) {
+      created.init();
+    }
+    return created;
   }
 
   describe("client$ without BW user", () => {
@@ -424,6 +431,42 @@ describe("DefaultSdkService", () => {
 
     it("defaults the flag to off", () => {
       expect(DefaultFeatureFlagValue[FeatureFlag.PM31844_LongLivedSdkClient]).toBe(false);
+    });
+
+    describe("init", () => {
+      it("creates no clients and watches no tokens until it is called", async () => {
+        service = createService({ init: false });
+        await settle();
+
+        expect(tokenService.hasAccessToken$).not.toHaveBeenCalled();
+        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+
+        service.init();
+        await settle();
+
+        expect(tokenService.hasAccessToken$).toHaveBeenCalledWith(userId);
+        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
+      });
+
+      it("lets an unlock that started before it finish once it is called", async () => {
+        service = createService({ init: false });
+
+        const unlock = service.unlock(userId, unlockRequest);
+        await settle();
+        expect(unlockClient.unlock).not.toHaveBeenCalled();
+        service.init();
+
+        await expect(unlock).resolves.toBe(await firstValueFrom(service.userClient$(userId)));
+      });
+
+      it("watches each account once when called twice", async () => {
+        service = createService();
+        service.init();
+        await settle();
+
+        expect(tokenService.hasAccessToken$).toHaveBeenCalledTimes(1);
+        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe("userClient$", () => {

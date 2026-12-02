@@ -7,6 +7,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService as LogServiceAbstraction } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { MigrationRunner } from "@bitwarden/common/platform/services/migration-runner";
 import { limitPerformanceMeasurements } from "@bitwarden/logging";
@@ -37,6 +38,7 @@ export class InitService {
     private readonly unlockService: ForegroundUnlockService,
     private readonly ipcService: IpcService,
     @Inject(DOCUMENT) private document: Document,
+    private readonly sdkService: SdkService,
   ) {}
 
   init() {
@@ -49,6 +51,7 @@ export class InitService {
         BrowserBackground: { id: "Own" },
       });
       await this.migrationRunner.waitForCompletion(); // Browser background is responsible for migrations
+      this.sdkService.init();
       await this.i18nService.init();
       this.twoFactorService.init();
       await this.viewCacheService.init();
