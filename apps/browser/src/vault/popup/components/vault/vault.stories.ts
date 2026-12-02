@@ -78,7 +78,7 @@ import {
 } from "@bitwarden/components";
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
-import { featureFlagModes } from "@bitwarden/storybook";
+import { enabledFlags, featureFlagModes } from "@bitwarden/storybook";
 import {
   CoachmarkService,
   PasswordRepromptService,
@@ -94,6 +94,7 @@ import {
 } from "../../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
+import { PopupWidthOptions } from "../../../../platform/browser/browser-popup-utils";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
@@ -1054,12 +1055,46 @@ export const EmptyVault: Story = buildStory({ emptyVault: true });
  */
 export const EmptyVaultInPremiumTrial: Story = buildStory({ emptyVault: true, premiumTrial: true });
 
-/** The same user after closing the trial welcome without choosing: a popover points at the chip. */
-export const EmptyVaultAfterPremiumTrialWelcome: Story = buildStory({
+/**
+ * Fills the viewport's width, as the popup's page does, with Storybook's own padding taken off. A
+ * popover is placed against the viewport's edges, not against a frame drawn on the page, so a
+ * story that opens one has to be the width of the popup it stands for.
+ */
+const popupViewportFrame = componentWrapperDecorator(
+  (story) =>
+    `<div class="-tw-mx-5 tw-flex tw-flex-col" style="height: 600px">
+       <div class="tw-flex tw-flex-col tw-flex-1 tw-min-h-0 [&>app-vault]:tw-flex-1 [&>app-vault]:tw-min-h-0">${story}</div>
+     </div>`,
+);
+
+const AFTER_PREMIUM_TRIAL_WELCOME: StoryArgs = {
   emptyVault: true,
   premiumTrial: true,
   premiumTrialWelcomeClosed: true,
-});
+};
+
+/**
+ * The same user after closing the trial welcome without choosing: a popover opens below the chip
+ * and points up at it. Snapshotted at the popup's default and narrow widths, with the flag off:
+ * the trial's pieces are not in the redesigned vault.
+ */
+export const EmptyVaultAfterPremiumTrialWelcome: Story = {
+  decorators: [
+    applicationConfig({ providers: buildProviders(AFTER_PREMIUM_TRIAL_WELCOME) }),
+    popupViewportFrame,
+  ],
+  render: () => ({ template: `<app-vault></app-vault>` }),
+  parameters: {
+    chromatic: {
+      modes: {
+        "flag off": { disable: true },
+        "flag on": { disable: true },
+        "popup 480": { ...enabledFlags(), viewport: PopupWidthOptions.default },
+        "popup 380": { ...enabledFlags(), viewport: PopupWidthOptions.narrow },
+      },
+    },
+  },
+};
 
 /** A search term is active and matched nothing. With the flag on the table stays mounted. */
 export const NoSearchResults: Story = buildStory({
