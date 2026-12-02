@@ -157,6 +157,28 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
+  it("groups the top features in one card under their heading", async () => {
+    await render();
+
+    const card = byTestId("premium-trial-hub-top-features-card").nativeElement;
+    expect(card.tagName).toBe("BIT-CARD-SEGMENTED");
+    expect(card.querySelector("h3").textContent).toContain("premiumTrialTopFeatures");
+    expect(card.querySelectorAll("bit-item").length).toBe(3);
+    expect(byTestId("premium-trial-hub-top-features-accordion")).toBeNull();
+  });
+
+  it("shows an icon tile in the header and beside each feature also included", async () => {
+    await render();
+
+    expect(
+      fixture.nativeElement.querySelector("bit-icon-tile[bitDialogHeaderStart]"),
+    ).not.toBeNull();
+    expect(
+      byTestId("premium-trial-hub-also-included").nativeElement.querySelectorAll("bit-icon-tile")
+        .length,
+    ).toBe(4);
+  });
+
   it("lists the three top features and what else is included", async () => {
     await render();
 
@@ -277,6 +299,7 @@ describe("PremiumTrialHubComponent", () => {
 
       await render();
 
+      expect(byTestId("premium-trial-hub-top-features-card")).toBeNull();
       expect(byTestId("premium-trial-hub-complete-count").nativeElement.textContent).toContain(
         "premiumTrialFeaturesComplete:3:3",
       );
