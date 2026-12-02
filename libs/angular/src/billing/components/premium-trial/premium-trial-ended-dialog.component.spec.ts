@@ -1,16 +1,6 @@
-// IntersectionObserver is not available in JSDOM; mock it so DialogComponent scroll detection does not throw.
-Object.defineProperty(window, "IntersectionObserver", {
-  writable: true,
-  configurable: true,
-  value: jest.fn().mockImplementation(() => ({
-    observe: jest.fn(),
-    unobserve: jest.fn(),
-    disconnect: jest.fn(),
-  })),
-});
-
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
@@ -69,6 +59,8 @@ describe("PremiumTrialEndedDialogComponent", () => {
     await TestBed.configureTestingModule({
       imports: [PremiumTrialEndedDialogComponent],
       providers: [
+        // The simple dialog fades in.
+        provideNoopAnimations(),
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         { provide: BillingApiServiceAbstraction, useValue: billingApiService },
         { provide: CipherService, useValue: { cipherViews$: () => ciphers$ } },

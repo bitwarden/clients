@@ -1,9 +1,10 @@
-<bit-dialog [title]="'premiumTrialEndedTitle' | i18n">
-  <div bitDialogContent>
+<bit-simple-dialog hideIcon>
+  <span bitDialogTitle class="tw-block tw-text-start">{{ "premiumTrialEndedTitle" | i18n }}</span>
+  <div bitDialogContent class="tw-text-start">
     <p bitTypography="body1" class="tw-mt-0 tw-mb-4" data-testid="premium-trial-ended-body">
       {{ "premiumTrialEndedBody" | i18n }}
     </p>
-    <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialEndedLoseAccess" | i18n }}</h3>
+    <h2 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialEndedLoseAccess" | i18n }}</h2>
     <ul
       class="tw-list-none tw-p-0 tw-m-0 tw-grid tw-grid-flow-col tw-grid-rows-3 tw-grid-cols-2 tw-gap-2"
       data-testid="premium-trial-ended-lost-features"
@@ -15,16 +16,6 @@
         </li>
       }
     </ul>
-    @if (verificationCodesWarning(); as warning) {
-      <p
-        bitTypography="helper"
-        class="tw-text-danger tw-mt-4 tw-mb-0 tw-flex tw-items-center tw-gap-2"
-        data-testid="premium-trial-ended-totp-warning"
-      >
-        <bit-icon name="bwi-error"></bit-icon>
-        {{ warning }}
-      </p>
-    }
   </div>
   <ng-container bitDialogFooter>
     <button
@@ -45,5 +36,15 @@
     >
       {{ "premiumTrialEndedDowngrade" | i18n }}
     </button>
+    @if (verificationCodesWarning(); as warning) {
+      <p
+        bitTypography="helper"
+        class="tw-text-danger tw-mt-2 tw-mb-0 tw-flex tw-items-center tw-justify-center tw-gap-2"
+        data-testid="premium-trial-ended-totp-warning"
+      >
+        <bit-icon name="bwi-error"></bit-icon>
+        {{ warning }}
+      </p>
+    }
   </ng-container>
-</bit-dialog>
+</bit-simple-dialog>
