@@ -13,7 +13,7 @@ import {
 import { ObservableTracker } from "../../../../spec";
 import { OrganizationId, UserId } from "../../../types/guid";
 import { LogService } from "../../abstractions/log.service";
-import { UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
+import { SdkClientLockedError, UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
 
 import { UserClient } from "./user-client";
@@ -318,13 +318,15 @@ describe("UserClient", () => {
       expect(tracker.emissions).toEqual([true]);
     });
 
-    it("does nothing on a locked client, even with no organization keys", async () => {
+    it("rejects with SdkClientLockedError on a locked client, even with no organization keys", async () => {
       const user = await createLocked();
+      const tracker = new ObservableTracker(user.ready$);
 
-      await user.setOrgKeys({});
+      await expect(user.setOrgKeys({})).rejects.toThrow(SdkClientLockedError);
 
       expect(user.kind).toBe("locked");
       expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
+      expect(tracker.emissions).toEqual([false]);
     });
 
     it("leaves the client locked and not ready when a lock lands between unlock and setOrgKeys", async () => {
@@ -332,7 +334,7 @@ describe("UserClient", () => {
       await user.unlock(request);
       await user.lock();
 
-      await user.setOrgKeys({});
+      await expect(user.setOrgKeys({})).rejects.toThrow(SdkClientLockedError);
 
       expect(user.kind).toBe("locked");
       await expect(firstValueFrom(user.ready$)).resolves.toBe(false);
