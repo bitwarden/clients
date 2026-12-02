@@ -8,8 +8,9 @@ verification), not the specific files or fix approaches.
 > **Note on the fix approaches below.** This triage predates rules 1, 2 and 5 in SKILL.md. It
 > reaches for `!` (definite assignment) as its default remedy and in one place widens a
 > component's own field to `| null`. **SKILL.md's rules win.** Prefer a property-bag constructor
-> or a real initializer over `!`, and keep `| null` to external API boundaries. The value here is
-> the triage _structure_, not these remedies.
+> or a real initializer over `!`, and keep `| null` to external API boundaries. Ticket 3 is also
+> built around converting existing enums — rule 6 now says to leave those alone and file a
+> separate ticket. The value here is the triage _structure_, not these remedies.
 
 ---
 

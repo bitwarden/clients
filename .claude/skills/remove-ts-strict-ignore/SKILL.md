@@ -65,8 +65,13 @@ These are settled project preferences. Do not re-litigate them per file.
    `new Foo()` breaks. That is often the correct direction, but fix the call sites properly
    (real data, or a shared test factory); never paper over them with `as unknown as T`.
 
-6. **No new TypeScript enums** (ADR-0025). If a file under migration has enums, convert to const
-   objects with type aliases.
+6. **No new TypeScript enums** (ADR-0025) — but leave pre-existing ones alone. Removing a
+   suppression surfaces no enum diagnostic: enums are enforced by the
+   `@bitwarden/platform/no-enums` lint rule, and the repo grandfathers existing ones with
+   `// eslint-disable-next-line @bitwarden/platform/no-enums` (75 files currently do). Converting
+   one is unrelated refactoring that cuts against the prime directive — a numeric enum loses
+   reverse mapping (`Enum[0]`) and changes its `Object.values` shape. File a separate ticket if a
+   conversion is wanted.
 
 Note that rules 1–3 and 5 pull in different directions on any given field. When the right shape is
 genuinely ambiguous — especially on a widely-constructed domain model — **ask rather than guess.**
@@ -161,12 +166,16 @@ fixes into a ts-strict PR.
 ```bash
 npx tsc-strict                        # no strict type errors (NOT plain tsc)
 npx nx lint <project>                 # no new lint errors
-npx nx test <project> --testFile=<path>   # affected specs
+npx nx test <project> --testFile=<path>   # apps: web, browser, desktop
+npx nx test <project> -- <path>           # libs: args pass through to jest
 ```
 
-Substitute the nx project that owns the files you changed — `web`, `browser`, `desktop`,
-`@bitwarden/common`, `@bitwarden/admin-console`, and so on. Run `npx nx show projects` if unsure.
-A model change in `libs/` usually requires verifying the consuming client too.
+Substitute the nx project that owns the files you changed; run `npx nx show projects` if unsure.
+Note the two test forms: app projects (`web`, `browser`, `desktop`) use the `@nx/jest:jest`
+executor, which accepts `--testFile`. Library projects (`@bitwarden/common`,
+`@bitwarden/admin-console`, …) use `nx:run-script` delegating to bare Jest, which has no such
+flag — pass the path after `--` instead. A model change in `libs/` usually requires verifying the
+consuming client too.
 
 Then re-read the diff specifically hunting for behavior changes:
 
