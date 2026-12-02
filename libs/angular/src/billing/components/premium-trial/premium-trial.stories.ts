@@ -93,6 +93,8 @@ const i18n = () =>
       "Day __$1__ of __$2__ · Your access to Premium features will end in 1 day.",
     gotIt: "Got it",
     notNow: "Not now",
+    premiumTrialHubTrialEndNote:
+      "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
   });
 
