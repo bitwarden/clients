@@ -249,13 +249,15 @@ export class PremiumTrialEndPromptService {
     acknowledged: boolean | null,
     firstShown: number | null,
   ): boolean {
-    return (
-      trial?.status === PremiumTrialStatus.Ended &&
-      !acknowledged &&
-      Date.now() < trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS * MS_PER_DAY &&
+    if (trial?.status !== PremiumTrialStatus.Ended || acknowledged) {
+      return false;
+    }
+    if (firstShown == null) {
       // Not yet shown on this client: still pending, as long as the trial ended recently enough.
-      (firstShown == null || Date.now() < firstShown + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY)
-    );
+      return Date.now() < trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS * MS_PER_DAY;
+    }
+    // Once shown, the user has the full window from then, whenever the trial ended.
+    return Date.now() < firstShown + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY;
   }
 
   private acknowledgedState(userId: UserId) {
