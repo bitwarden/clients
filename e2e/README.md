@@ -1,24 +1,64 @@
 # E2e
 
-Playwright end-to-end suites for the web, browser extension and desktop clients, plus a
-`shared` suite, which can run tests involving multiple clients at the same time.
+End-to-end suites for the web, browser extension and desktop clients, plus a `shared` suite,
+which can run tests involving multiple clients at the same time. All of them run on
+[WebdriverIO](https://webdriver.io) with Mocha: the web and browser suites drive Chrome (and
+Firefox for the extension), the desktop suite drives Electron through `@wdio/electron-service`.
 
-Install the browser once:
+## Setup
+
+Node 24, as in `.nvmrc`, and `npm ci` at the repo root. WebdriverIO and its packages are
+pinned to 9.x: the stable `@wdio/electron-service` 10.4.1 bundles WebdriverIO 9, and only its
+`11.0.0-next` prerelease supports WebdriverIO 10.
+
+WebdriverIO uses the installed Chrome and Firefox, downloading a browser only if none is found, and
+downloads the matching drivers on first use into `WEBDRIVER_CACHE_DIR` or the system temp
+directory. Nothing to install by hand.
 
 ```
-npx playwright install chromium
+npm run test:e2e:web             # webpack dev server + headless Chrome
+npm run test:e2e:browser         # builds the Chrome and Firefox extensions, runs both
+npm run test:e2e:browser:chrome  # builds the Chrome extension, installs it over BiDi
+npm run test:e2e:browser:firefox # builds the Firefox extension, installs it over BiDi
+npm run test:e2e:desktop         # builds the native module and the dev app, launches it
+npm run test:e2e:shared          # extension + desktop, and web + extension
+npm run test:e2e:all             # web, browser, desktop, shared, sequentially
 ```
 
+Each script runs `wdio run wdio.<suite>.conf.ts` in `e2e/`. Extra arguments pass through:
+
 ```
-npm run test:e2e:web       # webpack dev server + chromium
-npm run test:e2e:browser   # builds the chrome extension, loads it unpacked
-npm run test:e2e:desktop   # builds electron main/renderer/preload, launches the app
-npm run test:e2e:shared    # web + extension, extension + desktop, e.g. shared unlock
-npm run test:e2e:all       # all four, sequentially
+npm run test:e2e:web -- --spec tests/web/passkey.e2e.ts --mochaOpts.grep "<title>"
 ```
 
-Failing tests keep a video and a trace (`npx playwright show-trace <trace.zip>`).
-Set `E2E_VIDEO=1` to record every test; both land in `e2e/test-results/<test>/`.
+Client builds are not redone by `wdio` itself; to rerun without rebuilding, run it directly,
+e.g. `cd e2e && npx wdio run wdio.browser.conf.ts`.
+
+### Firefox
+
+Firefox runs in the browser suite only. `BROWSERS` picks the browsers (`chrome`, `firefox`,
+comma-separated; default both), which is what the `:chrome` and `:firefox` scripts set.
+
+Every extension build lands in `apps/browser/build`, so the Firefox build is moved to
+`.debug/e2e/browser-build-firefox` (`npm run stash:firefox-build --workspace @bitwarden/e2e`)
+before Chrome builds over it. Running `test:e2e:browser:firefox` leaves `apps/browser/build`
+empty: rebuild Chrome (`npm run build:prod:chrome --workspace @bitwarden/browser`) before
+running Chrome tests directly. Geckodriver runs with `allowSystemAccess`, without which
+recent Firefox refuses to open the extension's popup page.
+
+The web, browser and desktop suites record a trace with `@wdio/devtools-service` (trace mode)
+and keep it only for failing tests, as their only failure artifact. It holds the commands, console,
+network requests, screenshots and DOM changes, and is written to
+`e2e/test-results/<spec>-<test>-<browser>-<id>/trace.zip`. A hook that fails before its test
+starts has no test to attach to, so its trace is the whole session's,
+`e2e/test-results/trace-<session id>.zip`. Open either with `npx show-trace <path>`.
+
+The `shared` suite has no trace: a multiremote session gets none per test. Instead, a failing test
+keeps a screenshot, the page source and the console log of each instance in
+`e2e/test-results/<spec>/<test>/`, prefixed with the instance (`extension-screenshot.png`,
+`extension-page.html`, `extension-console.log`, and the same with `desktop-`). An instance that
+cannot be captured, for example because its window closed, leaves a `capture-error.txt` instead.
+A failing hook gets no manual capture. There is no video.
 
 ## Credentials
 
@@ -65,8 +105,8 @@ cd util/SeederApi && dotnet run   # http://localhost:5047
 
 Tests that seed are skipped, not failed, when no `[seeder]` account is configured, and when
 a deployed vault is paired with a local SeederApi. With an account configured, the SeederApi
-must be running: every test importing `test` from `src/seeder/fixtures.ts` fails without it,
-including ones that seed nothing.
+must be running: every test in a suite that calls `usePlay()` from `src/seeder/fixtures.ts`
+fails without it, including ones that seed nothing.
 
 It takes a basic-auth account from its `seederSettings:accounts`. Give the suite the same one
 in a `[seeder]` section:
@@ -92,18 +132,24 @@ tracks it too. Add `"testPlayIdTrackingEnabled": true` to `globalSettings` in th
 `dev/secrets.json`, rerun `dev/setup_secrets.ps1`, and restart Api and Identity. The SeederApi
 enables it on its own.
 
-Import `test` from `src/seeder/fixtures.ts`, which adds a `play` fixture holding the test's
-data, and `newPage` for a second user's page:
+In a `describe`, call `useFreshSession()` from `src/web/fixtures.ts`, then `usePlay()` from
+`src/seeder/fixtures.ts`. It returns a handle whose `play` holds the test's data, and whose
+`newBrowser()` opens a second browser, e.g. for a second user:
 
 ```ts
-const user = await play.scene(
-  new SingleUserScene({ email: "user@example.com", password: randomUUID() }),
-);
-await logInToWebVault(page, seededAccount(user));
+useFreshSession();
+const seeding = usePlay();
+
+it("...", async () => {
+  const user = await seeding.play.scene(
+    new SingleUserScene({ email: "user@example.com", password: randomUUID() }),
+  );
+  await logInToWebVault(browser, seededAccount(user));
+});
 ```
 
 The server mangles unique values such as emails; `scene.mangle("user@example.com")` returns the
-stored one. Everything a play seeds, and with tracking on everything its pages create through
+stored one. Everything a play seeds, and with tracking on everything its browsers create through
 the client, is deleted when the test ends. `E2E_KEEP_SEEDED_DATA=1` keeps it and prints the command that
 deletes it; the SeederApi also deletes play data older than a day.
 
@@ -130,22 +176,51 @@ temp path, never `~/.bitwarden-ssh-agent.sock`.
 ## CI
 
 `.github/workflows/test-e2e-usdev.yml` runs every suite against usdev nightly, and on
-a PR when it is labeled `ci:km-e2e-tests`. The web suite drives the deployed usdev
-vault, so a PR's web changes are not under test; the others build their client from
-the PR.
+a PR when it is labeled `ci:km-e2e-tests`. `web`, `browser-chrome`, `browser-firefox`,
+`shared` and `desktop` are separate jobs, run one at a time since they share an account. The web
+suite drives the deployed usdev vault, so a PR's web changes are not under test; the others build
+their client from the PR. Jobs use the runner's preinstalled Chrome and Firefox. A failed job
+uploads `e2e/test-results/`. Failing specs are retried once in CI.
 
 ## Headless
 
 Only the web suite is headless. The others open a window:
 
-- Chromium's new headless mode is the only one that loads extensions, and it
+- Chrome's new headless mode is the only one that loads extensions, and it
   restarts the extension's service worker repeatedly.
 - Electron has no headless mode.
 
 On a Linux CI runner, wrap them in a virtual display:
 
 ```
-xvfb-run -a npm run test:e2e:browser
+xvfb-run -a npm run test:e2e:browser:chrome
+xvfb-run -a npm run test:e2e:browser:firefox
 xvfb-run -a npm run test:e2e:desktop
 xvfb-run -a npm run test:e2e:shared
 ```
+
+## Desktop
+
+- The service starts one app per spec file, with its data wiped, so the tests of a file
+  share one signed-in state. `reloadSession()` cannot restart the app between tests. Keep a
+  file to what one signed-in session can do, or split it.
+- Locking all reloads the window. The app's renderer crash path is replaced by a plain reload
+  (`reloadWithoutCrash` in `src/desktop/lock.ts`), so the crash itself is not exercised.
+- Specs that need a different environment, such as fake biometrics or the SSH agent socket,
+  are listed in `DESKTOP_SPEC_ENV` in `src/desktop/environment.ts`: the app reads it when it starts.
+- The app's data lives in `.debug/e2e/desktop-profile`, away from an installed copy's.
+
+## Shared suite
+
+`wdio.shared.conf.ts` runs one multiremote session per spec file, with two instances: `extension`
+(Chrome) and `desktop` (Electron). Every spec gets both, including the web ones, which only use
+the extension's Chrome. Specs reach them through `extensionBrowser()` and `desktopApp()` in
+`src/shared/clients.ts`.
+
+- `useExtensionNextToDesktop()` (`src/shared/desktop-fixtures.ts`) logs both in and turns on
+  "Sync unlock with desktop app". Desktop writes its native messaging host manifest into the
+  Chrome profile; the extension reaches desktop through it.
+- The extension's browser restarts for each test, with its profile wiped except
+  `NativeMessagingHosts`. The app does not, so a spec file holds one test.
+- Locks and unlocks reach the other client on the next sync, up to 5 s apart, hence the
+  longer timeouts in `src/shared/clients.ts`.

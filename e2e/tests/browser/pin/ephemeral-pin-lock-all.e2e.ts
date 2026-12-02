@@ -1,6 +1,8 @@
+import { browser, expect } from "@wdio/globals";
+
 import { enableEphemeralPin } from "../../../src/browser/account-security";
 import { addAccount, lockAll, switchAccount } from "../../../src/browser/account-switcher";
-import { expect, test } from "../../../src/browser/fixtures";
+import { useExtension } from "../../../src/browser/fixtures";
 import { account, secondAccount } from "../../../src/credentials";
 import { LockScreen } from "../../../src/lock-screen";
 import { LoginPage } from "../../../src/login";
@@ -9,31 +11,32 @@ import { LoginPage } from "../../../src/login";
 const VAULT_URL = /#\/tabs\//;
 const PIN = "1234";
 
-test("keeps an inactive account's ephemeral PIN when locking all accounts", async ({
-  context,
-  popup,
-}) => {
-  const pinUser = secondAccount();
-  const login = new LoginPage(popup);
+describe("ephemeral PIN", () => {
+  const extension = useExtension();
 
-  // Given an account with an ephemeral PIN, unlocked in this session
-  await login.logIn(pinUser);
-  await login.waitForVault(VAULT_URL);
-  await enableEphemeralPin(popup, PIN);
+  it("keeps an inactive account's ephemeral PIN when locking all accounts", async () => {
+    const pinUser = secondAccount();
+    const login = new LoginPage(browser);
 
-  // And an active account without a PIN
-  await addAccount(popup);
-  await login.logIn(account());
-  await login.waitForVault(VAULT_URL);
+    // Given an account with an ephemeral PIN, unlocked in this session
+    await login.logIn(pinUser);
+    await login.waitForVault(VAULT_URL);
+    await enableEphemeralPin(browser, PIN);
 
-  // When the user locks all accounts
-  const lockedPopup = await lockAll(context, popup);
+    // And an active account without a PIN
+    await addAccount(browser);
+    await login.logIn(account());
+    await login.waitForVault(VAULT_URL);
 
-  // Then the PIN account still unlocks with its PIN
-  await switchAccount(lockedPopup, pinUser.email);
-  const lockScreen = new LockScreen(lockedPopup);
-  await lockScreen.waitUntilShown();
-  await expect(lockScreen.pinInput).toBeVisible();
-  await lockScreen.unlockWithPin(PIN);
-  await new LoginPage(lockedPopup).waitForVault(VAULT_URL);
+    // When the user locks all accounts
+    await lockAll(browser, extension);
+
+    // Then the PIN account still unlocks with its PIN
+    await switchAccount(browser, pinUser.email);
+    const lockScreen = new LockScreen(browser);
+    await lockScreen.waitUntilShown();
+    await expect(lockScreen.pinInput).toBeDisplayed();
+    await lockScreen.unlockWithPin(PIN);
+    await login.waitForVault(VAULT_URL);
+  });
 });

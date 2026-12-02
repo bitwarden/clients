@@ -1,5 +1,3 @@
-import { Page } from "@playwright/test";
-
 /** `T`'s methods, each forwarded to the renderer and resolving to its serialized result. */
 export type RemoteCapability<T> = {
   [K in keyof T]: T[K] extends (...args: infer A) => infer R
@@ -12,11 +10,14 @@ export type RemoteCapability<T> = {
  * `T`, the capability's shape as seen from the test.
  *
  * ```ts
- * const lock = automationDriver<{ lock(): Promise<void> }>(page, "lock");
+ * const lock = automationDriver<{ lock(): Promise<void> }>(driver, "lock");
  * await lock.lock();
  * ```
  */
-export function automationDriver<T>(page: Page, capability: string): RemoteCapability<T> {
+export function automationDriver<T>(
+  driver: WebdriverIO.Browser,
+  capability: string,
+): RemoteCapability<T> {
   return new Proxy({} as RemoteCapability<T>, {
     get: (_, method) => {
       // Not a thenable: `await` probes `then`, which must not reach the renderer.
@@ -24,11 +25,13 @@ export function automationDriver<T>(page: Page, capability: string): RemoteCapab
         return undefined;
       }
 
+      // BiDi sessions await the returned promise; classic ones do not.
       return (...args: unknown[]) =>
-        page.evaluate(
-          ([name, fn, fnArgs]) =>
-            (window as any).bitwardenAutomationDriver.get(name)[fn](...fnArgs),
-          [capability, method, args] as const,
+        driver.execute(
+          (name, fn, fnArgs) => (window as any).bitwardenAutomationDriver.get(name)[fn](...fnArgs),
+          capability,
+          method,
+          args,
         );
     },
   });

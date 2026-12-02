@@ -1,5 +1,3 @@
-import { Page } from "@playwright/test";
-
 import { automationDriver } from "./automation-driver";
 
 /** Keys of `FeatureFlag` (libs/common/src/enums/feature-flag.enum.ts) the suites turn on. */
@@ -17,18 +15,18 @@ type FeatureFlagsCapability = {
   set(flag: FeatureFlag, value: boolean): Promise<void>;
 };
 
-/** Overrides `flags` to on in the client `page` belongs to. Overrides beat the server's config. */
-export async function enableFlags(page: Page, flags: FeatureFlag[]) {
-  const featureFlags = automationDriver<FeatureFlagsCapability>(page, "featureFlags");
+/** Overrides `flags` to on in the client `driver` belongs to. Overrides beat the server's config. */
+export async function enableFlags(driver: WebdriverIO.Browser, flags: FeatureFlag[]) {
+  const featureFlags = automationDriver<FeatureFlagsCapability>(driver, "featureFlags");
 
   for (const flag of flags) {
     await featureFlags.set(flag, true);
   }
 }
 
-/** Overrides `flags` to off in the client `page` belongs to. */
-export async function disableFlags(page: Page, flags: FeatureFlag[]) {
-  const featureFlags = automationDriver<FeatureFlagsCapability>(page, "featureFlags");
+/** Overrides `flags` to off in the client `driver` belongs to. */
+export async function disableFlags(driver: WebdriverIO.Browser, flags: FeatureFlag[]) {
+  const featureFlags = automationDriver<FeatureFlagsCapability>(driver, "featureFlags");
 
   for (const flag of flags) {
     await featureFlags.set(flag, false);

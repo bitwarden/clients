@@ -1,15 +1,11 @@
-import { lockNow } from "../../src/browser/account-switcher";
-import {
-  expect,
-  popupUrl,
-  reachLoginPage,
-  reopenPopup,
-  test,
-  watchShutdown,
-} from "../../src/browser/fixtures";
+import { lockNow, waitForPopupToClose } from "../../src/browser/account-switcher";
+import { useExtension } from "../../src/browser/fixtures";
+import { EXTENSION_VAULT_URL } from "../../src/browser/vault";
 import { account } from "../../src/credentials";
 import { LockScreen } from "../../src/lock-screen";
 import { LoginPage, logInToWebVault } from "../../src/login";
+import { waitForUrl } from "../../src/poll";
+import { extensionBrowser, LOCK_URL, CROSS_CLIENT_TIMEOUT_MS } from "../../src/shared/clients";
 import { PasskeySettingsPage } from "../../src/web/passkey-settings";
 import { VirtualAuthenticator } from "../../src/web/virtual-authenticator";
 
@@ -26,60 +22,54 @@ import { VirtualAuthenticator } from "../../src/web/virtual-authenticator";
  */
 
 const POST_LOGIN_TIMEOUT_MS = 60_000;
-// The popup redirects to a tab route (/tabs/vault or /tabs/current) once unlocked.
-const EXTENSION_VAULT_URL = /#\/tabs\//;
-const LOCK_URL = /#\/lock/;
 
 const PASSKEY_NAME = "e2e-shared-prf";
-const UNLOCK_WITH_PASSKEY_BUTTON = "unlock-with-passkey-button";
-const PASSKEY_NAME_CELL = "passkey-name";
 
-test("unlocks the extension with a passkey registered on the web vault", async ({ context }) => {
-  test.setTimeout(300_000);
+describe("passkey unlock of the extension", function () {
+  this.timeout(CROSS_CLIENT_TIMEOUT_MS);
 
-  const user = account();
-  const tab = await context.newPage();
-  const authenticator = await VirtualAuthenticator.attach(tab);
+  const driver = extensionBrowser();
+  const extension = useExtension({ driver });
 
-  // 1. Register a passkey with vault encryption on the web vault.
-  await logInToWebVault(tab);
-  const webSettings = new PasskeySettingsPage(tab);
-  await webSettings.open();
-  await webSettings.removeAll(PASSKEY_NAME, user.password);
-  await webSettings.addWithPrf(PASSKEY_NAME, user.password);
+  it("unlocks the extension with a passkey registered on the web vault", async () => {
+    const user = account();
 
-  // 2. Log in on the extension in a second tab.
-  const popup = await popupUrl(context);
-  const extension = await context.newPage();
-  await extension.goto(popup);
-  await reachLoginPage(extension);
-  const extensionLogin = new LoginPage(extension);
-  await extensionLogin.logIn();
-  await extensionLogin.waitForVault(EXTENSION_VAULT_URL);
+    // Given a PRF passkey registered on the web vault, in a tab with its authenticator
+    await driver.newWindow("about:blank");
+    const web = await driver.getWindowHandle();
+    const authenticator = await VirtualAuthenticator.attach(driver);
+    await logInToWebVault(driver);
+    const webSettings = new PasskeySettingsPage(driver);
+    await webSettings.open();
+    await webSettings.removeAll(PASSKEY_NAME, user.password);
+    await webSettings.addWithPrf(PASSKEY_NAME, user.password);
 
-  // 3. Lock. That restarts the extension and closes its views; the web tab and its authenticator survive.
-  const shutdown = await watchShutdown(context);
-  await lockNow(extension);
-  await shutdown();
+    // And a logged in extension, locked
+    await driver.switchToWindow(extension.popupWindow);
+    const extensionLogin = new LoginPage(driver);
+    await extensionLogin.logIn();
+    await extensionLogin.waitForVault(EXTENSION_VAULT_URL);
+    const popup = extension.popupWindow;
+    await lockNow(driver);
+    await waitForPopupToClose(driver, popup);
 
-  // 4. Reopen the popup in the authenticator's tab and unlock with the passkey.
-  await reopenPopup(context, popup, tab);
-  await tab.waitForURL(LOCK_URL);
-  const lockScreen = new LockScreen(tab);
-  await lockScreen.waitUntilShown();
+    // When the popup reopens in the authenticator's tab and the user unlocks with the passkey
+    await extension.reopenPopup(web);
+    await waitForUrl(driver, LOCK_URL);
+    const lockScreen = new LockScreen(driver);
+    await lockScreen.waitUntilShown();
+    await lockScreen.unlockWithPasskey().click();
 
-  await tab.getByTestId(UNLOCK_WITH_PASSKEY_BUTTON).click();
-  await tab.waitForURL(EXTENSION_VAULT_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
-  await lockScreen.waitUntilGone();
+    // Then the extension unlocks
+    await waitForUrl(driver, EXTENSION_VAULT_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
+    await lockScreen.waitUntilGone();
 
-  // The virtual authenticator dies with the test; drop its server-side twin.
-  await authenticator.detach();
-  const cleanup = await context.newPage();
-  await logInToWebVault(cleanup);
-  const cleanupSettings = new PasskeySettingsPage(cleanup);
-  await cleanupSettings.open();
-  await cleanupSettings.removeAll(PASSKEY_NAME, user.password);
-  await expect(
-    cleanup.getByTestId(PASSKEY_NAME_CELL).and(cleanup.getByText(PASSKEY_NAME, { exact: true })),
-  ).toHaveCount(0);
+    // The virtual authenticator dies with the test; drop its server-side twin.
+    await authenticator.detach();
+    await driver.newWindow("about:blank");
+    await logInToWebVault(driver);
+    const cleanupSettings = new PasskeySettingsPage(driver);
+    await cleanupSettings.open();
+    await cleanupSettings.removeAll(PASSKEY_NAME, user.password);
+  });
 });

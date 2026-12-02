@@ -1,76 +1,95 @@
-import { Page } from "@playwright/test";
-
 import { AccountSecurityPage } from "../../../src/browser/account-security";
 import { lockNow as lockExtensionNow } from "../../../src/browser/account-switcher";
-import { test } from "../../../src/browser/fixtures";
+import { useExtension } from "../../../src/browser/fixtures";
+import { openExtensionVault } from "../../../src/browser/vault";
 import { account } from "../../../src/credentials";
 import { FeatureFlag } from "../../../src/feature-flags";
 import { LockScreen } from "../../../src/lock-screen";
+import { waitForUrl } from "../../../src/poll";
 import {
-  Extension,
+  extensionBrowser,
   LOCK_URL,
   lockExtension,
   logInToExtension,
   logInToWeb,
-  openExtensionVault,
   SYNC_TIMEOUT_MS,
+  CROSS_CLIENT_TIMEOUT_MS,
 } from "../../../src/shared/clients";
 import { lockNow as lockWebNow } from "../../../src/web/account-menu";
 
 /**
  * Web vault and extension lock and unlock together ("Sync unlock with web app", on by default).
+ * The web vault is a tab of the extension's browser, which is where its content script runs.
  */
 
 const FLAGS = [FeatureFlag.SharedUnlock, FeatureFlag.ContentScriptIpc];
 const PIN = "1234";
 
-test.describe("shared unlock between web vault and extension", () => {
-  test.setTimeout(300_000);
+describe("shared unlock between web vault and extension", function () {
+  this.timeout(CROSS_CLIENT_TIMEOUT_MS);
 
-  let extension: Extension;
-  let web: Page;
+  const driver = extensionBrowser();
+  const extension = useExtension({ driver });
+  let web: string;
 
-  test.beforeEach(async ({ context, popup }) => {
-    extension = await logInToExtension(context, popup, FLAGS);
+  beforeEach(async () => {
+    await logInToExtension(driver, extension, FLAGS);
+    await openExtensionVault(driver, extension);
 
-    await openExtensionVault(extension);
-
-    web = await logInToWeb(context, FLAGS);
+    web = await logInToWeb(driver, FLAGS);
   });
 
-  test("locking the web vault locks the extension, unlocking the web vault unlocks the extension", async ({
-    context,
-  }) => {
-    extension = await lockExtension(context, extension, () => lockWebNow(web));
-    const extensionLock = new LockScreen(extension.popup);
+  it("locking the web vault locks the extension, unlocking the web vault unlocks the extension", async () => {
+    // When the web vault locks
+    await lockExtension(driver, extension, () => lockWebNow(driver));
+    const extensionLock = new LockScreen(driver);
     await extensionLock.waitUntilShown();
 
-    await new LockScreen(web).unlockWithMasterPassword(account().password);
+    // Then unlocking the web vault unlocks the extension
+    await driver.switchToWindow(web);
+    const webLock = new LockScreen(driver);
+    await webLock.waitUntilShown();
+    await webLock.unlockWithMasterPassword(account().password);
+    await driver.switchToWindow(extension.popupWindow);
     await extensionLock.waitUntilGone();
   });
 
-  test("locking the extension locks the web vault, unlocking the extension unlocks the web vault", async ({
-    context,
-  }) => {
-    extension = await lockExtension(context, extension, () => lockExtensionNow(extension.popup));
-    await web.waitForURL(LOCK_URL, { timeout: SYNC_TIMEOUT_MS });
-    const webLock = new LockScreen(web);
+  it("locking the extension locks the web vault, unlocking the extension unlocks the web vault", async () => {
+    // When the extension locks
+    await driver.switchToWindow(extension.popupWindow);
+    await lockExtension(driver, extension, () => lockExtensionNow(driver));
+
+    // Then the web vault locks, and unlocking the extension unlocks it
+    await driver.switchToWindow(web);
+    await waitForUrl(driver, LOCK_URL, { timeout: SYNC_TIMEOUT_MS });
+    const webLock = new LockScreen(driver);
     await webLock.waitUntilShown();
 
-    await new LockScreen(extension.popup).unlockWithMasterPassword(account().password);
+    await driver.switchToWindow(extension.popupWindow);
+    await new LockScreen(driver).unlockWithMasterPassword(account().password);
+    await driver.switchToWindow(web);
     await webLock.waitUntilGone();
   });
 
-  test("unlocking the extension with a PIN unlocks the web vault", async ({ context }) => {
-    const settings = new AccountSecurityPage(extension.popup);
-    await settings.open(extension.url);
+  it("unlocking the extension with a PIN unlocks the web vault", async () => {
+    // Given an extension PIN
+    await driver.switchToWindow(extension.popupWindow);
+    const settings = new AccountSecurityPage(driver);
+    await settings.open(extension.popupUrl);
     await settings.setPin(PIN);
 
-    extension = await lockExtension(context, extension, () => lockWebNow(web));
-    const webLock = new LockScreen(web);
+    // When the web vault locks
+    await driver.switchToWindow(web);
+    await lockExtension(driver, extension, () => lockWebNow(driver));
+
+    await driver.switchToWindow(web);
+    const webLock = new LockScreen(driver);
     await webLock.waitUntilShown();
 
-    await new LockScreen(extension.popup).unlockWithPin(PIN);
+    // Then unlocking the extension with the PIN unlocks the web vault
+    await driver.switchToWindow(extension.popupWindow);
+    await new LockScreen(driver).unlockWithPin(PIN);
+    await driver.switchToWindow(web);
     await webLock.waitUntilGone();
   });
 });

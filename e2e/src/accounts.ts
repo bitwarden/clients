@@ -1,5 +1,3 @@
-import { Page } from "@playwright/test";
-
 import { automationDriver } from "./automation-driver";
 
 const CAPABILITY = "lock";
@@ -16,6 +14,6 @@ type LockCapability = {
 };
 
 /** Every account the client knows, with its lock status. */
-export function clientAccounts(page: Page): Promise<ClientAccount[]> {
-  return automationDriver<LockCapability>(page, CAPABILITY).listUsers();
+export function clientAccounts(driver: WebdriverIO.Browser): Promise<ClientAccount[]> {
+  return automationDriver<LockCapability>(driver, CAPABILITY).listUsers();
 }

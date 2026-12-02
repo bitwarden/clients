@@ -1,10 +1,12 @@
-import { expect } from "@playwright/test";
+import { browser, expect } from "@wdio/globals";
 
 import { logInToWebVault } from "../../../src/login";
-import { test } from "../../../src/seeder/fixtures";
+import { poll } from "../../../src/poll";
+import { usePlay } from "../../../src/seeder/fixtures";
 import { Play } from "../../../src/seeder/play";
 import { OrganizationAccessRuleScene } from "../../../src/seeder/scenes/organization-access-rule.scene";
 import { OrganizationCollectionScene } from "../../../src/seeder/scenes/organization-collection.scene";
+import { useFreshSession } from "../../../src/web/fixtures";
 import { AccessRulesPage } from "../../../src/web/pam/access-rules";
 import { seedPamOrganization } from "../../../src/web/pam/seed";
 
@@ -25,101 +27,109 @@ async function seedPamOwner(play: Play) {
   };
 }
 
-test("creates a rule governing a shared folder", async ({ page, play }) => {
-  // Given an organization with a shared folder and no access rules
-  const { account, organizationId } = await seedPamOwner(play);
-  await logInToWebVault(page, account);
+describe("access rules", () => {
+  useFreshSession();
+  const seeding = usePlay();
 
-  const accessRules = new AccessRulesPage(page);
-  await accessRules.goto(organizationId);
-  await expect(accessRules.emptyState).toBeVisible();
+  it("creates a rule governing a shared folder", async () => {
+    // Given an organization with a shared folder and no access rules
+    const { account, organizationId } = await seedPamOwner(seeding.play);
+    await logInToWebVault(browser, account);
 
-  // When the owner creates a rule over the shared folder
-  const editPage = await accessRules.createFromEmptyState();
-  await editPage.name.fill(RULE);
-  await editPage.addSharedFolder(SHARED_FOLDER);
-  await editPage.save();
+    const accessRules = new AccessRulesPage(browser);
+    await accessRules.goto(organizationId);
+    await expect(accessRules.emptyState).toBeDisplayed();
 
-  // Then the list shows the rule, active, governing that folder
-  await expect(accessRules.activeBadge(RULE)).toBeVisible();
-  const sharedFolders = accessRules.sharedFoldersBadge(RULE);
-  await sharedFolders.hover();
-  await expect(sharedFolders).toHaveAccessibleDescription(SHARED_FOLDER);
-});
+    // When the owner creates a rule over the shared folder
+    const editPage = await accessRules.createFromEmptyState();
+    await editPage.name.setValue(RULE);
+    await editPage.addSharedFolder(SHARED_FOLDER);
+    await editPage.save();
 
-test("renames a rule and describes it", async ({ page, play }) => {
-  // Given a rule over the shared folder
-  const { account, organizationId, sharedFolderId } = await seedPamOwner(play);
-  await play.scene(
-    new OrganizationAccessRuleScene({
-      organizationId,
-      name: RULE,
-      collectionIds: [sharedFolderId],
-    }),
-  );
-  await logInToWebVault(page, account);
+    // Then the list shows the rule, active, governing that folder
+    await expect(accessRules.activeBadge(RULE)).toBeDisplayed();
+    await accessRules.sharedFoldersBadge(RULE).moveTo();
+    await poll(
+      () => accessRules.sharedFoldersDescription(RULE),
+      (description) => description === SHARED_FOLDER,
+      { message: "the shared folders badge to describe the shared folder" },
+    );
+  });
 
-  const accessRules = new AccessRulesPage(page);
-  await accessRules.goto(organizationId);
+  it("renames a rule and describes it", async () => {
+    // Given a rule over the shared folder
+    const { account, organizationId, sharedFolderId } = await seedPamOwner(seeding.play);
+    await seeding.play.scene(
+      new OrganizationAccessRuleScene({
+        organizationId,
+        name: RULE,
+        collectionIds: [sharedFolderId],
+      }),
+    );
+    await logInToWebVault(browser, account);
 
-  // When the owner renames it and adds a description
-  const renamed = "Production on-call";
-  const description = "Granted to whoever holds the pager.";
-  const editPage = await accessRules.openRule(RULE);
-  await expect(editPage.name).toHaveValue(RULE);
-  await editPage.name.fill(renamed);
-  await editPage.description.fill(description);
-  await editPage.save();
+    const accessRules = new AccessRulesPage(browser);
+    await accessRules.goto(organizationId);
 
-  // Then the list shows it under the new name only, and the rule kept the description
-  await expect(accessRules.row(renamed)).toBeVisible();
-  await expect(accessRules.row(RULE)).toHaveCount(0);
-  await expect(accessRules.row(renamed)).toContainText(description);
-});
+    // When the owner renames it and adds a description
+    const renamed = "Production on-call";
+    const description = "Granted to whoever holds the pager.";
+    const editPage = await accessRules.openRule(RULE);
+    await expect(editPage.name).toHaveValue(RULE);
+    await editPage.name.setValue(renamed);
+    await editPage.description.setValue(description);
+    await editPage.save();
 
-test("deactivates a rule once confirmed", async ({ page, play }) => {
-  // Given an active rule over the shared folder
-  const { account, organizationId, sharedFolderId } = await seedPamOwner(play);
-  await play.scene(
-    new OrganizationAccessRuleScene({
-      organizationId,
-      name: RULE,
-      collectionIds: [sharedFolderId],
-    }),
-  );
-  await logInToWebVault(page, account);
+    // Then the list shows it under the new name only, and the rule kept the description
+    await expect(accessRules.row(renamed)).toBeDisplayed();
+    await expect(accessRules.row(RULE)).not.toExist();
+    await expect(accessRules.row(renamed)).toHaveText(expect.stringContaining(description));
+  });
 
-  const accessRules = new AccessRulesPage(page);
-  await accessRules.goto(organizationId);
-  await expect(accessRules.activeBadge(RULE)).toBeVisible();
+  it("deactivates a rule once confirmed", async () => {
+    // Given an active rule over the shared folder
+    const { account, organizationId, sharedFolderId } = await seedPamOwner(seeding.play);
+    await seeding.play.scene(
+      new OrganizationAccessRuleScene({
+        organizationId,
+        name: RULE,
+        collectionIds: [sharedFolderId],
+      }),
+    );
+    await logInToWebVault(browser, account);
 
-  // When the owner deactivates it and confirms
-  await accessRules.deactivate(RULE);
+    const accessRules = new AccessRulesPage(browser);
+    await accessRules.goto(organizationId);
+    await expect(accessRules.activeBadge(RULE)).toBeDisplayed();
 
-  // Then the rule shows as inactive
-  await expect(accessRules.inactiveBadge(RULE)).toBeVisible();
-  await expect(accessRules.activeBadge(RULE)).toHaveCount(0);
-});
+    // When the owner deactivates it and confirms
+    await accessRules.deactivate(RULE);
 
-test("deletes a rule once confirmed", async ({ page, play }) => {
-  // Given the organization's only rule
-  const { account, organizationId, sharedFolderId } = await seedPamOwner(play);
-  await play.scene(
-    new OrganizationAccessRuleScene({
-      organizationId,
-      name: RULE,
-      collectionIds: [sharedFolderId],
-    }),
-  );
-  await logInToWebVault(page, account);
+    // Then the rule shows as inactive
+    await expect(accessRules.inactiveBadge(RULE)).toBeDisplayed();
+    await expect(accessRules.activeBadge(RULE)).not.toExist();
+  });
 
-  const accessRules = new AccessRulesPage(page);
-  await accessRules.goto(organizationId);
-  await expect(accessRules.row(RULE)).toBeVisible();
+  it("deletes a rule once confirmed", async () => {
+    // Given the organization's only rule
+    const { account, organizationId, sharedFolderId } = await seedPamOwner(seeding.play);
+    await seeding.play.scene(
+      new OrganizationAccessRuleScene({
+        organizationId,
+        name: RULE,
+        collectionIds: [sharedFolderId],
+      }),
+    );
+    await logInToWebVault(browser, account);
 
-  // When the owner deletes it and confirms
-  await accessRules.delete(RULE);
+    const accessRules = new AccessRulesPage(browser);
+    await accessRules.goto(organizationId);
+    await expect(accessRules.row(RULE)).toBeDisplayed();
 
-  // Then the list is back to its empty state
-  await expect(accessRules.emptyState).toBeVisible();
+    // When the owner deletes it and confirms
+    await accessRules.delete(RULE);
+
+    // Then the list is back to its empty state
+    await expect(accessRules.emptyState).toBeDisplayed();
+  });
 });

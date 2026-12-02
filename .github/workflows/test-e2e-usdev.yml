@@ -1,4 +1,4 @@
-# Runs the e2e Playwright suites (e2e/) against the usdev environment.
+# Runs the e2e WebdriverIO suites (e2e/) against the usdev environment.
 # Nightly, on demand by labeling a PR "ci:km-e2e-tests", and via test-e2e-usdev-changes.yml on PRs
 # that change e2e/. Fork PRs get no secrets, so they are skipped.
 # The web suite drives the deployed usdev vault; browser, shared and desktop build from the checkout.
@@ -46,9 +46,11 @@ jobs:
         suite:
           - name: web
             command: npm run test:e2e:web
-          # Extensions and the shared suite need a headed Chromium, hence the virtual display.
-          - name: browser
-            command: xvfb-run -a npm run test:e2e:browser
+          # Extensions and the shared suite need a headed browser, hence the virtual display.
+          - name: browser-chrome
+            command: xvfb-run -a npm run test:e2e:browser:chrome
+          - name: browser-firefox
+            command: xvfb-run -a npm run test:e2e:browser:firefox
           - name: shared
             command: xvfb-run -a npm run test:e2e:shared
             native: true
@@ -95,10 +97,6 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        working-directory: e2e
-        run: npx playwright install --with-deps chromium
-
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
         with:
@@ -135,7 +133,6 @@ jobs:
           name: e2e-usdev-${{ matrix.suite.name }}
           path: |
             e2e/test-results/
-            e2e/playwright-report/
           if-no-files-found: ignore
 
   # On a PR run: one PR comment with each suite's result, updated in place on reruns.

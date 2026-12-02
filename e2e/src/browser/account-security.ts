@@ -1,8 +1,12 @@
-import { expect, Page } from "@playwright/test";
+import { expect } from "@wdio/globals";
+
+import { setChecked } from "../interactions";
+import { byTestId } from "../selectors";
+
+import { EXTENSION_VAULT_ROUTE } from "./vault";
 
 // AuthExtensionRoute.AccountSecurity (apps/browser/src/auth/popup/constants).
 const ACCOUNT_SECURITY_ROUTE = "#/account-security";
-const VAULT_ROUTE = "#/tabs/vault";
 const PIN_EPHEMERAL_CHECKBOX = "input#pinEphemeral";
 
 const PIN_CHECKBOX = "account-security-pin-checkbox";
@@ -17,25 +21,30 @@ const SET_PIN_SUBMIT_BUTTON = "set-pin-submit-button";
  * password on browser restart" on. That makes the PIN ephemeral (after-first-unlock): it
  * lives in memory only, and is lost when the extension restarts.
  */
-export async function enableEphemeralPin(popup: Page, pin: string) {
-  await navigate(popup, ACCOUNT_SECURITY_ROUTE);
-  // Not check(): the box stays unchecked until the set-PIN dialog it opens is submitted.
-  await popup.getByTestId(PIN_CHECKBOX).click();
+export async function enableEphemeralPin(driver: WebdriverIO.Browser, pin: string) {
+  await navigate(driver, ACCOUNT_SECURITY_ROUTE);
+  const pinCheckbox = byTestId(driver, PIN_CHECKBOX);
+  await expect(pinCheckbox).toBeDisplayed();
+  // Not setChecked(): the box stays unchecked until the set-PIN dialog it opens is submitted.
+  await pinCheckbox.click();
 
-  const dialog = popup.getByTestId(SET_PIN_DIALOG);
-  await dialog.getByTestId(SET_PIN_INPUT).fill(pin);
-  await dialog.getByTestId(SET_PIN_SUBMIT_BUTTON).click();
-  await expect(dialog).toBeHidden();
+  const dialog = byTestId(driver, SET_PIN_DIALOG);
+  await expect(dialog).toBeDisplayed();
+  await byTestId(dialog, SET_PIN_INPUT).setValue(pin);
+  await byTestId(dialog, SET_PIN_SUBMIT_BUTTON).click();
+  await expect(dialog).not.toBeDisplayed();
 
-  await expect(popup.locator(PIN_EPHEMERAL_CHECKBOX)).toBeChecked();
+  await expect(driver.$(PIN_EPHEMERAL_CHECKBOX)).toBeSelected();
 
   // Back to a page with the account switcher in its header.
-  await navigate(popup, VAULT_ROUTE);
+  await navigate(driver, EXTENSION_VAULT_ROUTE);
 }
 
 /** Hash routing: changing the hash navigates in place, without restarting the popup. */
-async function navigate(popup: Page, route: string) {
-  await popup.evaluate((hash) => (window.location.hash = hash), route);
+async function navigate(driver: WebdriverIO.Browser, route: string) {
+  await driver.execute((hash) => {
+    window.location.hash = hash;
+  }, route);
 }
 
 /**
@@ -43,12 +52,12 @@ async function navigate(popup: Page, route: string) {
  * (apps/browser/src/auth/popup/settings/account-security.component).
  */
 export class AccountSecurityPage {
-  constructor(private popup: Page) {}
+  constructor(private driver: WebdriverIO.Browser) {}
 
-  /** `popupUrl` is the popup's own URL, see `popupUrl` in ./fixtures. */
+  /** `popupUrl` is the popup's own URL, see `ExtensionHandle` in ./fixtures. */
   async open(popupUrl: string) {
-    await this.popup.goto(`${popupUrl}${ACCOUNT_SECURITY_ROUTE}`);
-    await expect(this.popup.getByTestId(PIN_CHECKBOX)).toBeVisible();
+    await this.driver.url(`${popupUrl}${ACCOUNT_SECURITY_ROUTE}`);
+    await expect(byTestId(this.driver, PIN_CHECKBOX)).toBeDisplayed();
   }
 
   /**
@@ -56,23 +65,25 @@ export class AccountSecurityPage {
    * Opens the set-PIN dialog (apps/browser/src/auth/popup/components/set-pin.component).
    */
   async setPin(pin: string) {
-    await this.popup.getByTestId(PIN_CHECKBOX).check();
+    await byTestId(this.driver, PIN_CHECKBOX).click();
 
-    const dialog = this.popup.getByTestId(SET_PIN_DIALOG);
-    await dialog.getByTestId(SET_PIN_INPUT).fill(pin);
-    await dialog.getByTestId(SET_PIN_ON_RESTART_CHECKBOX).uncheck();
-    await dialog.getByTestId(SET_PIN_SUBMIT_BUTTON).click();
+    const dialog = byTestId(this.driver, SET_PIN_DIALOG);
+    await expect(dialog).toBeDisplayed();
+    await byTestId(dialog, SET_PIN_INPUT).setValue(pin);
+    await setChecked(byTestId(dialog, SET_PIN_ON_RESTART_CHECKBOX), false);
+    await byTestId(dialog, SET_PIN_SUBMIT_BUTTON).click();
 
-    await expect(dialog).toBeHidden();
-    await expect(this.popup.getByTestId(PIN_CHECKBOX)).toBeChecked();
+    await expect(dialog).not.toBeDisplayed();
+    await expect(byTestId(this.driver, PIN_CHECKBOX)).toBeSelected();
   }
 
   /**
    * Needs the nativeMessaging permission already granted; otherwise the popup pops out to
-   * request it, which Playwright cannot answer.
+   * request it, which a test cannot answer.
    */
   async enableDesktopSync() {
-    await this.popup.getByTestId(DESKTOP_SYNC_CHECKBOX).check();
-    await expect(this.popup.getByTestId(DESKTOP_SYNC_CHECKBOX)).toBeChecked();
+    const checkbox = byTestId(this.driver, DESKTOP_SYNC_CHECKBOX);
+    await setChecked(checkbox, true);
+    await expect(checkbox).toBeSelected();
   }
 }
