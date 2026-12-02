@@ -12,6 +12,7 @@ export type LogoutReason =
   | "masterPasswordPolicyEnforcement"
   | "missingEmailError"
   | "noUnlockOptionsAvailable"
+  | "openOrgInviteReauthentication"
   | "passwordChanged"
   | "refreshTokenSecureStorageRetrievalFailure"
   | "sessionExpired"

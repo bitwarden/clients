@@ -228,7 +228,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       // TODO: consider a UI that asks the authed user to enter their MP and evaluates it
       // against this org's policy in place, so the user stays logged in.
       await this.logoutService.logout(userId, "masterPasswordPolicyEnforcement");
-      return { kind: "stashed-for-mp-policy-detour" };
+      return { kind: "stashed-for-reauthentication" };
     }
 
     const enrollIntoAccountRecovery =

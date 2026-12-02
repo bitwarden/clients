@@ -911,7 +911,7 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("returns stashed-for-mp-policy-detour and does not call the SDK when the org enforces an unsatisfied MP policy", async () => {
+    it("returns stashed-for-reauthentication and does not call the SDK when the org enforces an unsatisfied MP policy", async () => {
       const open = createOpenOrgInvite({ organizationId });
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.MasterPassword, enabled: true } as Policy,
@@ -919,7 +919,7 @@ describe("DefaultOrganizationInviteService", () => {
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
+      expect(result).toEqual({ kind: "stashed-for-reauthentication" });
       expect(logoutService.logout).toHaveBeenCalledWith(
         activeUserId,
         "masterPasswordPolicyEnforcement",
@@ -956,7 +956,7 @@ describe("DefaultOrganizationInviteService", () => {
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
+      expect(result).toEqual({ kind: "stashed-for-reauthentication" });
       expect(logoutService.logout).toHaveBeenCalled();
       expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
         acceptOrgUrl,
@@ -1022,7 +1022,7 @@ describe("DefaultOrganizationInviteService", () => {
 
       const result = await sut.acceptOpenOrgInvite(providedOpen, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
+      expect(result).toEqual({ kind: "stashed-for-reauthentication" });
       expect(logoutService.logout).toHaveBeenCalled();
       expect(await sut.getOrganizationInvite()).toEqual(providedOpen);
       expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
