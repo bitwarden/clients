@@ -69,8 +69,9 @@ const KIND_LABEL_KEYS: Record<AccessAuditEventKind, string> = {
   [AccessAuditEventKind.LeaseActivated]: "pamAuditKindAccessActivated",
   [AccessAuditEventKind.LeaseActivationRejected]: "pamAuditKindLeaseActivationRejected",
   [AccessAuditEventKind.LeaseExtended]: "pamAuditKindAccessExtended",
-  [AccessAuditEventKind.LeaseRevoked]: "pamAuditKindAccessRevoked",
+  [AccessAuditEventKind.LeaseRevoked]: "pamAuditKindAccessRevokedByApprover",
   [AccessAuditEventKind.LeaseExpired]: "pamAuditKindAccessExpired",
+  [AccessAuditEventKind.LeaseEndedByRequestor]: "pamAuditKindAccessEndedByRequester",
   [AccessAuditEventKind.CredentialAccessed]: "pamAuditKindCredentialAccessed",
   [AccessAuditEventKind.CredentialAccessDenied]: "pamAuditKindCredentialAccessDenied",
   [AccessAuditEventKind.CredentialUngated]: "pamAuditKindCredentialUngated",
@@ -152,7 +153,8 @@ export function toAuditRow(
   collectionNameById: Map<string, string>,
   locale: string,
 ): AuditRow {
-  // The server records a holder ending their own lease as LeaseRevoked too, with them as actor.
+  // Events stored before the server had a LeaseEndedByRequestor kind recorded a holder ending their own
+  // lease as LeaseRevoked, with them as actor. Label those the same way.
   const selfEnded =
     event.kind === AccessAuditEventKind.LeaseRevoked &&
     event.actorId != null &&
