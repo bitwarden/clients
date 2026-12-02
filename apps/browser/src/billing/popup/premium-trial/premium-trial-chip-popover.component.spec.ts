@@ -76,6 +76,24 @@ describe("PremiumTrialChipPopoverComponent", () => {
     });
   });
 
+  it("puts the opening focus on its text, so the close button's tooltip stays hidden", async () => {
+    addChip();
+    await show();
+
+    const popover = popoverService.open.mock.calls[0][0] as PopoverComponent;
+    const view = popover.viewContainerRef.createEmbeddedView(popover.templateRef());
+    view.detectChanges();
+    const content = view.rootNodes.find(
+      (node): node is HTMLElement => node instanceof HTMLElement,
+    )!;
+    const body = content.querySelector<HTMLElement>(
+      '[data-testid="premium-trial-chip-popover-body"]',
+    )!;
+
+    expect(body.hasAttribute("cdkFocusInitial")).toBe(true);
+    expect(body.getAttribute("tabindex")).toBe("-1");
+  });
+
   it("opens once", async () => {
     addChip();
     await show();

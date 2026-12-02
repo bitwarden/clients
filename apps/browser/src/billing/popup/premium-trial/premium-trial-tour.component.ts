@@ -31,6 +31,8 @@ import { PremiumTrialTourService } from "./premium-trial-tour.service";
 type TourStop = {
   titleKey: string;
   bodyKey: string;
+  /** The design's illustration, shown above the title. Decorative. */
+  illustration: string;
   /** Finds the element in the popup that the coach mark points at. */
   anchorSelector: string;
   position: PositionIdentifier;
@@ -43,12 +45,18 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.Health]: {
     titleKey: "premiumTrialTourHealthTitle",
     bodyKey: "premiumTrialTourHealthBody",
+    illustration: "health.svg",
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
-    position: "above-center",
+    // Health is the fourth of five tabs. Centred on it, the coach mark would run off the popup
+    // and be pushed back in, which leaves its arrow, fixed at the middle, off the tab. Opening
+    // towards the start keeps the arrow on Health at the popup's default and wide widths. At the
+    // narrow width the coach mark fills the popup and no placement puts the arrow on the tab.
+    position: "above-end",
   },
   [PremiumTrialFeature.ShareViaLink]: {
     titleKey: "premiumTrialTourShareTitle",
     bodyKey: "premiumTrialTourShareBody",
+    illustration: "share-via-link.svg",
     // The first item in the list stands for "any item".
     anchorSelector: "app-item-more-options button",
     position: "above-end",
@@ -56,6 +64,7 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.SendFiles]: {
     titleKey: "premiumTrialTourSendTitle",
     bodyKey: "premiumTrialTourSendBody",
+    illustration: "send-files.svg",
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/send"]',
     position: "above-center",
   },
@@ -75,7 +84,28 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   selector: "app-premium-trial-tour",
   template: `
     <bit-popover [title]="title()" (closed)="close()">
-      <span data-testid="premium-trial-tour-body">
+      @if (illustration(); as src) {
+        <bit-popover-header>
+          <!-- Its size is given so the coach mark is its full height when it is positioned. -->
+          <img
+            slot="media"
+            alt=""
+            width="336"
+            height="160"
+            class="tw-block tw-h-auto tw-w-full"
+            data-testid="premium-trial-tour-illustration"
+            [src]="src"
+          />
+        </bit-popover-header>
+      }
+      <!-- Takes the focus when the coach mark opens. Otherwise it lands on the close button, whose
+           tooltip then shows over the coach mark each time one opens. -->
+      <span
+        cdkFocusInitial
+        tabindex="-1"
+        class="tw-block focus-visible:tw-outline-none"
+        data-testid="premium-trial-tour-body"
+      >
         {{ body().before }}
         @if (body().featureName; as featureName) {
           <strong>{{ featureName }}</strong
@@ -112,6 +142,11 @@ export class PremiumTrialTourComponent {
   protected readonly title = computed(() => {
     const stop = this.stop();
     return stop ? this.i18nService.t(TOUR_STOPS[stop].titleKey) : "";
+  });
+
+  protected readonly illustration = computed(() => {
+    const stop = this.stop();
+    return stop ? `../../../images/premium-trial-tour/${TOUR_STOPS[stop].illustration}` : null;
   });
 
   /**
