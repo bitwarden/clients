@@ -125,7 +125,7 @@ export class EnvironmentSelectorComponent {
   });
 
   protected readonly hostClasses = computed(() =>
-    this.inline() ? "tw-block tw-mt-1 tw-text-xs tw-text-muted" : "",
+    this.inline() ? "tw-block tw-mt-2 tw-text-xs tw-text-fg-body" : "",
   );
 
   protected async toggle(option: Region) {
