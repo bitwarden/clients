@@ -10,6 +10,7 @@ import {
 } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
@@ -19,9 +20,9 @@ import { MenuTriggerForDirective } from "../menu/menu-trigger-for.directive";
 import { TooltipDirective } from "../tooltip";
 
 import { FilterMenuComponent } from "./filter-menu.component";
-import { FilterOptionComponent } from "./filter-option.component";
+import { FilterOptionComponent, FilterOptionNode } from "./filter-option.component";
 import { FilterSectionComponent } from "./filter-section.component";
-import { FilterOptionRow } from "./filter-tokens";
+import { FILTER_HOST, FilterHost, FilterOptionRow } from "./filter-tokens";
 
 const mockI18nService = { t: (key: string) => key };
 
@@ -158,6 +159,90 @@ describe("FilterMenuComponent selections", () => {
     fixture.detectChanges();
 
     expect(berryValue(host.multi())).toBe(1);
+  });
+
+  /*
+   * PAM-570: the chip is the user's record of what the filter currently is, so it has to hold
+   * still while they are mid-decision in the menu. Only closing the menu commits the new look.
+   */
+  describe("while the menu is open", () => {
+    const multiTrigger = () =>
+      fixture.debugElement.queryAll(By.directive(MenuTriggerForDirective))[0];
+
+    const openMenu = () => {
+      (multiTrigger().nativeElement as HTMLElement).click();
+      fixture.detectChanges();
+    };
+
+    /** The trigger toggles, so a second click closes it — the same way a user does. */
+    const closeMenu = () => {
+      (multiTrigger().nativeElement as HTMLElement).click();
+      fixture.detectChanges();
+    };
+
+    const chipIsActive = () => host.multi().active();
+    const chipReadsActive = () =>
+      (multiTrigger().nativeElement as HTMLElement)
+        .closest("bit-chip-content, [bitChip]")
+        ?.querySelector("[bit-chip-dismiss-button]") != null;
+
+    it("holds the berry while selections change, then commits on close", () => {
+      host.multi().setValue(["login", "card"]);
+      fixture.detectChanges();
+      expect(berryValue(host.multi())).toBe(2);
+
+      openMenu();
+      host.multi().toggle("login");
+      fixture.detectChanges();
+
+      // The live state moved; the chip has not.
+      expect(host.multi().selections()).toHaveLength(1);
+      expect(berryValue(host.multi())).toBe(2);
+
+      closeMenu();
+      expect(berryValue(host.multi())).toBe(1);
+    });
+
+    it("keeps the berry rather than zeroing it when the menu's Clear empties the chip", () => {
+      host.multi().setValue(["login", "card"]);
+      fixture.detectChanges();
+
+      openMenu();
+      host.multi().clear();
+      fixture.detectChanges();
+
+      // The reported bug: the count dropped to 0 the moment the last selection went.
+      expect(chipIsActive()).toBe(false);
+      expect(berryValue(host.multi())).toBe(2);
+
+      closeMenu();
+      expect(berryValue(host.multi())).toBe(0);
+    });
+
+    it("takes its active styling straight away, while the berry holds until close", () => {
+      openMenu();
+      host.multi().toggle("login");
+      fixture.detectChanges();
+
+      // Design wants the active colour immediately; only the count waits for the menu to close.
+      expect(chipIsActive()).toBe(true);
+      expect(chipReadsActive()).toBe(true);
+      expect(berryValue(host.multi())).toBe(0);
+
+      closeMenu();
+      expect(berryValue(host.multi())).toBe(1);
+    });
+
+    it("still updates immediately when the chip changes with the menu closed", () => {
+      host.multi().setValue(["login", "card"]);
+      fixture.detectChanges();
+
+      host.multi().clear();
+      fixture.detectChanges();
+
+      expect(berryValue(host.multi())).toBe(0);
+      expect(chipReadsActive()).toBe(false);
+    });
   });
 
   it("ignores a value that isn't selected", () => {
@@ -460,6 +545,26 @@ describe("FilterMenuComponent row tooltips", () => {
     ]);
   });
 
+  it("opens a tree row's label tooltip on keyboard focus and closes it on blur", async () => {
+    const fixture = await setUp(TreeTooltipHostComponent);
+    const rowEl = fixture.debugElement.query(By.css('[role="treeitem"]'));
+    const tooltip = rowEl.query(By.directive(TooltipDirective)).injector.get(TooltipDirective);
+    const show = jest.spyOn(tooltip, "showTooltip");
+    const hide = jest.spyOn(tooltip, "hideTooltip");
+    const row = rowEl.nativeElement as HTMLElement;
+
+    // Mouse focus isn't `:focus-visible`, so it leaves the tooltip closed.
+    row.dispatchEvent(new FocusEvent("focus"));
+    expect(show).not.toHaveBeenCalled();
+
+    jest.spyOn(row, "matches").mockImplementation((selector) => selector === ":focus-visible");
+    row.dispatchEvent(new FocusEvent("focus"));
+    expect(show).toHaveBeenCalled();
+
+    row.dispatchEvent(new FocusEvent("blur"));
+    expect(hide).toHaveBeenCalled();
+  });
+
   it("tooltips a row with the full label it truncates, not some other row's", async () => {
     const fixture = await setUp(TreeTooltipHostComponent);
 
@@ -525,7 +630,7 @@ describe("FilterMenuComponent disabled trigger", () => {
     trigger().click();
     fixture.detectChanges();
 
-    expect(menuTrigger.isOpen).toBe(false);
+    expect(menuTrigger.isOpen()).toBe(false);
   });
 });
 
@@ -611,5 +716,657 @@ describe("FilterMenuComponent disabledTooltip", () => {
 
     expect(tooltip().tooltipContent()).toBe("");
     expect(triggerEl().hasAttribute("aria-describedby")).toBe(false);
+  });
+});
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent],
+  template: `
+    <bit-filter-menu #single key="type" placeholderText="Type">
+      <bit-filter-option value="login">Login</bit-filter-option>
+      <bit-filter-option value="card">Card</bit-filter-option>
+    </bit-filter-menu>
+    <bit-filter-menu #multi key="vault" placeholderText="Vault" multiple>
+      <bit-filter-option value="org-1">Org 1</bit-filter-option>
+      <bit-filter-option value="org-2">Org 2</bit-filter-option>
+    </bit-filter-menu>
+  `,
+})
+class CountedHostComponent {
+  readonly single = viewChild.required<FilterMenuComponent>("single");
+  readonly multi = viewChild.required<FilterMenuComponent>("multi");
+}
+
+describe("FilterMenuComponent host counts", () => {
+  const filterHost = mock<FilterHost>();
+  let fixture: ComponentFixture<CountedHostComponent>;
+
+  beforeEach(async () => {
+    filterHost.optionCounts.mockImplementation((_key, values) =>
+      values.map((_, index) => 10 + index),
+    );
+    await TestBed.configureTestingModule({
+      imports: [CountedHostComponent],
+      providers: [
+        { provide: I18nService, useValue: mockI18nService },
+        { provide: FILTER_HOST, useValue: filterHost },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CountedHostComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => jest.clearAllMocks());
+
+  it("asks for the All row's count ahead of the options on a single-select chip", () => {
+    const menu = fixture.componentInstance.single();
+
+    expect(menu["unsetCount"]()).toBe(10);
+    expect([...menu["optionCounts"]().values()]).toEqual([11, 12]);
+    expect(filterHost.optionCounts).toHaveBeenCalledWith("type", [null, "login", "card"]);
+  });
+
+  it("does not ask for an All row count on a multi-select chip, which has no All row", () => {
+    const menu = fixture.componentInstance.multi();
+
+    expect(menu["unsetCount"]()).toBeUndefined();
+    expect([...menu["optionCounts"]().values()]).toEqual([10, 11]);
+    expect(filterHost.optionCounts).toHaveBeenCalledWith("vault", [["org-1"], ["org-2"]]);
+  });
+});
+
+/*
+ * A single-select chip shows its selection in the label, and picking an option doesn't close the
+ * menu. Only the berry is held while the menu is open, so the label follows the selection live.
+ */
+describe("FilterMenuComponent single-select label while the menu is open", () => {
+  let fixture: ComponentFixture<UnsetLabelHostComponent>;
+  let host: UnsetLabelHostComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [UnsetLabelHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UnsetLabelHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  const triggerEl = () =>
+    fixture.debugElement.query(By.directive(MenuTriggerForDirective)).nativeElement as HTMLElement;
+
+  /** The trigger toggles, so the same click opens and closes it. */
+  const toggleMenu = () => {
+    triggerEl().click();
+    fixture.detectChanges();
+  };
+
+  const label = () => triggerEl().textContent?.trim();
+
+  it("reads the cleared state straight away when the menu's All row clears the selection", () => {
+    host.single().setValue("login");
+    fixture.detectChanges();
+    expect(label()).toBe("Type: Login");
+
+    toggleMenu();
+    host.single().clear();
+    fixture.detectChanges();
+
+    // Never a bare "Type": the label and the active state move together.
+    expect(label()).toBe("Type: All");
+  });
+
+  it("follows the selection straight away while another option is picked", () => {
+    host.single().setValue("login");
+    fixture.detectChanges();
+
+    toggleMenu();
+    host.single().toggle("card");
+    fixture.detectChanges();
+
+    expect(host.single().selections()).toEqual([{ value: "card", label: "Card" }]);
+    expect(label()).toBe("Type: Card");
+  });
+
+  it("updates straight away when the selection changes with the menu closed", () => {
+    host.single().setValue("login");
+    fixture.detectChanges();
+    expect(label()).toBe("Type: Login");
+
+    host.single().clear();
+    fixture.detectChanges();
+
+    expect(label()).toBe("Type: All");
+  });
+});
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent],
+  template: `
+    <bit-filter-menu #single key="type" placeholderText="Type" unsetLabel="All">
+      <bit-filter-option value="login">Login</bit-filter-option>
+      <bit-filter-option value="card">Card</bit-filter-option>
+    </bit-filter-menu>
+  `,
+})
+class UnsetLabelHostComponent {
+  readonly single = viewChild.required<FilterMenuComponent>("single");
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu #chip key="letters" placeholderText="Letters" multiple>
+      <bit-filter-option [value]="'alpha'" disabled>Alpha</bit-filter-option>
+      <bit-filter-option [value]="'beta'"
+        >Beta
+        <bit-filter-option [value]="'beta-one'">Beta one</bit-filter-option>
+        <bit-filter-option [value]="'beta-two'">Beta two</bit-filter-option>
+      </bit-filter-option>
+      <bit-filter-option [value]="'gamma'"
+        >Gamma
+        <bit-filter-option [value]="'gamma-one'">Gamma one</bit-filter-option>
+      </bit-filter-option>
+      <bit-filter-option [value]="'delta'">Delta</bit-filter-option>
+    </bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class TreeKeyboardHostComponent {
+  readonly showRows = signal(false);
+}
+
+const letterOptions = (): FilterOptionNode<string>[] =>
+  ["Alpha", "Beta", "Gamma", "Delta"].map((label) => ({ value: label.toLowerCase(), label }));
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu
+      #chip
+      key="letters"
+      placeholderText="Letters"
+      multiple
+      [options]="options()"
+    ></bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class TreeKeyboardDataHostComponent {
+  readonly options = signal(letterOptions());
+  readonly showRows = signal(false);
+}
+
+describe("FilterMenuComponent tree keyboard navigation", () => {
+  let fixture: ComponentFixture<{ showRows: WritableSignal<boolean> }>;
+
+  const chip = () =>
+    fixture.debugElement.query(By.directive(FilterMenuComponent))
+      .componentInstance as FilterMenuComponent;
+
+  const rows = () =>
+    fixture.debugElement
+      .queryAll(By.css('[role="treeitem"]'))
+      .map((row) => row.nativeElement as HTMLElement);
+
+  const label = (row: Element | null) =>
+    row?.querySelector("[data-filter-row-label]")?.textContent?.trim();
+
+  const labels = () => rows().map(label);
+
+  const row = (text: string) => rows().find((el) => label(el) === text)!;
+
+  const focused = () => label(document.activeElement);
+
+  const tabStops = () =>
+    rows()
+      .filter((el) => el.tabIndex === 0)
+      .map(label);
+
+  /** Sends a key to the focused row, returning whether the tree claimed it. */
+  const press = (key: string): boolean => {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    document.activeElement!.dispatchEvent(event);
+    fixture.detectChanges();
+    return event.defaultPrevented;
+  };
+
+  const focus = (text: string) => {
+    row(text).focus();
+    fixture.detectChanges();
+  };
+
+  const render = <T extends { showRows: WritableSignal<boolean> }>(hostType: Type<T>) => {
+    const created = TestBed.createComponent(hostType);
+    fixture = created;
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+    return created;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TreeKeyboardHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    render(TreeKeyboardHostComponent);
+  });
+
+  it("starts with the tab stop on the first enabled row", () => {
+    expect(labels()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+    expect(tabStops()).toEqual(["Beta"]);
+  });
+
+  it("moves one row at a time with the arrow keys and stops at either end", () => {
+    focus("Gamma");
+
+    press("ArrowDown");
+    expect(focused()).toBe("Delta");
+    press("ArrowDown");
+    expect(focused()).toBe("Delta");
+
+    press("ArrowUp");
+    press("ArrowUp");
+    expect(focused()).toBe("Beta");
+  });
+
+  it("lets the arrow keys reach a disabled row, so its label can still be read", () => {
+    focus("Beta");
+
+    press("ArrowUp");
+    expect(focused()).toBe("Alpha");
+    press("ArrowUp");
+    expect(focused()).toBe("Alpha");
+  });
+
+  it("jumps to the first and last row with Home and End", () => {
+    focus("Beta");
+
+    press("End");
+    expect(focused()).toBe("Delta");
+
+    press("Home");
+    expect(focused()).toBe("Alpha");
+  });
+
+  it("keeps a single tab stop, on whichever row last had focus", () => {
+    focus("Beta");
+    press("ArrowDown");
+
+    expect(tabStops()).toEqual(["Gamma"]);
+  });
+
+  it("opens a closed parent with ArrowRight, then steps into its first child", () => {
+    focus("Beta");
+
+    press("ArrowRight");
+    expect(labels()).toEqual(["Alpha", "Beta", "Beta one", "Beta two", "Gamma", "Delta"]);
+    expect(focused()).toBe("Beta");
+
+    press("ArrowRight");
+    expect(focused()).toBe("Beta one");
+  });
+
+  it("steps out to the parent with ArrowLeft, then closes it", () => {
+    focus("Beta");
+    press("ArrowRight");
+    focus("Beta two");
+
+    press("ArrowLeft");
+    expect(focused()).toBe("Beta");
+
+    press("ArrowLeft");
+    expect(labels()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+    expect(focused()).toBe("Beta");
+  });
+
+  it("leaves a top-level row with nothing to open where it is", () => {
+    focus("Delta");
+
+    press("ArrowLeft");
+    expect(focused()).toBe("Delta");
+    press("ArrowRight");
+    expect(focused()).toBe("Delta");
+    expect(labels()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+  });
+
+  it("opens every parent at the focused row's level with *", () => {
+    focus("Delta");
+
+    press("*");
+    // Focus follows the option on the render after its position changes.
+    fixture.detectChanges();
+
+    expect(labels()).toEqual([
+      "Alpha",
+      "Beta",
+      "Beta one",
+      "Beta two",
+      "Gamma",
+      "Gamma one",
+      "Delta",
+    ]);
+    expect(focused()).toBe("Delta");
+  });
+
+  it("toggles the focused option with Enter and with Space", () => {
+    focus("Delta");
+
+    press("Enter");
+    expect(chip().value()).toEqual(["delta"]);
+
+    press(" ");
+    expect(chip().value()).toEqual([]);
+  });
+
+  it("does not toggle a disabled option", () => {
+    focus("Alpha");
+
+    press("Enter");
+    press(" ");
+
+    expect(chip().value()).toBeUndefined();
+  });
+
+  it("claims the keys it handles and leaves the rest to the browser", () => {
+    focus("Beta");
+
+    expect(press("ArrowDown")).toBe(true);
+    expect(press("Home")).toBe(true);
+    expect(press("Tab")).toBe(false);
+    expect(press("a")).toBe(false);
+  });
+
+  it("keeps its place when a consumer rebuilds the options while a row has focus", () => {
+    const data = render(TreeKeyboardDataHostComponent);
+    focus("Gamma");
+
+    data.componentInstance.options.set(letterOptions());
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(tabStops()).toEqual(["Gamma"]);
+    expect(focused()).toBe("Gamma");
+    press("ArrowDown");
+    expect(focused()).toBe("Delta");
+  });
+
+  it("goes straight from a leaf to its parent with ArrowLeft, even after ArrowRight on the leaf", () => {
+    focus("Beta");
+    press("ArrowRight");
+    focus("Beta one");
+
+    press("ArrowRight");
+    press("ArrowLeft");
+
+    expect(focused()).toBe("Beta");
+  });
+});
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent, FilterSectionComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu #chip key="fruit" placeholderText="Fruit" multiple>
+      <bit-filter-option [value]="'apple'">Apple</bit-filter-option>
+      <bit-filter-section label="Stone fruit">
+        <bit-filter-option [value]="'peach'"
+          >Peach
+          <bit-filter-option [value]="'white-peach'">White peach</bit-filter-option>
+          <bit-filter-option [value]="'nectarine'">Nectarine</bit-filter-option>
+        </bit-filter-option>
+        <bit-filter-option [value]="'plum'">Plum</bit-filter-option>
+      </bit-filter-section>
+      <bit-filter-section label="Citrus">
+        <bit-filter-option [value]="'lime'">Lime</bit-filter-option>
+      </bit-filter-section>
+    </bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class SearchHostComponent {
+  readonly showRows = signal(false);
+}
+
+describe("FilterMenuComponent search", () => {
+  let fixture: ComponentFixture<SearchHostComponent>;
+  let chip: FilterMenuComponent;
+
+  const labels = () =>
+    fixture.debugElement
+      .queryAll(By.css('[role="treeitem"] [data-filter-row-label]'))
+      .map((label) => (label.nativeElement as HTMLElement).textContent?.trim());
+
+  const search = (term: string) => {
+    chip.setSearchTerm(term);
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SearchHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SearchHostComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+    chip = fixture.debugElement.query(By.directive(FilterMenuComponent)).componentInstance;
+  });
+
+  it("shows every row, with nested options closed, while nothing is searched", () => {
+    expect(labels()).toEqual(["Apple", "Stone fruit", "Peach", "Plum", "Citrus", "Lime"]);
+    expect(chip["resultCount"]()).toBeUndefined();
+    expect(chip["noResults"]()).toBe(false);
+  });
+
+  it("keeps a match's parent and section, opened, and hides everything else", () => {
+    search("nect");
+
+    expect(labels()).toEqual(["Stone fruit", "Peach", "Nectarine"]);
+  });
+
+  it("hides a matching parent's children that don't match themselves", () => {
+    search("peach");
+
+    expect(labels()).toEqual(["Stone fruit", "Peach", "White peach"]);
+  });
+
+  it("counts the options left showing, a kept parent included", () => {
+    search("nect");
+    expect(chip["resultCount"]()).toBe(2);
+
+    search("lime");
+    expect(chip["resultCount"]()).toBe(1);
+  });
+
+  it("ignores case and surrounding space", () => {
+    search("  LIME ");
+
+    expect(labels()).toEqual(["Citrus", "Lime"]);
+  });
+
+  it("does not match a section by its own label", () => {
+    search("stone");
+
+    expect(labels()).toEqual([]);
+    expect(chip["noResults"]()).toBe(true);
+    expect(chip["resultCount"]()).toBeUndefined();
+  });
+
+  it("restores the list as it was once the term is cleared", () => {
+    search("nect");
+    search("");
+
+    expect(labels()).toEqual(["Apple", "Stone fruit", "Peach", "Plum", "Citrus", "Lime"]);
+  });
+});
+
+describe("FilterMenuComponent checked state", () => {
+  let fixture: ComponentFixture<SearchHostComponent>;
+  let chip: FilterMenuComponent;
+
+  const row = (text: string) =>
+    fixture.debugElement
+      .queryAll(By.css('[role="treeitem"]'))
+      .map((el) => el.nativeElement as HTMLElement)
+      .find((el) => el.querySelector("[data-filter-row-label]")?.textContent?.trim() === text)!;
+
+  const checked = (text: string) => row(text).getAttribute("aria-checked");
+
+  const select = (values: string[]) => {
+    chip.setValue(values);
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SearchHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SearchHostComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+    chip = fixture.debugElement.query(By.directive(FilterMenuComponent)).componentInstance;
+  });
+
+  it("starts every option unchecked, and gives a section header no checked state", () => {
+    expect(checked("Apple")).toBe("false");
+    expect(checked("Peach")).toBe("false");
+    expect(checked("Stone fruit")).toBeNull();
+  });
+
+  it("checks a parent only when it and everything beneath it are selected", () => {
+    select(["peach", "white-peach", "nectarine"]);
+
+    expect(checked("Peach")).toBe("true");
+  });
+
+  it("marks a parent mixed when only part of its subtree is selected", () => {
+    select(["white-peach"]);
+    expect(checked("Peach")).toBe("mixed");
+
+    // Its children alone aren't the whole subtree: the parent's own value is part of it.
+    select(["white-peach", "nectarine"]);
+    expect(checked("Peach")).toBe("mixed");
+  });
+
+  it("selects a mixed parent's whole subtree on click, leaving other selections alone", () => {
+    select(["apple", "white-peach"]);
+
+    row("Peach").click();
+    fixture.detectChanges();
+
+    expect(chip.value()).toEqual(["apple", "white-peach", "peach", "nectarine"]);
+    expect(checked("Peach")).toBe("true");
+  });
+
+  it("clears a checked parent's whole subtree on click, leaving other selections alone", () => {
+    select(["apple", "peach", "white-peach", "nectarine"]);
+
+    row("Peach").click();
+    fixture.detectChanges();
+
+    expect(chip.value()).toEqual(["apple"]);
+    expect(checked("Peach")).toBe("false");
+  });
+
+  it("counts a section's selected options, nested ones included", () => {
+    const [stoneFruit, citrus] = fixture.debugElement
+      .queryAll(By.directive(FilterSectionComponent))
+      .map((el) => el.componentInstance as FilterSectionComponent);
+
+    select(["white-peach", "plum", "apple"]);
+
+    expect(chip.sectionSelectedCount(stoneFruit)).toBe(2);
+    expect(chip.sectionSelectedCount(citrus)).toBe(0);
+  });
+});
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent, FilterSectionComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu #chip key="fruit" placeholderText="Fruit" [multiple]="multiple()">
+      <bit-filter-option [value]="'apple'">Apple</bit-filter-option>
+      <bit-filter-section label="Still loading">
+        @for (name of loaded(); track name) {
+          <bit-filter-option [value]="name">{{ name }}</bit-filter-option>
+        }
+      </bit-filter-section>
+    </bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class EmptySectionHostComponent {
+  readonly multiple = signal(true);
+  readonly loaded = signal<string[]>([]);
+  readonly showRows = signal(false);
+}
+
+describe("FilterMenuComponent empty sections", () => {
+  let fixture: ComponentFixture<EmptySectionHostComponent>;
+
+  const text = () => (fixture.nativeElement as HTMLElement).textContent;
+
+  const render = async (multiple: boolean) => {
+    await TestBed.configureTestingModule({
+      imports: [EmptySectionHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(EmptySectionHostComponent);
+    fixture.componentInstance.multiple.set(multiple);
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+  };
+
+  it.each([
+    ["multi-select", true],
+    ["single-select", false],
+  ])(
+    "hides a section with no options on a %s chip, with no search running",
+    async (_, multiple) => {
+      await render(multiple);
+
+      expect(text()).toContain("Apple");
+      expect(text()).not.toContain("Still loading");
+    },
+  );
+
+  it("shows the section once it has an option", async () => {
+    await render(true);
+
+    fixture.componentInstance.loaded.set(["Pear"]);
+    fixture.detectChanges();
+
+    expect(text()).toContain("Still loading");
+    expect(text()).toContain("Pear");
   });
 });

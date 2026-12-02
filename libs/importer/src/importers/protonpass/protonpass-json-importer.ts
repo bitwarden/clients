@@ -3,6 +3,7 @@
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FieldType, SecureNoteType, CipherType } from "@bitwarden/common/vault/enums";
 import { BankAccountView } from "@bitwarden/common/vault/models/view/bank-account.view";
 import { CardView } from "@bitwarden/common/vault/models/view/card.view";
@@ -19,6 +20,7 @@ import {
 } from "@bitwarden/sdk-internal";
 
 import { ImportResult } from "../../models/import-result";
+import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
@@ -27,13 +29,15 @@ import {
   ProtonPassCreditCardItemContent,
   ProtonPassCustomItemContent,
   ProtonPassIdentityItemContent,
-  ProtonPassIdentityItemExtraSection,
+  ProtonPassItemDataSection,
   ProtonPassItem,
   ProtonPassItemExtraField,
   ProtonPassItemState,
   ProtonPassJsonFile,
   ProtonPassLoginItemContent,
   ProtonPassSshKeyItemContent,
+  ProtonPassWifiItemContent,
+  ProtonPassWifiSecurityType,
 } from "./types/protonpass-json-type";
 
 export class ProtonPassJsonImporter extends BaseImporter implements Importer {
@@ -69,8 +73,9 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
   constructor(
     private i18nService: I18nService,
     private configService: ConfigService,
+    logService: LogService,
   ) {
-    super();
+    super(logService);
   }
 
   private processExtraFields(cipher: CipherView, extraFields: ProtonPassItemExtraField[] = []) {
@@ -111,7 +116,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
         } else {
           const extraSections = identityItem[
             key as keyof ProtonPassIdentityItemContent
-          ] as ProtonPassIdentityItemExtraSection[];
+          ] as ProtonPassItemDataSection[];
 
           extraSections?.forEach((extraSection) => {
             this.processExtraFields(cipher, extraSection.sectionFields);
@@ -121,14 +126,14 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     });
   }
 
-  private processSections(cipher: CipherView, sections: ProtonPassIdentityItemExtraSection[]) {
-    sections?.forEach((section) => {
+  private processSections(cipher: CipherView, sections: ProtonPassItemDataSection[] = []) {
+    sections.forEach((section) => {
       section.sectionFields?.forEach((field) => {
         this.processKvp(
           cipher,
           field.fieldName,
           this.getExtraFieldValue(field),
-          field.type === "hidden" ? FieldType.Hidden : FieldType.Text,
+          this.getExtraFieldType(field),
         );
       });
     });
@@ -138,7 +143,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     const useNewDedicatedTypes = await this.configService.getFeatureFlag(
       FeatureFlag.PM32009NewItemTypes,
     );
-    const result = new ImportResult();
+    const result = new ImportUpgradeResult();
     const results: ProtonPassJsonFile = JSON.parse(data);
     if (results == null || results.vaults == null) {
       result.success = false;
@@ -148,6 +153,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     if (results.encrypted) {
       result.success = false;
       result.errorMessage = this.i18nService.t("unsupportedEncryptedImport");
+      result.errorKey = ImportResultErrorKey.EncryptedUnsupported;
       return Promise.resolve(result);
     }
 
@@ -204,7 +210,6 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
             if (!this.isNullOrWhitespace(creditCardContent.pin)) {
               this.processKvp(cipher, "PIN", creditCardContent.pin, FieldType.Hidden);
             }
-
             this.processExtraFields(cipher, item.data.extraFields);
             break;
           }
@@ -316,8 +321,35 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
             }
             break;
           }
-          default:
-            continue;
+          case "wifi": {
+            cipher.type = CipherType.SecureNote;
+            const wifiContent = item.data.content as ProtonPassWifiItemContent;
+            this.processWifiFields(cipher, wifiContent);
+            this.processExtraFields(cipher, item.data.extraFields);
+            this.processSections(cipher, wifiContent.sections);
+            break;
+          }
+          default: {
+            cipher.type = CipherType.SecureNote;
+            this.processExtraFields(cipher, item.data.extraFields);
+            const otherContent = item.data.content as any;
+            for (const [key, value] of Object.entries(otherContent)) {
+              if (key === "sections") {
+                this.processSections(cipher, otherContent.sections);
+              } else {
+                if (typeof value === "string") {
+                  this.processKvp(cipher, key, value);
+                } else if (typeof value === "number") {
+                  this.processKvp(cipher, key, value.toString());
+                } else {
+                  // We do basic handling of new string and number fields, but anything
+                  // more complicated should be added to this importer explicitly
+                  continue;
+                }
+              }
+            }
+            break;
+          }
         }
 
         this.processFolder(result, vault.name);
@@ -426,6 +458,38 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
       } else {
         this.processKvp(cipher, field.fieldName, fieldValue, this.getExtraFieldType(field));
       }
+    }
+  }
+
+  private processWifiFields(cipher: CipherView, itemContent: ProtonPassWifiItemContent) {
+    if (itemContent.password) {
+      this.processKvp(
+        cipher,
+        this.i18nService.t("password"),
+        itemContent.password,
+        FieldType.Hidden,
+      );
+    }
+    if (itemContent.ssid) {
+      this.processKvp(cipher, "SSID", itemContent.ssid, FieldType.Text);
+    }
+    if (itemContent.security != null) {
+      let securityString = this.i18nService.t("unknown");
+      switch (itemContent.security) {
+        case ProtonPassWifiSecurityType.WPA:
+          securityString = "WPA";
+          break;
+        case ProtonPassWifiSecurityType.WPA2:
+          securityString = "WPA2";
+          break;
+        case ProtonPassWifiSecurityType.WPA3:
+          securityString = "WPA3";
+          break;
+        case ProtonPassWifiSecurityType.WEP:
+          securityString = "WEP";
+          break;
+      }
+      this.processKvp(cipher, this.i18nService.t("security"), securityString, FieldType.Text);
     }
   }
 }

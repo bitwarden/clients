@@ -15,17 +15,12 @@ import {
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { measured, PerfTrackGroup } from "@bitwarden/logging";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { DevicesApiServiceAbstraction } from "../../../auth/abstractions/devices-api.service.abstraction";
-import { SecretVerificationRequest } from "../../../auth/models/request/secret-verification.request";
-import {
-  DeviceKeysUpdateRequest,
-  OtherDeviceKeysUpdateRequest,
-  UpdateDevicesTrustRequest,
-} from "../../../auth/models/request/update-devices-trust.request";
 import { AppIdService } from "../../../platform/abstractions/app-id.service";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
@@ -38,7 +33,6 @@ import { StorageOptions } from "../../../platform/models/domain/storage-options"
 import { DEVICE_TRUST_DISK_LOCAL, StateProvider, UserKeyDefinition } from "../../../platform/state";
 import { UserId } from "../../../types/guid";
 import { UserKey, DeviceKey } from "../../../types/key";
-import { RotateableKeySet } from "../../keys/models/rotateable-key-set";
 import { DeviceTrustServiceAbstraction } from "../abstractions/device-trust.service.abstraction";
 
 /** Uses disk storage so that the device key can persist after log out and tab removal. */
@@ -66,6 +60,9 @@ export const SHOULD_TRUST_DEVICE = new UserKeyDefinition<boolean | null>(
     clearOn: [], // Need to preserve the user setting, so we can't clear it automatically during lock or logout
   },
 );
+
+const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
+const PERF_TRACK = "Device Trust";
 
 export class DeviceTrustService implements DeviceTrustServiceAbstraction {
   private readonly platformSupportsSecureStorage =
@@ -139,6 +136,7 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     await this.stateProvider.setUserState(SHOULD_TRUST_DEVICE, value, userId);
   }
 
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async trustDeviceIfRequired(userId: UserId): Promise<void> {
     if (!userId) {
       throw new Error("UserId is required. Cannot trust device if required.");
@@ -203,136 +201,6 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     this.deviceTrustedSubject.next();
 
     return deviceResponse;
-  }
-
-  async getRotatedData(
-    oldUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<OtherDeviceKeysUpdateRequest[]> {
-    if (!userId) {
-      throw new Error("UserId is required. Cannot get rotated data.");
-    }
-    if (!oldUserKey) {
-      throw new Error("Old user key is required. Cannot get rotated data.");
-    }
-    if (!newUserKey) {
-      throw new Error("New user key is required. Cannot get rotated data.");
-    }
-
-    const devices = await this.devicesApiService.getDevices();
-    const devicesToUntrust: string[] = [];
-    const rotatedData = await Promise.all(
-      devices.data
-        .filter((device) => device.isTrusted)
-        .map(async (device) => {
-          const publicKey = await this.encryptService.unwrapEncapsulationKey(
-            new EncString(device.encryptedPublicKey),
-            oldUserKey,
-          );
-
-          if (!publicKey) {
-            // Device was trusted but encryption is broken. This should be untrusted
-            devicesToUntrust.push(device.id);
-            return null;
-          }
-
-          const newEncryptedPublicKey = await this.encryptService.wrapEncapsulationKey(
-            publicKey,
-            newUserKey,
-          );
-          const newEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
-            newUserKey,
-            publicKey,
-          );
-
-          const newRotateableKeySet = new RotateableKeySet(
-            newEncryptedUserKey,
-            newEncryptedPublicKey,
-          );
-
-          const request = new OtherDeviceKeysUpdateRequest();
-          request.encryptedPublicKey = newRotateableKeySet.encryptedPublicKey.encryptedString;
-          request.encryptedUserKey = newRotateableKeySet.encapsulatedDownstreamKey.encryptedString;
-          request.deviceId = device.id;
-          return request;
-        })
-        .filter((otherDeviceKeysUpdateRequest) => otherDeviceKeysUpdateRequest != null),
-    );
-    if (rotatedData.length > 0) {
-      this.logService.info("[Device trust rotation] Distrusting devices that failed to decrypt.");
-      await this.devicesApiService.untrustDevices(devicesToUntrust);
-    }
-    return rotatedData;
-  }
-
-  async rotateDevicesTrust(
-    userId: UserId,
-    newUserKey: UserKey,
-    masterPasswordHash: string,
-  ): Promise<void> {
-    this.logService.info("[Device trust rotation] Rotating device trust...");
-    if (!userId) {
-      throw new Error("UserId is required. Cannot rotate device's trust.");
-    }
-
-    const currentDeviceKey = await this.getDeviceKey(userId);
-    if (currentDeviceKey == null) {
-      // If the current device doesn't have a device key available to it, then we can't
-      // rotate any trust at all, so early return.
-      this.logService.info("[Device trust rotation] No device key available to rotate trust!");
-      return;
-    }
-
-    // At this point of rotating their keys, they should still have their old user key in state
-    const oldUserKey = await firstValueFrom(this.keyService.userKey$(userId));
-    if (oldUserKey == newUserKey) {
-      this.logService.info("[Device trust rotation] Old user key is the same as the new user key.");
-    }
-
-    const deviceIdentifier = await this.appIdService.getAppId();
-    const secretVerificationRequest = new SecretVerificationRequest();
-    secretVerificationRequest.masterPasswordHash = masterPasswordHash;
-
-    // Get the keys that are used in rotating a devices keys from the server
-    const currentDeviceKeys = await this.devicesApiService.getDeviceKeys(deviceIdentifier);
-
-    // Decrypt the existing device public key with the old user key
-    const decryptedDevicePublicKey = await this.encryptService.unwrapEncapsulationKey(
-      currentDeviceKeys.encryptedPublicKey,
-      oldUserKey,
-    );
-
-    // Encrypt the brand new user key with the now-decrypted public key for the device
-    const encryptedNewUserKey = await this.encryptService.encapsulateKeyUnsigned(
-      newUserKey,
-      decryptedDevicePublicKey,
-    );
-
-    // Re-encrypt the device public key with the new user key
-    const encryptedDevicePublicKey = await this.encryptService.wrapEncapsulationKey(
-      decryptedDevicePublicKey,
-      newUserKey,
-    );
-
-    const currentDeviceUpdateRequest = new DeviceKeysUpdateRequest();
-    currentDeviceUpdateRequest.encryptedUserKey = encryptedNewUserKey.encryptedString;
-    currentDeviceUpdateRequest.encryptedPublicKey = encryptedDevicePublicKey.encryptedString;
-
-    // TODO: For device management, allow this method to take an array of device ids that can be looped over and individually rotated
-    // then it can be added to trustRequest.otherDevices.
-
-    const trustRequest = new UpdateDevicesTrustRequest();
-    trustRequest.masterPasswordHash = masterPasswordHash;
-    trustRequest.currentDevice = currentDeviceUpdateRequest;
-    trustRequest.otherDevices = [];
-
-    this.logService.info(
-      "[Device trust rotation] Posting device trust update with current device:",
-      deviceIdentifier,
-    );
-    await this.devicesApiService.updateTrust(trustRequest, deviceIdentifier);
-    this.logService.info("[Device trust rotation] Device trust update posted successfully.");
   }
 
   async getDeviceKey(userId: UserId): Promise<DeviceKey | null> {

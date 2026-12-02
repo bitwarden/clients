@@ -1,24 +1,27 @@
 import { Injectable } from "@angular/core";
-import { firstValueFrom } from "rxjs";
+import { concatMap, firstValueFrom } from "rxjs";
 
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { PolicyData } from "@bitwarden/common/admin-console/models/data/policy.data";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
   MasterPasswordAuthenticationData,
   MasterPasswordSalt,
   MasterPasswordUnlockData,
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { KeyService, UserKeyRotationKeyRecoveryProvider } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
@@ -30,47 +33,47 @@ import {
   LegacyCompatKeyService,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
-
-import { EmergencyAccessStatusType } from "../enums/emergency-access-status-type";
-import { EmergencyAccessType } from "../enums/emergency-access-type";
 import {
-  GranteeEmergencyAccess,
-  GranteeEmergencyAccessWithPublicKey,
-  GrantorEmergencyAccess,
-} from "../models/emergency-access";
+  EmergencyAccessClient,
+  EmergencyAccessId,
+  EmergencyAccessType as SdkEmergencyAccessType,
+} from "@bitwarden/sdk-internal";
+
+import { EmergencyAccessType } from "../enums/emergency-access-type";
+import { GranteeEmergencyAccess, GrantorEmergencyAccess } from "../models/emergency-access";
 import { EmergencyAccessAcceptRequest } from "../request/emergency-access-accept.request";
 import { EmergencyAccessConfirmRequest } from "../request/emergency-access-confirm.request";
 import { EmergencyAccessInviteRequest } from "../request/emergency-access-invite.request";
 import { EmergencyAccessPasswordRequest } from "../request/emergency-access-password.request";
-import {
-  EmergencyAccessUpdateRequest,
-  EmergencyAccessWithIdRequest,
-} from "../request/emergency-access-update.request";
-import { EmergencyAccessGranteeDetailsResponse } from "../response/emergency-access.response";
+import { EmergencyAccessUpdateRequest } from "../request/emergency-access-update.request";
 
 import { EmergencyAccessApiService } from "./emergency-access-api.service";
 
 @Injectable()
-export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvider<
-  EmergencyAccessWithIdRequest,
-  GranteeEmergencyAccessWithPublicKey
-> {
+export class EmergencyAccessService {
   constructor(
     private emergencyAccessApiService: EmergencyAccessApiService,
-    private apiService: ApiService,
     private keyService: KeyService,
     private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private cipherService: CipherService,
     private logService: LogService,
     private masterPasswordService: MasterPasswordServiceAbstraction,
+    private sdkService: SdkService,
+    private accountService: AccountService,
+    private configService: ConfigService,
   ) {}
 
   /**
    * Gets an emergency access by id.
    * @param id emergency access id
    */
-  getEmergencyAccess(id: string): Promise<GranteeEmergencyAccess> {
+  async getEmergencyAccess(id: string): Promise<GranteeEmergencyAccess> {
+    if (await this.useSdk()) {
+      const access = await this.withSdk((client) => client.get(asUuid<EmergencyAccessId>(id)));
+      return GranteeEmergencyAccess.fromSdk(access);
+    }
+
     return this.emergencyAccessApiService.getEmergencyAccess(id);
   }
 
@@ -78,6 +81,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Gets all emergency access that the user has been granted.
    */
   async getEmergencyAccessTrusted(): Promise<GranteeEmergencyAccess[]> {
+    if (await this.useSdk()) {
+      const accesses = await this.withSdk((client) => client.list_trusted());
+      return accesses.map((access) => GranteeEmergencyAccess.fromSdk(access));
+    }
+
     const listResponse = await this.emergencyAccessApiService.getEmergencyAccessTrusted();
     if (!listResponse || listResponse.data.length === 0) {
       return [];
@@ -89,6 +97,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Gets all emergency access that the user has granted.
    */
   async getEmergencyAccessGranted(): Promise<GrantorEmergencyAccess[]> {
+    if (await this.useSdk()) {
+      const accesses = await this.withSdk((client) => client.list_granted());
+      return accesses.map((access) => GrantorEmergencyAccess.fromSdk(access));
+    }
+
     const listResponse = await this.emergencyAccessApiService.getEmergencyAccessGranted();
     if (!listResponse || listResponse.data.length === 0) {
       return [];
@@ -112,6 +125,13 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * OWNER of the org. In that case the server returns Grantor policies and we enforce them on the client.
    */
   async getGrantorPolicies(id: string): Promise<Policy[]> {
+    if (await this.useSdk()) {
+      const sdkPolicies = await this.withSdk((client) =>
+        client.get_grantor_policies(asUuid<EmergencyAccessId>(id)),
+      );
+      return sdkPolicies.map((policy) => Policy.fromSdkPolicy(policy));
+    }
+
     const response = await this.emergencyAccessApiService.getEmergencyGrantorPolicies(id);
     let policies: Policy[] = [];
     if (response.data != null && response.data.length > 0) {
@@ -129,6 +149,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * @param waitTimeDays number of days to wait before granting access
    */
   async invite(email: string, type: EmergencyAccessType, waitTimeDays: number): Promise<void> {
+    if (await this.useSdk()) {
+      await this.withSdk((client) => client.invite(email, toSdkType(type), waitTimeDays));
+      return;
+    }
+
     const request = new EmergencyAccessInviteRequest();
     request.email = email.trim();
     request.type = type;
@@ -142,7 +167,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Intended for grantor.
    * @param id emergency access id
    */
-  reinvite(id: string): Promise<void> {
+  async reinvite(id: string): Promise<void> {
+    if (await this.useSdk()) {
+      return this.withSdk((client) => client.reinvite(asUuid<EmergencyAccessId>(id)));
+    }
+
     return this.emergencyAccessApiService.postEmergencyAccessReinvite(id);
   }
 
@@ -154,6 +183,13 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * @param waitTimeDays number of days to wait before granting access
    */
   async update(id: string, type: EmergencyAccessType, waitTimeDays: number) {
+    if (await this.useSdk()) {
+      await this.withSdk((client) =>
+        client.update(asUuid<EmergencyAccessId>(id), toSdkType(type), waitTimeDays),
+      );
+      return;
+    }
+
     const request = new EmergencyAccessUpdateRequest();
     request.type = type;
     request.waitTimeDays = waitTimeDays;
@@ -169,6 +205,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * @param token secret token provided in email
    */
   async accept(id: string, token: string): Promise<void> {
+    if (await this.useSdk()) {
+      await this.withSdk((client) => client.accept(asUuid<EmergencyAccessId>(id), token));
+      return;
+    }
+
     const request = new EmergencyAccessAcceptRequest();
     request.token = token;
 
@@ -190,11 +231,6 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
     publicKey: Uint8Array,
     activeUserId: UserId,
   ): Promise<void> {
-    const userKey = await firstValueFrom(this.keyService.userKey$(activeUserId));
-    if (!userKey) {
-      throw new Error("No user key found");
-    }
-
     try {
       this.logService.debug(
         "User's fingerprint: " +
@@ -202,6 +238,20 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
       );
     } catch {
       // Ignore errors since it's just a debug message
+    }
+
+    if (await this.useSdk()) {
+      // Pass the key the user verified by fingerprint; the SDK shares the user key with it.
+      await this.withSdk(
+        (client) => client.confirm(asUuid<EmergencyAccessId>(id), Utils.fromBufferToB64(publicKey)),
+        activeUserId,
+      );
+      return;
+    }
+
+    const userKey = await firstValueFrom(this.keyService.userKey$(activeUserId));
+    if (!userKey) {
+      throw new Error("No user key found");
     }
 
     const request = new EmergencyAccessConfirmRequest();
@@ -214,7 +264,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Intended for either grantor or grantee.
    * @param id emergency access id
    */
-  delete(id: string): Promise<void> {
+  async delete(id: string): Promise<void> {
+    if (await this.useSdk()) {
+      return this.withSdk((client) => client.delete(asUuid<EmergencyAccessId>(id)));
+    }
+
     return this.emergencyAccessApiService.deleteEmergencyAccess(id);
   }
 
@@ -223,7 +277,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Intended for grantee.
    * @param id emergency access id
    */
-  requestAccess(id: string): Promise<void> {
+  async requestAccess(id: string): Promise<void> {
+    if (await this.useSdk()) {
+      return this.withSdk((client) => client.initiate(asUuid<EmergencyAccessId>(id)));
+    }
+
     return this.emergencyAccessApiService.postEmergencyAccessInitiate(id);
   }
 
@@ -232,7 +290,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Intended for grantor.
    * @param id emergency access id
    */
-  approve(id: string): Promise<void> {
+  async approve(id: string): Promise<void> {
+    if (await this.useSdk()) {
+      return this.withSdk((client) => client.approve(asUuid<EmergencyAccessId>(id)));
+    }
+
     return this.emergencyAccessApiService.postEmergencyAccessApprove(id);
   }
 
@@ -241,7 +303,11 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * Intended for grantor.
    * @param id emergency access id
    */
-  reject(id: string): Promise<void> {
+  async reject(id: string): Promise<void> {
+    if (await this.useSdk()) {
+      return this.withSdk((client) => client.reject(asUuid<EmergencyAccessId>(id)));
+    }
+
     return this.emergencyAccessApiService.postEmergencyAccessReject(id);
   }
 
@@ -252,8 +318,6 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * @param activeUserId the user id of the active user
    */
   async getViewOnlyCiphers(id: string, activeUserId: UserId): Promise<CipherView[]> {
-    const response = await this.emergencyAccessApiService.postEmergencyAccessView(id);
-
     const activeUserPrivateKey = await firstValueFrom(
       this.keyService.userPrivateKey$(activeUserId),
     );
@@ -262,15 +326,26 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
       throw new Error("Active user does not have a private key, cannot get view only ciphers.");
     }
 
-    const grantorUserKey = (await this.encryptService.decapsulateKeyUnsigned(
-      new EncString(response.keyEncrypted),
-      activeUserPrivateKey,
-    )) as UserKey;
+    // The SDK fetches the view and decrypts it with the grantor key, which never leaves the SDK.
+    const result = await this.withSdk(
+      (client) => client.view_vault_items(asUuid<EmergencyAccessId>(id)),
+      activeUserId,
+    );
 
-    let ciphers: CipherView[] = [];
-    const ciphersEncrypted = response.ciphers.map((c) => new Cipher(new CipherData(c)));
-    ciphers = await Promise.all(ciphersEncrypted.map(async (c) => c.decrypt(grantorUserKey)));
-    return ciphers.sort(this.cipherService.getLocaleSortingFunction());
+    const decrypted = result.successes.map((view) => CipherView.fromSdkCipherView(view)!);
+
+    // Keep failed ciphers visible to the grantee, like the legacy TS decryption did.
+    const failed = result.failures
+      .map((cipher) => Cipher.fromSdkCipher(cipher))
+      .filter((cipher): cipher is Cipher => cipher !== undefined)
+      .map((cipher) => {
+        const failedView = new CipherView(cipher);
+        failedView.name = "[error: cannot decrypt]";
+        failedView.decryptionFailure = true;
+        return failedView;
+      });
+
+    return [...decrypted, ...failed].sort(this.cipherService.getLocaleSortingFunction());
   }
 
   /**
@@ -282,6 +357,15 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
    * @param activeUserId the user id of the active user
    */
   async takeover(id: string, masterPassword: string, email: string, activeUserId: UserId) {
+    if (await this.useSdk()) {
+      // The SDK derives the new master password data with the grantor's KDF and salt.
+      await this.withSdk(
+        (client) => client.takeover(asUuid<EmergencyAccessId>(id), masterPassword, email),
+        activeUserId,
+      );
+      return;
+    }
+
     const takeoverResponse = await this.emergencyAccessApiService.postEmergencyAccessTakeover(id);
 
     const activeUserPrivateKey = await firstValueFrom(
@@ -348,100 +432,29 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
     await this.emergencyAccessApiService.postEmergencyAccessPassword(id, request);
   }
 
-  private async getEmergencyAccessData(): Promise<EmergencyAccessGranteeDetailsResponse[]> {
-    const existingEmergencyAccess =
-      await this.emergencyAccessApiService.getEmergencyAccessTrusted();
-
-    if (!existingEmergencyAccess || existingEmergencyAccess.data.length === 0) {
-      return [];
-    }
-
-    // Any Invited or Accepted requests won't have the key yet, so we don't need to update them
-    const allowedStatuses = new Set([
-      EmergencyAccessStatusType.Confirmed,
-      EmergencyAccessStatusType.RecoveryInitiated,
-      EmergencyAccessStatusType.RecoveryApproved,
-    ]);
-    const filteredAccesses = existingEmergencyAccess.data.filter((d) =>
-      allowedStatuses.has(d.status),
-    );
-
-    return filteredAccesses;
-  }
-
-  async getPublicKeys(): Promise<GranteeEmergencyAccessWithPublicKey[]> {
-    const emergencyAccessData = await this.getEmergencyAccessData();
-    const emergencyAccessDataWithPublicKeys = await Promise.all(
-      emergencyAccessData.map(async (details) => {
-        const grantee = new GranteeEmergencyAccessWithPublicKey();
-        grantee.id = details.id;
-        grantee.granteeId = details.granteeId;
-        grantee.name = details.name;
-        grantee.email = details.email;
-        grantee.type = details.type;
-        grantee.status = details.status;
-        grantee.waitTimeDays = details.waitTimeDays;
-        grantee.creationDate = details.creationDate;
-        grantee.avatarColor = details.avatarColor;
-        grantee.publicKey = Utils.fromB64ToArray(
-          (await this.apiService.getUserPublicKey(details.granteeId)).publicKey,
-        );
-        return grantee;
-      }),
-    );
-
-    return emergencyAccessDataWithPublicKeys;
+  /** Whether emergency access calls go through the SDK. The view does regardless. */
+  private useSdk(): Promise<boolean> {
+    return this.configService.getFeatureFlag(FeatureFlag.PM44303_EmergencyAccessSdkApi);
   }
 
   /**
-   * Returns existing emergency access keys re-encrypted with new user key.
-   * Intended for grantor.
-   * @param newUserKey the new user key
-   * @param trustedPublicKeys the public keys of the emergency access grantors. These *must* be trusted somehow, and MUST NOT be passed in untrusted
-   * @param userId the user id
-   * @throws Error if newUserKey is nullish
-   * @returns an array of re-encrypted emergency access requests or an empty array if there are no requests
+   * Runs `fn` with the emergency access SDK client of `userId`, or of the active user.
    */
-  async getRotatedData(
-    newUserKey: UserKey,
-    trustedPublicKeys: Uint8Array[],
-    userId: UserId,
-  ): Promise<EmergencyAccessWithIdRequest[]> {
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
+  private async withSdk<T>(
+    fn: (client: EmergencyAccessClient) => Promise<T>,
+    userId?: UserId,
+  ): Promise<T> {
+    const clientUserId =
+      userId ?? (await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId)));
 
-    const requests: EmergencyAccessWithIdRequest[] = [];
-
-    this.logService.info(
-      "Starting emergency access rotation, with trusted keys: ",
-      trustedPublicKeys,
+    return await firstValueFrom(
+      this.sdkService.userClient$(clientUserId).pipe(
+        concatMap(async (sdk) => {
+          using ref = sdk.take();
+          return await fn(ref.value.emergency_access());
+        }),
+      ),
     );
-
-    const allDetails = await this.getPublicKeys();
-    for (const details of allDetails) {
-      if (
-        trustedPublicKeys.find(
-          (pk) => Utils.fromArrayToHex(pk) === Utils.fromArrayToHex(details.publicKey),
-        ) == null
-      ) {
-        this.logService.info(
-          `Public key for user ${details.granteeId} is not trusted, skipping rotation.`,
-        );
-        throw new Error("Public key for user is not trusted.");
-      }
-
-      // Encrypt new user key with public key
-      const encryptedKey = await this.encryptKey(newUserKey, details.publicKey);
-
-      const updateRequest = new EmergencyAccessWithIdRequest();
-      updateRequest.id = details.id;
-      updateRequest.type = details.type;
-      updateRequest.waitTimeDays = details.waitTimeDays;
-      updateRequest.keyEncrypted = encryptedKey;
-      requests.push(updateRequest);
-    }
-    return requests;
   }
 
   private async encryptKey(userKey: UserKey, publicKey: Uint8Array): Promise<EncryptedString> {
@@ -456,4 +469,9 @@ export class EmergencyAccessService implements UserKeyRotationKeyRecoveryProvide
 
     return publicKeyEncryptedUserKey.encryptedString;
   }
+}
+
+/** Both enums share the server's numeric values. */
+function toSdkType(type: EmergencyAccessType): SdkEmergencyAccessType {
+  return type as number;
 }

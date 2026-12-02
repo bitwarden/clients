@@ -19,7 +19,6 @@ import { AccountService } from "../../auth/abstractions/account.service";
 import { AuthService } from "../../auth/abstractions/auth.service";
 import { AuthenticationStatus } from "../../auth/enums/authentication-status";
 import { getUserId } from "../../auth/services/account.service";
-import { FeatureFlag } from "../../enums/feature-flag.enum";
 import {
   NeverDomains,
   EquivalentDomains,
@@ -38,7 +37,7 @@ import {
   UserKeyDefinition,
 } from "../../platform/state";
 import { UserId } from "../../types/guid";
-import { DEFAULT_FILL_ASSIST_RULES_URL } from "../constants";
+import { DEFAULT_FILL_ASSIST_RULES_URL, LEGACY_DEFAULT_FILL_ASSIST_RULES_URLS } from "../constants";
 import { FormContent, TargetingRulesByDomain } from "../types";
 import { matchTargetingRulesForUrl } from "../utils/targeting-rules";
 
@@ -177,17 +176,17 @@ export abstract class DomainSettingsService {
   /**
    * The effective fill assist rules-feed URL, in priority order: org policy's
    * custom URL (if it differs from the Bitwarden default) → server config's
-   * URL → hardcoded default. Always ends with a trailing slash.
+   * URL. Emits `undefined` when neither source supplies a URL. When defined,
+   * always ends with a trailing slash.
    */
-  effectiveFillAssistRulesUrl$: Observable<string>;
+  effectiveFillAssistRulesUrl$: Observable<string | undefined>;
 
   /**
-   * Resolved state for enabling fill assist, combining the feature flag, the
-   * user setting, and the org policy with user-explicit-wins semantics: if the
-   * user has explicitly set the toggle (true or false), their choice wins. If
-   * the user has never touched the toggle ("pristine"), the org policy default
-   * applies when active. Gated on the {@link FeatureFlag.FillAssistTargetingRules}
-   * flag.
+   * Resolved state for enabling fill assist, combining the user setting and
+   * the org policy with user-explicit-wins semantics: if the user has
+   * explicitly set the toggle (true or false), their choice wins. If the user
+   * has never touched the toggle ("pristine"), the org policy default applies
+   * when active.
    */
   resolvedEnableFillAssist$: Observable<boolean>;
 
@@ -237,7 +236,7 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   private enableFillAssistState: GlobalState<boolean | null>;
   readonly enableFillAssist$: Observable<boolean>;
   readonly fillAssistPolicy$: Observable<{ rulesUrl?: string } | null>;
-  readonly effectiveFillAssistRulesUrl$: Observable<string>;
+  readonly effectiveFillAssistRulesUrl$: Observable<string | undefined>;
   readonly resolvedEnableFillAssist$: Observable<boolean>;
 
   readonly targetingRules$: Observable<TargetingRulesByDomain | null>;
@@ -312,14 +311,22 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
         const withSlash = (u: string) => (u.endsWith("/") ? u : `${u}/`);
         const defaultUrl = withSlash(DEFAULT_FILL_ASSIST_RULES_URL);
 
-        // Normalize before comparing so a default URL entered with a
-        // trailing slash doesn't shadow server-config on self-hosted.
+        // Normalize both sides so a trailing slash doesn't shadow server config.
+        // Legacy defaults count too — policies saved before the constant changed
+        // must fetch current server config, not the retired URL.
         const policyUrl = policy?.rulesUrl;
-        if (policyUrl && withSlash(policyUrl) !== defaultUrl) {
+        const isDefault =
+          !policyUrl ||
+          withSlash(policyUrl) === defaultUrl ||
+          LEGACY_DEFAULT_FILL_ASSIST_RULES_URLS.has(policyUrl);
+        if (!isDefault) {
           return withSlash(policyUrl);
         }
-        const serverUrl = serverConfig?.environment?.fillAssistRules;
-        return serverUrl ? withSlash(serverUrl) : defaultUrl;
+        const serverUrl = serverConfig?.environment?.fillAssistRules?.trim();
+        if (!serverUrl) {
+          return undefined;
+        }
+        return withSlash(serverUrl);
       }),
       distinctUntilChanged(),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -330,12 +337,8 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
     this.resolvedEnableFillAssist$ = combineLatest([
       this.enableFillAssistState.state$,
       this.fillAssistPolicy$,
-      this.configService.getFeatureFlag$(FeatureFlag.FillAssistTargetingRules),
     ]).pipe(
-      map(([rawUserSetting, policy, featureFlag]) => {
-        if (!featureFlag) {
-          return false;
-        }
+      map(([rawUserSetting, policy]) => {
         if (rawUserSetting == null) {
           // Pristine — policy default applies
           return policy != null;
@@ -351,16 +354,20 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
       this.environmentService.environment$,
       this.effectiveFillAssistRulesUrl$,
     ]).pipe(
-      switchMap(([env, effectiveUrl]) =>
-        this.stateProvider
+      switchMap(([env, effectiveUrl]) => {
+        // No rules-feed URL means no cache entry to read.
+        if (!effectiveUrl) {
+          return of(null);
+        }
+        return this.stateProvider
           .getGlobal(SERVER_TARGETING_RULES)
           .state$.pipe(
             map(
               (records) =>
                 records?.[fillAssistRulesCacheKey(env.getApiUrl(), effectiveUrl)] ?? null,
             ),
-          ),
-      ),
+          );
+      }),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
@@ -436,6 +443,9 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   async setTargetingRules(rules: TargetingRulesByDomain, effectiveUrl?: string): Promise<void> {
     const env = await firstValueFrom(this.environmentService.environment$);
     const url = effectiveUrl ?? (await firstValueFrom(this.effectiveFillAssistRulesUrl$));
+    if (!url) {
+      return;
+    }
     const key = fillAssistRulesCacheKey(env.getApiUrl(), url);
     await this.stateProvider
       .getGlobal(SERVER_TARGETING_RULES)

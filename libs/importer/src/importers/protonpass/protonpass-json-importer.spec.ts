@@ -2,10 +2,12 @@ import { mock } from "jest-mock-extended";
 
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { FieldType, CipherType, BankAccountType } from "@bitwarden/common/vault/enums";
 
+import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { assertCustomFieldsStructure } from "../spec-data/importer-test-utils";
 import { testData as dedicatedItemsTestData } from "../spec-data/protonpass-json/protonpass-dedicated-types.json";
 import { testData } from "../spec-data/protonpass-json/protonpass.json";
@@ -33,11 +35,23 @@ describe("Protonpass Json Importer", () => {
   beforeEach(() => {
     // By default disable all feature flags
     configService.getFeatureFlag.mockResolvedValue(false);
-    importer = new ProtonPassJsonImporter(i18nService, configService);
+    importer = new ProtonPassJsonImporter(i18nService, configService, mock<LogService>());
+  });
+
+  it("should not import an encrypted export, and say why", async () => {
+    i18nService.t.mockImplementation((key: string) => key);
+
+    const result = await importer.parse(JSON.stringify({ encrypted: true, vaults: {} }));
+
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toBe("unsupportedEncryptedImport");
+    expect((result as ImportUpgradeResult).errorKey).toBe(
+      ImportResultErrorKey.EncryptedUnsupported,
+    );
   });
 
   it("should parse login data", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     // The first item in the results is a login
     const cipher = result.ciphers[0];
@@ -59,7 +73,7 @@ describe("Protonpass Json Importer", () => {
   });
 
   it("should parse note data", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     // The second item in the results is a note
     const noteCipher = result.ciphers[1];
@@ -74,7 +88,7 @@ describe("Protonpass Json Importer", () => {
   });
 
   it("should parse credit card data", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     // The third item in the results is a credit card
     const creditCardCipher = result.ciphers[2];
@@ -92,7 +106,7 @@ describe("Protonpass Json Importer", () => {
   });
 
   it("should create folders if not part of an organization", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     const folders = result.folders;
     expect(folders.length).toBe(2);
@@ -102,12 +116,12 @@ describe("Protonpass Json Importer", () => {
     // "My Secure Note" is assigned to folder "Personal"
     expect(result.folderRelationships[1]).toEqual([1, 0]);
     // "Other vault login" is assigned to folder "Test"
-    expect(result.folderRelationships[7]).toEqual([7, 1]);
+    expect(result.folderRelationships[9]).toEqual([9, 1]);
   });
 
   it("should create collections if part of an organization", async () => {
     importer.organizationId = Utils.newGuid() as OrganizationId;
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     const collections = result.collections;
     expect(collections.length).toBe(2);
@@ -117,22 +131,22 @@ describe("Protonpass Json Importer", () => {
     // "My Secure Note" is assigned to folder "Personal"
     expect(result.collectionRelationships[1]).toEqual([1, 0]);
     // "Other vault login" is assigned to folder "Test"
-    expect(result.collectionRelationships[7]).toEqual([7, 1]);
+    expect(result.collectionRelationships[9]).toEqual([9, 1]);
   });
 
   it("should not add deleted items", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     const ciphers = result.ciphers;
     for (const cipher of ciphers) {
       expect(cipher.name).not.toBe("My Deleted Note");
     }
 
-    expect(ciphers.length).toBe(8);
+    expect(ciphers.length).toBe(10);
   });
 
   it("should set favorites", async () => {
-    const result = await expectParse(importer, testData, 8);
+    const result = await expectParse(importer, testData, 10);
 
     const ciphers = result.ciphers;
     expect(ciphers[0].favorite).toBe(true);
@@ -187,7 +201,7 @@ describe("Protonpass Json Importer", () => {
 
   describe("should parse identity data", () => {
     it("with new item types feature flag OFF", async () => {
-      const result = await expectParse(importer, testData, 8);
+      const result = await expectParse(importer, testData, 10);
 
       // The fourth item in the results (when the feature flag is off) is an identity
       const cipher = result.ciphers[3];
@@ -230,7 +244,7 @@ describe("Protonpass Json Importer", () => {
       configService.getFeatureFlag.mockResolvedValueOnce(true);
       // Since the test data has an identity that includes both a driver's
       // license number and a passport number there are two extra ciphers
-      const result = await expectParse(importer, testData, 10);
+      const result = await expectParse(importer, testData, 12);
 
       const identityCipherFolderRels = result.folderRelationships.filter((rel) => rel[0] === 5);
       expect(identityCipherFolderRels.length).toEqual(1);
@@ -398,5 +412,42 @@ describe("Protonpass Json Importer", () => {
       expect(passportCipher.passport.dateOfBirth).toEqual("2890-09-22");
       expect(passportCipher.passport.issuingAuthority).toEqual("Hobbiton Consulate");
     });
+  });
+
+  it("should parse WiFi network data", async () => {
+    const passwordTranslation = "PASSWORD_TRANSLATED";
+    const securityTranslation = "SECURITY_TRANSLATED";
+    i18nService.t.mockImplementation((k) => {
+      if (k === "password") {
+        return passwordTranslation;
+      } else if (k === "security") {
+        return securityTranslation;
+      }
+      return k;
+    });
+    const result = await expectParse(importer, testData, 10);
+
+    // The eighth item in the results is a WiFi network
+    const wifiCipher = result.ciphers[7];
+    expect(wifiCipher.type).toEqual(CipherType.SecureNote);
+    assertCustomFieldsStructure(wifiCipher.fields, [
+      [passwordTranslation, "SECRETSECRETSECRET", FieldType.Hidden],
+      ["SSID", "Test Network", FieldType.Text],
+      [securityTranslation, "WPA3", FieldType.Text],
+      ["Custom Field", "Custom Field Value", FieldType.Text],
+    ]);
+  });
+
+  it("should parse data for a new item type with no explicit handling", async () => {
+    const result = await expectParse(importer, testData, 10);
+
+    // The ninth item in the results is of a type that we have no handling for
+    const unknownTypeCipher = result.ciphers[8];
+    expect(unknownTypeCipher.type).toEqual(CipherType.SecureNote);
+    assertCustomFieldsStructure(unknownTypeCipher.fields, [
+      ["newNumberProperty", "1", FieldType.Text],
+      ["newStringProperty", "test", FieldType.Text],
+      ["Custom Field", "Custom Field Value", FieldType.Text],
+    ]);
   });
 });

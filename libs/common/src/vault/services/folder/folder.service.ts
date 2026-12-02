@@ -17,19 +17,19 @@ import {
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { PerfTrackGroup } from "@bitwarden/logging";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
+import { LogService } from "../../../platform/abstractions/log.service";
 import { Utils } from "../../../platform/misc/utils";
 import { StateProvider } from "../../../platform/state";
 import { UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { CipherService } from "../../../vault/abstractions/cipher.service";
 import { InternalFolderService as InternalFolderServiceAbstraction } from "../../../vault/abstractions/folder/folder.service.abstraction";
 import { FolderData } from "../../../vault/models/data/folder.data";
 import { Folder } from "../../../vault/models/domain/folder";
 import { FolderView } from "../../../vault/models/view/folder.view";
 import { Cipher } from "../../models/domain/cipher";
-import { FolderWithIdRequest } from "../../models/request/folder-with-id.request";
 import { FOLDER_DECRYPTED_FOLDERS, FOLDER_ENCRYPTED_FOLDERS } from "../key-state/folder.state";
 
 export class FolderService implements InternalFolderServiceAbstraction {
@@ -52,6 +52,7 @@ export class FolderService implements InternalFolderServiceAbstraction {
     private i18nService: I18nService,
     private cipherService: CipherService,
     private stateProvider: StateProvider,
+    private logService: LogService,
   ) {}
 
   folders$(userId: UserId): Observable<Folder[]> {
@@ -221,32 +222,6 @@ export class FolderService implements InternalFolderServiceAbstraction {
     }
   }
 
-  async getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<FolderWithIdRequest[]> {
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
-
-    let encryptedFolders: FolderWithIdRequest[] = [];
-    const folders = await firstValueFrom(this.folderViews$(userId));
-    if (!folders) {
-      return encryptedFolders;
-    }
-    encryptedFolders = await Promise.all(
-      folders
-        // Filter out "No folder"
-        .filter((folder) => !Utils.isNullOrEmpty(folder.id))
-        .map(async (folder) => {
-          const encryptedFolder = await this.encrypt(folder, newUserKey);
-          return new FolderWithIdRequest(encryptedFolder);
-        }),
-    );
-    return encryptedFolders;
-  }
-
   /**
    * Decrypts the folders for a user.
    * @param userId the user id
@@ -275,6 +250,11 @@ export class FolderService implements InternalFolderServiceAbstraction {
       return [];
     }
 
+    const decryptMeasurement = this.logService.startMeasurement(
+      PerfTrackGroup.Unlock,
+      "Folders",
+      "decryptFolders",
+    );
     const decryptFolderPromises = folders.map(async (f) => {
       try {
         return await f.decryptWithKey(userKey, this.encryptService);
@@ -285,6 +265,7 @@ export class FolderService implements InternalFolderServiceAbstraction {
     const decryptedFolders = (await Promise.all(decryptFolderPromises))
       .filter((p) => p !== null)
       .sort(Utils.getSortFunction(this.i18nService, "name"));
+    decryptMeasurement.finish([["Items", folders.length]]);
 
     const noneFolder = new FolderView();
     noneFolder.name = this.i18nService.t("noneFolder");

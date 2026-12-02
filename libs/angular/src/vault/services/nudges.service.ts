@@ -1,9 +1,9 @@
 import { inject, Injectable } from "@angular/core";
 import { combineLatest, map, Observable } from "rxjs";
 
-import { UserKeyDefinition, NUDGES_DISK } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
+import { UserKeyDefinition, NUDGES_DISK } from "@bitwarden/state";
 
 import {
   NewAccountNudgeService,
@@ -13,6 +13,7 @@ import {
   AccountSecurityNudgeService,
   VaultSettingsImportNudgeService,
   NoOpNudgeService,
+  Vfo1OnboardingNudgeService,
 } from "./custom-nudges-services";
 import { DefaultSingleNudgeService, SingleNudgeService } from "./default-single-nudge.service";
 import { AUTOFILL_NUDGE_SERVICE, AUTO_CONFIRM_NUDGE_SERVICE } from "./nudge-injection-tokens";
@@ -41,6 +42,9 @@ export const NudgeType = {
   GeneratorNudgeStatus: "generator-nudge-status",
   AutoConfirmNudge: "auto-confirm-nudge",
   PremiumUpgrade: "premium-upgrade",
+  Vfo1NewExperience: "vfo1-new-experience",
+  Vfo1Walkthrough: "vfo1-walkthrough",
+  Vfo1FolderNestingCallout: "vfo1-folder-nesting-callout",
 } as const;
 
 export type NudgeType = UnionOfValues<typeof NudgeType>;
@@ -58,6 +62,7 @@ export const NUDGE_DISMISSED_DISK_KEY = new UserKeyDefinition<
 export class NudgesService {
   private newItemNudgeService = inject(NewItemNudgeService);
   private newAcctNudgeService = inject(NewAccountNudgeService);
+  private vfo1OnboardingNudgeService = inject(Vfo1OnboardingNudgeService);
 
   // NoOp service that always returns dismissed
   private noOpNudgeService = inject(NoOpNudgeService);
@@ -93,6 +98,9 @@ export class NudgesService {
     [NudgeType.NewNoteItemStatus]: this.newItemNudgeService,
     [NudgeType.NewSshItemStatus]: this.newItemNudgeService,
     [NudgeType.AutoConfirmNudge]: this.autoConfirmNudgeService ?? this.noOpNudgeService,
+    [NudgeType.Vfo1NewExperience]: this.vfo1OnboardingNudgeService,
+    [NudgeType.Vfo1Walkthrough]: this.vfo1OnboardingNudgeService,
+    [NudgeType.Vfo1FolderNestingCallout]: this.vfo1OnboardingNudgeService,
   };
 
   /**

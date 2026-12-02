@@ -1,4 +1,4 @@
-<bit-dialog [title]="activeFilter()?.label() ?? ('filter' | i18n)" dialogSize="default">
+<bit-dialog #dialog [title]="activeFilter()?.label() ?? ('filter' | i18n)" dialogSize="default">
   @if (activeFilter()) {
     <button
       bitDialogHeaderStart
@@ -13,12 +13,20 @@
   <div bitDialogContent>
     @if (activeFilter(); as filter) {
       <div [class]="optionListClasses">
-        <ng-container *ngTemplateOutlet="filter.optionsTemplate()!"></ng-container>
+        <!-- The dialog's body does the scrolling here, so a virtualized list is told which
+             element to follow. -->
+        <ng-container
+          *ngTemplateOutlet="
+            filter.optionsTemplate()!;
+            context: { scrollElement: dialog.scrollElement(), cards: true }
+          "
+        ></ng-container>
       </div>
     } @else {
       <div class="tw-flex tw-flex-col tw-gap-2">
-        @for (filter of filters; track filter.key()) {
+        @for (filter of filters(); track filter.key()) {
           <button
+            #row
             type="button"
             class="tw-flex tw-w-full tw-items-center tw-gap-3 tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-transparent tw-p-3 tw-text-start tw-text-main hover:tw-bg-secondary-100 focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus"
             [bitTooltip]="rowTooltip(filter)"
@@ -53,7 +61,10 @@
               }
             </span>
             @if (filter.optionsTemplate()) {
-              <bit-icon name="bwi-angle-right" class="tw-flex-none tw-text-muted"></bit-icon>
+              <bit-icon
+                name="bwi-angle-right"
+                class="tw-flex-none tw-text-fg-body-subtle"
+              ></bit-icon>
             }
           </button>
         }
@@ -64,7 +75,7 @@
   <ng-container bitDialogFooter>
     @if (activeFilter()) {
       @if (activeSelectedCount()) {
-        <span class="tw-text-sm tw-text-muted">{{
+        <span class="tw-text-sm tw-text-fg-body-subtle">{{
           "filtersSelected" | i18n: activeSelectedCount()
         }}</span>
         <button
@@ -80,7 +91,7 @@
       }
     } @else {
       @if (selectedCount()) {
-        <span class="tw-text-sm tw-text-muted">{{
+        <span class="tw-text-sm tw-text-fg-body-subtle">{{
           "filtersSelected" | i18n: selectedCount()
         }}</span>
         <button

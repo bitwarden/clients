@@ -23,7 +23,6 @@ import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bu
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
-import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import { MemberDialogResult, MemberDialogTab } from "../../components/member-dialog";
@@ -168,17 +167,11 @@ describe("MemberDialogManagerService", () => {
         EditMemberDialogComponent,
         expect.objectContaining({
           data: {
-            kind: "Edit",
-            name: "Test User",
-            profileName: "Test User",
-            email: "test@example.com",
-            organizationId: mockOrganization.id,
-            organizationUserId: mockUser.id,
-            usesKeyConnector: false,
+            readonly: false,
+            member: mockUser,
+            organization: mockOrganization,
             isOnSecretsManagerStandalone: false,
             initialTab: MemberDialogTab.Details,
-            claimedByOrganization: false,
-            hasMasterPassword: true,
           },
         }),
       );
@@ -202,6 +195,20 @@ describe("MemberDialogManagerService", () => {
           data: expect.objectContaining({
             initialTab: MemberDialogTab.Collections,
           }),
+        }),
+      );
+    });
+
+    it("opens the dialog read-only for an admin who can't manage users", async () => {
+      dialogService.open.mockReturnValue({ closed: of(MemberDialogResult.Canceled) } as any);
+      const readOnlyOrganization = { ...mockOrganization, canManageUsers: false } as Organization;
+
+      await service.openEditDialog(mockUser, readOnlyOrganization, mockBillingMetadata);
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        EditMemberDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ readonly: true, member: mockUser }),
         }),
       );
     });
@@ -478,32 +485,6 @@ describe("MemberDialogManagerService", () => {
         message: "noSelectedUsersApplicable",
       });
       expect(dialogService.open).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("openBulkStatusDialog", () => {
-    it("should open bulk status dialog with correct parameters", async () => {
-      const mockDialogRef = { closed: of(undefined) };
-      dialogService.open.mockReturnValue(mockDialogRef as any);
-
-      const users = [mockUser];
-      const filteredUsers = [mockUser];
-      const request = Promise.resolve();
-      const successMessage = "Success!";
-
-      await service.openBulkStatusDialog(users, filteredUsers, request, successMessage);
-
-      expect(dialogService.open).toHaveBeenCalledWith(
-        BulkStatusComponent,
-        expect.objectContaining({
-          data: {
-            users: users,
-            filteredUsers: filteredUsers,
-            request: request,
-            successfulMessage: successMessage,
-          },
-        }),
-      );
     });
   });
 

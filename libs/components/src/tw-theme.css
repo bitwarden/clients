@@ -8,6 +8,7 @@
 @import "./tooltip/tooltip.component.css";
 @import "./search/search.component.css";
 @import "./item/item.component.css";
+@import "./navigation/side-nav.component.css";
 
 @tailwind base;
 @tailwind components;
@@ -75,11 +76,11 @@
 
   --tw-sm-breakpoint: 640px;
 
-  --color-illustration-outline: 2 15 102;
-  --color-illustration-bg-primary: 219 229 246;
-  --color-illustration-bg-secondary: 170 195 239;
-  --color-illustration-bg-tertiary: 255 255 255;
-  --color-illustration-tertiary: 255 191 0;
+  --color-illustration-stroke: var(--color-brand-800);
+  --color-illustration-fill-primary: var(--color-white);
+  --color-illustration-fill-secondary: var(--color-brand-200);
+  --color-illustration-fill-tertiary: var(--color-brand-050);
+  --color-illustration-fill-accent: var(--color-teal-400);
   --color-illustration-logo: 23 93 220;
 
   /* ========================================
@@ -264,7 +265,7 @@
 
   /* Accent Foreground */
   --color-fg-accent-primary-soft: var(--color-teal-200);
-  --color-fg-accent-primary: var(--color-teal-400);
+  --color-fg-accent-primary: var(--color-teal-700);
   --color-fg-accent-primary-strong: var(--color-teal-800);
   --color-fg-accent-secondary-soft: var(--color-coral-200);
   --color-fg-accent-secondary: var(--color-coral-400);
@@ -322,6 +323,7 @@
   --color-bg-accent-primary-medium: var(--color-teal-100);
   --color-bg-accent-primary: var(--color-teal-400);
   --color-bg-accent-primary-strong: var(--color-teal-700);
+  --color-bg-accent-primary-stronger: var(--color-teal-800);
   --color-bg-accent-secondary-soft: var(--color-coral-050);
   --color-bg-accent-secondary-medium: var(--color-coral-100);
   --color-bg-accent-secondary: var(--color-coral-400);
@@ -438,7 +440,8 @@
 
   /* Accent Border */
   --color-border-accent-primary-soft: var(--color-teal-200);
-  --color-border-accent-primary: var(--color-teal-600);
+  --color-border-accent-primary: var(--color-teal-700);
+  --color-border-accent-primary-strong: var(--color-teal-800);
   --color-border-accent-secondary-soft: var(--color-coral-200);
   --color-border-accent-secondary: var(--color-coral-600);
   --color-border-accent-tertiary-soft: var(--color-purple-200);
@@ -543,11 +546,11 @@
 
   --tw-ring-offset-color: #1f242e;
 
-  --color-illustration-outline: 23 93 220;
-  --color-illustration-bg-primary: 170 195 239;
-  --color-illustration-bg-secondary: 121 161 233;
-  --color-illustration-bg-tertiary: 243 246 249;
-  --color-illustration-tertiary: 255 191 0;
+  --color-illustration-stroke: var(--color-gray-950);
+  --color-illustration-fill-primary: var(--color-brand-100);
+  --color-illustration-fill-secondary: var(--color-brand-400);
+  --color-illustration-fill-tertiary: var(--color-brand-200);
+  --color-illustration-fill-accent: var(--color-teal-400);
   --color-illustration-logo: 255 255 255;
 
   /* ========================================
@@ -579,7 +582,7 @@
   /* Accent Foreground */
   --color-fg-accent-primary-soft: var(--color-teal-400);
   --color-fg-accent-primary: var(--color-teal-300);
-  --color-fg-accent-primary-strong: var(--color-teal-100);
+  --color-fg-accent-primary-strong: var(--color-teal-200);
   --color-fg-accent-secondary-soft: var(--color-coral-500);
   --color-fg-accent-secondary: var(--color-coral-400);
   --color-fg-accent-secondary-strong: var(--color-coral-100);
@@ -633,7 +636,8 @@
   --color-bg-accent-primary-soft: var(--color-teal-950);
   --color-bg-accent-primary-medium: var(--color-teal-900);
   --color-bg-accent-primary: var(--color-teal-400);
-  --color-bg-accent-primary-strong: var(--color-teal-200);
+  --color-bg-accent-primary-strong: var(--color-teal-300);
+  --color-bg-accent-primary-stronger: var(--color-teal-200);
   --color-bg-accent-secondary-soft: var(--color-coral-950);
   --color-bg-accent-secondary-medium: var(--color-coral-900);
   --color-bg-accent-secondary: var(--color-coral-400);
@@ -716,7 +720,7 @@
   /* Hover & Overlay */
   --color-bg-hover: rgba(var(--color-white-rgb), 0.05);
   --color-bg-hover-contrast: rgba(var(--color-gray-950-rgb), 0.05);
-  --color-bg-overlay: rgba(var(--color-gray-950-rgb), 0.85);
+  --color-bg-overlay: rgba(var(--color-gray-950-rgb), 0.65);
 
   /* ========================================
    * SEMANTIC BORDER COLORS (Dark Mode Overrides)
@@ -748,6 +752,8 @@
 
   /* Accent Border */
   --color-border-accent-primary-soft: var(--color-teal-800);
+  --color-border-accent-primary: var(--color-teal-300);
+  --color-border-accent-primary-strong: var(--color-teal-200);
   --color-border-accent-secondary-soft: var(--color-coral-800);
   --color-border-accent-secondary: var(--color-coral-500);
   --color-border-accent-tertiary-soft: var(--color-purple-800);
@@ -819,6 +825,18 @@
 .theme_dark textarea,
 .theme_dark select {
   color-scheme: dark;
+}
+
+@layer base {
+  /* Standard props keep macOS overlay scrollbars; any ::-webkit-scrollbar rule forces a classic, always-visible one. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-bg-gray) transparent;
+  }
+
+  body {
+    position: relative;
+  }
 }
 
 @layer components {
