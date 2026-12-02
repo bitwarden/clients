@@ -5149,6 +5149,9 @@
   "premiumUpdated": {
     "message": "You've upgraded to Premium."
   },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade your account to a Premium membership and unlock some great additional features."
   },
@@ -8397,8 +8400,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "To finish accepting this invitation, log in with your master password."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "You cannot log in with SSO until you have accepted an invitation to join $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8406,8 +8409,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Couldn't complete login"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9324,6 +9330,12 @@
   },
   "addEmergencyContact": {
     "message": "Add emergency contact"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Add a trusted contact as a backup"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
   },
   "designatedEmergencyContacts": {
     "message": "Designated as emergency contact"
@@ -19075,8 +19087,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Access ended by requester"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Access revoked"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Access revoked by approver"
   },
   "pamAuditLoadError": {
     "message": "Could not load the audit trail"
