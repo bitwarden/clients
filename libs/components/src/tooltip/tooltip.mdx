@@ -1,13 +1,8 @@
-import {
-  Meta,
-  Canvas,
-  Source,
-  Primary,
-  Controls,
-  Title,
-  Description,
-} from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import accessibility from "./guidance/accessibility.md?raw";
+import content from "./guidance/content.md?raw";
+import usage from "./guidance/usage.md?raw";
 import * as stories from "./tooltip.stories";
 
 <Meta of={stories} />
@@ -17,40 +12,31 @@ import { TooltipDirective } from "@bitwarden/components";
 ```
 
 <Title />
-<Description />
-
-### Tooltip usage
-
-The `TooltipComponent` can't be used on its own. It must be applied via the `TooltipDirective`.
-
-The `IconButtonComponent` will automatically apply a tooltip based on the component's `label` input.
-
-#### Adding the tooltip to the host element's `aria-describedby` list
-
-The `addTooltipToDescribedby="true"` model input can be used to add the tooltip id to the list of
-the host element's `aria-describedby` element IDs.
-
-NOTE: This behavior is not always necessary and could be redundant if the host element's aria
-attributes already convey the same message as the tooltip. Use only when the tooltip is extra,
-non-essential contextual information.
 
 <Primary />
+
 <Controls />
 
-## Stories
+<Markdown>{usage}</Markdown>
 
-### All available positions
+## Examples
+
+### All positions
 
 <Canvas of={stories.AllPositions} />
 
-### Used with a long content
+### Long content
 
 <Canvas of={stories.LongContent} />
 
-### On disabled element
+### On a disabled element
 
 <Canvas of={stories.OnDisabledButton} />
 
-### On a Button
+### On a button
 
 <Canvas of={stories.OnNonIconButton} />
+
+<Markdown>{content}</Markdown>
+
+<Markdown>{accessibility}</Markdown>

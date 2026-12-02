@@ -1,43 +1,24 @@
-import {
-  Meta,
-  Story,
-  Source,
-  Primary,
-  Controls,
-  Title,
-  Description,
-} from "@storybook/addon-docs/blocks";
+import { Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import content from "./guidance/content.md?raw";
+import usage from "./guidance/usage.md?raw";
+import why from "./guidance/why.md?raw";
 import * as stories from "./stepper.stories";
 
 <Meta of={stories} />
 
+```ts
+import { StepperModule } from "@bitwarden/components";
+```
+
 <Title />
-<Description />
 
 <Primary />
+
 <Controls />
 
-## Step Component
+<Markdown>{usage}</Markdown>
 
-The `<bit-step>` component extends the
-[Angular CdkStep](https://material.angular.io/cdk/stepper/api#CdkStep) component
+<Markdown>{content}</Markdown>
 
-The following additional Inputs are accepted:
-
-| Input      | Type   | Description                                                    |
-| ---------- | ------ | -------------------------------------------------------------- |
-| `subLabel` | string | An optional supplemental label to display below the main label |
-
-In order for the stepper component to work as intended, its children must be instances of
-`<bit-step>`.
-
-```html
-<bit-stepper>
-  <bit-step label="This is the label" subLabel="This is the sub label">
-    Your content here
-  </bit-step>
-  <bit-step label="Another label"> Your content here </bit-step>
-  <bit-step label="The last label"> Your content here </bit-step>
-</bit-stepper>
-```
+<Markdown>{why}</Markdown>

@@ -1,0 +1,29 @@
+import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
+
+import * as stories from "./card.stories";
+import content from "./guidance/content.md?raw";
+import usage from "./guidance/usage.md?raw";
+
+<Meta of={stories} />
+
+```ts
+import { CardComponent, CardContentComponent, SegmentedCardComponent } from "@bitwarden/components";
+```
+
+<Title />
+
+<Primary />
+
+<Markdown>{usage}</Markdown>
+
+## Examples
+
+### Within sections
+
+<Canvas of={stories.WithinSections} />
+
+### Segmented
+
+<Canvas of={stories.Segmented} />
+
+<Markdown>{content}</Markdown>

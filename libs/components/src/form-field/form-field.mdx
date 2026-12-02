@@ -1,6 +1,7 @@
-import { Meta, Canvas, Source, Primary, Controls } from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./form-field.stories";
+import usage from "./guidance/usage.md?raw";
 
 <Meta of={stories} />
 
@@ -8,16 +9,15 @@ import * as stories from "./form-field.stories";
 import { FormFieldModule } from "@bitwarden/components";
 ```
 
-# Field
+<Title />
 
 <Primary />
+
 <Controls />
 
-## Stories
+<Markdown>{usage}</Markdown>
 
-### Default
-
-<Canvas of={stories.Default} />
+## Examples
 
 ### Required
 
@@ -35,15 +35,15 @@ import { FormFieldModule } from "@bitwarden/components";
 
 <Canvas of={stories.Readonly} />
 
-### Input Group
+### Input group
 
 <Canvas of={stories.InputGroup} />
 
-### Button Input Group
+### Button input group
 
 <Canvas of={stories.ButtonInputGroup} />
 
-### Disabled Button Input Group
+### Disabled button input group
 
 <Canvas of={stories.InactiveButtonInputGroup} />
 
@@ -51,7 +51,7 @@ import { FormFieldModule } from "@bitwarden/components";
 
 <Canvas of={stories.Select} />
 
-### Advanced Select
+### Advanced select
 
 <Canvas of={stories.AdvancedSelect} />
 

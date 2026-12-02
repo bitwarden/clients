@@ -1,0 +1,30 @@
+## Usage
+
+A berry is a small indicator of status or new notifications on another element, such as a
+navigation item, button or icon button. For a text label, use a
+[badge](?path=/docs/component-library-badge--docs). [confirm]
+
+### Types
+
+- **Status**: a dot for a status change or a new notification that isn't tied to a count.
+- **Count**: a number for several new notifications. A count berry with no value, or a value of 0,
+  isn't shown.
+
+Use the default variant (`primary`) unless the scenario or design guidance calls for another, such
+as `danger` for something that needs attention.
+
+### Large counts
+
+Counts up to 99 show in a circle; 100 and up show in a pill. To cap the digits shown, set
+`maxDigits`: values at or above `10^maxDigits` show the cap followed by `+`.
+
+| `maxDigits` | Cap threshold | Shows  |
+| ----------- | ------------- | ------ |
+| `1`         | ≥ 10          | `9+`   |
+| `2`         | ≥ 100         | `99+`  |
+| `3`         | ≥ 1000        | `999+` |
+
+Without `maxDigits` the full number shows. Set it only if the berry's context needs a cap. Cap by a
+number of digits, not an arbitrary maximum.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=38367-199751)
