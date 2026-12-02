@@ -959,6 +959,13 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       expect(fixture.nativeElement.textContent).toContain("subscriptionChangesBlocked");
     });
 
+    it("is not blocked when no subscription is loaded", async () => {
+      createComponent({ subscription: null, detectChanges: true });
+      await fixture.whenStable();
+
+      expect(component.subscriptionChangesBlocked()).toBe(false);
+    });
+
     it("passes disabled to every adjustment control when subscriptionChangesBlocked", async () => {
       await renderAdjustControls(true);
 

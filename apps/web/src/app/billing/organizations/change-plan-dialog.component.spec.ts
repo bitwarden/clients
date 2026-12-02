@@ -651,4 +651,19 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     expect(element.querySelector("bit-card")).not.toBeNull();
     expect(element.querySelector("button[type='submit']")).not.toBeNull();
   });
+
+  it.each([
+    ["not blocked", { subscriptionChangesBlocked: false }],
+    ["no subscription is loaded", undefined],
+  ])("continues past the block guard in submit when %s", async (_, sub) => {
+    component.sub = sub as any;
+    const markAllAsTouched = jest.spyOn(component.formGroup, "markAllAsTouched");
+    // An invalid form makes submit stop at its validity check, right after the guard.
+    component.formGroup.setErrors({ invalid: true });
+
+    await component.submit();
+
+    expect(markAllAsTouched).toHaveBeenCalled();
+    expect(organizationApiService.upgrade).not.toHaveBeenCalled();
+  });
 });
