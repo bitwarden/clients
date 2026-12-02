@@ -367,10 +367,10 @@ email and paste it into a tab that's already signed in. In that case:
    present, so `directInviteMasterPasswordPolicyCheckRequired` returns
    `false` and `acceptDirectOrgInvite()` runs.
 
-Open invites use a broader version of this detour: every authed arrival at
-`/join` without a matching stash logs the user out, whatever the org's
-policies — see Part B's
-[Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
+Open invites have no MP-policy detour. Every authed arrival at `/join`
+without a matching stash logs the user out, whatever the org's policies, and
+the login that follows evaluates the MP against the org's policy — see Part
+B's [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
 
 ---
 
@@ -549,10 +549,10 @@ downstream outcomes:
    `deepLinkGuard` replays `/join`, and `authedHandler` runs
    `acceptOpenOrgInvite`, which applies the Admin Console checks.
 
-#### SSO-required org, existing user (MP detour to /login)
+#### SSO-required org, existing user (redirect to /login)
 
 Open-invite-specific — direct invites route existing users straight to
-`/login` via the `orgUserHasExistingUser` hint on the URL, so this detour
+`/login` via the `orgUserHasExistingUser` hint on the URL, so this redirect
 doesn't happen on the direct side.
 
 1. `unauthedHandler` stashes the open invite → navigates to
@@ -832,10 +832,9 @@ unauthed → guard persists that URL → unauthedHandler navigates them away
 appropriate `authedHandler` then runs on the re-mount.
 
 The direct-invite MP-policy detour and the open-invite re-authentication
-path don't rely on the
-guard's implicit persist because the persist happens _after_ the user is
-already authed — the deep-link guard's persist step only fires on
-Unauthed/Locked. To bridge that gap, the invite service explicitly
+path don't rely on the guard's implicit persist because the persist happens
+_after_ the user is already authed — the deep-link guard's persist step only
+fires on Unauthed/Locked. To bridge that gap, the invite service explicitly
 persists `router.url` via `DeepLinkRedirectService.persistPostLoginRedirectUrl`
 right before calling `logoutService.logout`. `DeepLinkRedirectService` is
 a libs/common-visible abstraction; `WebDeepLinkRedirectService` is the web
