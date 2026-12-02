@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -139,7 +140,8 @@ const chipMeta: Meta<PremiumTrialChipComponent> = {
   },
   decorators: [
     moduleMetadata({
-      imports: [PremiumTrialChipComponent],
+      // The trial's simple dialogs fade in.
+      imports: [PremiumTrialChipComponent, NoopAnimationsModule],
       providers: sharedProviders,
     }),
   ],
