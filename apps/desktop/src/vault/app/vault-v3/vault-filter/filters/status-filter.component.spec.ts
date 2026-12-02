@@ -115,8 +115,10 @@ describe("StatusFilterComponent", () => {
       expect(activeFilter.isArchived).toBe(false);
     });
 
-    it("renders the badge without a wrapping upgrade button", () => {
-      expect(fixture.nativeElement.querySelector("app-premium-badge")).not.toBeNull();
+    it("renders the icon-only badge without a wrapping upgrade button", () => {
+      expect(
+        fixture.nativeElement.querySelector("app-premium-badge button[bitIconButton]"),
+      ).not.toBeNull();
       expect(premiumUpgradeButton()).toBeNull();
     });
   });
@@ -125,16 +127,6 @@ describe("StatusFilterComponent", () => {
     beforeEach(async () => {
       upgradePathsFlag$.next(true);
       await render();
-    });
-
-    it("opens the archive nudge when a user who cannot archive has nothing archived", async () => {
-      await handleArchiveFilter();
-
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-        ARCHIVE_NUDGE_OPTIONS,
-      );
-      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
-      expect(activeFilter.isArchived).toBe(false);
     });
 
     it("applies the archive filter when the nudge reports Premium", async () => {
@@ -170,6 +162,7 @@ describe("StatusFilterComponent", () => {
       expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
         ARCHIVE_NUDGE_OPTIONS,
       );
+      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
       expect(activeFilter.isArchived).toBe(false);
     });
 
