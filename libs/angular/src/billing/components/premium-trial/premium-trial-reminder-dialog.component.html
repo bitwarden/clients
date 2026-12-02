@@ -1,0 +1,28 @@
+<bit-simple-dialog>
+  <span bitDialogTitle data-testid="premium-trial-reminder-title">
+    {{ "premiumTrialReminderTitle" | i18n: data.daysRemaining }}
+  </span>
+  <span bitDialogContent data-testid="premium-trial-reminder-body">
+    {{ "premiumTrialReminderBody" | i18n }}
+  </span>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      data-testid="premium-trial-reminder-keep-premium"
+      (click)="keepPremium()"
+    >
+      {{ keepPremiumLabel() }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      bitDialogClose
+      data-testid="premium-trial-reminder-not-now"
+    >
+      {{ "notNow" | i18n }}
+    </button>
+  </ng-container>
+</bit-simple-dialog>

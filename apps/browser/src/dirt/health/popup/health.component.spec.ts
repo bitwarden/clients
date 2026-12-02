@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, map, of, ReplaySubject, Subject, throwError } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -245,6 +246,8 @@ describe("HealthComponent", () => {
       providers: [
         // The trial chip in the header gets this from the app's root injector.
         { provide: PremiumUpgradePromptService, useValue: { promptForPremium: jest.fn() } },
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
         { provide: AccountService, useValue: { activeAccount$ } },
         { provide: HealthAccessService, useValue: healthAccessService },
         { provide: CipherService, useValue: cipherService },

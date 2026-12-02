@@ -1,0 +1,301 @@
+import { TestBed } from "@angular/core/testing";
+import { mock, MockProxy } from "jest-mock-extended";
+import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
+
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
+import { DialogRef, DialogService } from "@bitwarden/components";
+import { StateProvider } from "@bitwarden/state";
+
+import {
+  PREMIUM_TRIAL_END_ACKNOWLEDGED,
+  PREMIUM_TRIAL_END_FIRST_SHOWN,
+  PREMIUM_TRIAL_REMINDER_SHOWN,
+  PremiumTrialEndPromptService,
+} from "./premium-trial-end-prompt.service";
+import {
+  PremiumTrialEndedDialogComponent,
+  PremiumTrialEndedResult,
+} from "./premium-trial-ended-dialog.component";
+import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
+import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
+
+describe("PremiumTrialEndPromptService", () => {
+  const userId = "00000000-0000-0000-0000-000000000001" as UserId;
+  const DAY = 24 * 60 * 60 * 1000;
+
+  const activeTrial = (daysRemaining: number): PremiumTrial => ({
+    endDate: new Date(Date.now() + daysRemaining * DAY),
+    status: PremiumTrialStatus.Active,
+    daysRemaining,
+  });
+  const endedTrial = (daysAgo: number): PremiumTrial => ({
+    endDate: new Date(Date.now() - daysAgo * DAY),
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+  });
+
+  let trial$: BehaviorSubject<PremiumTrial | null>;
+  let stateProvider: FakeStateProvider;
+  let dialogService: MockProxy<DialogService>;
+  let sut: PremiumTrialEndPromptService;
+  let subscription: Subscription | undefined;
+
+  /** Lets the state writes and dialog calls that follow a trial emission finish. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  const acknowledged = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_ACKNOWLEDGED);
+  const reminderShown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_REMINDER_SHOWN);
+  const endFirstShown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_FIRST_SHOWN);
+
+  /** Makes every dialog close at once with the given result. */
+  const dialogsCloseWith = (result: unknown) =>
+    dialogService.open.mockReturnValue({ closed: of(result) } as DialogRef<unknown>);
+
+  const opened = (component: unknown) =>
+    dialogService.open.mock.calls.filter(([c]) => c === component).length;
+
+  const watch = async () => {
+    subscription = sut.promptWhenTrialEnds$.subscribe();
+    await settle();
+  };
+
+  beforeEach(() => {
+    trial$ = new BehaviorSubject<PremiumTrial | null>(null);
+    const accountService = mockAccountServiceWith(userId);
+    stateProvider = new FakeStateProvider(accountService);
+    dialogService = mock<DialogService>();
+    dialogsCloseWith(undefined);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AccountService, useValue: accountService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: mock<BillingAccountProfileStateService>({ premiumTrial$: () => trial$ }),
+        },
+        { provide: DialogService, useValue: dialogService },
+        { provide: StateProvider, useValue: stateProvider },
+      ],
+    });
+    sut = TestBed.inject(PremiumTrialEndPromptService);
+  });
+
+  afterEach(() => subscription?.unsubscribe());
+
+  describe("reminder", () => {
+    it.each([5, 4, 3])("reminds the user with %i days left", async (daysRemaining) => {
+      trial$.next(activeTrial(daysRemaining));
+      await watch();
+
+      expect(dialogService.open).toHaveBeenCalledWith(PremiumTrialReminderDialogComponent, {
+        data: { daysRemaining },
+      });
+    });
+
+    it.each([
+      ["more than 5 days are left", 6],
+      // In the last two days the trial hub carries the message instead.
+      ["2 days are left", 2],
+      ["1 day is left", 1],
+    ])("does not remind the user when %s", async (_, daysRemaining) => {
+      trial$.next(activeTrial(daysRemaining));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("reminds the user only once on a device", async () => {
+      trial$.next(activeTrial(5));
+      await watch();
+      trial$.next(activeTrial(4));
+      await settle();
+      subscription?.unsubscribe();
+      await watch();
+
+      expect(opened(PremiumTrialReminderDialogComponent)).toBe(1);
+      expect(await firstValueFrom(reminderShown().state$)).toBe(true);
+    });
+  });
+
+  describe("trial ended", () => {
+    it.each([0, 3, 6])("shows the prompt %i days after the trial ended", async (daysAgo) => {
+      trial$.next(endedTrial(daysAgo));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("shows the prompt on the first open after the week the trial ended", async () => {
+      trial$.next(endedTrial(20));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("does not show the prompt for the first time more than 30 days after the trial ended", async () => {
+      // A new device, a fresh install or cleared site data: nothing is remembered here.
+      trial$.next(endedTrial(31));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("records when this client first showed the prompt, and only once", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      const firstShown = await firstValueFrom(endFirstShown().state$);
+      expect(firstShown).toBeGreaterThan(Date.now() - DAY);
+
+      await sut.openTrialEnded(userId);
+
+      expect(await firstValueFrom(endFirstShown().state$)).toBe(firstShown);
+    });
+
+    it("does not show the prompt more than 7 days after this client first showed it", async () => {
+      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      trial$.next(endedTrial(9));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("keeps the full 7 days when this client first showed the prompt late", async () => {
+      // First shown on day 29 after the trial ended; it is now day 33, 4 days into the 7.
+      await endFirstShown().update(() => Date.now() - 4 * DAY);
+      trial$.next(endedTrial(33));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+      expect(await firstValueFrom(sut.chipVisible$(userId))).toBe(true);
+    });
+
+    it("still shows the prompt 6 days after this client first showed it", async () => {
+      await endFirstShown().update(() => Date.now() - 6 * DAY);
+      trial$.next(endedTrial(20));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("shows the prompt when the trial ends while the app is open", async () => {
+      trial$.next(activeTrial(1));
+      await watch();
+      expect(dialogService.open).not.toHaveBeenCalled();
+
+      trial$.next(endedTrial(0));
+      await settle();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("shows the prompt once for each start of the app while the user has not chosen", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      // The same screen is opened again without restarting the app.
+      subscription?.unsubscribe();
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+      // Closing the prompt without choosing leaves the question open for the next start.
+      expect(await firstValueFrom(acknowledged().state$)).toBeFalsy();
+    });
+
+    // The browser extension builds a new popup, and a new copy of this service, on every open.
+    it("does not show the prompt again when the extension popup is reopened", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      subscription?.unsubscribe();
+
+      const reopenedPopup = TestBed.runInInjectionContext(() => new PremiumTrialEndPromptService());
+      subscription = reopenedPopup.promptWhenTrialEnds$.subscribe();
+      await settle();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("records the choice of the Free plan and confirms it", async () => {
+      dialogsCloseWith(PremiumTrialEndedResult.DowngradeToFree);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(await firstValueFrom(acknowledged().state$)).toBe(true);
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(1);
+    });
+
+    it("does not confirm the Free plan when the user chooses to keep premium", async () => {
+      dialogsCloseWith(PremiumTrialEndedResult.KeepPremium);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(await firstValueFrom(acknowledged().state$)).toBeFalsy();
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(0);
+    });
+
+    it("does not show the prompt again once the user has chosen the Free plan", async () => {
+      await acknowledged().update(() => true);
+      trial$.next(endedTrial(1));
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    // Also the case for a user who bought premium or gets it from an organization.
+    it("does not show anything to a user with no trial to report", async () => {
+      trial$.next(null);
+      await watch();
+
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("chipVisible$", () => {
+    const visible = () => firstValueFrom(sut.chipVisible$(userId));
+
+    it("is shown during the trial", async () => {
+      trial$.next(activeTrial(25));
+
+      expect(await visible()).toBe(true);
+    });
+
+    it("is shown after the trial ends until this client has shown the prompt for 7 days", async () => {
+      trial$.next(endedTrial(20));
+      expect(await visible()).toBe(true);
+
+      await endFirstShown().update(() => Date.now() - 6 * DAY);
+      expect(await visible()).toBe(true);
+    });
+
+    it("is hidden once the user has chosen the Free plan", async () => {
+      await acknowledged().update(() => true);
+      trial$.next(endedTrial(1));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden more than 7 days after this client first showed the prompt", async () => {
+      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      trial$.next(endedTrial(9));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden on a client that never showed the prompt, 30 days after the trial ended", async () => {
+      trial$.next(endedTrial(31));
+
+      expect(await visible()).toBe(false);
+    });
+
+    it("is hidden for a user with no trial to report", async () => {
+      trial$.next(null);
+
+      expect(await visible()).toBe(false);
+    });
+  });
+});

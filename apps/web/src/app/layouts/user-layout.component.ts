@@ -1,9 +1,10 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, inject, OnInit, Signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 import { map, Observable, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
 import {
   canAccessEmergencyAccess,
@@ -112,6 +113,14 @@ export class UserLayoutComponent implements OnInit {
   protected readonly toolsNavGroupOpen = computed(
     () => this.coachmarkService.activeStepId() === "importData",
   );
+
+  /**
+   * Tells the user once when their reverse Premium trial has ended. Subscribed here because this
+   * screen is only shown to a signed-in user with an unlocked vault.
+   */
+  private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
+    .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
+    .subscribe();
 
   async ngOnInit() {
     document.body.classList.remove("layout_frontend");

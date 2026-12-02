@@ -1,0 +1,54 @@
+<bit-simple-dialog hideIcon>
+  <span bitDialogTitle class="tw-block tw-text-start">{{ "premiumTrialEndedTitle" | i18n }}</span>
+  <div bitDialogContent class="tw-text-start">
+    <p
+      bitTypography="body2"
+      class="tw-mt-0 tw-mb-4 tw-text-muted"
+      data-testid="premium-trial-ended-body"
+    >
+      {{ "premiumTrialEndedBody" | i18n }}
+    </p>
+    <h2 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialEndedLoseAccess" | i18n }}</h2>
+    <ul
+      class="tw-list-none tw-p-0 tw-m-0 tw-grid tw-grid-flow-col tw-grid-rows-3 tw-grid-cols-2 tw-gap-2"
+      data-testid="premium-trial-ended-lost-features"
+    >
+      @for (feature of lostFeatures(); track feature.key) {
+        <li bitTypography="body2" class="tw-flex tw-items-center tw-gap-2">
+          <bit-icon-tile [icon]="feature.icon" variant="teal" size="xs"></bit-icon-tile>
+          {{ feature.key | i18n }}
+        </li>
+      }
+    </ul>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      data-testid="premium-trial-ended-keep-premium"
+      (click)="keepPremium()"
+    >
+      {{ keepPremiumLabel() }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      data-testid="premium-trial-ended-downgrade"
+      (click)="downgradeToFree()"
+    >
+      {{ "premiumTrialEndedDowngrade" | i18n }}
+    </button>
+    @if (verificationCodesWarning(); as warning) {
+      <p
+        bitTypography="helper"
+        class="tw-text-danger tw-mt-2 tw-mb-0 tw-flex tw-items-center tw-justify-center tw-gap-2"
+        data-testid="premium-trial-ended-totp-warning"
+      >
+        <bit-icon-tile icon="bwi-error" variant="danger" size="xs"></bit-icon-tile>
+        {{ warning }}
+      </p>
+    }
+  </ng-container>
+</bit-simple-dialog>

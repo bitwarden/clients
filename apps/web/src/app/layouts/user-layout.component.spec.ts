@@ -3,9 +3,10 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, EMPTY } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -214,6 +215,11 @@ describe("UserLayoutComponent", () => {
           }),
         },
         { provide: PolicyService, useValue: policyService },
+        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: SyncService, useValue: mock<SyncService>() },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },

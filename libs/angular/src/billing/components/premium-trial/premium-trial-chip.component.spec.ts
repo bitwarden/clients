@@ -10,17 +10,18 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
 
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
+import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 describe("PremiumTrialChipComponent", () => {
   let fixture: ComponentFixture<PremiumTrialChipComponent>;
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
-  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let premiumTrialEndPromptService: MockProxy<PremiumTrialEndPromptService>;
+  let chipVisible$: BehaviorSubject<boolean>;
   let dialogService: MockProxy<DialogService>;
   let i18nService: MockProxy<I18nService>;
 
@@ -45,8 +46,7 @@ describe("PremiumTrialChipComponent", () => {
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
-        // Provided by the host app's root injector in production.
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumTrialEndPromptService, useValue: premiumTrialEndPromptService },
       ],
     }).compileComponents();
 
@@ -58,7 +58,9 @@ describe("PremiumTrialChipComponent", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(null);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
-    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    chipVisible$ = new BehaviorSubject<boolean>(true);
+    premiumTrialEndPromptService = mock<PremiumTrialEndPromptService>();
+    premiumTrialEndPromptService.chipVisible$.mockReturnValue(chipVisible$);
     dialogService = mock<DialogService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
@@ -136,19 +138,41 @@ describe("PremiumTrialChipComponent", () => {
     chip().nativeElement.click();
 
     expect(open).toHaveBeenCalledWith(dialogService);
-    expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    expect(premiumTrialEndPromptService.openTrialEnded).not.toHaveBeenCalled();
     open.mockRestore();
   });
 
-  it("opens the upgrade prompt once the trial has ended", async () => {
+  it("opens the trial-ended prompt once the trial has ended", async () => {
     const open = jest.spyOn(PremiumTrialHubComponent, "open").mockReturnValue(undefined as any);
     trial$.next(endedTrial);
     await render();
 
     chip().nativeElement.click();
 
-    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+    expect(premiumTrialEndPromptService.openTrialEnded).toHaveBeenCalledWith("user-1");
     expect(open).not.toHaveBeenCalled();
     open.mockRestore();
+  });
+
+  it("takes no space once the ended trial no longer wants attention", async () => {
+    trial$.next(endedTrial);
+    await render();
+
+    chipVisible$.next(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.classList).toContain("tw-hidden");
+  });
+
+  it("disappears once the ended trial no longer wants attention", async () => {
+    trial$.next(endedTrial);
+    await render();
+    expect(chip()).not.toBeNull();
+
+    // The user chose the Free plan, or a week has passed.
+    chipVisible$.next(false);
+    fixture.detectChanges();
+
+    expect(chip()).toBeNull();
   });
 });

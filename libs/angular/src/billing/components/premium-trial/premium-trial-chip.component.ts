@@ -8,15 +8,16 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ChipActionComponent, DialogService } from "@bitwarden/components";
 
+import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 /**
- * Shows a user in a reverse Premium trial how many days are left, and opens the trial hub.
- * Renders nothing for anyone else: users who were not given a trial, and users who have premium
- * personally or from an organization.
+ * Shows a user in a reverse Premium trial how many days are left, and opens the trial hub. For 7
+ * days after the trial ends it reads "Trial ended" and opens the trial-ended prompt, until the
+ * user chooses the Free plan. Renders nothing for anyone else: users who were not given a trial,
+ * users who have premium personally or from an organization, and users whose trial is behind them.
  *
  * Shared by the browser extension, web vault and desktop app. The host app must provide
  * `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in its root injector: the chip is
@@ -26,9 +27,9 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   selector: "app-premium-trial-chip",
   // With nothing to show, the chip must take no space: an empty element in a page header is still
   // a flex item, and its gap would shift the buttons beside it for every user without a trial.
-  host: { "[class.tw-hidden]": "!trial()" },
+  host: { "[class.tw-hidden]": "!(visible() && trial())" },
   template: `
-    @if (trial()) {
+    @if (visible() && trial()) {
       <button
         type="button"
         bit-chip-action
@@ -48,7 +49,18 @@ export class PremiumTrialChipComponent {
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly dialogService = inject(DialogService);
   private readonly i18nService = inject(I18nService);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
+
+  private readonly account = toSignal(this.accountService.activeAccount$, { initialValue: null });
+
+  protected readonly visible = toSignal(
+    this.accountService.activeAccount$.pipe(
+      switchMap((account) =>
+        account ? this.premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
+      ),
+    ),
+    { initialValue: false },
+  );
 
   protected readonly trial = toSignal(
     this.accountService.activeAccount$.pipe(
@@ -73,10 +85,13 @@ export class PremiumTrialChipComponent {
   });
 
   protected async open(): Promise<void> {
+    const account = this.account();
     if (this.trial()?.status === PremiumTrialStatus.Ended) {
-      // The trial hub describes an active trial. Once the trial has ended the chip is a way to
-      // upgrade.
-      await this.premiumUpgradePromptService.promptForPremium();
+      // The trial hub describes a running trial. Once it has ended, the chip reopens the choice
+      // between keeping premium and the Free plan.
+      if (account) {
+        await this.premiumTrialEndPromptService.openTrialEnded(account.id);
+      }
       return;
     }
     PremiumTrialHubComponent.open(this.dialogService);

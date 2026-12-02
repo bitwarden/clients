@@ -1,0 +1,45 @@
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import {
+  ButtonModule,
+  DIALOG_DATA,
+  DialogModule,
+  DialogRef,
+  DialogService,
+  TypographyModule,
+} from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
+
+import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+
+export type PremiumTrialReminderDialogData = {
+  /** Days left in the trial when the reminder opens. */
+  daysRemaining: number;
+};
+
+/**
+ * Reminds a user that their reverse Premium trial ends in a few days, with a way to keep premium
+ * or do nothing. Opened by `PremiumTrialEndPromptService`, once for each account on a device.
+ */
+@Component({
+  templateUrl: "./premium-trial-reminder-dialog.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ButtonModule, DialogModule, I18nPipe, TypographyModule],
+})
+export class PremiumTrialReminderDialogComponent {
+  private readonly dialogRef = inject(DialogRef);
+  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+
+  protected readonly data = inject<PremiumTrialReminderDialogData>(DIALOG_DATA);
+  protected readonly keepPremiumLabel = injectKeepPremiumLabel();
+
+  static open(dialogService: DialogService, data: PremiumTrialReminderDialogData) {
+    return dialogService.open(PremiumTrialReminderDialogComponent, { data });
+  }
+
+  protected async keepPremium(): Promise<void> {
+    await this.dialogRef.close();
+    await this.premiumUpgradePromptService.promptForPremium();
+  }
+}

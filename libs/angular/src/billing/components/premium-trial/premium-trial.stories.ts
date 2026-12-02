@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -10,12 +11,18 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
+import { CipherType } from "@bitwarden/common/vault/enums";
+import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
+import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
+import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
+import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
 import { PremiumTrialHubFeatures, PremiumTrialTopFeatures } from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
+import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
 
 // A fixed date keeps the stories identical from one run to the next.
 const END_DATE = new Date("2027-01-31T08:30:00.000Z");
@@ -36,6 +43,11 @@ const withTrial = (trial: PremiumTrial | null) =>
   moduleMetadata({
     providers: [
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
+      // In production the chip asks this service; here it is visible whenever there is a trial.
+      {
+        provide: PremiumTrialEndPromptService,
+        useValue: { chipVisible$: () => of(trial != null), openTrialEnded: async () => {} },
+      },
     ],
   });
 
@@ -61,6 +73,26 @@ const i18n = () =>
     premiumTrialFileAttachments: "File attachments",
     premiumTrialArchive: "Archive",
     premiumTrialKeepPremium: "Keep Premium",
+    premiumTrialEndedTitle: "Your Premium trial has ended",
+    premiumTrialEndedBody:
+      "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.",
+    premiumTrialEndedLoseAccess: "You'll lose access to",
+    premiumTrialEndedDowngrade: "Downgrade to Free",
+    premiumTrialEndedTotpWarning: "Verification codes for __$1__ logins will stop generating",
+    premiumTrialEndedTotpWarningOne: "Verification codes for 1 login will stop generating",
+    premiumTrialFreePlanTitle: "You're on a Free plan now",
+    premiumTrialFreePlanBody:
+      "Nothing was deleted — your Premium data is just paused. Upgrade anytime to pick up where you left off.",
+    premiumTrialFreePlanHowToUpgrade: "To upgrade, go to Settings and select More from Bitwarden.",
+    premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
+    premiumTrialReminderBody:
+      "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan.",
+    premiumTrialAlmostOverTitle: "Your Premium trial is almost over",
+    premiumTrialAlmostOverSubtitle: "Day __$1__ of __$2__ · Access to Premium ends in __$3__ days",
+    premiumTrialAlmostOverSubtitleOneDay:
+      "Day __$1__ of __$2__ · Your access to Premium features will end in 1 day.",
+    gotIt: "Got it",
+    notNow: "Not now",
     premiumTrialHubTrialEndNote:
       "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
@@ -95,7 +127,8 @@ const chipMeta: Meta<PremiumTrialChipComponent> = {
   },
   decorators: [
     moduleMetadata({
-      imports: [PremiumTrialChipComponent],
+      // The trial's simple dialogs fade in.
+      imports: [PremiumTrialChipComponent, NoopAnimationsModule],
       providers: sharedProviders,
     }),
   ],
@@ -115,7 +148,7 @@ export const TwentyFiveDays: ChipStory = { decorators: [withTrial(activeTrial(25
 /** The last day uses the singular. */
 export const OneDay: ChipStory = { decorators: [withTrial(activeTrial(1))] };
 
-/** After the end date the chip stays, and opens the upgrade prompt instead of the hub. */
+/** For 7 days after the end date the chip stays, and opens the trial-ended prompt instead of the hub. */
 export const TrialEnded: ChipStory = { decorators: [withTrial(endedTrial)] };
 
 /** No trial: nothing is rendered inside the bar. */
@@ -166,7 +199,7 @@ type HubStory = StoryObj<PremiumTrialHubComponent>;
 export const Hub: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), priceLoads),
+    hubProviders(activeTrial(25), priceLoads),
   ],
   render: hub,
 };
@@ -184,7 +217,97 @@ export const HubWithoutPrice: HubStory = {
 export const HubWithoutHealth: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), priceLoads, false),
+    hubProviders(activeTrial(25), priceLoads, false),
   ],
   render: hub,
+};
+
+/** In the last two days the hub's title and sub-line say how long is left. */
+export const HubAlmostOver: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(2), priceLoads),
+  ],
+  render: hub,
+};
+
+/** The last day uses the one-day wording. */
+export const HubLastDay: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(1), priceLoads),
+  ],
+  render: hub,
+};
+
+// A dialog is rendered directly so each story shows its content without a trigger.
+const dialog = (component: unknown) => () => ({
+  template: `<div class="tw-max-w-md"><ng-container *ngComponentOutlet="dialog"></ng-container></div>`,
+  props: { dialog: component },
+});
+
+const login = (totp: string | null) => ({
+  type: CipherType.Login,
+  isDeleted: false,
+  login: { totp },
+});
+
+const endedProviders = (loginsWithVerificationCodes: number) =>
+  moduleMetadata({
+    providers: [
+      { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: priceLoads } },
+      { provide: DialogRef, useValue: { close: async () => {} } },
+      {
+        provide: CipherService,
+        useValue: {
+          cipherViews$: () =>
+            of(Array.from({ length: loginsWithVerificationCodes }, () => login("totp"))),
+        },
+      },
+      {
+        provide: PremiumTrialHubFeatures,
+        useValue: {
+          topFeatures$: () =>
+            of([
+              PremiumTrialTopFeatures.health(["/health"]),
+              PremiumTrialTopFeatures.shareViaLink(["/vault"]),
+              PremiumTrialTopFeatures.sendFiles(["/send"]),
+            ]),
+        },
+      },
+    ],
+  });
+
+/**
+ * Shown on the day the trial ends and for 7 days after, until the user chooses the Free plan. The
+ * design's calendar illustration is not built.
+ */
+export const TrialEndedPrompt: StoryObj<PremiumTrialEndedDialogComponent> = {
+  decorators: [endedProviders(0)],
+  render: dialog(PremiumTrialEndedDialogComponent),
+};
+
+/** A user with verification codes saved is told how many logins will stop generating them. */
+export const TrialEndedPromptWithVerificationCodes: StoryObj<PremiumTrialEndedDialogComponent> = {
+  decorators: [endedProviders(3)],
+  render: dialog(PremiumTrialEndedDialogComponent),
+};
+
+/** Shown after the user chooses the Free plan. */
+export const FreePlanConfirmation: StoryObj<PremiumTrialFreePlanDialogComponent> = {
+  render: dialog(PremiumTrialFreePlanDialogComponent),
+};
+
+/** Shown once, the first time the app is opened with 3 to 5 days left. */
+export const TrialReminder: StoryObj<PremiumTrialReminderDialogComponent> = {
+  decorators: [
+    moduleMetadata({
+      providers: [
+        { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: priceLoads } },
+        { provide: DIALOG_DATA, useValue: { daysRemaining: 5 } },
+        { provide: DialogRef, useValue: { close: async () => {} } },
+      ],
+    }),
+  ],
+  render: dialog(PremiumTrialReminderDialogComponent),
 };
