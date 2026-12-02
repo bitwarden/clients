@@ -1,5 +1,8 @@
-import { Meta, Canvas, Primary, Controls } from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import accessibility from "./guidance/accessibility.md?raw";
+import usage from "./guidance/usage.md?raw";
+import why from "./guidance/why.md?raw";
 import * as stories from "./item.stories";
 
 <Meta of={stories} />
@@ -8,194 +11,52 @@ import * as stories from "./item.stories";
 import { ItemModule } from "@bitwarden/components";
 ```
 
-# Item
+<Title />
 
-`<bit-item>` is a horizontal card that contains one or more interactive actions.
+<Primary />
 
-It is a generic container that can be used for either standalone content, an alternative to tables,
-or to list nav links.
+<Controls />
 
-<Canvas of={stories.Default} />
+<Markdown>{usage}</Markdown>
 
-## Primary Content
+## Examples
 
-The primary content of an item is supplied by `bit-item-content`.
-
-### Content Types
-
-The content can be a button, anchor, or static container.
-
-```html
-<bit-item>
-  <a bit-item-content routerLink="..."> Hi, I am a link. </a>
-</bit-item>
-
-<bit-item>
-  <button bit-item-content (click)="...">And I am a button.</button>
-</bit-item>
-
-<bit-item>
-  <bit-item-content> I'm just static :( </bit-item-content>
-</bit-item>
-```
+### Button, link and static content
 
 <Canvas of={stories.ContentTypes} />
 
-### Content Slots
-
-`bit-item-content` contains the following slots to help position the content:
-
-| Slot                      | Description                                                                                               |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| default                   | primary text or arbitrary content; fan favorite                                                           |
-| `slot="secondary"`        | supporting text; under the default slot                                                                   |
-| `slot="start"`            | commonly an icon or avatar; before the default slot                                                       |
-| `slot="default-trailing"` | commonly a badge; default content that should not be truncated and is placed right after the default slot |
-| `slot="end"`              | commonly an icon; placed at the far end after the default slot                                            |
-
-- Note: There is also an `end` slot within `bit-item` itself. Place
-  [interactive secondary actions](#secondary-actions) there, and place non-interactive content (such
-  as icons) in `bit-item-content`
-
-```html
-<bit-item>
-  <button bit-item-content type="button">
-    <bit-avatar slot="start" text="Foo"></bit-avatar>
-    foo&#64;bitwarden.com
-    <span bitBadge variant="primary" slot="default-trailing">Auto-fill</span>
-    <ng-container slot="secondary">
-      <div>Bitwarden.com</div>
-      <div><em>locked</em></div>
-    </ng-container>
-    <i slot="end" class="bwi bwi-lock" aria-hidden="true"></i>
-  </button>
-</bit-item>
-```
+### All content slots
 
 <Canvas of={stories.ContentSlots} />
 
-## Sizes
-
-`size` controls the item's internal padding.
-
-| Size             | Vertical padding | Leading padding | Trailing padding |
-| ---------------- | ---------------- | --------------- | ---------------- |
-| `base` (default) | 8px              | 12px            | 12px             |
-| `lg`             | 12px             | 16px            | 16px             |
-
-The two horizontal edges always match, except when the end slot's last child is an icon button — its
-own padding already fills that edge, so the trailing padding tightens to 8px.
-
-Use `lg` for lower-density lists where the item is the main focus of the page. Compact mode
-overrides both sizes with its own tighter padding, so an item's `size` has no effect there.
-
-```html
-<bit-item size="lg">
-  <button type="button" bit-item-content>Large</button>
-</bit-item>
-```
+### Item sizes
 
 <Canvas of={stories.Sizes} />
 
-## Secondary Actions
-
-Secondary interactive actions can be placed in the item through the `"end"` slot, outside of
-`bit-item-content`.
-
-Each action must be wrapped by `<bit-item-action>`.
-
-Actions are commonly icon buttons or badge buttons.
-
-```html
-<bit-item>
-  <button bit-item-content>...</button>
-
-  <ng-container slot="end">
-    <bit-item-action>
-      <button type="button" bit-chip-action variant="primary" label="Auto-fill"></button>
-    </bit-item-action>
-    <bit-item-action>
-      <button type="button" bitIconButton="bwi-clone" label="Copy"></button>
-    </bit-item-action>
-    <bit-item-action>
-      <button type="button" bitIconButton="bwi-ellipsis-v" label="Options"></button>
-    </bit-item-action>
-  </ng-container>
-</bit-item>
-```
-
-### End Slot Spacing
-
-Spacing in the `"end"` slot is applied automatically based on the type of each child, so consumers
-should not add their own margins or wrapper padding to tune it.
-
-| Content               | Margin on each side |
-| --------------------- | ------------------- |
-| Plain text            | 8px                 |
-| Link                  | 8px                 |
-| Button / badge / chip | 4px                 |
-| Icon button           | 0px                 |
-| Anything unrecognized | 8px                 |
-
-Margins never collapse, so the space between two neighbors is the sum of their two values — a badge
-beside plain text gets 12px, two badges get 8px, and a badge beside an icon button gets 4px. Only
-the outer edges are exempt: the item's own gap owns the space before the first child and its
-trailing padding owns the space after the last child, so those two never add their own. Wrapped
-content is measured by what it contains, no matter how many components deep, so an icon button
-inside `<bit-item-action>` or inside an app-level component is still treated as an icon button.
-Spacing a wrapper applies to its own contents is ignored inside the slot.
+### Mixed end slot content
 
 <Canvas of={stories.EndSlotSpacing} />
 
-## Text Overflow Behavior
-
-The default behavior for long text is to truncate it. However, you have the option of changing it to
-wrap instead if that is what the design calls for.
-
-This can be changed by passing `[truncate]="false"` to the `bit-item-content`.
-
-```html
-<bit-item>
-  <bit-item-content [truncate]="false">
-    Long text goes here!
-    <ng-container slot="secondary">This could also be very long text</ng-container>
-  </bit-item-content>
-</bit-item>
-```
-
-### Truncation (Default)
+### Truncated text
 
 <Canvas of={stories.TextOverflowTruncate} />
 
-### Wrap
+### Wrapped text
 
 <Canvas of={stories.TextOverflowWrap} />
 
-## Item Groups
-
-Groups of items can be associated by wrapping them in the `<bit-item-group>`.
+### Multiple actions
 
 <Canvas of={stories.MultipleActionList} />
 
+### Single action
+
 <Canvas of={stories.SingleActionList} />
 
-### A11y
-
-Keyboard nav is currently disabled due to a bug when used within a virtual scroll viewport.
-
-Item groups utilize arrow-based keyboard navigation
-([further reading here](https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/layout-grids/#kbd_label)).
-
-Use `aria-label` or `aria-labelledby` to give groups an accessible name.
-
-```html
-<bit-item-group aria-label="My Items">
-  <bit-item>...</bit-item>
-  <bit-item>...</bit-item>
-  <bit-item>...</bit-item>
-</bit-item-group>
-```
-
-### Virtual Scrolling
+### Virtual scrolling
 
 <Canvas of={stories.VirtualScrolling} />
+
+<Markdown>{accessibility}</Markdown>
+
+<Markdown>{why}</Markdown>

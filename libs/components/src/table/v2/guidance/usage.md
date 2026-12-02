@@ -1,0 +1,121 @@
+## Usage
+
+Use `bit-table-v2` for any new table of records. Sorting, filtering, selection, pagination, loading
+and empty states, and virtual scrolling are built in. The legacy `bit-table` is deprecated; see
+[Migrating from V1](?path=/docs/component-library-table-v2-migrating-from-v1--docs) to move an
+existing table over.
+
+For a simple static table, use [presentational mode](#presentational-tables).
+
+Don't use it for:
+
+- Page or form layout that only looks like a grid. Use Tailwind grid classes. [confirm]
+- Item-style lists, such as a vault list, in production. `presentation="list"` is beta; use
+  `bit-item-group` until it's stable. [confirm the alternative]
+
+### Quick start
+
+Define the table in your component with `defineTable`, passing a signal of rows. Use a writable
+signal and call `.set()` to change the data; wrap a static array in `signal(...)`.
+
+```ts
+type User = { id: number; name: string; email: string };
+
+class UserListComponent {
+  protected readonly table = defineTable<User>(this.users);
+}
+```
+
+Then declare one `<bit-column>` per column, each with a `<bit-header-cell>` and a `*bitCellDef` cell:
+
+```html
+<bit-table-v2 [tableDef]="table">
+  <bit-column sortable defaultSort="asc">
+    <bit-header-cell>Id</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>
+  </bit-column>
+  <bit-column sortable>
+    <bit-header-cell>Name</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+  </bit-column>
+  <bit-column>
+    <bit-header-cell>Email</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.email; let row">{{ row.email }}</bit-cell>
+  </bit-column>
+</bit-table-v2>
+```
+
+`table.columns.<field>` is typed from `User`, so a typo fails to compile, and `let row` is a typed
+`User`. A column without `*bitCellDef` doesn't render.
+
+The paginator, toolbar and bulk actions bar are projected inside `<bit-table-v2>`, not placed beside
+it. To read the table's state (such as `filterValues()` or `filtered()`) from the template, use a
+`#t="bitTableV2"` reference.
+
+### Loading
+
+Bind `loading` (for example to a resource's `isLoading()`) to show skeleton rows, and `loadingRows`
+for how many. Give a column a custom skeleton with a `*bitCellLoading` cell; others get a default.
+Loading takes precedence over the empty state.
+
+```html
+<bit-table-v2 [tableDef]="table" [loading]="usersResource.isLoading()" [loadingRows]="5">
+  <bit-column>
+    <bit-header-cell>Name</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+    <bit-cell *bitCellLoading><bit-skeleton-text class="tw-w-3/4" /></bit-cell>
+  </bit-column>
+</bit-table-v2>
+```
+
+### Empty state
+
+When no rows render, from empty data or a filter that excludes everything, the table shows a default
+`bit-status-lockup` message. Replace it by projecting `slot="empty"`:
+
+```html
+<bit-table-v2 [tableDef]="table">
+  <div slot="empty" class="tw-p-10 tw-text-center tw-text-muted">No items found</div>
+  <bit-column>…</bit-column>
+</bit-table-v2>
+```
+
+### URL sync
+
+Set `queryParam` to a prefix and the table mirrors its filters, sort and page to the URL, so a view
+can be shared and survives a reload. On load, the URL wins over `filters` and `defaultSort`. Default
+or inactive values leave no param behind.
+
+```html
+<bit-table-v2 [tableDef]="table" [filter]="filter" queryParam="items">…</bit-table-v2>
+<!-- ?items.type=login&items.favorite=true&items.sort=name&items.direction=asc&items.page=2 -->
+```
+
+- Give each table on a page its own prefix.
+- Don't give a filter chip a reserved key: `sort`, `direction`, `page` or `pageSize`.
+- Values are read back by shape (`true`/`false` become booleans, integers become numbers, a repeated
+  key becomes an array). A literal `"true"` string or a numeric-string id won't round-trip.
+- It needs a router. Without one, such as in a dialog, it does nothing.
+
+### Presentational tables
+
+For a simple table with no sorting, filtering, selection or virtualization, skip the model and
+columns, and project one `<bit-header-row>` and your own `<bit-row>`s:
+
+```html
+<bit-table-v2>
+  <bit-header-row>
+    <bit-header-cell>Id</bit-header-cell>
+    <bit-header-cell>Name</bit-header-cell>
+  </bit-header-row>
+  @for (r of items(); track r.id) {
+  <bit-row>
+    <bit-cell>{{ r.id }}</bit-cell>
+    <bit-cell>{{ r.name }}</bit-cell>
+  </bit-row>
+  }
+</bit-table-v2>
+```
+
+Columns share the width equally. Don't mix this with `<bit-column>` in one table: projecting any
+column switches the table to column mode. If you need any built-in feature, use columns.

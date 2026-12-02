@@ -1,0 +1,34 @@
+## Usage
+
+Use `bit-chip-action` for a quick, one-off action tied to the current view, such as sorting or
+going to related content. It has no selection state and takes no input. For a removable value, use
+`bit-chip`. For the page's main action, use `bitButton`. To compare chip types, see the
+[Chip overview](?path=/docs/component-library-chips--docs).
+
+### `<button>` or `<a>`
+
+- Acting on the current page: `<button bit-chip-action>`
+- Navigating to another page: `<a bit-chip-action>`
+
+```html
+<button bit-chip-action label="Add" startIcon="bwi-plus" (click)="add()"></button>
+<a bit-chip-action label="View all" [routerLink]="['/items']"></a>
+```
+
+### Variants
+
+- **`primary`**: high-emphasis actions. The default.
+- **`subtle`**: lower-emphasis actions.
+- **`accent-primary`** and **`accent-secondary`**: [confirm: when should the accent variants be
+  used? The docs only say they use accent brand colors.]
+
+Don't use `filter`. It's deprecated and only exists for `bit-chip-filter`.
+
+### Size
+
+Large is the default. [confirm: when should `small` be used?]
+
+### Truncation
+
+Labels truncate at `tw-max-w-52`. To change that limit, pass another `tw-max-w-*` class to
+`maxWidthClass`.

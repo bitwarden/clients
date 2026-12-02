@@ -1,6 +1,8 @@
-import { Meta, Canvas, Primary, Controls, Title, Description } from "@storybook/addon-docs/blocks";
+import { Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./disclosure.stories";
+import accessibility from "./guidance/accessibility.md?raw";
+import usage from "./guidance/usage.md?raw";
 
 <Meta of={stories} />
 
@@ -9,21 +11,11 @@ import { DisclosureComponent, DisclosureTriggerForDirective } from "@bitwarden/c
 ```
 
 <Title />
-<Description />
 
-<Canvas of={stories.DisclosureOpen} />
+<Primary />
 
-## Supported Trigger Components
+<Controls />
 
-This is the list of currently supported trigger components:
+<Markdown>{usage}</Markdown>
 
-- Icon button `muted` variant
-
-## Accessibility
-
-The disclosure and trigger directive functionality follow the
-[Disclosure (Show/Hide)](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) pattern for
-accessibility, automatically handling the `aria-controls` and `aria-expanded` properties. A `button`
-element must be used as the trigger for the disclosure. The `button` element must also have an
-accessible label/title -- please follow the accessibility guidelines for whatever trigger component
-you choose.
+<Markdown>{accessibility}</Markdown>

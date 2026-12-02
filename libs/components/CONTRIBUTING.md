@@ -12,3 +12,22 @@
 - Visual or behavioral changes **MUST** have Design sign-off and be documented in Figma.
 - Every component **MUST** have Storybook coverage for each visual state and variant it supports. Stories are this library's primary documentation and visual regression surface, so prefer them over Jest rendering specs, which duplicate that coverage. Reserve Jest for non-rendering logic.
 - Follow the [code style](./CODE_STYLE.md).
+
+## Component Docs
+
+Each component's docs are a short MDX page plus plain Markdown files in a `guidance/` folder. Agents
+read the Markdown directly; the MDX shows it in Storybook with `<Markdown>`. See `button/` for the
+pattern.
+
+- `<name>.mdx`: title, live examples, Controls, and a `<Markdown>` block for each guidance file
+  (imported with `?raw`).
+- `guidance/usage.md`: when to use it, when not to (naming the alternative), types, placement.
+- `guidance/content.md`: label and copy rules, only for components the consumer writes text for.
+- `guidance/accessibility.md`: only what the developer using the component has to do.
+- `guidance/why.md`: for rules a consumer might question, the reason, what it assumes, and when to
+  raise it instead.
+- `guidance/<topic>.md`: a "how do I…" topic too big for `usage.md`, such as `popover/anchoring.md`.
+
+Guidance files are plain Markdown: start at `##`, no JSX, and don't repeat a heading used elsewhere on
+the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
+and the code show those. Add the component to `.claude/rules/component-catalog.md`.

@@ -1,0 +1,65 @@
+## Usage
+
+Use `bit-chip-group` for a row of related memberships or tags when:
+
+- the count varies per row
+- the available width is unpredictable, such as a table cell or a resizable panel
+- each chip should be individually actionable
+
+[confirm: for a few chips in a space that fits them, lay out `bit-chip` or `bit-chip-action`
+directly instead.] To compare chip types, see the
+[Chip overview](?path=/docs/component-library-chips--docs).
+
+### Items
+
+Pass chips as data through `chips`. Every `ChipGroupItem` needs an `id` and a `label`.
+
+```html
+<bit-chip-group
+  [chips]="sharedFolders"
+  accessibleName="Shared folders"
+  (chipSelect)="filterBy($event.id)"
+></bit-chip-group>
+```
+
+```ts
+readonly sharedFolders: ChipGroupItem[] = [
+  { id: "1a2b", label: "Engineering", variant: "subtle", startIcon: "bwi-shared-folder" },
+  { id: "3c4d", label: "Design", variant: "subtle", startIcon: "bwi-shared-folder" },
+];
+```
+
+### Selection
+
+Activating a chip, in the row or in the overflow popover, emits the whole item through
+`chipSelect`, so you don't need a second lookup to get its label. The group holds no selection
+state. Handle the result yourself (filter a table, navigate, open a dialog), and pass a new `chips`
+array if the visible chips should change. Selecting from the popover closes it first, so focus isn't
+stranded in a list you're about to change.
+
+### Dismissible
+
+Set `dismissible` for a row of removable selections, such as active filters. Chips render with a
+dismiss button as their only control: the chip body isn't clickable and `chipSelect` never fires.
+Dismissing a chip, in the row or the popover, emits it through `chipDismiss`; remove it yourself.
+The popover stays open until it's empty. `variant` is ignored, and the `+N` chip stays an action
+chip.
+
+### Overflow
+
+Chips sit in a single row that never wraps. Chips that don't fit are collected behind a trailing
+`+N` chip that opens a popover listing them. How many show depends only on the container's width.
+
+The first chip is always visible; at very small widths it truncates instead.
+
+With no chips, the group renders an empty container and no `+N` chip. If you need an empty state,
+such as an em dash or "None", render it yourself in place of the group.
+
+### Group size
+
+Set `size` on the group, not per chip. It applies to the `+N` chip too.
+
+### Icons
+
+Each chip can have its own `startIcon`. Use the same icon across chips that mean the same kind of
+thing, such as a set of shared folders, so the icon reads as a category marker.

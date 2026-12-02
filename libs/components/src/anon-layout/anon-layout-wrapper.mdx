@@ -1,24 +1,22 @@
-import { Meta, Story, Controls } from "@storybook/addon-docs/blocks";
+import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./anon-layout-wrapper.stories";
+import wrapper from "./guidance/anon-layout-wrapper.md?raw";
 
 <Meta of={stories} />
 
-# Anon Layout Wrapper
+```ts
+import { AnonLayoutWrapperComponent, AnonLayoutWrapperDataService } from "@bitwarden/components";
+```
 
-## Anon Layout Wrapper Component
+<Title />
 
-The auth owned `AnonLayoutWrapperComponent` orchestrates routing configuration data and feeds it
-into the `AnonLayoutComponent`. See the `Anon Layout` storybook for full documentation on how to use
-the `AnonLayoutWrapperComponent`.
+<Primary />
 
-## Default Example with all 3 outlets used
+<Markdown>{wrapper}</Markdown>
 
-<Story of={stories.DefaultContentExample} />
+## Examples
 
-## Dynamic Anon Layout Wrapper Content Example
+### Dynamic content
 
-This example demonstrates a child component using the `DefaultAnonLayoutWrapperDataService` to
-dynamically set the content of the `AnonLayoutWrapperComponent`.
-
-<Story of={stories.DynamicContentExample} />
+<Canvas of={stories.DynamicContentExample} />

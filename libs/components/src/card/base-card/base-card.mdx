@@ -1,6 +1,7 @@
-import { Meta, Primary, Controls, Canvas, Title, Description } from "@storybook/addon-docs/blocks";
+import { Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./base-card.stories";
+import usage from "./guidance/usage.md?raw";
 
 <Meta of={stories} />
 
@@ -9,15 +10,7 @@ import { BaseCardComponent } from "@bitwarden/components";
 ```
 
 <Title />
-<Description />
 
-<Canvas of={stories.Default} />
+<Primary />
 
-## BaseCardDirective
-
-There is also a `BaseCardDirective` available for use as a hostDirective if need be. But, most
-likely using `<bit-base-card>` in your template will do.
-
-```ts
-import { BaseCardDirective } from "@bitwarden/components";
-```
+<Markdown>{usage}</Markdown>

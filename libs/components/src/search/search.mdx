@@ -1,13 +1,9 @@
-import {
-  Meta,
-  Canvas,
-  Source,
-  Primary,
-  Controls,
-  Title,
-  Description,
-} from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import accessibility from "./guidance/accessibility.md?raw";
+import content from "./guidance/content.md?raw";
+import usage from "./guidance/usage.md?raw";
+import why from "./guidance/why.md?raw";
 import * as stories from "./search.stories";
 
 <Meta of={stories} />
@@ -17,13 +13,21 @@ import { SearchModule } from "@bitwarden/components";
 ```
 
 <Title>Search field</Title>
-<Description />
 
 <Primary />
+
 <Controls />
 
-## Stories
+<Markdown>{usage}</Markdown>
+
+## Examples
 
 ### Default
 
 <Canvas of={stories.Default} />
+
+<Markdown>{content}</Markdown>
+
+<Markdown>{accessibility}</Markdown>
+
+<Markdown>{why}</Markdown>
