@@ -6009,6 +6009,9 @@
   "addGroup": {
     "message": "Add group"
   },
+  "addGroupsToUseThisFilter": {
+    "message": "Add groups to use this filter."
+  },
   "addCollectionsToUseThisFilter": {
     "message": "Add collections to use this filter."
   },
