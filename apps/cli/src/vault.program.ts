@@ -2,8 +2,6 @@
 // @ts-strict-ignore
 import { program, Command, Option } from "commander";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-
 import { ConfirmCommand } from "./admin-console/commands/confirm.command";
 import { ShareCommand } from "./admin-console/commands/share.command";
 import { BaseProgram } from "./base-program";
@@ -23,33 +21,25 @@ const writeLn = CliUtils.writeLn;
 
 export class VaultProgram extends BaseProgram {
   async register() {
-    const useSharedFoldersTerm = await this.sharedFoldersEnabled();
-
     program
-      .addCommand(this.listCommand(useSharedFoldersTerm))
-      .addCommand(this.getCommand(useSharedFoldersTerm))
-      .addCommand(this.createCommand(useSharedFoldersTerm))
-      .addCommand(this.editCommand(useSharedFoldersTerm))
-      .addCommand(this.deleteCommand(useSharedFoldersTerm))
+      .addCommand(this.listCommand())
+      .addCommand(this.getCommand())
+      .addCommand(this.createCommand())
+      .addCommand(this.editCommand())
+      .addCommand(this.deleteCommand())
       .addCommand(this.restoreCommand())
       .addCommand(this.shareCommand("move", false))
       .addCommand(this.confirmCommand())
-      .addCommand(this.importCommand(useSharedFoldersTerm))
-      .addCommand(this.exportCommand(useSharedFoldersTerm))
+      .addCommand(this.importCommand())
+      .addCommand(this.exportCommand())
       .addCommand(this.shareCommand("share", true))
       .addCommand(this.archiveCommand());
   }
 
-  private async sharedFoldersEnabled(): Promise<boolean> {
-    return await this.serviceContainer.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-  }
-
-  /** Hides the object names that use the terminology the feature flag has turned off. */
-  private visibleObjects(objects: string[], useSharedFoldersTerm: boolean): string[] {
-    return objects.filter((object) =>
-      useSharedFoldersTerm
-        ? !object.includes("collection") && object !== "folder" && object !== "folders"
-        : !object.includes("shared-folder") && !object.includes("my-folder"),
+  /** Hides the legacy collection and folder object names, which stay accepted as aliases. */
+  private visibleObjects(objects: string[]): string[] {
+    return objects.filter(
+      (object) => !object.includes("collection") && object !== "folder" && object !== "folders",
     );
   }
 
@@ -74,7 +64,7 @@ export class VaultProgram extends BaseProgram {
     return success;
   }
 
-  private listCommand(useSharedFoldersTerm: boolean): Command {
+  private listCommand(): Command {
     const listObjects = [
       "items",
       "folders",
@@ -86,31 +76,21 @@ export class VaultProgram extends BaseProgram {
       "org-members",
       "organizations",
     ];
-    const shownObjects = this.visibleObjects(listObjects, useSharedFoldersTerm);
+    const shownObjects = this.visibleObjects(listObjects);
 
     const command = new Command("list")
       .argument("<object>", "Valid objects are: " + shownObjects.join(", "))
       .description("List an array of objects from the vault.")
       .option("--search <search>", "Perform a search on the listed objects.")
       .option("--url <url>", "Filter items of type login with a url-match search.")
-      .option(
-        "--folderid <folderid>",
-        `Filter items by ${useSharedFoldersTerm ? "my folder" : "folder"} id.`,
-      )
+      .option("--folderid <folderid>", "Filter items by my folder id.")
       .addOption(
-        new Option("--collectionid <collectionid>", "Filter items by collection id.").hideHelp(
-          useSharedFoldersTerm,
-        ),
+        new Option("--collectionid <collectionid>", "Filter items by collection id.").hideHelp(),
       )
-      .addOption(
-        new Option(
-          "--sharedfolderid <sharedfolderid>",
-          "Filter items by shared folder id.",
-        ).hideHelp(!useSharedFoldersTerm),
-      )
+      .option("--sharedfolderid <sharedfolderid>", "Filter items by shared folder id.")
       .option(
         "--organizationid <organizationid>",
-        `Filter items or ${useSharedFoldersTerm ? "shared folders" : "collections"} by organization id.`,
+        "Filter items or shared folders by organization id.",
       )
       .option("--trash", "Filter items that are deleted and in the trash.")
       .on("--help", () => {
@@ -133,17 +113,11 @@ export class VaultProgram extends BaseProgram {
         writeLn(
           "    bw list items --folderid 60556c31-e649-4b5d-8daf-fc1c391a1bf2 --organizationid notnull",
         );
-        if (useSharedFoldersTerm) {
-          writeLn("    bw list items --sharedfolderid 6f1c2a3e-8d4b-4c57-9a10-2b7e5d9c4f38");
-        }
+        writeLn("    bw list items --sharedfolderid 6f1c2a3e-8d4b-4c57-9a10-2b7e5d9c4f38");
         writeLn("    bw list items --trash");
         writeLn("    bw list items --archived");
-        writeLn(`    bw list ${useSharedFoldersTerm ? "my-folders" : "folders"} --search email`);
-        if (useSharedFoldersTerm) {
-          writeLn("    bw list shared-folders --search engineering");
-        } else {
-          writeLn("    bw list collections --search engineering");
-        }
+        writeLn("    bw list my-folders --search email");
+        writeLn("    bw list shared-folders --search engineering");
         writeLn("    bw list org-members --organizationid 60556c31-e649-4b5d-8daf-fc1c391a1bf2");
         writeLn("", true);
       })
@@ -166,7 +140,6 @@ export class VaultProgram extends BaseProgram {
           this.serviceContainer.keyService,
           this.serviceContainer.cliRestrictedItemTypesService,
           this.serviceContainer.cipherArchiveService,
-          this.serviceContainer.configService,
         );
         const response = await command.run(object, cmd);
 
@@ -178,7 +151,7 @@ export class VaultProgram extends BaseProgram {
     return command;
   }
 
-  private getCommand(useSharedFoldersTerm: boolean): Command {
+  private getCommand(): Command {
     const getObjects = [
       "item",
       "username",
@@ -199,7 +172,7 @@ export class VaultProgram extends BaseProgram {
       "fingerprint",
       "send",
     ];
-    const shownObjects = this.visibleObjects(getObjects, useSharedFoldersTerm);
+    const shownObjects = this.visibleObjects(getObjects);
     return new Command("get")
       .argument("<object>", "Valid objects are: " + shownObjects.join(", "))
       .argument("<id>", "Search term or object's globally unique `id`.")
@@ -225,12 +198,10 @@ export class VaultProgram extends BaseProgram {
         writeLn(
           "    bw get attachment photo.jpg --itemid 99ee88d2-6046-4ea7-92c2-acac464b1412 --raw",
         );
-        const personalFolderObject = useSharedFoldersTerm ? "my-folder" : "folder";
-        writeLn(`    bw get ${personalFolderObject} email`);
-        writeLn(`    bw get template ${personalFolderObject}`);
-        const folderObject = useSharedFoldersTerm ? "shared-folder" : "collection";
-        writeLn(`    bw get ${folderObject} 6f1c2a3e-8d4b-4c57-9a10-2b7e5d9c4f38`);
-        writeLn(`    bw get template ${folderObject}`);
+        writeLn("    bw get my-folder email");
+        writeLn("    bw get template my-folder");
+        writeLn("    bw get shared-folder 6f1c2a3e-8d4b-4c57-9a10-2b7e5d9c4f38");
+        writeLn("    bw get template shared-folder");
         writeLn("", true);
       })
       .action(async (object, id, cmd) => {
@@ -262,7 +233,7 @@ export class VaultProgram extends BaseProgram {
       });
   }
 
-  private createCommand(useSharedFoldersTerm: boolean): Command {
+  private createCommand(): Command {
     const createObjects = [
       "item",
       "attachment",
@@ -271,7 +242,7 @@ export class VaultProgram extends BaseProgram {
       "org-collection",
       "org-shared-folder",
     ];
-    const shownObjects = this.visibleObjects(createObjects, useSharedFoldersTerm);
+    const shownObjects = this.visibleObjects(createObjects);
     return new Command("create")
       .argument("<object>", "Valid objects are: " + shownObjects.join(", "))
       .argument(
@@ -285,11 +256,10 @@ export class VaultProgram extends BaseProgram {
       .on("--help", () => {
         writeLn("\n  Examples:");
         writeLn("");
-        const folderObject = useSharedFoldersTerm ? "my-folder" : "folder";
-        writeLn(`    bw create ${folderObject} eyJuYW1lIjoiTXkgRm9sZGVyIn0K`);
-        writeLn(`    echo 'eyJuYW1lIjoiTXkgRm9sZGVyIn0K' | bw create ${folderObject}`);
+        writeLn("    bw create my-folder eyJuYW1lIjoiTXkgRm9sZGVyIn0K");
+        writeLn("    echo 'eyJuYW1lIjoiTXkgRm9sZGVyIn0K' | bw create my-folder");
         writeLn(
-          `    bw create ${useSharedFoldersTerm ? "org-shared-folder" : "org-collection"} eyJuYW1lIjoiTXkgRm9sZGVyIn0K ` +
+          "    bw create org-shared-folder eyJuYW1lIjoiTXkgRm9sZGVyIn0K " +
             "--organizationid 60556c31-e649-4b5d-8daf-fc1c391a1bf2",
         );
         writeLn(
@@ -322,7 +292,7 @@ export class VaultProgram extends BaseProgram {
       });
   }
 
-  private editCommand(useSharedFoldersTerm: boolean): Command {
+  private editCommand(): Command {
     const editObjects = [
       "item",
       "item-collections",
@@ -332,7 +302,7 @@ export class VaultProgram extends BaseProgram {
       "org-collection",
       "org-shared-folder",
     ];
-    const shownObjects = this.visibleObjects(editObjects, useSharedFoldersTerm);
+    const shownObjects = this.visibleObjects(editObjects);
     return new Command("edit")
       .argument("<object>", "Valid objects are: " + shownObjects.join(", "))
       .argument("<id>", "Object's globally unique `id`.")
@@ -345,16 +315,15 @@ export class VaultProgram extends BaseProgram {
       .on("--help", () => {
         writeLn("\n  Examples:");
         writeLn("");
-        const folderObject = useSharedFoldersTerm ? "my-folder" : "folder";
         writeLn(
-          `    bw edit ${folderObject} 5cdfbd80-d99f-409b-915b-f4c5d0241b02 eyJuYW1lIjoiTXkgRm9sZGVyMiJ9Cg==`,
+          "    bw edit my-folder 5cdfbd80-d99f-409b-915b-f4c5d0241b02 eyJuYW1lIjoiTXkgRm9sZGVyMiJ9Cg==",
         );
         writeLn(
           "    echo 'eyJuYW1lIjoiTXkgRm9sZGVyMiJ9Cg==' | " +
-            `bw edit ${folderObject} 5cdfbd80-d99f-409b-915b-f4c5d0241b02`,
+            "bw edit my-folder 5cdfbd80-d99f-409b-915b-f4c5d0241b02",
         );
         writeLn(
-          `    bw edit ${useSharedFoldersTerm ? "item-shared-folders" : "item-collections"} ` +
+          "    bw edit item-shared-folders " +
             "78307355-fd25-416b-88b8-b33fd0e88c82 " +
             "WyI5NzQwNTNkMC0zYjMzLTRiOTgtODg2ZS1mZWNmNWM4ZGJhOTYiXQ==",
         );
@@ -378,14 +347,13 @@ export class VaultProgram extends BaseProgram {
           this.serviceContainer.policyService,
           this.serviceContainer.billingAccountProfileStateService,
           this.serviceContainer.cipherAuthorizationService,
-          this.serviceContainer.configService,
         );
         const response = await command.run(object, id, encodedJson, cmd);
         this.processResponse(response);
       });
   }
 
-  private deleteCommand(useSharedFoldersTerm: boolean): Command {
+  private deleteCommand(): Command {
     const deleteObjects = [
       "item",
       "attachment",
@@ -394,7 +362,7 @@ export class VaultProgram extends BaseProgram {
       "org-collection",
       "org-shared-folder",
     ];
-    const shownObjects = this.visibleObjects(deleteObjects, useSharedFoldersTerm);
+    const shownObjects = this.visibleObjects(deleteObjects);
     return new Command("delete")
       .argument("<object>", "Valid objects are: " + shownObjects.join(", "))
       .argument("<id>", "Object's globally unique `id`.")
@@ -410,11 +378,9 @@ export class VaultProgram extends BaseProgram {
         writeLn("");
         writeLn("    bw delete item 7063feab-4b10-472e-b64c-785e2b870b92");
         writeLn("    bw delete item 89c21cd2-fab0-4f69-8c6e-ab8a0168f69a --permanent");
+        writeLn("    bw delete my-folder 5cdfbd80-d99f-409b-915b-f4c5d0241b02");
         writeLn(
-          `    bw delete ${useSharedFoldersTerm ? "my-folder" : "folder"} 5cdfbd80-d99f-409b-915b-f4c5d0241b02`,
-        );
-        writeLn(
-          `    bw delete ${useSharedFoldersTerm ? "org-shared-folder" : "org-collection"} ` +
+          "    bw delete org-shared-folder " +
             "5cdfbd80-d99f-409b-915b-f4c5d0241b02 " +
             "--organizationid 60556c31-e649-4b5d-8daf-fc1c391a1bf2",
         );
@@ -580,20 +546,16 @@ export class VaultProgram extends BaseProgram {
       });
   }
 
-  private importCommand(vfo1Enabled: boolean): Command {
+  private importCommand(): Command {
     return new Command("import")
       .argument("[format]", "The format of [input]")
       .argument("[input]", "Filepath to data to import")
       .description("Import vault data from a file.")
       .option("--formats", "List formats")
-      .addOption(
-        new Option("--vaultid <vaultid>", "ID of the vault to import to.").hideHelp(!vfo1Enabled),
-      )
+      .option("--vaultid <vaultid>", "ID of the vault to import to.")
       .option(
         "--organizationid <organizationid>",
-        vfo1Enabled
-          ? "--DEPRECATED-- ID of the organization to import to. Use --vaultid instead."
-          : "ID of the organization to import to.",
+        "--DEPRECATED-- ID of the organization to import to. Use --vaultid instead.",
       )
       .option("--keyfile <keyfile>", "Path to a key file used to unlock a KeePass (kdbx) database.")
       .option(
@@ -611,7 +573,7 @@ export class VaultProgram extends BaseProgram {
         writeLn("    bw import bitwardencsv ./from/source.csv");
         writeLn("    bw import keepass2xml keepass_backup.xml");
         writeLn(
-          `    bw import ${vfo1Enabled ? "--vaultid" : "--organizationid"} cf14adc3-aca5-4573-890a-f6fa231436d9 keepass2xml keepass_backup.xml`,
+          "    bw import --vaultid cf14adc3-aca5-4573-890a-f6fa231436d9 keepass2xml keepass_backup.xml",
         );
       })
       .action(async (format, filepath, options) => {
@@ -630,7 +592,7 @@ export class VaultProgram extends BaseProgram {
       });
   }
 
-  private exportCommand(vfo1Enabled: boolean): Command {
+  private exportCommand(): Command {
     return new Command("export")
       .description("Export vault data to a CSV, JSON or ZIP file.")
       .option("--output <output>", "Output directory or filename.")
@@ -639,14 +601,10 @@ export class VaultProgram extends BaseProgram {
         "--password [password]",
         "Use password to encrypt instead of your Bitwarden account encryption key. Only applies to the encrypted_json format.",
       )
-      .addOption(
-        new Option("--vaultid <vaultid>", "ID of the vault to export.").hideHelp(!vfo1Enabled),
-      )
+      .option("--vaultid <vaultid>", "ID of the vault to export.")
       .option(
         "--organizationid <organizationid>",
-        vfo1Enabled
-          ? "--DEPRECATED-- ID of the organization to export. Use --vaultid instead."
-          : "Organization id for an organization.",
+        "--DEPRECATED-- ID of the organization to export. Use --vaultid instead.",
       )
       .on("--help", () => {
         writeLn("\n  Notes:");
@@ -668,9 +626,7 @@ export class VaultProgram extends BaseProgram {
         writeLn("    bw export myPassword321 --format json");
         writeLn("    bw export --output ./exp/bw.csv");
         writeLn("    bw export myPassword321 --output bw.json --format json");
-        writeLn(
-          `    bw export myPassword321 ${vfo1Enabled ? "--vaultid" : "--organizationid"} 7063feab-4b10-472e-b64c-785e2b870b92`,
-        );
+        writeLn("    bw export myPassword321 --vaultid 7063feab-4b10-472e-b64c-785e2b870b92");
         writeLn("", true);
       })
       .action(async (options) => {
