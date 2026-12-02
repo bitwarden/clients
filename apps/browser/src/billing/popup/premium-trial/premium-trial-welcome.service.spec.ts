@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 import {
   BillingAccountProfileStateService,
@@ -79,6 +79,26 @@ describe("PremiumTrialWelcomeService", () => {
     const second = await sut.conditionallyOpen(userId);
 
     expect(second).toBeUndefined();
+    expect(dialogService.open).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([5, 3, 1])(
+    "does not open the welcome with %i days left, when the user is being told the trial is ending",
+    async (daysRemaining) => {
+      trial$.next({ ...activeTrial, daysRemaining });
+
+      expect(await sut.conditionallyOpen(userId)).toBeUndefined();
+      expect(dialogService.open).not.toHaveBeenCalled();
+      // Not recorded, so nothing is lost if the account's trial is later reported as longer.
+      expect(await firstValueFrom(shown().state$)).toBeFalsy();
+    },
+  );
+
+  it("still opens the welcome with 6 days left", async () => {
+    trial$.next({ ...activeTrial, daysRemaining: 6 });
+
+    await sut.conditionallyOpen(userId);
+
     expect(dialogService.open).toHaveBeenCalledTimes(1);
   });
 
