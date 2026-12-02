@@ -23,7 +23,6 @@ import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/do
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { ResetPasswordPolicyOptions } from "../../../../admin-console/models/domain/reset-password-policy-options";
 import { OrganizationKeysResponse } from "../../../../admin-console/models/response/organization-keys.response";
-import { FeatureFlag } from "../../../../enums/feature-flag.enum";
 import { ErrorResponse } from "../../../../models/response/error.response";
 import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
@@ -237,7 +236,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(stored).toBeNull();
     });
 
-    it("names the default collection using the collection terminology when the VFO1 flag is off", async () => {
+    it("names the default collection using the shared-folder terminology", async () => {
       legacyCompatKeyService.makeOrgKey.mockResolvedValue([
         { encryptedString: "string" } as EncString,
         "orgPrivateKey" as unknown as OrgKey,
@@ -247,7 +246,6 @@ describe("DefaultOrganizationInviteService", () => {
         { encryptedString: "string" } as EncString,
       ]);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(false);
 
       await sut.validateAndAcceptDirectOrgInvite(
         createOrgInvite({ initOrganization: true }),
@@ -255,29 +253,6 @@ describe("DefaultOrganizationInviteService", () => {
         acceptOrgUrl,
       );
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
-    });
-
-    it("names the default collection using the shared-folder terminology when the VFO1 flag is on", async () => {
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        { encryptedString: "string" } as EncString,
-        "orgPrivateKey" as unknown as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue([
-        "orgPublicKey",
-        { encryptedString: "string" } as EncString,
-      ]);
-      encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(true);
-
-      await sut.validateAndAcceptDirectOrgInvite(
-        createOrgInvite({ initOrganization: true }),
-        activeUserId,
-        acceptOrgUrl,
-      );
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
     });
 
@@ -776,10 +751,8 @@ describe("DefaultOrganizationInviteService", () => {
       const userClient = sdkService.simulate.userLogin(activeUserId);
       inviteLinkClient = userClient.invite_link.mockDeep().user.mockDeep();
       inviteLinkClient.accept_and_optionally_confirm.mockResolvedValue(undefined);
-      // Default: no MP-policy detour, no AR auto-enroll, VFO1 off. Individual tests
-      // override.
+      // Default: no MP-policy detour, no AR auto-enroll. Individual tests override.
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([]);
-      configService.getFeatureFlag.mockResolvedValue(false);
       i18nService.t.mockImplementation((key: string) => key);
     });
 
@@ -843,7 +816,7 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         false,
       );
       expect(apiService.refreshIdentityToken).toHaveBeenCalled();
@@ -866,7 +839,7 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         true,
       );
     });
@@ -892,16 +865,11 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("passes defaultSharedFolder as the default collection name when the VFO1 flag is on", async () => {
-      configService.getFeatureFlag.mockImplementation(async (flag) =>
-        flag === FeatureFlag.VFO1Foundation ? true : false,
-      );
+    it("passes defaultSharedFolder as the default collection name", async () => {
       const open = createOpenOrgInvite({ organizationId });
 
       await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
       expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledWith(
         organizationId,
         expect.any(String),
