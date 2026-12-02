@@ -173,11 +173,11 @@ export abstract class SdkService {
   abstract cryptoReady$(userId: UserId): Observable<boolean>;
 
   /**
-   * Unlock the user's live client. A client that is already unlocked keeps the keys it holds, and
-   * the unlock succeeds.
+   * Unlock the user's long-lived client. A client that is already unlocked keeps the keys it
+   * holds, and the unlock succeeds.
    *
-   * Returns the unlocked client, or `null` when the live client is not used and the caller should
-   * fall back to the register client.
+   * Returns the unlocked client, or `null` on the short-lived path, where the caller unlocks
+   * through the register client.
    *
    * @param userId The user whose client to unlock
    * @param request The data needed to unlock the client
@@ -201,8 +201,7 @@ export abstract class SdkService {
   abstract logout(userId: UserId): void;
 
   /**
-   * Apply feature flags to the user's long-lived client. Waits for a client that is being
-   * created. Does nothing on the short-lived path.
+   * Apply feature flags to the user's long-lived client.
    * @param userId The user whose client to update
    * @param flags The feature flags to apply
    * @throws {SdkClientUnavailableError} with reason `missing` if the user has no client
@@ -210,10 +209,8 @@ export abstract class SdkService {
   abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
 
   /**
-   * Apply organization keys to the user's long-lived client. Does nothing on the short-lived
-   * path.
-   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
-   * created, and `missing` if the user has no client
+   * Apply organization keys to the user's long-lived client. Ignored unless the client holds a
+   * user key.
    * @param userId The user whose client to update
    * @param orgKeys The organization keys, each encapsulated to the user's public key
    */
