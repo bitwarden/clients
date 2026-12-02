@@ -19,7 +19,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { DialogModule, DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { GovernedCollectionsService } from "../../services/governed-collections.service";
 import { unsavedChangesDialogGuard } from "../../unsaved-changes.guard";
@@ -124,7 +123,6 @@ export default {
     moduleMetadata({ imports: [RouterOutlet] }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: AccessRuleSdkService, useValue: pamApi },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },

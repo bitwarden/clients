@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 
 import { AccessRequestSdkService, LeasingErrorService } from "@bitwarden/bit-pam";
@@ -8,7 +7,6 @@ import {
 } from "@bitwarden/bit-pam-components";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { HOUR, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { provideStoryChangeDetection } from "../testing/story-fixtures";
 
@@ -55,7 +53,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [provideStoryChangeDetection(), importProvidersFrom(PreloadedEnglishI18nModule)],
+      providers: [provideStoryChangeDetection()],
     }),
   ],
   render: () => ({ template: `<app-pam-request-access-sheet />` }),

@@ -3,8 +3,6 @@ import { RouterModule } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
 
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
-
 import { ApprovalPrivilegeService } from "../approvals/approval-privilege.service";
 import { ApproverInboxService } from "../approvals/approver-inbox.service";
 import { provideStoryChangeDetection, provideStoryWebHeader } from "../testing/story-fixtures";
@@ -63,7 +61,6 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // A wildcard route, since the header resolves its links against the router and the bare
         // `iframe.html` URL matches nothing in an empty route table (NG04002).
         importProvidersFrom(RouterModule.forRoot([{ path: "**", children: [] }])),

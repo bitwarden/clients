@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
+import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { NEVER, of } from "rxjs";
 
 import type { AccessBadgeState } from "@bitwarden/bit-pam";
@@ -9,7 +8,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { VaultRowLeaseBadgeComponent } from "./vault-row-lease-badge.component";
 
@@ -77,11 +75,7 @@ function pam(
 export default {
   title: "Web/PAM/Vault Row Lease Badge",
   component: VaultRowLeaseBadgeComponent,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
 } as Meta<VaultRowLeaseBadgeComponent>;
 
 type Story = StoryObj<VaultRowLeaseBadgeComponent>;

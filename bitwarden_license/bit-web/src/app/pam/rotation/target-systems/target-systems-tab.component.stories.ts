@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -11,7 +10,6 @@ import { of } from "rxjs";
 import { userEvent } from "storybook/test";
 
 import { DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessConnectorsService } from "../access-connectors/access-connectors.service";
 import { RotationConfigsService } from "../managed-credentials/rotation-configs.service";
@@ -256,7 +254,6 @@ export default {
     atUrl(`/organizations/${ORGANIZATION_ID}/pam/rotation/target-systems`),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
       ],

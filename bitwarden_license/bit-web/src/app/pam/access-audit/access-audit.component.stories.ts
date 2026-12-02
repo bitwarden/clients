@@ -18,7 +18,6 @@ import {
   fromNow,
   startClockAtStoryNow,
 } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessNameResolverService } from "../access-requests/access-name-resolver.service";
 import { provideStoryChangeDetection, storyNames } from "../testing/story-fixtures";
@@ -507,11 +506,7 @@ export default {
   beforeEach: startClockAtStoryNow,
   decorators: [
     applicationConfig({
-      providers: [
-        provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        importProvidersFrom(RouterModule.forRoot([])),
-      ],
+      providers: [provideStoryChangeDetection(), importProvidersFrom(RouterModule.forRoot([]))],
     }),
   ],
   render: () => ({ template: `<app-pam-access-audit />` }),

@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
 import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { RotationSdkService } from "../rotation-sdk.service";
 import { ORGANIZATION_ID } from "../testing/rotation-builders";
@@ -37,10 +35,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter([], withHashLocation()),
-      ],
+      providers: [provideRouter([], withHashLocation())],
     }),
   ],
   render: () => ({ template: `<app-access-connector-register-dialog />` }),

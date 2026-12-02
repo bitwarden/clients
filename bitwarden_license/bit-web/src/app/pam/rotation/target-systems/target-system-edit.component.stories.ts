@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -12,7 +11,6 @@ import { userEvent, within } from "storybook/test";
 
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import type { TargetSystemId } from "../rotation";
 import {
@@ -165,7 +163,6 @@ export default {
     moduleMetadata({ imports: [RouterOutlet] }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: RotationSdkService, useValue: rotationSdk },
         // Turns on VFO1Foundation, so bit-header renders its current layout.

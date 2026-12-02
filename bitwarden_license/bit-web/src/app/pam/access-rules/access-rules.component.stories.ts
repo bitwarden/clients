@@ -12,7 +12,6 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DialogService } from "@bitwarden/components";
 import { startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { GovernedCollectionsService } from "../services/governed-collections.service";
 
@@ -108,7 +107,6 @@ export default {
   decorators: [
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         importProvidersFrom(RouterModule.forRoot([])),
         {
           provide: ActivatedRoute,

@@ -4,7 +4,6 @@ import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/an
 
 import { BadgeModule, BitCellComponent, SelectItemView } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   AssignmentPickerColumn,
@@ -156,10 +155,7 @@ export default {
       imports: [AssignmentPickerComponent, BitCellComponent, BadgeModule, I18nPipe],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        importProvidersFrom(RouterModule.forRoot([{ path: "**", children: [] }])),
-      ],
+      providers: [importProvidersFrom(RouterModule.forRoot([{ path: "**", children: [] }]))],
     }),
   ],
   args: {

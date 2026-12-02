@@ -1,11 +1,9 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 
 import { DeviceType } from "@bitwarden/common/enums";
 import { DIALOG_DATA, DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AuditRow } from "../access-audit-row";
 
@@ -133,11 +131,7 @@ export default {
       providers: [{ provide: DialogService, useValue: { open: (): undefined => undefined } }],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter([]),
-        provideNoopAnimations(),
-      ],
+      providers: [provideRouter([]), provideNoopAnimations()],
     }),
   ],
 } as Meta<AuditEventDrawerComponent>;

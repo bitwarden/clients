@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
@@ -9,7 +8,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { DialogService } from "@bitwarden/components";
 import { DAY, HOUR, MINUTE, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   accessLease,
@@ -124,7 +122,6 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // The item links need a router; the wildcard and hash keep a click inside the story.
         provideRouter([{ path: "**", children: [] }], withHashLocation()),
         // `app-vault-icon` on each row reads these.

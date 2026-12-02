@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
 
@@ -8,7 +7,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { DAY, HOUR, MINUTE, fromNow, startClockAtStoryNow, STORY_NOW } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ApprovalRow, toApprovalRow } from "../../approvals/approval-row";
 import {
@@ -88,7 +86,6 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // The request summary renders the item's vault icon, which reads these three.
         {
           provide: EnvironmentService,

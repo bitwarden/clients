@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { EMPTY, of } from "rxjs";
 
@@ -23,7 +22,6 @@ import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/reve
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService } from "@bitwarden/components";
 import { HOUR, MINUTE, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { accessLease, accessRequest, provideStoryChangeDetection } from "../testing/story-fixtures";
 
@@ -162,7 +160,7 @@ export default {
   component: CipherViewBannerComponent,
   decorators: [
     applicationConfig({
-      providers: [provideStoryChangeDetection(), importProvidersFrom(PreloadedEnglishI18nModule)],
+      providers: [provideStoryChangeDetection()],
     }),
   ],
   args: { cipher: gatedCipher() },

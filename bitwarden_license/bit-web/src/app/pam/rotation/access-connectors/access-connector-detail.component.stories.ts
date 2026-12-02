@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -18,7 +17,6 @@ import { CipherType } from "@bitwarden/common/vault/enums/cipher-type";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService } from "@bitwarden/components";
 import { HOUR, startClockAtStoryNow, STORY_NOW } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessConnectorStatus, TargetSystemKind, TargetSystemStatus } from "../rotation";
 import type { AccessConnectorDetail } from "../rotation";
@@ -260,7 +258,6 @@ export default {
     moduleMetadata({ imports: [RouterOutlet] }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: RotationSdkService, useValue: rotationSdk },
         // Turns on VFO1Foundation, so bit-header renders its current layout.

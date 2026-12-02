@@ -1,9 +1,7 @@
-import { importProvidersFrom } from "@angular/core";
-import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
+import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { DAY, STORY_NOW, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AUDIT_HISTORY_DAYS, auditRangeValue } from "../access-audit-row";
 
@@ -32,11 +30,7 @@ export default {
   title: "Web/PAM/Access Audit/Custom Range Dialog",
   component: CustomRangeDialogComponent,
   beforeEach: startClockAtStoryNow,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
   render: () => ({ template: `<pam-custom-range-dialog />` }),
 } as Meta<CustomRangeDialogComponent>;
 
