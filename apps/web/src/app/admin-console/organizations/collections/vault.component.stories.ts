@@ -1,6 +1,6 @@
 import "../../../billing/organizations/change-plan-dialog.component";
 
-import { importProvidersFrom, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -55,7 +55,6 @@ import {
 } from "@bitwarden/vault";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { GroupApiService, GroupView } from "../core";
 
 import { VaultComponent } from "./vault.component";
@@ -389,11 +388,7 @@ export default {
       imports: [RouterOutlet, LayoutComponent],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-        ...rootProviders,
-      ],
+      providers: [provideRouter(routes, withHashLocation()), ...rootProviders],
     }),
   ],
 } satisfies Meta<VaultComponent>;

@@ -1,7 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { CollectionAccessRestrictedComponent } from "./collection-access-restricted.component";
 
@@ -11,9 +8,6 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [CollectionAccessRestrictedComponent],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta<CollectionAccessRestrictedComponent>;

@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import {
@@ -18,7 +17,6 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CopyClickDirective, DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { InternalGroupApiService } from "../../core";
 import { GroupDetailsView } from "../../core/views/group-details.view";
 import { SharedOrganizationModule } from "../../shared";
@@ -167,9 +165,6 @@ export default {
         GroupEditDialogComponent,
       ],
       providers: sharedProviders,
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

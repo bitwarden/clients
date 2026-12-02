@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -21,8 +21,6 @@ import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService, RoutedVaultFilterModel } from "@bitwarden/vault";
-
-import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 
 import { VaultHeaderComponent } from "./vault-header.component";
 
@@ -200,7 +198,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // A catch-all route so the filter URL resolves; the header itself isn't routed, so the
         // crumbs and `app-header` read the root `ActivatedRoute`.
         provideRouter([{ path: "**", children: [] }], withHashLocation()),

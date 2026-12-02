@@ -1,7 +1,7 @@
 import { ScrollingModule } from "@angular/cdk/scrolling";
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
@@ -17,7 +17,6 @@ import {
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
 import { GroupDetailsView } from "../core/views/group-details.view";
 import { SharedOrganizationModule } from "../shared";
@@ -119,9 +118,6 @@ export default {
         { provide: AccountService, useValue: mockAccountService },
         { provide: DialogService, useValue: mockDialogService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationDomainsService } from "@bitwarden/common/admin-console/abstractions/organization-domain/organization-domains.service";
@@ -12,8 +11,6 @@ import {
   OrganizationInviteLinkService,
   OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
-
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { ByLinkTabComponent } from "./by-link-tab.component";
 
@@ -79,9 +76,6 @@ export default {
         { provide: EventCollectionService, useValue: mockEventCollectionService },
         { provide: DefaultServerSettingsService, useValue: mockServerSettingsService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta<StoryArgs>;

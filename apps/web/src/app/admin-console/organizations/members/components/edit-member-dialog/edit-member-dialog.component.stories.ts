@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { getByText, userEvent } from "storybook/test";
 
@@ -20,7 +19,6 @@ import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import {
   GroupApiService,
   GroupView,
@@ -200,9 +198,6 @@ const sharedDecorators = [
         useValue: mockBillingConstraintService,
       },
     ],
-  }),
-  applicationConfig({
-    providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
   }),
 ];
 

@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { DIALOG_DATA } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import { BulkStatusComponent } from "./bulk-status.component";
@@ -36,9 +34,6 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [BulkStatusComponent],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

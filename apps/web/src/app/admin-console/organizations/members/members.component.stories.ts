@@ -1,6 +1,6 @@
 import "../../../billing/organizations/change-plan-dialog.component";
 
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -39,7 +39,6 @@ import { LockService } from "@bitwarden/unlock";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { OrganizationUserView } from "../core/views/organization-user.view";
 
 import { MembersComponent } from "./members.component";
@@ -285,7 +284,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
         { provide: OrganizationService, useValue: makeOrganizationService(mockOrganization()) },

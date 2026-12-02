@@ -1,11 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { DIALOG_DATA } from "@bitwarden/components";
-
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { BulkRemoveDialogComponent } from "./bulk-remove-dialog.component";
 import { BulkUserDetails } from "./bulk-status.component";
@@ -54,9 +51,6 @@ export default {
       providers: [
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

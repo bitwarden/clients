@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { provideRouter, Routes, RouterOutlet, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -17,7 +17,6 @@ import {
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
 import { GroupDetailsView } from "../core/views/group-details.view";
 import { SharedOrganizationModule } from "../shared";
@@ -128,10 +127,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
     atUrl(`/organizations/${ORG_ID}/groups`),
   ],

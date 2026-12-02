@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -21,7 +21,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { AccountFingerprintComponent } from "../../../key-management/account-fingerprint/account-fingerprint.component";
 import { SharedModule } from "../../../shared";
 
@@ -139,10 +138,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
-      ],
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } }],
     }),
   ],
 } as Meta;

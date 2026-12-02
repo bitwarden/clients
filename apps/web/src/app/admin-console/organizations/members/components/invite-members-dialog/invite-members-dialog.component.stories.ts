@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -20,7 +19,6 @@ import {
   OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { GroupApiService, UserAdminService } from "../../../core";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { MemberActionsService } from "../../services/member-actions/member-actions.service";
@@ -226,9 +224,6 @@ export default {
           useValue: { verifiedDomains$: () => of([]) },
         },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta<StoryArgs>;

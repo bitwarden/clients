@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -27,8 +26,6 @@ import { ProviderService } from "@bitwarden/common/provider";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { PoliciesComponent } from "./policies.component";
 import { RequireSsoPolicy } from "./policy-edit-definitions/require-sso.component";
@@ -165,7 +162,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: OrganizationService, useValue: makeOrganizationService(mockOrganization()) },
         { provide: ProviderService, useValue: mockProviderService },

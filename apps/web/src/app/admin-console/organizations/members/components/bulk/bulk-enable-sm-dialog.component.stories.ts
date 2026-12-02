@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import {
@@ -11,7 +10,6 @@ import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permi
 import { Guid, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import { BulkEnableSecretsManagerDialogComponent } from "./bulk-enable-sm-dialog.component";
@@ -63,9 +61,6 @@ export default {
           useValue: { orgId: "org-1", users: mockUsers },
         },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

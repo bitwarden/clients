@@ -1,11 +1,6 @@
-import { importProvidersFrom, Type } from "@angular/core";
+import { Type } from "@angular/core";
 import { Router } from "@angular/router";
-import {
-  applicationConfig,
-  componentWrapperDecorator,
-  Meta,
-  moduleMetadata,
-} from "@storybook/angular";
+import { componentWrapperDecorator, Meta, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { AutoConfirmState, AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
@@ -23,8 +18,6 @@ import { KeyService } from "@bitwarden/key-management";
 // FIXME: migrate to a non-legacy service
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { BasePolicyEditDefinition } from "./base-policy-edit.component";
 import { PolicyEditDialogData, PolicyEditDrawerComponent } from "./policy-edit-drawer.component";
@@ -147,9 +140,6 @@ export function policyDrawerMeta(
             useValue: { navigate: () => Promise.resolve(true) },
           },
         ],
-      }),
-      applicationConfig({
-        providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
       }),
     ],
     render: (args) => ({

@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -42,7 +41,6 @@ import { GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
@@ -474,7 +472,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
         { provide: OrganizationService, useValue: makeOrganizationService(mockOrganization()) },

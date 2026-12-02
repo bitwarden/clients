@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 
 import {
@@ -18,7 +17,6 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { GroupApiService, GroupView } from "../../../core";
 
 import { CollectionDialogComponent } from "./collection-dialog.component";
@@ -155,9 +153,6 @@ export default {
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
         { provide: CollectionService, useValue: mockCollectionService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

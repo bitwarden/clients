@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import {
   applicationConfig,
@@ -21,7 +20,6 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { DeviceApprovalsComponent } from "./device-approvals.component";
 
@@ -100,7 +98,6 @@ function storyProviders(pendingRequests: PendingAuthRequestView[]) {
 
 const rootProviders = applicationConfig({
   providers: [
-    importProvidersFrom(PreloadedEnglishI18nModule),
     {
       provide: ActivatedRoute,
       useValue: {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute, NavigationEnd, Router } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -8,7 +8,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { ReportsSharedModule } from "../../../dirt/reports";
 import { SharedModule } from "../../../shared/shared.module";
 
@@ -42,7 +41,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         {
           provide: AccountService,
           useValue: {

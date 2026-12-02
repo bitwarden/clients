@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -10,7 +9,6 @@ import { OrganizationDomainResponse } from "@bitwarden/common/admin-console/abst
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogRef, DIALOG_DATA, DialogService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   DomainAddEditDialogComponent,
@@ -80,7 +78,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule), provideRouter([])],
+      providers: [provideRouter([])],
     }),
   ],
 } satisfies Meta<DomainAddEditDialogComponent>;

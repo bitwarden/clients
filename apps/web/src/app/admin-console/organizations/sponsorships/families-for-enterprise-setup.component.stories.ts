@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -20,8 +19,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DialogService } from "@bitwarden/components";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { FamiliesForEnterpriseSetupComponent } from "./families-for-enterprise-setup.component";
 
@@ -97,11 +94,7 @@ function storyProviders(
 export default {
   title: "Admin Console/Organizations/Sponsorships/Families For Enterprise Setup",
   component: FamiliesForEnterpriseSetupComponent,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
 } satisfies Meta<FamiliesForEnterpriseSetupComponent>;
 
 type Story = StoryObj<FamiliesForEnterpriseSetupComponent>;
