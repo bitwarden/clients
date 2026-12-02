@@ -48,10 +48,6 @@ export class MockSdkService implements SdkService {
     throw new Error("Not supported in mock service. Use simulate.userLogin instead.");
   }
 
-  rekey(): Promise<Rc<PasswordManagerClient> | null> {
-    throw new Error("Not supported in mock service. Use simulate.userLogin instead.");
-  }
-
   lock(): Promise<void> {
     throw new Error("Not supported in mock service. Use simulate.userLogout instead.");
   }

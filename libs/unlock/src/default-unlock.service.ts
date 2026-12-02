@@ -217,12 +217,8 @@ export class DefaultUnlockService implements UnlockService {
 
     // A user's live SDK client unlocks directly and returns the unlocked client. The user key is
     // read off that client to run the side effects; organization keys can only be built once it
-    // exists, so they follow in the unlock side effects. A key rotation replaces the key of a
-    // client that is already unlocked, which an unlock leaves as it is, so it re-keys the client.
-    const rc =
-      unlockMethod === UnlockMethod.KeyRotation
-        ? await this.sdkService.rekey(userId, request)
-        : await this.sdkService.unlock(userId, request);
+    // exists, so they follow in the unlock side effects.
+    const rc = await this.sdkService.unlock(userId, request);
     if (rc != null) {
       using ref = rc.take();
       await this.runOnUnlockSideEffects(userId, ref, unlockMethod);

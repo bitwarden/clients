@@ -106,7 +106,6 @@ describe("DefaultUnlockService", () => {
     biometricStateService.biometricUnlockEnabled$.mockReturnValue(of(true));
     v2UpgradeTokenStateService.v2UpgradeToken$.mockReturnValue(of(null));
     sdkService.unlock.mockResolvedValue(null);
-    sdkService.rekey.mockResolvedValue(null);
     sdkService.setOrgKeys.mockResolvedValue(undefined);
     sdkService.cryptoReady$.mockReturnValue(of(true));
     keyService.buildSdkUnlockData.mockResolvedValue(null);
@@ -497,60 +496,6 @@ describe("DefaultUnlockService", () => {
 
       expect(sdkService.setOrgKeys).toHaveBeenCalled();
       expect(sdkService.lock).not.toHaveBeenCalled();
-    });
-
-    describe("given a key rotation", () => {
-      const rotatedUserKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray) as UserKey;
-
-      it("re-keys the live client and runs the side effects and unlock actions with its key", async () => {
-        sdkService.rekey.mockResolvedValue(liveClient());
-        const action = jest.fn().mockResolvedValue(undefined);
-        service.registerOnUnlockAction(action);
-        const otherProcess = jest.spyOn(service as any, "runUnlockActionInOtherProcess");
-
-        await service.unlockWithDecryptedUserKey(
-          mockUserId,
-          rotatedUserKey,
-          UnlockMethod.KeyRotation,
-        );
-
-        expect(sdkService.rekey).toHaveBeenCalledWith(mockUserId, {
-          userId: mockUserId,
-          accountCryptographicState: mockAccountCryptographicState,
-          method: { decryptedKey: { decrypted_user_key: rotatedUserKey.toSdk() } },
-        });
-        expect(sdkService.unlock).not.toHaveBeenCalled();
-        expect(registerSdkService.registerClient$).not.toHaveBeenCalled();
-        const liveKey = expect.objectContaining({ keyB64: liveUserKey.toBase64() });
-        expect(autoUnlockService.setAutoUnlockKey).toHaveBeenCalledWith(mockUserId, liveKey);
-        expect(biometricsService.setBiometricProtectedUnlockKeyForUser).toHaveBeenCalledWith(
-          mockUserId,
-          liveKey,
-        );
-        expect(sdkService.setOrgKeys).toHaveBeenCalled();
-        expect(action).toHaveBeenCalledWith(mockUserId, liveKey, UnlockMethod.KeyRotation);
-        expect(otherProcess).toHaveBeenCalledWith(mockUserId, liveKey, UnlockMethod.KeyRotation);
-      });
-
-      it("falls back to the register client when the live client is not used", async () => {
-        await service.unlockWithDecryptedUserKey(
-          mockUserId,
-          rotatedUserKey,
-          UnlockMethod.KeyRotation,
-        );
-
-        expect(sdkService.rekey).toHaveBeenCalled();
-        expect(sdkService.unlock).not.toHaveBeenCalled();
-        expect(registerSdkService.registerClient$).toHaveBeenCalledWith(mockUserId);
-        expect(mockCrypto.initialize_user_crypto).toHaveBeenCalled();
-      });
-
-      it("unlocks rather than re-keys for any other method", async () => {
-        await service.unlockWithDecryptedUserKey(mockUserId, rotatedUserKey);
-
-        expect(sdkService.unlock).toHaveBeenCalled();
-        expect(sdkService.rekey).not.toHaveBeenCalled();
-      });
     });
   });
 
