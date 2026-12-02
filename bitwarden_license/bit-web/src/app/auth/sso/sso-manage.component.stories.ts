@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute, provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -12,7 +12,6 @@ import { MemberDecryptionType, SsoType } from "@bitwarden/common/auth/enums/sso"
 import { OrganizationSsoResponse } from "@bitwarden/common/auth/models/response/organization-sso.response";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
 import { SsoManageComponent } from "./sso-manage.component";
@@ -94,7 +93,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule), provideRouter([])],
+      providers: [provideRouter([])],
     }),
   ],
 } satisfies Meta<SsoManageComponent>;
