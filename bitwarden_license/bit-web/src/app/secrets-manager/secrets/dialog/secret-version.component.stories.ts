@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
@@ -11,7 +10,6 @@ import {
   SecretVersionView,
 } from "@bitwarden/bit-sm";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   SecretVersionDialogComponent,
@@ -90,11 +88,7 @@ export default {
   component: SecretVersionDialogComponent,
   decorators: [
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter([]),
-        provideNoopAnimations(),
-      ],
+      providers: [provideRouter([]), provideNoopAnimations()],
     }),
     moduleMetadata({
       imports: [SecretVersionDialogComponent],
