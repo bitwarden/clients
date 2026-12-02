@@ -21,7 +21,9 @@ trigger. Bind `open` to set the starting state; it's hidden by default.
 
 ### Supported triggers
 
-- Icon button (`bitIconButton`)
+`bitDisclosureTriggerFor` works on any `<button>` and doesn't depend on its variant. It toggles
+`open` on click and sets `aria-expanded` and `aria-controls`. In the apps it's used on:
 
-[confirm: the docs listed only the icon button `muted` variant, which no longer exists. The
-examples use the default `primaryGhost`. Which variants are supported?]
+- Icon button (`bitIconButton`, `primaryGhost`)
+- Button (`bitButton`, `primaryGhost`)
+- Link button (`<button bitLink>`)

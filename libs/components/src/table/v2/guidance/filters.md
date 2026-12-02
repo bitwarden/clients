@@ -34,9 +34,14 @@ filter = (row: Member, f: Filters) =>
 ```
 
 With a client-side `filter`, each `bit-filter-option` shows how many rows match it, given the other
-active filters; don't set `count`. [confirm: for large data sets, `optionValues` computes those
-counts in one pass. List a chip there only if `filter` matches a row holding any of its selected
-values and passes every row when the chip is cleared.]
+active filters; don't set `count`. By default the table counts each option in its own pass over the
+rows. For large data sets, set `optionValues`: for each chip `key`, a function returning the values a
+row holds for that chip. That chip's counts then take one pass. Values must be primitives, such as
+id strings.
+
+List a chip in `optionValues` only if `filter` matches a row holding any of the chip's selected
+values, and passes every row when the chip is cleared. Otherwise the counts won't match the rows the
+chip selects.
 
 See [Filter Menu](?path=/docs/component-library-filter-menu--docs) for building the chips (sections,
 nested options, in-menu search, radio and checkbox groups).

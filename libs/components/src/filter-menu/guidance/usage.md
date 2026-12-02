@@ -29,7 +29,7 @@ A chip is single-select by default; add `multiple` for a checkbox-style multi-se
 
 ### Value
 
-A chip is a named form control. It owns its selection, so don't bind `ngModel`. Its value is
+A chip isn't a form control: it has no `ngModel` or `formControlName` binding and owns its selection. Its value is
 exposed under its `key`: a single value for single-select, an array for `multiple`. Sections group
 options for display only; they all feed the chip's one selection.
 

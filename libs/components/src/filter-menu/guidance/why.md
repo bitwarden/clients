@@ -14,6 +14,6 @@ decorative. [confirm: raise it when a filter has no fitting icon.]
 
 ### No `ngModel`
 
-[confirm: reason not written down. Likely: the chip is the single owner of its selection so a host
-like `bit-table-v2` can read every chip's value by `key`. Raise it if a filter must sync with state
-outside the chip row, such as a URL parameter.]
+The chip is the single owner of its selection, so a host like `bit-table-v2` can read every chip's
+value by `key`. The table also seeds chips from its `filters` input or the URL (`queryParam`) and
+writes their values back to the URL. Raise it if a filter must sync with other state.

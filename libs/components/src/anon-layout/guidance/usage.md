@@ -3,7 +3,9 @@
 Use the anon layout for unauthenticated pages, where we don't know who the user is. Exceptions: the
 Unlock and View Send pages also use it.
 
-[confirm: for authenticated pages, which layout should consumers use instead?]
+Authenticated pages use the client's app layout instead: `WebLayoutComponent` in web and
+`DesktopLayoutComponent` in desktop, both built on `bit-layout`, and the popup page components in the
+browser extension.
 
 ### Set it up in the router
 
@@ -69,7 +71,8 @@ optional; see the interface for the full list.
   `secondaryContentLocation: "footer"`.
 - **`environment-selector`**: the environment selector in the footer. Use the Web or Libs
   environment selector component, depending on your client.
-- **`header-actions`**: [confirm: not documented before. What belongs here?]
+- **`header-actions`**: controls at the end of the header, beside the logo. Desktop uses it for the
+  account switcher.
 
 ```typescript
 {

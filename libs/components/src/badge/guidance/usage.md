@@ -16,7 +16,7 @@ Pick the variant by meaning:
 - **`danger`**: a negative status.
 - **`warning`**: a status waiting on an action from the current user.
 
-[confirm: `accent-primary` exists but isn't documented. When should it be used?]
+[confirm: `accent-primary` exists but isn't used outside the library yet. When should it be used?]
 
 `info` and `secondary` are deprecated; use `primary` and `subtle`.
 

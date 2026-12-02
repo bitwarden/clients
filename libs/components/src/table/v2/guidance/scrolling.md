@@ -17,8 +17,10 @@ table with the header pinned, set `height`:
 - **`[height]="N"`:** cap the body at `N` rows (at least 4). Only for virtualized tables; otherwise
   it does nothing. For a non-virtualized table, use `"fill"` inside a container with a set height.
 
-[confirm: with `height="fill"`, `scrollLayoutHost` registers the table body as the page's scroll
-region, like `bitScrollLayoutHost`. When should consumers set it?]
+When a `"fill"` table is the page's main scrolling content, also set `scrollLayoutHost`. It makes
+the table body the page's scroll region, like `bitScrollLayoutHost`, so features that follow that
+region, such as `bitCollapseOnScroll` and scroll position restore, follow the table. Use it only with
+`"fill"`. The browser popup's vault list and the Send table both set it.
 
 ### Virtual scrolling
 

@@ -25,4 +25,4 @@ Counts up to 99 show in a circle; 100 and up show in a pill. To cap the digits s
 | `3`         | ≥ 1000        | `999+` |
 
 Without `maxDigits` the full number shows. [confirm: should consumers always set `maxDigits`, and
-to what?]
+to what? Today only the organization nav sets it, to `2`.]

@@ -2,8 +2,8 @@
 
 Use a menu for a list of actions, selections or navigation options that opens from a trigger, such
 as a button. For choosing a form value, use `bit-select`. For filtering a list, use the
-[Filter Menu](?path=/docs/component-library-filter-menu--docs). [confirm: both alternatives. Does
-Filter Menu replace the "filter menus" use case that was marked as coming soon?]
+[Filter Menu](?path=/docs/component-library-filter-menu--docs); it's built on `bit-menu` and covers
+the filter menu case. [confirm: is `bit-select` the right alternative for choosing a form value?]
 
 ### Composition
 

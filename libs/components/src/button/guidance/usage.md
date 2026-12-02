@@ -22,12 +22,20 @@ Pick the type by the action's importance, not its look. Each type except `second
 - **`warning`**: actions that need caution or attention.
 - **`success`**: positive or completing actions.
 
-[confirm: `accentPrimary`, `contrast`, `side-nav` and `unstyled` exist in `ButtonTypes` but aren't
-documented. When should each be used, and are any internal-only?]
+Other types in `ButtonTypes`:
+
+- **`side-nav`**: icon buttons on the side nav background. Used by the navigation components and
+  side nav filters in web and desktop.
+- **`unstyled`**: adds no color styles.
+- **`contrast`** (with `Outline` and `Ghost`): only used by the desktop account switcher, on a brand
+  background.
+- **`accentPrimary`** (with `Outline` and `Ghost`): not used outside the component library yet.
+
+[confirm: when should `accentPrimary`, `contrast` and `unstyled` be used in new code?]
 
 ### Groups
 
-Lay out a group with `bit-button-group`, which sets the spacing. [confirm: the old docs said `tw-gap-2`; `bit-button-group` uses `tw-gap-3`. Which is right?] In page content, dialog footers and forms, put the
+Lay out a group with `bit-button-group`, which sets the spacing (`tw-gap-3`). In page content, dialog footers and forms, put the
 primary action first (on the start side). In headers and navigation areas, put it last.
 
 ### Icons
