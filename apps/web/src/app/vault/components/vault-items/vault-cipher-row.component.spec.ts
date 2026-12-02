@@ -299,6 +299,8 @@ describe("VaultCipherRowComponent", () => {
       fixture = TestBed.createComponent(VaultCipherRowComponent);
       fixture.componentInstance.cipher = component.cipher;
       fixture.componentInstance.userCanArchive = false;
+      component = fixture.componentInstance;
+      emitted = jest.spyOn(component.onEvent, "emit");
 
       clickArchiveUpgrade();
 

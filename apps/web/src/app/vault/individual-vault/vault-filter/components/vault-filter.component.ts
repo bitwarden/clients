@@ -477,6 +477,9 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
     );
 
     const promptForPremiumOnFilter = !userHasPremium && !hasArchivedCiphers;
+    const upgrade = featureBasedUpgradePaths
+      ? () => this.showArchiveUpgradeNudge()
+      : async () => await this.premiumUpgradePromptService.promptForPremium();
 
     const archiveFilterSection: VaultFilterSection = {
       data$: this.vaultFilterService.buildTypeTree(
@@ -502,16 +505,8 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       action: this.applyTypeFilter as (filterNode: TreeNode<VaultFilterType>) => Promise<void>,
       premiumOptions: {
         showBadgeForNonPremium: true,
-        blockFilterAction: promptForPremiumOnFilter
-          ? async () => {
-              if (featureBasedUpgradePaths) {
-                await this.showArchiveUpgradeNudge();
-              } else {
-                await this.premiumUpgradePromptService.promptForPremium();
-              }
-            }
-          : undefined,
-        badgeAction: featureBasedUpgradePaths ? () => this.showArchiveUpgradeNudge() : undefined,
+        blockFilterAction: promptForPremiumOnFilter ? upgrade : undefined,
+        badgeAction: featureBasedUpgradePaths ? upgrade : undefined,
       },
     };
     return archiveFilterSection;
