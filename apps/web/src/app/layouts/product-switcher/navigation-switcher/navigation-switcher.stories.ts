@@ -173,7 +173,6 @@ const translations: Record<string, string> = {
   moreFromBitwarden: "More from Bitwarden",
   getSecretsManager: "Get Secrets Manager",
   secureYourInfrastructure: "Secure your infrastructure",
-  protectYourFamilyOrBusiness: "Protect your family or business",
   switchProducts: "Switch products",
   skipToContent: "Skip to content",
   toggleSideNavigation: "Toggle side navigation",
