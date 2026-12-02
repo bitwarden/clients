@@ -21,6 +21,7 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -30,7 +31,6 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -53,7 +53,7 @@ import {
 } from "@bitwarden/components";
 import { ConsoleLogService } from "@bitwarden/logging";
 import { MessageListener, MessageSender } from "@bitwarden/messaging";
-import { GlobalStateProvider } from "@bitwarden/state";
+import { StateProvider, GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import { LockService } from "@bitwarden/unlock";
 import {
@@ -306,6 +306,10 @@ const mockPremiumUpgradePromptService: Partial<PremiumUpgradePromptService> = {
   promptForPremium: () => Promise.resolve(),
 };
 
+const mockPremiumUpgradeNudgeService: Partial<PremiumUpgradeNudgeService> = {
+  hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
+};
+
 const mockBillingAccountProfileStateService: Partial<BillingAccountProfileStateService> = {
   hasPremiumFromAnySource$: () => of(false),
   hasPremiumPersonally$: () => of(false),
@@ -386,6 +390,7 @@ const rootProviders = [
   { provide: AvatarService, useValue: mockAvatarService },
   { provide: TokenService, useValue: mockTokenService },
   { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
+  { provide: PremiumUpgradeNudgeService, useValue: mockPremiumUpgradeNudgeService },
   { provide: BillingAccountProfileStateService, useValue: mockBillingAccountProfileStateService },
   { provide: ShareLinkService, useValue: mockShareLinkService },
   { provide: TotpService, useValue: {} },
