@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PopoverRef, PopoverService } from "@bitwarden/components";
+import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 
 import { PremiumTrialChipPopoverComponent } from "./premium-trial-chip-popover.component";
 
@@ -84,6 +85,18 @@ describe("PremiumTrialChipPopoverComponent", () => {
     await show();
 
     expect(popoverService.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the overlay when the popover's own close button is used", async () => {
+    const popoverRef = mock<PopoverRef>();
+    popoverService.open.mockReturnValue(popoverRef);
+    addChip();
+    await show();
+
+    const popover = fixture.debugElement.query(By.directive(PopoverComponent));
+    (popover.componentInstance as PopoverComponent).closed.emit();
+
+    expect(popoverRef.close).toHaveBeenCalledTimes(1);
   });
 
   it("does not open when the page has no trial chip", async () => {
