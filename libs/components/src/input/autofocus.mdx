@@ -1,6 +1,8 @@
-import { Meta, Canvas, Primary, Controls, Title, Description } from "@storybook/addon-docs/blocks";
+import { Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./autofocus.stories";
+import accessibility from "./guidance/autofocus-accessibility.md?raw";
+import usage from "./guidance/autofocus-usage.md?raw";
 
 <Meta of={stories} />
 
@@ -9,13 +11,11 @@ import { AutofocusDirective } from "@bitwarden/components";
 ```
 
 <Title />
-<Description />
 
 <Primary />
+
 <Controls />
 
-## Accessibility
+<Markdown>{usage}</Markdown>
 
-The autofocus directive has accessibility implications, because it will steal focus from wherever it
-would naturally be placed on page load. Please consider whether or not the user truly needs the
-element truly needs to be manually focused on their behalf.
+<Markdown>{accessibility}</Markdown>

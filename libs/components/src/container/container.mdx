@@ -1,6 +1,7 @@
-import { Meta, Primary, Title, Description } from "@storybook/addon-docs/blocks";
+import { Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./container.stories";
+import usage from "./guidance/usage.md?raw";
 
 <Meta of={stories} />
 
@@ -9,5 +10,7 @@ import { ContainerComponent } from "@bitwarden/components";
 ```
 
 <Title />
-<Description />
+
 <Primary />
+
+<Markdown>{usage}</Markdown>

@@ -1,0 +1,36 @@
+## Usage
+
+Use `bit-switch` for an on/off setting that takes effect immediately. If the choice is only applied
+when the user saves or submits a form, use a checkbox instead.
+
+Wrap the switch in `bit-form-control` (or `bit-form-control-card`) with a `bit-label`, and an
+optional `bit-hint`. The switch spans the full width of its container.
+
+### Groups of switches
+
+Use `bit-form-control-group` to show related switches together under a shared label, such as
+notification preferences.
+
+```html
+<form [formGroup]="formObj">
+  <bit-form-control-group>
+    <bit-label>Notification preferences</bit-label>
+
+    <bit-form-control-card icon="bwi-envelope">
+      <bit-switch formControlName="emailNotifications"></bit-switch>
+      <bit-label>Email notifications</bit-label>
+      <bit-hint>Receive email updates for important activity</bit-hint>
+    </bit-form-control-card>
+
+    <bit-form-control-card icon="bwi-lock">
+      <bit-switch formControlName="autoLock"></bit-switch>
+      <bit-label>Auto-lock</bit-label>
+      <bit-hint>Automatically lock after inactivity</bit-hint>
+    </bit-form-control-card>
+  </bit-form-control-group>
+</form>
+```
+
+Each switch in a group still acts on its own: it binds its own `formControlName`, and the group holds
+no shared value. The group can't validate across switches (such as "at least one must be on"). For
+that, or when the group is saved as a batch, use checkboxes.

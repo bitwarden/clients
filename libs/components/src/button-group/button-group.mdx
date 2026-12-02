@@ -1,43 +1,36 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./button-group.stories";
+import usage from "./guidance/usage.md?raw";
 
 <Meta of={stories} />
 
-# Button Group
+```ts
+import { ButtonGroupComponent } from "@bitwarden/components";
+```
 
-Groups related buttons, such as the actions above a table, with consistent spacing.
+<Title />
 
-## Default
-
-<Canvas of={stories.Default} />
+<Primary />
 
 <Controls />
 
-## Full width
+<Markdown>{usage}</Markdown>
 
-Pass `fullWidth` to have the buttons share the container's width equally.
+## Examples
 
-```html
-<bit-button-group fullWidth> ...buttons here... </bit-button-group>
-```
+### Full width
 
 <Canvas of={stories.FullWidth} />
 
-## Vertical
+### Vertical
 
 <Canvas of={stories.Vertical} />
 
-## Auto
-
-With `orientation="auto"`, the buttons stay in a row while they fit and all stack once they don't.
-Give the group a definite width, such as a block container or `tw-w-full`; inside a shrink-to-fit
-parent it has no room to measure against.
-
-```html
-<bit-button-group orientation="auto" fullWidth> ...buttons here... </bit-button-group>
-```
+### Auto, fits
 
 <Canvas of={stories.AutoFits} />
+
+### Auto, stacked
 
 <Canvas of={stories.AutoStacked} />

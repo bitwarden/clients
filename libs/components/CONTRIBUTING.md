@@ -16,3 +16,22 @@
 ## Checking Downstream Impact
 
 "No API change" doesn't mean no consumers are affected. Before changing a component's defaults, styles, or runtime behavior, search `apps/` and `libs/` for its usages and check how each is affected.
+
+## Component Docs
+
+Each component's docs are a short MDX page plus plain Markdown files in a `guidance/` folder. Agents
+read the Markdown directly; the MDX shows it in Storybook with `<Markdown>`. See `button/` for the
+pattern.
+
+- `<name>.mdx`: title, live examples, Controls, and a `<Markdown>` block for each guidance file
+  (imported with `?raw`).
+- `guidance/usage.md`: when to use it, when not to (naming the alternative), types, placement.
+- `guidance/content.md`: label and copy rules, only for components the consumer writes text for.
+- `guidance/accessibility.md`: only what the developer using the component has to do.
+- `guidance/why.md`: for rules a consumer might question, the reason, what it assumes, and when to
+  raise it instead.
+- `guidance/<topic>.md`: a "how do I…" topic too big for `usage.md`, such as `popover/anchoring.md`.
+
+Guidance files are plain Markdown: start at `##`, no JSX, and don't repeat a heading used elsewhere on
+the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
+and the code show those. Add the component to `.claude/rules/component-catalog.md`.

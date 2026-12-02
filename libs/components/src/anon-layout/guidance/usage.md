@@ -1,0 +1,80 @@
+## Usage
+
+Use the anon layout for unauthenticated pages, where we don't know who the user is. Exceptions: the
+Unlock and View Send pages also use it.
+
+[confirm: for authenticated pages, which layout should consumers use instead?]
+
+### Set it up in the router
+
+Don't put `<auth-anon-layout>` in a component's template. Add `AnonLayoutWrapperComponent` to your
+client's routing module and render your page as a child route. The wrapper embeds the layout and its
+router outlets.
+
+```html
+<!-- Don't -->
+<auth-anon-layout>
+  <div>Example component content</div>
+</auth-anon-layout>
+```
+
+```typescript
+// File: oss-routing.module.ts
+import { LockIcon } from "@bitwarden/assets/svg";
+import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/components";
+
+{
+  path: "",
+  component: AnonLayoutWrapperComponent,
+  children: [
+    {
+      path: "sample-route", // replace with your route
+      children: [
+        {
+          path: "",
+          component: MyPrimaryComponent, // replace with your component
+        },
+        {
+          path: "",
+          component: MySecondaryComponent, // optional
+          outlet: "secondary",
+        },
+      ],
+      data: {
+        pageTitle: "logIn", // translation key from messages.json
+        pageSubtitle: "loginWithMasterPassword",
+        pageIcon: LockIcon,
+      } satisfies AnonLayoutWrapperData,
+    },
+  ],
+},
+```
+
+If your client's routing module already uses the wrapper, add your page as another child route.
+
+### Route data
+
+Configure the page through the route's `data`, typed as `AnonLayoutWrapperData`. Every property is
+optional; see the interface for the full list.
+
+- `pageTitle` and `pageSubtitle`: a translation key from `messages.json`.
+- `pageIcon`: import an SVG icon into the routing file and pass it directly.
+- `showReadonlyHostname`: `true` shows the hostname in the footer, such as "Accessing
+  bitwarden.com".
+
+### Outlets
+
+- **Primary** (unnamed): the page content.
+- **`secondary`**: content below the main card, or in the footer with
+  `secondaryContentLocation: "footer"`.
+- **`environment-selector`**: the environment selector in the footer. Use the Web or Libs
+  environment selector component, depending on your client.
+- **`header-actions`**: [confirm: not documented before. What belongs here?]
+
+```typescript
+{
+  path: "",
+  component: EnvironmentSelectorComponent, // Web or Libs version, depending on your client
+  outlet: "environment-selector",
+},
+```
