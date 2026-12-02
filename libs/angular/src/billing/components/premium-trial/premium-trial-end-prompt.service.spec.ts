@@ -15,6 +15,7 @@ import { StateProvider } from "@bitwarden/state";
 
 import {
   PREMIUM_TRIAL_END_ACKNOWLEDGED,
+  PREMIUM_TRIAL_END_FIRST_SHOWN,
   PREMIUM_TRIAL_REMINDER_SHOWN,
   PremiumTrialEndPromptService,
 } from "./premium-trial-end-prompt.service";
@@ -51,6 +52,7 @@ describe("PremiumTrialEndPromptService", () => {
 
   const acknowledged = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_ACKNOWLEDGED);
   const reminderShown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_REMINDER_SHOWN);
+  const endFirstShown = () => stateProvider.getUser(userId, PREMIUM_TRIAL_END_FIRST_SHOWN);
 
   /** Makes every dialog close at once with the given result. */
   const dialogsCloseWith = (result: unknown) =>
@@ -130,11 +132,38 @@ describe("PremiumTrialEndPromptService", () => {
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
-    it("does not show the prompt more than 7 days after the trial ended", async () => {
-      trial$.next(endedTrial(8));
+    it("shows the prompt on the first open, however long ago the trial ended", async () => {
+      trial$.next(endedTrial(40));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("records when this client first showed the prompt, and only once", async () => {
+      trial$.next(endedTrial(1));
+      await watch();
+      const firstShown = await firstValueFrom(endFirstShown().state$);
+      expect(firstShown).toBeGreaterThan(Date.now() - DAY);
+
+      await sut.openTrialEnded(userId);
+
+      expect(await firstValueFrom(endFirstShown().state$)).toBe(firstShown);
+    });
+
+    it("does not show the prompt more than 7 days after this client first showed it", async () => {
+      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      trial$.next(endedTrial(9));
       await watch();
 
       expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("still shows the prompt 6 days after this client first showed it", async () => {
+      await endFirstShown().update(() => Date.now() - 6 * DAY);
+      trial$.next(endedTrial(20));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
     it("shows the prompt when the trial ends while the app is open", async () => {
@@ -217,9 +246,11 @@ describe("PremiumTrialEndPromptService", () => {
       expect(await visible()).toBe(true);
     });
 
-    it("is shown for 7 days after the trial ends", async () => {
-      trial$.next(endedTrial(6));
+    it("is shown after the trial ends until this client has shown the prompt for 7 days", async () => {
+      trial$.next(endedTrial(40));
+      expect(await visible()).toBe(true);
 
+      await endFirstShown().update(() => Date.now() - 6 * DAY);
       expect(await visible()).toBe(true);
     });
 
@@ -230,8 +261,9 @@ describe("PremiumTrialEndPromptService", () => {
       expect(await visible()).toBe(false);
     });
 
-    it("is hidden more than 7 days after the trial ended", async () => {
-      trial$.next(endedTrial(8));
+    it("is hidden more than 7 days after this client first showed the prompt", async () => {
+      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      trial$.next(endedTrial(9));
 
       expect(await visible()).toBe(false);
     });
