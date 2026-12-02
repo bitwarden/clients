@@ -169,6 +169,36 @@ describe("PremiumTrialBerryService", () => {
     });
   });
 
+  describe("clearForUrl before the dot is due", () => {
+    const cleared = () =>
+      firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$);
+
+    it("keeps the Health tab's dot for later when Health is visited before its coach mark", async () => {
+      await sut.clearForUrl(userId, "/tabs/health");
+      await coachMarksShown(PremiumTrialFeature.Health);
+
+      expect(await cleared()).toBeNull();
+      expect(await visible()).toEqual([HealthTab]);
+    });
+
+    it("keeps the Send tab's dot for later when Send is visited before its coach mark", async () => {
+      await coachMarksShown(PremiumTrialFeature.Health);
+      await sut.clearForUrl(userId, "/tabs/send");
+      await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
+
+      expect(await visible()).toEqual([HealthTab, SendTab, CreateSend]);
+    });
+
+    it("records nothing for a user who is not in a trial", async () => {
+      trial$.next(null);
+      await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
+
+      await sut.clearForUrl(userId, "/tabs/send");
+
+      expect(await cleared()).toBeNull();
+    });
+  });
+
   describe("BrowserPremiumTrialChipBerry", () => {
     let chipBerry: BrowserPremiumTrialChipBerry;
 
