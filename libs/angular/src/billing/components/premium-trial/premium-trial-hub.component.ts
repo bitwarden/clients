@@ -17,8 +17,10 @@ import {
   DialogRef,
   DialogService,
   IconModule,
+  IconTileComponent,
   ItemModule,
   LinkModule,
+  SegmentedCardComponent,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -50,9 +52,11 @@ export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
     DialogModule,
     I18nPipe,
     IconModule,
+    IconTileComponent,
     ItemModule,
     LinkModule,
     NgTemplateOutlet,
+    SegmentedCardComponent,
     TypographyModule,
   ],
 })
