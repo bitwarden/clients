@@ -320,6 +320,21 @@ describe("AttachmentStep", () => {
       },
     );
 
+    it("reports an attachment it can't check when NotFound leaves no stored URL", async () => {
+      jest.mocked(isCipherGetAttachmentDownloadUrlError).mockReturnValueOnce(true);
+      cipherSdkService.getAttachmentDownloadUrl.mockRejectedValueOnce({ variant: "NotFound" });
+      const noUrl = { ...attachment("a1"), url: undefined } as unknown as AttachmentView;
+      const workingData = workingDataWith([personalItem("cipher-1", [noUrl])]);
+
+      await step.runDiagnostics(workingData, logger);
+
+      expect(step.message).toBe("recoveryAttachmentsUnchecked:1");
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(logLines()).toContainEqual(
+        expect.stringContaining("could not be downloaded: the attachment has no download URL"),
+      );
+    });
+
     it("falls back to the stored URL when the download endpoint reports NotFound", async () => {
       jest.mocked(isCipherGetAttachmentDownloadUrlError).mockReturnValueOnce(true);
       cipherSdkService.getAttachmentDownloadUrl.mockRejectedValueOnce({ variant: "NotFound" });

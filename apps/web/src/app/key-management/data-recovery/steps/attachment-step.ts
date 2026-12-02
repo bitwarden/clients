@@ -253,6 +253,9 @@ export class AttachmentStep implements RecoveryStep {
     } catch (error) {
       // Older attachments have no download endpoint; the vault falls back to the stored URL.
       if (isCipherGetAttachmentDownloadUrlError(error) && error.variant === "NotFound") {
+        if (pair.attachment.url == null) {
+          throw new Error("the attachment has no download URL");
+        }
         return pair.attachment.url;
       }
       throw new Error(`download URL could not be fetched: ${errorMessage(error)}`);
