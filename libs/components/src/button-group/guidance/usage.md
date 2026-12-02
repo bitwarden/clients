@@ -22,3 +22,5 @@ parent it has no width to measure against.
 ```html
 <bit-button-group orientation="auto" fullWidth> ...buttons here... </bit-button-group>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001963-54496)

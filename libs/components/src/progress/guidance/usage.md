@@ -35,3 +35,5 @@ For password strength, use these variants:
 - **Weak2:** `warning`
 - **Good:** `primary`
 - **Strong:** `success`
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001375-701)

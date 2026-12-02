@@ -26,3 +26,7 @@ Pick the variant by meaning: `success`, `error`, `warning` or `info`.
 
 Each client app needs one `<bit-toast-container>` at its root. Toasts render there and are announced
 from it. The web, browser and desktop apps already have one.
+
+A redesigned toast is designed, not built yet.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002257-55534)

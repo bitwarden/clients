@@ -2,7 +2,7 @@
 
 Chips are compact elements for values, options or actions that are secondary to the main content.
 Use them when items need to be recognizable at a glance, quick to act on, and easy to group or
-compare.
+compare. They suit dense interfaces where space and speed matter.
 
 ### Which chip to use
 
@@ -24,3 +24,5 @@ compare.
 
 - For the main action on a page, use `bitButton`.
 - For a status or count the user can't act on, use `bitBadge`.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=37549-50983)

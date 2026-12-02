@@ -10,3 +10,5 @@ bar. For the bar on its own, use the
 - `[slot=title]`: optional.
 - `[slot=description]`: optional.
 - `bit-progress-bar`: required. The lockup throws an error without one.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001375-701)

@@ -1,27 +1,32 @@
 ## Usage
 
-Use `bitLink` for navigation inside text, and for low-emphasis actions that should read as text. For
-an action that needs to stand out, use `bitButton`. [confirm]
+Use `<a bitLink>` to send users to another page, an anchor on the current page, or an external
+resource. Don't use link styling for actions that change the UI, such as opening a dialog,
+submitting a form or toggling a state; use a [button](?path=/docs/component-library-button--docs)
+instead.
 
-### `<a>` or `<button>`
+Links can sit inline in body copy or stand alone. Inline link text should fit naturally into the
+sentence. Place a standalone link close to the content it relates to.
 
-- Navigating to another page: `<a bitLink>`
-- Acting on the current page: `<button bitLink>`
+### Inactive links
 
-Only the `<button>` form can be inactive; `disabled` does nothing on `<a bitLink>`. [confirm: what
-to do instead, such as hiding the link]
+Only the `<button bitLink>` form can be inactive; `disabled` does nothing on `<a bitLink>`.
+[confirm: what to do instead, such as hiding the link]
 
 ### Link types
 
-- **`default`**: the most common, in the brand color.
-- **`subtle`**: matches the main text color.
-- **`contrast`**: on a dark background, or a light background in dark theme.
+- **`default`**: the standard choice for most contexts, in the brand color.
+- **`subtle`**: matches the main text color. For lower-emphasis areas, such as secondary navigation
+  or helper text, where the brand color would compete with the main content.
+- **`contrast`**: on dark or strongly colored backgrounds, or a light background in dark theme.
 - **`light`**: always light, even in dark theme.
-- **`warning`**, **`success`**, **`danger`**, **`accent-primary`**: inside a callout or banner of the
-  same type.
+- **`warning`**, **`success`**, **`danger`**, **`accent-primary`**: only for a link tied to a
+  status message of the same type, such as inside a callout or banner. Don't use status colors for
+  decoration or to draw attention.
 
-`primary` and `secondary` are deprecated; use `default` and `subtle`. `primary` is still the input's
-default, so set `linkType="default"` explicitly. [confirm: should the default change to `default`?]
+`primary` and `secondary` are deprecated; use `default` and `subtle`. Design specifies `default` as
+the standard link, but the input still defaults to `primary`, so set `linkType="default"`
+explicitly.
 
 ### Small text
 
@@ -40,3 +45,5 @@ spacing and color won't match.
 
 Set `truncate` to cut long text with an ellipsis. The link's container must have a bounded width,
 such as a `bit-cell` or a block or flex parent with a set width.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=34623-20052)

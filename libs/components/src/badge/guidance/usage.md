@@ -1,8 +1,11 @@
 ## Usage
 
-Use a badge as a short, non-interactive label for status or extra information. [confirm: for
-notification counts or a dot on another element, use a
-[berry](?path=/docs/component-library-berry--docs); for actions, use a button.]
+Use a badge as a short label for status or extra information. Badges are purely informational:
+they never trigger an action when clicked. For actions, use a button. [confirm: for notification
+counts or a dot on another element, use a [berry](?path=/docs/component-library-berry--docs).]
+
+Attach a badge to another element, such as a navigation item, list item, form input or table cell,
+to add quick detail without interrupting the main content.
 
 ### Variants
 
@@ -24,4 +27,6 @@ as `accent-primary`.
 ### Long text
 
 Badges truncate long text and show the full text in a tooltip. Pass `[bitTooltip]` to show
-different tooltip content.
+different tooltip content. Keep `truncate` on; badge text should never wrap.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=37554-35568)

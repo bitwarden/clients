@@ -5,9 +5,16 @@ action without interrupting their task. Banners are global, across pages. For a 
 part of a page, use a [callout](?path=/docs/component-library-callout--docs).
 
 - Use banners sparingly. They can feel intrusive, and they lose impact when there are many.
-- Don't stack banners.
 - Never dismiss a banner on a timeout. Once the user dismisses it, don't show it again in the same
   session.
+
+### Stacking
+
+Avoid stacking banners. If they must stack, order them:
+
+- **Same type:** most dangerous at the bottom: `primary`, `success`, `warning`, then `danger`.
+- **Simple and complex:** banners with a title and actions go below text-only banners. Within each
+  group, follow the order above.
 
 ### Variants
 
@@ -33,6 +40,8 @@ Keep the default icon for each variant. Don't change it without consulting a des
 
 ### Dismissing
 
-The close button only shows when you bind `(dismiss)`. [confirm: the component's docs say banners
-should always be dismissible, but the Not dismissible example exists. When is a non-dismissible
-banner allowed?]
+The close button only shows when you bind `(dismiss)`. Banners should always be dismissible, so
+always bind it. The component still allows a banner without one, as the Not dismissible example
+shows; don't use that.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001936-362)

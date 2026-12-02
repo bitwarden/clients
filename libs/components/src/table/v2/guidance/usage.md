@@ -1,5 +1,8 @@
 ## Usage
 
+Use a table for a collection of items that share the same attributes, where users compare, sort or
+act on individual rows, such as vault items, members or groups.
+
 Use `bit-table-v2` for any new table of records. Sorting, filtering, selection, pagination, loading
 and empty states, and virtual scrolling are built in. The legacy `bit-table` is deprecated; see
 [Migrating from V1](?path=/docs/component-library-table-v2-migrating-from-v1--docs) to move an
@@ -9,7 +12,12 @@ For a simple static table, use [presentational mode](#presentational-tables).
 
 Don't use it for:
 
+- A single item, simple key-value pairs, or content that doesn't benefit from a data-focused
+  structure. Use a detail panel or a list.
 - Page or form layout that only looks like a grid. Use Tailwind grid classes. [confirm]
+- Browser extension views. A table's wide structure doesn't fit the extension's limited space.
+  `presentation="list"` renders the rows as a list instead of a grid. [confirm: is list
+  presentation acceptable in the popup, given design says to avoid tables in the extension?]
 - Item-style lists, such as a vault list, in production. `presentation="list"` is beta; use
   `bit-item-group` until it's stable. The browser popup's vault list still uses `bit-item-group`,
   with the table-based list behind a feature flag.
@@ -31,7 +39,7 @@ Then declare one `<bit-column>` per column, each with a `<bit-header-cell>` and 
 
 ```html
 <bit-table-v2 [tableDef]="table">
-  <bit-column sortable defaultSort="asc">
+  <bit-column sortable defaultSort="desc">
     <bit-header-cell>Id</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>
   </bit-column>
@@ -120,3 +128,5 @@ columns, and project one `<bit-header-row>` and your own `<bit-row>`s:
 
 Columns share the width equally. Don't mix this with `<bit-column>` in one table: projecting any
 column switches the table to column mode. If you need any built-in feature, use columns.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002242-33962)

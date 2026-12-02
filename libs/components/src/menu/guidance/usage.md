@@ -1,9 +1,13 @@
 ## Usage
 
-Use a menu for a list of actions, selections or navigation options that opens from a trigger, such
-as a button. For choosing a form value, use `bit-select`. For filtering a list, use the
-[Filter Menu](?path=/docs/component-library-filter-menu--docs); it's built on `bit-menu` and covers
-the filter menu case. [confirm: is `bit-select` the right alternative for choosing a form value?]
+Use a menu for a set of actions, selections or navigation options that opens from a trigger, such
+as a button, and doesn't need to be visible all the time. For choosing a form value, use
+`bit-select` or `bit-multi-select`; their options list is the input menu. For filtering a list, use
+the [Filter Menu](?path=/docs/component-library-filter-menu--docs); it's built on `bit-menu` and
+covers the filter menu case.
+
+Avoid a menu with only two options. Consider a
+[toggle group](?path=/docs/component-library-toggle-group--docs) instead.
 
 ### Composition
 
@@ -42,6 +46,7 @@ trigger.
 - Use an anchor for navigation and a button for an action.
 - Use `variant="danger"` for destructive actions.
 - Give every item a leading icon, or none of them.
+- Use trailing text, such as counts and status indicators, sparingly for supporting metadata.
 
 ### Icon tiles
 
@@ -61,5 +66,9 @@ of items apart.
 
 ### Action menus
 
-Action menus hold contextual actions such as edit, delete and copy. Input menus are planned but not
-available yet.
+Action menus hold contextual actions such as edit, delete and copy, for example on a row or card.
+The menu has no set width or height; it sizes to its content. Design specifies a 200px default width,
+400px maximum width and 400px maximum height, with longer labels truncated and shown in full in a
+tooltip on hover; the component doesn't do this yet.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002012-11837)

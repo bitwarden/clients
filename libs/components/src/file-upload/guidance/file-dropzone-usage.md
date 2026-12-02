@@ -1,8 +1,8 @@
 ## Usage
 
-Use `bit-file-dropzone` when users should drag files in or pick several at once. Users can click the
-area to open the file picker or drop files onto it. With `multiple`, selected files are listed below
-the dropzone with their size and a delete button. For a single file inline in a form, use
+Use `bit-file-dropzone` with `multiple` to upload multiple files. Users can click the area to open
+the file picker or drop files onto it. Selected files are listed below the dropzone with their size
+and a delete button. For a single file, use
 [`bit-file-upload`](/?path=/docs/component-library-form-file-upload--docs) instead.
 
 ```html
@@ -36,4 +36,7 @@ control.
 
 ### Long filenames
 
-Long filenames truncate in the middle, so the start and the extension stay visible.
+Long filenames truncate in the middle, so the start and the extension stay visible. The full name
+shows on hover.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001723-4516)

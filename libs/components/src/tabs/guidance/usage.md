@@ -6,8 +6,8 @@ content users need to compare side by side; keep both sections visible instead.
 
 Use 2 to 8 tabs. For more, use another navigation pattern such as a side nav or a menu.
 
-[confirm: the old docs described vertical tabs for side panels, but the component has no vertical
-orientation. Is vertical a planned variant, or should that guidance be dropped?]
+Tabs are horizontal. Vertical tabs, for space-constrained contexts or a tab list in a side panel,
+are designed, not built yet.
 
 ### Content or navigation tabs
 
@@ -25,9 +25,12 @@ Add a leading icon with `startIcon`, a trailing icon with `endIcon`, and a count
 
 Tabs that don't fit move into a "More" tab at the end, which opens a menu of the hidden tabs and
 shows how many there are. Picking a hidden tab moves it in front of "More". Labels only truncate when
-even the first tab alone doesn't fit.
+even the first tab alone doesn't fit. Design specifies that labels never truncate; the component
+doesn't do this yet.
 
 ### Keeping tab content alive
 
 Hidden tab content is removed from the DOM. Set `preserveContent` to keep it, for example so audio or
 video doesn't restart when the user switches back.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001025-289)

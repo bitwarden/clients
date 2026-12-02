@@ -1,0 +1,21 @@
+import { Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
+
+import * as stories from "./bottom-navigation.stories";
+import content from "./guidance/content.md?raw";
+import usage from "./guidance/usage.md?raw";
+
+<Meta of={stories} />
+
+```ts
+import { BottomNavigationComponent } from "@bitwarden/components";
+```
+
+<Title />
+
+<Primary />
+
+<Controls />
+
+<Markdown>{usage}</Markdown>
+
+<Markdown>{content}</Markdown>

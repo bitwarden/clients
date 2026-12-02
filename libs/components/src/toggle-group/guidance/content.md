@@ -1,6 +1,5 @@
 ## Content
 
-[confirm: no copy rules are documented yet. Draft:]
-
-- Keep toggle labels to one or two words, in sentence case.
-- Name the group's purpose in `label`, such as "Member status filter".
+- Keep toggle labels short and clear: one or two words.
+- Keep labels grammatically consistent so users can compare options quickly. Avoid long phrases,
+  mixed grammar and inconsistent wording.

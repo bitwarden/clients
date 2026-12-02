@@ -1,7 +1,13 @@
 ## Usage
 
-Use a checkbox for an option the user turns on or off and saves with a form. Use a switch when the
-option takes effect immediately, and radio buttons to pick one option from a set.
+Use checkboxes when users can select one, several or none of a set of options, or to turn a single
+option on or off within a form. The change is saved with a separate action, such as Save. Use a
+switch when the option takes effect immediately, and radio buttons when users must pick exactly one
+option from a set.
+
+Use `bit-form-control` inside forms, and `bit-form-control-card` in standalone patterns, such as
+wizards, where the options need more visual weight. See
+[Forms](?path=/docs/component-library-form--docs).
 
 ### Checkbox groups
 
@@ -19,14 +25,14 @@ Use switches instead when each option should take effect immediately, without a 
 
 ```html
 <bit-form-control-group formControlName="features">
-  <bit-form-control-card>
+  <bit-form-control>
     <input type="checkbox" bitCheckbox [value]="'featureA'" />
     <bit-label>Feature A</bit-label>
-  </bit-form-control-card>
-  <bit-form-control-card>
+  </bit-form-control>
+  <bit-form-control>
     <input type="checkbox" bitCheckbox [value]="'featureB'" />
     <bit-label>Feature B</bit-label>
-  </bit-form-control-card>
+  </bit-form-control>
 </bit-form-control-group>
 ```
 
@@ -63,3 +69,5 @@ the element top-aligned when the label wraps, so you only size and color the ele
   <bit-label>Enable feature</bit-label>
 </bit-form-control-card>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001048-6033)

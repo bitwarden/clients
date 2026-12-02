@@ -7,6 +7,9 @@ row's options menu, or a copy action. If the action needs a text label, use
 [dialog](?path=/docs/component-library-dialogs--docs) and
 [table](?path=/docs/component-library-table--docs).
 
+Pick an icon that's understandable without a text label. The `label` shows as a tooltip on hover;
+this is handled by the component.
+
 Space multiple icon buttons 0.5rem apart (`tw-gap-2`).
 
 ### Button types
@@ -36,8 +39,17 @@ Use `default` in most places. Use `small` where the button needs less padding ar
 as in navigation, and `large` where it needs more prominence. Use `xsmall` for compact controls in
 the side nav, such as a nav group's expand button.
 
+### Berries
+
+Design lets an icon button show a [berry](?path=/docs/component-library-berry--docs), such as to
+show that filters are applied in the extension. `default` and `large` icon buttons can show a status
+or count berry; `small` and `xsmall` only a status berry, with no number. The icon button has no
+berry slot yet.
+
 ### Long-running actions
 
 For actions that call the server, use the
 [async actions directives](?path=/docs/component-library-async-actions-overview--docs) instead of
 managing `loading` yourself. `bitAction` swaps the icon for a spinner while the action runs.
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40001963-54496)

@@ -31,6 +31,8 @@ const confirmed = await this.dialogService.openSimpleDialog({
 
 [confirm: when to pick each type isn't documented.]
 
+`speedbump` and `loading` types are designed, not built yet.
+
 ### Forms in simple dialogs
 
 Put `bit-simple-dialog` on the `<form>` element instead of wrapping the dialog in a form.
@@ -38,3 +40,5 @@ Put `bit-simple-dialog` on the `<form>` element instead of wrapping the dialog i
 ```html
 <form bit-simple-dialog>...</form>
 ```
+
+Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002269-66756)

@@ -2,6 +2,6 @@
 
 ### Switches act immediately
 
-[confirm: reason not written down. Likely: a switch looks like a physical control, so users expect
-the change to happen as soon as they flip it, without a save step. Raise it when a form mixes
-immediate settings with ones that need a save.]
+A switch represents a setting that takes effect as soon as it's toggled, without a confirmation
+step. A checkbox represents a selection that's applied with a separate action, such as Save. Raise
+it when a form mixes immediate settings with ones that need a save.
