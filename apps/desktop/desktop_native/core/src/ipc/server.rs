@@ -4,7 +4,10 @@ use std::{
     collections::HashMap,
     error::Error,
     path::PathBuf,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicU32, Ordering},
+        Arc, Mutex,
+    },
 };
 
 use anyhow::Result;
@@ -43,6 +46,9 @@ pub enum MessageType {
 /// Per-client sender map, shared between the server and connection handlers.
 type ClientSenders = Arc<Mutex<HashMap<u32, mpsc::Sender<String>>>>;
 
+/// Source of client IDs, shared by the listeners of all paths so that IDs are unique server-wide.
+type ClientIdCounter = Arc<AtomicU32>;
+
 /// IPC server that listens for client connections.
 pub struct Server {
     /// The paths that the server is listening on
@@ -76,6 +82,7 @@ impl Server {
         let cancel_token = CancellationToken::new();
 
         let client_senders: ClientSenders = Arc::new(Mutex::new(HashMap::new()));
+        let next_client_id: ClientIdCounter = Arc::new(AtomicU32::new(1));
 
         for path in paths.iter() {
             // If the unix socket file already exists, we get an error when trying to bind to it. So
@@ -97,12 +104,14 @@ impl Server {
             let server_to_clients_recv = server_to_clients_recv.resubscribe();
             let cancel_token = cancel_token.clone();
             let client_senders = client_senders.clone();
+            let next_client_id = next_client_id.clone();
             tokio::spawn(listen_incoming(
                 listener,
                 client_to_server_send,
                 server_to_clients_recv,
                 cancel_token,
                 client_senders,
+                next_client_id,
             ));
         }
 
@@ -163,10 +172,8 @@ async fn listen_incoming(
     server_to_clients_recv: broadcast::Receiver<String>,
     cancel_token: CancellationToken,
     client_senders: ClientSenders,
+    next_client_id: ClientIdCounter,
 ) {
-    // We use a simple incrementing ID for each client
-    let mut next_client_id = 1_u32;
-
     loop {
         tokio::select! {
             _ = cancel_token.cancelled() => {
@@ -178,8 +185,7 @@ async fn listen_incoming(
             msg = listener.accept() => {
                 match msg {
                     Ok(client_stream) => {
-                        let client_id = next_client_id;
-                        next_client_id += 1;
+                        let client_id = next_client_id.fetch_add(1, Ordering::Relaxed);
 
                         let future = handle_connection(
                             client_stream,
@@ -363,5 +369,44 @@ mod tests {
 
         server.stop();
         let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn client_ids_are_unique_across_paths() {
+        let paths: Vec<PathBuf> = (0..2)
+            .map(|i| {
+                std::env::temp_dir().join(format!(
+                    "bw-ipc-server-ids-test-{}-{i}.sock",
+                    std::process::id()
+                ))
+            })
+            .collect();
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start(paths.clone(), server_send).expect("server start");
+
+        // One client per path, kept alive until the assertions are done.
+        let mut streams = Vec::new();
+        for path in &paths {
+            let name = path
+                .as_os_str()
+                .to_fs_name::<GenericFilePath>()
+                .expect("name");
+            let stream = Stream::connect(name).await.expect("connect");
+            let mut stream = crate::ipc::internal_ipc_codec(stream);
+            stream
+                .send(r#"{"clientType":"unknown"}"#.into())
+                .await
+                .expect("send");
+            streams.push(stream);
+        }
+
+        let first = server_recv.recv().await.expect("first connected");
+        let second = server_recv.recv().await.expect("second connected");
+        assert_ne!(first.client_id, second.client_id);
+
+        server.stop();
+        for path in paths {
+            let _ = std::fs::remove_file(path);
+        }
     }
 }
