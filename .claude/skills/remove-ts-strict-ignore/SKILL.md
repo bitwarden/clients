@@ -1,5 +1,6 @@
 ---
 name: remove-ts-strict-ignore
+allowed-tools: Read, Edit, Write, Glob, Grep, Bash(npm run test:types:*), Bash(npx tsc-strict:*), Bash(npx nx lint:*), Bash(npx nx test:*), Bash(git log:*), Bash(git diff:*), Bash(git show:*)
 description: Removes @ts-strict-ignore suppressions from Bitwarden clients files and fixes the resulting type errors with no observable behavior changes. Use when asked to migrate a file or directory to ts-strict, remove ts-strict-ignore, fix typescript-strict-plugin errors, or triage ts-strict work into tickets. DO NOT invoke for general TypeScript type errors in files that are already strict-compliant.
 ---
 
@@ -88,8 +89,14 @@ Some files listed as non-compliant turn out to be clean already — verify befor
 Delete the `@ts-strict-ignore` line, then get the authoritative error list:
 
 ```bash
-npx tsc --noEmit -p <project-tsconfig>
+npx tsc-strict
 ```
+
+**Plain `tsc --noEmit` will not work.** `tsconfig.base.json` sets `strict: false` and enables
+strictness through the `typescript-strict-plugin` language-service plugin, which `tsc` never
+loads — a plain run reports success while strict errors go unreported. Always use `tsc-strict`
+(it takes no arguments; it reads the plugin config and scans the repo), or the full
+`npm run test:types`, which runs `tsc-strict` alongside a per-library `tsc`.
 
 Do not guess at what will break. Let the compiler enumerate it.
 
@@ -134,7 +141,16 @@ yours — commonly a file newly pulled into the strict set, or an unrelated merg
 
 ```bash
 git log --oneline -1 -- <file>      # when did this file last change?
-git stash && npx tsc --noEmit ; git stash pop   # does it fail without my changes?
+```
+
+To test whether an error predates your work, check the file out from `main` in a scratch worktree
+rather than stashing — `git stash pop` after an unrelated `git stash` can restore the wrong entry
+into your working tree:
+
+```bash
+git worktree add /tmp/strict-base main
+(cd /tmp/strict-base && npm ci && npx tsc-strict)   # does it fail on main too?
+git worktree remove /tmp/strict-base
 ```
 
 If it fails on `main` too, it is **out of scope**. Revert and say so. Do not fold unrelated
@@ -143,10 +159,14 @@ fixes into a ts-strict PR.
 ### 6. Verify
 
 ```bash
-npx tsc --noEmit            # no type errors
-npx nx lint web             # no new lint errors
-npx nx test web --testFile=<path>   # affected specs
+npx tsc-strict                        # no strict type errors (NOT plain tsc)
+npx nx lint <project>                 # no new lint errors
+npx nx test <project> --testFile=<path>   # affected specs
 ```
+
+Substitute the nx project that owns the files you changed — `web`, `browser`, `desktop`,
+`@bitwarden/common`, `@bitwarden/admin-console`, and so on. Run `npx nx show projects` if unsure.
+A model change in `libs/` usually requires verifying the consuming client too.
 
 Then re-read the diff specifically hunting for behavior changes:
 

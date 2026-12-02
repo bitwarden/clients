@@ -1,16 +1,22 @@
 # Triage Example — admin-console
 
-A worked example of the triage output format described in SKILL.md, from a real pass over 21
+A worked example of the triage output format described in SKILL.md, from a real pass over the
 `@ts-strict-ignore` files in `libs/admin-console/` and `apps/web/src/app/admin-console/`.
 Reuse the structure (ticket grouping, `Depends on:` links, execution order, per-ticket
-verification), not the specific files.
+verification), not the specific files or fix approaches.
+
+> **Note on the fix approaches below.** This triage predates rules 1, 2 and 5 in SKILL.md. It
+> reaches for `!` (definite assignment) as its default remedy and in one place widens a
+> component's own field to `| null`. **SKILL.md's rules win.** Prefer a property-bag constructor
+> or a real initializer over `!`, and keep `| null` to external API boundaries. The value here is
+> the triage _structure_, not these remedies.
 
 ---
 
 ## Context
 
-21 files in `libs/admin-console/` and `apps/web/src/app/admin-console/` are suppressed with
-`@ts-strict-ignore`. This document triages each file into a Jira ticket (or groups trivial ones into a
+The files in `libs/admin-console/` and `apps/web/src/app/admin-console/` suppressed with
+`@ts-strict-ignore` are triaged below. This document triages each file into a Jira ticket (or groups trivial ones into a
 catch-all) so the team can systematically eliminate the suppressions and achieve type safety
 across the admin-console domain.
 
@@ -200,25 +206,41 @@ mark `@Input()` properties as optional (`?: T`) or use signal inputs with `requi
 
 ---
 
+### TICKET 9 — Own Ticket (Medium)
+
+**Title:** `[TS-Strict] Fix type safety in two-factor setup component`
+
+**Files:**
+
+- `apps/web/src/app/admin-console/.../settings/two-factor-setup.component.ts`
+
+**Why own ticket:** Requires auditing an inherited base class, so the fix is not confined to one
+file and may cascade to other subclasses — it fails the catch-all criteria of single-file with no
+caller impact.
+
+**Fix approach:** Audit the base class for untyped or uninitialized members first, fix there, then
+add the missing annotations in the subclass. Check for other subclasses before changing the base.
+
+---
+
 ## Catch-All Ticket (Low-effort, single-file, no caller impact)
 
 **Title:** `[TS-Strict] Catch-all: Remove @ts-strict-ignore from simple request/model files`
 
 **Files (all single-file fixes, no cascade):**
 
-| File                                                                         | Fix needed                                                           |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `libs/.../bulk-collection-access.request.ts` (9 lines)                       | Add explicit types to 3 array properties                             |
-| `libs/.../organization-user-update.request.ts` (13 lines)                    | Type `collections` array, `permissions: PermissionsApi \| undefined` |
-| `libs/.../organization-user-accept.request.ts` (7 lines)                     | Add `string` type annotations                                        |
-| `libs/.../organization-user-invite.request.ts` (14 lines)                    | Type array props, `permissions: PermissionsApi \| undefined`         |
-| `libs/.../organization-user-reset-password-enrollment.request.ts` (11 lines) | Add `string` type to `resetPasswordKey`                              |
-| `apps/web/.../settings/delete-organization-dialog.component.ts`              | `loaded!`, `organization!`, `FormControl<Verification \| null>`      |
-| `apps/web/.../settings/account.component.ts`                                 | `org!`, `publicKeyBuffer!`, async-assigned props                     |
-| `apps/web/.../sponsorships/families-for-enterprise-setup.component.ts`       | Validate `!` assertions; add `familyPlan` init                       |
-| `apps/web/.../settings/two-factor-setup.component.ts`                        | Audit inherited base class, add missing type annotations             |
-| `apps/web/.../manage/user-confirm.component.ts`                              | `fingerprint: string \| undefined`, `formPromise` type               |
-| `apps/web/.../reporting/organization-reporting-routing.module.ts`            | Fix return type: `string \| undefined`                               |
+| File                                                                         | Fix needed                                                                                                                                   |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/.../bulk-collection-access.request.ts` (9 lines)                       | Add explicit types to 3 array properties                                                                                                     |
+| `libs/.../organization-user-update.request.ts` (13 lines)                    | Type `collections` array, `permissions: PermissionsApi \| undefined`                                                                         |
+| `libs/.../organization-user-accept.request.ts` (7 lines)                     | Add `string` type annotations                                                                                                                |
+| `libs/.../organization-user-invite.request.ts` (14 lines)                    | Type array props, `permissions: PermissionsApi \| undefined`                                                                                 |
+| `libs/.../organization-user-reset-password-enrollment.request.ts` (11 lines) | Add `string` type to `resetPasswordKey`                                                                                                      |
+| `apps/web/.../settings/delete-organization-dialog.component.ts`              | `loaded`/`organization` via property-bag or initializer; `FormControl<Verification \| null>` (Angular forms are null-by-design — see rule 1) |
+| `apps/web/.../settings/account.component.ts`                                 | `org!`, `publicKeyBuffer!`, async-assigned props                                                                                             |
+| `apps/web/.../sponsorships/families-for-enterprise-setup.component.ts`       | Validate `!` assertions; add `familyPlan` init                                                                                               |
+| `apps/web/.../manage/user-confirm.component.ts`                              | `fingerprint: string \| undefined`, `formPromise` type                                                                                       |
+| `apps/web/.../reporting/organization-reporting-routing.module.ts`            | Fix return type: `string \| undefined`                                                                                                       |
 
 ---
 
@@ -232,14 +254,15 @@ mark `@Input()` properties as optional (`?: T`) or use signal inputs with `requi
 6. **Ticket 8** (layout + vault header) — standalone
 7. **Ticket 5** (CollectionDialog) — after Ticket 3
 8. **Ticket 6** (MemberDialog) — after Ticket 3
-9. **Catch-all** — can be done anytime, parallelizable
+9. **Ticket 9** (two-factor setup) — standalone; audit the base class first
+10. **Catch-all** — can be done anytime, parallelizable
 
 ---
 
 ## Verification (per ticket)
 
 1. Remove `@ts-strict-ignore` from the affected files
-2. Run: `npx nx lint web` (or `npx nx lint admin-console`) — no new lint errors
-3. Run: `npx tsc --noEmit` in the relevant project — no type errors
+2. Run: `npx nx lint web` (or `npx nx lint @bitwarden/admin-console`) — no new lint errors
+3. Run: `npx tsc-strict` — no strict type errors (plain `tsc` cannot detect them; see SKILL.md step 2)
 4. Run relevant tests: `npx nx test web --testFile=<path>` for any spec files
 5. For model/view changes, grep for usages and verify callers compile cleanly
