@@ -1086,8 +1086,7 @@ export class ServiceContainer {
     // Agent connections are only populated on sync when the LoginWithBitwarden flag is on; the CLI
     // does not wire the broker UI (web-only v1) but must still satisfy the sync dependency.
     const connectedAppService = new ConnectedAppService(
-      this.keyService,
-      this.encryptService,
+      this.sdkService,
       this.i18nService,
       new ConnectedAppStateProvider(this.stateProvider),
     );

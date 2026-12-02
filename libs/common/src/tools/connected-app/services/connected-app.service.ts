@@ -2,13 +2,10 @@
 // @ts-strict-ignore
 import { Observable, concatMap, firstValueFrom, map } from "rxjs";
 
-// This import may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { EncryptService } from "@bitwarden/legacy-crypto";
+import { ConnectedAppsClient } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
+import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { Utils } from "../../../platform/misc/utils";
 import { UserId } from "../../../types/guid";
 import { UserKey } from "../../../types/key";
@@ -21,6 +18,12 @@ import { ConnectedAppView } from "../models/view/connected-app.view";
 import { ConnectedAppStateProvider } from "./connected-app-state.provider.abstraction";
 import { InternalConnectedAppService as InternalConnectedAppServiceAbstraction } from "./connected-app.service.abstraction";
 
+/**
+ * Manages the user's agent connections. The agent-access PSK crypto (sealing, opening, and
+ * re-wrapping for key rotation) is delegated to the SDK's connected-apps client, which wraps the
+ * PSK in a `DataEnvelope` under the user key. This service owns the server API and local state; the
+ * SDK owns the cryptography.
+ */
 export class ConnectedAppService implements InternalConnectedAppServiceAbstraction {
   connectedApps$: Observable<ConnectedApp[]> = this.stateProvider.encryptedState$.pipe(
     map(([, record]) => Object.values(record ?? {}).map((data) => new ConnectedApp(data))),
@@ -36,8 +39,7 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
   );
 
   constructor(
-    private keyService: KeyService,
-    private encryptService: EncryptService,
+    private sdkService: SdkService,
     private i18nService: I18nService,
     private stateProvider: ConnectedAppStateProvider,
   ) {}
@@ -52,16 +54,13 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
       throw new Error("User ID is required to encrypt an agent connection.");
     }
 
-    const userKey = await firstValueFrom(this.keyService.userKey$(userId));
-    if (userKey == null) {
-      throw new Error("No user key found.");
-    }
+    const key = await this.withConnectedApps(userId, (client) => client.seal_secret(plaintextPsk));
 
     const connection = new ConnectedApp();
     connection.type = ConnectedAppType.AgentAccess;
     connection.partnerClientId = partnerClientId;
     connection.name = name;
-    connection.key = await this.encryptService.encryptString(plaintextPsk, userKey);
+    connection.key = key;
     return connection;
   }
 
@@ -104,11 +103,18 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
     }
 
     const connections = await firstValueFrom(this.connectedApps$);
-    return await Promise.all(
-      connections.map(async (connection) => {
-        const psk = await this.encryptService.decryptString(connection.key, originalUserKey);
+    if (connections.length === 0) {
+      return [];
+    }
+
+    // The SDK re-wraps from the client's current (pre-rotation) user key to the new one, which it
+    // imports from the encoded bytes. `originalUserKey` is validated above but the SDK sources the
+    // old key from its own unlocked key store.
+    const newUserKeyBytes = newUserKey.toEncoded();
+    return this.withConnectedApps(userId, (client) =>
+      connections.map((connection) => {
         const rotated = new ConnectedApp(connection.toConnectedAppData());
-        rotated.key = await this.encryptService.encryptString(psk, newUserKey);
+        rotated.key = client.rewrap_secret(connection.key, newUserKeyBytes);
         return new ConnectedAppWithIdRequest(rotated);
       }),
     );
@@ -122,14 +128,40 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
       return [];
     }
 
-    const userKey = await firstValueFrom(this.keyService.userKey$(userId));
-    if (userKey == null) {
+    let views: ConnectedAppView[];
+    try {
+      views = await this.withConnectedApps(userId, (client) =>
+        connections.map((connection) => {
+          const view = new ConnectedAppView(connection);
+          view.psk = connection.key != null ? client.unseal_secret(connection.key) : null;
+          return view;
+        }),
+      );
+    } catch {
+      // Account locked or SDK unavailable — surface no decrypted views rather than erroring the
+      // reactive stream.
       return [];
     }
 
-    const views = await Promise.all(
-      connections.map((connection) => connection.decrypt(userKey, this.encryptService)),
-    );
     return views.sort(Utils.getSortFunction(this.i18nService, "name"));
+  }
+
+  /**
+   * Runs {@link fn} against the user's SDK connected-apps client. The crypto methods are synchronous
+   * and use the user key loaded in the SDK's key store, so the client must be unlocked.
+   */
+  private withConnectedApps<T>(userId: UserId, fn: (client: ConnectedAppsClient) => T): Promise<T> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          if (!sdk) {
+            throw new Error("SDK not available for connected-app crypto.");
+          }
+          using ref = sdk.take();
+          using client = ref.value.connected_apps();
+          return fn(client);
+        }),
+      ),
+    );
   }
 }

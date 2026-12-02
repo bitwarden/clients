@@ -1069,12 +1069,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: InternalConnectedAppService,
     useClass: ConnectedAppService,
-    deps: [
-      KeyService,
-      EncryptService,
-      I18nServiceAbstraction,
-      ConnectedAppStateProviderAbstraction,
-    ],
+    deps: [SdkService, I18nServiceAbstraction, ConnectedAppStateProviderAbstraction],
   }),
   safeProvider({
     provide: ConnectedAppServiceAbstraction,

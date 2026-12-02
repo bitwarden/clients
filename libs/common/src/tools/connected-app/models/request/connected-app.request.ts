@@ -4,10 +4,9 @@ import { ConnectedAppType } from "../connected-app-type";
 import { ConnectedApp } from "../domain/connected-app";
 
 /**
- * Create request for an agent connection. `key` is the user-key-encrypted PSK
- * (`encryptedString`); the server stores it as ciphertext only. `partnerClientId` is validated by
- * the server against the user's pending authorize/consent context — it is not trusted as a
- * free-form value.
+ * Create request for an agent connection. `key` is the opaque SDK-sealed PSK blob; the server
+ * stores it as ciphertext only. `partnerClientId` is validated by the server against the user's
+ * pending authorize/consent context — it is not trusted as a free-form value.
  */
 export class ConnectedAppRequest {
   type: ConnectedAppType;
@@ -19,6 +18,6 @@ export class ConnectedAppRequest {
     this.type = connection.type;
     this.partnerClientId = connection.partnerClientId;
     this.name = connection.name;
-    this.key = connection.key?.encryptedString ?? null;
+    this.key = connection.key ?? null;
   }
 }
