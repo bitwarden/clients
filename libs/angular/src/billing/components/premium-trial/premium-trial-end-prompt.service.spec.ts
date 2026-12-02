@@ -166,6 +166,16 @@ describe("PremiumTrialEndPromptService", () => {
       expect(dialogService.open).not.toHaveBeenCalled();
     });
 
+    it("keeps the full 7 days when this client first showed the prompt late", async () => {
+      // First shown on day 29 after the trial ended; it is now day 33, 4 days into the 7.
+      await endFirstShown().update(() => Date.now() - 4 * DAY);
+      trial$.next(endedTrial(33));
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+      expect(await firstValueFrom(sut.chipVisible$(userId))).toBe(true);
+    });
+
     it("still shows the prompt 6 days after this client first showed it", async () => {
       await endFirstShown().update(() => Date.now() - 6 * DAY);
       trial$.next(endedTrial(20));
