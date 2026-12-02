@@ -53,7 +53,6 @@ import { ShareLinkService } from "@bitwarden/tools-share";
 import { PasswordRepromptService, VaultBatchBarService } from "@bitwarden/vault";
 
 import { GroupView } from "../../../admin-console/organizations/core";
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { VaultItemsComponent } from "./vault-items.component";
 import { VaultItemsModule } from "./vault-items.module";
@@ -225,7 +224,6 @@ export default {
     applicationConfig({
       providers: [
         importProvidersFrom(RouterModule.forRoot([], { useHash: true })),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         {
           provide: GlobalStateProvider,
           useClass: StorybookGlobalStateProvider,
