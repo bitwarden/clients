@@ -31,7 +31,8 @@ Other types in `ButtonTypes`:
   background.
 - **`accentPrimary`** (with `Outline` and `Ghost`): not used outside the component library yet.
 
-[confirm: when should `accentPrimary`, `contrast` and `unstyled` be used in new code?]
+`contrast` and `unstyled` are also available. Use the default (`secondary`) unless the scenario or
+design guidance calls for another type.
 
 ### Groups
 

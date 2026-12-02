@@ -1,8 +1,7 @@
 ## Usage
 
-[confirm: when to use was never written. Draft:] Use a checkbox for an option the user turns on or
-off and saves with a form. Use a switch when the option takes effect immediately, and radio buttons
-to pick one option from a set.
+Use a checkbox for an option the user turns on or off and saves with a form. Use a switch when the
+option takes effect immediately, and radio buttons to pick one option from a set.
 
 ### Checkbox groups
 

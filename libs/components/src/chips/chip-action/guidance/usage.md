@@ -19,14 +19,14 @@ going to related content. It has no selection state and takes no input. For a re
 
 - **`primary`**: high-emphasis actions. The default.
 - **`subtle`**: lower-emphasis actions.
-- **`accent-primary`** and **`accent-secondary`**: [confirm: when should the accent variants be
-  used? The docs only say they use accent brand colors.]
+- **`accent-primary`** and **`accent-secondary`**: accent brand colors, for when the scenario or
+  design guidance calls for them. Otherwise use the default.
 
 Don't use `filter`. It's deprecated and only exists for `bit-chip-filter`.
 
 ### Size
 
-Large is the default. [confirm: when should `small` be used?]
+Large is the default. Use `small` only when the layout or design guidance calls for it.
 
 ### Truncation
 

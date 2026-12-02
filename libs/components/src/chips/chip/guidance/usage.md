@@ -21,8 +21,7 @@ tw-gap-2`.
 
 ### Size
 
-Large is the default. [confirm: when should `small` be used? For example, dense layouts such as
-table rows.]
+Large is the default. Use `small` only when the layout or design guidance calls for it.
 
 ### Icons
 

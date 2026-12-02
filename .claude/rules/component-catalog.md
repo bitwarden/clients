@@ -19,6 +19,8 @@ component, and read its code comments and stories for how.
 ## Rules
 
 - Build from these components. If none fits, stop and describe the gap; don't build a substitute.
+- Use each component's default variant, type and size unless the scenario or design guidance calls
+  for another. An option that nothing uses yet is still available. Don't pick one without a reason.
 - When a rule's reason in `why.md` doesn't hold for your task, follow the rule and flag the mismatch
   in your summary. Don't deviate silently.
 - Don't reach into a component's internals through the DOM (`querySelector`, `data-*` selectors,
