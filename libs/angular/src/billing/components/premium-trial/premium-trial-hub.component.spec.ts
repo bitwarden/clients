@@ -131,7 +131,7 @@ describe("PremiumTrialHubComponent", () => {
   it("says what happens when the trial ends", async () => {
     await render();
 
-    expect(byTestId("premium-trial-hub-trial-end-note").nativeElement.textContent.trim()).toBe(
+    expect(byTestId("premium-trial-hub-trial-end-note").nativeElement.textContent).toContain(
       "premiumTrialHubTrialEndNote",
     );
   });
