@@ -334,6 +334,33 @@ describe("WebEnvironmentService", () => {
     });
   });
 
+  describe("Unrecognized host (e.g. local development)", () => {
+    const localhostUrl = "https://localhost:8080";
+
+    beforeEach(() => {
+      window = mock<Window>({
+        location: { origin: localhostUrl, href: localhostUrl + "/#/login" },
+      });
+
+      accountService = mockAccountServiceWith(mockUserId);
+      stateProvider = new FakeStateProvider(accountService);
+      router = mock<Router>();
+      (router as any).url = "/login";
+
+      service = new WebEnvironmentService(window, stateProvider, accountService, [], router, {
+        api: localhostUrl + "/api",
+      } as Urls);
+    });
+
+    it("redirects to the selected region's web vault instead of throwing", async () => {
+      const euRegionConfig = PRODUCTION_REGIONS.find((r) => r.key === Region.EU);
+
+      await service.setEnvironment(Region.EU);
+
+      expect(window.location.href).toEqual(euRegionConfig.urls.webVault + "/#/login");
+    });
+  });
+
   describe("QA Environment", () => {
     const QA_US_REGION_KEY = "USQA";
     const QA_US_WEB_REGION_CONFIG = {
