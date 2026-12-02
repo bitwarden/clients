@@ -145,8 +145,8 @@ export class PopupHeaderComponent {
   });
 
   protected readonly titleBarClasses = computed(() => {
-    // `display: none` rather than an `@if`: destroying the bar would take the `end` slot's
-    // projected content with it, since the same `ng-content` serves both bars.
+    // `display: none` rather than an `@if`, so the bar and its projected `title-*` content stay
+    // mounted while suppressed.
     if (this.titleBarSuppressed()) {
       return "tw-hidden";
     }
