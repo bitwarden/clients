@@ -87,7 +87,8 @@ export class WebEnvironmentService extends DefaultEnvironmentService {
       return webVaultHostname === currentHostname;
     });
 
-    if (currentRegionConfig.key === region) {
+    // No region matches hosts like localhost (local development), so there is no current region.
+    if (currentRegionConfig?.key === region) {
       // They have selected the current region, return the current env urls
       // We can't return the region urls because the env base url is modified
       // in the constructor to match the current window.location.origin.
