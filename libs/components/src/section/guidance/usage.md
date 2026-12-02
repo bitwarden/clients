@@ -2,7 +2,7 @@
 
 Use `bit-section` to group related content on a page. It renders a semantic `<section>` and adds a
 responsive bottom margin. It adds no visual container; for that, put a `bit-card` or `bit-item`
-inside it. [confirm]
+inside it.
 
 ```html
 <bit-section>

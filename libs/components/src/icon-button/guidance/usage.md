@@ -15,8 +15,8 @@ Pick the type by the action's meaning. Most types come in a solid, `Outline` and
 solid draws the most attention and ghost the least.
 
 - **`primary`**: the highest-emphasis action on a page or in a section. Use sparingly.
-- **`secondary`**: standard actions on main backgrounds. [confirm: docs call this the go-to type,
-  but the component's default is `primaryGhost`. Which should consumers reach for first?]
+- **`secondary`**: standard actions on main backgrounds. [confirm: the default is `primaryGhost`, not
+  `secondary`. Which type should consumers reach for first?]
 - **`subtle`**: lower-emphasis, supporting actions.
 - **`danger`**: destructive actions such as delete or remove, commonly at the bottom right of a
   dialog.
@@ -24,17 +24,19 @@ solid draws the most attention and ghost the least.
 - **`success`**: positive or completing actions.
 - **`contrast`**: on colored backgrounds, such as toasts, banners or colored sections.
 
-[confirm: `accentPrimary`, `side-nav` and `unstyled` exist but aren't documented. When should each
-be used?]
+Use `side-nav` for icon buttons on the side nav's background, such as the nav toggle and a nav
+group's expand button. `unstyled` drops all color styles; only the close button in
+`bit-nav-section-empty` uses it. [confirm: `accentPrimary` has no icon-button usages yet. When should
+it be used?]
 
 ### Sizes
 
 Use `default` in most places. Use `small` where the button needs less padding around the icon, such
-as in navigation, and `large` where it needs more prominence. [confirm: `xsmall` exists (used in nav
-group end slots) but isn't documented.]
+as in navigation, and `large` where it needs more prominence. Use `xsmall` for compact controls in
+the side nav, such as a nav group's expand button.
 
 ### Long-running actions
 
-[confirm: draft] For actions that call the server, use the
+For actions that call the server, use the
 [async actions directives](?path=/docs/component-library-async-actions-overview--docs) instead of
-managing `loading` yourself.
+managing `loading` yourself. `bitAction` swaps the icon for a spinner while the action runs.

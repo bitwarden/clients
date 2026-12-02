@@ -1,8 +1,8 @@
 ## Usage
 
 Use `bit-svg` for multi-color illustrations, such as the `pageIcon` of an
-[AnonLayout](?path=/docs/component-library-anon-layout--docs). [confirm: for single-color glyphs, use
-`bit-icon` with a `bwi-*` name instead.]
+[AnonLayout](?path=/docs/component-library-anon-layout--docs). For a single-color icon from the
+Bitwarden icon font, use `bit-icon` with a `bwi-*` `name` instead.
 
 Designers attach new SVGs to the Jira task, minified with a tool like
 [SVGOMG](https://jakearchibald.github.io/svgomg/). Keep SVGOMG's "Remove viewbox" option off so the

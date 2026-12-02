@@ -28,6 +28,5 @@ export class MyComponent implements OnDestroy {
 }
 ```
 
-[confirm: these examples used `dialogService.open`; updated to `openDrawer`, which now opens
-drawers. A `DrawerRef` only closes when it's the top of the stack, so this doesn't close a drawer
-that has stacked children.]
+A `DrawerRef` only closes when it's at the top of the stack, so this doesn't close a drawer that has
+stacked children open.

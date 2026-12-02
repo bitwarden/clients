@@ -20,5 +20,5 @@ The icon is an inline element. Size and color it with Tailwind classes:
 <bit-icon name="bwi-lock" class="tw-text-primary-500 tw-text-2xl" />
 ```
 
-[confirm: use `fixedWidth` when icons stack in a column (e.g. a list or menu) so their labels line
-up.]
+Set `fixedWidth` when icons stack in a column, such as in a list or menu, so their labels line up.
+It gives every icon the same width with the glyph centered. Nav items and select options do this.

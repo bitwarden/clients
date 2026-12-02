@@ -24,5 +24,5 @@ decides. Raise it when a destructive bulk action could reach rows on other pages
 
 ### No grouping with a paginator
 
-[confirm the reason: the table's warning says "grouping with pagination is not implemented", so this
-may be a gap rather than a design rule.]
+It's a gap, not a design rule: grouping with pagination isn't implemented yet. The table throws an
+error when it has both a `<bit-row-group>` and a `<bit-table-paginator>`.

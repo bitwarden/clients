@@ -11,7 +11,8 @@ Don't use it for:
 
 - Page or form layout that only looks like a grid. Use Tailwind grid classes. [confirm]
 - Item-style lists, such as a vault list, in production. `presentation="list"` is beta; use
-  `bit-item-group` until it's stable. [confirm the alternative]
+  `bit-item-group` until it's stable. The browser popup's vault list still uses `bit-item-group`,
+  with the table-based list behind a feature flag.
 
 ### Quick start
 

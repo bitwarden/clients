@@ -1,7 +1,7 @@
 ## Usage
 
 Use `bit-nav-section` to group related items in the side nav under a heading, with an optional
-leading `icon`. For a group the user can expand and collapse, use `bit-nav-group`. [confirm]
+leading `icon`. For a group the user can expand and collapse, use `bit-nav-group`.
 
 When the side nav is collapsed, the heading is visually hidden and the items keep their icons in the
 rail.

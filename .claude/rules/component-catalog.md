@@ -12,6 +12,10 @@ Before using a component from `@bitwarden/components`, read its `guidance/` fold
 says what you have to do; `why.md` gives the reasons behind rules. Read topic files (such as
 `table/v2/guidance/filters.md`) when your task touches that topic.
 
+This list isn't exhaustive. Everything exported is in `libs/components/src/index.ts`; check there
+before concluding nothing fits. Entries marked "no guidance yet" have no `guidance/` folder: use the
+component, and read its code comments and stories for how.
+
 ## Rules
 
 - Build from these components. If none fits, stop and describe the gap; don't build a substitute.
@@ -40,6 +44,10 @@ says what you have to do; `why.md` gives the reasons behind rules. Read topic fi
 - `input`: `bitInput` on native inputs; `autofocus`.
 - `select`: pick one value from a list in a form.
 - `checkbox`: an option saved with a form.
+- `form-control`: `bit-form-control` or `bit-form-control-card` around a checkbox or
+  `input[type=radio][bitRadio]`; `bit-radio-group` for radio buttons. No guidance yet.
+  `radio-button` (`bit-radio-button`) is deprecated.
+- `multi-select`: pick several values from a list in a form. No guidance yet.
 - `switch`: an on/off setting that takes effect immediately.
 - `toggle-group`: a quick filter where exactly one option is active.
 - `search`: filter or search a page, list or table.
@@ -64,6 +72,8 @@ says what you have to do; `why.md` gives the reasons behind rules. Read topic fi
 - `skeleton`: loading when the content's shape is known.
 - `progress`: progress bar for work with a predictable duration; lockup adds a title.
 - `badge`: a short, non-interactive status label.
+- `badge-group`: a non-wrapping row of badges with a "+N" overflow. No guidance yet. `badge-list` is
+  deprecated.
 - `berry`: a small status or notification indicator on another element.
 
 ## Overlays
@@ -79,7 +89,12 @@ says what you have to do; `why.md` gives the reasons behind rules. Read topic fi
 ## Layout and navigation
 
 - `header`: a page's title, icon and page-level controls; renders the `<h1>`.
+- `layout`: the app shell (`bit-layout`) and main content area (`bit-page`). No guidance yet.
 - `anon-layout`: unauthenticated pages.
+- `landing-layout`: full-screen landing pages with header, hero, card and footer. No guidance yet.
+- `bottom-navigation`: tab bar for the browser extension popup. No guidance yet.
+- `overflow-list`: a non-wrapping row that hides items that don't fit, for a "More" menu. No
+  guidance yet.
 - `navigation`: side nav sections.
 - `breadcrumbs`: where the user is in a hierarchy.
 - `tabs`: content in the same context that doesn't need to be seen at once.
@@ -97,3 +112,4 @@ says what you have to do; `why.md` gives the reasons behind rules. Read topic fi
   square.
 - `avatar`: a user profile.
 - `kbd`: a keyboard shortcut hint.
+- `copy-click`: `appCopyClick` copies a value to the clipboard on click. No guidance yet.
