@@ -43,7 +43,6 @@ import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/do
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { OrganizationKeysRequest } from "../../../../admin-console/models/request/organization-keys.request";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { asUuid, SdkService } from "../../../../platform/abstractions/sdk/sdk.service";
@@ -109,7 +108,6 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     private readonly i18nService: I18nService,
     private readonly globalStateProvider: GlobalStateProvider,
     private readonly sdkService: SdkService,
-    private readonly configService: ConfigService,
     private readonly deepLinkRedirectService: DeepLinkRedirectService,
   ) {
     this.directOrgInviteState = this.globalStateProvider.get(DIRECT_ORGANIZATION_INVITE);
