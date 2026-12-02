@@ -24,7 +24,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
   asUuid,
-  SdkClientUnavailableError,
+  SdkClientLockedError,
   SdkService,
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
@@ -164,13 +164,13 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       try {
         await this.sdkService.setOrgKeys(userId, sdkOrgKeys);
       } catch (e) {
-        // A sync can land while the client is locked, being created or missing. The keys are
-        // still written to state below, and the next unlock applies them from state.
-        if (!(e instanceof SdkClientUnavailableError)) {
+        // A lock can land between building the keys and the push. The locked client does not
+        // need them, and the next unlock applies the keys from state.
+        if (!(e instanceof SdkClientLockedError)) {
           throw e;
         }
         this.logService.info(
-          `Organization keys were not applied to the SDK client of user ${userId}: ${e.reason}`,
+          `Organization keys were not applied for user ${userId} because the user's SDK client is locked`,
         );
       }
     }
