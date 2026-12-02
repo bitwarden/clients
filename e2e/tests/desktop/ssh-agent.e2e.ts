@@ -2,9 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { waitOutNewLookDialog } from "../../src/desktop/onboarding";
 import { DesktopSettings } from "../../src/desktop/settings";
 import { expect, SshRequestOrigin, test } from "../../src/desktop/ssh-agent";
-import { disableFlags, FeatureFlag } from "../../src/feature-flags";
+import { useWideWindow } from "../../src/desktop/window";
 import { LoginPage } from "../../src/login";
 import { prepareKeys, SshKey, SshKeyType } from "../../src/ssh/keys";
 import { SshClient } from "../../src/ssh/ssh-client";
@@ -36,12 +37,12 @@ test.afterAll(() => {
 });
 
 test.beforeEach(async ({ app, window, agentSocket }) => {
-  // The redesigned vault's onboarding opens dialogs after login, over or under approvals.
-  await disableFlags(window, [FeatureFlag.VFO1Foundation]);
+  await useWideWindow(app);
 
   const login = new LoginPage(window);
   await login.logIn();
   await login.waitForVault(VAULT_URL);
+  await waitOutNewLookDialog(window);
 
   const settings = new DesktopSettings(app, window);
   await settings.open();
