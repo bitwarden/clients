@@ -207,19 +207,14 @@ async fn polkit_authenticate_bitwarden_policy() -> Result<bool> {
     // If D-Bus unique name is not available, fall back to the traditional unix-process
     // approach for compatibility with non-sandboxed environments.
     let subject = if let Some(bus_name) = connection.unique_name() {
-        use zbus::zvariant::{OwnedValue, Str};
-        let mut subject_details = std::collections::HashMap::new();
-        subject_details.insert(
-            "name".to_string(),
-            OwnedValue::from(Str::from(bus_name.as_str())),
-        );
-        Subject {
-            subject_kind: "system-bus-name".to_string(),
-            subject_details,
-        }
+        let msg = zbus::Message::method_call("/org/freedesktop/DBus", "Ping")
+            .sender(bus_name.as_str())
+            .build(&())?;
+        let header = msg.header();
+        Subject::new_for_message_header(&header)?.try_into_owned()?
     } else {
         // Fallback: use unix-process with PID (may not work in sandboxed environments)
-        Subject::new_for_owner(std::process::id(), None, None)?
+        Subject::new_for_pid(std::process::id(), None, None)?
     };
 
     let details = std::collections::HashMap::new();
@@ -228,7 +223,7 @@ async fn polkit_authenticate_bitwarden_policy() -> Result<bool> {
             &subject,
             "com.bitwarden.Bitwarden.unlock",
             &details,
-            CheckAuthorizationFlags::AllowUserInteraction.into(),
+            CheckAuthorizationFlags::ALLOW_USER_INTERACTION,
             "",
         )
         .await;
