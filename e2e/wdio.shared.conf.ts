@@ -6,7 +6,6 @@ import {
 } from "./src/desktop/environment";
 import { CHROME_PROFILE_DIR } from "./src/paths";
 import { WEB_VAULT_URL } from "./src/server";
-import { failureArtifactHooks } from "./src/shared/failure-artifacts";
 import { DESKTOP_INSTANCE, EXTENSION_INSTANCE } from "./src/shared/instances";
 import { baseConfig } from "./wdio.base";
 
@@ -26,10 +25,8 @@ const SHARED_DESKTOP_ENV = {
  */
 export const config: WebdriverIO.MultiremoteConfig = {
   ...baseConfig,
-  ...failureArtifactHooks,
   specs: ["./tests/shared/**/*.e2e.ts"],
   baseUrl: WEB_VAULT_URL,
-  // No trace service: it does not support multiremote, so failure artifacts are captured manually.
   services: [["electron", {}]],
   capabilities: {
     [EXTENSION_INSTANCE]: { capabilities: CHROME_CAPABILITY },

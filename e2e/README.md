@@ -46,19 +46,29 @@ empty: rebuild Chrome (`npm run build:prod:chrome --workspace @bitwarden/browser
 running Chrome tests directly. Geckodriver runs with `allowSystemAccess`, without which
 recent Firefox refuses to open the extension's popup page.
 
-The web, browser and desktop suites record a trace with `@wdio/devtools-service` (trace mode)
-and keep it only for failing tests, as their only failure artifact. It holds the commands, console,
-network requests, screenshots and DOM changes, and is written to
-`e2e/test-results/<spec>-<test>-<browser>-<id>/trace.zip`. A hook that fails before its test
-starts has no test to attach to, so its trace is the whole session's,
-`e2e/test-results/trace-<session id>.zip`. Open either with `npx show-trace <path>`.
+### Failure artifacts
 
-The `shared` suite has no trace: a multiremote session gets none per test. Instead, a failing test
-keeps a screenshot, the page source and the console log of each instance in
-`e2e/test-results/<spec>/<test>/`, prefixed with the instance (`extension-screenshot.png`,
-`extension-page.html`, `extension-console.log`, and the same with `desktop-`). An instance that
-cannot be captured, for example because its window closed, leaves a `capture-error.txt` instead.
-A failing hook gets no manual capture. There is no video.
+A failing test, or a failing hook, keeps these in `e2e/test-results/<spec>/<test>-<browser>/`;
+a passing one keeps nothing. The shared suite has no browser suffix and prefixes each file with its
+instance instead (`extension-screenshot.png`, `desktop-console.log`, ...).
+
+- `screenshot.png`: the window the session is on when the test fails.
+- `console.log`: one line per message, `<ISO time> [<level>] <text>`, with level `debug`, `info`,
+  `warn` or `error`. It holds every console call, uncaught errors with their stack, and the
+  browser's own log entries. Warnings and errors end with the source location.
+- `network.log`: one line per request, `<ISO time> <method> <status | FAILED(<error>) | PENDING>
+<type> <duration> <url>`, for every request including static assets, non-2xx responses and
+  failed loads.
+
+Headers and bodies are never recorded, and query parameter values that look like credentials
+(`token`, `code`, `key`, `secret`, `password`, `auth`, `session`, `sig`) are replaced with
+`REDACTED`. A session that cannot be captured, for example because its window closed, leaves a
+`capture-error.txt`. There is no video.
+
+The hooks are in `src/failure-artifacts.ts` and come from `wdio.base.ts`. Web, browser and shared
+read console and network from WebDriver BiDi events (`log.entryAdded`, `network.*`). Firefox's
+BiDi does not report console output of extension pages, so the popup's `console.log` can be
+empty there. Desktop is classic WebDriver, see below.
 
 ## Credentials
 
@@ -209,6 +219,11 @@ xvfb-run -a npm run test:e2e:shared
 - Specs that need a different environment, such as fake biometrics or the SSH agent socket,
   are listed in `DESKTOP_SPEC_ENV` in `src/desktop/environment.ts`: the app reads it when it starts.
 - The app's data lives in `.debug/e2e/desktop-profile`, away from an installed copy's.
+- The desktop session is classic WebDriver, not BiDi: `@wdio/electron-service` turns BiDi off, and
+  with it on chromedriver leaves the app's only window at `about:blank`. Its console and network
+  are read in the app's main process instead (`src/desktop/renderer-capture.ts`), which attaches
+  the DevTools protocol to each window. The capture starts with the session's first hook, so the
+  app's own startup loads are missing.
 
 ## Shared suite
 

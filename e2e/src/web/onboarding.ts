@@ -76,8 +76,11 @@ function dismissVisibleDialogs(driver: WebdriverIO.Browser): Promise<number> {
 
       for (const dialog of Array.from(document.querySelectorAll<HTMLElement>(dialogSelector))) {
         const entry = dialogs.find(({ heading }) => dialog.innerText.includes(heading));
+        // Icon buttons, like the new-look dialog's close button, carry their name in aria-label only.
         const button = Array.from(dialog.querySelectorAll("button")).find((candidate) =>
-          candidate.innerText.toLowerCase().includes(entry?.dismiss.toLowerCase() ?? ""),
+          (candidate.innerText.trim() || candidate.getAttribute("aria-label"))
+            ?.toLowerCase()
+            .includes(entry?.dismiss.toLowerCase() ?? ""),
         );
 
         if (entry != null && button != null) {

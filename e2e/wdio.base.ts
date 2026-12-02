@@ -1,15 +1,7 @@
+import { failureArtifactHooks } from "./src/failure-artifacts";
 import { startWebVaultServer, stopWebVaultServer } from "./src/web-server";
 
 const CI = !!process.env.CI;
-
-/**
- * Records a trace of each test and keeps it only when the test fails. Cast because
- * `@wdio/electron-service` narrows the global `ServiceOption.mode` to `"native" | "browser"`.
- */
-export const TRACE_SERVICE = [
-  "devtools",
-  { mode: "trace", traceGranularity: "test", tracePolicy: "retain-on-failure" },
-] as unknown as [string, WebdriverIO.ServiceOption];
 
 /**
  * Settings every client suite shares. A client suite adds its own `capabilities`, and whatever it
@@ -25,8 +17,9 @@ export const baseConfig: Omit<WebdriverIO.Config, "capabilities"> = {
   logLevel: "warn",
   framework: "mocha",
   reporters: ["spec"],
-  services: [TRACE_SERVICE],
   mochaOpts: { ui: "bdd", timeout: 120_000, forbidOnly: CI },
+
+  ...failureArtifactHooks,
 
   onPrepare: startWebVaultServer,
   onComplete: stopWebVaultServer,
