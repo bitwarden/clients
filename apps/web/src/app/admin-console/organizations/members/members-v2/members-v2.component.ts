@@ -409,11 +409,15 @@ export class MembersV2Component {
    * Orders members by name before they reach the table, so the page opens alphabetized without
    * an active column sort. This keeps the sort out of the URL until the user picks one. Reports
    * how many need confirmation, so the Members nav item's count follows confirms and invites.
+   *
+   * Clears the selection, as v1 does: it holds the previous load's member objects, which are no
+   * longer table rows, so the bulk actions bar would keep counting (and acting on) stale members.
    */
   async load(organization: Organization) {
     const { users, accessNames } = await this.memberService.loadMembers(organization);
     this.accessNames.set(accessNames);
     this.members.set([...users].sort(this.sortByName));
+    this.membersTable()?.selectionModel()?.clear();
     this.firstLoaded.set(true);
     this.needsConfirmationCountService.update(
       organization.id,

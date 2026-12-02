@@ -11,7 +11,12 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Guid, UserId } from "@bitwarden/common/types/guid";
-import { BitTableV2Component, TableSelectionModel, ToastService } from "@bitwarden/components";
+import {
+  BitTableV2Component,
+  LayoutFooterService,
+  TableSelectionModel,
+  ToastService,
+} from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
@@ -51,6 +56,7 @@ function organization(overrides: Partial<Organization> = {}): Organization {
     userId: ADMIN_USER_ID,
     type: OrganizationUserType.Owner,
     isProviderUser: false,
+    permissions: Object.assign(new PermissionsApi(), { manageUsers: true }),
     useSecretsManager: false,
     usePam: false,
     ...overrides,
@@ -116,7 +122,9 @@ describe("MembersBulkActionsBarComponent", () => {
         { provide: ToastService, useValue: toastService },
       ],
     })
-      .overrideComponent(MembersBulkActionsBarComponent, { set: { imports: [], template: "" } })
+      .overrideComponent(MembersBulkActionsBarComponent, {
+        set: { imports: [], template: "<ng-template #bar></ng-template>" },
+      })
       .compileComponents();
 
     fixture = TestBed.createComponent(MembersBulkActionsBarComponent);
@@ -141,6 +149,19 @@ describe("MembersBulkActionsBarComponent", () => {
       await Promise.resolve();
     }
   };
+
+  describe("layout footer", () => {
+    it("renders the bar into the layout footer and detaches it on destroy", async () => {
+      await setup([member(OrganizationUserStatusType.Staged)]);
+      const layoutFooter = TestBed.inject(LayoutFooterService);
+
+      expect(layoutFooter.portal()).toBeDefined();
+
+      fixture.destroy();
+
+      expect(layoutFooter.portal()).toBeUndefined();
+    });
+  });
 
   describe("available actions", () => {
     it("offers nothing when no member is selected", async () => {

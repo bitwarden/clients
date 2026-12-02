@@ -25,7 +25,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { type SortState, ToastService } from "@bitwarden/components";
+import { type SortState, TableSelectionModel, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
@@ -285,6 +285,20 @@ describe("MembersV2Component", () => {
       await setup({ canManageUsers: false }, []);
 
       expect(component.selection()).toBeUndefined();
+    });
+
+    it("clears on reload, so the bulk actions bar doesn't keep the previous load's members", async () => {
+      await setup({ canManageUsers: true }, [member({ id: "a" as Guid })]);
+      const selectionModel = new TableSelectionModel<OrganizationUserView>({
+        multiple: true,
+        rows: component.members,
+      });
+      selectionModel.select(...component.members());
+      component.membersTable = () => ({ selectionModel: signal(selectionModel) });
+
+      await component.load({ id: ORG_ID } as Organization);
+
+      expect(selectionModel.count()).toBe(0);
     });
   });
 

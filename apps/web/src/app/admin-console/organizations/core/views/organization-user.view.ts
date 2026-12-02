@@ -80,15 +80,18 @@ export class OrganizationUserView {
   }
 
   /**
-   * Mirrors the server: only Owners (including Provider users) act on Owners, and Custom users
-   * can't act on Admins.
+   * Mirrors the server: the signed-in user must be able to manage users, only Owners (including
+   * Provider users) act on Owners, and Custom users can't act on Admins.
    */
   canBeActedOnBy(organization: Organization): boolean {
+    if (!organization.canManageUsers) {
+      return false;
+    }
     if (this.type === OrganizationUserType.Owner) {
       return organization.isOwner;
     }
     if (this.type === OrganizationUserType.Admin) {
-      return organization.isOwner || organization.type === OrganizationUserType.Admin;
+      return organization.type !== OrganizationUserType.Custom || organization.isOwner;
     }
     return true;
   }
@@ -105,10 +108,15 @@ export class OrganizationUserView {
     return this.canRemove && this.canBeActedOnBy(organization);
   }
 
-  /** Only accounts the organization claims, once they've accepted, can be deleted. */
+  /**
+   * Only accounts the organization claims, once they've accepted, can be deleted. A revoked member
+   * keeps no record of the status it was revoked from, so `userId` (only set once a member has
+   * accepted) rules out members revoked while still invited.
+   */
   canDeleteAccount(organization: Organization): boolean {
     return (
       this.claimedByOrganization &&
+      this.userId != null &&
       [
         OrganizationUserStatusType.Accepted,
         OrganizationUserStatusType.Confirmed,
@@ -120,6 +128,7 @@ export class OrganizationUserView {
 
   canAddToSecretsManager(organization: Organization): boolean {
     return (
+      organization.canManageUsers &&
       organization.useSecretsManager &&
       !this.accessSecretsManager &&
       this.status !== OrganizationUserStatusType.Revoked
@@ -128,7 +137,10 @@ export class OrganizationUserView {
 
   canAddToPrivilegedControls(organization: Organization): boolean {
     return (
-      organization.usePam && !this.accessPam && this.status !== OrganizationUserStatusType.Revoked
+      organization.canManageUsers &&
+      organization.usePam &&
+      !this.accessPam &&
+      this.status !== OrganizationUserStatusType.Revoked
     );
   }
 
