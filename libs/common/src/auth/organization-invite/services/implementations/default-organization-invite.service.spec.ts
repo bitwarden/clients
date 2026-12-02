@@ -1022,6 +1022,41 @@ describe("DefaultOrganizationInviteService", () => {
       expect(await sut.getOrganizationInvite()).toBeNull();
     });
 
+    it("accepts when the stashed open invite matches organizationId and inviteLinkCode but has a different organizationName", async () => {
+      // The stash and the incoming invite come from separate status fetches, so fields
+      // other than the invite's identity can differ (e.g., the org was renamed in between).
+      await sut.setOrganizationInvite(
+        createOpenOrgInvite({ organizationId, organizationName: "Old name" }),
+      );
+      const open = createOpenOrgInvite({ organizationId, organizationName: "New name" });
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      expect(result).toEqual({ kind: "accepted" });
+      expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
+    });
+
+    it("returns stashed-for-reauthentication on a later call after a failed accept clears the stash", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
+      inviteLinkClient.accept_and_optionally_confirm.mockRejectedValueOnce(
+        makeSdkError("OrganizationHasNoAvailableSeats", "sdk english message"),
+      );
+
+      const failedAcceptResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+      const laterResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      expect(failedAcceptResult).toEqual({ kind: "no-seats" });
+      expect(laterResult).toEqual({ kind: "stashed-for-reauthentication" });
+      expect(logoutService.logout).toHaveBeenCalledWith(
+        activeUserId,
+        "openOrgInviteOpenedInAuthenticatedSession",
+      );
+      expect(await sut.getOrganizationInvite()).toEqual(open);
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
+    });
+
     /**
      * Classifier cases — each rejection maps to a kind on {@link OpenOrgInviteAcceptResult}.
      * Typed SDK variants map straight to a kind. The `Api` variant carries the legacy
