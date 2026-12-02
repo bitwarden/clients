@@ -198,10 +198,7 @@ describe("PAM mount / shared nav link resolution", () => {
       })
       .compileComponents();
 
-    // Push mode, as on a wide viewport — an open overlay nav closes itself on navigation.
-    const sideNavService = TestBed.inject(SideNavService);
-    sideNavService.isPushMode.set(true);
-    sideNavService.open.set(true);
+    TestBed.inject(SideNavService).open.set(true);
 
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl("/pam");

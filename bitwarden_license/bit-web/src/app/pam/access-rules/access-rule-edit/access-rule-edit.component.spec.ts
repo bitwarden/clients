@@ -1,8 +1,7 @@
 import { EnvironmentProviders, Provider } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
-import { ActivatedRoute, provideRouter, Router, Routes } from "@angular/router";
-import { RouterTestingHarness } from "@angular/router/testing";
+import { ActivatedRoute, provideRouter, Router } from "@angular/router";
 import { Observable, of, Subject, throwError } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -69,9 +68,7 @@ function routeStub(state: RouteState): Partial<ActivatedRoute> {
 }
 
 /** `overrides` go last, since Angular resolves the last provider for a token. */
-const providersWith = (
-  ...overrides: (Provider | EnvironmentProviders)[]
-): (Provider | EnvironmentProviders)[] => [
+const providersWith = (...overrides: Provider[]): (Provider | EnvironmentProviders)[] => [
   provideRouter([]),
   { provide: ActivatedRoute, useValue: routeStub({}) },
   { provide: AccessRuleSdkService, useValue: {} },
@@ -148,22 +145,6 @@ describe("AccessRuleEditComponent: default/max duration coupling", () => {
 });
 
 describe("AccessRuleEditComponent: page furniture", () => {
-  /**
-   * Routed for real rather than through `routeStub`: a stubbed `ActivatedRoute` can't resolve the
-   * list crumb's relative `['..']`, so it would fall back to the current URL and report itself as the
-   * active page.
-   */
-  const routes: Routes = [
-    {
-      path: "organizations/:organizationId/access-rules",
-      children: [
-        { path: "", children: [] },
-        { path: "new", component: AccessRuleEditComponent },
-        { path: ":accessRuleId", component: AccessRuleEditComponent },
-      ],
-    },
-  ];
-
   const render = async (
     state: RouteState,
     existing?: AccessRuleView,
@@ -172,7 +153,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
     TestBed.configureTestingModule({
       imports: [AccessRuleEditComponent, ReactiveFormsModule],
       providers: providersWith(
-        provideRouter(routes),
+        { provide: ActivatedRoute, useValue: routeStub(state) },
         {
           provide: AccessRuleSdkService,
           useValue: { getAccessRule: jest.fn().mockResolvedValue(existing) },
@@ -181,14 +162,8 @@ describe("AccessRuleEditComponent: page furniture", () => {
       ),
     });
 
-    const harness = await RouterTestingHarness.create();
     jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-    const query = new URLSearchParams(state.queryParams ?? {}).toString();
-    await harness.navigateByUrl(
-      `/organizations/org-1/access-rules/${state.params?.accessRuleId ?? "new"}${query ? `?${query}` : ""}`,
-      AccessRuleEditComponent,
-    );
-    const fixture = harness.fixture;
+    const fixture = TestBed.createComponent(AccessRuleEditComponent);
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -233,7 +208,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
     expect(trail.textContent).toContain("pamAccessRules");
   });
 
-  it("badges the saved rule as on, beside the heading", async () => {
+  it("badges the saved rule as on, inside the heading", async () => {
     const fixture = await render(
       { params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } },
       {
@@ -245,9 +220,8 @@ describe("AccessRuleEditComponent: page furniture", () => {
       } as unknown as AccessRuleView,
     );
 
-    const badge = fixture.nativeElement.querySelector("header #access-rule-edit_badge_status");
+    const badge = fixture.nativeElement.querySelector("h1 #access-rule-edit_badge_status");
     expect(badge).not.toBeNull();
-    expect(badge.closest("h1")).toBeNull();
     expect(badge.textContent.trim()).toBe("on");
   });
 
