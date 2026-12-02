@@ -26,20 +26,20 @@ describe("OrganizationUserResetPasswordDetailsResponse", () => {
     expect(response.masterPasswordSalt).toBeUndefined();
   });
 
-  it("should populate isSoleOwnerOfOtherOrganization from the response payload", () => {
+  it("should populate isMemberOfOtherOrganizations from the response payload", () => {
     const response = new OrganizationUserResetPasswordDetailsResponse({
       OrganizationUserId: "org-user-id",
       Kdf: 0,
       KdfIterations: 100000,
       ResetPasswordKey: "reset-password-key",
       EncryptedPrivateKey: "encrypted-private-key",
-      IsSoleOwnerOfOtherOrganization: true,
+      IsMemberOfOtherOrganizations: true,
     });
 
-    expect(response.isSoleOwnerOfOtherOrganization).toBe(true);
+    expect(response.isMemberOfOtherOrganizations).toBe(true);
   });
 
-  it("should default isSoleOwnerOfOtherOrganization to false when absent from the payload", () => {
+  it("should default isMemberOfOtherOrganizations to false when absent from the payload", () => {
     const response = new OrganizationUserResetPasswordDetailsResponse({
       OrganizationUserId: "org-user-id",
       Kdf: 0,
@@ -48,6 +48,6 @@ describe("OrganizationUserResetPasswordDetailsResponse", () => {
       EncryptedPrivateKey: "encrypted-private-key",
     });
 
-    expect(response.isSoleOwnerOfOtherOrganization).toBe(false);
+    expect(response.isMemberOfOtherOrganizations).toBe(false);
   });
 });
