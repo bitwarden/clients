@@ -79,18 +79,21 @@ export abstract class OrganizationInviteService {
 
   /**
    * Accepts an open organization invite for the active user. Returns a discriminated
-   * {@link OpenOrgInviteAcceptResult} classifying the outcome — success, MP-policy detour,
+   * {@link OpenOrgInviteAcceptResult} classifying the outcome — success, re-authentication,
    * or one of the server's known rejection modes. Unclassified failures (network, 5xx,
    * unrecognized 400 messages, non-`ErrorResponse` throws) surface as `unexpected` with
    * a best-effort message string so the caller can render something meaningful.
    *
+   * Accepts only when the same invite is already stored. Otherwise, stores the invite, logs
+   * the user out, and returns `stashed-for-reauthentication`, so the user signs in again
+   * before the accept runs.
+   *
    * `postAuthRedirectUrl` is the URL the deep-link guard should replay after the user
-   * re-authenticates on the MP-policy detour. Callers pass their current page URL so the
-   * guard sends the user back to the same page. Ignored on clients without a deep-link
-   * redirect service.
+   * re-authenticates. Callers pass their current page URL so the guard sends the user back
+   * to the same page. Ignored on clients without a deep-link redirect service.
    *
    * On `email-not-verified`, the invite stays stored, so a later call for the same invite
-   * after the user verifies their email does not trigger the MP-policy detour.
+   * after the user verifies their email accepts without re-authentication.
    */
   abstract acceptOpenOrgInvite(
     invite: OpenOrganizationInvite,
@@ -127,8 +130,8 @@ export abstract class OrganizationInviteService {
    * Server-authoritative terminal kinds (`not-found`, `plan-not-supported`, `no-seats`)
    * clear the stashed open-org invite — same invariant as {@link acceptOpenOrgInvite}.
    * The transient `unexpected` kind preserves the stash so a retry after a network/5xx
-   * blip doesn't re-trigger the MP-policy detour on orgs whose invite the user has
-   * already validated.
+   * blip doesn't log the user out to re-authenticate for an invite they already signed in
+   * for.
    */
   abstract getOpenOrgInviteStatus(
     organizationId: string,

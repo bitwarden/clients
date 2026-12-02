@@ -209,25 +209,18 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     userId: UserId,
     postAuthRedirectUrl: string,
   ): Promise<OpenOrgInviteAcceptResult> {
-    // MP-policy detour for open org invites: if the org requires a compliant MP and the
-    // user hasn't been through the detour yet (no matching stash), persist + log out
-    // so login can re-check the MP against their current password.
-    //
-    // Reached when an already-authenticated user hits /join/:orgId/:code with no
-    // stashed open invite — either a paste-into-authed-session (unauthedHandler
-    // never ran) or a retry after a failed accept (the catch block below cleared
-    // the stash). Every other entry (unauthed click → login → deep-link replay,
-    // registration crossing, post-detour re-login, retry after `email-not-verified`)
-    // has a matching stash present, so `openOrgInviteMasterPasswordPolicyCheckRequired`
-    // returns false and this branch is skipped.
-    if (await this.openOrgInviteMasterPasswordPolicyCheckRequired(invite)) {
+    // Accept runs only when this invite is already stashed. A user who signs in or registers
+    // from the invite's /join page has the invite stashed before they authenticate, and a
+    // retry after `email-not-verified` keeps it. Any other entry (e.g., the /join URL opened
+    // in a tab that is already signed in or locked) stashes the invite and logs the user
+    // out. The user then signs in on the login page, which shows the org name and checks
+    // the org's MP policy, and the deep-link guard replays /join to accept.
+    if (!(await this.openOrgInviteMatchesStash(invite))) {
       await this.setOrganizationInvite(invite);
-      // Persist so the deep-link guard replays us back into accept after the user
-      // re-authenticates with a compliant master password.
+      // Persist before logout so the deep-link guard replays us back into accept after the
+      // user signs in again.
       await this.deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl);
-      // TODO: consider a UI that asks the authed user to enter their MP and evaluates it
-      // against this org's policy in place, so the user stays logged in.
-      await this.logoutService.logout(userId, "masterPasswordPolicyEnforcement");
+      await this.logoutService.logout(userId, "openOrgInviteReauthentication");
       return { kind: "stashed-for-reauthentication" };
     }
 
@@ -263,7 +256,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       const acceptError = this.classifyOpenOrgInviteAcceptError(e);
       // `email-not-verified` is recoverable on /join: the user verifies their email with
       // an OTP and the caller retries. Keep the stash so the retry, or a reload of /join,
-      // matches it and skips the MP-policy detour above. Every other failure leaves the
+      // matches it and skips the re-authentication above. Every other failure leaves the
       // invite consumed from the caller's POV — drop the stash so downstream MP-policy
       // consumers on the same tab don't apply the failed org's policy.
       if (acceptError.kind !== "email-not-verified") {
@@ -868,13 +861,12 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     );
   }
 
-  private openOrgInviteMasterPasswordPolicyCheckRequired(
-    invite: OpenOrganizationInvite,
-  ): Promise<boolean> {
-    return this.masterPasswordPolicyCheckRequired(
-      invite,
-      () => this.getOpenOrgInvite(),
-      (stored) => stored.inviteLinkCode === invite.inviteLinkCode,
+  private async openOrgInviteMatchesStash(invite: OpenOrganizationInvite): Promise<boolean> {
+    const storedInvite = await this.getOpenOrgInvite();
+    return (
+      storedInvite != null &&
+      storedInvite.organizationId === invite.organizationId &&
+      storedInvite.inviteLinkCode === invite.inviteLinkCode
     );
   }
 }
