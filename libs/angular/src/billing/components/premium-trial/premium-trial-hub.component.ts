@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { of, switchMap } from "rxjs";
@@ -8,18 +9,27 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
+  AccordionComponent,
+  BadgeModule,
   BitwardenIcon,
   ButtonModule,
   DialogModule,
   DialogRef,
   DialogService,
   IconModule,
+  IconTileComponent,
   ItemModule,
+  LinkModule,
+  SegmentedCardComponent,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial-hub-features";
+import {
+  PremiumTrialExploreFeature,
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+} from "./premium-trial-hub-features";
 import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
 
 /** The length of a reverse Premium trial, used to show "Day n of 30". */
@@ -35,7 +45,20 @@ export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
 @Component({
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
+  imports: [
+    AccordionComponent,
+    BadgeModule,
+    ButtonModule,
+    DialogModule,
+    I18nPipe,
+    IconModule,
+    IconTileComponent,
+    ItemModule,
+    LinkModule,
+    NgTemplateOutlet,
+    SegmentedCardComponent,
+    TypographyModule,
+  ],
 })
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
@@ -53,6 +76,40 @@ export class PremiumTrialHubComponent {
     ),
     { initialValue: [] as PremiumTrialTopFeature[] },
   );
+
+  protected readonly completedCount = computed(
+    () => this.topFeatures().filter((feature) => feature.completed).length,
+  );
+
+  /** True once the user has tried every top feature the host app offers them. */
+  protected readonly allCompleted = computed(
+    () => this.topFeatures().length > 0 && this.completedCount() === this.topFeatures().length,
+  );
+
+  /** Once every top feature is tried the list folds away; the user can unfold it to look back. */
+  protected readonly topFeaturesExpanded = signal(false);
+
+  protected readonly exploreMoreFeatures = toSignal(
+    this.accountService.activeAccount$.pipe(
+      switchMap((account) => {
+        if (!account) {
+          return of([]);
+        }
+        return this.hubFeatures.exploreMoreFeatures$?.(account.id) ?? of([]);
+      }),
+    ),
+    { initialValue: [] as PremiumTrialExploreFeature[] },
+  );
+
+  /**
+   * "Explore more" takes the place of "Also included in your trial" once every top feature is
+   * tried, in a client that has more features to suggest.
+   */
+  protected readonly showExploreMore = computed(
+    () => this.allCompleted() && this.exploreMoreFeatures().length > 0,
+  );
+
+  protected readonly exploreMoreExpanded = signal(true);
 
   protected readonly alsoIncluded: { key: string; icon: BitwardenIcon }[] = [
     { key: "premiumTrialVerificationCodes", icon: "bwi-clock" },
@@ -115,8 +172,12 @@ export class PremiumTrialHubComponent {
   }
 
   protected async openFeature(feature: PremiumTrialTopFeature): Promise<void> {
+    await this.openRoute(feature.route);
+  }
+
+  protected async openRoute(route: string[]): Promise<void> {
     await this.dialogRef.close();
-    await this.router.navigate(feature.route);
+    await this.router.navigate(route);
   }
 
   protected async keepPremium(): Promise<void> {
