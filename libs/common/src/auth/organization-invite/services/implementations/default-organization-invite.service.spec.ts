@@ -24,7 +24,6 @@ import { Policy } from "../../../../admin-console/models/domain/policy";
 import { ResetPasswordPolicyOptions } from "../../../../admin-console/models/domain/reset-password-policy-options";
 import { OrganizationKeysResponse } from "../../../../admin-console/models/response/organization-keys.response";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { Utils } from "../../../../platform/misc/utils";
@@ -56,7 +55,6 @@ describe("DefaultOrganizationInviteService", () => {
   let i18nService: MockProxy<I18nService>;
   let globalStateProvider: FakeGlobalStateProvider;
   let sdkService: MockSdkService;
-  let configService: MockProxy<ConfigService>;
   // Deep-mock chain returned by sdkService.client.auth.mockDeep().registration.mockDeep().
   let registrationClient: any;
   let deepLinkRedirectService: MockProxy<DeepLinkRedirectService>;
@@ -76,7 +74,6 @@ describe("DefaultOrganizationInviteService", () => {
     i18nService = mock();
     globalStateProvider = new FakeGlobalStateProvider();
     sdkService = new MockSdkService();
-    configService = mock();
     // Prime the deep-mock chain the service walks at seal/unseal time
     // (client.auth().registration()) so tests can inspect calls on the same mock instance.
     registrationClient = sdkService.client.auth.mockDeep().registration.mockDeep();
@@ -97,7 +94,6 @@ describe("DefaultOrganizationInviteService", () => {
       i18nService,
       globalStateProvider,
       sdkService,
-      configService,
       deepLinkRedirectService,
     );
   });
@@ -1639,7 +1635,6 @@ describe("DefaultOrganizationInviteService", () => {
       });
 
       it("overwrites an existing entry for the same email without touching others", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         await writeRecord({
           "user@example.com": { highEntropySecret: "old-hes", createdAtMs: NOW - 60_000 },
           "other@example.com": { highEntropySecret: "keep", createdAtMs: NOW - 60_000 },
@@ -1745,7 +1740,6 @@ describe("DefaultOrganizationInviteService", () => {
       // server-canonicalized account email.
 
       it("sealOpenOrgInvite writes under the normalized email key", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         registrationClient.seal_open_org_invite_data.mockReturnValue({
           sealedData: "sealed-blob",
           highEntropySecret: "hes-abc",
