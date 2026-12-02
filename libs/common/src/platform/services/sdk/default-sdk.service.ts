@@ -183,9 +183,13 @@ export class DefaultSdkService implements SdkService {
     );
   }
 
+  /**
+   * On the long-lived path, an unlock writes the user key to state before the organization keys
+   * reach the client, so consumers can wait for this before they decrypt. The short-lived client is
+   * rebuilt from state whenever the keys change and is never missing keys that state has, so it is
+   * always ready.
+   */
   cryptoReady$(userId: UserId): Observable<boolean> {
-    // The short-lived client is created from the same state its consumers read, so there is no
-    // window in which the state shows a user key that the client cannot decrypt with.
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
         longLived
