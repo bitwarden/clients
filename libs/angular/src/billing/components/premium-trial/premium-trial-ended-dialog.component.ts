@@ -13,7 +13,7 @@ import {
   DialogModule,
   DialogRef,
   DialogService,
-  IconModule,
+  IconTileComponent,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -45,7 +45,7 @@ const TOP_FEATURE_ICONS: Record<string, BitwardenIcon> = {
 @Component({
   templateUrl: "./premium-trial-ended-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, I18nPipe, IconModule, TypographyModule],
+  imports: [ButtonModule, DialogModule, I18nPipe, IconTileComponent, TypographyModule],
 })
 export class PremiumTrialEndedDialogComponent {
   private readonly accountService = inject(AccountService);

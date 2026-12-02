@@ -1,7 +1,11 @@
 <bit-simple-dialog hideIcon>
   <span bitDialogTitle class="tw-block tw-text-start">{{ "premiumTrialEndedTitle" | i18n }}</span>
   <div bitDialogContent class="tw-text-start">
-    <p bitTypography="body1" class="tw-mt-0 tw-mb-4" data-testid="premium-trial-ended-body">
+    <p
+      bitTypography="body2"
+      class="tw-mt-0 tw-mb-4 tw-text-muted"
+      data-testid="premium-trial-ended-body"
+    >
       {{ "premiumTrialEndedBody" | i18n }}
     </p>
     <h2 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialEndedLoseAccess" | i18n }}</h2>
@@ -11,7 +15,7 @@
     >
       @for (feature of lostFeatures(); track feature.key) {
         <li bitTypography="body2" class="tw-flex tw-items-center tw-gap-2">
-          <bit-icon [name]="feature.icon" class="tw-text-muted"></bit-icon>
+          <bit-icon-tile [icon]="feature.icon" variant="teal" size="xs"></bit-icon-tile>
           {{ feature.key | i18n }}
         </li>
       }
@@ -42,7 +46,7 @@
         class="tw-text-danger tw-mt-2 tw-mb-0 tw-flex tw-items-center tw-justify-center tw-gap-2"
         data-testid="premium-trial-ended-totp-warning"
       >
-        <bit-icon name="bwi-error"></bit-icon>
+        <bit-icon-tile icon="bwi-error" variant="danger" size="xs"></bit-icon-tile>
         {{ warning }}
       </p>
     }
