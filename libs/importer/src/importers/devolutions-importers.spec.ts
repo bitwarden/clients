@@ -212,6 +212,15 @@ describe("Devolutions XML importer", () => {
     expect(result.errorMessage).toContain("password");
   });
 
+  it("rejects an XML nested too deeply instead of overflowing the stack", async () => {
+    const depth = 5000;
+    const nested = "<a>".repeat(depth) + "x" + "</a>".repeat(depth);
+    const result = await importer.parse(
+      `<RDMExport><Connections><Connection>${nested}</Connection></Connections></RDMExport>`,
+    );
+    expect(result.success).toBe(false);
+  });
+
   it("rejects XML that is not a Devolutions export", async () => {
     const result = await importer.parse("<Other></Other>");
     expect(result.success).toBe(false);

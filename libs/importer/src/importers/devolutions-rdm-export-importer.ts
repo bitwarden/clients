@@ -65,12 +65,12 @@ export abstract class DevolutionsRdmExportImporter extends BaseImporter {
 
     if (type === "Group" || type === "Root") {
       const group = this.text(connection.Group);
-      const path =
-        group === ""
-          ? name
-          : group === name || group.endsWith("\\" + name)
-            ? group
-            : `${group}\\${name}`;
+      // A folder's Group is its own full path; a top-level folder has an empty Group.
+      let path = name;
+      if (group !== "") {
+        const alreadyFullPath = group === name || group.endsWith("\\" + name);
+        path = alreadyFullPath ? group : `${group}\\${name}`;
+      }
       this.processFolder(result, path, false);
       return;
     }
