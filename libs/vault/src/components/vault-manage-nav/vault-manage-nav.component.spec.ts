@@ -210,8 +210,8 @@ describe("VaultManageNavComponent", () => {
     });
 
     describe("with feature-based upgrade paths on", () => {
-      const premiumUpgradeButton = (): HTMLButtonElement | null =>
-        fixture.nativeElement.querySelector("#vault-manage-nav_button_archive-premium-upgrade");
+      const premiumBadge = (): HTMLElement | null =>
+        fixture.nativeElement.querySelector("app-premium-badge");
 
       beforeEach(async () => {
         upgradePathsFlag$.next(true);
@@ -221,17 +221,25 @@ describe("VaultManageNavComponent", () => {
         fixture.detectChanges();
       });
 
-      it("replaces the Upgrade chip with the Premium badge", () => {
+      it("replaces the Upgrade chip with a plain Premium badge", () => {
         expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).toBeNull();
-        expect(premiumUpgradeButton()?.querySelector("app-premium-badge")).not.toBeNull();
+        expect(premiumBadge()).not.toBeNull();
+        expect(premiumBadge()!.closest("button")).toBeNull();
       });
 
       it("shows no Premium badge to a user who can archive", () => {
         canArchive$.next(true);
         fixture.detectChanges();
 
-        expect(premiumUpgradeButton()).toBeNull();
-        expect(fixture.nativeElement.querySelector("app-premium-badge")).toBeNull();
+        expect(premiumBadge()).toBeNull();
+      });
+
+      it("shows no Premium badge to a user who still has archived items", () => {
+        archivedCiphers$.next([{}]);
+        fixture.detectChanges();
+
+        expect(premiumBadge()).toBeNull();
+        expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).toBeNull();
       });
 
       it("opens the archive nudge when a user with nothing archived selects Archive", async () => {
@@ -266,20 +274,6 @@ describe("VaultManageNavComponent", () => {
 
         expect(navigate).toHaveBeenCalledWith(["/vault", ARCHIVE_ROUTE]);
         expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
-      });
-
-      it("opens the archive nudge from the Premium badge for a user with archived items", async () => {
-        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
-        archivedCiphers$.next([{}]);
-
-        premiumUpgradeButton()!.click();
-        await fixture.whenStable();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
-          ARCHIVE_NUDGE_OPTIONS,
-        );
-        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
-        expect(navigate).not.toHaveBeenCalled();
       });
     });
   });
