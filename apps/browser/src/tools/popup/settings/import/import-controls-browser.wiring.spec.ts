@@ -83,8 +83,8 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
 
   const summary = {
     imported: { ciphers: [{ type: 1, count: 2 }], folders: 1, collections: 0 },
-    skipped_vaults: [],
-    skipped_items: [],
+    skipped_vaults: [] as string[],
+    skipped_items: [] as string[],
   };
 
   const setup = async () => {
@@ -102,7 +102,10 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
     const sdkService = mock<SdkService>();
     sdkService.userClient$.mockReturnValue(
       of({
-        take: () => ({ value: { importers: () => importers }, [Symbol.dispose]: () => undefined }),
+        take: () => ({
+          value: { importers: () => importers },
+          [Symbol.dispose]: (): void => undefined,
+        }),
       }) as any,
     );
 
