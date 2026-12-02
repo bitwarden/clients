@@ -85,6 +85,9 @@ function canDelete(cipher: Cipher): boolean {
  * 4. Personal items can always be repaired. Organization items need edit access to rename, and
  *    edit access plus delete permission to upgrade or delete, matching the server. Otherwise the
  *    message tells the user to contact support.
+ * 5. Items the cipher step repaired in this repair, which diagnostics couldn't check, are checked
+ *    during the repair. Only renames and upgrades run then; deletion waits for the next run. The
+ *    message announces this before Repair, since these renames and upgrades aren't shown otherwise.
  */
 export class AttachmentStep implements RecoveryStep {
   title = "recoveryStepAttachmentTitle";
@@ -94,6 +97,12 @@ export class AttachmentStep implements RecoveryStep {
   private nameLost: CipherAttachmentPair[] = [];
   private unrecoverable: CipherAttachmentPair[] = [];
   private needsUpgrade: CipherAttachmentPair[] = [];
+  /** IDs of items with corrupted fields of their own, from the cipher step. */
+  private partlyCorruptedCipherIds = new Set<string>();
+  /** IDs of items whose attachments diagnostics checked. */
+  private checkedCipherIds = new Set<string>();
+  /** IDs of items that have attachments, decryptable or not. */
+  private cipherIdsWithAttachments = new Set<string>();
 
   constructor(
     private cipherService: CipherService,
@@ -109,6 +118,11 @@ export class AttachmentStep implements RecoveryStep {
     this.unrecoverable = [];
     this.needsUpgrade = [];
     this.message = undefined;
+    this.partlyCorruptedCipherIds = workingData.partlyCorruptedCipherIds;
+    this.checkedCipherIds = new Set();
+    this.cipherIdsWithAttachments = new Set(
+      workingData.ciphers.filter((c) => (c.attachments?.length ?? 0) > 0).map((c) => c.id),
+    );
 
     if (!workingData.userId) {
       logger.record("Missing user ID");
@@ -130,6 +144,7 @@ export class AttachmentStep implements RecoveryStep {
       if (cipher == null) {
         continue;
       }
+      this.checkedCipherIds.add(cipher.id);
       for (const attachment of view.attachments ?? []) {
         pairs.push({ cipher, attachment });
       }
@@ -319,6 +334,13 @@ export class AttachmentStep implements RecoveryStep {
     if (this.unchecked.length > 0) {
       parts.push(this.i18nService.t("recoveryAttachmentsUnchecked", this.unchecked.length));
     }
+    // Repair renames and upgrades these without asking, so say so before the user starts it.
+    const checkedAfterItemRepair = this.uncheckedCorruptedItems().length;
+    if (checkedAfterItemRepair > 0) {
+      parts.push(
+        this.i18nService.t("recoveryAttachmentsCheckedAfterItemRepair", checkedAfterItemRepair),
+      );
+    }
     if (notActionable.length > 0) {
       parts.push(this.i18nService.t("recoveryOrgAttachmentsContactSupport", notActionable.length));
     }
@@ -328,8 +350,29 @@ export class AttachmentStep implements RecoveryStep {
 
   canRecover(workingData: RecoveryWorkingData): boolean {
     return (
-      this.upgradable().length > 0 || this.renamable().length > 0 || this.deletable().length > 0
+      this.upgradable().length > 0 ||
+      this.renamable().length > 0 ||
+      this.deletable().length > 0 ||
+      this.uncheckedRepairedItems(workingData.fieldsRemovedCipherIds).length > 0
     );
+  }
+
+  /**
+   * Items the cipher step just repaired whose attachments diagnostics couldn't check. With strict
+   * decryption on, an item with corrupted fields of its own doesn't decrypt, so its attachments
+   * are only reachable once those fields are removed.
+   */
+  private uncheckedRepairedItems(fieldsRemovedCipherIds: Set<string>): string[] {
+    return [...fieldsRemovedCipherIds].filter((id) => this.hasUncheckedAttachments(id));
+  }
+
+  /** Items with corrupted fields whose attachments can only be checked once those are removed. */
+  private uncheckedCorruptedItems(): string[] {
+    return [...this.partlyCorruptedCipherIds].filter((id) => this.hasUncheckedAttachments(id));
+  }
+
+  private hasUncheckedAttachments(cipherId: string): boolean {
+    return this.cipherIdsWithAttachments.has(cipherId) && !this.checkedCipherIds.has(cipherId);
   }
 
   async runRecovery(workingData: RecoveryWorkingData, logger: LogRecorder): Promise<void> {
@@ -341,11 +384,23 @@ export class AttachmentStep implements RecoveryStep {
 
     const failedUpgrades = await this.upgrade(userId, logger);
     const failedRenames = await this.renameNameLost(userId, logger);
+    // Before the delete dialog, which throws if the user cancels it: these renames and upgrades
+    // were announced before Repair and don't depend on the deletion.
+    const failedOnRepairedItems = await this.repairAttachmentsOfRepairedItems(
+      userId,
+      workingData.fieldsRemovedCipherIds,
+      logger,
+    );
     const failedDeletions = await this.deleteUnrecoverable(userId, logger);
 
-    if (failedUpgrades > 0 || failedRenames > 0 || failedDeletions > 0) {
+    if (
+      failedUpgrades > 0 ||
+      failedRenames > 0 ||
+      failedDeletions > 0 ||
+      failedOnRepairedItems > 0
+    ) {
       throw new Error(
-        `Attachment recovery failed: ${failedUpgrades} upgrades, ${failedRenames} renames and ${failedDeletions} deletions failed`,
+        `Attachment recovery failed: ${failedUpgrades} upgrades, ${failedRenames} renames, ${failedDeletions} deletions and ${failedOnRepairedItems} repairs on repaired items failed`,
       );
     }
   }
@@ -366,37 +421,99 @@ export class AttachmentStep implements RecoveryStep {
     let failed = 0;
     for (const pair of renamable) {
       try {
-        const currentView = await this.currentView(pair, userId);
-        const attachment = currentView.attachments?.find((a) => a.id === pair.attachment.id);
-
-        if (attachment == null) {
-          logger.record(`${label(pair)} was already removed`);
-          continue;
-        }
-        if (!attachment.hasDecryptionError) {
-          logger.record(`${label(pair)} was already renamed`);
-          continue;
-        }
-
-        attachment.fileName = this.i18nService.t(
-          "recoveredAttachmentFileName",
-          pair.attachment.id!,
-        );
-        const renamed = await this.cipherService.updateWithServer(currentView, userId);
-        logger.record(`${label(pair)} was renamed`);
-
-        // A legacy attachment couldn't be upgraded while its name was broken: the upgrade
-        // decrypts the name first. Now that it has one, upgrade it in the same repair.
-        if (attachment.key == null && canDelete(pair.cipher)) {
-          await this.cipherService.upgradeOldCipherAttachments(renamed, userId, pair.attachment.id);
-          logger.record(`${label(pair)} was upgraded after being renamed`);
-        }
+        await this.rename(pair, userId, logger);
       } catch (error) {
         failed++;
         logger.record(`${label(pair)} could not be renamed or upgraded: ${errorMessage(error)}`);
       }
     }
     return failed;
+  }
+
+  /** Renames one attachment, then upgrades it if it is legacy. Throws if either fails. */
+  private async rename(pair: CipherAttachmentPair, userId: UserId, logger: LogRecorder) {
+    const currentView = await this.currentView(pair, userId);
+    const attachment = currentView.attachments?.find((a) => a.id === pair.attachment.id);
+
+    if (attachment == null) {
+      logger.record(`${label(pair)} was already removed`);
+      return;
+    }
+    if (!attachment.hasDecryptionError) {
+      logger.record(`${label(pair)} was already renamed`);
+      return;
+    }
+
+    attachment.fileName = this.i18nService.t("recoveredAttachmentFileName", pair.attachment.id!);
+    const renamed = await this.cipherService.updateWithServer(currentView, userId);
+    logger.record(`${label(pair)} was renamed`);
+
+    // A legacy attachment couldn't be upgraded while its name was broken: the upgrade decrypts
+    // the name first. Now that it has one, upgrade it in the same repair.
+    if (attachment.key == null && canDelete(pair.cipher)) {
+      await this.cipherService.upgradeOldCipherAttachments(renamed, userId, pair.attachment.id);
+      logger.record(`${label(pair)} was upgraded after being renamed`);
+    }
+  }
+
+  /**
+   * Checks the attachments of items the cipher step just repaired, which diagnostics couldn't
+   * reach (see `uncheckedRepairedItems`), and does the repairs that keep data: renaming and
+   * upgrading. An attachment that would need deleting, or couldn't be checked, is left for the
+   * next diagnostics run, so the user sees and confirms it first. Returns the number of failures.
+   */
+  private async repairAttachmentsOfRepairedItems(
+    userId: UserId,
+    fieldsRemovedCipherIds: Set<string>,
+    logger: LogRecorder,
+  ): Promise<number> {
+    let failed = 0;
+    for (const cipherId of this.uncheckedRepairedItems(fieldsRemovedCipherIds)) {
+      let cipher: Cipher;
+      let view: CipherView;
+      try {
+        cipher = await this.cipherService.get(cipherId, userId);
+        view = await this.cipherEncryptionService.decrypt(cipher, userId);
+      } catch (error) {
+        failed++;
+        logger.record(
+          `Attachments on repaired cipher ${cipherId} could not be checked: ${errorMessage(error)}`,
+        );
+        continue;
+      }
+
+      for (const attachment of view.attachments ?? []) {
+        const pair: CipherAttachmentPair = { cipher, attachment };
+        try {
+          await this.repairWithoutAsking(pair, view, userId, logger);
+        } catch (error) {
+          failed++;
+          logger.record(`${label(pair)} could not be repaired: ${errorMessage(error)}`);
+        }
+      }
+    }
+    return failed;
+  }
+
+  /**
+   * Diagnoses one attachment of a just-repaired item and does the repairs that keep data. Anything
+   * that would need deleting, or couldn't be checked, waits for the next run.
+   */
+  private async repairWithoutAsking(
+    pair: CipherAttachmentPair,
+    view: CipherView,
+    userId: UserId,
+    logger: LogRecorder,
+  ): Promise<void> {
+    const diagnosis = await this.diagnose(pair, userId, logger);
+    if (diagnosis === Diagnosis.NameLost && canEdit(pair.cipher)) {
+      await this.rename(pair, userId, logger);
+    } else if (diagnosis === Diagnosis.NeedsUpgrade && canDelete(pair.cipher)) {
+      await this.cipherService.upgradeOldCipherAttachments(view, userId, pair.attachment.id);
+      logger.record(`${label(pair)} was upgraded`);
+    } else if (diagnosis === Diagnosis.Unchecked || diagnosis === Diagnosis.Unrecoverable) {
+      logger.record(`${label(pair)} is left for the next run`);
+    }
   }
 
   /**

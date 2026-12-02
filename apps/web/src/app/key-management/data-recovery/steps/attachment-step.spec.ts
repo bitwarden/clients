@@ -51,7 +51,7 @@ type Item = { cipher: Cipher; view: CipherView };
 
 function personalItem(id: string, attachments: AttachmentView[]): Item {
   return {
-    cipher: { id, organizationId: null, edit: true } as unknown as Cipher,
+    cipher: { id, organizationId: null, edit: true, attachments } as unknown as Cipher,
     view: { id, attachments } as unknown as CipherView,
   };
 }
@@ -64,7 +64,7 @@ function orgItem(
   const permissions = new CipherPermissionsApi();
   permissions.delete = canDelete;
   return {
-    cipher: { id, organizationId: "org-id", edit, permissions } as unknown as Cipher,
+    cipher: { id, organizationId: "org-id", edit, permissions, attachments } as unknown as Cipher,
     view: { id, attachments } as unknown as CipherView,
   };
 }
@@ -76,6 +76,8 @@ function workingDataWith(items: Item[], undecryptable: Cipher[] = []): RecoveryW
     isPrivateKeyCorrupt: false,
     ciphers: [...items.map((i) => i.cipher), ...undecryptable],
     decryptedCiphers: items.map((i) => i.view),
+    partlyCorruptedCipherIds: new Set(),
+    fieldsRemovedCipherIds: new Set(),
     folders: [],
   };
 }
@@ -465,6 +467,115 @@ describe("AttachmentStep", () => {
   });
 
   describe("runRecovery", () => {
+    describe("items the cipher step repaired that diagnostics couldn't check", () => {
+      /**
+       * With strict decryption on, an item with corrupted fields isn't in `decryptedCiphers`.
+       * Once the cipher step removed them, the item decrypts with these attachments.
+       */
+      const repairedInThisRun = async (attachments: AttachmentView[]) => {
+        const item = personalItem("repaired", attachments);
+        const workingData = workingDataWith([], [item.cipher]);
+        await step.runDiagnostics(workingData, logger);
+        workingData.fieldsRemovedCipherIds.add("repaired");
+        cipherService.get.mockResolvedValue(item.cipher);
+        cipherEncryptionService.decrypt.mockImplementation(async () => item.view);
+        cipherService.updateWithServer.mockResolvedValue(item.view);
+        return workingData;
+      };
+
+      it("says before Repair that their attachments will be checked and repaired then", async () => {
+        const item = personalItem("corrupted", [attachment("a1")]);
+        const workingData = workingDataWith([], [item.cipher]);
+        workingData.partlyCorruptedCipherIds.add("corrupted");
+
+        await step.runDiagnostics(workingData, logger);
+
+        expect(step.message).toBe("recoveryAttachmentsCheckedAfterItemRepair:1");
+      });
+
+      it("ignores repaired items without attachments", async () => {
+        const workingData = await repairedInThisRun([]);
+
+        expect(step.canRecover(workingData)).toBe(false);
+      });
+
+      it("can recover once the cipher step has repaired them", async () => {
+        const workingData = await repairedInThisRun([attachment("a1")]);
+
+        expect(step.canRecover(workingData)).toBe(true);
+      });
+
+      it("renames a lost-name attachment with readable contents in the same repair", async () => {
+        const workingData = await repairedInThisRun([
+          attachment("a1", { nameOrKeyError: true, readable: true }),
+        ]);
+
+        await step.runRecovery(workingData, logger);
+
+        expect(cipherService.updateWithServer).toHaveBeenCalledTimes(1);
+        expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
+        expect(logLines()).toContain("Attachment a1 on cipher repaired (personal) was renamed");
+      });
+
+      it("renames them even when the user cancels deleting other attachments", async () => {
+        undecryptableIds.add("broken");
+        const unreadable = personalItem("unreadable", [attachment("broken")]);
+        const repaired = personalItem("repaired", [
+          attachment("a1", { nameOrKeyError: true, readable: true }),
+        ]);
+        const workingData = workingDataWith([unreadable], [repaired.cipher]);
+        await step.runDiagnostics(workingData, logger);
+        workingData.fieldsRemovedCipherIds.add("repaired");
+        cipherService.get.mockResolvedValue(repaired.cipher);
+        cipherEncryptionService.decrypt.mockImplementation(async () => repaired.view);
+        cipherService.updateWithServer.mockResolvedValue(repaired.view);
+        dialogService.openSimpleDialog.mockResolvedValue(false);
+
+        await expect(step.runRecovery(workingData, logger)).rejects.toThrow(
+          "Attachment recovery cancelled by user",
+        );
+        expect(cipherService.updateWithServer).toHaveBeenCalledTimes(1);
+        expect(cipherService.deleteAttachmentWithServer).not.toHaveBeenCalled();
+      });
+
+      it("upgrades a legacy attachment in the same repair", async () => {
+        const workingData = await repairedInThisRun([attachment("old", { legacy: true })]);
+
+        await step.runRecovery(workingData, logger);
+
+        expect(cipherService.upgradeOldCipherAttachments).toHaveBeenCalledWith(
+          expect.anything(),
+          userId,
+          "old",
+        );
+      });
+
+      it("leaves an unreadable attachment for the next run instead of deleting it unasked", async () => {
+        undecryptableIds.add("broken");
+        const workingData = await repairedInThisRun([attachment("broken")]);
+
+        await step.runRecovery(workingData, logger);
+
+        expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
+        expect(cipherService.deleteAttachmentWithServer).not.toHaveBeenCalled();
+        expect(logLines()).toContain(
+          "Attachment broken on cipher repaired (personal) is left for the next run",
+        );
+      });
+
+      it("doesn't check an item's attachments again when diagnostics already did", async () => {
+        const item = personalItem("lenient", [attachment("a1")]);
+        const workingData = workingDataWith([item]);
+        await step.runDiagnostics(workingData, logger);
+        workingData.fieldsRemovedCipherIds.add("lenient");
+        fetchMock.mockClear();
+
+        expect(step.canRecover(workingData)).toBe(false);
+        await step.runRecovery(workingData, logger);
+        expect(fetchMock).not.toHaveBeenCalled();
+      });
+    });
+
     describe("lost-name attachments", () => {
       let item: Item;
       let workingData: RecoveryWorkingData;
@@ -538,7 +649,7 @@ describe("AttachmentStep", () => {
         cipherService.updateWithServer.mockRejectedValue(new Error("conflict"));
 
         await expect(step.runRecovery(workingData, logger)).rejects.toThrow(
-          "0 upgrades, 1 renames and 0 deletions failed",
+          "0 upgrades, 1 renames, 0 deletions and 0 repairs on repaired items failed",
         );
 
         expect(cipherService.deleteAttachmentWithServer).not.toHaveBeenCalled();
@@ -661,7 +772,7 @@ describe("AttachmentStep", () => {
       await step.runDiagnostics(workingData, logger);
 
       await expect(step.runRecovery(workingData, logger)).rejects.toThrow(
-        "1 upgrades, 0 renames and 0 deletions failed",
+        "1 upgrades, 0 renames, 0 deletions and 0 repairs on repaired items failed",
       );
 
       expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
@@ -760,7 +871,7 @@ describe("AttachmentStep", () => {
       await step.runDiagnostics(workingData, logger);
 
       await expect(step.runRecovery(workingData, logger)).rejects.toThrow(
-        "0 upgrades, 0 renames and 1 deletions failed",
+        "0 upgrades, 0 renames, 1 deletions and 0 repairs on repaired items failed",
       );
       expect(cipherService.deleteAttachmentWithServer).toHaveBeenCalledTimes(2);
     });

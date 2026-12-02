@@ -17252,6 +17252,33 @@
       }
     }
   },
+  "recoveryCiphersFieldsWillBeRemoved": {
+    "message": "$COUNT$ vault item(s) have data that can't be decrypted. That data will be removed when you repair issues, and the rest of each item will be kept.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "recoveryRepairCiphersTitle": {
+    "message": "Repair vault items"
+  },
+  "recoveryRemoveFieldsDesc": {
+    "message": "Data that can't be decrypted will be removed from $COUNT$ vault item(s). This can't be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "recoveredItemName": {
+    "message": "Recovered item"
+  },
+  "recoveryRepairedItemsDesc": {
+    "message": "Data that couldn't be decrypted was removed from these items. Open them to check what's left:"
+  },
   "recoveryDeleteFoldersTitle": {
     "message": "Delete unrecoverable folders"
   },
@@ -17300,6 +17327,15 @@
       "count": {
         "content": "$1",
         "example": "3"
+      }
+    }
+  },
+  "recoveryAttachmentsCheckedAfterItemRepair": {
+    "message": "Attachments on $COUNT$ vault item(s) can't be checked until data that can't be decrypted is removed from those items. When you repair issues, any of these attachments that lost their file name will be given a placeholder name, and any that use old encryption will be upgraded.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
       }
     }
   },

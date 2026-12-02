@@ -134,6 +134,7 @@ describe("DataRecoveryComponent", () => {
           const mockStep = mock<RecoveryStep>();
           mockStep.title = "mockStep";
           mockStep.message = undefined;
+          mockStep.repairedItems = undefined;
           mockStep.runDiagnostics.mockResolvedValue(true);
           mockStep.canRecover.mockReturnValue(false);
           return mockStep;
@@ -141,6 +142,18 @@ describe("DataRecoveryComponent", () => {
 
       // Replace recovery steps with mocks
       component["recoverySteps"] = mockSteps;
+    });
+
+    it("links to the items a step repaired, by name", async () => {
+      mockSteps[4].repairedItems = [{ id: "cipher-1", name: "My login" }];
+
+      await component.runDiagnostics();
+      fixture.detectChanges();
+
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector("a[href*='cipher-1']");
+      expect(link.textContent?.trim()).toBe("My login");
+      expect(link.getAttribute("href")).toContain("itemId=cipher-1");
+      expect(link.getAttribute("href")).toContain("action=view");
     });
 
     it("should not run if already running", async () => {
@@ -249,6 +262,8 @@ describe("DataRecoveryComponent", () => {
         isPrivateKeyCorrupt: false,
         ciphers: [],
         decryptedCiphers: [],
+        partlyCorruptedCipherIds: new Set(),
+        fieldsRemovedCipherIds: new Set(),
         folders: [],
       };
 
@@ -310,6 +325,24 @@ describe("DataRecoveryComponent", () => {
 
       await component.runRecovery();
 
+      expect(component.status()).toBe(StepStatus.Failed);
+      expect(component.recoveryCompleted()).toBe(false);
+    });
+
+    it("re-runs diagnostics after a recovery failure so a retry uses current results", async () => {
+      mockSteps[1].canRecover.mockReturnValue(true);
+      mockSteps[1].runRecovery.mockImplementation(() => {
+        // The failing step repaired some items before failing, so its issue is now gone.
+        mockSteps[1].canRecover.mockReturnValue(false);
+        return Promise.reject(new Error("Failed to delete 1 of 2 ciphers"));
+      });
+
+      await component.runRecovery();
+
+      mockSteps.forEach((step) => {
+        expect(step.runDiagnostics).toHaveBeenCalledWith(mockWorkingData, expect.anything());
+      });
+      expect(component.hasIssues()).toBe(false);
       expect(component.status()).toBe(StepStatus.Failed);
       expect(component.recoveryCompleted()).toBe(false);
     });

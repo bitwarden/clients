@@ -101,6 +101,8 @@ describe("DefaultCipherEncryptionService", () => {
         decrypt: jest.fn(),
         decrypt_list: jest.fn(),
         decrypt_list_with_failures: jest.fn(),
+        inspect_decryption: jest.fn(),
+        remove_undecryptable_fields: jest.fn(),
         move_to_organization: jest.fn(),
       }),
       attachments: jest.fn().mockReturnValue({
@@ -580,6 +582,62 @@ describe("DefaultCipherEncryptionService", () => {
         .ciphers()
         .decrypt_list_with_failures.mock.calls.map(([batch]: [unknown[]]) => batch.length);
       expect(batches).toEqual([250, 250, 100]);
+    });
+  });
+
+  describe("inspectDecryption", () => {
+    it("returns the SDK reports, inspecting in batches of 250", async () => {
+      const ciphers = Array.from(
+        { length: 300 },
+        () => ({ toSdkCipher: () => ({}) }) as unknown as Cipher,
+      );
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .inspect_decryption.mockImplementation((batch: unknown[]) =>
+          batch.map(() => ({ status: "Decryptable" })),
+        );
+
+      const reports = await cipherEncryptionService.inspectDecryption(ciphers, userId);
+
+      const batches = mockSdkClient
+        .vault()
+        .ciphers()
+        .inspect_decryption.mock.calls.map(([batch]: [unknown[]]) => batch.length);
+      expect(batches).toEqual([250, 50]);
+      expect(reports).toHaveLength(300);
+    });
+  });
+
+  describe("removeUndecryptableFields", () => {
+    it("passes the replacement name and returns the saved cipher", async () => {
+      const saved = { id: cipherId } as unknown as SdkCipher;
+      mockSdkClient.vault().ciphers().remove_undecryptable_fields.mockResolvedValue(saved);
+      jest.spyOn(Cipher, "fromSdkCipher").mockReturnValue(cipherObj);
+
+      const result = await cipherEncryptionService.removeUndecryptableFields(
+        cipherObj,
+        "Recovered item",
+        userId,
+      );
+
+      expect(mockSdkClient.vault().ciphers().remove_undecryptable_fields).toHaveBeenCalledWith(
+        { id: cipherData.id },
+        "Recovered item",
+      );
+      expect(Cipher.fromSdkCipher).toHaveBeenCalledWith(saved);
+      expect(result).toBe(cipherObj);
+    });
+
+    it("rethrows SDK errors so callers can report the reason", async () => {
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .remove_undecryptable_fields.mockRejectedValue(new Error("revision conflict"));
+
+      await expect(
+        cipherEncryptionService.removeUndecryptableFields(cipherObj, "Recovered item", userId),
+      ).rejects.toThrow("revision conflict");
     });
   });
 

@@ -30,6 +30,7 @@ import {
   RecoveryStep,
   PrivateKeyStep,
   RecoveryWorkingData,
+  RepairedItem,
   FolderStep,
   CipherStep,
   AttachmentStep,
@@ -47,6 +48,7 @@ interface StepState {
   title: string;
   status: StepStatus;
   message?: string;
+  repairedItems?: RepairedItem[];
 }
 
 @Component({
@@ -139,6 +141,8 @@ export class DataRecoveryComponent {
       isPrivateKeyCorrupt: false,
       ciphers: [],
       decryptedCiphers: null,
+      partlyCorruptedCipherIds: new Set(),
+      fieldsRemovedCipherIds: new Set(),
       folders: [],
     };
 
@@ -170,6 +174,7 @@ export class DataRecoveryComponent {
         const success = await step.runDiagnostics(this.workingData, this.logger);
         currentSteps[i].status = success ? StepStatus.Completed : StepStatus.Failed;
         currentSteps[i].message = step.message;
+        currentSteps[i].repairedItems = step.repairedItems;
         if (!success) {
           hasAnyFailures = true;
         }
@@ -219,13 +224,18 @@ export class DataRecoveryComponent {
       this.logger.record("Recovery process completed");
       this.recoveryCompleted.set(true);
 
-      // Re-run diagnostics after recovery
       this.logger.record("Re-running diagnostics to verify recovery...");
       await this.runDiagnosticsInternal();
 
       this.status.set(StepStatus.Completed);
     } catch (error) {
       this.logger.record(`Recovery process cancelled or failed: ${(error as Error).message}`);
+
+      // Earlier steps, or some items within the failing step, may already have been repaired.
+      // Re-run diagnostics so the page and any retry reflect the current vault, not the old list.
+      this.logger.record("Re-running diagnostics to refresh results...");
+      await this.runDiagnosticsInternal();
+
       this.status.set(StepStatus.Failed);
     }
   };

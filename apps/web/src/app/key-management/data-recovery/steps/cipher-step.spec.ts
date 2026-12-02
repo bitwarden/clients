@@ -14,6 +14,7 @@ import { DialogService } from "@bitwarden/components";
 import { CipherDecryptionKeys, KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncString } from "@bitwarden/legacy-crypto";
+import { CipherDecryptionReport } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { LogRecorder } from "../log-recorder";
@@ -42,7 +43,27 @@ function workingDataWith(ciphers: Cipher[]): RecoveryWorkingData {
     isPrivateKeyCorrupt: false,
     ciphers,
     decryptedCiphers: [],
+    partlyCorruptedCipherIds: new Set(),
+    fieldsRemovedCipherIds: new Set(),
     folders: [],
+  };
+}
+
+/** The SDK's field report for one cipher. */
+function report(
+  cipher: Cipher,
+  status: CipherDecryptionReport["status"],
+  { removable = true } = {},
+): CipherDecryptionReport {
+  const partly = status === "partiallyDecryptable";
+  return {
+    cipherId: cipher.id as unknown as CipherDecryptionReport["cipherId"],
+    status,
+    error: undefined,
+    undecryptableFields: partly
+      ? [{ field: "login.password", index: undefined, removable, error: "Decryption error" }]
+      : [],
+    fieldsRemovable: partly && removable,
   };
 }
 
@@ -57,12 +78,24 @@ describe("CipherStep", () => {
   let decryptionKeys$: BehaviorSubject<CipherDecryptionKeys | null>;
 
   /** Makes the given ciphers fail to decrypt; every other cipher succeeds. */
-  const failDecryptionFor = (failing: Cipher[]) => {
+  /**
+   * Makes the given ciphers fail to decrypt; every other cipher succeeds. The field report calls
+   * them undecryptable unless `partly` lists them as partly corrupted.
+   */
+  const failDecryptionFor = (
+    failing: Cipher[],
+    partly: Map<Cipher, CipherDecryptionReport> = new Map(),
+  ) => {
     cipherEncryptionService.decryptManyLegacy.mockImplementation(async (ciphers) => [
       ciphers.filter((c) => !failing.includes(c)).map((c) => ({ id: c.id }) as CipherView),
       // decryptManyLegacy reports failures as placeholder views carrying the cipher's ID.
       ciphers.filter((c) => failing.includes(c)).map((c) => ({ id: c.id }) as CipherView),
     ]);
+    cipherEncryptionService.inspectDecryption.mockImplementation(async (ciphers) =>
+      ciphers.map(
+        (c) => partly.get(c) ?? report(c, failing.includes(c) ? "undecryptable" : "decryptable"),
+      ),
+    );
   };
 
   const logLines = () => logger.record.mock.calls.map(([line]) => line);
@@ -494,6 +527,193 @@ describe("CipherStep", () => {
         "Failed to delete cipher p-bad (personal): Forbidden",
       );
       expect(logger.record).toHaveBeenCalledWith("Deleted cipher o-bad (organization org-a)");
+    });
+  });
+  describe("field repair", () => {
+    const passwordBroken = personalCipher("partly");
+    const healthy = personalCipher("healthy");
+
+    it("removes fields instead of deleting a partly corrupted item that fails strict decryption", async () => {
+      failDecryptionFor(
+        [passwordBroken],
+        new Map([[passwordBroken, report(passwordBroken, "partiallyDecryptable")]]),
+      );
+      const workingData = workingDataWith([passwordBroken, healthy]);
+
+      expect(await cipherStep.runDiagnostics(workingData, logger)).toBe(false);
+      expect(cipherStep.message).toBe("recoveryCiphersFieldsWillBeRemoved:1");
+      expect([...workingData.partlyCorruptedCipherIds]).toEqual(["partly"]);
+      expect(logLines()).toContain(
+        "Cipher ID partly (personal) is partly corrupted: login.password (Decryption error)",
+      );
+    });
+
+    it("finds partly corrupted items that decrypt with the strict flag off", async () => {
+      failDecryptionFor(
+        [],
+        new Map([[passwordBroken, report(passwordBroken, "partiallyDecryptable")]]),
+      );
+      const workingData = workingDataWith([passwordBroken, healthy]);
+
+      expect(await cipherStep.runDiagnostics(workingData, logger)).toBe(false);
+      expect(cipherStep.canRecover(workingData)).toBe(true);
+    });
+
+    it("leaves an item to the deletion checks when its fields can't be removed", async () => {
+      failDecryptionFor(
+        [passwordBroken],
+        new Map([
+          [passwordBroken, report(passwordBroken, "partiallyDecryptable", { removable: false })],
+        ]),
+      );
+
+      await cipherStep.runDiagnostics(workingDataWith([passwordBroken, healthy]), logger);
+
+      expect(cipherStep.message).toBe("recoveryCiphersWillBeDeleted:1");
+    });
+
+    it("needs edit access to remove an organization item's fields", async () => {
+      const readOnly = orgCipher("org-1", orgA);
+      failDecryptionFor([], new Map([[readOnly, report(readOnly, "partiallyDecryptable")]]));
+      const workingData = workingDataWith([readOnly]);
+
+      await cipherStep.runDiagnostics(workingData, logger);
+
+      expect(cipherStep.canRecover(workingData)).toBe(false);
+      expect(logLines()).toContain(
+        "Cipher ID org-1 (organization org-a) can't have its corrupted fields removed (fields removable: true, edit permission: false)",
+      );
+    });
+
+    it("throws a readable error when inspection can't run", async () => {
+      cipherEncryptionService.inspectDecryption.mockRejectedValue(new Error("no SDK client"));
+
+      await expect(cipherStep.runDiagnostics(workingDataWith([healthy]), logger)).rejects.toThrow(
+        "Vault item inspection could not run: no SDK client",
+      );
+    });
+
+    describe("runRecovery", () => {
+      const fullyBroken = personalCipher("fully");
+      let workingData: RecoveryWorkingData;
+
+      beforeEach(async () => {
+        failDecryptionFor(
+          [passwordBroken, fullyBroken],
+          new Map([[passwordBroken, report(passwordBroken, "partiallyDecryptable")]]),
+        );
+        workingData = workingDataWith([passwordBroken, fullyBroken, healthy]);
+        await cipherStep.runDiagnostics(workingData, logger);
+        dialogService.openSimpleDialog.mockResolvedValue(true);
+        cipherEncryptionService.removeUndecryptableFields.mockResolvedValue({
+          id: "partly",
+        } as Cipher);
+        cipherEncryptionService.decrypt.mockResolvedValue({ name: "My login" } as CipherView);
+      });
+
+      it("confirms the removals together with the delete-only dialog's deletion text", async () => {
+        dialogService.openSimpleDialog.mockResolvedValue(false);
+
+        await expect(cipherStep.runRecovery(workingData, logger)).rejects.toThrow(
+          "Cipher recovery cancelled by user",
+        );
+        expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: { key: "recoveryRepairCiphersTitle" },
+            content: "recoveryRemoveFieldsDesc:1 recoveryDeleteCiphersCountDesc:1",
+          }),
+        );
+        expect(cipherEncryptionService.removeUndecryptableFields).not.toHaveBeenCalled();
+      });
+
+      it("removes fields, deletes the rest, and records the repaired items for later steps", async () => {
+        await cipherStep.runRecovery(workingData, logger);
+
+        expect(cipherEncryptionService.removeUndecryptableFields).toHaveBeenCalledWith(
+          passwordBroken,
+          "recoveredItemName",
+          userId,
+        );
+        expect(apiService.deleteCipher).toHaveBeenCalledTimes(1);
+        expect(apiService.deleteCipher).toHaveBeenCalledWith("fully");
+        expect([...workingData.fieldsRemovedCipherIds]).toEqual(["partly"]);
+        expect(cipherStep.repairedItems).toEqual([{ id: "partly", name: "My login" }]);
+      });
+
+      it("still mentions organization items it can't delete", async () => {
+        const locked = orgCipher("locked", orgA, false);
+        failDecryptionFor(
+          [passwordBroken, fullyBroken, locked],
+          new Map([[passwordBroken, report(passwordBroken, "partiallyDecryptable")]]),
+        );
+        await cipherStep.runDiagnostics(
+          workingDataWith([passwordBroken, fullyBroken, locked, healthy, orgCipher("ok", orgA)]),
+          logger,
+        );
+
+        await cipherStep.runRecovery(workingData, logger);
+
+        expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+          expect.objectContaining({
+            content: "recoveryRemoveFieldsDesc:1 recoveryDeleteCiphersWithUndeletableDesc:1:1",
+          }),
+        );
+      });
+
+      it("mentions no deletion when it only removes fields", async () => {
+        failDecryptionFor(
+          [passwordBroken],
+          new Map([[passwordBroken, report(passwordBroken, "partiallyDecryptable")]]),
+        );
+        workingData = workingDataWith([passwordBroken, healthy]);
+        await cipherStep.runDiagnostics(workingData, logger);
+
+        await cipherStep.runRecovery(workingData, logger);
+
+        expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+          expect.objectContaining({ content: "recoveryRemoveFieldsDesc:1" }),
+        );
+        expect(apiService.deleteCipher).not.toHaveBeenCalled();
+        expect(logLines()).not.toContain("Deleting 0 ciphers");
+        expect(logLines()).not.toContain("Successfully deleted 0 ciphers");
+      });
+
+      it("links a repaired item by its ID when its name can't be read", async () => {
+        cipherEncryptionService.decrypt.mockRejectedValue(new Error("no SDK client"));
+
+        await cipherStep.runRecovery(workingData, logger);
+
+        expect(cipherStep.repairedItems).toEqual([{ id: "partly", name: "partly" }]);
+      });
+
+      it("keeps the repaired items for the diagnostics run that follows", async () => {
+        await cipherStep.runRecovery(workingData, logger);
+        await cipherStep.runDiagnostics(workingData, logger);
+
+        expect(cipherStep.repairedItems).toHaveLength(1);
+      });
+
+      it("clears the repaired items on any later diagnostics run", async () => {
+        await cipherStep.runRecovery(workingData, logger);
+        await cipherStep.runDiagnostics(workingData, logger);
+        await cipherStep.runDiagnostics(workingData, logger);
+
+        expect(cipherStep.repairedItems).toEqual([]);
+      });
+
+      it("still deletes after a failed removal, such as a revision conflict, then reports it", async () => {
+        cipherEncryptionService.removeUndecryptableFields.mockRejectedValue(
+          new Error("The cipher you are updating is out of date"),
+        );
+
+        await expect(cipherStep.runRecovery(workingData, logger)).rejects.toThrow(
+          "Failed to remove fields from 1 of 1 ciphers",
+        );
+        expect(apiService.deleteCipher).toHaveBeenCalledWith("fully");
+        expect(logLines()).toContain(
+          "Failed to remove fields login.password from cipher partly (personal): The cipher you are updating is out of date",
+        );
+      });
     });
   });
 });

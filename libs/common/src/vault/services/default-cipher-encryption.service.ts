@@ -1,6 +1,10 @@
 import { EMPTY, catchError, concatMap, firstValueFrom, map, throwError } from "rxjs";
 
-import { CipherListView, DecryptCipherListResult } from "@bitwarden/sdk-internal";
+import {
+  CipherDecryptionReport,
+  CipherListView,
+  DecryptCipherListResult,
+} from "@bitwarden/sdk-internal";
 
 import { LogService } from "../../platform/abstractions/log.service";
 import { SdkService, asUuid, uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
@@ -258,6 +262,49 @@ export class DefaultCipherEncryptionService implements CipherEncryptionService {
         catchError((error: unknown) => {
           this.logService.error(`Failed to decrypt cipher buffer: ${error}`);
           return EMPTY;
+        }),
+      ),
+    );
+  }
+
+  async inspectDecryption(ciphers: Cipher[], userId: UserId): Promise<CipherDecryptionReport[]> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          using ref = sdk.take();
+
+          // In batches, for the same memory reason as `decryptManyWithFailures`.
+          const reports: CipherDecryptionReport[] = [];
+          for (let start = 0; start < ciphers.length; start += DECRYPT_BATCH_SIZE) {
+            const batch = ciphers.slice(start, start + DECRYPT_BATCH_SIZE);
+            reports.push(
+              ...ref.value
+                .vault()
+                .ciphers()
+                .inspect_decryption(batch.map((cipher) => cipher.toSdkCipher())),
+            );
+          }
+          return reports;
+        }),
+      ),
+    );
+  }
+
+  async removeUndecryptableFields(
+    cipher: Cipher,
+    replacementName: string,
+    userId: UserId,
+  ): Promise<Cipher> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        concatMap(async (sdk) => {
+          using ref = sdk.take();
+
+          const saved = await ref.value
+            .vault()
+            .ciphers()
+            .remove_undecryptable_fields(cipher.toSdkCipher(), replacementName);
+          return Cipher.fromSdkCipher(saved)!;
         }),
       ),
     );
