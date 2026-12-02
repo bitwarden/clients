@@ -931,7 +931,7 @@ describe("DefaultOrganizationInviteService", () => {
       );
       expect(logoutService.logout).toHaveBeenCalledWith(
         activeUserId,
-        "openOrgInviteReauthentication",
+        "openOrgInviteOpenedInAuthenticatedSession",
       );
       expect(
         deepLinkRedirectService.persistPostLoginRedirectUrl.mock.invocationCallOrder[0],

@@ -7,6 +7,8 @@
  *  - `accepted` — invite consumed; stash cleared.
  *  - `stashed-for-reauthentication` — the invite was not already stashed; the invite is
  *    now stashed and the user has been logged out to sign in again before the accept.
+ *    With the invite stashed, the login page title names the inviting org
+ *    (`joinOrganizationName`), so the user sees which org they are joining.
  *  - `recovery-key-mismatch` — account-recovery public key didn't match the org key
  *    thumbprint bound into the invite; indicates key substitution.
  *  - `link-not-found` — invite link no longer exists (server 404).

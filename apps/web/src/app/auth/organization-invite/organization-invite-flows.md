@@ -422,7 +422,8 @@ whoever authenticates against the link at accept time.
    - `accepted` → success toast + navigate to `/`
    - `already-member` → info toast + navigate to `/` (success-adjacent)
    - `stashed-for-reauthentication` → silently exit (the service has
-     already stashed + persisted + logged out). See
+     already stashed + persisted + logged out, so the user signs in on a
+     login page whose title names the org). See
      [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
    - `email-domain-not-allowed` → shared error UI with the user's
      domain interpolated
@@ -597,7 +598,13 @@ with an `error` code plus `organizationId`, `organizationName`, and `email`.
 or register from the invite's `/join` page stashes the invite before the user
 authenticates, and the `email-not-verified` retry keeps it. A tab that is
 already signed in or locked when it reaches `/join` (e.g., a user who pastes
-the URL into a signed-in tab) has no matching stash. For that arrival:
+the URL into a signed-in tab) has no matching stash.
+
+The logout makes sure the user sees which org they are joining before the
+accept runs. With the open invite stashed, the login page title names the
+inviting org (`joinOrganizationName`). A tab that is already signed in skips
+that page, so without the logout the accept would run with no page that names
+the org. For that arrival:
 
 1. `authedHandler` fetches status, constructs the invite, calls
    `acceptOpenOrgInvite`.
@@ -606,12 +613,13 @@ the URL into a signed-in tab) has no matching stash. For that arrival:
      any stash for another invite
    - `deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl)` —
      persists `router.url` so the guard can replay `/join/...` after re-auth
-   - `logoutService.logout(userId, "openOrgInviteReauthentication")`
+   - `logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession")`
    - Returns `stashed-for-reauthentication`
 3. Logout returns the user to `/login`. The stashed open invite sets the
-   "Join <organizationName>" title and drives policy fetching for the login
-   form (existing-user open-invite path, same as above). Non-compliant MP
-   triggers the post-login force-set-password redirect.
+   `joinOrganizationName` title, so the user sees which org they are joining,
+   and drives policy fetching for the login form (existing-user open-invite
+   path, same as above). Non-compliant MP triggers the post-login
+   force-set-password redirect.
 4. After login, `deepLinkGuard` replays `/join/...`, `authedHandler` runs
    again with the matching stash present, and the SDK accept fires.
 

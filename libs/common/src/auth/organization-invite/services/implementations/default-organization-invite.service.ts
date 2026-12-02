@@ -209,18 +209,20 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     userId: UserId,
     postAuthRedirectUrl: string,
   ): Promise<OpenOrgInviteAcceptResult> {
-    // Accept runs only when this invite is already stashed. A user who signs in or registers
-    // from the invite's /join page has the invite stashed before they authenticate, and a
-    // retry after `email-not-verified` keeps it. Any other entry (e.g., the /join URL opened
-    // in a tab that is already signed in or locked) stashes the invite and logs the user
-    // out. The user then signs in on the login page, which shows the org name and checks
-    // the org's MP policy, and the deep-link guard replays /join to accept.
+    // Accept runs only when this invite is already stashed. A stashed open invite sets the
+    // login and registration page titles to name the inviting org (`joinOrganizationName`),
+    // so a user who signs in from those pages knows which org they are joining. A user who
+    // signs in or registers from the invite's /join page has the invite stashed before they
+    // authenticate, and a retry after `email-not-verified` keeps it. Any other entry (e.g.,
+    // the /join URL opened in a tab that is already signed in or locked) stashes the invite
+    // and logs the user out. The user then signs in on the login page, which names the org
+    // and checks the org's MP policy, and the deep-link guard replays /join to accept.
     if (!(await this.openOrgInviteMatchesStash(invite))) {
       await this.setOrganizationInvite(invite);
       // Persist before logout so the deep-link guard replays us back into accept after the
       // user signs in again.
       await this.deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl);
-      await this.logoutService.logout(userId, "openOrgInviteReauthentication");
+      await this.logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession");
       return { kind: "stashed-for-reauthentication" };
     }
 

@@ -86,7 +86,9 @@ export abstract class OrganizationInviteService {
    *
    * Accepts only when the same invite is already stored. Otherwise, stores the invite, logs
    * the user out, and returns `stashed-for-reauthentication`, so the user signs in again
-   * before the accept runs.
+   * before the accept runs. The stored invite sets the login page title to name the
+   * inviting org (`joinOrganizationName`), so the user sees which org they are joining
+   * before they sign in.
    *
    * `postAuthRedirectUrl` is the URL the deep-link guard should replay after the user
    * re-authenticates. Callers pass their current page URL so the guard sends the user back
