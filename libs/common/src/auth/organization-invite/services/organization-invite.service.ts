@@ -85,10 +85,9 @@ export abstract class OrganizationInviteService {
    * a best-effort message string so the caller can render something meaningful.
    *
    * Accepts only when the same invite is already stored. Otherwise, stores the invite, logs
-   * the user out, and returns `stashed-for-reauthentication`, so the user signs in again
-   * before the accept runs. The stored invite sets the login page title to name the
-   * inviting org (`joinOrganizationName`), so the user sees which org they are joining
-   * before they sign in.
+   * the user out, and returns `stashed-for-reauthentication`. The user then signs in on a
+   * login page whose title names the inviting org (`joinOrganizationName`), so they see
+   * which org they are joining before the accept runs.
    *
    * `postAuthRedirectUrl` is the URL the deep-link guard should replay after the user
    * re-authenticates. Callers pass their current page URL so the guard sends the user back
@@ -132,8 +131,7 @@ export abstract class OrganizationInviteService {
    * Server-authoritative terminal kinds (`not-found`, `plan-not-supported`, `no-seats`)
    * clear the stashed open-org invite — same invariant as {@link acceptOpenOrgInvite}.
    * The transient `unexpected` kind preserves the stash so a retry after a network/5xx
-   * blip doesn't log the user out to re-authenticate for an invite they already signed in
-   * for.
+   * blip still matches it and does not log the user out.
    */
   abstract getOpenOrgInviteStatus(
     organizationId: string,

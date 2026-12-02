@@ -939,7 +939,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
     };
 
-    it("returns stashed-for-reauthentication when no invite is stashed, even when the org has no policies", async () => {
+    it("returns stashed-for-reauthentication when no invite is stashed and the org has no policies", async () => {
       const open = createOpenOrgInvite({ organizationId });
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);

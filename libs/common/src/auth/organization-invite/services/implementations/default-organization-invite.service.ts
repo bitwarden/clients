@@ -209,14 +209,12 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     userId: UserId,
     postAuthRedirectUrl: string,
   ): Promise<OpenOrgInviteAcceptResult> {
-    // Accept runs only when this invite is already stashed. A stashed open invite sets the
-    // login and registration page titles to name the inviting org (`joinOrganizationName`),
-    // so a user who signs in from those pages knows which org they are joining. A user who
-    // signs in or registers from the invite's /join page has the invite stashed before they
-    // authenticate, and a retry after `email-not-verified` keeps it. Any other entry (e.g.,
-    // the /join URL opened in a tab that is already signed in or locked) stashes the invite
-    // and logs the user out. The user then signs in on the login page, which names the org
-    // and checks the org's MP policy, and the deep-link guard replays /join to accept.
+    // Accept only an invite that is already stashed. A user who opens /join while logged out
+    // has it stashed before they sign in or register, on pages whose titles name the
+    // inviting org (`joinOrganizationName`). Any other entry (e.g., the /join URL opened in a
+    // tab that is already signed in or locked) stashes the invite and logs the user out, so
+    // they sign in on that login page, which also checks the org's MP policy. The deep-link
+    // guard then replays /join to accept.
     if (!(await this.openOrgInviteMatchesStash(invite))) {
       await this.setOrganizationInvite(invite);
       // Persist before logout so the deep-link guard replays us back into accept after the

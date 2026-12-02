@@ -368,9 +368,9 @@ email and paste it into a tab that's already signed in. In that case:
    `false` and `acceptDirectOrgInvite()` runs.
 
 Open invites have no MP-policy detour. Every authed arrival at `/join`
-without a matching stash logs the user out, whatever the org's policies, and
-the login that follows evaluates the MP against the org's policy — see Part
-B's [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
+without a matching stash logs the user out, and the login that follows
+evaluates the MP against the org's policy — see Part B's
+[Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
 
 ---
 
@@ -422,8 +422,7 @@ whoever authenticates against the link at accept time.
    - `accepted` → success toast + navigate to `/`
    - `already-member` → info toast + navigate to `/` (success-adjacent)
    - `stashed-for-reauthentication` → silently exit (the service has
-     already stashed + persisted + logged out, so the user signs in on a
-     login page whose title names the org). See
+     already stashed + persisted + logged out). See
      [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
    - `email-domain-not-allowed` → shared error UI with the user's
      domain interpolated
@@ -596,19 +595,15 @@ with an `error` code plus `organizationId`, `organizationName`, and `email`.
 `acceptOpenOrgInvite` accepts only when the stashed open invite has the same
 `organizationId` and `inviteLinkCode`. Every flow that has the user sign in
 or register from the invite's `/join` page stashes the invite before the user
-authenticates, and the `email-not-verified` retry keeps it. A tab that is
-already signed in or locked when it reaches `/join` (e.g., a user who pastes
-the URL into a signed-in tab) has no matching stash.
-
-The logout makes sure the user sees which org they are joining before the
-accept runs. With the open invite stashed, the login page title names the
-inviting org (`joinOrganizationName`). A tab that is already signed in skips
-that page, so without the logout the accept would run with no page that names
-the org. For that arrival:
+authenticates. A tab that is already signed in or locked when it reaches
+`/join` (e.g., a user who pastes the URL into a signed-in tab) has no matching
+stash, so the service logs the user out. The user then signs in on the login
+page, whose title names the inviting org (`joinOrganizationName`), so they see
+which org they are joining before the accept runs.
 
 1. `authedHandler` fetches status, constructs the invite, calls
    `acceptOpenOrgInvite`.
-2. The service finds no matching stash, whatever the org's policies, and:
+2. The service finds no matching stash and:
    - `setOrganizationInvite(invite)` — stashes to the open key, replacing
      any stash for another invite
    - `deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl)` —
@@ -616,10 +611,9 @@ the org. For that arrival:
    - `logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession")`
    - Returns `stashed-for-reauthentication`
 3. Logout returns the user to `/login`. The stashed open invite sets the
-   `joinOrganizationName` title, so the user sees which org they are joining,
-   and drives policy fetching for the login form (existing-user open-invite
-   path, same as above). Non-compliant MP triggers the post-login
-   force-set-password redirect.
+   page title and drives policy fetching for the login form (existing-user
+   open-invite path, same as above). Non-compliant MP triggers the
+   post-login force-set-password redirect.
 4. After login, `deepLinkGuard` replays `/join/...`, `authedHandler` runs
    again with the matching stash present, and the SDK accept fires.
 

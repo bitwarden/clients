@@ -279,9 +279,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
         return;
       case "stashed-for-reauthentication":
         // Service has already stashed the invite, persisted this URL, and logged the user
-        // out. The login page title names the inviting org, so the user sees which org they
-        // are joining; after they sign in again, the deep-link guard replays this page to
-        // accept.
+        // out; after they sign in again, the deep-link guard replays this page to accept.
         return;
       case "email-domain-not-allowed":
         await this.renderEmailDomainNotAllowed();
