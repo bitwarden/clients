@@ -312,16 +312,13 @@ export class LockComponent implements OnInit, OnDestroy {
 
     await this.setDefaultActiveUnlockOption(this.unlockOptions);
 
-    // Every unlock of this user continues from here, except for master password, as a policy
-    // evaluation has to be run, and key rotation, which re-keys a user who is already unlocked
-    // from within the master password unlock's own continuation
+    // Every unlock of this user continues from here, except
+    // for master password, as a policy evaluation has to be run
     this.unlockService.unlocked$
       .pipe(
         filter(
           (unlock) =>
-            unlock.userId === activeAccount.id &&
-            unlock.method !== UnlockMethod.MasterPassword &&
-            unlock.method !== UnlockMethod.KeyRotation,
+            unlock.userId === activeAccount.id && unlock.method !== UnlockMethod.MasterPassword,
         ),
         take(1),
         takeUntil(this.activeAccountChange$),
