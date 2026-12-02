@@ -22267,6 +22267,10 @@
   "premiumTrialKeepPremium": {
     "message": "Keep Premium"
   },
+  "premiumTrialHubTrialEndNote": {
+    "message": "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
+    "description": "Shown at the bottom of the Premium trial hub. Tells a user in a free Premium trial what happens when the trial ends."
+  },
   "premiumTrialKeepPremiumPerMonth": {
     "message": "Keep Premium – $PRICE$ / month",
     "placeholders": {
