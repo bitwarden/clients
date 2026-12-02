@@ -2,6 +2,7 @@ import {
   asapScheduler,
   BehaviorSubject,
   combineLatest,
+  concat,
   concatMap,
   defer,
   Observable,
@@ -19,10 +20,12 @@ import {
   firstValueFrom,
   filter,
   of,
-  EMPTY,
   mergeMap,
   distinct,
   observeOn,
+  NEVER,
+  takeUntil,
+  take,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -40,8 +43,6 @@ import {
   WrappedAccountCryptographicState,
   Kdf,
   V2UpgradeToken,
-  InitUserCryptoRequest,
-  isUnlockError,
 } from "@bitwarden/sdk-internal";
 
 import { ApiService } from "../../../abstractions/api.service";
@@ -72,6 +73,7 @@ import { StateProvider } from "../../state";
 import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
+import { UserClient } from "./user-client";
 
 /**
  * A token provider that exposes the access token to the SDK.
@@ -91,13 +93,6 @@ class JsTokenProvider implements TokenProvider {
   }
 }
 
-/** A token-only client build that failed. Unlocking rejects with its error until the next login. */
-class ClientBuildFailure {
-  constructor(readonly error: unknown) {}
-}
-
-type LiveClient = Rc<PasswordManagerClient> | ClientBuildFailure;
-
 const LIFETIME_TRACK_GROUP = PerfTrackGroup.Sdk;
 const LIFETIME_TRACK = "Lifetime";
 const CRYPTO_TRACK_GROUP = PerfTrackGroup.Unlock;
@@ -107,13 +102,12 @@ export class DefaultSdkService implements SdkService {
   private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient>>>();
 
   /**
-   * The live per-user clients of the long-lived path, published by {@link clientLifetime$}. A
-   * client exists while its user has an access token, and is removed on logout.
+   * The long-lived client of each logged-in user. A user has one while their access token exists
+   * and the rollout flag is on.
    */
-  private clients$ = new BehaviorSubject<{ [userId: UserId]: LiveClient | undefined }>({});
-  /** The rollout flag, captured per user on first use and kept for the life of the service. */
-  private enabled = new Map<UserId, Promise<boolean>>();
-  private readySubjects = new Map<UserId, BehaviorSubject<boolean>>();
+  private users$ = new BehaviorSubject<ReadonlyMap<UserId, UserClient>>(new Map());
+  /** The rollout flag, read once per user and kept for the life of the service. */
+  private longLivedFlags = new Map<UserId, Promise<boolean>>();
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -162,34 +156,52 @@ export class DefaultSdkService implements SdkService {
         observeOn(asapScheduler),
         mergeMap((accounts) => Object.keys(accounts) as UserId[]),
         distinct(),
-        mergeMap((userId) => this.userLifecycle$(userId)),
       )
-      .subscribe();
+      .subscribe((userId) => this.followAccessToken(userId));
   }
 
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
     return defer(() => this.longLivedEnabled(userId)).pipe(
-      switchMap((longLived) =>
-        longLived ? this.longLivedUserClient$(userId) : this.legacyUserClient$(userId),
-      ),
+      switchMap((longLived) => {
+        if (!longLived) {
+          return this.legacyUserClient$(userId);
+        }
+        // Emits the client once created and completes when the user logs out. Unsubscribing
+        // never disposes the client: it lives as long as the user is logged in.
+        return this.waitForUser$(userId).pipe(
+          switchMap((user) => {
+            const loggedOut$ = this.users$.pipe(filter((users) => users.get(userId) !== user));
+            return concat(
+              defer(() => user.client()),
+              NEVER,
+            ).pipe(takeUntil(loggedOut$));
+          }),
+        );
+      }),
     );
   }
 
   cryptoReady$(userId: UserId): Observable<boolean> {
-    // Per-user clients of the reactive path are rebuilt from the same state their consumers read,
-    // so there is no window in which the state shows a user key that the client cannot decrypt with.
+    // The short-lived client is created from the same state its consumers read, so there is no
+    // window in which the state shows a user key that the client cannot decrypt with.
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
-        longLived ? this.cryptoReadySubject(userId).asObservable() : of(true),
+        longLived
+          ? this.users$.pipe(
+              map((users) => users.get(userId)),
+              distinctUntilChanged(),
+              switchMap((user) => user?.ready$ ?? of(false)),
+            )
+          : of(true),
       ),
       distinctUntilChanged(),
     );
   }
 
   /**
-   * Unlocks the user crypto of the user's live client and returns that client. Organization keys
-   * follow in {@link setOrgKeys}. A client that is already unlocked keeps the keys it holds, and
-   * the unlock succeeds.
+   * Unlocks the user crypto of the user's long-lived client and returns that client. Organization
+   * keys follow in {@link setOrgKeys}. A client that is already unlocked keeps the keys it holds,
+   * and the unlock succeeds.
    *
    * The returned {@link Rc} is the one the service keeps for the life of the client, so taking a
    * reference and disposing it never frees the client.
@@ -198,12 +210,13 @@ export class DefaultSdkService implements SdkService {
     userId: UserId,
     request: SdkUnlockRequest,
   ): Promise<Rc<PasswordManagerClient> | null> {
-    // `null` makes the caller fall back to unlocking through a register client.
+    // `null` makes the caller unlock through a register client.
     if (!(await this.longLivedEnabled(userId))) {
       return null;
     }
 
-    await this.liveClient(userId);
+    const user = await firstValueFrom(this.waitForUser$(userId));
+    await user.client();
 
     const [v2UpgradeToken, accounts, kdfConfig] = await Promise.all([
       firstValueFrom(this.v2UpgradeTokenStateService.v2UpgradeToken$(userId)),
@@ -212,106 +225,58 @@ export class DefaultSdkService implements SdkService {
     ]);
     const email = accounts[userId]?.email;
     if (email == null || kdfConfig == null) {
-      throw new Error(`Failed to unlock the SDK client for user (${userId})`);
+      const missing = email == null ? "email" : "KDF config";
+      const error = new Error(
+        `Failed to unlock the SDK client for user (${userId}): the account has no ${missing}`,
+      );
+      this.logService.error(error.message);
+      throw error;
     }
 
-    const unlocked = await this.withClient(userId, async (client) => {
-      const alreadyUnlocked = await this.unlockClient(client, {
-        ...request,
-        email,
-        kdfParams: kdfConfig.toSdkConfig(),
-        upgradeToken: v2UpgradeToken ?? undefined,
-      });
-      // A client that was already unlocked keeps its keys, so a ready client stays ready. A
-      // freshly unlocked client is ready once its organization keys are applied.
-      if (!alreadyUnlocked) {
-        this.cryptoReadySubject(userId).next(false);
-      }
+    return await user.unlock({
+      ...request,
+      email,
+      kdfParams: kdfConfig.toSdkConfig(),
+      upgradeToken: v2UpgradeToken ?? undefined,
     });
-
-    if (unlocked == null) {
-      throw new Error(`Failed to unlock the SDK client for user (${userId})`);
-    }
-    return unlocked;
   }
 
   /**
-   * Clears the keys of the user's live client. The client instance is kept, so a later
+   * Clears the keys of the user's long-lived client. The client instance is kept, so a later
    * {@link unlock} unlocks the same instance.
    *
    * Never rejects: the lock service wipes the rest of the user's decrypted state after this
    * resolves, and a rejection would leave the vault unlocked.
    */
   async lock(userId: UserId): Promise<void> {
-    if (!(await this.longLivedEnabled(userId))) {
-      return;
-    }
-
-    this.cryptoReadySubject(userId).next(false);
-    try {
-      await this.withClient(userId, (client) => client.unlock().lock());
-    } catch (e) {
-      this.logService.error(`Failed to lock the SDK client for user (${userId})`, e);
-    }
+    await this.users$.value.get(userId)?.lock();
   }
 
-  /**
-   * Returns void: the logout service does not await it, so the flag is resolved in a `.then`.
-   */
   logout(userId: UserId): void {
-    void this.longLivedEnabled(userId).then((longLived) => {
-      if (longLived) {
-        this.removeClient(userId);
-      }
-    });
+    this.removeUser(userId);
   }
 
-  /** Ungated: there is no live client to update on the reactive path, so `withClient` no-ops. */
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {
-    await this.withClient(userId, (client) => client.platform().load_flags(flags));
+    await this.users$.value.get(userId)?.setFlags(flags);
   }
 
   /**
-   * The completion point of every unlock: once the keys are applied, the client is ready.
-   *
-   * Fails closed: if the keys cannot be applied to a client that is not ready yet, the client is
-   * locked, so the unlock ends in a lock rather than an unlocked user whose client never becomes
-   * ready. A failure on a client that is already ready leaves it as it is.
+   * The completion point of every unlock: once the keys are applied, the client is ready. See
+   * {@link UserClient.setOrgKeys} for the states it applies in and how it fails closed.
    */
   async setOrgKeys(
     userId: UserId,
     orgKeys: Record<OrganizationId, UnsignedSharedKey>,
   ): Promise<void> {
-    if (!(await this.longLivedEnabled(userId))) {
-      return;
-    }
-
-    await this.withClient(userId, async (client) => {
-      const ready = this.cryptoReadySubject(userId);
-      try {
-        await client.crypto().initialize_org_crypto({
-          organizationKeys: new Map(Object.entries(orgKeys).map(([k, v]) => [asUuid(k), v])),
-        });
-      } catch (e) {
-        if (!ready.value) {
-          try {
-            await client.unlock().lock();
-          } catch (lockError) {
-            this.logService.error(`Failed to lock the SDK client for user (${userId})`, lockError);
-          }
-        }
-        throw e;
-      }
-      ready.next(true);
-    });
+    await this.users$.value.get(userId)?.setOrgKeys(orgKeys);
   }
 
   /**
    * Whether the user is on the long-lived client path. A failed flag lookup lands on the
-   * reactive path.
+   * short-lived path.
    */
   protected longLivedEnabled(userId: UserId): Promise<boolean> {
-    let enabled = this.enabled.get(userId);
+    let enabled = this.longLivedFlags.get(userId);
     if (enabled == null) {
       enabled = firstValueFrom(
         defer(() =>
@@ -321,98 +286,76 @@ export class DefaultSdkService implements SdkService {
           ),
         ),
       ).catch(() => false);
-      this.enabled.set(userId, enabled);
+      this.longLivedFlags.set(userId, enabled);
     }
     return enabled;
   }
 
   /**
-   * Starts from false and outlives the client, so a user who logs in again starts not ready.
+   * Follows the access token of one account for the life of the service. While the token exists
+   * (logged in), a user on the long-lived path has a {@link UserClient}, and when it disappears
+   * the object is disposed. The token also covers logouts that do not call {@link logout}.
    */
-  private cryptoReadySubject(userId: UserId): BehaviorSubject<boolean> {
-    let subject = this.readySubjects.get(userId);
-    if (subject == null) {
-      subject = new BehaviorSubject(false);
-      this.readySubjects.set(userId, subject);
-    }
-    return subject;
-  }
-
-  /**
-   * Follows the access token of one account for the life of the service: while the token exists
-   * (logged in), a long-lived user has a client, and when it disappears the client is removed. The
-   * token is also what covers logouts that do not call {@link logout}.
-   */
-  private userLifecycle$(userId: UserId): Observable<never> {
-    return this.loggedIn$(userId).pipe(
-      switchMap((loggedIn) => {
-        if (!loggedIn) {
-          // Only a long-lived user ever has a client, so this is inert on the reactive path.
-          this.removeClient(userId);
-          return EMPTY;
+  private followAccessToken(userId: UserId): void {
+    let loggedIn = false;
+    this.loggedIn$(userId).subscribe({
+      next: (hasToken) => {
+        loggedIn = hasToken;
+        if (!hasToken) {
+          this.removeUser(userId);
+          return;
         }
-        return defer(() => this.longLivedEnabled(userId)).pipe(
-          switchMap((longLived) => (longLived ? this.clientLifetime$(userId) : EMPTY)),
-        );
-      }),
-      catchError((e: unknown) => {
-        this.logService.error(`Failed to watch the access token of user (${userId})`, e);
-        return EMPTY;
-      }),
-    );
-  }
-
-  /**
-   * Builds the user's token-only client and publishes it, or publishes the build failure. Never
-   * emits or completes on its own.
-   *
-   * Unsubscribing removes what it published. A client that finishes building after the
-   * unsubscribe is freed without being published.
-   */
-  private clientLifetime$(userId: UserId): Observable<never> {
-    return new Observable<never>(() => {
-      let closed = false;
-      let published: LiveClient | undefined;
-
-      this.buildTokenOnlyClient(userId).then(
-        (client) => {
-          if (closed) {
-            client.free();
-            return;
+        void this.longLivedEnabled(userId).then((longLived) => {
+          // The token can disappear while the flag is read.
+          if (longLived && loggedIn) {
+            this.addUser(userId);
           }
-          published = new Rc(client);
-          this.publish(userId, published);
-        },
-        (e: unknown) => {
-          if (closed) {
-            return;
-          }
-          this.logService.error(`Failed to create the SDK client for user (${userId})`, e);
-          published = new ClientBuildFailure(e);
-          this.publish(userId, published);
-        },
-      );
-
-      return () => {
-        closed = true;
-        if (published != null && this.clients$.value[userId] === published) {
-          this.publish(userId, undefined);
-        }
-      };
+        });
+      },
+      error: (e: unknown) =>
+        this.logService.error(`Failed to watch the access token of user (${userId})`, e),
     });
+  }
+
+  private addUser(userId: UserId): void {
+    if (this.users$.value.has(userId)) {
+      return;
+    }
+    const user = new UserClient(userId, () => this.createLockedClient(userId), this.logService);
+    this.users$.next(new Map(this.users$.value).set(userId, user));
+  }
+
+  /** Removes the user's object before disposing it, so its `userClient$` completes first. */
+  private removeUser(userId: UserId): void {
+    const user = this.users$.value.get(userId);
+    if (user == null) {
+      return;
+    }
+    const users = new Map(this.users$.value);
+    users.delete(userId);
+    this.users$.next(users);
+    user.dispose();
+  }
+
+  /**
+   * Emits the user's {@link UserClient} and completes. The object is added shortly after the
+   * access token appears, so a user with a token waits for it. Errors with
+   * {@link UserNotLoggedInError} if the user has no token, or loses it first.
+   */
+  private waitForUser$(userId: UserId): Observable<UserClient> {
+    return combineLatest([this.loggedIn$(userId), this.users$]).pipe(
+      takeWhile(([loggedIn]) => loggedIn),
+      map(([, users]) => users.get(userId)),
+      filter((user): user is UserClient => user != null),
+      take(1),
+      throwIfEmpty(() => new UserNotLoggedInError(userId)),
+    );
   }
 
   private loggedIn$(userId: UserId): Observable<boolean> {
     return defer(() => this.tokenServiceProvider().hasAccessToken$(userId)).pipe(
       distinctUntilChanged(),
     );
-  }
-
-  private removeClient(userId: UserId): void {
-    this.cryptoReadySubject(userId).next(false);
-    if (this.clients$.value[userId] != null) {
-      this.publish(userId, undefined);
-    }
   }
 
   private legacyUserClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
@@ -429,51 +372,8 @@ export class DefaultSdkService implements SdkService {
     );
   }
 
-  /**
-   * Waits while the client is being built, errors with {@link UserNotLoggedInError} when the user
-   * has no access token, and completes when the token is removed (logout). Unsubscribing never
-   * disposes the client.
-   */
-  private longLivedUserClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
-    return this.liveClient$(userId).pipe(
-      filter((client): client is Rc<PasswordManagerClient> => client instanceof Rc),
-      distinctUntilChanged(),
-      throwIfEmpty(() => new UserNotLoggedInError(userId)),
-    );
-  }
-
-  /**
-   * Resolves with the user's client once it is built, and rejects with the build's error if the
-   * build failed, or with {@link UserNotLoggedInError} if the user is or becomes logged out first.
-   */
-  private liveClient(userId: UserId): Promise<Rc<PasswordManagerClient>> {
-    return firstValueFrom(
-      this.liveClient$(userId).pipe(
-        map((client) => {
-          if (client instanceof ClientBuildFailure) {
-            throw client.error;
-          }
-          return client;
-        }),
-        throwIfEmpty(() => new UserNotLoggedInError(userId)),
-      ),
-    );
-  }
-
-  /** The user's published client or build failure, completing when the user has no access token. */
-  private liveClient$(userId: UserId): Observable<LiveClient> {
-    return combineLatest([this.loggedIn$(userId), this.clients$]).pipe(
-      takeWhile(([loggedIn]) => loggedIn, false),
-      map(([, clients]) => clients[userId]),
-      filter(
-        (client): client is LiveClient =>
-          client != null && !(client instanceof Rc && client.isMarkedForDisposal),
-      ),
-    );
-  }
-
-  /** Builds a client that can make authenticated requests but holds no keys. */
-  private async buildTokenOnlyClient(userId: UserId): Promise<PasswordManagerClient> {
+  /** Creates a client that can make authenticated requests but holds no keys. */
+  private async createLockedClient(userId: UserId): Promise<PasswordManagerClient> {
     await SdkLoadService.Ready;
     const env = await firstValueFrom(this.environmentService.getEnvironment$(userId));
     const settings = await this.toSettings(env);
@@ -490,54 +390,6 @@ export class DefaultSdkService implements SdkService {
       throw e;
     }
     return client;
-  }
-
-  /**
-   * Unlocks `client` with the request. A client that already holds a user key keeps it, whichever
-   * key that is.
-   *
-   * @returns Whether the client already held a user key
-   */
-  private async unlockClient(
-    client: PasswordManagerClient,
-    request: InitUserCryptoRequest,
-  ): Promise<boolean> {
-    try {
-      await client.unlock().unlock({ legacy: request });
-      return false;
-    } catch (e) {
-      if (isUnlockError(e) && e.variant === "AlreadyUnlocked") {
-        return true;
-      }
-      throw e;
-    }
-  }
-
-  /**
-   * Runs `fn` with the user's live client, if there is one.
-   *
-   * @returns The client `fn` ran with, or `undefined` if the user has no live client
-   */
-  private async withClient(
-    userId: UserId,
-    fn: (client: PasswordManagerClient) => Promise<void>,
-  ): Promise<Rc<PasswordManagerClient> | undefined> {
-    const rc = this.clients$.value[userId];
-    if (!(rc instanceof Rc) || rc.isMarkedForDisposal) {
-      return undefined;
-    }
-
-    using ref = rc.take();
-    await fn(ref.value);
-    return rc;
-  }
-
-  private publish(userId: UserId, client: LiveClient | undefined) {
-    const previous = this.clients$.value[userId];
-    this.clients$.next({ ...this.clients$.value, [userId]: client });
-    if (previous instanceof Rc) {
-      previous.markForDisposal();
-    }
   }
 
   /**

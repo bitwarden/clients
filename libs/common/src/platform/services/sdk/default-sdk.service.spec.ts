@@ -407,7 +407,7 @@ describe("DefaultSdkService", () => {
       sdkClientFactory.createSdkClient.mockResolvedValue(mockClient);
     });
 
-    /** Lets the accounts subscription and the client build settle. */
+    /** Lets the accounts subscription and the client creation settle. */
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
     async function startUnlocked(): Promise<void> {
@@ -422,7 +422,7 @@ describe("DefaultSdkService", () => {
     });
 
     describe("userClient$", () => {
-      it("creates a token-only client for a logged-in account without unlocking it", async () => {
+      it("creates a locked client for a logged-in account without unlocking it", async () => {
         service = createService();
 
         const rc = await firstValueFrom(service.userClient$(userId));
@@ -433,7 +433,7 @@ describe("DefaultSdkService", () => {
         expect(unlockClient.unlock).not.toHaveBeenCalled();
       });
 
-      it("registers the state bridge on the token-only client", async () => {
+      it("registers the state bridge on the locked client", async () => {
         service = createService();
         await settle();
 
@@ -471,7 +471,7 @@ describe("DefaultSdkService", () => {
         }
       });
 
-      it("dedupes concurrent builds for the same user", async () => {
+      it("creates one client for concurrent operations on the same user", async () => {
         service = createService();
 
         await Promise.all([
@@ -482,7 +482,7 @@ describe("DefaultSdkService", () => {
         expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
       });
 
-      it("waits without emitting or erroring while the client is being built", async () => {
+      it("waits without emitting or erroring while the client is being created", async () => {
         let resolveClient!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValue(
           new Promise((resolve) => (resolveClient = resolve)),
@@ -568,6 +568,15 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.userClient$(userId))).resolves.toBeDefined();
       });
 
+      it("keeps no per-user client state after logout", async () => {
+        await startUnlocked();
+
+        service.logout(userId);
+        await logOut();
+
+        expect(service["users$"].value.size).toBe(0);
+      });
+
       it("creates a fresh client when the user logs in again after a logout", async () => {
         service = createService();
         await settle();
@@ -585,7 +594,7 @@ describe("DefaultSdkService", () => {
         expect(mockClient.free).toHaveBeenCalledTimes(1);
       });
 
-      it("disposes a client that finishes building after its token was removed, and never publishes it", async () => {
+      it("frees a client that finishes creating after its token was removed, and never emits it", async () => {
         let resolveClient!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValue(
           new Promise((resolve) => (resolveClient = resolve)),
@@ -604,7 +613,7 @@ describe("DefaultSdkService", () => {
         expect(next).not.toHaveBeenCalled();
       });
 
-      it("disposes a client that finishes building after its user logged out, and never publishes it", async () => {
+      it("frees a client that finishes creating after its user logged out, and never emits it", async () => {
         let resolveClient!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValue(
           new Promise((resolve) => (resolveClient = resolve)),
@@ -623,7 +632,7 @@ describe("DefaultSdkService", () => {
         expect(next).not.toHaveBeenCalled();
       });
 
-      it("publishes only the build of the latest login when an earlier build finishes late", async () => {
+      it("emits only the client of the latest login when an earlier creation finishes late", async () => {
         let resolveStale!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValueOnce(
           new Promise((resolve) => (resolveStale = resolve)),
@@ -647,7 +656,7 @@ describe("DefaultSdkService", () => {
     });
 
     describe("unlock", () => {
-      it("returns the live client it unlocked", async () => {
+      it("returns the long-lived client it unlocked", async () => {
         service = createService();
 
         const rc = await service.unlock(userId, unlockRequest);
@@ -655,7 +664,7 @@ describe("DefaultSdkService", () => {
         expect(rc).toBe(await firstValueFrom(service.userClient$(userId)));
       });
 
-      it("keeps the live client when a reference taken from the returned client is disposed", async () => {
+      it("keeps the long-lived client when a reference taken from the returned client is disposed", async () => {
         service = createService();
 
         const rc = await service.unlock(userId, unlockRequest);
@@ -722,7 +731,7 @@ describe("DefaultSdkService", () => {
         expect(unlockClient.lock).not.toHaveBeenCalled();
       });
 
-      it("waits for the client being built, then unlocks it", async () => {
+      it("waits for the client being created, then unlocks it", async () => {
         let resolveClient!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValue(
           new Promise((resolve) => (resolveClient = resolve)),
@@ -747,7 +756,7 @@ describe("DefaultSdkService", () => {
         expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
       });
 
-      it("rejects with UserNotLoggedInError when the token is removed while the client builds", async () => {
+      it("rejects with UserNotLoggedInError when the token is removed while the client is created", async () => {
         sdkClientFactory.createSdkClient.mockReturnValue(new Promise(() => {}));
         service = createService();
         await settle();
@@ -760,10 +769,13 @@ describe("DefaultSdkService", () => {
         await unlock;
       });
 
-      it("builds the client again when the user logs in after a failed build", async () => {
-        sdkClientFactory.createSdkClient.mockRejectedValueOnce(new Error("build failed"));
+      it("creates the client again when the user logs in after a failed creation", async () => {
+        const creationError = new Error("creation failed");
+        sdkClientFactory.createSdkClient.mockRejectedValueOnce(creationError);
         service = createService();
-        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("build failed");
+        await expect(service.unlock(userId, unlockRequest)).rejects.toMatchObject({
+          cause: creationError,
+        });
 
         await logOut();
         hasAccessToken$.next(true);
@@ -772,20 +784,52 @@ describe("DefaultSdkService", () => {
         expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(2);
       });
 
-      it("rejects when the client cannot be built", async () => {
-        sdkClientFactory.createSdkClient.mockRejectedValue(new Error("build failed"));
+      it("rejects with an error that names the creation and keeps its cause when the client cannot be created", async () => {
+        const creationError = new Error("creation failed");
+        sdkClientFactory.createSdkClient.mockRejectedValue(creationError);
         service = createService();
 
-        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("build failed");
+        await expect(service.unlock(userId, unlockRequest)).rejects.toMatchObject({
+          message: `Failed to create the SDK client for user (${userId})`,
+          cause: creationError,
+        });
+        expect(logService.error).toHaveBeenCalledWith(
+          `Failed to create the SDK client for user (${userId})`,
+          creationError,
+        );
       });
 
+      it.each([
+        ["email", () => accounts$.next({})],
+        [
+          "KDF config",
+          () => kdfConfigService.getKdfConfig$.calledWith(userId).mockReturnValue(of(null)),
+        ],
+      ])(
+        "rejects and logs which value is missing when the account has no %s",
+        async (missing, unset) => {
+          service = createService();
+          await settle();
+          unset();
+          const message = `Failed to unlock the SDK client for user (${userId}): the account has no ${missing}`;
+
+          await expect(service.unlock(userId, unlockRequest)).rejects.toThrow(message);
+
+          expect(logService.error).toHaveBeenCalledWith(message);
+          expect(unlockClient.unlock).not.toHaveBeenCalled();
+        },
+      );
+
       it("frees a client whose initialization fails, and rejects", async () => {
+        const initError = new Error("init failed");
         jest.mocked(mockClient.km_state_bridge().register_bridge_impl).mockImplementation(() => {
-          throw new Error("init failed");
+          throw initError;
         });
         service = createService();
 
-        await expect(service.unlock(userId, unlockRequest)).rejects.toThrow("init failed");
+        await expect(service.unlock(userId, unlockRequest)).rejects.toMatchObject({
+          cause: initError,
+        });
         expect(mockClient.free).toHaveBeenCalled();
       });
     });
@@ -821,7 +865,7 @@ describe("DefaultSdkService", () => {
     });
 
     describe("setFlags", () => {
-      it("loads the flags into the live client", async () => {
+      it("loads the flags into the long-lived client", async () => {
         service = createService();
         await settle();
         const flags = new Map([["flag", true]]);
@@ -833,7 +877,7 @@ describe("DefaultSdkService", () => {
     });
 
     describe("cryptoReady$", () => {
-      it("is false for a token-only client", async () => {
+      it("is false for a locked client", async () => {
         service = createService();
         await settle();
 
@@ -897,15 +941,25 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
-      it("becomes false when a ready client is unlocked afresh", async () => {
+      it("becomes false when unlocking a ready client sets a fresh user key", async () => {
         await startUnlocked();
-        await service.lock(userId);
-        await service.setOrgKeys(userId, {});
+        unlockClient.unlock.mockResolvedValueOnce(undefined);
         const tracker = new ObservableTracker(service.cryptoReady$(userId));
 
         await service.unlock(userId, unlockRequest);
 
         expect(tracker.emissions).toEqual([true, false]);
+      });
+
+      it("stays false when a lock lands between unlock and applying no organization keys", async () => {
+        service = createService();
+        await service.unlock(userId, unlockRequest);
+        await service.lock(userId);
+
+        await service.setOrgKeys(userId, {});
+
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
       });
 
       it("becomes false on lock", async () => {
@@ -925,20 +979,39 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
-      it("applies organization keys to a locked client and rejects with the SDK's error", async () => {
+      it("ignores organization keys pushed to a locked client", async () => {
         service = createService();
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
-        const error = new Error("missing private key");
-        crypto.initialize_org_crypto.mockRejectedValue(error);
 
         await expect(
           service.setOrgKeys(userId, {
             [Utils.newGuid() as OrganizationId]: "2.org-key" as UnsignedSharedKey,
           }),
-        ).rejects.toBe(error);
+        ).resolves.toBeUndefined();
 
+        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+      });
+
+      it("emits false on logout, then the readiness of the fresh client after the next login", async () => {
+        await startUnlocked();
+        const tracker = new ObservableTracker(service.cryptoReady$(userId));
+        await tracker.pauseUntilReceived(1);
+        service.logout(userId);
+        await logOut();
+        const secondClient = createMockClient();
+        sdkClientFactory.createSdkClient.mockResolvedValue(secondClient);
+
+        hasAccessToken$.next(true);
+        await settle();
+        await service.unlock(userId, unlockRequest);
+        await service.setOrgKeys(userId, {});
+
+        expect(tracker.emissions).toEqual([true, false, true]);
+        const rc = await firstValueFrom(service.userClient$(userId));
+        using ref = rc.take();
+        expect(ref.value).toBe(secondClient);
       });
 
       it("stays false when there is no client to apply the organization keys to", async () => {
