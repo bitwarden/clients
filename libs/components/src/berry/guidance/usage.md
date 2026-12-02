@@ -10,8 +10,8 @@ navigation item, button or icon button. For a text label, use a
 - **Count**: a number for several new notifications. A count berry with no value, or a value of 0,
   isn't shown.
 
-[confirm: the variants (`primary`, `subtle`, `success`, `warning`, `danger`, `accentPrimary`,
-`contrast`) have no guidance. When should each be used?]
+Use the default variant (`primary`) unless the scenario or design guidance calls for another, such
+as `danger` for something that needs attention.
 
 ### Large counts
 

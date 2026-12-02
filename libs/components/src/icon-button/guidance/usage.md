@@ -15,8 +15,9 @@ Pick the type by the action's meaning. Most types come in a solid, `Outline` and
 solid draws the most attention and ghost the least.
 
 - **`primary`**: the highest-emphasis action on a page or in a section. Use sparingly.
-- **`secondary`**: standard actions on main backgrounds. [confirm: the default is `primaryGhost`, not
-  `secondary`. Which type should consumers reach for first?]
+- **`primaryGhost`**: the default, and the type for most icon buttons. Use another type only when
+  the scenario or design guidance calls for it.
+- **`secondary`**: standard actions on main backgrounds.
 - **`subtle`**: lower-emphasis, supporting actions.
 - **`danger`**: destructive actions such as delete or remove, commonly at the bottom right of a
   dialog.
@@ -26,8 +27,8 @@ solid draws the most attention and ghost the least.
 
 Use `side-nav` for icon buttons on the side nav's background, such as the nav toggle and a nav
 group's expand button. `unstyled` drops all color styles; only the close button in
-`bit-nav-section-empty` uses it. [confirm: `accentPrimary` has no icon-button usages yet. When should
-it be used?]
+`bit-nav-section-empty` uses it. `accentPrimary` is also available when the scenario or design
+guidance calls for it.
 
 ### Sizes
 

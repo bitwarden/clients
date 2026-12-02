@@ -17,6 +17,5 @@ else when:
 
 ### Variants
 
-[confirm: when to use each of `primary`, `subtle`, `success`, `warning`, `danger` and `contrast`.
-Likely: `primary` by default, `contrast` on dark backgrounds, and the status colors only when the
-loading relates to that status.]
+Use the default (`primary`) unless the scenario or design guidance calls for another variant, such
+as `contrast` on a dark background.
