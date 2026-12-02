@@ -3,11 +3,13 @@ import { of } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { ConnectedAppType as SdkConnectedAppType } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { UserId } from "../../../types/guid";
 import { UserKey } from "../../../types/key";
+import { ConnectedAppType } from "../models/connected-app-type";
 import { ConnectedAppData } from "../models/data/connected-app.data";
 
 import { ConnectedAppStateProvider } from "./connected-app-state.provider.abstraction";
@@ -20,16 +22,16 @@ describe("ConnectedAppService", () => {
   let stateProvider: ReturnType<typeof mock<ConnectedAppStateProvider>>;
   let sut: ConnectedAppService;
 
-  // Fake SDK connected-apps crypto client. The real methods are synchronous and operate on the
-  // user key loaded in the SDK key store; here we just stub their string-in/string-out behaviour.
+  // Fake SDK connected-apps client. CRUD methods are async; the crypto helpers are synchronous.
   const connectedAppsClient = {
-    seal_secret: jest.fn<string, [string]>(),
+    create: jest.fn(),
+    delete: jest.fn(),
+    update_name: jest.fn(),
     unseal_secret: jest.fn<string, [string]>(),
     rewrap_secret: jest.fn<string, [string, Uint8Array]>(),
     [Symbol.dispose]: jest.fn(),
   };
 
-  const userKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
   const newUserKey = new SymmetricCryptoKey(new Uint8Array(64).fill(1)) as UserKey;
 
   function mockUnlockedSdk() {
@@ -41,6 +43,7 @@ describe("ConnectedAppService", () => {
   function data(id: string): ConnectedAppData {
     const d = new ConnectedAppData();
     d.id = id;
+    d.type = ConnectedAppType.AgentAccess;
     d.partnerClientId = "partner.acme";
     d.name = "Acme Bot";
     d.key = "sealed-blob";
@@ -61,43 +64,65 @@ describe("ConnectedAppService", () => {
     sut = new ConnectedAppService(sdkService, i18nService, stateProvider);
   });
 
-  describe("encrypt", () => {
-    it("seals the plaintext PSK via the SDK", async () => {
-      connectedAppsClient.seal_secret.mockReturnValue("sealed-psk");
+  describe("create", () => {
+    it("delegates to the SDK and returns the stored record plus the PSK", async () => {
+      connectedAppsClient.create.mockResolvedValue({
+        connected_app: {
+          id: "new-id",
+          type: SdkConnectedAppType.AgentAccess,
+          partnerClientId: "partner.acme",
+          name: "Acme Bot",
+          protectedData: "sealed-blob",
+          creationDate: "2024-01-01T00:00:00.000Z",
+          revisionDate: "2024-01-01T00:00:00.000Z",
+          revokedDate: undefined,
+        },
+        psk: "plaintext-psk",
+      });
 
-      const connection = await sut.encrypt("partner.acme", "Acme Bot", "plaintext-psk", userId);
+      const result = await sut.create(
+        ConnectedAppType.AgentAccess,
+        "partner.acme",
+        "Acme Bot",
+        userId,
+      );
 
-      expect(connectedAppsClient.seal_secret).toHaveBeenCalledWith("plaintext-psk");
-      expect(connection.partnerClientId).toBe("partner.acme");
-      expect(connection.name).toBe("Acme Bot");
-      expect(connection.key).toBe("sealed-psk");
+      expect(connectedAppsClient.create).toHaveBeenCalledWith({
+        type: SdkConnectedAppType.AgentAccess,
+        partnerClientId: "partner.acme",
+        name: "Acme Bot",
+      });
+      expect(result.psk).toBe("plaintext-psk");
+      expect(result.connectedApp.id).toBe("new-id");
+      expect(result.connectedApp.key).toBe("sealed-blob");
     });
 
     it("throws when the SDK is unavailable", async () => {
       sdkService.userClient$.mockReturnValue(of(null) as never);
 
-      await expect(sut.encrypt("partner.acme", "Acme Bot", "psk", userId)).rejects.toThrow();
+      await expect(
+        sut.create(ConnectedAppType.AgentAccess, "partner.acme", "Acme Bot", userId),
+      ).rejects.toThrow();
     });
   });
 
-  describe("replace/upsert/delete", () => {
+  describe("revoke", () => {
+    it("delegates deletion to the SDK", async () => {
+      connectedAppsClient.delete.mockResolvedValue(undefined);
+
+      await sut.revoke("some-id", userId);
+
+      expect(connectedAppsClient.delete).toHaveBeenCalledWith("some-id");
+    });
+  });
+
+  describe("state mutations (sync)", () => {
     it("replace writes the record to state", async () => {
       const record = { a: data("a") };
 
       await sut.replace(record, userId);
 
       expect(stateProvider.setEncryptedConnectedApps).toHaveBeenCalledWith(record, userId);
-    });
-
-    it("upsert merges into existing state", async () => {
-      stateProvider.getEncryptedConnectedApps.mockResolvedValue([userId, { a: data("a") }]);
-
-      await sut.upsert(data("b"));
-
-      expect(stateProvider.setEncryptedConnectedApps).toHaveBeenCalledWith(
-        expect.objectContaining({ a: expect.anything(), b: expect.anything() }),
-        userId,
-      );
     });
 
     it("delete removes the id from state", async () => {
@@ -120,7 +145,7 @@ describe("ConnectedAppService", () => {
       sut = new ConnectedAppService(sdkService, i18nService, stateProvider);
       connectedAppsClient.rewrap_secret.mockReturnValue("rewrapped-blob");
 
-      const rotated = await sut.getRotatedData(userKey, newUserKey, userId);
+      const rotated = await sut.getRotatedData(newUserKey, newUserKey, userId);
 
       expect(connectedAppsClient.rewrap_secret).toHaveBeenCalledWith(
         "sealed-blob",
@@ -133,7 +158,7 @@ describe("ConnectedAppService", () => {
 
     it("throws when the new user key is missing", async () => {
       await expect(
-        sut.getRotatedData(userKey, null as unknown as UserKey, userId),
+        sut.getRotatedData(newUserKey, null as unknown as UserKey, userId),
       ).rejects.toThrow();
     });
   });

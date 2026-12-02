@@ -6,9 +6,7 @@ import { firstValueFrom } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { AgentAccessPskGenerator } from "@bitwarden/common/tools/connected-app/abstractions/agent-access-psk-generator.abstraction";
-import { ConnectedAppRequest } from "@bitwarden/common/tools/connected-app/models/request/connected-app.request";
-import { ConnectedAppApiService } from "@bitwarden/common/tools/connected-app/services/connected-app-api.service.abstraction";
+import { ConnectedAppType } from "@bitwarden/common/tools/connected-app/models/connected-app-type";
 import { ConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
 import { ToastService } from "@bitwarden/components";
 
@@ -55,9 +53,7 @@ export class OAuthAuthorizeComponent implements OnInit {
     private router: Router,
     private brokerApiService: OAuthBrokerApiService,
     private brokerStateService: OAuthBrokerStateService,
-    private pskGenerator: AgentAccessPskGenerator,
     private connectedAppService: ConnectedAppService,
-    private connectedAppApiService: ConnectedAppApiService,
     private accountService: AccountService,
     private i18nService: I18nService,
     private toastService: ToastService,
@@ -114,25 +110,21 @@ export class OAuthAuthorizeComponent implements OnInit {
     this.submitting = true;
     // Id of the connection once it has been persisted, so a later failure can roll it back.
     let createdConnectionId: string | undefined;
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     try {
-      const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-
       // Record consent first (mints a single-use token). This persists nothing, so an auth failure
       // here cannot orphan a connection. No PSK is sent.
       const { token } = await this.brokerApiService.postConsent(this.returnUrl);
 
-      // Generate the PSK (plaintext stays client-side) and store it user-key-encrypted (ciphertext
-      // only) under the name the user chose.
-      const psk = await this.pskGenerator.generate();
-      const connection = await this.connectedAppService.encrypt(
+      // The SDK generates the PSK (plaintext stays client-side), seals it under the user key, and
+      // stores the ciphertext via `POST /connected-apps` under the name the user chose.
+      const { connectedApp, psk } = await this.connectedAppService.create(
+        ConnectedAppType.AgentAccess,
         this.context.clientId,
         this.nameControl.value,
-        psk,
         userId,
       );
-      createdConnectionId = (
-        await this.connectedAppApiService.post(new ConnectedAppRequest(connection))
-      ).id;
+      createdConnectionId = connectedApp.id;
 
       // Hand the plaintext PSK (and the agent's loopback, when the server provides it) to the
       // completion connector; survives the navigation via sessionStorage.
@@ -149,7 +141,7 @@ export class OAuthAuthorizeComponent implements OnInit {
       // cannot leave an orphaned or duplicate connection behind.
       if (createdConnectionId != null) {
         try {
-          await this.connectedAppApiService.delete(createdConnectionId);
+          await this.connectedAppService.revoke(createdConnectionId, userId);
         } catch {
           // Best-effort rollback; surface the original failure regardless.
         }

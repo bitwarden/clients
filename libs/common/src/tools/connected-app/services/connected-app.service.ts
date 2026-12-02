@@ -12,6 +12,7 @@ import { UserKey } from "../../../types/key";
 import { ConnectedAppType } from "../models/connected-app-type";
 import { ConnectedAppData } from "../models/data/connected-app.data";
 import { ConnectedApp } from "../models/domain/connected-app";
+import { ConnectedAppRecordMapper, TYPE_TO_SDK } from "../models/domain/connected-app-sdk-mapper";
 import { ConnectedAppWithIdRequest } from "../models/request/connected-app-with-id.request";
 import { ConnectedAppView } from "../models/view/connected-app.view";
 
@@ -19,12 +20,16 @@ import { ConnectedAppStateProvider } from "./connected-app-state.provider.abstra
 import { InternalConnectedAppService as InternalConnectedAppServiceAbstraction } from "./connected-app.service.abstraction";
 
 /**
- * Manages the user's agent connections. The agent-access PSK crypto (sealing, opening, and
- * re-wrapping for key rotation) is delegated to the SDK's connected-apps client, which wraps the
- * PSK in a `DataEnvelope` under the user key. This service owns the server API and local state; the
- * SDK owns the cryptography.
+ * Manages the user's agent connections. Server operations (create/revoke/rename) are delegated to
+ * the SDK's connected-apps client, which generates and seals the PSK, calls the server, and persists
+ * to the SDK repository — bridged to this client's `CONNECTED_APP_USER_ENCRYPTED` state via
+ * {@link ConnectedAppRecordMapper}. The remaining crypto (opening sealed PSKs for views, re-wrapping
+ * for key rotation) is also delegated to the SDK. This service owns only the reactive state
+ * projection and the rotation data-provider contract.
  */
 export class ConnectedAppService implements InternalConnectedAppServiceAbstraction {
+  private readonly mapper = new ConnectedAppRecordMapper();
+
   connectedApps$: Observable<ConnectedApp[]> = this.stateProvider.encryptedState$.pipe(
     map(([, record]) => Object.values(record ?? {}).map((data) => new ConnectedApp(data))),
   );
@@ -44,24 +49,36 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
     private stateProvider: ConnectedAppStateProvider,
   ) {}
 
-  async encrypt(
+  /**
+   * Creates a connected app on the server via the SDK: a fresh PSK is generated and sealed, the
+   * record is persisted (and mirrored into local state), and the one-time plaintext PSK is returned
+   * for the agent hand-off. The PSK is Protected Data — never persist or log it.
+   */
+  async create(
+    type: ConnectedAppType,
     partnerClientId: string,
     name: string,
-    plaintextPsk: string,
     userId: UserId,
-  ): Promise<ConnectedApp> {
-    if (!userId) {
-      throw new Error("User ID is required to encrypt an agent connection.");
-    }
+  ): Promise<{ connectedApp: ConnectedApp; psk: string }> {
+    const result = await this.withConnectedAppsAsync(userId, (client) =>
+      client.create({ type: TYPE_TO_SDK[type], partnerClientId, name }),
+    );
 
-    const key = await this.withConnectedApps(userId, (client) => client.seal_secret(plaintextPsk));
+    const connectedApp = new ConnectedApp(this.mapper.fromSdk(result.connected_app));
+    return { connectedApp, psk: result.psk };
+  }
 
-    const connection = new ConnectedApp();
-    connection.type = ConnectedAppType.AgentAccess;
-    connection.partnerClientId = partnerClientId;
-    connection.name = name;
-    connection.key = key;
-    return connection;
+  /**
+   * Revokes a connected app on the server via the SDK (which also revokes its OAuth consent grant)
+   * and removes it from local state.
+   */
+  async revoke(id: string, userId: UserId): Promise<void> {
+    await this.withConnectedAppsAsync(userId, (client) => client.delete(id));
+  }
+
+  /** Renames a connected app on the server via the SDK; local state refreshes via the repository. */
+  async updateName(id: string, name: string, userId: UserId): Promise<void> {
+    await this.withConnectedAppsAsync(userId, (client) => client.update_name(id, name));
   }
 
   async upsert(connection: ConnectedAppData | ConnectedAppData[]): Promise<void> {
@@ -108,8 +125,7 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
     }
 
     // The SDK re-wraps from the client's current (pre-rotation) user key to the new one, which it
-    // imports from the encoded bytes. `originalUserKey` is validated above but the SDK sources the
-    // old key from its own unlocked key store.
+    // imports from the encoded bytes.
     const newUserKeyBytes = newUserKey.toEncoded();
     return this.withConnectedApps(userId, (client) =>
       connections.map((connection) => {
@@ -147,8 +163,8 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
   }
 
   /**
-   * Runs {@link fn} against the user's SDK connected-apps client. The crypto methods are synchronous
-   * and use the user key loaded in the SDK's key store, so the client must be unlocked.
+   * Runs a synchronous {@link fn} against the user's SDK connected-apps client (for the crypto
+   * helpers, which use the user key loaded in the SDK key store).
    */
   private withConnectedApps<T>(userId: UserId, fn: (client: ConnectedAppsClient) => T): Promise<T> {
     return firstValueFrom(
@@ -160,6 +176,28 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
           using ref = sdk.take();
           using client = ref.value.connected_apps();
           return fn(client);
+        }),
+      ),
+    );
+  }
+
+  /**
+   * Runs an asynchronous {@link fn} against the user's SDK connected-apps client (for the
+   * server-backed CRUD methods). The client stays alive across the awaited call.
+   */
+  private withConnectedAppsAsync<T>(
+    userId: UserId,
+    fn: (client: ConnectedAppsClient) => Promise<T>,
+  ): Promise<T> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        concatMap(async (sdk) => {
+          if (!sdk) {
+            throw new Error("SDK not available for connected-app operations.");
+          }
+          using ref = sdk.take();
+          using client = ref.value.connected_apps();
+          return await fn(client);
         }),
       ),
     );

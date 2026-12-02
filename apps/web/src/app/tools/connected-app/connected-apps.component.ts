@@ -1,10 +1,11 @@
 import { Component } from "@angular/core";
-import { Observable } from "rxjs";
+import { Observable, firstValueFrom } from "rxjs";
 
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ConnectedAppView } from "@bitwarden/common/tools/connected-app/models/view/connected-app.view";
-import { ConnectedAppApiService } from "@bitwarden/common/tools/connected-app/services/connected-app-api.service.abstraction";
-import { InternalConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
+import { ConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
 import { DialogService, ToastService } from "@bitwarden/components";
 
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -26,8 +27,8 @@ export class ConnectedAppsComponent {
     this.connectedAppService.connectedAppViews$;
 
   constructor(
-    private connectedAppService: InternalConnectedAppService,
-    private connectedAppApiService: ConnectedAppApiService,
+    private connectedAppService: ConnectedAppService,
+    private accountService: AccountService,
     private dialogService: DialogService,
     private i18nService: I18nService,
     private toastService: ToastService,
@@ -44,8 +45,8 @@ export class ConnectedAppsComponent {
       return;
     }
 
-    await this.connectedAppApiService.delete(connection.id);
-    await this.connectedAppService.delete(connection.id);
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.connectedAppService.revoke(connection.id, userId);
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t("loginWithBitwardenRevoked"),

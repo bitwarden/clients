@@ -315,9 +315,6 @@ import { ProviderApiService } from "@bitwarden/common/provider/services/provider
 import { ProviderService } from "@bitwarden/common/provider/services/provider.service";
 import { ApiService } from "@bitwarden/common/services/api.service";
 import { AuditService } from "@bitwarden/common/services/audit.service";
-import { AgentAccessPskGenerator } from "@bitwarden/common/tools/connected-app/abstractions/agent-access-psk-generator.abstraction";
-import { ConnectedAppApiService } from "@bitwarden/common/tools/connected-app/services/connected-app-api.service";
-import { ConnectedAppApiService as ConnectedAppApiServiceAbstraction } from "@bitwarden/common/tools/connected-app/services/connected-app-api.service.abstraction";
 import { ConnectedAppStateProvider } from "@bitwarden/common/tools/connected-app/services/connected-app-state.provider";
 import { ConnectedAppStateProvider as ConnectedAppStateProviderAbstraction } from "@bitwarden/common/tools/connected-app/services/connected-app-state.provider.abstraction";
 import { ConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service";
@@ -325,7 +322,6 @@ import {
   ConnectedAppService as ConnectedAppServiceAbstraction,
   InternalConnectedAppService,
 } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
-import { DefaultAgentAccessPskGenerator } from "@bitwarden/common/tools/connected-app/services/default-agent-access-psk-generator";
 import {
   PasswordStrengthService,
   PasswordStrengthServiceAbstraction,
@@ -1079,16 +1075,6 @@ const safeProviders: SafeProvider[] = [
     provide: ConnectedAppStateProviderAbstraction,
     useClass: ConnectedAppStateProvider,
     deps: [StateProvider],
-  }),
-  safeProvider({
-    provide: ConnectedAppApiServiceAbstraction,
-    useClass: ConnectedAppApiService,
-    deps: [ApiServiceAbstraction],
-  }),
-  safeProvider({
-    provide: AgentAccessPskGenerator,
-    useClass: DefaultAgentAccessPskGenerator,
-    deps: [],
   }),
   safeProvider({
     provide: SyncService,
