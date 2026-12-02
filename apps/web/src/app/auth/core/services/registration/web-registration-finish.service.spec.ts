@@ -9,7 +9,6 @@ import {
 } from "@bitwarden/common/auth/organization-invite";
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-// eslint-disable-next-line no-restricted-imports
 
 import { WebRegistrationFinishService } from "./web-registration-finish.service";
 
