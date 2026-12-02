@@ -193,6 +193,14 @@ describe("PremiumTrialHubComponent", () => {
     expect(alsoIncluded).toContain("premiumTrialArchive");
   });
 
+  it("says what happens when the trial ends", async () => {
+    await render();
+
+    expect(byTestId("premium-trial-hub-trial-end-note").nativeElement.textContent).toContain(
+      "premiumTrialHubTrialEndNote",
+    );
+  });
+
   it("offers only the features the host app supplies", async () => {
     // A client leaves out features its user cannot open, such as Health in the extension.
     topFeatures$.next([share, send]);
@@ -433,5 +441,26 @@ describe("PremiumTrialHubComponent", () => {
           .hasAttribute("inert"),
       ).toBe(true);
     });
+
+    it.each([
+      ["more to explore is shown", true],
+      ["there is nothing more to explore", false],
+    ])(
+      "still says what happens when the trial ends once all are tried and %s",
+      async (_, withExplore) => {
+        exploreMoreFeatures = withExplore ? explore : undefined;
+        topFeatures$.next([tried(health), tried(share), tried(send)]);
+
+        await render();
+
+        const notes = fixture.nativeElement.querySelectorAll(
+          '[data-testid="premium-trial-hub-trial-end-note"]',
+        );
+        expect(notes.length).toBe(1);
+        expect(notes[0].textContent).toContain("premiumTrialHubTrialEndNote");
+        // Outside both accordions, so folding one away never hides it.
+        expect(notes[0].closest("bit-accordion")).toBeNull();
+      },
+    );
   });
 });
