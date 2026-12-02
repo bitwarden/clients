@@ -8397,8 +8397,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "To finish accepting this invitation, log in with your master password."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "You cannot log in with SSO until you have accepted an invitation to join $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8406,8 +8406,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Couldn't complete login"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -19075,8 +19078,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Access ended by requester"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Access revoked"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Access revoked by approver"
   },
   "pamAuditLoadError": {
     "message": "Could not load the audit trail"
@@ -19189,6 +19192,9 @@
   },
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Approval expired unused"
+  },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Request rejected"
   },
   "pamAuditKindAccessActivated": {
     "message": "Access activated"
@@ -19373,6 +19379,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
@@ -22131,6 +22150,15 @@
       "id": {
         "content": "$2",
         "example": "<code>4a1b2c3d</code>"
+      }
+    }
+  },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
       }
     }
   },
