@@ -42,6 +42,9 @@ export class MainSdkService implements SdkService {
     private managedSettingsService: ManagedSettingsService,
   ) {}
 
+  /** There are no user clients in the main process, so there is nothing to start. */
+  init(): void {}
+
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
     return throwError(() => unsupported());
   }

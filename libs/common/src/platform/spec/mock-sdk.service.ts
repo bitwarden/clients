@@ -25,6 +25,8 @@ export class MockSdkService implements SdkService {
 
   version$ = new BehaviorSubject("0.0.1-test").asObservable();
 
+  init(): void {}
+
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
     return this.userClients$.pipe(
       takeWhile((clients) => clients[userId] !== undefined, false),

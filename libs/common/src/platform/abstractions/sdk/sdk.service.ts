@@ -127,6 +127,14 @@ export abstract class SdkService {
   abstract client$: Observable<PasswordManagerClient>;
 
   /**
+   * Starts following the logged-in accounts, so each user on the long-lived path gets a client.
+   * Call once at app startup, after state migrations and before any unlock. Until then, an
+   * {@link unlock} or {@link userClient$} for a logged-in user waits. Calling it again does
+   * nothing.
+   */
+  abstract init(): void;
+
+  /**
    * Retrieve a client initialized for a specific user.
    * This client can be used for operations that require a user context, such as retrieving ciphers
    * and operations involving crypto. It can also be used for operations that don't require a user context.

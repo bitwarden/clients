@@ -14,6 +14,7 @@ import { SharedUnlockPeerService } from "@bitwarden/common/key-management/shared
 import { DefaultVaultTimeoutService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService as I18nServiceAbstraction } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { ContainerService } from "@bitwarden/common/platform/services/container.service";
@@ -54,6 +55,7 @@ export class InitService {
     private organizationInviteService: OrganizationInviteService,
     private logService: LogService,
     private automationDriver: AutomationDriver,
+    private sdkService: SdkService,
   ) {}
 
   init() {
@@ -64,6 +66,7 @@ export class InitService {
 
       const accounts = await firstValueFrom(this.accountService.accounts$);
       await this.tokenService.cleanupTokenStorage(Object.keys(accounts) as UserId[]);
+      this.sdkService.init();
 
       // Shared unlock starts before auto unlock, so the peer's unlock hook reports the restored unlock.
       await this.ipcService.init();
