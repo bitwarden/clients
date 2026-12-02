@@ -1,6 +1,12 @@
 import { hasModifierKey } from "@angular/cdk/keycodes";
-import { Overlay, OverlayConfig, OverlayRef } from "@angular/cdk/overlay";
+import {
+  FlexibleConnectedPositionStrategy,
+  Overlay,
+  OverlayConfig,
+  OverlayRef,
+} from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
+import { ScrollDispatcher, ViewportRuler } from "@angular/cdk/scrolling";
 import {
   DestroyRef,
   ElementRef,
@@ -16,9 +22,15 @@ import {
   untracked,
 } from "@angular/core";
 import { outputToObservable } from "@angular/core/rxjs-interop";
-import { Observable, Subscription, filter, mergeWith } from "rxjs";
+import { Observable, Subscription, auditTime, filter, merge, mergeWith } from "rxjs";
 
 import { PositionIdentifier, defaultPositions } from "./default-positions";
+import {
+  POPOVER_ARROW_OFFSET_PROPERTY,
+  POPOVER_ARROW_TRACKED_CLASS,
+  trackedArrowOffset,
+  viewportNudge,
+} from "./popover-arrow";
 import { PopoverPanelComponent } from "./popover-panel.component";
 import { PopoverRef } from "./popover-ref";
 import type { PopoverComponent } from "./popover.component";
@@ -55,6 +67,9 @@ function runningAnimations(element: HTMLElement): Animation[] {
   });
 }
 
+/** Lets the overlay settle after a scroll or resize before the arrow is measured against it. */
+const ARROW_REMEASURE_DELAY_MS = 20;
+
 /**
  * Opens popovers from code. The popover waits for its anchor to render and finish animating in,
  * hides while the anchor is gone, and reattaches when it returns.
@@ -74,6 +89,8 @@ export class PopoverService {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
   private readonly spotlightService = inject(SpotlightService);
+  private readonly scrollDispatcher = inject(ScrollDispatcher);
+  private readonly viewportRuler = inject(ViewportRuler);
 
   open(
     popover: PopoverComponent | PopoverPanelComponent,
@@ -104,6 +121,67 @@ export class PopoverService {
     };
   }
 
+  /**
+   * Keeps the panel inside the viewport and its arrow pointing at the anchor, each time the panel
+   * is positioned or changes size.
+   */
+  private trackArrow(overlayRef: OverlayRef, anchor: HTMLElement): Subscription {
+    const positionStrategy = overlayRef.getConfig()
+      .positionStrategy as FlexibleConnectedPositionStrategy;
+    const moved = merge(this.scrollDispatcher.scrolled(), this.viewportRuler.change()).pipe(
+      auditTime(ARROW_REMEASURE_DELAY_MS),
+    );
+    const subscription = merge(positionStrategy.positionChanges, moved).subscribe(() =>
+      this.settlePanel(overlayRef.overlayElement, anchor),
+    );
+
+    // The first position is applied before the content has a size, and content can grow later,
+    // such as when an image loads. Missing in jsdom.
+    if (typeof ResizeObserver !== "undefined") {
+      const resizes = new ResizeObserver(() => this.settlePanel(overlayRef.overlayElement, anchor));
+      resizes.observe(overlayRef.overlayElement);
+      subscription.add(() => resizes.disconnect());
+    }
+    return subscription;
+  }
+
+  private settlePanel(pane: HTMLElement, anchor: HTMLElement): void {
+    // The overlay positions the pane with `transform`, which it rewrites each time. `translate`
+    // is a property of its own, so a nudge set here adds to the overlay's position.
+    pane.style.translate = "";
+    const placed = pane.getBoundingClientRect();
+    const { clientWidth, clientHeight } = pane.ownerDocument.documentElement;
+    const nudgeX = viewportNudge(placed.left, placed.width, clientWidth);
+    const nudgeY = viewportNudge(placed.top, placed.height, clientHeight);
+    if (nudgeX !== 0 || nudgeY !== 0) {
+      pane.style.translate = `${nudgeX}px ${nudgeY}px`;
+    }
+
+    // Each position puts the arrow at a fixed place on the panel, which is right until the panel
+    // is moved along to stay inside the viewport.
+    const arrow = pane.querySelector<HTMLElement>(".bit-popover-arrow");
+    if (!arrow) {
+      return;
+    }
+    // Back to its fixed place first, so that is what gets compared with the anchor
+    pane.classList.remove(POPOVER_ARROW_TRACKED_CLASS);
+    pane.style.removeProperty(POPOVER_ARROW_OFFSET_PROPERTY);
+
+    const beside =
+      pane.classList.contains("bit-popover-left") || pane.classList.contains("bit-popover-right");
+    const offset = trackedArrowOffset(
+      (arrow.offsetParent ?? pane).getBoundingClientRect(),
+      anchor.getBoundingClientRect(),
+      arrow.getBoundingClientRect(),
+      beside ? "y" : "x",
+    );
+    if (offset == null) {
+      return;
+    }
+    pane.style.setProperty(POPOVER_ARROW_OFFSET_PROPERTY, `${offset}px`);
+    pane.classList.add(POPOVER_ARROW_TRACKED_CLASS);
+  }
+
   private create(
     popover: PopoverComponent | PopoverPanelComponent,
     anchor: PopoverAnchorRef,
@@ -115,6 +193,7 @@ export class PopoverService {
     let overlayRef: OverlayRef | null = null;
     let closeEvents: Subscription | null = null;
     let spotlightMoves: Subscription | null = null;
+    let arrowMoves: Subscription | null = null;
     let attachedTo: HTMLElement | undefined;
 
     const ref = new PopoverRef(() => {
@@ -137,6 +216,11 @@ export class PopoverService {
       attachedTo = element;
       const created = this.overlay.create(this.overlayConfig(element, options));
       overlayRef = created;
+      // Subscribed before attaching, so the first position is followed too
+      arrowMoves = this.trackArrow(
+        created,
+        (spotlight ? this.spotlightService.overlayElement : null) ?? element,
+      );
       created.attach(new TemplatePortal(popover.templateRef(), viewContainerRef));
       if (spotlight) {
         spotlightMoves = this.spotlightService.moved$.subscribe(() => created.updatePosition());
@@ -164,6 +248,8 @@ export class PopoverService {
       closeEvents = null;
       spotlightMoves?.unsubscribe();
       spotlightMoves = null;
+      arrowMoves?.unsubscribe();
+      arrowMoves = null;
       overlayRef.dispose();
       overlayRef = null;
       attachedTo = undefined;

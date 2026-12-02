@@ -47,3 +47,21 @@
 .bit-popover-above-end .bit-popover-arrow {
   @apply tw-right-6 tw-translate-x-1/2;
 }
+
+/*
+ * A panel pushed along to stay inside the viewport no longer lines up with its anchor. The
+ * popover service then gives the arrow's place as a distance from the start of the panel.
+ */
+.bit-popover-arrow-tracked.bit-popover-above .bit-popover-arrow,
+.bit-popover-arrow-tracked.bit-popover-below .bit-popover-arrow {
+  @apply tw-right-auto -tw-translate-x-1/2;
+
+  left: var(--bit-popover-arrow-offset);
+}
+
+.bit-popover-arrow-tracked.bit-popover-left .bit-popover-arrow,
+.bit-popover-arrow-tracked.bit-popover-right .bit-popover-arrow {
+  @apply tw-bottom-auto -tw-translate-y-1/2;
+
+  top: var(--bit-popover-arrow-offset);
+}

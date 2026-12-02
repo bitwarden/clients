@@ -669,6 +669,41 @@ export const AboveEnd: Story = {
   },
 };
 
+/**
+ * The trigger sits near the edge of a narrow viewport. The panel cannot be centred on it, so it is
+ * moved along to stay on screen, with a small gap from the edge, and its arrow leaves its fixed
+ * place on the panel to keep pointing at the trigger.
+ */
+export const PushedByViewportEdge: Story = {
+  args: { position: "above-center" },
+  parameters: { chromatic: { viewports: [380] } },
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <div class="tw-h-[500px] tw-mt-44">
+        <div class="tw-flex tw-justify-end tw-pe-16">
+          <button
+            type="button"
+            [bitPopoverTriggerFor]="myPopover"
+            #triggerRef="popoverTrigger"
+            [position]="'${args.position}'"
+            aria-label="Open popover"
+            title="Open popover"
+            bitLink
+            startIcon="bwi-question-circle"
+          ></button>
+        </div>
+      </div>
+      ${defaultContent}
+      `,
+  }),
+  play: async (context) => {
+    const canvasEl = context.canvasElement;
+    const button = getByRole(canvasEl, "button");
+    await userEvent.click(button);
+  },
+};
+
 export const SpotlightTour: Story = {
   render: () => ({
     props: {
