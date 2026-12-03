@@ -1,7 +1,8 @@
-import { TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
+import { EMPTY } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -12,6 +13,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
@@ -543,5 +545,125 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
         false,
       );
     });
+  });
+});
+
+describe("ChangePlanDialogComponent (self-serve block)", () => {
+  let fixture: ComponentFixture<ChangePlanDialogComponent>;
+  let component: ChangePlanDialogComponent;
+  let subscriberBillingClient: jest.Mocked<SubscriberBillingClient>;
+  let organizationApiService: jest.Mocked<OrganizationApiServiceAbstraction>;
+
+  const planCard = {
+    productTier: ProductTierType.Teams,
+    nameLocalizationKey: "planNameTeams",
+    isAnnual: true,
+    PasswordManager: { basePrice: 0, seatPrice: 4, hasAdditionalSeatsOption: true },
+    SecretsManager: null,
+  };
+
+  beforeEach(() => {
+    subscriberBillingClient = mock<SubscriberBillingClient>();
+    organizationApiService = mock<OrganizationApiServiceAbstraction>();
+    const i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string) => key);
+
+    // ngOnInit loads data from many services; these tests set the loaded state directly.
+    jest.spyOn(ChangePlanDialogComponent.prototype, "ngOnInit").mockResolvedValue();
+    jest
+      .spyOn(ChangePlanDialogComponent.prototype, "selectableProducts", "get")
+      .mockReturnValue([planCard] as any);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: DIALOG_DATA, useValue: {} },
+        { provide: DialogRef, useValue: mock<DialogRef>() },
+        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: ApiService, useValue: mock<ApiService>() },
+        { provide: I18nService, useValue: i18nService },
+        { provide: KeyService, useValue: mock<KeyService>() },
+        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+        { provide: Router, useValue: { url: "/", events: EMPTY } },
+        { provide: SyncService, useValue: mock<SyncService>() },
+        { provide: PolicyService, useValue: mock<PolicyService>() },
+        { provide: OrganizationService, useValue: mock<OrganizationService>() },
+        { provide: MessagingService, useValue: mock<MessagingService>() },
+        { provide: OrganizationApiServiceAbstraction, useValue: organizationApiService },
+        { provide: AccountService, useValue: mock<AccountService>() },
+        { provide: LogService, useValue: mock<LogService>() },
+        { provide: BillingNotificationService, useValue: mock<BillingNotificationService>() },
+        { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
+        { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
+        { provide: Vfo1TerminologyService, useValue: { enabled: () => false } },
+        { provide: InvoicePreviewService, useValue: mock<InvoicePreviewService>() },
+      ],
+    });
+
+    fixture = TestBed.createComponent(ChangePlanDialogComponent);
+    component = fixture.componentInstance;
+    component.organization = { useSecretsManager: false } as any;
+    component.passwordManagerPlans = [planCard as any];
+    component.currentPlan = { productTier: ProductTierType.Free } as any;
+    component.selectedPlan = planCard as any;
+    component.loading = false;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const render = (subscriptionChangesBlocked: boolean) => {
+    component.sub = { subscriptionChangesBlocked } as any;
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  it("shows only the scheduled-update message when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    expect(element.textContent).toContain("subscriptionChangesBlocked");
+    expect(element.querySelector("bit-card")).toBeNull();
+    expect(element.querySelector("button[type='submit']")).toBeNull();
+  });
+
+  it("keeps the cancel button when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    expect(element.textContent).toContain("cancel");
+  });
+
+  it("does not call updateBillingAddress or upgrade when subscriptionChangesBlocked", async () => {
+    component.sub = { subscriptionChangesBlocked: true } as any;
+    component.organizationId = "organization-id";
+    component.organization = { hasPublicAndPrivateKeys: true } as any;
+    component.paymentMethod = { type: "card" } as any;
+
+    await component.submit();
+
+    expect(subscriberBillingClient.updateBillingAddress).not.toHaveBeenCalled();
+    expect(organizationApiService.upgrade).not.toHaveBeenCalled();
+  });
+
+  it("renders plan options as today when not blocked", () => {
+    const element = render(false);
+
+    expect(element.textContent).not.toContain("subscriptionChangesBlocked");
+    expect(element.querySelector("bit-card")).not.toBeNull();
+    expect(element.querySelector("button[type='submit']")).not.toBeNull();
+  });
+
+  it.each([
+    ["not blocked", { subscriptionChangesBlocked: false }],
+    ["no subscription is loaded", undefined],
+  ])("continues past the block guard in submit when %s", async (_, sub) => {
+    component.sub = sub as any;
+    // An invalid form makes submit stop at its validity check, which runs after the guard and
+    // touches the form.
+    component.formGroup.setErrors({ invalid: true });
+
+    await component.submit();
+
+    expect(component.formGroup.touched).toBe(true);
+    expect(organizationApiService.upgrade).not.toHaveBeenCalled();
   });
 });

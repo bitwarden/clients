@@ -279,6 +279,11 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
     return invoicePreviewErrorMessageKey(this.planChangeCart.error());
   }
 
+  // The org has a hand-made subscription schedule, so plan changes go through support.
+  protected get subscriptionChangesBlocked(): boolean {
+    return this.sub?.subscriptionChangesBlocked ?? false;
+  }
+
   // Block submission until the cost preview has loaded so a plan change can't be committed
   // without its cost shown.
   protected get isSubmitDisabled(): boolean {
@@ -776,6 +781,10 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   submit = async () => {
+    if (this.subscriptionChangesBlocked) {
+      return;
+    }
+
     this.formGroup.markAllAsTouched();
     this.billingFormGroup.markAllAsTouched();
     if (this.formGroup.invalid || (this.billingFormGroup.invalid && !this.paymentMethod)) {

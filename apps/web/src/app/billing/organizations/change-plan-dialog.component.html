@@ -9,6 +9,13 @@
     {{ dialogHeaderName }}
   </span>
   <div bitDialogContent>
+    @if (subscriptionChangesBlocked) {
+      <bit-callout type="warning">{{ "subscriptionChangesBlocked" | i18n }}</bit-callout>
+    } @else {
+      <ng-container *ngTemplateOutlet="planOptions"></ng-container>
+    }
+  </div>
+  <ng-template #planOptions>
     <p>{{ "upgradePlans" | i18n }}</p>
     <div class="tw-mb-3 tw-flex tw-justify-between">
       <span [hidden]="isSubscriptionCanceled" class="tw-text-lg tw-pr-1 tw-font-medium">{{
@@ -425,17 +432,19 @@
         </div>
       }
     </ng-container>
-  </div>
+  </ng-template>
   <ng-container bitDialogFooter>
-    <button
-      bitButton
-      bitFormButton
-      buttonType="primary"
-      type="submit"
-      [disabled]="isSubmitDisabled"
-    >
-      {{ submitButtonLabel }}
-    </button>
+    @if (!subscriptionChangesBlocked) {
+      <button
+        bitButton
+        bitFormButton
+        buttonType="primary"
+        type="submit"
+        [disabled]="isSubmitDisabled"
+      >
+        {{ submitButtonLabel }}
+      </button>
+    }
     <button bitButton buttonType="secondary" type="button" [bitDialogClose]="ResultType.Closed">
       {{ "cancel" | i18n }}
     </button>

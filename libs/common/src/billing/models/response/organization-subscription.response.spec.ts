@@ -88,4 +88,18 @@ describe("OrganizationSubscriptionResponse", () => {
       expect(response.isOnPamSalesInitiatedTrial).toBeUndefined();
     });
   });
+
+  describe("subscriptionChangesBlocked", () => {
+    it("parses subscriptionChangesBlocked when the server sends true", () => {
+      const response = new OrganizationSubscriptionResponse({ SubscriptionChangesBlocked: true });
+
+      expect(response.subscriptionChangesBlocked).toBe(true);
+    });
+
+    it("defaults subscriptionChangesBlocked to false when the server omits it", () => {
+      const response = new OrganizationSubscriptionResponse({});
+
+      expect(response.subscriptionChangesBlocked).toBe(false);
+    });
+  });
 });
