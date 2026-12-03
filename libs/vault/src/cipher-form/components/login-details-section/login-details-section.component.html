@@ -131,6 +131,19 @@
           (toggledChange)="logVisibleEvent($event, EventType.Cipher_ClientToggledTOTPSeedVisible)"
         ></button>
       }
+      @if (canConvertAuthenticatorKey) {
+        <bit-hint>
+          {{ "legacyAuthenticatorKeyHint" | i18n }}
+          <button
+            bitLink
+            type="button"
+            data-testid="convert-extension-key"
+            (click)="convertAuthenticatorKey()"
+          >
+            {{ "convertAuthenticatorExtensionKey" | i18n }}
+          </button>
+        </bit-hint>
+      }
       @if (canCaptureTotp) {
         <button
           type="button"

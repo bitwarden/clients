@@ -437,6 +437,63 @@ describe("LoginDetailsSectionComponent", () => {
     const getCaptureTotpBtn = () =>
       fixture.nativeElement.querySelector("button[data-testid='capture-totp-button']");
 
+    describe("legacy Authenticator extension keys", () => {
+      const convertButton = () =>
+        fixture.nativeElement.querySelector("button[data-testid='convert-extension-key']");
+
+      beforeEach(() => {
+        jest.spyOn(component, "viewHiddenFields", "get").mockReturnValue(true);
+      });
+
+      it.each([
+        ["JBSWY3DP_EHPK3PXP", "JBSWY3DPAAAA55LN65YA"],
+        ["_JBSWY3DPEHPK3PXP", "AAAEGK3DMN4Q55LN65YA"],
+        ["JBSWY3DPEHPK3PXP_", "JBSWY3DPEHPK3PXPAAAA"],
+        ["jbsw y3dp__ehpk3pxp", "JBSWY3DPAAAAAADXVNX3W"],
+      ])("converts %s only when requested", (input, expected) => {
+        const control = component.loginDetailsForm.controls.totp;
+        control.setValue(input);
+        fixture.detectChanges();
+        expect(control.value).toBe(input);
+
+        convertButton().click();
+        fixture.detectChanges();
+
+        expect(control.value).toBe(expected);
+        expect(control.dirty).toBe(true);
+        expect(cipherFormContainer.patchCipher.mock.lastCall[0](new CipherView()).login.totp).toBe(
+          expected,
+        );
+        expect(convertButton()).toBeNull();
+      });
+
+      it.each([
+        "JBSWY3DPEHPK3PXP",
+        "otpauth://totp/test_account?secret=JBSWY3DPEHPK3PXP",
+        "steam://EXAMPLE_KEY",
+        "x_!",
+        "_",
+        "",
+      ])("leaves %s alone", (input) => {
+        component.loginDetailsForm.controls.totp.setValue(input);
+        fixture.detectChanges();
+        expect(convertButton()).toBeNull();
+      });
+
+      it("hides conversion for hidden or read-only keys", () => {
+        const control = component.loginDetailsForm.controls.totp;
+        control.setValue("JBSWY3DP_EHPK3PXP");
+        jest.spyOn(component, "viewHiddenFields", "get").mockReturnValue(false);
+        fixture.detectChanges();
+        expect(convertButton()).toBeNull();
+
+        jest.spyOn(component, "viewHiddenFields", "get").mockReturnValue(true);
+        control.disable();
+        fixture.detectChanges();
+        expect(convertButton()).toBeNull();
+      });
+    });
+
     it("should show the totp visibility toggle button based on viewHiddenFields", () => {
       jest.spyOn(component, "viewHiddenFields", "get").mockReturnValue(true);
       fixture.detectChanges();

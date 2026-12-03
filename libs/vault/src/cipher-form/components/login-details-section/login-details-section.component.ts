@@ -31,6 +31,10 @@ import { CipherFormContainer } from "../../cipher-form-container";
 import { AutofillOptionsComponent } from "../autofill-options/autofill-options.component";
 
 import {
+  convertLegacyAuthenticatorKey,
+  isLegacyAuthenticatorKey,
+} from "./authenticator-extension-key";
+import {
   DeletePasskeyDialogComponent,
   DeletePasskeyDialogResult,
 } from "./delete-passkey-dialog/delete-passkey-dialog.component";
@@ -76,6 +80,19 @@ export class LoginDetailsSectionComponent implements OnInit {
       !!this.totpCaptureService?.canCaptureTotp(window) &&
       this.loginDetailsForm.controls.totp.enabled
     );
+  }
+
+  protected get canConvertAuthenticatorKey(): boolean {
+    const control = this.loginDetailsForm.controls.totp;
+    return this.viewHiddenFields && control.enabled && isLegacyAuthenticatorKey(control.value);
+  }
+
+  protected convertAuthenticatorKey(): void {
+    if (this.canConvertAuthenticatorKey) {
+      const control = this.loginDetailsForm.controls.totp;
+      control.setValue(convertLegacyAuthenticatorKey(control.value));
+      control.markAsDirty();
+    }
   }
 
   private datePipe = inject(DatePipe);

@@ -7326,6 +7326,12 @@
   "loginCredentials": {
     "message": "Login credentials"
   },
+  "legacyAuthenticatorKeyHint": {
+    "message": "This key contains an underscore. If it came from the Authenticator browser extension, you can convert it to match the extension’s codes."
+  },
+  "convertAuthenticatorExtensionKey": {
+    "message": "Convert extension key"
+  },
   "authenticatorKey": {
     "message": "Authenticator key"
   },
