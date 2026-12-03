@@ -20,7 +20,7 @@ import {
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import {
   CollectionAccessDetailsResponse,
-  CollectionAccessReportResponse,
+  CollectionAssignmentsResponse,
 } from "@bitwarden/common/admin-console/models/collections";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import type { ListResponse } from "@bitwarden/common/models/response/list.response";
@@ -46,7 +46,7 @@ import { ReportPersistenceService } from "../../abstractions/report-persistence.
  * Collections with their user and group assignments. Which response is loaded depends on the
  * AccessIntelligencePerformanceAtScale flag; only `id`, `users` and `groups` are read from either.
  */
-type CollectionAccessSource = CollectionAccessDetailsResponse | CollectionAccessReportResponse;
+type CollectionAccessSource = CollectionAccessDetailsResponse | CollectionAssignmentsResponse;
 
 /**
  * Default implementation of AccessIntelligenceDataService.
@@ -544,7 +544,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
           switchMap((useNewEndpoint) =>
             from(
               useNewEndpoint
-                ? this.apiService.getManyCollectionsWithOrganizationDetails(orgId)
+                ? this.apiService.getManyCollectionsWithAssignments(orgId)
                 : this.apiService.getManyCollectionsWithAccessDetails(orgId),
             ).pipe(
               measureFlowStep(this.logService, "Load: org collections fetched", (collections) => [

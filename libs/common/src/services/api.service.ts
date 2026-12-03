@@ -10,7 +10,7 @@ import { ApiService as ApiServiceAbstraction } from "../abstractions/api.service
 import { OrganizationConnectionType } from "../admin-console/enums";
 import {
   CollectionAccessDetailsResponse,
-  CollectionAccessReportResponse,
+  CollectionAssignmentsResponse,
   CollectionResponse,
 } from "../admin-console/models/collections";
 import { CollectionBulkDeleteRequest } from "../admin-console/models/request/collection-bulk-delete.request";
@@ -480,9 +480,9 @@ export class ApiService implements ApiServiceAbstraction {
     return new ListResponse(r, CollectionAccessDetailsResponse);
   }
 
-  async getManyCollectionsWithOrganizationDetails(
+  async getManyCollectionsWithAssignments(
     organizationId: string,
-  ): Promise<ListResponse<CollectionAccessReportResponse>> {
+  ): Promise<ListResponse<CollectionAssignmentsResponse>> {
     const r = await this.send(
       "GET",
       "/organizations/" + organizationId + "/collections/access",
@@ -490,7 +490,7 @@ export class ApiService implements ApiServiceAbstraction {
       true,
       true,
     );
-    return new ListResponse(r, CollectionAccessReportResponse);
+    return new ListResponse(r, CollectionAssignmentsResponse);
   }
 
   async getCollectionUsers(

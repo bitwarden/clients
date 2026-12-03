@@ -5,7 +5,7 @@ import {
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { CollectionAccessReportResponse } from "@bitwarden/common/admin-console/models/collections";
+import { CollectionAssignmentsResponse } from "@bitwarden/common/admin-console/models/collections";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -46,7 +46,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
     // Create mocks
     apiService = {
       getManyCollectionsWithAccessDetails: jest.fn().mockResolvedValue({ data: [] }),
-      getManyCollectionsWithOrganizationDetails: jest.fn().mockResolvedValue({ data: [] }),
+      getManyCollectionsWithAssignments: jest.fn().mockResolvedValue({ data: [] }),
     } as any;
 
     cipherService = {
@@ -661,25 +661,25 @@ describe("DefaultAccessIntelligenceDataService", () => {
       await firstValueFrom(service.generateNewReport$(orgId));
 
       expect(apiService.getManyCollectionsWithAccessDetails).toHaveBeenCalledWith(orgId);
-      expect(apiService.getManyCollectionsWithOrganizationDetails).not.toHaveBeenCalled();
+      expect(apiService.getManyCollectionsWithAssignments).not.toHaveBeenCalled();
     });
 
-    it("should call getManyCollectionsWithOrganizationDetails when flag is on", async () => {
+    it("should call getManyCollectionsWithAssignments when flag is on", async () => {
       configService.getFeatureFlag$.mockImplementation((flag) =>
         flag === FeatureFlag.AccessIntelligencePerformanceAtScale ? of(true) : of(false),
       );
 
       await firstValueFrom(service.generateNewReport$(orgId));
 
-      expect(apiService.getManyCollectionsWithOrganizationDetails).toHaveBeenCalledWith(orgId);
+      expect(apiService.getManyCollectionsWithAssignments).toHaveBeenCalledWith(orgId);
       expect(apiService.getManyCollectionsWithAccessDetails).not.toHaveBeenCalled();
     });
 
-    it("should map the collections access report response to collection access when flag is on", async () => {
+    it("should map the collection assignments response to collection access when flag is on", async () => {
       configService.getFeatureFlag$.mockImplementation((flag) =>
         flag === FeatureFlag.AccessIntelligencePerformanceAtScale ? of(true) : of(false),
       );
-      apiService.getManyCollectionsWithOrganizationDetails.mockResolvedValue(
+      apiService.getManyCollectionsWithAssignments.mockResolvedValue(
         new ListResponse(
           {
             data: [
@@ -688,13 +688,13 @@ describe("DefaultAccessIntelligenceDataService", () => {
                 name: "2.enc|name",
                 type: 1,
                 defaultUserCollectionEmail: "a@b.c",
-                object: "collectionAccessReport",
+                object: "collectionAssignments",
                 users: [{ id: "u1", readOnly: true, hidePasswords: false, manage: false }],
                 groups: [{ id: "g1", readOnly: false, hidePasswords: true, manage: true }],
               },
             ],
           },
-          CollectionAccessReportResponse,
+          CollectionAssignmentsResponse,
         ),
       );
 
