@@ -1,5 +1,10 @@
 import { Injectable } from "@angular/core";
 
+import {
+  OAUTH_BROKER_PSK_KEY_PREFIX,
+  OAUTH_BROKER_REDIRECT_KEY_PREFIX,
+} from "./oauth-broker.constants";
+
 /**
  * Transient handoff from the consent page (`/oauth/authorize`) to the static completion/broker
  * connector (`oauth-complete-connector.html`, the registered `redirect_uri`).
@@ -16,17 +21,14 @@ import { Injectable } from "@angular/core";
  */
 @Injectable({ providedIn: "root" })
 export class OAuthBrokerStateService {
-  private readonly pskKeyPrefix = "oauthBrokerPsk:";
-  private readonly redirectKeyPrefix = "oauthBrokerRedirect:";
-
   /**
    * Stashes the plaintext PSK (and, when known, the agent's loopback redirect) for the given OAuth
    * `state`, for the completion connector to consume.
    */
   set(state: string, psk: string, agentRedirect?: string): void {
-    sessionStorage.setItem(this.pskKeyPrefix + state, psk);
+    sessionStorage.setItem(OAUTH_BROKER_PSK_KEY_PREFIX + state, psk);
     if (agentRedirect != null && agentRedirect.length > 0) {
-      sessionStorage.setItem(this.redirectKeyPrefix + state, agentRedirect);
+      sessionStorage.setItem(OAUTH_BROKER_REDIRECT_KEY_PREFIX + state, agentRedirect);
     }
   }
 
@@ -35,7 +37,7 @@ export class OAuthBrokerStateService {
    * for that `state` (e.g. a stale or forged completion request).
    */
   take(state: string): string | null {
-    const key = this.pskKeyPrefix + state;
+    const key = OAUTH_BROKER_PSK_KEY_PREFIX + state;
     const psk = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
     return psk;
@@ -43,7 +45,7 @@ export class OAuthBrokerStateService {
 
   /** Clears any handoff data held for the given `state`. */
   clear(state: string): void {
-    sessionStorage.removeItem(this.pskKeyPrefix + state);
-    sessionStorage.removeItem(this.redirectKeyPrefix + state);
+    sessionStorage.removeItem(OAUTH_BROKER_PSK_KEY_PREFIX + state);
+    sessionStorage.removeItem(OAUTH_BROKER_REDIRECT_KEY_PREFIX + state);
   }
 }

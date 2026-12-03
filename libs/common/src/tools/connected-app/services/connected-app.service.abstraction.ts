@@ -7,7 +7,6 @@ import { ConnectedApp } from "../models/domain/connected-app";
 import { ConnectedAppView } from "../models/view/connected-app.view";
 
 export abstract class ConnectedAppService {
-  abstract connectedApps$: Observable<ConnectedApp[]>;
   abstract connectedAppViews$: Observable<ConnectedAppView[]>;
 
   /**
@@ -30,7 +29,6 @@ export abstract class ConnectedAppService {
 }
 
 export abstract class InternalConnectedAppService extends ConnectedAppService {
-  abstract upsert(connection: ConnectedAppData | ConnectedAppData[]): Promise<void>;
   abstract replace(connections: Record<string, ConnectedAppData>, userId: UserId): Promise<void>;
   abstract delete(id: string | string[]): Promise<void>;
 }

@@ -11,8 +11,10 @@
 // The PSK rides the fragment only, so it never reaches any server. Forwarding is restricted to
 // loopback http(s) addresses to prevent leaking the secret via an open redirect or non-http scheme.
 
-const PSK_KEY_PREFIX = "oauthBrokerPsk:";
-const REDIRECT_KEY_PREFIX = "oauthBrokerRedirect:";
+import {
+  OAUTH_BROKER_PSK_KEY_PREFIX,
+  OAUTH_BROKER_REDIRECT_KEY_PREFIX,
+} from "../app/tools/connected-app/services/oauth-broker.constants";
 
 window.addEventListener("load", () => {
   const params = new URLSearchParams(window.location.search);
@@ -33,10 +35,10 @@ window.addEventListener("load", () => {
   }
 
   // Retrieve and immediately clear the plaintext PSK + agent loopback stashed by the consent page.
-  const psk = sessionStorage.getItem(PSK_KEY_PREFIX + state);
-  sessionStorage.removeItem(PSK_KEY_PREFIX + state);
-  const agentRedirect = sessionStorage.getItem(REDIRECT_KEY_PREFIX + state);
-  sessionStorage.removeItem(REDIRECT_KEY_PREFIX + state);
+  const psk = sessionStorage.getItem(OAUTH_BROKER_PSK_KEY_PREFIX + state);
+  sessionStorage.removeItem(OAUTH_BROKER_PSK_KEY_PREFIX + state);
+  const agentRedirect = sessionStorage.getItem(OAUTH_BROKER_REDIRECT_KEY_PREFIX + state);
+  sessionStorage.removeItem(OAUTH_BROKER_REDIRECT_KEY_PREFIX + state);
 
   const canForward = agentRedirect != null && isLoopback(agentRedirect);
 

@@ -29,10 +29,6 @@ import { InternalConnectedAppService as InternalConnectedAppServiceAbstraction }
 export class ConnectedAppService implements InternalConnectedAppServiceAbstraction {
   private readonly mapper = new ConnectedAppRecordMapper();
 
-  connectedApps$: Observable<ConnectedApp[]> = this.stateProvider.encryptedState$.pipe(
-    map(([, record]) => Object.values(record ?? {}).map((data) => new ConnectedApp(data))),
-  );
-
   connectedAppViews$: Observable<ConnectedAppView[]> = this.stateProvider.encryptedState$.pipe(
     concatMap(([userId, record]) =>
       this.decryptConnections(
@@ -79,17 +75,6 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
   /** Renames a connected app on the server via the SDK; local state refreshes via the repository. */
   async updateName(id: string, name: string, userId: UserId): Promise<void> {
     await this.withConnectedAppsAsync(userId, (client) => client.update_name(id, name));
-  }
-
-  async upsert(connection: ConnectedAppData | ConnectedAppData[]): Promise<void> {
-    const [userId, current] = await this.stateProvider.getEncryptedConnectedApps();
-    const connections = current ?? {};
-    if (Array.isArray(connection)) {
-      connection.forEach((c) => (connections[c.id] = c));
-    } else {
-      connections[connection.id] = connection;
-    }
-    await this.replace(connections, userId);
   }
 
   async delete(id: string | string[]): Promise<void> {
