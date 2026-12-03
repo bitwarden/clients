@@ -76,7 +76,7 @@ const PICKER_VENDOR_DATA: Partial<Record<UpgradeImportType, PickerVendorData>> =
   passworddepot17xml: { displayName: "Password Depot" },
   delinea: { displayName: "Delinea", formats: ["delineaxml", "delineacsv"] },
   devolutions: {
-    displayName: "Devolutions Password Manager",
+    displayName: "Devolutions",
     formats: ["devolutionscsv", "devolutionsjson", "devolutionsxml"],
   },
   gnomejson: { displayName: "GNOME" },

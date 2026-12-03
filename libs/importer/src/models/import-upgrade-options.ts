@@ -131,7 +131,7 @@ export const importUpgradeOptionsById = deepFreeze({
     instructionKey: "importDelineaInstructions",
   },
   devolutions: {
-    name: "Devolutions Password Manager",
+    name: "Devolutions",
     featuredImporter: false,
     isBrowser: false,
     acceptedFileTypes: ["csv", "zip", "json", "xml", "rdm"],
