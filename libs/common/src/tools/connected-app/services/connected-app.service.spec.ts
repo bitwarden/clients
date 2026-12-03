@@ -1,9 +1,10 @@
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { firstValueFrom, of } from "rxjs";
 
 import { ConnectedAppType as SdkConnectedAppType } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
+import { LogService } from "../../../platform/abstractions/log.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { UserId } from "../../../types/guid";
 import { ConnectedAppType } from "../models/connected-app-type";
@@ -17,6 +18,7 @@ describe("ConnectedAppService", () => {
   let sdkService: ReturnType<typeof mock<SdkService>>;
   let i18nService: ReturnType<typeof mock<I18nService>>;
   let stateProvider: ReturnType<typeof mock<ConnectedAppStateProvider>>;
+  let logService: ReturnType<typeof mock<LogService>>;
   let sut: ConnectedAppService;
 
   // Fake SDK connected-apps client. CRUD methods are async; the crypto helpers are synchronous.
@@ -52,10 +54,11 @@ describe("ConnectedAppService", () => {
     sdkService = mock<SdkService>();
     i18nService = mock<I18nService>();
     stateProvider = mock<ConnectedAppStateProvider>();
+    logService = mock<LogService>();
     stateProvider.encryptedState$ = of([userId, {}]);
     mockUnlockedSdk();
 
-    sut = new ConnectedAppService(sdkService, i18nService, stateProvider);
+    sut = new ConnectedAppService(sdkService, i18nService, stateProvider, logService);
   });
 
   describe("create", () => {
@@ -130,6 +133,31 @@ describe("ConnectedAppService", () => {
       const [written] = stateProvider.setEncryptedConnectedApps.mock.calls[0];
       expect(written).not.toHaveProperty("a");
       expect(written).toHaveProperty("b");
+    });
+  });
+
+  describe("connectedAppViews$", () => {
+    it("skips a connection that fails to decrypt instead of hiding all of them", async () => {
+      i18nService.collator = null;
+      const a = data("a");
+      a.key = "sealed-blob-a";
+      const b = data("b");
+      b.key = "sealed-blob-b";
+      // "a" decrypts; "b" throws (e.g. a newer DataEnvelope format written by another device).
+      connectedAppsClient.unseal_secret.mockImplementation((key: string) => {
+        if (key === "sealed-blob-b") {
+          throw new Error("Unsupported format version");
+        }
+        return "psk-plaintext";
+      });
+      stateProvider.encryptedState$ = of([userId, { a, b }]);
+      sut = new ConnectedAppService(sdkService, i18nService, stateProvider, logService);
+
+      const views = await firstValueFrom(sut.connectedAppViews$);
+
+      expect(views).toHaveLength(1);
+      expect(views[0].id).toBe("a");
+      expect(logService.error).toHaveBeenCalled();
     });
   });
 });

@@ -1089,6 +1089,7 @@ export class ServiceContainer {
       this.sdkService,
       this.i18nService,
       new ConnectedAppStateProvider(this.stateProvider),
+      this.logService,
     );
 
     this.syncService = new DefaultSyncService(

@@ -5,6 +5,7 @@ import { Observable, concatMap, firstValueFrom, map } from "rxjs";
 import { ConnectedAppsClient } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
+import { LogService } from "../../../platform/abstractions/log.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { Utils } from "../../../platform/misc/utils";
 import { UserId } from "../../../types/guid";
@@ -45,6 +46,7 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
     private sdkService: SdkService,
     private i18nService: I18nService,
     private stateProvider: ConnectedAppStateProvider,
+    private logService: LogService,
   ) {}
 
   /**
@@ -116,10 +118,22 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
     let views: ConnectedAppView[];
     try {
       views = await this.withConnectedApps(userId, (client) =>
-        connections.map((connection) => {
+        connections.flatMap((connection) => {
           const view = new ConnectedAppView(connection);
-          view.psk = connection.key != null ? client.unseal_secret(connection.key) : null;
-          return view;
+          if (connection.key == null) {
+            return [view];
+          }
+          try {
+            view.psk = client.unseal_secret(connection.key);
+          } catch (e) {
+            // One connection's sealed PSK could not be opened — e.g. a newer `DataEnvelope` format
+            // version written by another device. Skip just that connection rather than hiding every
+            // connection from the user. (The error describes why decryption failed; it carries no
+            // plaintext or key material.)
+            this.logService.error(`Failed to decrypt connected app ${connection.id}`, e);
+            return [];
+          }
+          return [view];
         }),
       );
     } catch {

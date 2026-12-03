@@ -137,8 +137,11 @@ export class OAuthAuthorizeComponent implements OnInit {
         this.returnUrl,
       );
     } catch {
-      // Roll back a connection persisted before the flow failed, so a failed (or retried) approval
-      // cannot leave an orphaned or duplicate connection behind.
+      // Roll back a connection persisted before we navigate away, so a failure up to this point
+      // does not orphan a connection. This only covers pre-navigation failures: once the browser
+      // leaves for the consent callback below, this component is gone, so a failure there (e.g. an
+      // expired consent token) cannot be rolled back here — it leaves a user-revocable connection,
+      // and the completion connector forwards the error to the agent.
       if (createdConnectionId != null) {
         try {
           await this.connectedAppService.revoke(createdConnectionId, userId);
