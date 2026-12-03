@@ -948,6 +948,29 @@
   "folderHintText": {
     "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
   },
+  "nestFolderUnder": {
+    "message": "嵌套至文件夹"
+  },
+  "nestFolderUnderNone": {
+    "message": "无",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
+  },
+  "folderNestingCalloutDesc": {
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$（已删除）",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "deleteFolderPermanently": {
     "message": "确定要永久删除此文件夹吗？"
   },
@@ -5812,10 +5835,10 @@
     "message": "您的新组织已准备就绪！"
   },
   "trialStarted": {
-    "message": "Trial started"
+    "message": "试用已开始"
   },
   "trialActive": {
-    "message": "Your free trial is now active."
+    "message": "您的免费试用现已激活。"
   },
   "organizationUpgraded": {
     "message": "组织已升级"
@@ -5873,6 +5896,12 @@
   },
   "addGroup": {
     "message": "添加群组"
+  },
+  "addCollectionsToUseThisFilter": {
+    "message": "添加集合以使用此筛选。"
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "添加共享文件夹以使用此筛选。"
   },
   "editGroup": {
     "message": "编辑群组"
@@ -5962,10 +5991,10 @@
     "message": "SSO 外部 ID 是 Bitwarden 与您配置的 SSO 提供程序之间的未经加密的参考。"
   },
   "nestCollectionUnder": {
-    "message": "嵌套于集合下"
+    "message": "嵌套至集合"
   },
   "nestSharedFolderUnder": {
-    "message": "嵌套于共享文件夹下",
+    "message": "嵌套至共享文件夹",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
   },
   "accessControl": {
@@ -5999,6 +6028,9 @@
   },
   "editMember": {
     "message": "编辑成员"
+  },
+  "viewMember": {
+    "message": "查看成员"
   },
   "fieldOnTabRequiresAttention": {
     "message": "「$TAB$」选项卡中的字段需要您注意。",
@@ -8402,6 +8434,37 @@
   "good": {
     "message": "良",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "重复使用",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "暴露",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "更改密码"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "密码在数据泄露中暴露。",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "密码太短或太简单。",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "密码在多个登录中重复使用。",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "存在风险",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "您的组织要求您更改此密码。",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "弱",
@@ -12850,6 +12913,18 @@
   "needsConfirmation": {
     "message": "需要确认"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ 位成员需要确认",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 位成员需要确认"
+  },
   "memberRole": {
     "message": "成员角色"
   },
@@ -13745,6 +13820,9 @@
   },
   "recoverAccountWarning": {
     "message": "当您重置此成员的密码或两步登录时，他们将收到关于此更改的通知并被注销。"
+  },
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "恢复此账户会将用户从其所属的其他组织中移除，但用户作为唯一所有者的组织除外。"
   },
   "accountRecoveryPolicyDescV2": {
     "message": "当主密码、两步登录或受信任设备被遗忘或丢失时恢复账户。"
@@ -16522,14 +16600,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "未信任的加密密钥"
   },
-  "atRiskPassword": {
-    "message": "存在风险的密码"
-  },
   "vulnerablePassword": {
     "message": "易受攻击的密码。"
-  },
-  "changeNow": {
-    "message": "立即更改"
   },
   "removeUnlockWithPinPolicyTitle": {
     "message": "禁用 PIN 码解锁"
@@ -17015,7 +17087,7 @@
     "message": "使用银行账户付款仅对美国用户开放。您将被要求验证您的银行账户。我们将在 1-2 个工作日内进行一笔小额转账。验证银行账户失败将会错过支付，您的订阅将暂停。"
   },
   "verifyBankAccountWithStripe": {
-    "message": "我们已向您的银行账户做了一笔小额转账，可能需要 1-2 个工作日到账。请在到账后验证您的银行账户。验证银行账户失败将会错过支付，您的订阅将暂停。"
+    "message": "我们已向您的银行账户存入了一笔小额转账，可能需要 1-2 个工作日到账。请在到账后验证您的银行账户。验证银行账户失败将会错过支付，您的订阅将暂停。"
   },
   "verifyNow": {
     "message": "立即验证。"
@@ -19039,6 +19111,12 @@
   "pamAuditKindCredentialAccessDenied": {
     "message": "凭据访问被拒绝"
   },
+  "pamAuditKindCredentialUngated": {
+    "message": "Controlled access bypassed"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "密码库已导出"
+  },
   "pamAuditKindRuleCreated": {
     "message": "访问规则已创建"
   },
@@ -19282,8 +19360,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "访问时长最多 $DURATION$，符合条件即可即时获批",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "访问权限最多 $DURATION$。若符合条件，您将获得即时批准。",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19548,6 +19626,38 @@
   },
   "pamInboxLoadFailed": {
     "message": "无法加载收件箱"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "无法加载历史记录"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ 个请求",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 个请求"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ / $TOTAL$ 个请求",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "请求的理由"
@@ -20191,7 +20301,7 @@
     "message": "保留并重新激活"
   },
   "subscriptionIsNowActive": {
-    "message": "订阅现已生效"
+    "message": "订阅现已激活"
   },
   "undoCancellationRequestConfirmation": {
     "message": "这将撤销您的取消请求并重新激活您的订阅。"
@@ -20251,47 +20361,6 @@
   },
   "resetToDefault": {
     "message": "恢复默认设置"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "浏览器登录自动填充提示",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "响应匹配此登录项目的网站的基本 HTTP 身份验证提示。"
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "打开浏览器登录自动填充提示帮助文章"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "网站可能在您不知情的情况下触发此类提示，这可能会暴露您的凭据。",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "要使用此设置，请为此登录项目的每个网站选择「默认」以外的匹配检测选项。"
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "开启浏览器登录自动填充提示吗？"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "此项目的主密码二次验证将被关闭。这两项设置无法同时开启。"
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "开启主密码二次验证吗？"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "此项目的浏览器登录自动填充提示将被关闭。这两项设置无法同时开启。"
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "使用默认匹配检测吗？"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "使用默认匹配检测的网站无法使用浏览器登录提示。此项目的浏览器登录自动填充提示将被关闭。"
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "浏览器登录自动填充提示已关闭"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "此项目已开启主密码二次验证，因此浏览器登录自动填充提示功能被关闭。请保存项目以保留此更改。"
   },
   "pamRotation": {
     "message": "轮换"
@@ -21735,7 +21804,7 @@
     "message": "结束活动会话"
   },
   "pamRotationConfigEndSessionsHint": {
-    "message": "每次轮换后，都会使仍在使用旧密码的所有人退出。如果此操作失败，轮换仍会被视为成功。"
+    "message": "每次轮换后，都会使仍在使用旧密码的所有人注销。如果此操作失败，轮换仍会被视为成功。"
   },
   "pamRotationConfigEndSessionsAvailableOnce": {
     "message": "选择支持它的目标系统后可用。"
@@ -21765,10 +21834,13 @@
     "message": "正在结束会话"
   },
   "pamTargetSystemEndingSessionsEntraHint": {
-    "message": "Entra 可以在轮换后终止活动会话。"
+    "message": "Entra 可以在轮换后注销活动会话。"
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "此系统类型无法在轮换后终止活动会话。"
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "托管凭据可以在轮换后注销活动会话。仅当脚本能够处理终止操作时，才应开启此功能。"
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "设置为注销活动会话的托管凭据，在您保存后将停止生效。"
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "选择系统类型后显示。"
@@ -21807,7 +21879,7 @@
     "message": "未分配任何访问连接器，请在此目标系统可以轮换之前至少选择一个访问连接器。"
   },
   "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
-    "message": "此系统类型可以在轮换后终止活动会话。"
+    "message": "此系统类型可以在轮换后注销活动会话。"
   },
   "pamTargetSystemRemoveLastConnectorTitle": {
     "message": "移除最后一个访问连接器"
@@ -21991,5 +22063,9 @@
         "example": "<a><code>1a2b3c4d</code></a>"
       }
     }
+  },
+  "cancelAnytime": {
+    "message": "随时取消",
+    "description": "Reassurance under the Premium upgrade button"
   }
 }
