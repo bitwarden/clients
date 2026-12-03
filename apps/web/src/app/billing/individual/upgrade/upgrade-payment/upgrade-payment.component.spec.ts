@@ -311,14 +311,14 @@ describe("UpgradePaymentComponent", () => {
       });
     }));
 
-    it("shows 'premiumUpdated' when feature-based upgrade paths is off", fakeAsync(async () => {
+    it("shows 'upgradedToPremium' when feature-based upgrade paths is off", fakeAsync(async () => {
       createSubmittable(false);
 
       await component["submit"]();
 
       expect(mockToastService.showToast).toHaveBeenCalledWith({
         variant: "success",
-        message: "premiumUpdated",
+        message: "upgradedToPremium",
       });
     }));
   });
