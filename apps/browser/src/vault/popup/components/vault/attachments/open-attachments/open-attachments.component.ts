@@ -1,7 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, inject, Input, OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { firstValueFrom, map, switchMap } from "rxjs";
@@ -16,12 +16,21 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ItemModule, ToastService, TypographyModule } from "@bitwarden/components";
 import { CipherFormContainer } from "@bitwarden/vault";
+
+import { BrowserApi } from "../../../../../../platform/browser/browser-api";
+import BrowserPopupUtils from "../../../../../../platform/browser/browser-popup-utils";
+import { PopupRouterCacheService } from "../../../../../../platform/popup/view-cache/popup-router-cache.service";
+import { RouteHistoryCacheState } from "../../../../../../platform/services/popup-view-cache-background.service";
+import { RETURN_TO_EDIT_QUERY_PARAM } from "../attachments.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -44,6 +53,10 @@ export class OpenAttachmentsComponent implements OnInit {
 
   /** Tracks the disabled status of the edit cipher form */
   parentFormDisabled: boolean;
+
+  private readonly configService = inject(ConfigService);
+  private readonly logService = inject(LogService);
+  private readonly popupRouterCacheService = inject(PopupRouterCacheService);
 
   constructor(
     private router: Router,
@@ -101,7 +114,11 @@ export class OpenAttachmentsComponent implements OnInit {
 
   /** Routes the user to the attachments screen, if available */
   async openAttachments() {
-    if (!this.canAccessAttachments) {
+    const upgradePathsEnabled = await this.configService.getFeatureFlag(
+      FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+    );
+
+    if (!upgradePathsEnabled && !this.canAccessAttachments) {
       await this.premiumUpgradeService.promptForPremium();
       return;
     }
@@ -115,6 +132,62 @@ export class OpenAttachmentsComponent implements OnInit {
       return;
     }
 
+    if (!this.canAccessAttachments && BrowserPopupUtils.inPopup(window)) {
+      await this.openAttachmentsPopout();
+      return;
+    }
+
     await this.router.navigate(["/attachments"], { queryParams: { cipherId: this.cipherId } });
+  }
+
+  private async openAttachmentsPopout(): Promise<void> {
+    const savedHistory = await this.keepEditScreenOnTabChange();
+    try {
+      const popout = await BrowserPopupUtils.openPopout(
+        `popup/index.html#/attachments?cipherId=${this.cipherId}&${RETURN_TO_EDIT_QUERY_PARAM}=true`,
+      );
+      if (popout == null) {
+        throw new Error("The attachments pop-out window was not created");
+      }
+    } catch (error: unknown) {
+      this.logService.error("Failed to open the attachments pop-out", error);
+      await this.restoreHistory(savedHistory);
+      this.toastService.showToast({
+        variant: "error",
+        title: null,
+        message: this.i18nService.t("unexpectedError"),
+      });
+      return;
+    }
+    BrowserApi.closePopup(window);
+  }
+
+  private async keepEditScreenOnTabChange(): Promise<RouteHistoryCacheState[] | null> {
+    try {
+      const history = await firstValueFrom(this.popupRouterCacheService.history$());
+      const lastRoute = history?.at(-1);
+      if (!lastRoute?.options?.resetRouterCacheOnTabChange) {
+        return null;
+      }
+      await this.popupRouterCacheService.setHistory([
+        ...history.slice(0, -1),
+        { ...lastRoute, options: { ...lastRoute.options, resetRouterCacheOnTabChange: false } },
+      ]);
+      return history;
+    } catch (error: unknown) {
+      this.logService.error("Failed to keep the edit screen in the popup route history", error);
+      return null;
+    }
+  }
+
+  private async restoreHistory(history: RouteHistoryCacheState[] | null): Promise<void> {
+    if (history == null) {
+      return;
+    }
+    try {
+      await this.popupRouterCacheService.setHistory(history);
+    } catch (error: unknown) {
+      this.logService.error("Failed to restore the popup route history", error);
+    }
   }
 }

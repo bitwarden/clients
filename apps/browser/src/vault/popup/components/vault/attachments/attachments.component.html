@@ -18,6 +18,7 @@
       type="submit"
       buttonType="primary"
       [attr.form]="attachmentFormId"
+      [class.tw-hidden]="uploadLocked()"
     >
       {{ "upload" | i18n }}
     </button>

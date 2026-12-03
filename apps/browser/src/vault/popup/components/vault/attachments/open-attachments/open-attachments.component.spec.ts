@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -9,8 +10,10 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -20,6 +23,11 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ToastService } from "@bitwarden/components";
 import { CipherFormContainer } from "@bitwarden/vault";
+
+import { BrowserApi } from "../../../../../../platform/browser/browser-api";
+import BrowserPopupUtils from "../../../../../../platform/browser/browser-popup-utils";
+import { PopupRouterCacheService } from "../../../../../../platform/popup/view-cache/popup-router-cache.service";
+import { RouteHistoryCacheState } from "../../../../../../platform/services/popup-view-cache-background.service";
 
 import { OpenAttachmentsComponent } from "./open-attachments.component";
 
@@ -60,20 +68,45 @@ describe("OpenAttachmentsComponent", () => {
     }),
   };
   const formStatusChange$ = new BehaviorSubject<"enabled" | "disabled">("enabled");
+  const getFeatureFlag = jest.fn().mockResolvedValue(false);
+  let logService: MockProxy<LogService>;
+  const savedHistory: RouteHistoryCacheState[] = [
+    { url: "/tabs/vault", options: { resetRouterCacheOnTabChange: false } },
+    { url: "/view-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: false } },
+    { url: "/edit-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: true } },
+  ];
+  const historyKeptOnTabChange: RouteHistoryCacheState[] = [
+    savedHistory[0],
+    savedHistory[1],
+    { url: "/edit-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: false } },
+  ];
+  const history$ = new BehaviorSubject<RouteHistoryCacheState[] | null>(savedHistory);
+  const setHistory = jest.fn();
 
   beforeEach(async () => {
+    logService = mock<LogService>();
     mockCipherService.cipherView$.mockClear();
+    getFeatureFlag.mockReset().mockResolvedValue(false);
     showToast.mockClear();
     organizations$.mockClear();
     hasPremiumFromAnySource$.next(true);
     formStatusChange$.next("enabled");
+    history$.next(savedHistory);
+    setHistory.mockReset().mockResolvedValue([]);
 
     await TestBed.configureTestingModule({
       imports: [OpenAttachmentsComponent, RouterTestingModule],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
-        { provide: BillingAccountProfileStateService, useValue: { hasPremiumFromAnySource$ } },
+        { provide: LogService, useValue: logService },
+        {
+          provide: ConfigService,
+          useValue: { getFeatureFlag$: () => of(false), getFeatureFlag },
+        },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$: () => hasPremiumFromAnySource$ },
+        },
         {
           provide: CipherService,
           useValue: mockCipherService,
@@ -99,6 +132,10 @@ describe("OpenAttachmentsComponent", () => {
           useValue: {
             promptForPremium: jest.fn().mockResolvedValue(null),
           },
+        },
+        {
+          provide: PopupRouterCacheService,
+          useValue: { history$: () => history$, setHistory },
         },
       ],
     }).compileComponents();
@@ -131,6 +168,326 @@ describe("OpenAttachmentsComponent", () => {
     await component.openAttachments();
 
     expect(premiumUpgradeService.promptForPremium).toHaveBeenCalled();
+  });
+
+  describe("feature-based upgrade paths", () => {
+    let promptForPremium: jest.Mock;
+    let inPopup: jest.SpyInstance;
+    let openPopout: jest.SpyInstance;
+    let closePopup: jest.SpyInstance;
+
+    const attachmentsPopoutUrl =
+      "popup/index.html#/attachments?cipherId=5555-444-3333&returnToEdit=true";
+    const popoutWindow = { id: 7 } as chrome.windows.Window;
+    const errorToast = {
+      variant: "error",
+      title: null as string | null,
+      message: "unexpectedError",
+    };
+
+    beforeEach(() => {
+      promptForPremium = TestBed.inject(PremiumUpgradePromptService).promptForPremium as jest.Mock;
+      promptForPremium.mockClear();
+      inPopup = jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(true);
+      openPopout = jest.spyOn(BrowserPopupUtils, "openPopout").mockResolvedValue(popoutWindow);
+      closePopup = jest.spyOn(BrowserApi, "closePopup").mockImplementation(() => {});
+      component.cipherIsAPartOfFreeOrg = false;
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    describe("flag off", () => {
+      beforeEach(() => {
+        getFeatureFlag.mockResolvedValue(false);
+      });
+
+      it("prompts a free user without navigating or opening a pop-out", async () => {
+        component.canAccessAttachments = false;
+
+        await component.openAttachments();
+
+        expect(promptForPremium).toHaveBeenCalledTimes(1);
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(openPopout).not.toHaveBeenCalled();
+      });
+
+      it("navigates a Premium user", async () => {
+        component.canAccessAttachments = true;
+
+        await component.openAttachments();
+
+        expect(router.navigate).toHaveBeenCalledWith(["/attachments"], {
+          queryParams: { cipherId: "5555-444-3333" },
+        });
+        expect(openPopout).not.toHaveBeenCalled();
+      });
+
+      it("prompts a free user editing a free-org cipher without a toast", async () => {
+        component.canAccessAttachments = false;
+        component.cipherIsAPartOfFreeOrg = true;
+
+        await component.openAttachments();
+
+        expect(promptForPremium).toHaveBeenCalledTimes(1);
+        expect(showToast).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("flag on", () => {
+      beforeEach(() => {
+        getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("reads the feature-based upgrade paths flag", async () => {
+        await component.openAttachments();
+
+        expect(getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PM42214_FeatureBasedUpgradePaths);
+      });
+
+      it("pops a free user out of the docked popup to the attachments page", async () => {
+        component.canAccessAttachments = false;
+
+        await component.openAttachments();
+
+        expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
+        expect(closePopup).toHaveBeenCalledWith(window);
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(promptForPremium).not.toHaveBeenCalled();
+        expect(showToast).not.toHaveBeenCalled();
+      });
+
+      it("keeps the docked popup open until the pop-out window exists", async () => {
+        component.canAccessAttachments = false;
+        let resolvePopout!: (popout: chrome.windows.Window) => void;
+        openPopout.mockReturnValue(
+          new Promise<chrome.windows.Window>((resolve) => {
+            resolvePopout = resolve;
+          }),
+        );
+
+        const opening = component.openAttachments();
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
+        expect(closePopup).not.toHaveBeenCalled();
+
+        resolvePopout(popoutWindow);
+        await opening;
+
+        expect(closePopup).toHaveBeenCalledTimes(1);
+      });
+
+      it("keeps the docked popup open, logs and shows an error toast when no pop-out window is created", async () => {
+        component.canAccessAttachments = false;
+        openPopout.mockResolvedValue(undefined);
+
+        await component.openAttachments();
+
+        expect(closePopup).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to open the attachments pop-out",
+          expect.any(Error),
+        );
+        expect(showToast).toHaveBeenCalledWith(errorToast);
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      it("keeps the docked popup open, logs and shows an error toast when opening the pop-out fails", async () => {
+        component.canAccessAttachments = false;
+        const error = new Error("windows.create failed");
+        openPopout.mockRejectedValue(error);
+
+        await expect(component.openAttachments()).resolves.toBeUndefined();
+
+        expect(closePopup).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to open the attachments pop-out",
+          error,
+        );
+        expect(showToast).toHaveBeenCalledWith(errorToast);
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      describe("saved popup history", () => {
+        beforeEach(() => {
+          component.canAccessAttachments = false;
+        });
+
+        it("stops a tab change from resetting the edit screen", async () => {
+          await component.openAttachments();
+
+          expect(setHistory).toHaveBeenCalledTimes(1);
+          expect(setHistory).toHaveBeenCalledWith(historyKeptOnTabChange);
+        });
+
+        it("is saved before the pop-out opens", async () => {
+          let finishSaving!: () => void;
+          setHistory.mockReturnValue(
+            new Promise<RouteHistoryCacheState[]>((resolve) => {
+              finishSaving = () => resolve([]);
+            }),
+          );
+
+          const opening = component.openAttachments();
+          await new Promise((resolve) => setTimeout(resolve));
+
+          expect(setHistory).toHaveBeenCalledTimes(1);
+          expect(openPopout).not.toHaveBeenCalled();
+
+          finishSaving();
+          await opening;
+
+          expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
+        });
+
+        it.each([
+          ["no pop-out window is created", () => openPopout.mockResolvedValue(undefined)],
+          ["opening the pop-out fails", () => openPopout.mockRejectedValue(new Error("failed"))],
+        ])("is put back when %s", async (_, arrange) => {
+          arrange();
+
+          await component.openAttachments();
+
+          expect(setHistory).toHaveBeenCalledTimes(2);
+          expect(setHistory).toHaveBeenNthCalledWith(1, historyKeptOnTabChange);
+          expect(setHistory).toHaveBeenNthCalledWith(2, savedHistory);
+          expect(showToast).toHaveBeenCalledWith(errorToast);
+        });
+
+        it("logs and still shows the error toast when it cannot be put back", async () => {
+          const error = new Error("storage failed");
+          openPopout.mockResolvedValue(undefined);
+          setHistory.mockResolvedValueOnce([]).mockRejectedValueOnce(error);
+
+          await expect(component.openAttachments()).resolves.toBeUndefined();
+
+          expect(logService.error).toHaveBeenCalledWith(
+            "Failed to restore the popup route history",
+            error,
+          );
+          expect(showToast).toHaveBeenCalledWith(errorToast);
+          expect(closePopup).not.toHaveBeenCalled();
+        });
+
+        it("logs and still opens the pop-out when it cannot be saved", async () => {
+          const error = new Error("storage failed");
+          setHistory.mockRejectedValue(error);
+
+          await expect(component.openAttachments()).resolves.toBeUndefined();
+
+          expect(logService.error).toHaveBeenCalledWith(
+            "Failed to keep the edit screen in the popup route history",
+            error,
+          );
+          expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
+          expect(closePopup).toHaveBeenCalledWith(window);
+          expect(showToast).not.toHaveBeenCalled();
+        });
+
+        it.each([
+          ["is empty", [] as RouteHistoryCacheState[]],
+          ["is missing", null],
+          ["ends on a screen that survives a tab change", savedHistory.slice(0, 2)],
+        ])("is left alone when it %s", async (_, history) => {
+          history$.next(history);
+
+          await component.openAttachments();
+
+          expect(setHistory).not.toHaveBeenCalled();
+          expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
+          expect(closePopup).toHaveBeenCalledWith(window);
+        });
+
+        it("is left alone for a Premium user", async () => {
+          component.canAccessAttachments = true;
+
+          await component.openAttachments();
+
+          expect(setHistory).not.toHaveBeenCalled();
+        });
+
+        it("is left alone outside the docked popup", async () => {
+          inPopup.mockReturnValue(false);
+
+          await component.openAttachments();
+
+          expect(setHistory).not.toHaveBeenCalled();
+        });
+
+        it("is left alone for a free-org cipher", async () => {
+          component.cipherIsAPartOfFreeOrg = true;
+
+          await component.openAttachments();
+
+          expect(setHistory).not.toHaveBeenCalled();
+        });
+
+        it("is left alone with the flag off", async () => {
+          getFeatureFlag.mockResolvedValue(false);
+
+          await component.openAttachments();
+
+          expect(setHistory).not.toHaveBeenCalled();
+        });
+      });
+
+      it("navigates a free user outside the docked popup", async () => {
+        component.canAccessAttachments = false;
+        inPopup.mockReturnValue(false);
+
+        await component.openAttachments();
+
+        expect(router.navigate).toHaveBeenCalledWith(["/attachments"], {
+          queryParams: { cipherId: "5555-444-3333" },
+        });
+        expect(openPopout).not.toHaveBeenCalled();
+        expect(promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("navigates a Premium user without opening a pop-out", async () => {
+        component.canAccessAttachments = true;
+
+        await component.openAttachments();
+
+        expect(router.navigate).toHaveBeenCalledWith(["/attachments"], {
+          queryParams: { cipherId: "5555-444-3333" },
+        });
+        expect(openPopout).not.toHaveBeenCalled();
+      });
+
+      it("shows the free-org toast to a free user without a pop-out or navigation", async () => {
+        component.canAccessAttachments = false;
+        component.cipherIsAPartOfFreeOrg = true;
+
+        await component.openAttachments();
+
+        expect(showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: null,
+          message: "freeOrgsCannotUseAttachments",
+        });
+        expect(openPopout).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("shows the free-org toast to a Premium user without a pop-out or navigation", async () => {
+        component.canAccessAttachments = true;
+        component.cipherIsAPartOfFreeOrg = true;
+
+        await component.openAttachments();
+
+        expect(showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: null,
+          message: "freeOrgsCannotUseAttachments",
+        });
+        expect(openPopout).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+    });
   });
 
   it("disables attachments when the edit form is disabled", () => {

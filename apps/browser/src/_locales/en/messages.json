@@ -9608,5 +9608,14 @@
   },
   "month": {
     "message": "month"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments"
   }
 }

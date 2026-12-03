@@ -77,7 +77,7 @@ const nudgeStory = ({
     options: content.options,
     upgrade: () => {
       action("upgrade")();
-      return new Promise((resolve) => setTimeout(resolve, 1500));
+      return new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1500));
     },
   };
 
