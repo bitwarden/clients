@@ -4,6 +4,11 @@ import { KdfConfig, fromSdkKdfConfig } from "@bitwarden/legacy-crypto";
 import { PasswordPreloginResponse as SdkPasswordPreloginResponse } from "@bitwarden/sdk-internal";
 
 import { MasterPasswordSalt } from "../../key-management/master-password/types/master-password.types";
+import {
+  PreloginSecurityCheckError,
+  UnexpectedServerResponseError,
+  errorMessageOf,
+} from "../../platform/errors";
 
 import { PasswordPreloginResponse } from "./password-prelogin.response";
 
@@ -31,7 +36,7 @@ export class PasswordPreloginData {
     salt: MasterPasswordSalt,
   ): PasswordPreloginData {
     const kdfConfig = response.kdfSettings.toKdfConfig();
-    kdfConfig.validateKdfConfigForPrelogin();
+    validateForPrelogin(kdfConfig);
     return new PasswordPreloginData(kdfConfig, salt);
   }
 
@@ -39,15 +44,29 @@ export class PasswordPreloginData {
    * Creates a PasswordPreloginData instance from the SDK's prelogin response, rejecting KDF
    * settings below the pre-login minimums.
    * @param response The SDK prelogin response. Its salt is used as-is.
-   * @throws If the response has no salt. The SDK types the salt as non-null, so a missing one
-   * means that contract broke; deriving from it would crash or produce the wrong master key.
+   * @throws {UnexpectedServerResponseError} If the response has no salt or an unusable KDF. The
+   * SDK types the salt as non-null, so a missing one means that contract broke; deriving from it
+   * would crash or produce the wrong master key.
    */
   static fromSdk(response: SdkPasswordPreloginResponse): PasswordPreloginData {
     if (response.salt == null) {
-      throw new Error("A salt is required to derive the master key.");
+      throw new UnexpectedServerResponseError("A salt is required to derive the master key.");
     }
-    const kdfConfig = fromSdkKdfConfig(response.kdf);
-    kdfConfig.validateKdfConfigForPrelogin();
+    let kdfConfig: KdfConfig;
+    try {
+      kdfConfig = fromSdkKdfConfig(response.kdf);
+    } catch (e) {
+      throw new UnexpectedServerResponseError(errorMessageOf(e), { cause: e });
+    }
+    validateForPrelogin(kdfConfig);
     return new PasswordPreloginData(kdfConfig, response.salt as MasterPasswordSalt);
+  }
+}
+
+function validateForPrelogin(kdfConfig: KdfConfig): void {
+  try {
+    kdfConfig.validateKdfConfigForPrelogin();
+  } catch (e) {
+    throw new PreloginSecurityCheckError(errorMessageOf(e), { cause: e });
   }
 }

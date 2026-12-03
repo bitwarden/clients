@@ -6,6 +6,9 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { ToastService } from "@bitwarden/components";
 
 /**
@@ -15,7 +18,7 @@ import { ToastService } from "@bitwarden/components";
 export interface AcceptFlowConfig<TInvite> {
   /** Toast i18n key used when no API error message is available (invalid link, non-Error throw). */
   failedMessage: string;
-  /** Toast i18n key used when a handler throws an Error; the message is interpolated as the placeholder. */
+  /** Toast i18n key used when a handler throws a server error; its message is interpolated as the placeholder. */
   failedShortMessage?: string;
   /**
    * Parses raw query params into the typed shape the flow needs. Return null to signal an invalid
@@ -49,6 +52,7 @@ export class AcceptFlowService {
     private router: Router,
     private i18nService: I18nService,
     private toastService: ToastService,
+    private logService: LogService,
   ) {}
 
   /**
@@ -70,10 +74,8 @@ export class AcceptFlowService {
     try {
       await handler(invite);
     } catch (e: unknown) {
-      // `ErrorResponse` is the standard API error shape and carries a `message` field
-      // but does not extend `Error`, so it must be recognized explicitly here.
-      const message = e instanceof ErrorResponse || e instanceof Error ? e.message : null;
-      await this.handleError(message, config);
+      this.logService.error(e);
+      await this.handleError(this.userFacingErrorMessage(e), config);
     }
   }
 
@@ -91,6 +93,24 @@ export class AcceptFlowService {
 
     this.toastService.showToast({ message, variant: "error", timeout: 10000 });
     await this.router.navigate(["/"]);
+  }
+
+  /**
+   * Only the server's own message or a typed error's translated copy is worth appending to the
+   * toast. Transport, SDK and client-side errors carry developer text, so those fall back to the
+   * full failed message.
+   */
+  private userFacingErrorMessage(e: unknown): string | null {
+    if (e instanceof UserFacingError) {
+      return this.i18nService.t(e.userMessageKey) || null;
+    }
+    if (e instanceof ErrorResponse) {
+      return e.message || null;
+    }
+    if (e instanceof Error) {
+      return extractServerErrorMessages(e.message)[0] ?? null;
+    }
+    return null;
   }
 
   private defaultErrorMessage<TInvite>(

@@ -548,8 +548,7 @@ describe("DefaultOrganizationInviteService", () => {
 
         await expect(
           sut.validateAndAcceptDirectOrgInvite(invite, activeUserId, acceptOrgUrl),
-        ).rejects.toThrow();
-        expect(i18nService.t).toHaveBeenCalledWith("resetPasswordOrgKeysError");
+        ).rejects.toMatchObject({ userMessageKey: "resetPasswordOrgKeysError" });
         expect(organizationUserApiService.postOrganizationUserAccept).not.toHaveBeenCalled();
       });
 

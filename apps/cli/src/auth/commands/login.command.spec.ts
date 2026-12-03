@@ -29,8 +29,14 @@ import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-manageme
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import {
+  IncompleteServerResponseError,
+  PreloginSecurityCheckError,
+  UnexpectedServerResponseError,
+} from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -102,6 +108,7 @@ describe("LoginCommand", () => {
   let logoutService: MockProxy<LogoutService>;
   let ssoUrlService: MockProxy<SsoUrlService>;
   let i18nService: MockProxy<I18nService>;
+  let logService: MockProxy<LogService>;
   let masterPasswordService: MockProxy<MasterPasswordServiceAbstraction>;
   let userDecryptionOptionsService: MockProxy<UserDecryptionOptionsServiceAbstraction>;
   let encryptedMigrator: MockProxy<EncryptedMigrator>;
@@ -138,6 +145,7 @@ describe("LoginCommand", () => {
     logoutService = mock<LogoutService>();
     ssoUrlService = mock<SsoUrlService>();
     i18nService = mock<I18nService>();
+    logService = mock<LogService>();
     masterPasswordService = mock<MasterPasswordServiceAbstraction>();
     userDecryptionOptionsService = mock<UserDecryptionOptionsServiceAbstraction>();
     encryptedMigrator = mock<EncryptedMigrator>();
@@ -187,6 +195,7 @@ describe("LoginCommand", () => {
       userDecryptionOptionsService,
       encryptedMigrator,
       organizationApiService,
+      logService,
     );
   });
 
@@ -385,6 +394,50 @@ describe("LoginCommand", () => {
 
       expect(response.success).toBe(false);
       expect(response.message).toBe("Server error");
+    });
+  });
+
+  describe("user-facing errors", () => {
+    beforeEach(() => {
+      process.env.BW_CLIENTID = "user.xxx";
+      process.env.BW_CLIENTSECRET = "secret";
+    });
+
+    it.each([
+      {
+        error: new UnexpectedServerResponseError(
+          "KDF config response does not contain a valid KDF type",
+        ),
+        key: "unexpectedServerResponse",
+      },
+      {
+        error: new PreloginSecurityCheckError(
+          "PBKDF2 iterations must be at least 5000, but was 0; possible pre-login downgrade attack detected.",
+        ),
+        key: "loginStoppedToProtectAccount",
+      },
+      {
+        error: new IncompleteServerResponseError(
+          "User Decryption Options are required for client initialization. userDecryptionOptions is missing in response.",
+        ),
+        key: "incompleteServerResponseUpdateServer",
+      },
+    ])("prints the $key copy and logs the detail", async ({ error, key }) => {
+      loginStrategyService.logIn.mockRejectedValue(error);
+
+      const response = await command.run(NULL, NULL, { apikey: true });
+
+      expect(response.success).toBe(false);
+      expect(response.message).toBe(key);
+      expect(logService.debug).toHaveBeenCalledWith(expect.stringContaining(error.message));
+    });
+
+    it("prints translated copy for a 429", async () => {
+      loginStrategyService.logIn.mockRejectedValue(new ErrorResponse(null, 429));
+
+      const response = await command.run(NULL, NULL, { apikey: true });
+
+      expect(response.message).toBe("tooManyAttemptsDesc");
     });
   });
 

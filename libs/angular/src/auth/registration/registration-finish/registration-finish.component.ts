@@ -35,6 +35,7 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import {
   AnonLayoutWrapperDataService,
   ButtonModule,
@@ -409,9 +410,19 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
         this.providerUserId,
       );
     } catch (e) {
-      const error = e?.message === "Expired token." ? this.i18nService.t("inviteAcceptFailed") : e;
-
-      this.validationService.showError(error);
+      this.logService.error(e);
+      if (e?.message === "Expired token.") {
+        this.validationService.showError(this.i18nService.t("inviteAcceptFailed"));
+      } else if (e instanceof ErrorResponse || extractServerErrorMessages(e?.message).length > 0) {
+        this.validationService.showError(e);
+      } else {
+        // SDK load, transport and assertion errors carry developer text.
+        this.toastService.showToast({
+          variant: "error",
+          title: this.i18nService.t("accountNotCreated"),
+          message: this.i18nService.t("accountNotCreatedTryAgain"),
+        });
+      }
       this.submitting = false;
       return;
     }
