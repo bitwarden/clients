@@ -65,7 +65,8 @@ on first SSO login), the **server** accepts the user into the org as a side
 effect of finishing account setup. The client never re-fires acceptance for
 these users — the cleanup services drop the stashed invite and the deep-link
 redirect URL so the guard doesn't replay the accept route. Applies to both
-invite kinds equally, with one master password exception below.
+invite kinds equally, with one open invite exception for master password, TDE,
+and Key Connector below.
 
 Which acceptance path runs depends on the org's configured **member
 decryption option** — the mechanism users employ to decrypt their vaults
@@ -80,17 +81,29 @@ after SSO authentication (configured under the org's SSO settings):
   decision). The membership stays Invited, and `WebSetInitialPasswordService`
   keeps the stash and the `/join` redirect. `deepLinkGuard` then replays `/join`
   into `AcceptOrgOpenInviteComponent`, which runs the Admin Console accept flow.
-  TDE and Key Connector do not have this exception yet.
 - **Trusted Device Encryption (TDE) member decryption option**: server
   accepts the user during admin-recovery enrollment (the org feature that
   lets admins recover user accounts via a shared key — TDE users are
   enrolled automatically as part of first-device setup, and the acceptance
   is bundled into that server call).
+  Exception: the same open invite exception as master password applies.
+  `SsoJitProvisionFinishService.shouldAcceptOrganizationInvite` makes the
+  decision. When we send `acceptOrganizationInvite: false`, the server also
+  does not enroll the user in admin recovery. The membership stays Invited, and
+  `WebLoginDecryptionOptionsService` keeps the stash and the `/join` redirect.
+  `AcceptOrgOpenInviteComponent` then runs the Admin Console accept flow,
+  which owns the enrollment.
 - **Key Connector member decryption option**: server's
   `SetKeyConnectorKeyCommand` accepts the user when the client completes
   key-connector provisioning — the client posts the master-key encryption
   key to the org's self-hosted Key Connector service, then posts the
   wrapped user key to Bitwarden.
+  Exception: the same open invite exception as master password applies.
+  `SsoJitProvisionFinishService.shouldAcceptOrganizationInvite` makes the
+  decision. The membership stays Invited, and the web-app
+  `ConfirmKeyConnectorDomainComponent` override keeps the stash and the
+  `/join` redirect. `AcceptOrgOpenInviteComponent` then runs the Admin Console
+  accept flow.
 
 ---
 
@@ -205,7 +218,7 @@ decryption. After SSO they land in a "set initial password" flow.
 6. Server's `FinishSsoJitProvisionMasterPasswordCommand`:
    - Sets the user's master password hash + key
    - Accepts the user into the org (the side effect)
-7. Client-side cleanup, in `WebSetInitialPasswordService`, when an invite is stashed (see [Why three cleanup points](#why-three-cleanup-points)):
+7. Client-side cleanup, in `WebSetInitialPasswordService`, when we sent `acceptOrganizationInvite: true` and an invite is stashed (see [Why three cleanup points](#why-three-cleanup-points)):
    - `routerService.getAndClearLoginRedirectUrl()` — drops the `/accept-organization` redirect
    - `organizationInviteService.clearOrganizationInvite()` — drops both invite stashes
 8. User lands in `/vault`
@@ -234,10 +247,18 @@ The flow below covers the net-new TDE case:
 3. Server JIT-provisions the user
 4. Client routes through [`LoginDecryptionOptionsComponent`](../../../../../../libs/auth/src/angular/login-decryption-options/login-decryption-options.component.ts) for TDE setup
 5. Server accepts the user into the org during admin-recovery enrollment (see the admin-recovery gloss under "The two acceptance mechanisms")
-6. Client-side cleanup, in `WebLoginDecryptionOptionsService.handleCreateUserSuccess`, when an invite is stashed:
+6. Client-side cleanup, in `WebLoginDecryptionOptionsService.handleCreateUserSuccess`, when we sent `acceptOrganizationInvite: true` and an invite is stashed:
    - `routerService.getAndClearLoginRedirectUrl()`
    - `organizationInviteService.clearOrganizationInvite()`
 7. User completes device-trust setup and lands in `/vault`
+
+For an open invite to the same org, steps 5 and 6 change. We send
+`acceptOrganizationInvite: false`, so the server does not accept the invite and
+does not enroll the user in admin recovery. The
+membership stays Invited, and `handleCreateUserSuccess` keeps the stash and the
+`/join` redirect. `deepLinkGuard` then replays `/join` into
+`AcceptOrgOpenInviteComponent`. See the TDE exception under "The two acceptance
+mechanisms".
 
 #### SSO + Key Connector
 
@@ -249,12 +270,22 @@ the org's self-hosted Key Connector service; the client never derives an MP.
 2. IdP auth + callback
 3. Server JIT-provisions the user
 4. Client routes to [`ConfirmKeyConnectorDomainComponent`](../../../../../../libs/key-management-ui/src/key-connector/confirm-key-connector-domain.component.ts). The JIT-vs-returning branch is driven by `NEW_SSO_USER_KEY_CONNECTOR_CONVERSION` state stashed by `SsoLoginStrategy` when the identity token's wrapped user key is null.
-5. User confirms hostname → `keyConnectorService.convertNewSsoUserToKeyConnector(userId)` POSTs the master-key encryption key to Key Connector, then POSTs the wrapped user key + account keys to Bitwarden via `POST /accounts/set-key-connector-key`.
-6. Server's `SetKeyConnectorKeyCommand` writes the crypto and accepts the user into the org as a side effect (via `AcceptOrgUserByOrgSsoIdAsync`).
-7. Client-side cleanup, in the web-app's `ConfirmKeyConnectorDomainComponent` override (`onBeforeNavigation`), when an invite is stashed:
+5. User confirms hostname → `keyConnectorService.convertNewSsoUserToKeyConnector(userId, orgId)` POSTs the master-key encryption key to Key Connector, then POSTs the wrapped user key + account keys to Bitwarden. The component gets `orgId` from `getAutoEnrollStatus`. `SsoJitProvisionFinishService.shouldAcceptOrganizationInvite` sets `acceptOrganizationInvite`.
+   - V2: `SsoJitProvisionFinishService.finishKeyConnector` makes the Bitwarden call through the SDK.
+   - V1, `pm-34429-invite-link-auto-confirm` on: `POST /sso-jit-provision-finish/key-connector`, with `acceptOrganizationInvite` in the body.
+   - V1, flag off: `POST /accounts/set-key-connector-key`. This legacy endpoint always accepts the invite.
+6. Server's `SetKeyConnectorKeyCommand` writes the crypto. When we send `acceptOrganizationInvite: true`, it also accepts the user into the org as a side effect.
+7. Client-side cleanup, in the web-app's `ConfirmKeyConnectorDomainComponent` override (`onBeforeNavigation`), when we sent `acceptOrganizationInvite: true` and an invite is stashed:
    - `routerService.getAndClearLoginRedirectUrl()`
    - `organizationInviteService.clearOrganizationInvite()`
 8. User lands in `/vault`
+
+For an open invite to the same org, steps 6 and 7 change. We send
+`acceptOrganizationInvite: false`, so the server does not accept the invite.
+The membership stays Invited, and `onBeforeNavigation` keeps the stash and the
+`/join` redirect. `deepLinkGuard` then replays `/join` into
+`AcceptOrgOpenInviteComponent`. See the Key Connector exception under "The two
+acceptance mechanisms".
 
 #### Why three cleanup points
 
@@ -268,8 +299,14 @@ All three run the same cleanup — `getAndClearLoginRedirectUrl()` plus
 of an invite also persists that invite's accept URL as the login redirect, so
 a stashed invite marks the redirect as the invite's. Without a stashed invite,
 the redirect is an unrelated deep link (e.g. `/settings/account`) that
-`deepLinkGuard` should replay after account setup. Consolidation of the MP +
-TDE pair is tracked in [PM-22615](https://bitwarden.atlassian.net/browse/PM-22615).
+`deepLinkGuard` should replay after account setup.
+
+All three cleanups have one more condition: we must have sent
+`acceptOrganizationInvite: true`. When we send `false` for an open invite to
+the same org, the membership stays Invited. All three cleanup points then keep
+the stash and the `/join` redirect for `AcceptOrgOpenInviteComponent`.
+Consolidation of the MP + TDE pair is tracked in
+[PM-22615](https://bitwarden.atlassian.net/browse/PM-22615).
 
 ### Edge / historical cases
 
@@ -330,8 +367,10 @@ email and paste it into a tab that's already signed in. In that case:
    present, so `directInviteMasterPasswordPolicyCheckRequired` returns
    `false` and `acceptDirectOrgInvite()` runs.
 
-Open invites have a parallel MP-policy detour — see Part B's
-[Authed user pastes the /join URL directly](#authed-user-pastes-the-join-url-directly-mp-policy-detour).
+Open invites have no MP-policy detour. Every authed arrival at `/join`
+without a matching stash logs the user out, and the login that follows
+evaluates the MP against the org's policy — see Part B's
+[Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
 
 ---
 
@@ -382,8 +421,9 @@ whoever authenticates against the link at accept time.
 3. Handles the discriminated `OpenOrgInviteAcceptResult`:
    - `accepted` → success toast + navigate to `/`
    - `already-member` → info toast + navigate to `/` (success-adjacent)
-   - `stashed-for-mp-policy-detour` → silently exit (detour has already
-     stashed + persisted + logged out)
+   - `stashed-for-reauthentication` → silently exit (the service has
+     already stashed + persisted + logged out). See
+     [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
    - `email-domain-not-allowed` → shared error UI with the user's
      domain interpolated
    - `email-not-verified` → OTP state. See
@@ -492,23 +532,26 @@ downstream outcomes:
    setup — see [The two acceptance mechanisms > 2. Server-side acceptance
    as a side effect of account setup](#2-server-side-acceptance-as-a-side-effect-of-account-setup)
    for the MP / TDE / KC breakdown. Same server commands, same client-side
-   cleanup services. Exception: for MP, we tell the server not to accept the
-   open invite when it is for this org, so the membership stays Invited.
+   cleanup services. Exception: for MP, TDE, and KC, we tell the server not
+   to accept the open invite when it is for this org, so the membership stays
+   Invited.
 4. Client-side cleanup (MP: `WebSetInitialPasswordService`; TDE:
    `WebLoginDecryptionOptionsService`; KC: `ConfirmKeyConnectorDomainComponent`
    override) sees the stashed open invite and drops both the persisted
    `/join` deep-link URL and the stash via `clearOrganizationInvite`, which
    clears both state keys. `deepLinkGuard` therefore does not replay `/join`
    and `authedHandler` does not re-fire `acceptOpenOrgInvite`.
-   MP exception: when the server did not accept the invite (step 3),
-   `WebSetInitialPasswordService` keeps the stash and the `/join` URL.
+   MP, TDE, and KC exception: when we sent `acceptOrganizationInvite: false`
+   (step 3), `WebSetInitialPasswordService` (MP), `WebLoginDecryptionOptionsService`
+   (TDE), or the `ConfirmKeyConnectorDomainComponent` override (KC) keeps the
+   stash and the `/join` URL.
    `deepLinkGuard` replays `/join`, and `authedHandler` runs
    `acceptOpenOrgInvite`, which applies the Admin Console checks.
 
-#### SSO-required org, existing user (MP detour to /login)
+#### SSO-required org, existing user (redirect to /login)
 
 Open-invite-specific — direct invites route existing users straight to
-`/login` via the `orgUserHasExistingUser` hint on the URL, so this detour
+`/login` via the `orgUserHasExistingUser` hint on the URL, so this redirect
 doesn't happen on the direct side.
 
 1. `unauthedHandler` stashes the open invite → navigates to
@@ -526,29 +569,53 @@ doesn't happen on the direct side.
 
 ### Edge / historical cases
 
-#### Authed user pastes the /join URL directly (MP-policy detour)
+#### SSO rejected for an existing user with no matching stashed invite
 
-Parallel to the direct-invite paste scenario. An authed user who pastes
-`/join/:orgId/:code?key=<key>` into a signed-in tab lands on
-`AcceptOrgOpenInviteComponent.authedHandler` with no stash present.
+Applies to both invite kinds. When the server rejects an SSO login because
+the existing user has no accepted invite for the org, it redirects to `/login`
+with an `error` code plus `organizationId`, `organizationName`, and `email`.
+`WebLoginComponentService.handleQueryParamErrors` handles these codes:
+
+| Server `error` code                        | Meaning                                              |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `ssoOrgInviteAcceptanceRequired`           | Pending direct invite the user hasn't accepted       |
+| `ssoOrgMembershipRequired`                 | No membership or invite for the org                  |
+| `ssoStagedOrgUserInviteAcceptanceRequired` | Staged row; server promoted it and emailed an invite |
+
+1. **Match:** if the stashed invite matches the redirect (direct: org id +
+   email, case-insensitive; open: org id only), the client auto-progresses to
+   MP entry and the normal accept flow runs after login (see the previous
+   section).
+2. **No match:** the client navigates to `/sso-login-failed` and
+   `LoginComponent` stops its init (`{ kind: "redirected" }`). The page
+   (`SsoLoginFailedComponent`) shows error help text with a return-to-login button.
+
+#### Authed arrival at /join without a matching stash
+
+`acceptOpenOrgInvite` accepts only when the stashed open invite has the same
+`organizationId` and `inviteLinkCode`. Every flow that has the user sign in
+or register from the invite's `/join` page stashes the invite before the user
+authenticates. A tab that is already signed in or locked when it reaches
+`/join` (e.g., a user who pastes the URL into a signed-in tab) has no matching
+stash, so the service logs the user out. The user then signs in on the login
+page, whose title names the inviting org (`joinOrganizationName`), so they see
+which org they are joining before the accept runs.
 
 1. `authedHandler` fetches status, constructs the invite, calls
    `acceptOpenOrgInvite`.
-2. If the inviting org has the MP policy enabled,
-   `openOrgInviteMasterPasswordPolicyCheckRequired` returns `true`. The
-   service:
-   - `setOrganizationInvite(invite)` — stashes to the open key
+2. The service finds no matching stash and:
+   - `setOrganizationInvite(invite)` — stashes to the open key, replacing
+     any stash for another invite
    - `deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl)` —
      persists `router.url` so the guard can replay `/join/...` after re-auth
-   - `logoutService.logout(userId)`
-   - Returns `stashed-for-mp-policy-detour`
-3. Logout returns the user to `/login`. The stashed open invite drives
-   policy fetching for the login form (existing-user open-invite path,
-   same as above). Non-compliant MP triggers the post-login
-   force-set-password redirect.
+   - `logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession")`
+   - Returns `stashed-for-reauthentication`
+3. Logout returns the user to `/login`. The stashed open invite sets the
+   page title and drives policy fetching for the login form (existing-user
+   open-invite path, same as above). Non-compliant MP triggers the
+   post-login force-set-password redirect.
 4. After login, `deepLinkGuard` replays `/join/...`, `authedHandler` runs
-   again with the stash present, `openOrgInviteMasterPasswordPolicyCheckRequired`
-   returns `false`, and the SDK accept fires.
+   again with the matching stash present, and the SDK accept fires.
 
 #### Email domain not allowed
 
@@ -601,11 +668,10 @@ way to verify their email in place:
    next sync. A rejected code keeps the OTP state and shows
    `invalidVerificationCode` on the code field.
 4. After a valid code, the component retries `acceptOpenOrgInvite`. The
-   kept stash matches the invite, so the retry skips the MP-policy detour
-   and does not log the user out.
+   kept stash matches the invite, so the retry does not log the user out.
 
 A reload of `/join` while the OTP state shows re-runs `authedHandler`. The
-kept stash skips the MP-policy detour, the accept fails with
+kept stash prevents the logout, the accept fails with
 `email-not-verified` again, and the OTP state shows with a new code.
 
 #### Status errors before accept
@@ -759,10 +825,10 @@ unauthed → guard persists that URL → unauthedHandler navigates them away
 (`/` typically) fires the navigateByUrl that sends them back. The
 appropriate `authedHandler` then runs on the re-mount.
 
-The MP-policy detour paths (both direct and open) don't rely on the
-guard's implicit persist because the persist happens _after_ the user is
-already authed — the deep-link guard's persist step only fires on
-Unauthed/Locked. To bridge that gap, the invite service explicitly
+The direct-invite MP-policy detour and the open-invite re-authentication
+path don't rely on the guard's implicit persist because the persist happens
+_after_ the user is already authed — the deep-link guard's persist step only
+fires on Unauthed/Locked. To bridge that gap, the invite service explicitly
 persists `router.url` via `DeepLinkRedirectService.persistPostLoginRedirectUrl`
 right before calling `logoutService.logout`. `DeepLinkRedirectService` is
 a libs/common-visible abstraction; `WebDeepLinkRedirectService` is the web

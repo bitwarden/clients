@@ -70,6 +70,7 @@ import { ChangeEmailService } from "@bitwarden/common/auth/services/change-email
 import { DefaultChangeEmailService } from "@bitwarden/common/auth/services/change-email/default-change-email.service";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { ClientType } from "@bitwarden/common/enums";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
@@ -155,6 +156,7 @@ import {
   ShareItemDrawerPresenter,
 } from "@bitwarden/tools-share";
 import { LockService, UnlockService } from "@bitwarden/unlock";
+import { UserKeyRotationServiceAbstraction } from "@bitwarden/user-crypto-management";
 import {
   CIPHER_SHARE_ACCESS,
   CipherFormGenerationService,
@@ -171,6 +173,7 @@ import {
   VFO1_VAULT_LIST_STEP,
   VFO1_WALKTHROUGH_STEPS,
 } from "@bitwarden/vault";
+import { WebPremiumUpgradeNudgeService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-nudge.service";
 import { WebVaultPremiumUpgradePromptService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-prompt.service";
 import { OrganizationOptionsComponent } from "@bitwarden/web-vault/app/vault/individual-vault/vault-filter/components/organization-options.component";
 import { WebCipherFormGenerationService } from "@bitwarden/web-vault/app/vault/services/web-cipher-form-generation.service";
@@ -196,7 +199,6 @@ import { HtmlStorageService } from "../core/html-storage.service";
 import { I18nService } from "../core/i18n.service";
 import { WebFileDownloadService } from "../core/web-file-download.service";
 import { EventService } from "../dirt/event-logs";
-import { UserKeyRotationService } from "../key-management/key-rotation/user-key-rotation.service";
 import { WebLockComponentService } from "../key-management/lock/services/web-lock-component.service";
 import { WebProcessReloadService } from "../key-management/services/web-process-reload.service";
 import { WebSessionTimeoutTypeService } from "../key-management/session-timeout/services/web-session-timeout-type.service";
@@ -415,8 +417,6 @@ const safeProviders: SafeProvider[] = [
       PlatformUtilsService,
       SsoLoginServiceAbstraction,
       Router,
-      ToastService,
-      I18nServiceAbstraction,
     ],
   }),
   safeProvider({
@@ -537,8 +537,11 @@ const safeProviders: SafeProvider[] = [
       InternalPolicyService,
       OrganizationInviteService,
       SyncService,
-      UserKeyRotationService,
+      UserKeyRotationServiceAbstraction,
       RouterService,
+      ToastService,
+      I18nServiceAbstraction,
+      LogoutService,
     ],
   }),
   safeProvider({
@@ -566,6 +569,11 @@ const safeProviders: SafeProvider[] = [
       PlatformUtilsService,
       Router,
     ],
+  }),
+  safeProvider({
+    provide: PremiumUpgradeNudgeService,
+    useClass: WebPremiumUpgradeNudgeService,
+    deps: [],
   }),
   safeProvider({
     provide: PremiumInterestStateService,

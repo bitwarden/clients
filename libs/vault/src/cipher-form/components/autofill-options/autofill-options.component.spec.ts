@@ -7,7 +7,14 @@ import { BehaviorSubject, Subject } from "rxjs";
 
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { DESKTOP_APP_URI_PREFIX } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
+import {
+  AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION,
+  AutotypePairingPackagingType,
+} from "@bitwarden/common/desktop-native/models/autotype-pairing-data";
+import {
+  DESKTOP_APP_URI_PREFIX,
+  DesktopAutotypePairingUri,
+} from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
@@ -22,7 +29,6 @@ import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 
 import { CipherFormContainer } from "../../cipher-form-container";
-import { CipherFormHTTPAuthenticationService } from "../../services/cipher-form-http-authentication.service";
 
 import { AutofillOptionsComponent } from "./autofill-options.component";
 import { DesktopAppRow, UriOptionComponent } from "./uri-option.component";
@@ -35,6 +41,17 @@ jest.mock("@angular/cdk/drag-drop", () => {
   };
 });
 
+function createPairingUri(name: string): string {
+  return new DesktopAutotypePairingUri(DesktopAutotypePairingUri.CurrentVersion, {
+    metadata: {
+      schemaVersion: { ...AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION },
+      pairingTimestamp: 1793577600,
+    },
+    appData: { name, normalizedPath: `C:\\Program Files\\${name}\\${name}.exe` },
+    clientData: { packagingType: AutotypePairingPackagingType.WindowsExe },
+  }).toString();
+}
+
 describe("AutofillOptionsComponent", () => {
   let component: AutofillOptionsComponent;
   let fixture: ComponentFixture<AutofillOptionsComponent>;
@@ -45,7 +62,6 @@ describe("AutofillOptionsComponent", () => {
   let autofillSettingsService: MockProxy<AutofillSettingsServiceAbstraction>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let configService: MockProxy<ConfigService>;
-  let httpAuthenticationService: MockProxy<CipherFormHTTPAuthenticationService>;
   let mvpFeatureFlagSubject: BehaviorSubject<boolean>;
   let gaFeatureFlagSubject: BehaviorSubject<boolean>;
   const getInitialCipherView = jest.fn((): any => null);
@@ -70,9 +86,6 @@ describe("AutofillOptionsComponent", () => {
     autofillSettingsService.autofillOnPageLoadDefault$ = new BehaviorSubject(false);
     autofillSettingsService.autofillOnPageLoad$ = new BehaviorSubject(true);
 
-    httpAuthenticationService = mock<CipherFormHTTPAuthenticationService>();
-    httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(true);
-
     await TestBed.configureTestingModule({
       imports: [AutofillOptionsComponent],
       providers: [
@@ -86,7 +99,6 @@ describe("AutofillOptionsComponent", () => {
         { provide: AutofillSettingsServiceAbstraction, useValue: autofillSettingsService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: ConfigService, useValue: configService },
-        { provide: CipherFormHTTPAuthenticationService, useValue: httpAuthenticationService },
       ],
     }).compileComponents();
 
@@ -309,60 +321,8 @@ describe("AutofillOptionsComponent", () => {
     expect(enable).toHaveBeenCalledWith({ emitEvent: false });
   });
 
-  describe("HTTP authentication", () => {
-    it("shares the URI match strategies when initialized from an existing cipher", () => {
-      getInitialCipherView.mockReturnValueOnce({
-        login: Object.assign(new LoginView(), {
-          uris: [
-            Object.assign(new LoginUriView(), {
-              uri: "https://example.com",
-              match: UriMatchStrategy.Host,
-            }),
-            Object.assign(new LoginUriView(), { uri: "https://example.org", match: null }),
-          ],
-        }),
-      });
-
-      fixture.detectChanges();
-
-      expect(httpAuthenticationService.updateUriMatchStrategies).toHaveBeenLastCalledWith([
-        UriMatchStrategy.Host,
-        null,
-      ]);
-    });
-
-    it("shares the URI match strategies when the URIs change", () => {
-      fixture.detectChanges();
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Exact,
-      });
-
-      expect(httpAuthenticationService.updateUriMatchStrategies).toHaveBeenLastCalledWith([
-        UriMatchStrategy.Exact,
-      ]);
-    });
-
-    it("adds a URI requested by the user when the default match strategy is confirmed", async () => {
-      fixture.detectChanges();
-
-      await component.addUriFromUser({ uri: null, matchDetection: null });
-
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).toHaveBeenCalled();
-      expect(component.autofillOptionsForm.value.uris.length).toEqual(2);
-    });
-
-    it("does not add a URI requested by the user when the default match strategy is declined", async () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-      fixture.detectChanges();
-
-      await component.addUriFromUser({ uri: null, matchDetection: null });
-
-      expect(component.autofillOptionsForm.value.uris.length).toEqual(1);
-    });
-
-    it("adds a desktop app URI requested by the user with the Exact match strategy", () => {
+  describe("addDesktopAppUriFromUser", () => {
+    it("adds a desktop app URI with the Exact match strategy", () => {
       fixture.detectChanges();
 
       component.addDesktopAppUriFromUser();
@@ -371,31 +331,6 @@ describe("AutofillOptionsComponent", () => {
         uri: DESKTOP_APP_URI_PREFIX,
         matchDetection: UriMatchStrategy.Exact,
       });
-    });
-
-    it("adds a desktop app URI requested by the user without confirming the default match strategy", () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-      fixture.detectChanges();
-
-      component.addDesktopAppUriFromUser();
-
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).not.toHaveBeenCalled();
-      expect(component.autofillOptionsForm.value.uris.length).toEqual(2);
-    });
-
-    it("shares the Exact match strategy of a desktop app URI as an explicit match strategy", () => {
-      fixture.detectChanges();
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Exact,
-      });
-
-      component.addDesktopAppUriFromUser();
-
-      expect(httpAuthenticationService.updateUriMatchStrategies).toHaveBeenLastCalledWith([
-        UriMatchStrategy.Exact,
-        UriMatchStrategy.Exact,
-      ]);
     });
   });
 
@@ -630,6 +565,223 @@ describe("AutofillOptionsComponent", () => {
     });
   });
 
+  describe("desktop app pairings", () => {
+    const pairingUri = createPairingUri("Notepad");
+
+    beforeEach(() => {
+      // The feature flag is read once, when the form opens
+      gaFeatureFlagSubject.next(true);
+      fixture = TestBed.createComponent(AutofillOptionsComponent);
+      component = fixture.componentInstance;
+    });
+
+    const getUriLocks = () =>
+      fixture.debugElement
+        .queryAll(By.directive(UriOptionComponent))
+        .map(
+          (debugElement) =>
+            (debugElement.componentInstance as UriOptionComponent)["uriForm"].controls.uri.disabled,
+        );
+
+    const getSavedUris = () => {
+      const patchFn = cipherFormContainer.patchCipher.mock.lastCall[0];
+      return patchFn(new CipherView()).login.uris;
+    };
+
+    function initWithSavedPairing() {
+      getInitialCipherView.mockReturnValueOnce({
+        login: Object.assign(new LoginView(), {
+          uris: [
+            Object.assign(new LoginUriView(), {
+              uri: "https://example.com",
+              match: UriMatchStrategy.Host,
+            }),
+            Object.assign(new LoginUriView(), { uri: pairingUri, match: UriMatchStrategy.Exact }),
+          ],
+        }),
+      });
+      fixture.detectChanges();
+    }
+
+    const dropEvent = (previousIndex: number, currentIndex: number) =>
+      ({ previousIndex, currentIndex }) as CdkDragDrop<HTMLDivElement>;
+
+    it("locks desktop apps already on the cipher", () => {
+      initWithSavedPairing();
+
+      expect(getUriLocks()).toEqual([false, true]);
+    });
+
+    it("locks desktop apps on a cloned cipher", () => {
+      cipherFormContainer.config.mode = "clone";
+
+      initWithSavedPairing();
+
+      expect(getUriLocks()).toEqual([false, true]);
+    });
+
+    it("does not lock desktop apps added by the user", () => {
+      initWithSavedPairing();
+
+      component.addDesktopAppUriFromUser();
+      fixture.detectChanges();
+
+      expect(getUriLocks()).toEqual([false, true, false]);
+    });
+
+    it("keeps a desktop app locked after it is reordered", () => {
+      initWithSavedPairing();
+
+      component.onUriItemDrop(dropEvent(1, 0));
+      fixture.detectChanges();
+
+      expect(getUriLocks()).toEqual([true, false]);
+    });
+
+    it("saves a locked desktop app unchanged when the URIs are reordered", () => {
+      initWithSavedPairing();
+
+      component.onUriItemDrop(dropEvent(1, 0));
+
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: pairingUri, match: UriMatchStrategy.Exact }),
+        Object.assign(new LoginUriView(), {
+          uri: "https://example.com",
+          match: UriMatchStrategy.Host,
+        }),
+      ]);
+    });
+
+    it("keeps a desktop app locked and saved unchanged when a URI before it is removed", () => {
+      initWithSavedPairing();
+
+      component.removeUri(0);
+      fixture.detectChanges();
+
+      expect(getUriLocks()).toEqual([true]);
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: pairingUri, match: UriMatchStrategy.Exact }),
+      ]);
+    });
+
+    it("removes a locked desktop app and keeps the URI after it unlocked", () => {
+      initWithSavedPairing();
+      component.addUri({ uri: "https://example.org", matchDetection: null });
+      fixture.detectChanges();
+
+      component.removeUri(1);
+      fixture.detectChanges();
+
+      expect(getUriLocks()).toEqual([false, false]);
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), {
+          uri: "https://example.com",
+          match: UriMatchStrategy.Host,
+        }),
+        Object.assign(new LoginUriView(), { uri: "https://example.org", match: null }),
+      ]);
+    });
+
+    it("saves a selected desktop app with its pairing URI and the Exact match strategy", () => {
+      fixture.detectChanges();
+      component.addDesktopAppUriFromUser();
+
+      // The form's match strategy isn't used: desktop apps are always saved with Exact
+      component.autofillOptionsForm.controls.uris.at(1).setValue({
+        uri: pairingUri,
+        matchDetection: null,
+      });
+
+      expect(getSavedUris()[1]).toEqual(
+        Object.assign(new LoginUriView(), { uri: pairingUri, match: UriMatchStrategy.Exact }),
+      );
+    });
+
+    it("does not save a desktop app URI with no desktop app selected", () => {
+      fixture.detectChanges();
+      component.autofillOptionsForm.controls.uris.at(0).setValue({
+        uri: "https://example.com",
+        matchDetection: null,
+      });
+
+      component.addDesktopAppUriFromUser();
+
+      expect(component.autofillOptionsForm.value.uris).toHaveLength(2);
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+      ]);
+    });
+
+    it("does not save a desktop app URI with no desktop app selected when the URIs are reordered", () => {
+      fixture.detectChanges();
+      component.autofillOptionsForm.controls.uris.at(0).setValue({
+        uri: "https://example.com",
+        matchDetection: null,
+      });
+      component.addDesktopAppUriFromUser();
+
+      component.onUriItemDrop(dropEvent(1, 0));
+
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+      ]);
+    });
+
+    it("does not save a desktop app URI with no desktop app that is saved on the cipher", () => {
+      getInitialCipherView.mockReturnValueOnce({
+        login: Object.assign(new LoginView(), {
+          uris: [
+            Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+            Object.assign(new LoginUriView(), {
+              uri: DESKTOP_APP_URI_PREFIX,
+              match: UriMatchStrategy.Exact,
+            }),
+          ],
+        }),
+      });
+      fixture.detectChanges();
+
+      component.autofillOptionsForm.controls.autofillOnPageLoad.setValue(true);
+
+      // It's shown as a locked invalid pairing, but left out on save
+      expect(getUriLocks()).toEqual([false, true]);
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+      ]);
+    });
+
+    it("does not save a desktop app URI with no desktop app typed into a website row", () => {
+      fixture.detectChanges();
+      component.addUri({ uri: "https://example.com", matchDetection: null });
+
+      component.autofillOptionsForm.controls.uris.at(0).setValue({
+        uri: DESKTOP_APP_URI_PREFIX,
+        matchDetection: null,
+      });
+
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+      ]);
+    });
+
+    it("does not save a desktop app URI with no desktop app when the feature flag is off", () => {
+      gaFeatureFlagSubject.next(false);
+      fixture = TestBed.createComponent(AutofillOptionsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.addUri({ uri: "https://example.com", matchDetection: null });
+
+      component.autofillOptionsForm.controls.uris.at(0).setValue({
+        uri: DESKTOP_APP_URI_PREFIX,
+        matchDetection: null,
+      });
+
+      expect(getSavedUris()).toEqual([
+        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
+      ]);
+    });
+  });
+
   describe("desktop app rows", () => {
     const pairingUri = `${DESKTOP_APP_URI_PREFIX}autotype?version=1.0.0&data=e30`;
 
@@ -692,10 +844,10 @@ describe("AutofillOptionsComponent", () => {
       expect(getDesktopAppRows(localFixture)).toEqual([null, DesktopAppRow.New]);
     });
 
-    it("adds a website requested by the user as a website row", async () => {
+    it("adds a website requested by the user as a website row", () => {
       const localFixture = createComponent(true);
 
-      await localFixture.componentInstance.addUriFromUser({ uri: null, matchDetection: null });
+      localFixture.componentInstance.addUri({ uri: null, matchDetection: null }, true);
       localFixture.detectChanges();
 
       expect(getDesktopAppRows(localFixture)).toEqual([null, null]);
@@ -798,9 +950,6 @@ describe("AutofillOptionsComponent", () => {
         control.setValue({ uri: pairingUri, matchDetection: UriMatchStrategy.Host });
 
         expect(control.value.matchDetection).toBe(UriMatchStrategy.Host);
-        expect(httpAuthenticationService.updateUriMatchStrategies).toHaveBeenLastCalledWith([
-          UriMatchStrategy.Host,
-        ]);
       });
 
       it("saves the desktop app URIs on the cipher with the Exact match strategy when the form opens", () => {
