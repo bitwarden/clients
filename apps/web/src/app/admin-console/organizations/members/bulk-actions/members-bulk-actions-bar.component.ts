@@ -41,6 +41,8 @@ import { MemberActionsService } from "../services/member-actions/member-actions.
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
+import { MemberConfirmAction } from "./dialogs/member-action-confirm-dialog.component";
+
 export type MemberBulkAction =
   | "invite"
   | "confirm"
@@ -233,6 +235,9 @@ export class MembersBulkActionsBarComponent {
     invite: () => this.invite(),
     resendInvite: () => this.resendInvite(),
     restore: () => this.restore(),
+    revoke: () => this.confirmDestructive("revoke"),
+    remove: () => this.confirmDestructive("remove"),
+    delete: () => this.confirmDestructive("delete"),
   };
 
   private toBarAction(action: MemberBulkAction): BarAction {
@@ -240,8 +245,8 @@ export class MembersBulkActionsBarComponent {
       action,
       ...ACTION_DISPLAY[action],
       variant: DESTRUCTIVE_ACTIONS.has(action) ? "danger" : "primary",
-      // Confirm, Revoke, Add to Secrets Manager, Add to Privileged Controls, Remove and Delete are
-      // wired in later tickets of this stack; until then they show but do nothing.
+      // Confirm, Add to Secrets Manager and Add to Privileged Controls are wired in later tickets
+      // of this stack; until then they show but do nothing.
       run: () => void this.runners[action]?.(),
     };
   }
@@ -288,6 +293,51 @@ export class MembersBulkActionsBarComponent {
       ),
       this.restoreCopy,
     );
+  }
+
+  /**
+   * Confirms Revoke, Remove or Delete, then sends it. The admin's own account is left out: the
+   * dialog counts one fewer member and says why, and nothing is sent for it.
+   */
+  private async confirmDestructive(action: MemberConfirmAction): Promise<void> {
+    const organization = this.organization();
+    const selected = this.selectedInTableOrder();
+    const targets = selected.filter((member) => !member.isSelf(organization));
+    // The dialog counts the first {@link MaxCheckedCount}; the rest are only unselected once the
+    // admin confirms, so cancelling leaves the selection as it was.
+    const members = targets.slice(0, MaxCheckedCount);
+
+    const confirmed = await this.memberDialogManager.openMemberActionConfirm(organization, {
+      action,
+      members,
+      selfExcluded: targets.length < selected.length,
+      organizationName: organization.name,
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    this.limitToMaxChecked(targets);
+    await this.runAction(
+      members,
+      this.destructiveRequest(action, organization, members),
+      this.destructiveCopy[action],
+    );
+  }
+
+  private destructiveRequest(
+    action: MemberConfirmAction,
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    switch (action) {
+      case "revoke":
+        return this.memberActionsService.bulkRevoke(organization, members);
+      case "remove":
+        return this.memberActionsService.bulkRemove(organization, members);
+      case "delete":
+        return this.memberActionsService.bulkDelete(organization, members);
+    }
   }
 
   /**
@@ -381,5 +431,50 @@ export class MembersBulkActionsBarComponent {
         : this.i18nService.t("membersAccessNotRestoredTitle", failed.toString()),
     failureSummary: (failed, succeeded) =>
       this.i18nService.t("membersNotRestoredSummary", failed.toString(), succeeded.toString()),
+  };
+
+  private readonly revokeCopy: ResultCopy = {
+    success: (count) =>
+      count === 1
+        ? this.i18nService.t("memberRevokedToast")
+        : this.i18nService.t("membersRevokedToast", count.toString()),
+    failureTitle: (failed) =>
+      failed === 1
+        ? this.i18nService.t("memberNotRevokedTitle")
+        : this.i18nService.t("membersNotRevokedTitle", failed.toString()),
+    failureSummary: (failed, succeeded) =>
+      this.i18nService.t("membersNotRevokedSummary", failed.toString(), succeeded.toString()),
+  };
+
+  private readonly removeCopy: ResultCopy = {
+    success: (count) =>
+      count === 1
+        ? this.i18nService.t("memberRemovedFromOrgToast")
+        : this.i18nService.t("membersRemovedFromOrgToast", count.toString()),
+    failureTitle: (failed) =>
+      failed === 1
+        ? this.i18nService.t("memberNotRemovedTitle")
+        : this.i18nService.t("membersNotRemovedTitle", failed.toString()),
+    failureSummary: (failed, succeeded) =>
+      this.i18nService.t("membersNotRemovedSummary", failed.toString(), succeeded.toString()),
+  };
+
+  private readonly deleteCopy: ResultCopy = {
+    success: (count) =>
+      count === 1
+        ? this.i18nService.t("memberAccountDeletedToast")
+        : this.i18nService.t("memberAccountsDeletedToast", count.toString()),
+    failureTitle: (failed) =>
+      failed === 1
+        ? this.i18nService.t("memberNotDeletedTitle")
+        : this.i18nService.t("membersNotDeletedTitle", failed.toString()),
+    failureSummary: (failed, succeeded) =>
+      this.i18nService.t("membersNotDeletedSummary", failed.toString(), succeeded.toString()),
+  };
+
+  private readonly destructiveCopy: Record<MemberConfirmAction, ResultCopy> = {
+    revoke: this.revokeCopy,
+    remove: this.removeCopy,
+    delete: this.deleteCopy,
   };
 }

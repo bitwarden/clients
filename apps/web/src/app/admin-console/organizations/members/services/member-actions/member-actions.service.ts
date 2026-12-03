@@ -19,6 +19,7 @@ import {
 
 import {
   OrganizationUserApiService,
+  OrganizationUserBulkResponse,
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
@@ -32,6 +33,7 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
@@ -236,6 +238,64 @@ export class MemberActionsService {
         }
       }),
       catchError((error: unknown) => of(this.failAll(userIds, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
+   * Revokes the members in one request (`PUT revoke`). The admin's own id is never sent, so the
+   * admin gets no result row. The server reports each member's outcome; a request rejected as a
+   * whole fails every member sent.
+   */
+  bulkRevoke(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.revokeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /** Removes the members from the organization in one request, as {@link bulkRevoke} does. */
+  bulkRemove(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.removeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /** Deletes the members' accounts in one request, as {@link bulkRevoke} does. */
+  bulkDelete(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.deleteManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Sends every member except the admin themselves, since the server rejects acting on your own
+   * account, then partitions the per-member rows.
+   */
+  private bulkOrganizationUserAction(
+    organization: Organization,
+    members: OrganizationUserView[],
+    send: (ids: string[]) => Promise<ListResponse<OrganizationUserBulkResponse>>,
+  ): Observable<BulkActionResult> {
+    const ids = members.filter((member) => !member.isSelf(organization)).map((member) => member.id);
+    return defer(() => send(ids)).pipe(
+      map((response) =>
+        partitionResults(response.data.map((row) => ({ id: row.id, error: row.error }))),
+      ),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(ids, error))),
       this.trackProcessing(),
     );
   }
