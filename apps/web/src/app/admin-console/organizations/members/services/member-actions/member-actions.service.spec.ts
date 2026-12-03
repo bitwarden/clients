@@ -50,6 +50,8 @@ describe("MemberActionsService", () => {
     send_staged_invites: jest.Mock;
     bulk_reinvite: jest.Mock;
     reinvite: jest.Mock;
+    get_organization_public_key_fingerprint: jest.Mock;
+    enroll_in_account_recovery: jest.Mock;
   };
   let disposeClient: jest.Mock;
 
@@ -72,6 +74,8 @@ describe("MemberActionsService", () => {
       send_staged_invites: jest.fn(),
       bulk_reinvite: jest.fn(),
       reinvite: jest.fn(),
+      get_organization_public_key_fingerprint: jest.fn(),
+      enroll_in_account_recovery: jest.fn(),
     };
     disposeClient = jest.fn();
     const clientRef = {
@@ -711,6 +715,96 @@ describe("MemberActionsService", () => {
 
       expect(result.successful.map((u) => u.id)).toEqual([firstId]);
       expect(result.failed).toEqual([{ id: secondId, error: "Invalid email" }]);
+    });
+  });
+
+  describe("getAccountRecoveryFingerprint", () => {
+    it("returns the phrase the SDK derived for the organization", async () => {
+      membersClient.get_organization_public_key_fingerprint.mockResolvedValue(
+        "sticky-kettle-mural",
+      );
+
+      const result = await firstValueFrom(service.getAccountRecoveryFingerprint(organizationId));
+
+      expect(result).toBe("sticky-kettle-mural");
+      expect(membersClient.get_organization_public_key_fingerprint).toHaveBeenCalledWith(
+        organizationId,
+      );
+    });
+
+    it("releases the SDK client afterwards", async () => {
+      membersClient.get_organization_public_key_fingerprint.mockResolvedValue("a-b-c");
+
+      await firstValueFrom(service.getAccountRecoveryFingerprint(organizationId));
+
+      expect(disposeClient).toHaveBeenCalled();
+    });
+
+    it("propagates a failure rather than returning an empty phrase", async () => {
+      membersClient.get_organization_public_key_fingerprint.mockRejectedValue(
+        new Error("no public key"),
+      );
+
+      await expect(
+        firstValueFrom(service.getAccountRecoveryFingerprint(organizationId)),
+      ).rejects.toThrow("no public key");
+    });
+  });
+
+  describe("enrollInAccountRecovery", () => {
+    it("passes the confirmed phrase to the SDK as the manually trusted fingerprint", async () => {
+      membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
+
+      const result = await firstValueFrom(
+        service.enrollInAccountRecovery(
+          organizationId,
+          { masterPassword: "pw" },
+          "sticky-kettle-mural",
+        ),
+      );
+
+      expect(result).toEqual({ success: true });
+      expect(membersClient.enroll_in_account_recovery).toHaveBeenCalledWith(
+        organizationId,
+        { masterPassword: "pw" },
+        { manuallyTrustedFingerprint: { fingerprintPhrase: "sticky-kettle-mural" } },
+      );
+    });
+
+    it("sends a one-time code through unchanged", async () => {
+      membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
+
+      await firstValueFrom(
+        service.enrollInAccountRecovery(organizationId, { otp: "123456" }, "a-b-c"),
+      );
+
+      expect(membersClient.enroll_in_account_recovery).toHaveBeenCalledWith(
+        organizationId,
+        { otp: "123456" },
+        { manuallyTrustedFingerprint: { fingerprintPhrase: "a-b-c" } },
+      );
+    });
+
+    it("reports a rejected enrollment as a failure result rather than throwing", async () => {
+      membersClient.enroll_in_account_recovery.mockRejectedValue(
+        new Error('error in response: status code 400: {"message":"Fingerprint mismatch"}'),
+      );
+
+      const result = await firstValueFrom(
+        service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c"),
+      );
+
+      expect(result).toEqual({ success: false, error: "Fingerprint mismatch" });
+    });
+
+    it("releases the SDK client after enrolling", async () => {
+      membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
+
+      await firstValueFrom(
+        service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c"),
+      );
+
+      expect(disposeClient).toHaveBeenCalled();
     });
   });
 
