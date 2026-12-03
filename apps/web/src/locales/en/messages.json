@@ -22309,6 +22309,10 @@
     "message": "Remove from org",
     "description": "Bulk action that removes the selected members from the organization"
   },
+  "loginFailedTitle": {
+    "message": "Couldn't log in",
+    "description": "Toast title when login fails because of a server or network problem"
+  },
   "unexpectedServerResponse": {
     "message": "Bitwarden got an unexpected response from the server. Wait a few minutes and try again. If this keeps happening, check status.bitwarden.com."
   },
@@ -22329,6 +22333,30 @@
   },
   "tooManyAttemptsDesc": {
     "message": "Wait a few minutes, then try again."
+  },
+  "deviceSetupNotFinished": {
+    "message": "Device setup not finished"
+  },
+  "deviceSetupOrgSettingsNotLoaded": {
+    "message": "Bitwarden couldn't load your organization's settings. Check your internet connection, then log in again. If this keeps happening, contact your administrator."
+  },
+  "passwordNotSaved": {
+    "message": "Password not saved"
+  },
+  "accountDataNotLoadedTryAgain": {
+    "message": "Some of your account information didn't load. Log out, log back in, and try again. If this keeps happening, contact Bitwarden support."
+  },
+  "breachCheckFailed": {
+    "message": "Couldn't check for breaches"
+  },
+  "breachCheckUnavailable": {
+    "message": "Bitwarden couldn't check if this password appears in a known data breach. Check your internet connection and try again, or turn off \"Check known data breaches for this password\" to continue."
+  },
+  "accountNotCreated": {
+    "message": "Account not created"
+  },
+  "accountNotCreatedTryAgain": {
+    "message": "Something went wrong while finishing your account. Check your internet connection and try again. If this keeps happening, contact Bitwarden support."
   },
   "encryptionKeyNotRotated": {
     "message": "Encryption key not rotated"

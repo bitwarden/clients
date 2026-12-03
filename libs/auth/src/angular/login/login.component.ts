@@ -38,6 +38,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -353,23 +354,23 @@ export class LoginComponent implements OnInit, OnDestroy {
     const orgMasterPasswordPolicyOptions =
       this.orgPoliciesFromInvite?.enforcedPasswordPolicyOptions;
 
-    // This was kicked off when the user hit continue to the MP entry
-    // so await the result before continuing to login to ensure we
-    // don't call to get password prelogin data twice.
-    // Other MP login flows in the app don't prefetch this data.
-    const preFetchedPreloginData = await firstValueFrom(
-      this.passwordPreloginService.getPreloginData$(email),
-    );
-
-    const credentials = new PasswordLoginCredentials(
-      email,
-      masterPassword,
-      undefined,
-      orgMasterPasswordPolicyOptions,
-      preFetchedPreloginData,
-    );
-
     try {
+      // This was kicked off when the user hit continue to the MP entry
+      // so await the result before continuing to login to ensure we
+      // don't call to get password prelogin data twice.
+      // Other MP login flows in the app don't prefetch this data.
+      const preFetchedPreloginData = await firstValueFrom(
+        this.passwordPreloginService.getPreloginData$(email),
+      );
+
+      const credentials = new PasswordLoginCredentials(
+        email,
+        masterPassword,
+        undefined,
+        orgMasterPasswordPolicyOptions,
+        preFetchedPreloginData,
+      );
+
       const authResult = await this.loginStrategyService.logIn(credentials);
 
       await this.handleAuthResult(authResult);
@@ -385,6 +386,15 @@ export class LoginComponent implements OnInit, OnDestroy {
    * @param error The error object.
    */
   private async handleSubmitError(error: unknown) {
+    if (error instanceof UserFacingError) {
+      this.toastService.showToast({
+        variant: "error",
+        title: this.i18nService.t(error.userTitleKey ?? "loginFailedTitle"),
+        message: this.i18nService.t(error.userMessageKey),
+      });
+      return;
+    }
+
     // Handle error responses
     if (error instanceof ErrorResponse) {
       switch (error.statusCode) {

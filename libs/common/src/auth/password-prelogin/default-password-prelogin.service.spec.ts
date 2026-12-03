@@ -10,6 +10,11 @@ import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { MasterPasswordServiceAbstraction } from "../../key-management/master-password/abstractions/master-password.service.abstraction";
 import { MasterPasswordSalt } from "../../key-management/master-password/types/master-password.types";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
+import {
+  NetworkError,
+  TooManyRequestsError,
+  UnexpectedServerResponseError,
+} from "../../platform/errors";
 import { MockSdkService } from "../../platform/spec/mock-sdk.service";
 
 import { DefaultPasswordPreloginService } from "./default-password-prelogin.service";
@@ -236,6 +241,72 @@ describe("DefaultPasswordPreloginService", () => {
         await expect(firstValueFrom(sut.getPreloginData$(email))).rejects.toThrow(
           /PBKDF2 iterations must be at least/,
         );
+      });
+
+      it("wraps an SDK prelogin failure in an UnexpectedServerResponseError", async () => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+        const sdkError = new Error("error decoding response body");
+        sdkService.client.auth
+          .mockDeep()
+          .login.mockDeep()
+          .get_password_prelogin.mockRejectedValue(sdkError);
+
+        const result = firstValueFrom(sut.getPreloginData$(email));
+
+        await expect(result).rejects.toThrow(UnexpectedServerResponseError);
+        await expect(result).rejects.toMatchObject({ cause: sdkError });
+        await expect(result).rejects.toThrow(/error decoding response body/);
+      });
+
+      describe("SDK Api errors", () => {
+        const makeSdkApiError = (message: string): Error => {
+          const err = new Error(message) as Error & { variant: string };
+          err.name = "PasswordPreloginError";
+          err.variant = "Api";
+          return err;
+        };
+
+        const rejectWith = (sdkError: Error) => {
+          configService.getFeatureFlag.mockResolvedValue(true);
+          sdkService.client.auth
+            .mockDeep()
+            .login.mockDeep()
+            .get_password_prelogin.mockRejectedValue(sdkError);
+          return firstValueFrom(sut.getPreloginData$(email));
+        };
+
+        it("maps a request that got no response to a NetworkError", async () => {
+          const sdkError = makeSdkApiError("error sending request for url");
+
+          const result = rejectWith(sdkError);
+
+          await expect(result).rejects.toThrow(NetworkError);
+          await expect(result).rejects.toMatchObject({ cause: sdkError });
+        });
+
+        it("maps a 429 to a TooManyRequestsError", async () => {
+          const sdkError = makeSdkApiError(
+            "error in response: status code 429 Too Many Requests: ",
+          );
+
+          await expect(rejectWith(sdkError)).rejects.toThrow(TooManyRequestsError);
+        });
+
+        it("rethrows an error carrying a server message so it can be shown", async () => {
+          const sdkError = makeSdkApiError(
+            'error in response: status code 400 Bad Request: {"message":"Email is not valid."}',
+          );
+
+          await expect(rejectWith(sdkError)).rejects.toBe(sdkError);
+        });
+
+        it("maps another status without a server message to an UnexpectedServerResponseError", async () => {
+          const sdkError = makeSdkApiError(
+            "error in response: status code 502 Bad Gateway: <html></html>",
+          );
+
+          await expect(rejectWith(sdkError)).rejects.toThrow(UnexpectedServerResponseError);
+        });
       });
 
       it("does not cache a rejected fetch, so a retry refetches", async () => {

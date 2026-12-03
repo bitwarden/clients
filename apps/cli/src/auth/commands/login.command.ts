@@ -36,8 +36,10 @@ import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-manageme
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -79,6 +81,7 @@ export class LoginCommand {
     protected userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,
     protected encryptedMigrator: EncryptedMigrator,
     protected organizationApiService: OrganizationApiServiceAbstraction,
+    protected logService: LogService,
   ) {}
 
   async run(email: string, password: string, options: OptionValues) {
@@ -437,6 +440,14 @@ export class LoginCommand {
         const env = await firstValueFrom(this.environmentService.environment$);
         const host = Utils.getHost(env.getWebVaultUrl());
         return Response.error(this.i18nService.t("invalidMasterPasswordConfirmEmailAndHost", host));
+      }
+      if (e instanceof UserFacingError) {
+        // CLI error logs print to stderr, so keep the technical detail at debug level.
+        this.logService.debug(`Login failed: ${e.message}`);
+        return Response.error(this.i18nService.t(e.userMessageKey));
+      }
+      if (e instanceof ErrorResponse && e.statusCode === 429) {
+        return Response.error(this.i18nService.t("tooManyAttemptsDesc"));
       }
 
       return Response.error(e);

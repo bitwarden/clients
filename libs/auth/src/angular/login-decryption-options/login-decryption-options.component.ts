@@ -37,6 +37,7 @@ import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/
 import { SharedUnlockSettingsService } from "@bitwarden/common/key-management/shared-unlock";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -137,6 +138,7 @@ export class LoginDecryptionOptionsComponent implements OnInit {
     private authService: AuthService,
     private sharedUnlockSettingsService: SharedUnlockSettingsService,
     private unlockService: UnlockService,
+    private logService: LogService,
   ) {
     this.clientType = this.platformUtilsService.getClientType();
   }
@@ -252,12 +254,20 @@ export class LoginDecryptionOptionsComponent implements OnInit {
         return from(this.organizationApiService.getAutoEnrollStatus(organizationIdentifier));
       }),
       catchError((err: unknown) => {
-        this.validationService.showError(err);
+        this.logService.error(err);
+        this.toastService.showToast({
+          variant: "error",
+          title: this.i18nService.t("deviceSetupNotFinished"),
+          message: this.i18nService.t("deviceSetupOrgSettingsNotLoaded"),
+        });
         return of(undefined);
       }),
     );
 
     const autoEnrollStatus = await firstValueFrom(autoEnrollStatus$);
+    if (autoEnrollStatus == undefined) {
+      return;
+    }
 
     this.newUserOrgId = autoEnrollStatus.id as OrganizationId;
   }

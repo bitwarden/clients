@@ -6,6 +6,8 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { ToastService } from "@bitwarden/components";
 
 import { AcceptFlowConfig, AcceptFlowService } from "./accept-flow.service";
@@ -18,6 +20,7 @@ describe("AcceptFlowService", () => {
   let router: MockProxy<Router>;
   let i18nService: MockProxy<I18nService>;
   let toastService: MockProxy<ToastService>;
+  let logService: MockProxy<LogService>;
 
   const validParams = { id: "org-id", token: "tok" };
   const parsedInvite: TestInvite = { id: "org-id", token: "tok" };
@@ -27,8 +30,9 @@ describe("AcceptFlowService", () => {
     router = mock<Router>();
     i18nService = mock<I18nService>();
     toastService = mock<ToastService>();
+    logService = mock<LogService>();
 
-    sut = new AcceptFlowService(authService, router, i18nService, toastService);
+    sut = new AcceptFlowService(authService, router, i18nService, toastService, logService);
 
     authService.activeAccountStatus$ = new BehaviorSubject<AuthenticationStatus>(
       AuthenticationStatus.LoggedOut,
@@ -105,7 +109,9 @@ describe("AcceptFlowService", () => {
         AuthenticationStatus.Unlocked,
       );
       const config = buildConfig({
-        authedHandler: jest.fn().mockRejectedValue(new Error("API exploded")),
+        authedHandler: jest
+          .fn()
+          .mockRejectedValue(new ErrorResponse({ Message: "API exploded" }, 400)),
       });
 
       await sut.run(validParams, config);
@@ -117,7 +123,9 @@ describe("AcceptFlowService", () => {
 
     it("handles errors thrown by unauthedHandler with the default short message", async () => {
       const config = buildConfig({
-        unauthedHandler: jest.fn().mockRejectedValue(new Error("boom")),
+        unauthedHandler: jest
+          .fn()
+          .mockRejectedValue(new Error('[400 Bad Request] {"message":"boom"}')),
       });
 
       await sut.run(validParams, config);
@@ -127,13 +135,41 @@ describe("AcceptFlowService", () => {
       expect(router.navigate).toHaveBeenCalledWith(["/"]);
     });
 
+    it.each([
+      { description: "a network error", error: new TypeError("Failed to fetch") },
+      {
+        description: "a client-side error",
+        error: new Error("Organization key not found for org 3f2a9c1e"),
+      },
+      { description: "an ErrorResponse with no message", error: new ErrorResponse(null, 502) },
+    ])(
+      "logs $description and shows the full failed message instead of its text",
+      async ({ error }) => {
+        authService.activeAccountStatus$ = new BehaviorSubject<AuthenticationStatus>(
+          AuthenticationStatus.Unlocked,
+        );
+        const config = buildConfig({ authedHandler: jest.fn().mockRejectedValue(error) });
+
+        await sut.run(validParams, config);
+
+        expect(logService.error).toHaveBeenCalledWith(error);
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          message: "inviteAcceptFailed",
+          variant: "error",
+          timeout: 10000,
+        });
+      },
+    );
+
     it("uses config.failedShortMessage when provided", async () => {
       authService.activeAccountStatus$ = new BehaviorSubject<AuthenticationStatus>(
         AuthenticationStatus.Unlocked,
       );
       const config = buildConfig({
         failedShortMessage: "customShort",
-        authedHandler: jest.fn().mockRejectedValue(new Error("API exploded")),
+        authedHandler: jest
+          .fn()
+          .mockRejectedValue(new ErrorResponse({ Message: "API exploded" }, 400)),
       });
 
       await sut.run(validParams, config);
@@ -147,7 +183,9 @@ describe("AcceptFlowService", () => {
       );
       const getErrorMessage = jest.fn().mockReturnValue("custom-message");
       const config = buildConfig({
-        authedHandler: jest.fn().mockRejectedValue(new Error("Expired token.")),
+        authedHandler: jest
+          .fn()
+          .mockRejectedValue(new ErrorResponse({ Message: "Expired token." }, 400)),
         getErrorMessage,
       });
 
@@ -187,6 +225,28 @@ describe("AcceptFlowService", () => {
       expect(i18nService.t).toHaveBeenCalledWith(
         "inviteAcceptFailedShort",
         "Your organization access has been revoked.",
+      );
+      expect(router.navigate).toHaveBeenCalledWith(["/"]);
+    });
+
+    it("passes a UserFacingError's translated copy through as the apiError", async () => {
+      authService.activeAccountStatus$ = new BehaviorSubject<AuthenticationStatus>(
+        AuthenticationStatus.Unlocked,
+      );
+      const config = buildConfig({
+        authedHandler: jest
+          .fn()
+          .mockRejectedValue(
+            new UserFacingError("Organization keys response missing", "resetPasswordOrgKeysError"),
+          ),
+      });
+
+      await sut.run(validParams, config);
+
+      expect(i18nService.t).toHaveBeenCalledWith("resetPasswordOrgKeysError");
+      expect(i18nService.t).toHaveBeenCalledWith(
+        "inviteAcceptFailedShort",
+        "resetPasswordOrgKeysError",
       );
       expect(router.navigate).toHaveBeenCalledWith(["/"]);
     });
