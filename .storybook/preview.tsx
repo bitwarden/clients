@@ -9,7 +9,6 @@ import {
   FEATURE_FLAG_CATALOG,
   FEATURE_FLAGS_GLOBAL,
   FEATURE_FLAGS_PARAM,
-  LocaleMessages,
   providePreloadedI18n,
 } from "@bitwarden/storybook";
 
@@ -20,12 +19,30 @@ import docJson from "../documentation.json";
 
 setCompodocJson(docJson);
 
-// Every client's keys, web's text first, so adding or removing a key in one client doesn't change a story.
-const sharedI18nMessages: LocaleMessages = {
+const webI18n = providePreloadedI18n(webMessages);
+const browserI18n = providePreloadedI18n(browserMessages);
+const desktopI18n = providePreloadedI18n(desktopMessages);
+// Shared libs render in every client, so they get every client's keys, web's text first.
+const sharedI18n = providePreloadedI18n({
   ...desktopMessages,
   ...browserMessages,
   ...webMessages,
-};
+});
+
+function i18nFor(fileName: string) {
+  const inApp = (app: string) =>
+    fileName.startsWith(`./apps/${app}/`) || fileName.startsWith(`./bitwarden_license/bit-${app}/`);
+  if (inApp("browser")) {
+    return browserI18n;
+  }
+  if (inApp("desktop")) {
+    return desktopI18n;
+  }
+  if (inApp("web")) {
+    return webI18n;
+  }
+  return sharedI18n;
+}
 
 const wrapperDecorator = componentWrapperDecorator((story) => {
   return /*html*/ `
@@ -37,10 +54,11 @@ const wrapperDecorator = componentWrapperDecorator((story) => {
 
 const preview: Preview = {
   decorators: [
-    applicationConfig({
-      // Story providers come after these, so a story's own I18nService wins.
-      providers: [provideZoneChangeDetection(), providePreloadedI18n(sharedI18nMessages)],
-    }),
+    (story, context) =>
+      applicationConfig({
+        // Story providers come after these, so a story's own I18nService wins.
+        providers: [provideZoneChangeDetection(), i18nFor(context.parameters.fileName)],
+      })(story, context),
     featureFlagDecorator,
     withThemeByClassName({
       themes: {
