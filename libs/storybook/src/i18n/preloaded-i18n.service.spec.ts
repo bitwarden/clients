@@ -24,12 +24,12 @@ describe("PreloadedI18nService", () => {
     expect(service.t("greet", "Ada")).toBe("Hi Ada");
   });
 
-  it("marks missing keys", () => {
-    expect(service.t("nope")).toBe("⚠ nope");
+  it("throws on missing keys", () => {
+    expect(() => service.t("nope")).toThrow("Missing i18n key: nope");
   });
 
   it("does not treat inherited object properties as keys", () => {
-    expect(service.t("constructor")).toBe("⚠ constructor");
+    expect(() => service.t("constructor")).toThrow("Missing i18n key: constructor");
   });
 
   it("can be initialized more than once", async () => {
