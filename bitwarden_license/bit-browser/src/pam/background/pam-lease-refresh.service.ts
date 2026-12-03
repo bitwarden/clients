@@ -297,12 +297,14 @@ function staleCopies(
   stored: Record<CipherId, CipherData>,
   leases: Record<string, LeasedCipherEntry> | undefined,
 ): Map<string, string> {
-  return new Map(
-    Object.entries(leases ?? {}).flatMap(([cipherId, entry]) => {
-      const row = stored[cipherId as CipherId];
-      return row != null && isBehind(entry.cipher, row) ? [[cipherId, staleKey(row)] as const] : [];
-    }),
-  );
+  const stale = new Map<string, string>();
+  for (const [cipherId, entry] of Object.entries(leases ?? {})) {
+    const row = stored[cipherId as CipherId];
+    if (row != null && isBehind(entry.cipher, row)) {
+      stale.set(cipherId, staleKey(row));
+    }
+  }
+  return stale;
 }
 
 /**
