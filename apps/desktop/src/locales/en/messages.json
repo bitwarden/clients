@@ -8015,7 +8015,7 @@
     "message": "Check your internet connection and try again. If you use a VPN, firewall, or proxy, make sure it allows Bitwarden."
   },
   "tooManyAttemptsTitle": {
-    "message": "Too many attempts"
+    "message": "Too many login attempts"
   },
   "tooManyAttemptsDesc": {
     "message": "Wait a few minutes, then try again."
