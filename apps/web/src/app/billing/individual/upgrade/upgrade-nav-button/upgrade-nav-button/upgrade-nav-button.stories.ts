@@ -31,7 +31,7 @@ export default {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?node-id=3230-100237&m=dev",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?m=dev",
     },
   },
 } as Meta;
