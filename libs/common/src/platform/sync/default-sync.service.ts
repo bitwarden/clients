@@ -58,6 +58,7 @@ import { MessageSender } from "../messaging";
 import { StateProvider } from "../state";
 
 import { CoreSyncService } from "./core-sync.service";
+import { StampChangedError } from "./stamp-changed.error";
 import { SyncResponse } from "./sync.response";
 import { SyncOptions } from "./sync.service";
 
@@ -281,7 +282,7 @@ export class DefaultSyncService extends CoreSyncService {
         await this.logoutCallback("invalidSecurityStamp");
       }
 
-      throw new Error("Stamp has changed");
+      throw new StampChangedError();
     }
 
     await this.keyService.setProviderKeys(response.providers, response.id);

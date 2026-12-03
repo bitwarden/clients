@@ -22308,5 +22308,26 @@
   "removeFromOrg": {
     "message": "Remove from org",
     "description": "Bulk action that removes the selected members from the organization"
+  },
+  "unexpectedServerResponse": {
+    "message": "Bitwarden got an unexpected response from the server. Wait a few minutes and try again. If this keeps happening, check status.bitwarden.com."
+  },
+  "loginStoppedToProtectAccount": {
+    "message": "To protect your account, Bitwarden stopped this login because the server sent unexpected settings. Nothing in your account changed. Wait a few minutes and try again. If this keeps happening, check status.bitwarden.com."
+  },
+  "incompleteServerResponseUpdateServer": {
+    "message": "Bitwarden got an incomplete response from the server. Wait a few minutes and try again. If your organization runs its own Bitwarden server, ask your administrator to update it."
+  },
+  "cannotConnectToBitwarden": {
+    "message": "Can't connect to Bitwarden"
+  },
+  "cannotConnectToBitwardenDesc": {
+    "message": "Check your internet connection and try again. If you use a VPN, firewall, or proxy, make sure it allows Bitwarden."
+  },
+  "tooManyAttemptsTitle": {
+    "message": "Too many attempts"
+  },
+  "tooManyAttemptsDesc": {
+    "message": "Wait a few minutes, then try again."
   }
 }
