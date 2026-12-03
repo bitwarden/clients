@@ -245,8 +245,7 @@
     </bit-cell>
   </bit-column>
 
-  <!-- Groups: shown for organizations that use groups. Matches v1: clicking a group opens the
-       member dialog on the groups tab, read-only for admins who can't manage users. -->
+  <!-- Groups: shown for organizations that use groups -->
   <bit-column sortable [sortFn]="sortByGroups" width="minmax(160px, 1fr)">
     <bit-header-cell>{{ "groups" | i18n }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.groupNames; let row">
@@ -258,8 +257,7 @@
     </bit-cell>
   </bit-column>
 
-  <!-- Collections: shown instead of Groups for organizations that don't use groups. Clicking a
-       collection opens the member dialog on the collections tab, as with groups. -->
+  <!-- Collections: shown instead of Groups for organizations that don't use groups -->
   <bit-column sortable [sortFn]="sortByCollections" width="minmax(160px, 1fr)">
     <bit-header-cell>{{ "collections" | vfo1I18n: "sharedFolders" }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.collectionNames; let row">
