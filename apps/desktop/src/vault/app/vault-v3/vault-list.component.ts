@@ -7,6 +7,7 @@ import { Component, input, output, effect, inject, computed } from "@angular/cor
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Observable, of, switchMap } from "rxjs";
 
+import { injectPremiumTrialEnded } from "@bitwarden/angular/billing/components/premium-trial";
 import { BitSvg } from "@bitwarden/assets/svg";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -121,6 +122,9 @@ export class VaultListComponent<C extends CipherViewLike> {
   protected readonly isEmpty = input<boolean>();
   protected readonly showAddCipherBtn = input<boolean>();
   protected readonly emptyStateItem = input<EmptyStateItem>();
+  /** The user never had a subscription if what ended was their reverse Premium trial. */
+  protected readonly premiumTrialEnded = injectPremiumTrialEnded();
+
   readonly showPremiumCallout = input<boolean>(false);
 
   protected onEvent = output<VaultItemEvent<C>>();
