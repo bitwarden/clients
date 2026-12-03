@@ -244,6 +244,7 @@ export class PamLeaseRefreshService {
     }
 
     const now = Date.now();
+    const refetchIds = new Set(refetch);
     const entries = await Promise.all(
       leases
         .filter((lease) => lease.status === "active" && isLeaseLive(lease, now))
@@ -252,7 +253,7 @@ export class PamLeaseRefreshService {
           const leaseId = uuidAsString(lease.id);
           const held = stored[cipherId];
           if (
-            !refetch.includes(cipherId) &&
+            !refetchIds.has(cipherId) &&
             held?.leaseId === leaseId &&
             held.notAfter === lease.notAfter
           ) {
