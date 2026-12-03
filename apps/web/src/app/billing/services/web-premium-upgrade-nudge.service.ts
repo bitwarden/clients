@@ -30,7 +30,10 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
 
   private readonly subscriptionPageRoute = "settings/subscription/premium";
 
-  async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
+  async hasPremiumOrShowUpgradeNudge(
+    options: PremiumUpgradeNudgeOptions,
+    onDismissed?: () => void,
+  ): Promise<boolean> {
     const account = await firstValueFrom(this.accountService.activeAccount$);
     if (account == null) {
       throw new Error("Null or undefined account");
@@ -41,18 +44,21 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     if (hasPremium) {
       return true;
     }
-    PremiumUpgradeNudgeComponent.open(this.dialogService, {
-      data: { options, upgrade: () => this.upgrade(account) },
-    });
+    PremiumUpgradeNudgeComponent.open(
+      this.dialogService,
+      { data: { options, upgrade: () => this.upgrade(account) } },
+      onDismissed,
+    );
     return false;
   }
 
-  private async upgrade(account: Account): Promise<void> {
+  private async upgrade(account: Account): Promise<boolean> {
     if (this.platformUtilsService.isSelfHost()) {
       await this.router.navigate([this.subscriptionPageRoute]);
-      return;
+      return true;
     }
     this.openInAppCheckout(account);
+    return true;
   }
 
   private openInAppCheckout(account: Account): void {

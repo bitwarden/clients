@@ -40,7 +40,10 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
 
-  async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
+  async hasPremiumOrShowUpgradeNudge(
+    options: PremiumUpgradeNudgeOptions,
+    onDismissed?: () => void,
+  ): Promise<boolean> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const hasPremium = await firstValueFrom(
       this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
@@ -49,18 +52,22 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
       return true;
     }
 
-    PremiumUpgradeNudgeComponent.open(this.dialogService, {
-      data: {
-        options,
-        upgrade: () =>
-          this.launchCheckout(userId, { featureNameKey: options.checkoutFeatureNameKey }),
+    PremiumUpgradeNudgeComponent.open(
+      this.dialogService,
+      {
+        data: {
+          options,
+          upgrade: () =>
+            this.launchCheckout(userId, { featureNameKey: options.checkoutFeatureNameKey }),
+        },
+        disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
       },
-      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
-    });
+      onDismissed,
+    );
     return false;
   }
 
-  private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<void> {
+  private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<boolean> {
     try {
       const environment = await firstValueFrom(this.environmentService.environment$);
       const checkoutFlagEnabled = await this.configService.getFeatureFlag(
@@ -92,6 +99,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
             "/#/settings/subscription/premium?callToAction=upgradeToPremium",
         );
       }
+      return true;
     } catch (error: unknown) {
       this.toastService.showToast({
         variant: "error",
@@ -99,6 +107,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
         message: this.i18nService.t("unexpectedError"),
       });
       this.logService.error("Failed to start premium upgrade", error);
+      return false;
     }
   }
 

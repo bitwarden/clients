@@ -2,12 +2,15 @@ import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
-import { mock } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { mock, MockProxy } from "jest-mock-extended";
+import { BehaviorSubject, NEVER, throwError } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -17,7 +20,7 @@ import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/sp
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
-import { ButtonComponent } from "@bitwarden/components";
+import { ButtonComponent, ToastService } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
 
 import { PopupFooterComponent } from "../../../../../platform/popup/layout/popup-footer.component";
@@ -48,23 +51,50 @@ class MockPopupFooterComponent {
 describe("AttachmentsComponent", () => {
   let component: AttachmentsComponent;
   let fixture: ComponentFixture<AttachmentsComponent>;
-  const queryParams = new BehaviorSubject<{ cipherId: string }>({ cipherId: "5555-444-3333" });
+  const queryParams = new BehaviorSubject<{ cipherId: string; returnToEdit?: string }>({
+    cipherId: "5555-444-3333",
+  });
   let cipherAttachment: CipherAttachmentsComponent;
   const navigate = jest.fn();
   const back = jest.fn().mockResolvedValue(undefined);
 
   const mockUserId = Utils.newGuid() as UserId;
-  const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
+  let accountService: FakeAccountService;
+  let logService: MockProxy<LogService>;
+  let toastService: MockProxy<ToastService>;
+  let upgradePathsEnabled$: BehaviorSubject<boolean>;
+  let hasPremium$: BehaviorSubject<boolean>;
+  let configService: MockProxy<ConfigService>;
+  let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
 
   beforeEach(async () => {
-    back.mockClear();
-    navigate.mockClear();
+    back.mockReset().mockResolvedValue(undefined);
+    navigate.mockReset().mockResolvedValue(true);
+    queryParams.next({ cipherId: "5555-444-3333" });
+    accountService = mockAccountServiceWith(mockUserId);
+    logService = mock<LogService>();
+    toastService = mock<ToastService>();
+    upgradePathsEnabled$ = new BehaviorSubject<boolean>(false);
+    hasPremium$ = new BehaviorSubject<boolean>(false);
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(upgradePathsEnabled$);
+    billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
+    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
 
     await TestBed.configureTestingModule({
       imports: [AttachmentsComponent],
       providers: [
-        { provide: LogService, useValue: mock<LogService>() },
-        { provide: ConfigService, useValue: mock<ConfigService>() },
+        { provide: LogService, useValue: logService },
+        { provide: ToastService, useValue: toastService },
+        { provide: ConfigService, useValue: configService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: billingAccountProfileStateService,
+        },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: CipherService, useValue: mock<CipherService>() },
         { provide: PopupRouterCacheService, useValue: { back } },
@@ -96,7 +126,7 @@ describe("AttachmentsComponent", () => {
       .compileComponents();
   });
 
-  beforeEach(() => {
+  const createComponent = () => {
     fixture = TestBed.createComponent(AttachmentsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -104,13 +134,26 @@ describe("AttachmentsComponent", () => {
     cipherAttachment = fixture.debugElement.query(
       By.directive(CipherAttachmentsComponent),
     ).componentInstance;
-  });
+  };
+
+  const uploadButton = (): HTMLButtonElement =>
+    fixture.debugElement.queryAll(By.directive(ButtonComponent))[0].nativeElement;
+
+  const flush = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
 
   it("sets `cipherId` from query params", () => {
+    createComponent();
+
     expect(component.cipherId).toBe("5555-444-3333");
   });
 
   it("passes the submit button to the cipher attachments component", () => {
+    createComponent();
     const submitBtn = fixture.debugElement.queryAll(By.directive(ButtonComponent))[0]
       .componentInstance;
 
@@ -118,10 +161,283 @@ describe("AttachmentsComponent", () => {
   });
 
   it("navigates the user to the edit view `onUploadSuccess`", fakeAsync(() => {
+    createComponent();
     cipherAttachment.onUploadSuccess.emit();
 
     tick();
 
     expect(back).toHaveBeenCalledTimes(1);
   }));
+
+  it("navigates back `onUploadSuccess` in a pop-out opened from the edit screen", fakeAsync(() => {
+    queryParams.next({ cipherId: "5555-444-3333", returnToEdit: "true" });
+    createComponent();
+    cipherAttachment.onUploadSuccess.emit();
+
+    tick();
+
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  }));
+
+  describe("feature-based upgrade paths", () => {
+    const errorToast = {
+      variant: "error",
+      title: null as string | null,
+      message: "unexpectedError",
+    };
+
+    const setup = async ({ flag, premium }: { flag: boolean; premium: boolean }) => {
+      upgradePathsEnabled$.next(flag);
+      hasPremium$.next(premium);
+      createComponent();
+      await flush();
+    };
+
+    const onDismissed = (): (() => void) => {
+      const [, callback] = premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mock.calls[0];
+      if (callback == null) {
+        throw new Error("The nudge was opened without an onDismissed callback");
+      }
+      return callback;
+    };
+
+    describe("when the flag is off", () => {
+      it("never opens the nudge and keeps Upload visible for a free user", async () => {
+        await setup({ flag: false, premium: false });
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+      });
+
+      it("keeps Upload visible while Premium status has not loaded", async () => {
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(NEVER);
+
+        await setup({ flag: false, premium: false });
+
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+      });
+
+      it("keeps Upload visible without an error when the active account goes away", async () => {
+        await setup({ flag: false, premium: false });
+
+        accountService.activeAccountSubject.next(null);
+
+        expect(() => fixture.detectChanges()).not.toThrow();
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+        expect(logService.error).not.toHaveBeenCalled();
+        expect(toastService.showToast).not.toHaveBeenCalled();
+      });
+
+      it("keeps Upload visible and logs when the Premium read errors", async () => {
+        const error = new Error("premium read failed");
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
+          throwError(() => error),
+        );
+
+        await setup({ flag: false, premium: false });
+
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to read Premium status on the attachments page",
+          error,
+        );
+      });
+    });
+
+    describe("when the flag is on", () => {
+      it("reads the feature-based upgrade paths flag", async () => {
+        await setup({ flag: true, premium: false });
+
+        expect(configService.getFeatureFlag$).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+      });
+
+      it("opens the nudge once with the attachments options for a free user", async () => {
+        await setup({ flag: true, premium: false });
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
+        const [options] = premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mock.calls[0];
+        expect(options).toEqual({
+          titleKey: "attachmentsUpgradeTitle",
+          descriptionKey: "attachmentsUpgradeDescription",
+          checkoutFeatureNameKey: "attachmentsFeatureName",
+        });
+        expect(options.unlockedFeatureKeys).toBeUndefined();
+      });
+
+      it("hides Upload for a free user", async () => {
+        await setup({ flag: true, premium: false });
+
+        expect(uploadButton().classList).toContain("tw-hidden");
+      });
+
+      it("shows Upload once Premium arrives", async () => {
+        await setup({ flag: true, premium: false });
+        expect(uploadButton().classList).toContain("tw-hidden");
+
+        hasPremium$.next(true);
+        fixture.detectChanges();
+
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+      });
+
+      it("keeps Upload visible while Premium status has not loaded", async () => {
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(NEVER);
+
+        await setup({ flag: true, premium: false });
+
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+      });
+
+      it("hides Upload and logs when the Premium read errors", async () => {
+        const error = new Error("premium read failed");
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
+          throwError(() => error),
+        );
+
+        await setup({ flag: true, premium: false });
+
+        expect(uploadButton().classList).toContain("tw-hidden");
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to read Premium status on the attachments page",
+          error,
+        );
+      });
+
+      it("still asks the nudge service and keeps Upload visible for a Premium user", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+        await setup({ flag: true, premium: true });
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+      });
+
+      it("navigates back when the nudge is dismissed", async () => {
+        await setup({ flag: true, premium: false });
+
+        onDismissed()();
+        await settle();
+
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(back).toHaveBeenCalledWith(true);
+        expect(navigate).not.toHaveBeenCalled();
+      });
+
+      describe("in a pop-out opened from the edit screen", () => {
+        const editScreen = [
+          ["/edit-cipher"],
+          { queryParams: { cipherId: "5555-444-3333" }, replaceUrl: true },
+        ];
+
+        beforeEach(() => {
+          queryParams.next({ cipherId: "5555-444-3333", returnToEdit: "true" });
+        });
+
+        it("replaces Attachments with the edit screen when the nudge is dismissed", async () => {
+          await setup({ flag: true, premium: false });
+
+          onDismissed()();
+          await settle();
+
+          expect(navigate).toHaveBeenCalledTimes(1);
+          expect(navigate).toHaveBeenCalledWith(...editScreen);
+          expect(back).not.toHaveBeenCalled();
+        });
+
+        it("navigates back when the edit screen does not open", async () => {
+          navigate.mockResolvedValue(false);
+          await setup({ flag: true, premium: false });
+
+          onDismissed()();
+          await settle();
+
+          expect(navigate).toHaveBeenCalledWith(...editScreen);
+          expect(back).toHaveBeenCalledTimes(1);
+          expect(back).toHaveBeenCalledWith(true);
+        });
+
+        it("logs when opening the edit screen fails", async () => {
+          const error = new Error("navigation failed");
+          navigate.mockRejectedValue(error);
+          await setup({ flag: true, premium: false });
+
+          onDismissed()();
+          await settle();
+
+          expect(logService.error).toHaveBeenCalledWith(
+            "Failed to navigate back from the attachments upgrade nudge",
+            error,
+          );
+          expect(toastService.showToast).not.toHaveBeenCalled();
+        });
+
+        it("does not navigate when the nudge is dismissed after the page is destroyed", async () => {
+          await setup({ flag: true, premium: false });
+          const callback = onDismissed();
+
+          fixture.destroy();
+          callback();
+          await settle();
+
+          expect(navigate).not.toHaveBeenCalled();
+          expect(back).not.toHaveBeenCalled();
+        });
+      });
+
+      it("does not navigate when the nudge is dismissed after the page is destroyed", async () => {
+        await setup({ flag: true, premium: false });
+        const callback = onDismissed();
+
+        fixture.destroy();
+        callback();
+        await settle();
+
+        expect(back).not.toHaveBeenCalled();
+      });
+
+      it("logs when navigating back from the nudge fails", async () => {
+        const error = new Error("navigation failed");
+        back.mockRejectedValue(error);
+        await setup({ flag: true, premium: false });
+
+        onDismissed()();
+        await settle();
+
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to navigate back from the attachments upgrade nudge",
+          error,
+        );
+        expect(toastService.showToast).not.toHaveBeenCalled();
+      });
+
+      it("logs and shows an error toast when the nudge cannot be shown", async () => {
+        const error = new Error("nudge failed");
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(error);
+
+        await setup({ flag: true, premium: false });
+
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to show the attachments upgrade nudge",
+          error,
+        );
+        expect(toastService.showToast).toHaveBeenCalledWith(errorToast);
+        expect(back).not.toHaveBeenCalled();
+      });
+
+      it("hides Upload without an error when the active account goes away", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+        await setup({ flag: true, premium: true });
+        expect(uploadButton().classList).not.toContain("tw-hidden");
+
+        accountService.activeAccountSubject.next(null);
+
+        expect(() => fixture.detectChanges()).not.toThrow();
+        expect(uploadButton().classList).toContain("tw-hidden");
+        expect(logService.error).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

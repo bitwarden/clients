@@ -96,9 +96,20 @@ describe("WebPremiumUpgradeNudgeService", () => {
     const result = await service.hasPremiumOrShowUpgradeNudge(options);
 
     expect(result).toBe(false);
-    expect(nudgeOpen).toHaveBeenCalledWith(dialogService, {
-      data: { options, upgrade: expect.any(Function) },
-    });
+    expect(nudgeOpen).toHaveBeenCalledWith(
+      dialogService,
+      { data: { options, upgrade: expect.any(Function) } },
+      undefined,
+    );
+  });
+
+  it("passes onDismissed to the nudge as its own argument, not in the dialog data", async () => {
+    const onDismissed = jest.fn();
+
+    await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+    expect(nudgeOpen.mock.calls[0][2]).toBe(onDismissed);
+    expect(Object.keys(nudgeOpen.mock.calls[0][1].data).sort()).toEqual(["options", "upgrade"]);
   });
 
   it("rejects without returning true when the Premium read errors", async () => {
@@ -120,14 +131,14 @@ describe("WebPremiumUpgradeNudgeService", () => {
   });
 
   describe("upgrade handler", () => {
-    const runUpgrade = async () => {
+    const runUpgrade = async (): Promise<boolean> => {
       await service.hasPremiumOrShowUpgradeNudge(options);
-      const upgrade = nudgeOpen.mock.calls[0][1].data.upgrade as () => Promise<void>;
-      await upgrade();
+      const upgrade = nudgeOpen.mock.calls[0][1].data.upgrade as () => Promise<boolean>;
+      return upgrade();
     };
 
-    it("opens the in-app unified dialog for a cloud user", async () => {
-      await runUpgrade();
+    it("opens the in-app unified dialog for a cloud user and reports the upgrade as started", async () => {
+      await expect(runUpgrade()).resolves.toBe(true);
 
       expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
         data: {
@@ -139,10 +150,10 @@ describe("WebPremiumUpgradeNudgeService", () => {
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it("routes to the subscription page for a self-hosted deployment", async () => {
+    it("routes to the subscription page for a self-hosted deployment and reports the upgrade as started", async () => {
       platformUtilsService.isSelfHost.mockReturnValue(true);
 
-      await runUpgrade();
+      await expect(runUpgrade()).resolves.toBe(true);
 
       expect(router.navigate).toHaveBeenCalledWith(["settings/subscription/premium"]);
       expect(unifiedOpen).not.toHaveBeenCalled();
