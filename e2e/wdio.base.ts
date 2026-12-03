@@ -1,3 +1,6 @@
+import { availableParallelism } from "node:os";
+
+import { removeChromeProfiles } from "./src/capabilities";
 import { failureArtifactHooks } from "./src/failure-artifacts";
 import { startWebVaultServer, stopWebVaultServer } from "./src/web-server";
 
@@ -9,8 +12,7 @@ const CI = !!process.env.CI;
  */
 export const baseConfig: Omit<WebdriverIO.Config, "capabilities"> = {
   runner: "local",
-  // A logged-in vault is shared, mutable state; a retried login is fine, a parallel one is not.
-  maxInstances: 1,
+  maxInstances: Math.max(1, Math.floor(availableParallelism() / 2)),
   bail: 0,
   specFileRetries: CI ? 1 : 0,
   waitforTimeout: 15_000,
@@ -22,5 +24,8 @@ export const baseConfig: Omit<WebdriverIO.Config, "capabilities"> = {
   ...failureArtifactHooks,
 
   onPrepare: startWebVaultServer,
-  onComplete: stopWebVaultServer,
+  onComplete: () => {
+    stopWebVaultServer();
+    removeChromeProfiles();
+  },
 };

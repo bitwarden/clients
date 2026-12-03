@@ -1,14 +1,10 @@
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { browser } from "@wdio/globals";
 
-import {
-  BROWSER_BUILD_DIR,
-  CHROME_NATIVE_MESSAGING_HOSTS_DIR,
-  CHROME_PROFILE_DIR,
-  E2E_STATE_DIR,
-} from "../paths";
+import { chromeCapabilities, chromeProfileOf, createChromeProfile } from "../capabilities";
+import { BROWSER_BUILD_DIR, E2E_STATE_DIR } from "../paths";
 import { poll } from "../poll";
 import { byTestId } from "../selectors";
 
@@ -58,6 +54,8 @@ export type ExtensionOptions = {
   nativeMessaging?: NativeMessaging;
   /** The browser to install the extension in: the session's, or a multiremote instance of it. */
   driver?: WebdriverIO.Browser;
+  /** Runs with each new Chrome profile folder before Chrome starts on it. */
+  prepareProfile?: (profileDir: string) => Promise<void> | void;
 };
 
 export function currentBrowser(driver: WebdriverIO.Browser): BrowserName {
@@ -108,29 +106,30 @@ function grantedBuild(): string {
 
 /**
  * Starts a browser with no trace of the previous test. Chrome keeps the extension's storage in
- * its profile, so the profile is wiped while no browser holds it, except for the native messaging
- * host manifest desktop wrote there once, when the app started. Firefox starts a new profile.
+ * its profile, so each Chrome starts on a new temporary profile, and the previous one is removed
+ * once Chrome has exited. Firefox starts a new profile on its own.
  */
-async function restartBrowser(driver: WebdriverIO.Browser, name: BrowserName) {
-  if (name === "chrome") {
-    await driver.deleteSession({ shutdownDriver: false });
-    wipeChromeProfile();
+async function restartBrowser(
+  driver: WebdriverIO.Browser,
+  name: BrowserName,
+  previousProfile: string | undefined,
+  prepareProfile: (profileDir: string) => Promise<void> | void,
+): Promise<string | undefined> {
+  if (name !== "chrome") {
+    await driver.reloadSession();
+    return undefined;
   }
 
-  await driver.reloadSession();
-}
-
-function wipeChromeProfile() {
-  if (!existsSync(CHROME_PROFILE_DIR)) {
-    return;
+  await driver.deleteSession({ shutdownDriver: false });
+  if (previousProfile != null) {
+    rmSync(previousProfile, { recursive: true, force: true });
   }
 
-  for (const entry of readdirSync(CHROME_PROFILE_DIR)) {
-    const path = join(CHROME_PROFILE_DIR, entry);
-    if (path !== CHROME_NATIVE_MESSAGING_HOSTS_DIR) {
-      rmSync(path, { recursive: true, force: true });
-    }
-  }
+  const profileDir = createChromeProfile();
+  await prepareProfile(profileDir);
+  await driver.reloadSession(chromeCapabilities(profileDir));
+
+  return profileDir;
 }
 
 type Installation = { buildDir: string; popupUrl: string };
@@ -265,9 +264,11 @@ export async function reachLoginPage(driver: WebdriverIO.Browser) {
 export function useExtension({
   nativeMessaging = NativeMessaging.Optional,
   driver = browser,
+  prepareProfile = () => {},
 }: ExtensionOptions = {}): ExtensionHandle {
   let installation: Installation | undefined;
   let popupWindow: string | undefined;
+  let chromeProfile: string | undefined;
 
   const current = (): Installation => {
     if (installation == null) {
@@ -283,7 +284,8 @@ export function useExtension({
 
   beforeEach(async () => {
     const name = currentBrowser(driver);
-    await restartBrowser(driver, name);
+    chromeProfile ??= chromeProfileOf(driver.requestedCapabilities as WebdriverIO.Capabilities);
+    chromeProfile = await restartBrowser(driver, name, chromeProfile, prepareProfile);
     if (name === "chrome") {
       await enableDeveloperMode(driver);
     }

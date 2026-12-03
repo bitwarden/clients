@@ -2,14 +2,12 @@ import { browser, expect } from "@wdio/globals";
 
 import { logInToWebVault } from "../../../src/login";
 import { usePlay } from "../../../src/seeder/fixtures";
-import { useFreshSession } from "../../../src/web/fixtures";
 import { GatedItem } from "../../../src/web/pam/gated-item";
 import { seedGatedItem, seedPamMember, seedPamOrganization } from "../../../src/web/pam/seed";
 
 const REASON = "Rotating the replica's certificates";
 
 describe("automatic approval", () => {
-  useFreshSession();
   const seeding = usePlay();
 
   it("a member requests access to a governed item, starts it, and sees its password", async () => {

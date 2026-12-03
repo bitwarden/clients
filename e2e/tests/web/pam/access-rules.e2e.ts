@@ -6,7 +6,6 @@ import { usePlay } from "../../../src/seeder/fixtures";
 import { Play } from "../../../src/seeder/play";
 import { OrganizationAccessRuleScene } from "../../../src/seeder/scenes/organization-access-rule.scene";
 import { OrganizationCollectionScene } from "../../../src/seeder/scenes/organization-collection.scene";
-import { useFreshSession } from "../../../src/web/fixtures";
 import { AccessRulesPage } from "../../../src/web/pam/access-rules";
 import { seedPamOrganization } from "../../../src/web/pam/seed";
 
@@ -28,7 +27,6 @@ async function seedPamOwner(play: Play) {
 }
 
 describe("access rules", () => {
-  useFreshSession();
   const seeding = usePlay();
 
   it("creates a rule governing a shared folder", async () => {

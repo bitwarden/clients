@@ -65,8 +65,8 @@ function seedingUnavailable(): string | undefined {
 
 /**
  * Registers the hooks for web tests that seed data: skips the suite when seeding is unavailable,
- * and gives each test its own play. Register it after `useFreshSession()`, which would drop the
- * request tagging.
+ * and gives each test its own play. The web suite's root hook restarts the browser
+ * first, which would otherwise drop the request tagging.
  */
 export function usePlay(): PlayHandle {
   let state: PlayState | undefined;

@@ -4,7 +4,6 @@ import { Account } from "../../../src/credentials";
 import { logInToWebVault } from "../../../src/login";
 import { usePlay } from "../../../src/seeder/fixtures";
 import { Play } from "../../../src/seeder/play";
-import { useFreshSession } from "../../../src/web/fixtures";
 import { ApprovalsPage } from "../../../src/web/pam/approvals";
 import { GatedItem } from "../../../src/web/pam/gated-item";
 import { seedGatedItem, seedPamMember, seedPamOrganization } from "../../../src/web/pam/seed";
@@ -39,7 +38,6 @@ async function openApprovals(newBrowser: () => Promise<WebdriverIO.Browser>, own
 }
 
 describe("human approval", () => {
-  useFreshSession();
   const seeding = usePlay();
 
   it("an approver approves a request, and the member starts access", async () => {

@@ -7,12 +7,10 @@ import { logInToWebVault } from "../../../src/login";
 import { poll } from "../../../src/poll";
 import { usePlay } from "../../../src/seeder/fixtures";
 import { seededAccount, SingleUserScene } from "../../../src/seeder/scenes/single-user.scene";
-import { useFreshSession } from "../../../src/web/fixtures";
 
 const VAULT_URL = /#\/vault/;
 
 describe("seeded user login", () => {
-  useFreshSession();
   const seeding = usePlay();
 
   it("logs into the vault as a user seeded for the test", async () => {

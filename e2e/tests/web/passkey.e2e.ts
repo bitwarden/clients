@@ -5,7 +5,6 @@ import { account } from "../../src/credentials";
 import { LoginPage } from "../../src/login";
 import { waitForUrl } from "../../src/poll";
 import { logOut } from "../../src/web/account-menu";
-import { useFreshSession } from "../../src/web/fixtures";
 import {
   SETUP_EXTENSION_URL,
   skipExtensionSetup,
@@ -25,8 +24,6 @@ describe("passkey login", () => {
   before(function () {
     skipUnlessChrome(this);
   });
-
-  useFreshSession();
 
   it("logs in with a PRF passkey added in settings", async () => {
     const user = account();

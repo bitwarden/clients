@@ -142,12 +142,12 @@ tracks it too. Add `"testPlayIdTrackingEnabled": true` to `globalSettings` in th
 `dev/secrets.json`, rerun `dev/setup_secrets.ps1`, and restart Api and Identity. The SeederApi
 enables it on its own.
 
-In a `describe`, call `useFreshSession()` from `src/web/fixtures.ts`, then `usePlay()` from
+Every web test starts signed out: `src/web/fresh-session.hooks.ts`, a Mocha root hook loaded by
+`wdio.web.conf.ts`, restarts the browser session before each test. In a `describe`, call `usePlay()` from
 `src/seeder/fixtures.ts`. It returns a handle whose `play` holds the test's data, and whose
 `newBrowser()` opens a second browser, e.g. for a second user:
 
 ```ts
-useFreshSession();
 const seeding = usePlay();
 
 it("...", async () => {
@@ -219,6 +219,8 @@ xvfb-run -a npm run test:e2e:shared
 - Specs that need a different environment, such as fake biometrics or the SSH agent socket,
   are listed in `DESKTOP_SPEC_ENV` in `src/desktop/environment.ts`: the app reads it when it starts.
 - The app's data lives in `.debug/e2e/desktop-profile`, away from an installed copy's.
+- Spec files run one at a time (`maxInstances: 1`): workers would share the app data, the IPC and
+  SSH sockets, and the native messaging manifest folder. The shared suite does the same.
 - The desktop session is classic WebDriver, not BiDi: `@wdio/electron-service` turns BiDi off, and
   with it on chromedriver leaves the app's only window at `about:blank`. Its console and network
   are read in the app's main process instead (`src/desktop/renderer-capture.ts`), which attaches
@@ -234,8 +236,11 @@ the extension's Chrome. Specs reach them through `extensionBrowser()` and `deskt
 
 - `useExtensionNextToDesktop()` (`src/shared/desktop-fixtures.ts`) logs both in and turns on
   "Sync unlock with desktop app". Desktop writes its native messaging host manifest into the
-  Chrome profile; the extension reaches desktop through it.
-- The extension's browser restarts for each test, with its profile wiped except
-  `NativeMessagingHosts`. The app does not, so a spec file holds one test.
+  fixed `.debug/e2e/chrome-profile` folder (Chrome does not run on it); each test copies it into the
+  temporary profile its Chrome starts on, and the extension reaches desktop through it.
+- The extension's browser starts on a new temporary profile, and restarts on another for each test.
+  The app does not, so a spec file holds one test.
+- Temporary profiles live in `.debug/e2e/chrome-profiles/<run id>/`, removed when that run completes,
+  so overlapping runs leave each other's alone.
 - Locks and unlocks reach the other client on the next sync, up to 5 s apart, hence the
   longer timeouts in `src/shared/clients.ts`.

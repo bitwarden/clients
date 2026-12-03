@@ -1,4 +1,4 @@
-import { CHROME_CAPABILITY } from "./src/capabilities";
+import { CHROME_CAPABILITY, giveChromeOwnProfile } from "./src/capabilities";
 import {
   cleanUpDesktopEnvironment,
   DESKTOP_CAPABILITY,
@@ -25,6 +25,8 @@ const SHARED_DESKTOP_ENV = {
  */
 export const config: WebdriverIO.MultiremoteConfig = {
   ...baseConfig,
+  // Workers would share desktop app data, the IPC and SSH sockets, and the native messaging manifest dir.
+  maxInstances: 1,
   specs: ["./tests/shared/**/*.e2e.ts"],
   baseUrl: WEB_VAULT_URL,
   services: [["electron", {}]],
@@ -33,7 +35,13 @@ export const config: WebdriverIO.MultiremoteConfig = {
     [DESKTOP_INSTANCE]: { capabilities: DESKTOP_CAPABILITY },
   },
 
-  beforeSession: (_config, _capabilities, specs) =>
-    prepareDesktopEnvironment(specs, SHARED_DESKTOP_ENV),
+  beforeSession: (_config, capabilities, specs) => {
+    giveChromeOwnProfile(
+      (capabilities as unknown as Record<string, { capabilities: WebdriverIO.Capabilities }>)[
+        EXTENSION_INSTANCE
+      ].capabilities,
+    );
+    prepareDesktopEnvironment(specs, SHARED_DESKTOP_ENV);
+  },
   afterSession: cleanUpDesktopEnvironment,
 };

@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 
 import { AccountSecurityPage } from "../browser/account-security";
 import { ExtensionHandle, NativeMessaging, useExtension } from "../browser/fixtures";
@@ -12,28 +12,38 @@ import { poll } from "../poll";
 
 import { desktopApp, extensionBrowser, logInToDesktop, logInToExtension } from "./clients";
 
+const HOSTS_DIR_NAME = basename(CHROME_NATIVE_MESSAGING_HOSTS_DIR);
 const HOST_MANIFEST = resolve(CHROME_NATIVE_MESSAGING_HOSTS_DIR, "com.8bit.bitwarden.json");
 const HOST_MANIFEST_TIMEOUT_MS = 60_000;
 
 const FLAGS = [FeatureFlag.SharedUnlock];
 
 /**
- * Desktop finds a dev extension's id in Chromium's preferences, which Chromium writes lazily.
- * Adds the id to the host manifest itself; Chromium reads it on every connect.
+ * Desktop writes its host manifest once, into a fixed profile, when the app starts. Each test's
+ * Chrome has a profile of its own, so the manifest is copied there before Chrome starts.
  */
-async function allowExtension(popupUrl: string) {
-  // Node's URL has no origin for the chrome-extension scheme.
-  const origin = `chrome-extension://${new URL(popupUrl).hostname}/`;
-
+async function copyHostManifest(profileDir: string) {
   await poll(async () => existsSync(HOST_MANIFEST), Boolean, {
     timeout: HOST_MANIFEST_TIMEOUT_MS,
     message: "desktop to write its native messaging host manifest",
   });
 
-  const manifest = JSON.parse(readFileSync(HOST_MANIFEST, "utf8"));
+  cpSync(CHROME_NATIVE_MESSAGING_HOSTS_DIR, join(profileDir, HOSTS_DIR_NAME), { recursive: true });
+}
+
+/**
+ * Desktop finds a dev extension's id in Chromium's preferences, which Chromium writes lazily.
+ * Adds the id to the profile's copy of the host manifest itself; Chromium reads it on every connect.
+ */
+function allowExtension(popupUrl: string, profileDir: string) {
+  // Node's URL has no origin for the chrome-extension scheme.
+  const origin = `chrome-extension://${new URL(popupUrl).hostname}/`;
+
+  const path = join(profileDir, HOSTS_DIR_NAME, basename(HOST_MANIFEST));
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
   if (!manifest.allowed_origins.includes(origin)) {
     manifest.allowed_origins.push(origin);
-    writeFileSync(HOST_MANIFEST, JSON.stringify(manifest, null, 2));
+    writeFileSync(path, JSON.stringify(manifest, null, 2));
   }
 }
 
@@ -57,12 +67,20 @@ export function useExtensionNextToDesktop(): ExtensionNextToDesktop {
   const driver = extensionBrowser();
   const desktop = desktopApp();
 
-  const extension = useExtension({ driver, nativeMessaging: NativeMessaging.Granted });
+  let profileDir: string | undefined;
+  const extension = useExtension({
+    driver,
+    nativeMessaging: NativeMessaging.Granted,
+    prepareProfile: async (dir) => {
+      profileDir = dir;
+      await copyHostManifest(dir);
+    },
+  });
   useDesktop({ driver: desktop });
   const biometrics = useBiometrics(desktop);
 
   beforeEach(async () => {
-    await allowExtension(extension.popupUrl);
+    allowExtension(extension.popupUrl, profileDir!);
     await logInToDesktop(desktop, FLAGS);
     await logInToExtension(driver, extension, FLAGS);
 

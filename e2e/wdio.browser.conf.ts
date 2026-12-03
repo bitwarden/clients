@@ -1,4 +1,4 @@
-import { CHROME_CAPABILITY, FIREFOX_CAPABILITY } from "./src/capabilities";
+import { CHROME_CAPABILITY, FIREFOX_CAPABILITY, giveChromeOwnProfile } from "./src/capabilities";
 import { baseConfig } from "./wdio.base";
 
 const BROWSERS_ENV = process.env.BROWSERS ?? "chrome,firefox";
@@ -20,4 +20,7 @@ export const config: WebdriverIO.Config = {
   ...baseConfig,
   specs: ["./tests/browser/**/*.e2e.ts"],
   capabilities: selected.map((name) => CAPABILITIES[name]),
+
+  beforeSession: (_config, capabilities) =>
+    giveChromeOwnProfile(capabilities as WebdriverIO.Capabilities),
 };
