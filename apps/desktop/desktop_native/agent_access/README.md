@@ -106,16 +106,53 @@ static table in `bw_access/src/mcp.rs` lists its tools with their schemas and re
 destructive and idempotent hints, and drives both `tools/list` and dispatch:
 
 - `run_with_credential` (`run`, output captured, 1 MiB per stream)
-- `status`, an operation that reports `{locked, lastSync}` and opens no dialog
-- `lock`, which locks the vault and opens no dialog and returns `{locked: true}` (with
-  `loggedOut: true` when no account is signed in; `error` when the account cannot lock, since
-  locking it would log the user out); `sync`, which forces a full sync, and `unlock`,
-  which waits for the user to unlock the app; neither opens an approval dialog
+- Session: `status`, `lock`, `sync`, `unlock`. They open no approval dialog; `sync` and `unlock`
+  wait for the user to unlock the app. `lock` returns `{locked: true}` (with `loggedOut: true`
+  when no account is signed in; `error` when the account cannot lock, since locking it would log
+  the user out).
+- Everything else is listed in the table below and opens a dialog every time it is called.
 
 No tool result carries a secret value. As a second check, `mcp` withholds any operation result with
 a secret-named key (`password`, `totp`, `notes`, `fields`, `accessUrl`, `key`, `privateKey`,
 `cardNumber`, `code`, `ssn`) at any depth; the app's own allowlist is the primary control. Closing
 stdin exits and kills commands still running.
+
+### Parity with bitwarden/mcp-server
+
+Every upstream tool that works on the user's own vault is accounted for, in a snapshot test in `bw_access/src/mcp.rs` that also
+checks this table. Status is one of:
+
+- `shipped`: same tool name, arguments and behavior.
+- `narrowed`: same tool name, with a documented difference in arguments or behavior.
+- `redacted`: shipped without secret values or file paths; the arguments may differ too, as the
+  table says.
+- `refused`: never shipped.
+- `deferred`: a documented follow-up.
+
+Tiers are settings under **What agents can do**: read is on by default; write, delete and Sends
+are off, and a tool in an off tier answers `disabled`.
+
+| Tool | Tier | Status | Difference from upstream |
+| --- | --- | --- | --- |
+| `lock`, `sync` | session | shipped | None. |
+| `status` | session | narrowed | Same name and no arguments, but it answers with the lock state and the last sync time, which differs from the upstream result. |
+| `unlock` | session | narrowed | Same (no) arguments. It never opens a password prompt: the app comes forward, the user unlocks it there, and the call waits for that. |
+| `list` | read | narrowed | Missing: none known. Added: `offset`. Items are summaries, 25 to a page, with no secret values. |
+| `get` | read | redacted | Missing: `object` values `password`, `totp`, `notes`, `attachment`, and the arguments `itemid` and `output`. Added: none. An item is found by its id only, not by a name, and `get` of an item opens a dialog. |
+| `generate` | read | redacted | Missing: none. Added: none. It describes the policy and strength and returns no value. |
+| `create_item`, `edit_item` | write | redacted | Missing: none known. Added: `generatePassword`, `reprompt`. A password may be supplied (masked in the dialog, never echoed). Returns a summary, not the item. |
+| `restore`, `move`, `edit_item_collections` | write | redacted | Missing: none. Added: none. Summary results. Editing collections warns when it reduces access. |
+| `create_folder`, `edit_folder` | write | shipped | None. |
+| `delete` | delete | narrowed | Missing: `object` value `attachment`. `permanent` is accepted only as `false`. Items go to the trash. |
+| `list_send`, `get_send` | sends | redacted | Missing: none. Added: none. Text, notes, password and link never come back. |
+| `create_text_send`, `edit_send` | sends | redacted | Missing: none. Added: none. Text, notes, password and link never come back. `create_text_send` shows the link to the user in a dialog with a copy button. |
+| `remove_send_password`, `delete_send` | sends | shipped | None. |
+| `create_attachment`, `create_file_send` | | refused | A file path chosen by a model could read any file the app can. |
+| `confirm`, `device_approval_*` (5 tools) | | deferred | Each needs its own approval flow. |
+
+Item names, folder names, Send names and every other string in a result are untrusted data. The
+server's `instructions` tell the model to treat them that way, and the desktop app sanitizes them
+before they reach the dialog or the result.
 
 ## Connecting an agent
 
