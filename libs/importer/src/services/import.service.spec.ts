@@ -14,10 +14,12 @@ import {
   CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { NetworkError } from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -646,6 +648,29 @@ describe("ImportService", () => {
       await importService.importImportResult(result);
 
       expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login]);
+    });
+
+    it.each([
+      { description: "a network error", error: new NetworkError("POST /ciphers/import failed") },
+      { description: "a fetch TypeError", error: new TypeError("Failed to fetch") },
+      { description: "a non-Bitwarden error body", error: new ErrorResponse(null, 502) },
+    ])("throws translated copy and logs $description", async ({ error }) => {
+      importService["handleIndividualImport"] = jest.fn().mockRejectedValue(error);
+
+      await expect(importService.importImportResult(resultWith(CipherType.Login))).rejects.toThrow(
+        "importServerUnreachable",
+      );
+      expect(logService.error).toHaveBeenCalledWith(error);
+    });
+
+    it("keeps translated errors thrown before the upload", async () => {
+      importService["handleIndividualImport"] = jest
+        .fn()
+        .mockRejectedValue(new Error("errorAssigningTargetCollection"));
+
+      await expect(importService.importImportResult(resultWith(CipherType.Login))).rejects.toThrow(
+        "errorAssigningTargetCollection",
+      );
     });
 
     it("removes every restricted type from an organization import, even into an org that allows it", async () => {

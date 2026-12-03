@@ -323,5 +323,8 @@
   },
   "syncFailedServerUnreachable": {
     "message": "Sync failed. Bitwarden couldn't get your vault from the server. Check your internet connection and server URL (`bw config server`), then try again."
+  },
+  "importServerUnreachable": {
+    "message": "Nothing was imported. Bitwarden couldn't reach the server. Check your internet connection and server URL (`bw config server`), then try again."
   }
 }
