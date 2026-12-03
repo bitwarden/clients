@@ -40,6 +40,8 @@ export class DesktopAutotypeGaPolicy extends BasePolicyEditDefinition {
   priority = 71;
   component = DesktopAutotypeGaPolicyComponent;
   showDescription = false;
+  prerequisiteKey = "requireSingleOrganizationPolicy";
+  prerequisiteKeyVfo1 = "requireSingleOrganizationPolicyVfo1";
 
   display$(organization: Organization, configService: ConfigService) {
     return autotypeFeatureFlagState$(configService).pipe(
