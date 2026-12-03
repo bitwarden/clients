@@ -61,6 +61,9 @@
   "pkg": {
     "assets": [
       "./build/**/*"
+    ],
+    "options": [
+      "no-deprecation"
     ]
   },
   "dependencies": {
