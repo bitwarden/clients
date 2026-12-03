@@ -6,8 +6,10 @@ import { Observable, of } from "rxjs";
 
 import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
@@ -30,6 +32,7 @@ describe("CipherFormComponent", () => {
 
   const mockAccountService = mock<AccountService>();
   const mockCipherArchiveService = mock<CipherArchiveService>();
+  const mockLogService = mock<LogService>();
   const mockAddEditFormService = { saveCipher: jest.fn(), decryptCipher };
 
   beforeEach(async () => {
@@ -41,6 +44,7 @@ describe("CipherFormComponent", () => {
         { provide: ChangeDetectorRef, useValue: {} },
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: ToastService, useValue: { showToast: jest.fn() } },
+        { provide: LogService, useValue: mockLogService },
         { provide: CipherFormService, useValue: mockAddEditFormService },
         {
           provide: CipherFormCacheService,
@@ -140,12 +144,40 @@ describe("CipherFormComponent", () => {
       expect(cipherSavedSpy).not.toHaveBeenCalled();
     });
 
-    it("rethrows other save errors", async () => {
+    it.each([
+      {
+        description: "an ErrorResponse",
+        error: new ErrorResponse({ Message: "server error" }, 400),
+      },
+      {
+        description: "an SDK error with a server JSON body",
+        error: new Error('[400 Bad Request] {"message":"server error"}'),
+      },
+    ])("rethrows $description so the server message is shown", async ({ error }) => {
       mockAccountService.activeAccount$ = of({ id: "user-id" }) as Observable<Account | null>;
       mockCipherArchiveService.userCanArchive$.mockReturnValue(of(true));
-      mockAddEditFormService.saveCipher = jest.fn().mockRejectedValue(new Error("server error"));
+      mockAddEditFormService.saveCipher = jest.fn().mockRejectedValue(error);
 
-      await expect(component.submit()).rejects.toThrow("server error");
+      await expect(component.submit()).rejects.toBe(error);
+    });
+
+    it("shows translated copy and logs SDK transport errors", async () => {
+      mockAccountService.activeAccount$ = of({ id: "user-id" }) as Observable<Account | null>;
+      mockCipherArchiveService.userCanArchive$.mockReturnValue(of(true));
+      const error = new Error("error in reqwest-middleware: error sending request for url");
+      mockAddEditFormService.saveCipher = jest.fn().mockRejectedValue(error);
+      const showToast = jest.spyOn(TestBed.inject(ToastService), "showToast");
+      const cipherSavedSpy = jest.spyOn(component.cipherSaved, "emit");
+
+      await component.submit();
+
+      expect(mockLogService.error).toHaveBeenCalledWith(error);
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "error",
+        title: "itemNotSaved",
+        message: "checkConnectionTryAgainStatus",
+      });
+      expect(cipherSavedSpy).not.toHaveBeenCalled();
     });
   });
 

@@ -1,6 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { SyncService } from "@bitwarden/common/platform/sync";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { StampChangedError, SyncService } from "@bitwarden/common/platform/sync";
 
 import { Response } from "../models/response";
 import { MessageResponse } from "../models/response/message.response";
@@ -8,7 +10,11 @@ import { StringResponse } from "../models/response/string.response";
 import { CliUtils } from "../utils";
 
 export class SyncCommand {
-  constructor(private syncService: SyncService) {}
+  constructor(
+    private syncService: SyncService,
+    private i18nService: I18nService,
+    private logService: LogService,
+  ) {}
 
   async run(cmdOptions: Record<string, any>): Promise<Response> {
     const normalizedOptions = new Options(cmdOptions);
@@ -21,9 +27,14 @@ export class SyncCommand {
       const res = new MessageResponse("Syncing complete.", null);
       return Response.success(res);
     } catch (e) {
-      const response = Response.error(e);
-      response.message = "Syncing failed: " + response.message;
-      return response;
+      this.logService.debug(`Syncing failed: ${e?.message ?? e}`);
+      return Response.error(
+        this.i18nService.t(
+          e instanceof StampChangedError
+            ? "syncFailedAccountChanged"
+            : "syncFailedServerUnreachable",
+        ),
+      );
     }
   }
 

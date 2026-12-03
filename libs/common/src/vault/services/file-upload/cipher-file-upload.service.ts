@@ -5,7 +5,6 @@
 import { EncArrayBuffer, EncString } from "@bitwarden/legacy-crypto";
 
 import { ApiService } from "../../../abstractions/api.service";
-import { ErrorResponse } from "../../../models/response/error.response";
 import {
   FileUploadService,
   UploadOptions,
@@ -33,37 +32,29 @@ export class CipherFileUploadService implements CipherFileUploadServiceAbstracti
     isAdmin: boolean,
     options?: UploadOptions,
   ): Promise<void> {
-    try {
-      await this.fileUploadService.upload(
-        { url: uploadUrl, fileUploadType },
-        encFileName,
-        encData,
-        {
-          postDirect: (data: FormData) =>
-            this.apiService.postAttachmentFile(cipherId, attachmentId, data, options),
-          renewFileUploadUrl: async () =>
-            await this.cipherSdkService.renewAttachmentUploadUrl(
-              cipherId as CipherId,
-              attachmentId,
-              userId,
-            ),
-          rollback: async () => {
-            await this.cipherSdkService.deleteAttachmentWithServer(
-              cipherId as CipherId,
-              attachmentId,
-              userId,
-              isAdmin,
-            );
-          },
+    await this.fileUploadService.upload(
+      { url: uploadUrl, fileUploadType },
+      encFileName,
+      encData,
+      {
+        postDirect: (data: FormData) =>
+          this.apiService.postAttachmentFile(cipherId, attachmentId, data, options),
+        renewFileUploadUrl: async () =>
+          await this.cipherSdkService.renewAttachmentUploadUrl(
+            cipherId as CipherId,
+            attachmentId,
+            userId,
+          ),
+        rollback: async () => {
+          await this.cipherSdkService.deleteAttachmentWithServer(
+            cipherId as CipherId,
+            attachmentId,
+            userId,
+            isAdmin,
+          );
         },
-        options,
-      );
-    } catch (e) {
-      if (e instanceof ErrorResponse) {
-        throw new Error((e as ErrorResponse).getSingleMessage());
-      } else {
-        throw e;
-      }
-    }
+      },
+      options,
+    );
   }
 }

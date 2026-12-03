@@ -20,7 +20,11 @@ import { BehaviorSubject, firstValueFrom, Subject, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType, SecureNoteType } from "@bitwarden/common/vault/enums";
@@ -91,6 +95,7 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   @ViewChild(BitSubmitDirective)
   private bitSubmit: BitSubmitDirective;
   private destroyRef = inject(DestroyRef);
+  private logService = inject(LogService);
   private _firstInitialized = false;
 
   /**
@@ -434,7 +439,21 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
         });
         return;
       }
-      throw e;
+      if (
+        e instanceof ErrorResponse ||
+        e instanceof UserFacingError ||
+        extractServerErrorMessages((e as Error)?.message).length > 0
+      ) {
+        throw e;
+      }
+      // SDK transport, serde and missing-field errors carry developer text.
+      this.logService.error(e);
+      this.toastService.showToast({
+        variant: "error",
+        title: this.i18nService.t("itemNotSaved"),
+        message: this.i18nService.t("checkConnectionTryAgainStatus"),
+      });
+      return;
     }
 
     // Clear the cache after successful save

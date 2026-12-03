@@ -28,10 +28,15 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import {
+  AttachmentFileReadError,
+  CipherService,
+} from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
@@ -279,17 +284,18 @@ export class CipherAttachmentsComponent {
     } catch (e) {
       this.logService.error(e);
 
-      // Extract error message from server response, fallback to generic message
-      let errorMessage = this.i18nService.t("unexpectedError");
-      if (typeof e === "string") {
-        errorMessage = e;
-      } else if (e instanceof Error && e?.message) {
-        errorMessage = e.message;
-      }
+      // Only the server's own message is user-facing; Azure, transport and SDK text is not.
+      const serverMessage =
+        e instanceof ErrorResponse
+          ? e.getSingleMessage()
+          : extractServerErrorMessages((e as Error)?.message)[0];
+      const fallbackKey =
+        e instanceof AttachmentFileReadError ? "fileReadFailed" : "fileUploadFailedTryAgain";
 
       this.toastService.showToast({
         variant: "error",
-        message: errorMessage,
+        title: this.i18nService.t("attachmentNotUploaded"),
+        message: serverMessage || this.i18nService.t(fallbackKey),
       });
       this.onUploadFailed.emit();
     } finally {
