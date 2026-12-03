@@ -2503,6 +2503,25 @@ jobs:
             --pkg "$(find ./dist/mas-universal/Bitwarden*.pkg)" \
             --skip_waiting_for_build_processing true
 
+      # macos-testflight waits for both variants of this job, so it can't tell from `needs` which
+      # one uploaded. This record tells it, so one variant failing doesn't skip the other's processing.
+      - name: Record TestFlight upload
+        if: steps.testflight-deploy.outcome == 'success'
+        env:
+          _BUILD_NUMBER: ${{ needs.setup.outputs.build_number }}${{ matrix.build_number_suffix }}
+        run: |
+          jq -n --arg appVersion "$_PACKAGE_VERSION" --arg buildNumber "$_BUILD_NUMBER" \
+            '{appVersion: $appVersion, buildNumber: $buildNumber}' > dist/testflight-upload.json
+
+      - name: Upload TestFlight upload record
+        if: steps.testflight-deploy.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact_prefix }}testflight-upload.json
+          path: apps/desktop/dist/testflight-upload.json
+          if-no-files-found: error
+          overwrite: true
+
   macos-testflight:
     name: MacOS TestFlight Processing [${{ matrix.variant }}]
     strategy:
@@ -2510,36 +2529,59 @@ jobs:
       matrix:
         include:
           - variant: oss
+            artifact_prefix: "oss-"
             build_number_suffix: ""
           - variant: bit
+            artifact_prefix: "bit-"
             build_number_suffix: ".1"
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    # !cancelled() lets each variant run when the other variant's App Store job failed. The first
+    # step then skips the rest unless this variant's upload record exists.
     if: |
-      needs.setup.outputs.has_secrets == 'true'
+      !cancelled()
+      && needs.setup.outputs.has_secrets == 'true'
       && github.event_name != 'pull_request_target'
       && (inputs.testflight_distribute || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
     needs:
       - setup
       - macos-package-mas
     permissions:
+      actions: read
       contents: read
       id-token: write
     env:
       _PACKAGE_VERSION: ${{ needs.setup.outputs.package_version }}
       _BUILD_NUMBER: ${{ needs.setup.outputs.build_number }}${{ matrix.build_number_suffix }}
     steps:
+      - name: Check for this variant's TestFlight upload
+        id: upload-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          _RECORD: ${{ matrix.artifact_prefix }}testflight-upload.json
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$_RECORD" --jq '.total_count')
+          if [[ "$count" -gt 0 ]]; then
+            echo "uploaded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "uploaded=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No $_RECORD in this run, so this variant wasn't uploaded to TestFlight. Skipping."
+          fi
+
       - name: Check out repo
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Node
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ needs.setup.outputs.node_version }}
 
       - name: Log in to Azure
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: bitwarden/gh-actions/azure-login@main
         with:
           subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -2548,6 +2590,7 @@ jobs:
 
       - name: Get Azure Key Vault secrets
         id: get-kv-secrets
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: bitwarden/gh-actions/get-keyvault-secrets@main
         with:
           keyvault: gh-clients
@@ -2555,15 +2598,18 @@ jobs:
 
       - name: Retrieve Slack secret
         id: retrieve-slack-secret
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: bitwarden/gh-actions/get-keyvault-secrets@main
         with:
           keyvault: bitwarden-ci
           secrets: "slack-webhook-alerts-deploy-qa"
 
       - name: Log out from Azure
+        if: steps.upload-check.outputs.uploaded == 'true'
         uses: bitwarden/gh-actions/azure-logout@main
 
       - name: Wait for processing and set What to Test
+        if: steps.upload-check.outputs.uploaded == 'true'
         env:
           ASC_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
           ASC_ISSUER_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-TEAM-ISSUER }}
@@ -2580,7 +2626,9 @@ jobs:
 
       - name: Post message to a Slack channel
         id: slack-message
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop'
+        if: |
+          steps.upload-check.outputs.uploaded == 'true'
+          && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
         uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
         with:
           webhook: ${{ steps.retrieve-slack-secret.outputs.slack-webhook-alerts-deploy-qa }}
