@@ -69,7 +69,7 @@ export async function skipOnboardingDialogs(driver: WebdriverIO.Browser) {
  * The click is dispatched to the button itself: a dialog can sit under another one, e.g. desktop
  * settings opened from the app menu, and a pointer click would hit whatever covers its button.
  */
-function dismissVisibleDialogs(driver: WebdriverIO.Browser): Promise<number> {
+export function dismissVisibleDialogs(driver: WebdriverIO.Browser): Promise<number> {
   return driver.execute(
     (dialogSelector, dialogs) => {
       let dismissed = 0;

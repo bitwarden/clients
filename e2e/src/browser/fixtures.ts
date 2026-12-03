@@ -13,6 +13,7 @@ import { poll } from "../poll";
 import { byTestId } from "../selectors";
 
 import { BrowserName, EXTENSION_SCHEME, FIREFOX_EXTENSION_UUID, popupPath } from "./extension";
+import { dismissOnboardingBeforeActions } from "./onboarding";
 
 // A copy of the build whose manifest grants nativeMessaging, see `NativeMessaging.Granted`.
 const GRANTED_BUILD_DIR = resolve(E2E_STATE_DIR, "browser-build-native-messaging");
@@ -222,6 +223,7 @@ export async function closeTabsOpenedByInstall(driver: WebdriverIO.Browser) {
  * prompt, then the intro carousel, before it offers the login page.
  */
 export async function reachLoginPage(driver: WebdriverIO.Browser) {
+  dismissOnboardingBeforeActions(driver);
   // Queried on every look: an element resolved before it exists never turns up later.
   const targets = [
     () => byTestId(driver, LOGIN_EMAIL_INPUT),
