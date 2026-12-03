@@ -19,6 +19,7 @@ import {
   RestrictedCipherWriteError,
 } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import {
   CipherViewLike,
@@ -59,6 +60,7 @@ export class CipherActionService {
   private readonly passwordRepromptService = inject(PasswordRepromptService);
   private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly revealedCipherService = inject(RevealedCipherService);
   private readonly toastService = inject(ToastService);
 
   private readonly _cipherModified = new Subject<void>();
@@ -135,8 +137,14 @@ export class CipherActionService {
     const userId = await firstValueFrom(this.userId$);
 
     try {
-      await this.cipherService.restoreWithServer(cipher.id as CipherId, userId);
+      const cipherId = cipher.id as CipherId;
+      await this.cipherService.restoreWithServer(cipherId, userId);
       this.toastService.showToast({ variant: "success", message: toastMessage });
+      // The server sends no push to the device that restored, and the vault list shows the revealed
+      // copy (still carrying its deleted date) in place of the restored row, so it is read again.
+      if (this.revealedCipherService.isRevealed(userId, cipherId)) {
+        await this.revealedCipherService.refresh(userId, cipherId);
+      }
     } catch (e) {
       this.logService.error(e);
     }

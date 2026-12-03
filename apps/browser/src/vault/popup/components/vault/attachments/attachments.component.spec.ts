@@ -14,8 +14,9 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { ButtonComponent } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
@@ -52,6 +53,7 @@ describe("AttachmentsComponent", () => {
   let cipherAttachment: CipherAttachmentsComponent;
   const navigate = jest.fn();
   const back = jest.fn().mockResolvedValue(undefined);
+  const revealedCipherService = mock<RevealedCipherService>();
 
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
@@ -59,6 +61,8 @@ describe("AttachmentsComponent", () => {
   beforeEach(async () => {
     back.mockClear();
     navigate.mockClear();
+    revealedCipherService.isRevealed.mockReset().mockReturnValue(false);
+    revealedCipherService.refresh.mockReset().mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [AttachmentsComponent],
@@ -83,6 +87,7 @@ describe("AttachmentsComponent", () => {
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: CipherAuthorizationService, useValue: mock<CipherAuthorizationService>() },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
       ],
     })
       .overrideComponent(AttachmentsComponent, {
@@ -124,4 +129,67 @@ describe("AttachmentsComponent", () => {
 
     expect(back).toHaveBeenCalledTimes(1);
   }));
+
+  describe("revealed cipher", () => {
+    const cipherId = "5555-444-3333" as CipherId;
+
+    it("does not refresh a cipher that is not revealed", fakeAsync(() => {
+      cipherAttachment.onUploadSuccess.emit();
+      cipherAttachment.onRemoveSuccess.emit();
+      tick();
+
+      expect(revealedCipherService.isRevealed).toHaveBeenCalledWith(mockUserId, cipherId);
+      expect(revealedCipherService.refresh).not.toHaveBeenCalled();
+    }));
+
+    it.each([
+      ["upload", () => cipherAttachment.onUploadSuccess.emit()],
+      ["removal", () => cipherAttachment.onRemoveSuccess.emit()],
+    ])(
+      "refreshes a revealed cipher after an attachment %s",
+      fakeAsync((_: string, emit: () => void) => {
+        revealedCipherService.isRevealed.mockReturnValue(true);
+
+        emit();
+        tick();
+
+        expect(revealedCipherService.refresh).toHaveBeenCalledWith(mockUserId, cipherId);
+      }),
+    );
+
+    it("navigates back after an upload only once the refresh ends", fakeAsync(() => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+      let endRefresh: () => void = () => {};
+      revealedCipherService.refresh.mockReturnValue(
+        new Promise<void>((resolve) => (endRefresh = resolve)),
+      );
+
+      cipherAttachment.onUploadSuccess.emit();
+      tick();
+      expect(back).not.toHaveBeenCalled();
+
+      endRefresh();
+      tick();
+      expect(back).toHaveBeenCalledWith(true);
+    }));
+
+    it("waits for the refresh after a removal before the header goes back", fakeAsync(() => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+      let endRefresh: () => void = () => {};
+      revealedCipherService.refresh.mockReturnValue(
+        new Promise<void>((resolve) => (endRefresh = resolve)),
+      );
+      const header = fixture.debugElement.query(By.directive(MockPopupHeaderComponent))
+        .componentInstance as MockPopupHeaderComponent;
+
+      cipherAttachment.onRemoveSuccess.emit();
+      void header.backAction()();
+      tick();
+      expect(back).not.toHaveBeenCalled();
+
+      endRefresh();
+      tick();
+      expect(back).toHaveBeenCalledWith();
+    }));
+  });
 });

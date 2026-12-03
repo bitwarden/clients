@@ -125,6 +125,7 @@ describe("ViewComponent", () => {
       }),
     deleteWithServer: jest.fn().mockResolvedValue(undefined),
     softDeleteWithServer: jest.fn().mockResolvedValue(undefined),
+    restoreWithServer: jest.fn().mockResolvedValue(undefined),
   };
 
   const cipherArchiveService = mock<CipherArchiveService>();
@@ -1201,6 +1202,37 @@ describe("ViewComponent", () => {
           viewOnly: false,
         },
       });
+    });
+  });
+
+  describe("restore", () => {
+    beforeEach(() => {
+      revealedCipherService.isRevealed.mockReset();
+      revealedCipherService.refresh.mockReset();
+      mockCipherService.restoreWithServer.mockClear();
+      component.cipher = mockCipher;
+      (component as any).activeUserId = mockUserId;
+    });
+
+    it("refreshes the revealed view after restoring a revealed cipher", async () => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+
+      await component.restore();
+
+      expect(mockCipherService.restoreWithServer).toHaveBeenCalledWith(mockCipher.id, mockUserId);
+      expect(revealedCipherService.refresh).toHaveBeenCalledWith(mockUserId, mockCipher.id);
+      expect(mockCipherService.restoreWithServer.mock.invocationCallOrder[0]).toBeLessThan(
+        revealedCipherService.refresh.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("does not refresh when the cipher has no revealed view", async () => {
+      revealedCipherService.isRevealed.mockReturnValue(false);
+
+      await component.restore();
+
+      expect(mockCipherService.restoreWithServer).toHaveBeenCalled();
+      expect(revealedCipherService.refresh).not.toHaveBeenCalled();
     });
   });
 });

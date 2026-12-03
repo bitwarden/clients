@@ -12,13 +12,14 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import {
   CipherService,
   RestrictedCipherWriteError,
 } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
@@ -78,6 +79,7 @@ describe("CipherActionService", () => {
   let passwordRepromptService: MockProxy<PasswordRepromptService>;
   let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let revealedCipherService: MockProxy<RevealedCipherService>;
   let toastService: MockProxy<ToastService>;
 
   let userCanArchiveSubject: BehaviorSubject<boolean>;
@@ -97,6 +99,7 @@ describe("CipherActionService", () => {
     passwordRepromptService = mock<PasswordRepromptService>();
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    revealedCipherService = mock<RevealedCipherService>();
     toastService = mock<ToastService>();
     accountService = mockAccountServiceWith(userId);
 
@@ -136,6 +139,7 @@ describe("CipherActionService", () => {
         { provide: PasswordRepromptService, useValue: passwordRepromptService },
         { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
         { provide: ToastService, useValue: toastService },
       ],
     });
@@ -256,6 +260,35 @@ describe("CipherActionService", () => {
       await service.restore(makeCipher({ isDeleted: true }));
 
       await expect(successPromise).resolves.toBeUndefined();
+    });
+
+    it("refreshes the revealed view after restoring a revealed cipher", async () => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+
+      await service.restore(makeCipher({ id: "my-cipher", isDeleted: true }));
+
+      expect(revealedCipherService.isRevealed).toHaveBeenCalledWith(userId, "my-cipher");
+      expect(revealedCipherService.refresh).toHaveBeenCalledWith(userId, "my-cipher" as CipherId);
+      expect(cipherService.restoreWithServer.mock.invocationCallOrder[0]).toBeLessThan(
+        revealedCipherService.refresh.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("does not refresh when the cipher has no revealed view", async () => {
+      revealedCipherService.isRevealed.mockReturnValue(false);
+
+      await service.restore(makeCipher({ isDeleted: true }));
+
+      expect(revealedCipherService.refresh).not.toHaveBeenCalled();
+    });
+
+    it("does not refresh when restoreWithServer throws", async () => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+      cipherService.restoreWithServer.mockRejectedValue(new Error("network error"));
+
+      await service.restore(makeCipher({ isDeleted: true }));
+
+      expect(revealedCipherService.refresh).not.toHaveBeenCalled();
     });
   });
 

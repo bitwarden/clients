@@ -14,6 +14,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import {
   DialogService,
@@ -66,6 +67,7 @@ export class TrashListItemsContainerComponent {
   headerText: string;
 
   protected readonly cipherAuthorizationService = inject(CipherAuthorizationService);
+  private readonly revealedCipherService = inject(RevealedCipherService);
 
   constructor(
     private cipherService: CipherService,
@@ -123,7 +125,13 @@ export class TrashListItemsContainerComponent {
     let toastMessage;
     try {
       const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-      await this.cipherService.restoreWithServer(cipher.id as string, activeUserId);
+      const cipherId = cipher.id as CipherId;
+      await this.cipherService.restoreWithServer(cipherId, activeUserId);
+      // The server sends no push to the device that restored, and the vault list shows the revealed
+      // copy (still carrying its deleted date) in place of the restored row, so it is read again.
+      if (this.revealedCipherService.isRevealed(activeUserId, cipherId)) {
+        await this.revealedCipherService.refresh(activeUserId, cipherId);
+      }
 
       if (cipher.archivedDate) {
         toastMessage = this.i18nService.t("archivedItemRestored");

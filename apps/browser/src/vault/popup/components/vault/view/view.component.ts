@@ -27,7 +27,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -337,7 +337,13 @@ export class ViewComponent {
   restore = async (): Promise<void> => {
     let toastMessage;
     try {
-      await this.cipherService.restoreWithServer(this.cipher.id, this.activeUserId);
+      const cipherId = this.cipher.id as CipherId;
+      await this.cipherService.restoreWithServer(cipherId, this.activeUserId);
+      // The server sends no push to the device that restored, and the vault list shows the revealed
+      // copy (still carrying its deleted date) in place of the restored row, so it is read again.
+      if (this.revealedCipherService.isRevealed(this.activeUserId, cipherId)) {
+        await this.revealedCipherService.refresh(this.activeUserId, cipherId);
+      }
     } catch (e) {
       this.logService.error(e);
     }

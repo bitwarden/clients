@@ -24,13 +24,16 @@ import {
 import { FillCipherPolicy } from "@bitwarden/browser/autofill/services/abstractions/fill-cipher-policy";
 import { VAULT_ROW_ICON } from "@bitwarden/browser/vault/popup/components/vault/vault-row-slots/vault-row-icon.token";
 import { VAULT_ROW_SUBTITLE } from "@bitwarden/browser/vault/popup/components/vault/vault-row-slots/vault-row-subtitle.token";
+import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { MessageSender } from "@bitwarden/common/platform/messaging";
 import { StateProvider } from "@bitwarden/common/platform/state";
+import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -42,12 +45,12 @@ import {
   VAULT_ROW_ACTIONS,
 } from "@bitwarden/vault";
 
-import { requestLeaseRefresh } from "../lease-messages";
 import { PamFillCipherPolicy } from "../pam-fill-cipher-policy";
 
 import { BrowserAccessEventService } from "./browser-access-event.service";
 import { BrowserAccessRefreshService } from "./browser-access-refresh.service";
 import { PopupRevealedCipherService } from "./popup-revealed-cipher.service";
+import { refreshOnPopupOpen } from "./refresh-on-popup-open";
 import { BrowserVaultRowAccessService } from "./vault-row-access/browser-vault-row-access.service";
 import { VaultRowAccessIconComponent } from "./vault-row-access/vault-row-access-icon.component";
 
@@ -67,9 +70,23 @@ export function providePam(): SafeProvider[] {
     safeProvider({
       // The popup receives no pushes, so it asks the background to re-read on open.
       provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
-      useFactory: (accountService: AccountService, messageSender: MessageSender) => () =>
-        requestLeaseRefresh(accountService, messageSender),
-      deps: [AccountService, MessageSender],
+      useFactory:
+        (
+          accountService: AccountService,
+          organizationService: OrganizationService,
+          configService: ConfigService,
+          syncService: SyncService,
+          messageSender: MessageSender,
+        ) =>
+        () =>
+          refreshOnPopupOpen(
+            accountService,
+            organizationService,
+            configService,
+            syncService,
+            messageSender,
+          ),
+      deps: [AccountService, OrganizationService, ConfigService, SyncService, MessageSender],
       multi: true,
     }),
     safeProvider({

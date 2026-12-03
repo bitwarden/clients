@@ -1,5 +1,10 @@
 <popup-page>
-  <popup-header slot="header" [pageTitle]="'attachments' | i18n" showBackButton>
+  <popup-header
+    slot="header"
+    [pageTitle]="'attachments' | i18n"
+    showBackButton
+    [backAction]="headerBack"
+  >
     <app-pop-out slot="end" />
   </popup-header>
 
@@ -7,7 +12,8 @@
     <app-cipher-attachments
       [cipherId]="cipherId"
       [submitBtn]="submitButton"
-      (onUploadSuccess)="navigateBack()"
+      (onUploadSuccess)="onUploadSuccess()"
+      (onRemoveSuccess)="refreshRevealedCipher()"
     ></app-cipher-attachments>
   }
 
