@@ -5,12 +5,14 @@ import { CipherListView, DecryptCipherListResult } from "@bitwarden/sdk-internal
 import { LogService } from "../../platform/abstractions/log.service";
 import { SdkService, asUuid, uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { UserId, OrganizationId } from "../../types/guid";
-import { UserKey } from "../../types/key";
 import { CipherEncryptionService } from "../abstractions/cipher-encryption.service";
 import { EncryptionContext } from "../abstractions/cipher.service";
 import { Cipher } from "../models/domain/cipher";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
+
+/** Ciphers per SDK decrypt call, which bounds the SDK's peak memory. */
+const DECRYPT_BATCH_SIZE = 250;
 
 export class DefaultCipherEncryptionService implements CipherEncryptionService {
   constructor(
@@ -103,37 +105,6 @@ export class DefaultCipherEncryptionService implements CipherEncryptionService {
     );
   }
 
-  async encryptCipherForRotation(
-    model: CipherView,
-    userId: UserId,
-    newKey: UserKey,
-  ): Promise<EncryptionContext | undefined> {
-    return firstValueFrom(
-      this.sdkService.userClient$(userId).pipe(
-        concatMap(async (sdk) => {
-          using ref = sdk.take();
-          const sdkCipherView = model.toSdkCipherView();
-
-          const encryptionContext = await ref.value
-            .vault()
-            .ciphers()
-            .encrypt_cipher_for_rotation(sdkCipherView, newKey.toBase64());
-
-          return {
-            cipher: Cipher.fromSdkCipher(encryptionContext.cipher)!,
-            encryptedFor: uuidAsString(encryptionContext.encryptedFor) as UserId,
-            // Rotation encrypts under the new key, so this is the new key's id, not the current one.
-            encryptedByKeyId: encryptionContext.encryptedByKeyId,
-          };
-        }),
-        catchError((error: unknown) => {
-          this.logService.error(`Failed to rotate cipher data: ${error}`);
-          return EMPTY;
-        }),
-      ),
-    );
-  }
-
   async decrypt(cipher: Cipher, userId: UserId): Promise<CipherView> {
     return firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
@@ -196,10 +167,20 @@ export class DefaultCipherEncryptionService implements CipherEncryptionService {
         concatMap(async (sdk) => {
           using ref = sdk.take();
 
-          const result: DecryptCipherListResult = await ref.value
-            .vault()
-            .ciphers()
-            .decrypt_list_with_failures(ciphers.map((cipher) => cipher.toSdkCipher()));
+          // In batches: WebAssembly memory grows to the largest call and never shrinks. For
+          // example, decrypting a 12.000 item vault in one call permanently raises the SDK memory
+          // by 70MB.
+          const result: DecryptCipherListResult = { successes: [], failures: [] };
+          for (let start = 0; start < ciphers.length; start += DECRYPT_BATCH_SIZE) {
+            const batch = ciphers.slice(start, start + DECRYPT_BATCH_SIZE);
+            const batchResult = await ref.value
+              .vault()
+              .ciphers()
+              .decrypt_list_with_failures(batch.map((cipher) => cipher.toSdkCipher()));
+
+            result.successes.push(...batchResult.successes);
+            result.failures.push(...batchResult.failures);
+          }
 
           const decryptedCiphers = result.successes;
           const failedCiphers: Cipher[] = result.failures

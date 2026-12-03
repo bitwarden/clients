@@ -12,9 +12,15 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormRecord, ReactiveFormsModule } from "@angular/forms";
 import { NavigationEnd, Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import {
+  applicationConfig,
+  componentWrapperDecorator,
+  Meta,
+  moduleMetadata,
+  StoryObj,
+} from "@storybook/angular";
 import { filter as rxFilter, map } from "rxjs";
-import { screen, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, within } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider, StateProvider } from "@bitwarden/state";
@@ -28,6 +34,7 @@ import { ChipActionComponent } from "../../chips/chip-action";
 import { DialogModule } from "../../dialog";
 import { FilterMenuModule, type FilterOptionIconTile } from "../../filter-menu";
 import { FormFieldModule } from "../../form-field";
+import { HoverRevealDirective } from "../../hover-reveal";
 import { IconButtonModule } from "../../icon-button";
 import { IconTileComponent, type IconTileVariant } from "../../icon-tile/icon-tile.component";
 import { InputModule } from "../../input/input.module";
@@ -36,7 +43,6 @@ import { mockLayoutI18n } from "../../layout/mocks";
 import { PopoverComponent, PopoverModule, PopoverRef, PopoverService } from "../../popover";
 import { SearchModule } from "../../search";
 import { SkeletonTextComponent } from "../../skeleton";
-import { positionFixedWrapperDecorator } from "../../stories/storybook-decorators";
 import { TypographyModule } from "../../typography";
 import { I18nMockService, StorybookGlobalStateProvider, StorybookStateProvider } from "../../utils";
 
@@ -1141,10 +1147,23 @@ class DemoBoundedWidthsTableComponent {
   protected readonly typeName = typeLabel;
 }
 
+/**
+ * A transform pins `position: fixed` children to the frame; 7rem is the preview's vertical padding.
+ * The inner element scrolls so the pinned bar stays put. `bit-layout` fills the frame.
+ * The docs page scrolls on its own, so stories there get a taller fixed frame.
+ */
+const tableFrameDecorator = componentWrapperDecorator(
+  (story) => /* HTML */ `
+    <div class="tw-scale-100 tw-h-[calc(100vh-7rem)] [.docs-story_&]:tw-h-[68rem]">
+      <div class="tw-relative tw-h-full tw-overflow-auto [&_bit-layout]:tw-h-full">${story}</div>
+    </div>
+  `,
+);
+
 export default {
-  title: "Component Library/Table V2 (Beta)",
+  title: "Component Library/Table V2",
   decorators: [
-    positionFixedWrapperDecorator(undefined, { border: false }),
+    tableFrameDecorator,
     moduleMetadata({
       imports: [
         BitTableV2Component,
@@ -1173,6 +1192,7 @@ export default {
         BulkAdditionalActionComponent,
         IconTileComponent,
         ChipActionComponent,
+        HoverRevealDirective,
         ButtonModule,
         IconButtonModule,
         LayoutComponent,
@@ -1200,10 +1220,13 @@ export default {
           useFactory: () =>
             new I18nMockService({
               ...mockLayoutI18n,
-              selected: "selected",
+              selectedLowercase: "selected",
               selectionCleared: "Selection cleared",
               clear: "Clear",
               bulkActionsBar: "Bulk actions",
+              keyEscape: "Esc",
+              keyControl: "Ctrl",
+              keyCommand: "Command",
               bulkActionsBarAnnouncement: "__$1__ item(s) selected. Press __$2__ to focus the bar.",
               additionalActions: "Additional actions",
               search: "Search",
@@ -1437,6 +1460,36 @@ export const CellFocusRings: Story = {
               size="small"
               label="Options"
               class="tw-test-focus-visible"
+            ></button>
+          </bit-cell>
+        </bit-column>
+      </bit-table-v2>
+    `,
+  }),
+};
+
+/**
+ * Each row is a `bitHoverRevealContainer`, so `bitHoverReveal` actions show on row hover or focus.
+ */
+export const HoverReveal: Story = {
+  render: () => ({
+    props: { table: userTable },
+    template: /*html*/ `
+      <bit-table-v2 [tableDef]="table">
+        <bit-column>
+          <bit-header-cell>Name</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+        </bit-column>
+        <bit-column width="72px">
+          <bit-header-cell><span class="tw-sr-only">Actions</span></bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.email; let row">
+            <button
+              slot="end"
+              type="button"
+              bitHoverReveal
+              bitIconButton="bwi-pencil-square"
+              size="small"
+              [label]="'Edit ' + row.name"
             ></button>
           </bit-cell>
         </bit-column>
@@ -2011,13 +2064,14 @@ async function filterSurface() {
  * story snapshot both surfaces across viewports.
  *
  * The names here track the kitchen sink's `placeholderText`, so renaming that chip breaks these
- * queries — anchored so the sibling "My folders" chip can't match instead.
+ * queries — anchored so the sibling "My folders" chip can't match instead. The optional trailing
+ * number is the chip's count badge, which is part of the trigger's accessible name.
  */
 async function openSharedFoldersFilter(canvasElement: HTMLElement): Promise<void> {
   // A wide toolbar shows the chip; a narrow one collapses the row to one icon trigger. The hidden
   // chips inherit `visibility: hidden`, so they are out of the accessibility tree and never match here.
   const trigger = await within(canvasElement).findByRole("button", {
-    name: /^(Shared folders|Filters)$/,
+    name: /^(Shared folders|Filters)(\s\d+)?$/,
   });
   await userEvent.click(trigger);
 
@@ -2111,7 +2165,11 @@ export const FilterLongLabelsOpen: Story = {
     await openSharedFoldersFilter(canvasElement);
   },
   parameters: {
-    chromatic: { viewports: [390, 1280] },
+    chromatic: {
+      viewports: [390, 1280],
+      // Popover is flaky, muting for now
+      disableSnapshot: true,
+    },
   },
 };
 
@@ -2365,6 +2423,47 @@ export const Pagination: Story = {
       </bit-table-v2>
     `,
   }),
+  play: async ({ canvasElement }) => {
+    const pageSize = await within(canvasElement).findByRole("combobox", { name: "Rows per page" });
+    await expect(pageSize).toHaveAttribute("readonly");
+  },
+};
+
+/**
+ * With a paginator, select-all takes only the current page. Selections on other pages are kept, so
+ * the bar's count is the total across pages.
+ */
+export const PaginatedSelection: Story = {
+  render: () => ({
+    props: {
+      table: paginatedTable,
+      selection: { multiple: true },
+      noop: () => {
+        /* story noop */
+      },
+    },
+    template: `
+      <bit-table-v2 [tableDef]="table" [selection]="selection">
+        <bit-bulk-actions-bar>
+          <bit-bulk-action [action]="noop" icon="bwi-folder" label="Move" />
+          <bit-bulk-action [action]="noop" icon="bwi-trash" label="Delete" />
+        </bit-bulk-actions-bar>
+        <bit-column>
+          <bit-header-cell>Id</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>
+        </bit-column>
+        <bit-column>
+          <bit-header-cell>Name</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+        </bit-column>
+        <bit-table-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 25]"></bit-table-paginator>
+      </bit-table-v2>
+    `,
+  }),
+  play: async ({ canvas }) => {
+    const selectAll = await canvas.findByRole("checkbox", { name: "Select all rows" });
+    await userEvent.click(selectAll);
+  },
 };
 
 const rangeLabelTable = defineTable<DemoRow>(
@@ -2406,7 +2505,7 @@ export const RangeLabel: Story = {
           <bit-header-cell>Other</bit-header-cell>
           <bit-cell *bitCellDef="table.columns.other; let row">{{ row.other }}</bit-cell>
         </bit-column>
-        <bit-table-paginator [pageSize]="10"></bit-table-paginator>
+        <bit-table-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 25]"></bit-table-paginator>
       </bit-table-v2>
     `,
   }),

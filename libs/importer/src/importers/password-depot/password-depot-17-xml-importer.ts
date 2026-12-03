@@ -2,6 +2,7 @@
 // @ts-strict-ignore
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherType, FieldType, SecureNoteType } from "@bitwarden/common/vault/enums";
 import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -13,6 +14,7 @@ import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.
 import { BankAccountView as SdkBankAccountView } from "@bitwarden/sdk-internal";
 
 import { ImportResult } from "../../models/import-result";
+import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
@@ -24,11 +26,14 @@ import { PasswordDepotItemType, PasswordDepotCustomFieldType } from "./types";
  * It provides methods to parse the XML data, extract relevant information, and create cipher objects
  */
 export class PasswordDepot17XmlImporter extends BaseImporter implements Importer {
-  constructor(private configService: ConfigService) {
-    super();
+  constructor(
+    private configService: ConfigService,
+    logService: LogService,
+  ) {
+    super(logService);
   }
 
-  result = new ImportResult();
+  result = new ImportUpgradeResult();
 
   _favouritesLookupTable = new Set<string>();
 
@@ -80,6 +85,7 @@ export class PasswordDepot17XmlImporter extends BaseImporter implements Importer
     const encryptedNode = this.querySelectorDirectChild(headerNode, "encrypted");
     if (encryptedNode != null && encryptedNode.textContent == "True") {
       this.result.errorMessage = "Encrypted Password Depot files are not supported.";
+      this.result.errorKey = ImportResultErrorKey.EncryptedUnsupported;
       this.result.success = false;
       return Promise.resolve(this.result);
     }

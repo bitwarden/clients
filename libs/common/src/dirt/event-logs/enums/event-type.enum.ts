@@ -85,6 +85,8 @@ export enum EventType {
   OrganizationUser_InviteLinkAccepted = 1524,
   OrganizationUser_AdminChangedEmail = 1525,
   OrganizationUser_InviteLinkConfirmed = 1526,
+  OrganizationUser_InviteReminderSent = 1527,
+  OrganizationUser_Reinvited = 1528,
 
   Organization_Updated = 1600,
   Organization_PurgedVault = 1601,
@@ -194,4 +196,5 @@ export enum EventType {
   Pam_AccessRule_Deleted = 2611,
   Pam_Rotation_Succeeded = 2612,
   Pam_Rotation_Failed = 2613,
+  Pam_AccessRequest_SubmissionRejected = 2614,
 }

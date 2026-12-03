@@ -503,6 +503,13 @@ describe("EventService PAM events", () => {
     expect(info.message).toContain(`<code>${(subjectId as string).substring(0, 8)}</code>`);
   });
 
+  it("renders a refused submission naming only the item", async () => {
+    const info = await sut.getEventInfo(pamEvent(EventType.Pam_AccessRequest_SubmissionRejected));
+
+    expect(info.message).toContain("pamEventRejectedAccessRequestSubmission");
+    expect(info.message).toContain(`<code>${cipherId.substring(0, 8)}</code>`);
+  });
+
   // A rotation has no request or lease, so the message names only the item.
   it.each([
     [EventType.Pam_Rotation_Succeeded, "pamEventRotatedCredential"],
@@ -550,5 +557,40 @@ describe("EventService PAM events", () => {
     expect(info.humanReadableMessage).not.toContain("href");
     expect(info.humanReadableMessage).toContain(cipherId.substring(0, 8));
     expect(info.humanReadableMessage).toContain(accessRequestId.substring(0, 8));
+  });
+});
+
+describe("EventService invite reminder and resend events", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag.mockResolvedValue(false);
+
+    sut = new EventService(i18n, policyService, accountService, configService);
+  });
+
+  const organizationUserId = "7c1d2e3f-1111-2222-3333-444455556666";
+
+  it.each([
+    [EventType.OrganizationUser_InviteReminderSent, "sentInviteReminderToUserId"],
+    [EventType.OrganizationUser_Reinvited, "resentInviteToUserId"],
+  ])("renders %s with the member's short id", async (type, key) => {
+    const info = await sut.getEventInfo({
+      type,
+      organizationUserId,
+      organizationId: "org-1111-2222",
+    } as EventResponse);
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(organizationUserId.substring(0, 8));
+    expect(info.humanReadableMessage).toBe(`${key}${organizationUserId.substring(0, 8)}`);
   });
 });

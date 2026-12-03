@@ -79,15 +79,16 @@
           </bit-form-field>
 
           <bit-form-field disableMargin>
-            <bit-label>{{ "pamAccessRuleCollectionsSelect" | i18n }}</bit-label>
+            <bit-label>{{ "pamAccessRuleSharedFoldersSelect" | i18n }}</bit-label>
             <bit-multi-select
               class="tw-w-full"
               formControlName="collections"
+              data-testid="access-rule-edit-shared-folders-select"
               [baseItems]="collectionOptions()"
               [removeSelectedItems]="false"
               [loading]="collectionsLoading()"
             />
-            <bit-hint>{{ "pamAccessRuleCollectionsHint" | i18n }}</bit-hint>
+            <bit-hint>{{ "pamAccessRuleSharedFoldersHint" | i18n }}</bit-hint>
           </bit-form-field>
         </bit-card>
       </bit-section>
@@ -121,8 +122,8 @@
               id="access-rule-edit_select_default-duration"
               formControlName="defaultLeaseDurationSeconds"
             >
-              @for (opt of durationOptions; track opt.seconds) {
-                <bit-option [value]="opt.seconds" [label]="opt.labelKey | i18n" />
+              @for (opt of durationOptions(); track opt.seconds) {
+                <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
               }
             </bit-select>
             <bit-hint>{{ "pamAccessRuleDefaultDurationHint" | i18n }}</bit-hint>
@@ -138,8 +139,8 @@
                 [value]="noDurationCap"
                 [label]="'pamAccessRuleMaxDurationNoCap' | i18n"
               />
-              @for (opt of durationOptions; track opt.seconds) {
-                <bit-option [value]="opt.seconds" [label]="opt.labelKey | i18n" />
+              @for (opt of durationOptions(); track opt.seconds) {
+                <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
               }
             </bit-select>
             @if (formGroup.controls.maxLeaseDurationSeconds.value !== noDurationCap) {
@@ -165,8 +166,8 @@
                 id="access-rule-edit_select_max-extension"
                 formControlName="maxExtensionDurationSeconds"
               >
-                @for (opt of extensionDurationOptions; track opt.seconds) {
-                  <bit-option [value]="opt.seconds" [label]="opt.labelKey | i18n" />
+                @for (opt of extensionDurationOptions(); track opt.seconds) {
+                  <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
                 }
               </bit-select>
               <bit-hint>{{ "pamAccessRuleMaxExtensionLengthHint" | i18n }}</bit-hint>
@@ -191,7 +192,7 @@
             @if (formGroup.controls.humanApprovalEnabled.value) {
               <bit-hint
                 >{{ "pamAccessRuleApprovers" | i18n }}:
-                {{ "pamAccessRuleApproversCollectionManagers" | i18n }}</bit-hint
+                {{ "pamAccessRuleApproversSharedFolderManagers" | i18n }}</bit-hint
               >
             }
           </bit-form-control>
