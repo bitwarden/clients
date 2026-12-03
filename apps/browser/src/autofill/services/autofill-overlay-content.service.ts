@@ -70,6 +70,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   pageDetailsUpdateRequired = false;
   private showInlineMenuIdentities: boolean = false;
   private showInlineMenuCards: boolean = false;
+  private showInlineMenuSshKeys: boolean = false;
   private readonly findTabs = tabbable;
   private readonly sendExtensionMessage = sendExtensionMessage;
   private formFieldElements: Map<ElementWithOpId<FormFieldElement>, AutofillField> = new Map();
@@ -186,6 +187,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     this.isMonitoring = true;
     void this.getInlineMenuCardsVisibility();
     void this.getInlineMenuIdentitiesVisibility();
+    void this.getInlineMenuSshKeysVisibility();
 
     if (globalThis.document.readyState === "loading") {
       globalThis.document.addEventListener(EVENTS.DOMCONTENTLOADED, this.setupGlobalEventListeners);
@@ -288,10 +290,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
 
   refreshMenuLayerPosition = () => this.inlineMenuContentService?.refreshTopLayerPosition();
 
-  getOwnedInlineMenuTagNames = () => this.inlineMenuContentService?.getOwnedTagNames() || [];
-
   isElementInlineMenu = (element: Element): boolean =>
-    this.inlineMenuContentService?.isElementInlineMenu(element as HTMLElement) ?? false;
+    this.inlineMenuContentService?.isElementInlineMenu(element) ?? false;
 
   getUnownedTopLayerItems = (includeCandidates?: boolean) =>
     this.inlineMenuContentService?.getUnownedTopLayerItems(includeCandidates);
@@ -371,6 +371,13 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       };
 
       await this.sendExtensionMessage(command, { addNewCipherType, identity });
+
+      return;
+    }
+
+    if (addNewCipherType === CipherType.SshKey) {
+      // SSH keys cannot be captured from the page, so open a blank add/edit item.
+      await this.sendExtensionMessage(command, { addNewCipherType });
     }
   }
 
@@ -471,7 +478,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       const memoIndex = this.getFormFieldHandlerMemoIndex(formFieldElement, event);
       const existingHandler = this.eventHandlersMemo[memoIndex];
       if (!existingHandler) {
-        return;
+        // continue, not return: a missing memo for one event must not skip the others.
+        continue;
       }
 
       formFieldElement.removeEventListener(event, existingHandler);
@@ -1182,6 +1190,16 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return false;
     }
 
+    // SSH key fields must be checked before the ignored-types early return, since the SSH
+    // public key field is a textarea (which is otherwise an ignored inline menu field type).
+    if (
+      this.showInlineMenuSshKeys &&
+      this.inlineMenuFieldQualificationService.isFieldForSshKeyForm(autofillFieldData, pageDetails)
+    ) {
+      autofillFieldData.inlineMenuFillType = CipherType.SshKey;
+      return false;
+    }
+
     if (autofillFieldData.type != null && this.ignoredFieldTypes.has(autofillFieldData.type)) {
       return true;
     }
@@ -1236,6 +1254,12 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     // Targeted fields use AutofillTargetingRuleType values in fieldQualifier,
     // which are distinct from the heuristic AutofillFieldQualifierType values.
     const qualifier = autofillFieldData.fieldQualifier as AutofillTargetingRuleType;
+
+    // A oneTimeCode field needs the TOTP sub-type marker so the inline menu
+    // activates its TOTP flow, in addition to the cipher-type routing below.
+    if (qualifier === AutofillTargetingRuleTypes.oneTimeCode) {
+      autofillFieldData.accountCreationFieldType = InlineMenuAccountCreationFieldType.Totp;
+    }
 
     if (qualifier === AutofillTargetingRuleTypes.newPassword) {
       autofillFieldData.inlineMenuFillType = InlineMenuFillTypes.PasswordGeneration;
@@ -1511,6 +1535,18 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       "getInlineMenuIdentitiesVisibility",
     );
     this.showInlineMenuIdentities = inlineMenuIdentitiesVisibility ?? true;
+  }
+
+  /**
+   * Queries the background script for the autofill inline menu's SSH keys visibility setting.
+   * If the setting is not found, a default value of true will be used
+   * @private
+   */
+  private async getInlineMenuSshKeysVisibility() {
+    const inlineMenuSshKeysVisibility = await this.sendExtensionMessage(
+      "getInlineMenuSshKeysVisibility",
+    );
+    this.showInlineMenuSshKeys = inlineMenuSshKeysVisibility ?? true;
   }
 
   /**

@@ -1,11 +1,13 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { combineLatest, map, Observable, switchMap } from "rxjs";
+import { combineLatest, distinctUntilChanged, map, Observable, of, switchMap } from "rxjs";
 
 import { PolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "../../admin-console/enums";
 import { AccountService } from "../../auth/abstractions/account.service";
-import { getUserId } from "../../auth/services/account.service";
+import { getOptionalUserId, getUserId } from "../../auth/services/account.service";
+import { FeatureFlag } from "../../enums/feature-flag.enum";
+import { ConfigService } from "../../platform/abstractions/config/config.service";
 import {
   AUTOFILL_SETTINGS_DISK,
   AUTOFILL_SETTINGS_DISK_LOCAL,
@@ -83,6 +85,31 @@ const SHOW_INLINE_MENU_CARDS = new UserKeyDefinition(
   },
 );
 
+const SHOW_INLINE_MENU_SSH_KEYS = new UserKeyDefinition(
+  AUTOFILL_SETTINGS_DISK,
+  "showInlineMenuSshKeys",
+  {
+    deserializer: (value: boolean) => value ?? true,
+    clearOn: [],
+  },
+);
+
+const HONOR_BITWARDEN_IGNORE_ATTRIBUTE = new KeyDefinition(
+  AUTOFILL_SETTINGS_DISK_LOCAL,
+  "honorBitwardenIgnoreAttribute",
+  {
+    deserializer: (value: boolean) => value ?? false,
+  },
+);
+
+const HONOR_BITWARDEN_AUTOFILL_ATTRIBUTE = new KeyDefinition(
+  AUTOFILL_SETTINGS_DISK_LOCAL,
+  "honorBitwardenAutofillAttribute",
+  {
+    deserializer: (value: boolean) => value ?? false,
+  },
+);
+
 const ENABLE_CONTEXT_MENU = new KeyDefinition(AUTOFILL_SETTINGS_DISK, "enableContextMenu", {
   deserializer: (value: boolean) => value ?? true,
 });
@@ -132,6 +159,20 @@ export abstract class AutofillSettingsServiceAbstraction {
   setShowInlineMenuIdentities: (newValue: boolean) => Promise<void>;
   showInlineMenuCards$: Observable<boolean>;
   setShowInlineMenuCards: (newValue: boolean) => Promise<void>;
+  showInlineMenuSshKeys$: Observable<boolean>;
+  setShowInlineMenuSshKeys: (newValue: boolean) => Promise<void>;
+  honorBitwardenIgnoreAttribute$: Observable<boolean>;
+  setHonorBitwardenIgnoreAttribute: (newValue: boolean) => Promise<void>;
+  honorBitwardenAutofillAttribute$: Observable<boolean>;
+  setHonorBitwardenAutofillAttribute: (newValue: boolean) => Promise<void>;
+  /**
+   * Whether HTTP authentication challenges may be answered from the active user's vault, gated on
+   * the {@link FeatureFlag.EnableBasicAuthResponse} flag. This reports availability only; a login is
+   * offered only when it has HTTP authentication turned on in its own settings.
+   *
+   * Emits `false` while there is no active user, and follows changes of active user.
+   */
+  httpAuthenticationAvailable$: Observable<boolean>;
   enableContextMenu$: Observable<boolean>;
   setEnableContextMenu: (newValue: boolean) => Promise<void>;
   clearClipboardDelay$: Observable<ClearClipboardDelaySetting>;
@@ -169,6 +210,17 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
   private showInlineMenuCardsState: ActiveUserState<boolean>;
   readonly showInlineMenuCards$: Observable<boolean>;
 
+  private showInlineMenuSshKeysState: ActiveUserState<boolean>;
+  readonly showInlineMenuSshKeys$: Observable<boolean>;
+
+  private honorBitwardenIgnoreAttributeState: GlobalState<boolean>;
+  readonly honorBitwardenIgnoreAttribute$: Observable<boolean>;
+
+  private honorBitwardenAutofillAttributeState: GlobalState<boolean>;
+  readonly honorBitwardenAutofillAttribute$: Observable<boolean>;
+
+  readonly httpAuthenticationAvailable$: Observable<boolean>;
+
   private enableContextMenuState: GlobalState<boolean>;
   readonly enableContextMenu$: Observable<boolean>;
 
@@ -188,6 +240,7 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
     private policyService: PolicyService,
     private accountService: AccountService,
     private restrictedItemTypesService: RestrictedItemTypesService,
+    private configService: ConfigService,
   ) {
     this.autofillOnPageLoadState = this.stateProvider.getActive(AUTOFILL_ON_PAGE_LOAD);
     this.autofillOnPageLoad$ = this.autofillOnPageLoadState.state$.pipe(map((x) => x ?? false));
@@ -241,6 +294,44 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
           // If enabled, show cards inline menu unless card type is restricted
           enabled && !restrictions.some((r) => r.cipherType === CipherType.Card),
       ),
+    );
+
+    this.showInlineMenuSshKeysState = this.stateProvider.getActive(SHOW_INLINE_MENU_SSH_KEYS);
+    this.showInlineMenuSshKeys$ = combineLatest([
+      this.showInlineMenuSshKeysState.state$.pipe(map((x) => x ?? true)),
+      this.restrictedItemTypesService.restricted$,
+    ]).pipe(
+      map(
+        ([enabled, restrictions]) =>
+          // If enabled, show SSH keys inline menu unless the SSH key type is restricted
+          enabled && !restrictions.some((r) => r.cipherType === CipherType.SshKey),
+      ),
+    );
+
+    this.honorBitwardenIgnoreAttributeState = this.stateProvider.getGlobal(
+      HONOR_BITWARDEN_IGNORE_ATTRIBUTE,
+    );
+    this.honorBitwardenIgnoreAttribute$ = this.honorBitwardenIgnoreAttributeState.state$.pipe(
+      map((x) => x ?? false),
+    );
+
+    this.honorBitwardenAutofillAttributeState = this.stateProvider.getGlobal(
+      HONOR_BITWARDEN_AUTOFILL_ATTRIBUTE,
+    );
+    this.honorBitwardenAutofillAttribute$ = this.honorBitwardenAutofillAttributeState.state$.pipe(
+      map((x) => x ?? false),
+    );
+
+    this.httpAuthenticationAvailable$ = this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      switchMap((userId) =>
+        userId == null
+          ? of(false)
+          : this.configService
+              .getFeatureFlag$(FeatureFlag.EnableBasicAuthResponse)
+              .pipe(map((featureFlag) => featureFlag === true)),
+      ),
+      distinctUntilChanged(),
     );
 
     this.enableContextMenuState = this.stateProvider.getGlobal(ENABLE_CONTEXT_MENU);
@@ -308,6 +399,18 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
 
   async setShowInlineMenuCards(newValue: boolean): Promise<void> {
     await this.showInlineMenuCardsState.update(() => newValue);
+  }
+
+  async setShowInlineMenuSshKeys(newValue: boolean): Promise<void> {
+    await this.showInlineMenuSshKeysState.update(() => newValue);
+  }
+
+  async setHonorBitwardenIgnoreAttribute(newValue: boolean): Promise<void> {
+    await this.honorBitwardenIgnoreAttributeState.update(() => newValue);
+  }
+
+  async setHonorBitwardenAutofillAttribute(newValue: boolean): Promise<void> {
+    await this.honorBitwardenAutofillAttributeState.update(() => newValue);
   }
 
   async setEnableContextMenu(newValue: boolean): Promise<void> {

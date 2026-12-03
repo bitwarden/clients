@@ -2,6 +2,8 @@ import { firstValueFrom } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptionType } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 import { UserKeyRotationServiceAbstraction } from "@bitwarden/user-crypto-management";
 
@@ -9,7 +11,6 @@ import { assertNonNullish } from "../../../auth/utils";
 import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
-import { EncryptionType } from "../../../platform/enums";
 import { SyncService } from "../../../platform/sync";
 import { UserId } from "../../../types/guid";
 import { CipherService } from "../../../vault/abstractions/cipher.service";
@@ -42,6 +43,13 @@ export class V2KeyRotationMigration implements EncryptedMigration {
     }
 
     if (!(await this.userKeyIsV1(userId))) {
+      return "noMigrationNeeded";
+    }
+
+    if (!(await this.userHasPermissionToMigrate(userId))) {
+      this.logService.info(
+        `[V2KeyRotationMigration] User ${userId} is inside the v2 migration grace period. Skipping.`,
+      );
       return "noMigrationNeeded";
     }
 
@@ -135,11 +143,36 @@ export class V2KeyRotationMigration implements EncryptedMigration {
     return userKey.inner().type === EncryptionType.AesCbc256_HmacSha256_B64;
   }
 
+  /**
+   * Returns whether the grace period before the user is prompted has elapsed.
+   *
+   * The first call arms the grace period: the SDK stores the current timestamp and reports that
+   * the user must wait. The window therefore starts at the first call, not at login, so this must
+   * only be called for users that are candidates for migration.
+   */
+  private async userHasPermissionToMigrate(userId: UserId): Promise<boolean> {
+    return await withPasswordManagerSdk(userId, this.sdkService, async (sdk) => {
+      const permission = await sdk.user_crypto_management().request_permission_to_migrate_to_v2();
+      switch (permission) {
+        case "Migrate":
+          return true;
+        case "Wait":
+          return false;
+        default: {
+          const _exhaustive: never = permission;
+          throw new Error(
+            `[V2KeyRotationMigration] Unhandled migration permission: ${_exhaustive}`,
+          );
+        }
+      }
+    });
+  }
+
   private async userEnrolledInAccountRecovery(userId: UserId): Promise<boolean> {
     return await withPasswordManagerSdk(userId, this.sdkService, async (sdk) => {
       const organizationV1Memberships = await sdk
         .user_crypto_management()
-        .get_untrusted_organization_public_keys();
+        .get_untrusted_organization_public_keys("CreateIfNeeded");
       return organizationV1Memberships.length > 0;
     });
   }

@@ -3,8 +3,11 @@ import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { KdfConfigService, KeyService, PBKDF2KdfConfig } from "@bitwarden/key-management";
-import { PasswordManagerClient } from "@bitwarden/sdk-internal";
+import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptedString, PBKDF2KdfConfig, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { Measurement } from "@bitwarden/logging";
+import { PasswordManagerClient, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
 
 import {
   ObservableTracker,
@@ -12,30 +15,25 @@ import {
   FakeStateProvider,
   mockAccountServiceWith,
   mockAccountInfoWith,
+  mockManagedSettingsService,
 } from "../../../../spec";
 import { ApiService } from "../../../abstractions/api.service";
 import { AccountCryptographicStateService } from "../../../key-management/account-cryptography/account-cryptographic-state.service";
-import { EncryptedString, EncString } from "../../../key-management/crypto/models/enc-string";
 import { V2UpgradeTokenStateService } from "../../../key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
-import { OrganizationId, UserId } from "../../../types/guid";
+import { UserId } from "../../../types/guid";
 import { UserKey } from "../../../types/key";
+import { AppIdService } from "../../abstractions/app-id.service";
 import { ConfigService } from "../../abstractions/config/config.service";
 import { Environment, EnvironmentService } from "../../abstractions/environment.service";
+import { LogService } from "../../abstractions/log.service";
 import { PlatformUtilsService } from "../../abstractions/platform-utils.service";
 import { SdkClientFactory } from "../../abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
-import { UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
+import { asUuid } from "../../abstractions/sdk/sdk.service";
 import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
-import { SymmetricCryptoKey } from "../../models/domain/symmetric-crypto-key";
 
 import { DefaultSdkService } from "./default-sdk.service";
-
-/**
- * Comfortably longer than the `auditTime` window `internalClient$` applies to its non-userKey
- * state, so advancing by this always lets a pending state change through.
- */
-const PAST_AUDIT_WINDOW_MS = 250;
 
 class TestSdkLoadService extends SdkLoadService {
   protected override load(): Promise<void> {
@@ -45,56 +43,77 @@ class TestSdkLoadService extends SdkLoadService {
 }
 
 describe("DefaultSdkService", () => {
-  describe("userClient$", () => {
-    let sdkClientFactory!: MockProxy<SdkClientFactory>;
-    let environmentService!: MockProxy<EnvironmentService>;
-    let platformUtilsService!: MockProxy<PlatformUtilsService>;
-    let kdfConfigService!: MockProxy<KdfConfigService>;
-    let keyService!: MockProxy<KeyService>;
-    let accountCryptographicStateService!: MockProxy<AccountCryptographicStateService>;
-    let configService!: MockProxy<ConfigService>;
-    let service!: DefaultSdkService;
-    let accountService!: FakeAccountService;
-    let fakeStateProvider!: FakeStateProvider;
-    let apiService!: MockProxy<ApiService>;
-    let upgradeTokenStateService!: MockProxy<V2UpgradeTokenStateService>;
+  const appId = "app-id";
 
-    beforeEach(async () => {
-      await new TestSdkLoadService().loadAndInit();
+  let sdkClientFactory!: MockProxy<SdkClientFactory>;
+  let environmentService!: MockProxy<EnvironmentService>;
+  let platformUtilsService!: MockProxy<PlatformUtilsService>;
+  let kdfConfigService!: MockProxy<KdfConfigService>;
+  let keyService!: MockProxy<KeyService>;
+  let accountCryptographicStateService!: MockProxy<AccountCryptographicStateService>;
+  let configService!: MockProxy<ConfigService>;
+  let service!: DefaultSdkService;
+  let accountService!: FakeAccountService;
+  let fakeStateProvider!: FakeStateProvider;
+  let apiService!: MockProxy<ApiService>;
+  let upgradeTokenStateService!: MockProxy<V2UpgradeTokenStateService>;
+  let appIdService!: MockProxy<AppIdService>;
 
-      sdkClientFactory = mock<SdkClientFactory>();
-      environmentService = mock<EnvironmentService>();
-      platformUtilsService = mock<PlatformUtilsService>();
-      kdfConfigService = mock<KdfConfigService>();
-      keyService = mock<KeyService>();
-      accountCryptographicStateService = mock<AccountCryptographicStateService>();
-      apiService = mock<ApiService>();
-      const mockUserId = Utils.newGuid() as UserId;
-      accountService = mockAccountServiceWith(mockUserId);
-      fakeStateProvider = new FakeStateProvider(accountService);
-      configService = mock<ConfigService>();
-      upgradeTokenStateService = mock<V2UpgradeTokenStateService>();
+  beforeEach(async () => {
+    await new TestSdkLoadService().loadAndInit();
 
-      configService.serverConfig$ = new BehaviorSubject(null);
+    sdkClientFactory = mock<SdkClientFactory>();
+    environmentService = mock<EnvironmentService>();
+    platformUtilsService = mock<PlatformUtilsService>();
+    kdfConfigService = mock<KdfConfigService>();
+    keyService = mock<KeyService>();
+    accountCryptographicStateService = mock<AccountCryptographicStateService>();
+    apiService = mock<ApiService>();
+    const mockUserId = Utils.newGuid() as UserId;
+    accountService = mockAccountServiceWith(mockUserId);
+    fakeStateProvider = new FakeStateProvider(accountService);
+    configService = mock<ConfigService>();
+    upgradeTokenStateService = mock<V2UpgradeTokenStateService>();
+    appIdService = mock<AppIdService>();
+    appIdService.getAppId.mockResolvedValue(appId);
 
-      // Can't use `of(mock<Environment>())` for some reason
-      environmentService.environment$ = new BehaviorSubject(mock<Environment>());
+    configService.serverConfig$ = new BehaviorSubject(null);
 
-      service = new DefaultSdkService(
-        sdkClientFactory,
-        environmentService,
-        platformUtilsService,
-        accountService,
-        kdfConfigService,
-        keyService,
-        accountCryptographicStateService,
-        apiService,
-        fakeStateProvider,
-        configService,
-        upgradeTokenStateService,
-      );
+    // Can't use `of(mock<Environment>())` for some reason
+    environmentService.environment$ = new BehaviorSubject(mock<Environment>());
+
+    service = new DefaultSdkService(
+      sdkClientFactory,
+      environmentService,
+      platformUtilsService,
+      accountService,
+      () => kdfConfigService,
+      () => keyService,
+      () => accountCryptographicStateService,
+      () => apiService,
+      fakeStateProvider,
+      () => configService,
+      upgradeTokenStateService,
+      mockManagedSettingsService(),
+      appIdService,
+      mock<LogService>({ startMeasurement: () => mock<Measurement>() }),
+    );
+  });
+
+  describe("client$ without BW user", () => {
+    beforeEach(() => {
+      sdkClientFactory.createSdkClient.mockResolvedValue(createMockClient());
     });
 
+    it("creates the SDK client with the app ID as the device identifier", async () => {
+      await firstValueFrom(service.client$);
+
+      const [, settings] = sdkClientFactory.createSdkClient.mock.calls[0];
+      expect(settings?.deviceIdentifier).toBe(appId);
+    });
+  });
+
+  describe("userClient$", () => {
     describe("given the user is logged in", () => {
       const userId = "0da62ebd-98bb-4f42-a846-64e8555087d7" as UserId;
       beforeEach(() => {
@@ -126,7 +145,7 @@ describe("DefaultSdkService", () => {
         upgradeTokenStateService.v2UpgradeToken$.calledWith(userId).mockReturnValue(of(null));
       });
 
-      describe("given no client override has been set for the user", () => {
+      describe("given the SDK client factory creates a client", () => {
         let mockClient!: MockProxy<PasswordManagerClient>;
 
         beforeEach(() => {
@@ -140,6 +159,22 @@ describe("DefaultSdkService", () => {
           expect(sdkClientFactory.createSdkClient).toHaveBeenCalled();
         });
 
+        it("creates the SDK client with the app ID as the device identifier", async () => {
+          await firstValueFrom(service.userClient$(userId));
+
+          const [, settings] = sdkClientFactory.createSdkClient.mock.calls[0];
+          expect(settings?.deviceIdentifier).toBe(appId);
+        });
+
+        it("provides the user's access token from the API service to the SDK client", async () => {
+          apiService.getActiveBearerToken.calledWith(userId).mockResolvedValue("access-token");
+          await firstValueFrom(service.userClient$(userId));
+
+          const [tokenProvider] = sdkClientFactory.createSdkClient.mock.calls[0];
+          await expect(tokenProvider.get_access_token()).resolves.toBe("access-token");
+          expect(apiService.getActiveBearerToken).toHaveBeenCalledWith(userId);
+        });
+
         it("does not create an SDK client when called the second time with same userId", async () => {
           const subject_1 = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
           const subject_2 = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
@@ -148,8 +183,8 @@ describe("DefaultSdkService", () => {
           service.userClient$(userId).subscribe(subject_1);
           service.userClient$(userId).subscribe(subject_2);
 
-          // Wait for the audit window in internalClient$ plus async client initialization
-          await new Promise((resolve) => setTimeout(resolve, PAST_AUDIT_WINDOW_MS));
+          // Let the async client initialization in internalClient$ settle.
+          await new Promise((resolve) => setTimeout(resolve, 0));
 
           expect(subject_1.value.take().value).toBe(mockClient);
           expect(subject_2.value.take().value).toBe(mockClient);
@@ -214,58 +249,6 @@ describe("DefaultSdkService", () => {
           expect(userClientTracker.emissions[1]).toBeDefined();
         });
 
-        it("rebuilds the client as soon as the userKey changes, without waiting out the audit window", async () => {
-          jest.useFakeTimers();
-          const userKey$ = new BehaviorSubject(
-            new SymmetricCryptoKey(new Uint8Array(64)) as UserKey,
-          );
-          keyService.userKey$.calledWith(userId).mockReturnValue(userKey$);
-
-          const subject = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
-          const subscription = service.userClient$(userId).subscribe(subject);
-
-          // Let the initial client settle past the audit window.
-          await jest.advanceTimersByTimeAsync(PAST_AUDIT_WINDOW_MS);
-          expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-
-          userKey$.next(new SymmetricCryptoKey(new Uint8Array(64).fill(1)) as UserKey);
-
-          // Only drain the microtask queue -- the userKey must not be subject to the audit window.
-          await jest.advanceTimersByTimeAsync(0);
-          expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(2);
-
-          subscription.unsubscribe();
-          jest.useRealTimers();
-        });
-
-        it("coalesces a burst of non-userKey state changes into a single client", async () => {
-          jest.useFakeTimers();
-          const orgKeys$ = new BehaviorSubject<Record<OrganizationId, EncString>>({});
-          keyService.encryptedOrgKeys$.calledWith(userId).mockReturnValue(orgKeys$);
-
-          const subject = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
-          const subscription = service.userClient$(userId).subscribe(subject);
-
-          await jest.advanceTimersByTimeAsync(PAST_AUDIT_WINDOW_MS);
-          expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-
-          const lastOrgId = Utils.newGuid() as OrganizationId;
-          orgKeys$.next({ [Utils.newGuid() as OrganizationId]: new EncString("4.first") });
-          orgKeys$.next({ [Utils.newGuid() as OrganizationId]: new EncString("4.second") });
-          orgKeys$.next({ [lastOrgId]: new EncString("4.third") });
-
-          await jest.advanceTimersByTimeAsync(PAST_AUDIT_WINDOW_MS);
-
-          // One rebuild for the whole burst, initialized with the final value.
-          expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(2);
-          expect(mockClient.crypto().initialize_org_crypto).toHaveBeenLastCalledWith({
-            organizationKeys: new Map([[lastOrgId, "4.third"]]),
-          });
-
-          subscription.unsubscribe();
-          jest.useRealTimers();
-        });
-
         it("completes the subscription and frees the internal SDK client when the environment is unset (logout)", async () => {
           const env$ = new BehaviorSubject<Environment | undefined>(mock<Environment>());
           environmentService.getEnvironment$
@@ -273,95 +256,58 @@ describe("DefaultSdkService", () => {
             .mockReturnValue(env$ as BehaviorSubject<Environment>);
 
           const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
-          // The environment is part of the audited state, so both the initial client and the
-          // completion triggered by unsetting it wait out the audit window.
-          await userClientTracker.pauseUntilReceived(1, PAST_AUDIT_WINDOW_MS);
+          await userClientTracker.pauseUntilReceived(1);
 
           env$.next(undefined);
-          await userClientTracker.expectCompletion(PAST_AUDIT_WINDOW_MS);
+          await userClientTracker.expectCompletion();
 
           expect(mockClient.free).toHaveBeenCalledTimes(1);
         });
       });
+    });
+  });
 
-      describe("given overrides are used", () => {
-        it("does not create a new client and emits the override client when a client override has already been set ", async () => {
-          const mockClient = mock<PasswordManagerClient>();
-          service.setClient(userId, mockClient);
-          const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
-          await userClientTracker.pauseUntilReceived(1);
+  describe("push methods", () => {
+    const userId = "0da62ebd-98bb-4f42-a846-64e8555087d7" as UserId;
 
-          expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
-          expect(userClientTracker.emissions[0].take().value).toBe(mockClient);
-        });
+    it("resolves unlock with null without creating a client", async () => {
+      await expect(
+        service.unlock(userId, {
+          userId: asUuid(userId),
+          method: { clientManagedState: {} },
+          accountCryptographicState: mock<WrappedAccountCryptographicState>(),
+        }),
+      ).resolves.toBeNull();
+      expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
 
-        it("emits the internal client then switches to override when an override is set", async () => {
-          const mockInternalClient = createMockClient();
-          const mockOverrideClient = createMockClient();
-          sdkClientFactory.createSdkClient.mockResolvedValue(mockInternalClient);
-          const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
+    it("resolves lock, setFlags and setOrgKeys without creating a client", async () => {
+      await expect(service.lock(userId)).resolves.toBeUndefined();
+      await expect(service.setFlags(userId, new Map([["flag", true]]))).resolves.toBeUndefined();
+      await expect(service.setOrgKeys(userId, {})).resolves.toBeUndefined();
+      expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
 
-          await userClientTracker.pauseUntilReceived(1, 200);
-          expect(userClientTracker.emissions[0].take().value).toBe(mockInternalClient);
+    it("returns from logout without creating a client", () => {
+      expect(() => service.logout(userId)).not.toThrow();
+      expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
+  });
 
-          service.setClient(userId, mockOverrideClient);
+  describe("cryptoReady$", () => {
+    const userId = "0da62ebd-98bb-4f42-a846-64e8555087d7" as UserId;
 
-          await userClientTracker.pauseUntilReceived(2, 200);
-          expect(userClientTracker.emissions[1].take().value).toBe(mockOverrideClient);
-        });
+    it("emits true without creating a client", async () => {
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
+      expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
 
-        it("throws error when the client has explicitly been set as undefined", async () => {
-          service.setClient(userId, undefined);
+    it("stays true across lock and logout", async () => {
+      await service.lock(userId);
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
 
-          const result = () => firstValueFrom(service.userClient$(userId));
-
-          await expect(result).rejects.toThrow(UserNotLoggedInError);
-        });
-
-        it("completes the subscription when the override is set to undefined after having been defined", async () => {
-          const mockOverrideClient = createMockClient();
-          service.setClient(userId, mockOverrideClient);
-          const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
-          await userClientTracker.pauseUntilReceived(1);
-
-          service.setClient(userId, undefined);
-
-          await userClientTracker.expectCompletion();
-        });
-
-        it("destroys the internal client when an override is set", async () => {
-          jest.useFakeTimers();
-          const mockInternalClient = createMockClient();
-          const mockOverrideClient = createMockClient();
-          sdkClientFactory.createSdkClient.mockResolvedValue(mockInternalClient);
-          const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
-
-          const firstEmission = userClientTracker.pauseUntilReceived(1, 500);
-          // Advance past the audit window in internalClient$ so the first emission fires
-          await jest.advanceTimersByTimeAsync(PAST_AUDIT_WINDOW_MS);
-          await firstEmission;
-
-          service.setClient(userId, mockOverrideClient);
-          await userClientTracker.pauseUntilReceived(2, 200);
-
-          expect(mockInternalClient.free).not.toHaveBeenCalled();
-          await jest.advanceTimersByTimeAsync(1000);
-          expect(mockInternalClient.free).toHaveBeenCalled();
-          jest.useRealTimers();
-        });
-
-        it("destroys the override client when explicitly setting the client to undefined", async () => {
-          const mockOverrideClient = createMockClient();
-          service.setClient(userId, mockOverrideClient);
-          const userClientTracker = new ObservableTracker(service.userClient$(userId), false);
-          await userClientTracker.pauseUntilReceived(1);
-
-          service.setClient(userId, undefined);
-          await userClientTracker.expectCompletion();
-
-          expect(mockOverrideClient.free).toHaveBeenCalled();
-        });
-      });
+      service.logout(userId);
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
     });
   });
 });

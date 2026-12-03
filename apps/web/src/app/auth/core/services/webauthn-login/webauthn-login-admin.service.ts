@@ -15,7 +15,6 @@ import {
 
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { WebAuthnLoginPrfKeyServiceAbstraction } from "@bitwarden/common/auth/abstractions/webauthn/webauthn-login-prf-key.service.abstraction";
-import { WebauthnRotateCredentialRequest } from "@bitwarden/common/auth/models/request/webauthn-rotate-credential.request";
 import { WebAuthnLoginCredentialAssertionOptionsView } from "@bitwarden/common/auth/models/view/webauthn-login/webauthn-login-credential-assertion-options.view";
 import { WebAuthnLoginCredentialAssertionView } from "@bitwarden/common/auth/models/view/webauthn-login/webauthn-login-credential-assertion.view";
 import { Verification } from "@bitwarden/common/auth/types/verification";
@@ -23,8 +22,7 @@ import { PrfKeySet } from "@bitwarden/common/key-management/keys/models/rotateab
 import { RotateableKeySetService } from "@bitwarden/common/key-management/keys/services/abstractions/rotateable-key-set.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { UserKey } from "@bitwarden/common/types/key";
-import { KeyService, UserKeyRotationDataProvider } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 
 import { CredentialCreateOptionsView } from "../../views/credential-create-options.view";
 import { PendingWebauthnLoginCredentialView } from "../../views/pending-webauthn-login-credential.view";
@@ -39,7 +37,7 @@ import { WebAuthnLoginAdminApiService } from "./webauthn-login-admin-api.service
 /**
  * Service for managing WebAuthnLogin credentials.
  */
-export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<WebauthnRotateCredentialRequest> {
+export class WebauthnLoginAdminService {
   static readonly MaxCredentialCount = 5;
 
   private navigatorCredentials: CredentialsContainer;
@@ -116,19 +114,26 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
     const nativeOptions: CredentialCreationOptions = {
       publicKey: credentialOptions.options,
     };
-    // TODO: Remove `any` when typescript typings add support for PRF
     nativeOptions.publicKey.extensions = {
-      prf: {},
-    } as any;
+      prf: { eval: { first: await this.webAuthnLoginPrfKeyService.getLoginWithPrfSalt() } },
+    };
 
     try {
       const response = await this.navigatorCredentials.create(nativeOptions);
       if (!(response instanceof PublicKeyCredential)) {
         return undefined;
       }
-      // TODO: Remove `any` when typescript typings add support for PRF
-      const supportsPrf = Boolean((response.getClientExtensionResults() as any).prf?.enabled);
-      return new PendingWebauthnLoginCredentialView(credentialOptions, response, supportsPrf);
+
+      const prfExtensionOutput = response.getClientExtensionResults().prf;
+      const supportsPrf = Boolean(prfExtensionOutput?.enabled);
+      const prfResult = prfExtensionOutput?.results?.first;
+
+      return new PendingWebauthnLoginCredentialView(
+        credentialOptions,
+        response,
+        supportsPrf,
+        prfResult,
+      );
     } catch (error) {
       this.logService?.error(error);
       return undefined;
@@ -139,6 +144,10 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
    * Create a key set from the given pending credential. The credential must support PRF.
    * This will trigger the browsers WebAuthn API to generate a PRF-output.
    *
+   * If the authenticator only supports returning PRF responses on .get() and
+   * not on .create(), then the user will be prompted to assert their credential
+   * again.
+   *
    * @param pendingCredential A credential created using `createCredential`.
    * @param userId The target users id.
    * @returns A key set that can be saved to the server. Undefined is returned if the credential doesn't support PRF.
@@ -147,6 +156,28 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
     pendingCredential: PendingWebauthnLoginCredentialView,
     userId: UserId,
   ): Promise<PrfKeySet | undefined> {
+    const prfResult =
+      pendingCredential.prfResult ?? (await this.requestPrfCredential(pendingCredential));
+
+    if (!prfResult) {
+      return undefined;
+    }
+
+    try {
+      const symmetricPrfKey = await this.webAuthnLoginPrfKeyService.createSymmetricKeyFromPrf(
+        prfResult as ArrayBuffer,
+      );
+      const userKey = await firstValueFrom(this.keyService.userKey$(userId));
+      return await this.rotateableKeySetService.createKeySet(symmetricPrfKey, userKey);
+    } catch (error) {
+      this.logService?.error(error);
+      return undefined;
+    }
+  }
+
+  private async requestPrfCredential(
+    pendingCredential: PendingWebauthnLoginCredentialView,
+  ): Promise<BufferSource | undefined> {
     const nativeOptions: CredentialRequestOptions = {
       publicKey: {
         challenge: pendingCredential.createOptions.options.challenge,
@@ -155,10 +186,9 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
         timeout: pendingCredential.createOptions.options.timeout,
         userVerification:
           pendingCredential.createOptions.options.authenticatorSelection.userVerification,
-        // TODO: Remove `any` when typescript typings add support for PRF
         extensions: {
           prf: { eval: { first: await this.webAuthnLoginPrfKeyService.getLoginWithPrfSalt() } },
-        } as any,
+        },
       },
     };
 
@@ -168,17 +198,7 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
         return undefined;
       }
 
-      // TODO: Remove `any` when typescript typings add support for PRF
-      const prfResult = (response.getClientExtensionResults() as any).prf?.results?.first;
-
-      if (prfResult === undefined) {
-        return undefined;
-      }
-
-      const symmetricPrfKey =
-        await this.webAuthnLoginPrfKeyService.createSymmetricKeyFromPrf(prfResult);
-      const userKey = await firstValueFrom(this.keyService.userKey$(userId));
-      return await this.rotateableKeySetService.createKeySet(symmetricPrfKey, userKey);
+      return response.getClientExtensionResults().prf?.results?.first;
     } catch (error) {
       this.logService?.error(error);
       return undefined;
@@ -300,47 +320,5 @@ export class WebauthnLoginAdminService implements UserKeyRotationDataProvider<We
 
   private refresh() {
     this._refresh$.next();
-  }
-
-  /**
-   * Creates rotate credential requests for the purpose of user key rotation.
-   * This works by fetching the current webauthn credentials, filtering out the ones that have a PRF keyset,
-   * and rotating these using the rotateable key set service.
-   *
-   * @param oldUserKey The old user key
-   * @param newUserKey The new user key
-   * @param userId The user id
-   * @returns A promise that returns an array of rotate credential requests when resolved.
-   */
-  async getRotatedData(
-    oldUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<WebauthnRotateCredentialRequest[]> {
-    if (!oldUserKey) {
-      throw new Error("oldUserKey is required");
-    }
-    if (!newUserKey) {
-      throw new Error("newUserKey is required");
-    }
-
-    return Promise.all(
-      (await this.apiService.getCredentials()).data
-        .filter((credential) => credential.hasPrfKeyset())
-        .map(async (response) => {
-          const keyset = response.getRotateableKeyset();
-          const rotatedKeyset = await this.rotateableKeySetService.rotateKeySet(
-            keyset,
-            oldUserKey,
-            newUserKey,
-          );
-          const request = new WebauthnRotateCredentialRequest(
-            response.id,
-            rotatedKeyset.encryptedPublicKey,
-            rotatedKeyset.encapsulatedDownstreamKey,
-          );
-          return request;
-        }),
-    );
   }
 }
