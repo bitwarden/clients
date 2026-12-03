@@ -7,8 +7,8 @@ description: Write and run WebdriverIO (Mocha) end-to-end tests in `e2e/` for th
 
 - Tests: `e2e/tests/<web|browser|desktop|shared>/**/*.e2e.ts`. `shared` holds flows spanning clients. All are WebdriverIO with Mocha (`describe`/`it`, `browser` and `expect` from `@wdio/globals`), one config per suite: `e2e/wdio.<suite>.conf.ts`.
 - Fixtures are `use*` functions that register Mocha hooks, called inside a `describe`:
-  - `useFreshSession()` (`src/web/fixtures.ts`): a signed-out browser per test. Register it before other fixtures that touch the browser.
-  - `usePlay()` (`src/seeder/fixtures.ts`): seeded data per test. Register it after `useFreshSession()`.
+  - Web: no fixture to call. A Mocha root hook (`src/web/fresh-session.hooks.ts`, loaded by `wdio.web.conf.ts`) gives every test a signed-out browser, and runs before suite-level hooks.
+  - `usePlay()` (`src/seeder/fixtures.ts`): seeded data per test.
   - `useExtension()` (`src/browser/fixtures.ts`): fresh browser per test with the extension installed and its popup open on the login page. Chrome or Firefox, by the session's capabilities.
   - `useDesktop()`, `useBiometrics()`, `useSshAgent()` (`src/desktop/`): the app window, fake biometrics, the SSH agent. The app starts once per spec file, so tests in a file share one signed-in state.
   - Shared suite: `extensionBrowser()` and `desktopApp()` (`src/shared/clients.ts`) return the multiremote instances; `useExtensionNextToDesktop()` (`src/shared/desktop-fixtures.ts`) sets both up logged in. One test per spec file there.
@@ -30,7 +30,7 @@ description: Write and run WebdriverIO (Mocha) end-to-end tests in `e2e/` for th
 ## Writing tests
 
 - Assert with `expect(element)` matchers from `@wdio/globals` (`toBeDisplayed`, `toBeEnabled`, `toHaveUrl`, `toHaveText`), which retry. For values outside the DOM, use `poll` or `waitForUrl` from `e2e/src/poll.ts`. No `pause` to wait for state; wait for the state itself.
-- Each test starts from a fresh state: `useFreshSession()` on web, `useExtension()` in the browser suite and for the extension in `shared`. Desktop is the exception (one app per spec file), so don't rely on a signed-out app between tests there.
+- Each test starts from a fresh state: the web root hook on web, `useExtension()` in the browser suite and for the extension in `shared`. Desktop is the exception (one app per spec file), so don't rely on a signed-out app between tests there.
 - Long cross-client flows: `this.timeout(CROSS_CLIENT_TIMEOUT_MS)` inside a `describe(..., function () {...})`, not an arrow function, since Mocha's `this` is needed. Raise it per suite or test instead of the global timeout.
 - Chrome-only tests: `skipUnlessChrome(this)` from `e2e/src/capabilities.ts` in a `before(function () {...})`.
 - Put repeated steps (open settings, set a PIN) in a page helper, not in the test.

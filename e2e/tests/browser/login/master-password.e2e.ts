@@ -1,10 +1,8 @@
 import { browser } from "@wdio/globals";
 
 import { useExtension } from "../../../src/browser/fixtures";
+import { EXTENSION_VAULT_URL } from "../../../src/browser/vault";
 import { LoginPage } from "../../../src/login";
-
-// The popup redirects to a tab route (/tabs/vault or /tabs/current) once unlocked.
-const VAULT_URL = /#\/tabs\//;
 
 describe("extension master password login", () => {
   useExtension();
@@ -17,6 +15,6 @@ describe("extension master password login", () => {
     await login.logIn();
 
     // Then the user should be redirected to the vault page
-    await login.waitForVault(VAULT_URL);
+    await login.waitForVault(EXTENSION_VAULT_URL);
   });
 });
