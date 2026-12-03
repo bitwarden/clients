@@ -325,7 +325,11 @@ export class Program extends BaseProgram {
       })
       .action(async (cmd) => {
         await this.exitIfNotAuthed();
-        const command = new SyncCommand(this.serviceContainer.syncService);
+        const command = new SyncCommand(
+          this.serviceContainer.syncService,
+          this.serviceContainer.i18nService,
+          this.serviceContainer.logService,
+        );
         const response = await command.run(cmd);
         this.processResponse(response);
       });

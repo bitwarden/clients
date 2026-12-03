@@ -37,6 +37,7 @@ import { filterOutNullish, perUserCache$ } from "../../vault/utils/observable-ut
 import { CipherEncryptionService } from "../abstractions/cipher-encryption.service";
 import { CipherSdkService, DecryptAllCiphersResult } from "../abstractions/cipher-sdk.service";
 import {
+  AttachmentFileReadError,
   CipherService as CipherServiceAbstraction,
   EncryptionContext,
   RestrictedCipherWriteError,
@@ -1014,7 +1015,7 @@ export class CipherService implements CipherServiceAbstraction {
         }
       };
       reader.onerror = () => {
-        reject("Error reading file.");
+        reject(new AttachmentFileReadError());
       };
     });
   }

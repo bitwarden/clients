@@ -9657,5 +9657,20 @@
   },
   "accountNotCreatedTryAgain": {
     "message": "Something went wrong while finishing your account. Check your internet connection and try again. If this keeps happening, contact Bitwarden support."
+  },
+  "itemNotSaved": {
+    "message": "Item not saved"
+  },
+  "checkConnectionTryAgainStatus": {
+    "message": "Check your internet connection and try again. If this keeps happening, check status.bitwarden.com."
+  },
+  "attachmentNotUploaded": {
+    "message": "Attachment not uploaded"
+  },
+  "fileUploadFailedTryAgain": {
+    "message": "Check your internet connection and try again. If you're on a work network, it may block file uploads. Ask your IT team for help."
+  },
+  "fileReadFailed": {
+    "message": "Bitwarden couldn't read this file. Make sure it isn't open in another app, then try again."
   }
 }
