@@ -10,8 +10,12 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   AsyncActionsModule,
@@ -22,6 +26,7 @@ import {
   DialogService,
   FormFieldModule,
   SpinnerComponent,
+  ToastService,
   TypographyModule,
 } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
@@ -63,6 +68,8 @@ export class KeyRotationDialogComponent {
   private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly dialogRef = inject(DialogRef<KeyRotationDialogComponent>);
   private readonly validationService = inject(ValidationService);
+  private readonly toastService = inject(ToastService);
+  private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
   private readonly keyConnectorService = inject(KeyConnectorService);
   private readonly userDecryptionOptionsService = inject(UserDecryptionOptionsServiceAbstraction);
@@ -131,7 +138,20 @@ export class KeyRotationDialogComponent {
       }
     } catch (error) {
       this.logService.error(error);
-      this.validationService.showError(error);
+      if (
+        error instanceof UserFacingError ||
+        (error instanceof ErrorResponse && (error.validationErrors != null || !!error.message)) ||
+        extractServerErrorMessages((error as Error)?.message).length > 0
+      ) {
+        this.validationService.showError(error);
+      } else {
+        // SDK and transport errors carry developer text, and rotation is all-or-nothing.
+        this.toastService.showToast({
+          variant: "error",
+          title: this.i18nService.t("encryptionKeyNotRotated"),
+          message: this.i18nService.t("nothingChangedCheckConnection"),
+        });
+      }
     } finally {
       this.dialogRef.disableClose = false;
     }

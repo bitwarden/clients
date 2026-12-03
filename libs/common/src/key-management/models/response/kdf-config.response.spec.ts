@@ -1,6 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
 import { Argon2KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 
+import { UnexpectedServerResponseError } from "../../../platform/errors";
+
 import { KdfConfigResponse } from "./kdf-config.response";
 
 describe("KdfConfigResponse", () => {
@@ -11,6 +13,14 @@ describe("KdfConfigResponse", () => {
         Iterations: 1,
       });
     }).toThrow("KDF config response does not contain a valid KDF type");
+  });
+
+  it.each([
+    { description: "a missing body", response: null },
+    { description: "an empty body", response: {} },
+    { description: "a non-numeric KdfType", response: { KdfType: "0", Iterations: 600_000 } },
+  ])("throws an UnexpectedServerResponseError for $description", ({ response }) => {
+    expect(() => new KdfConfigResponse(response)).toThrow(UnexpectedServerResponseError);
   });
 
   it("should throw error when kdf type is PBKDF2 and iterations not provided", () => {

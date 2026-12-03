@@ -2,6 +2,7 @@
 import { Argon2KdfConfig, KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 
 import { BaseResponse } from "../../../models/response/base.response";
+import { UnexpectedServerResponseError } from "../../../platform/errors";
 
 export class KdfConfigResponse extends BaseResponse {
   kdfType: KdfType;
@@ -14,24 +15,32 @@ export class KdfConfigResponse extends BaseResponse {
 
     const kdfType = this.getResponseProperty("KdfType");
     if (kdfType == null || typeof kdfType !== "number") {
-      throw new Error("KDF config response does not contain a valid KDF type");
+      throw new UnexpectedServerResponseError(
+        "KDF config response does not contain a valid KDF type",
+      );
     }
     this.kdfType = kdfType as KdfType;
 
     const iterations = this.getResponseProperty("Iterations");
     if (iterations == null || typeof iterations !== "number") {
-      throw new Error("KDF config response does not contain a valid number of iterations");
+      throw new UnexpectedServerResponseError(
+        "KDF config response does not contain a valid number of iterations",
+      );
     }
     this.iterations = iterations;
 
     if (this.kdfType === KdfType.Argon2id) {
       const memory = this.getResponseProperty("Memory");
       if (memory == null || typeof memory !== "number") {
-        throw new Error("KDF config response does not contain a valid memory size for Argon2id");
+        throw new UnexpectedServerResponseError(
+          "KDF config response does not contain a valid memory size for Argon2id",
+        );
       }
       const parallelism = this.getResponseProperty("Parallelism");
       if (parallelism == null || typeof parallelism !== "number") {
-        throw new Error("KDF config response does not contain a valid parallelism for Argon2id");
+        throw new UnexpectedServerResponseError(
+          "KDF config response does not contain a valid parallelism for Argon2id",
+        );
       }
       this.memory = memory;
       this.parallelism = parallelism;
