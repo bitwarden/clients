@@ -1,4 +1,7 @@
-import { expect, Locator, Page } from "@playwright/test";
+import { expect } from "@wdio/globals";
+import { Key } from "webdriverio";
+
+import { byTestId, DIALOG } from "../../selectors";
 
 import { confirmSimpleDialog } from "./simple-dialog";
 
@@ -24,29 +27,43 @@ const REVEALED_PASSWORD = "login-password-color";
  * above its fields shows the member's access, and offers to request it.
  */
 export class GatedItem {
-  readonly requestCard: Locator;
-  readonly unlicensedCard: Locator;
-  readonly pendingCard: Locator;
-  readonly approvedCard: Locator;
-  readonly activeLeaseCard: Locator;
-  readonly requestAccessButton: Locator;
-  /** Absent until the member holds a lease, since the server withholds the password. */
-  readonly passwordField: Locator;
-  /** Holds the password twice: once a character at a time, and once for screen readers. */
-  readonly revealedPassword: Locator;
-
   constructor(
-    private readonly page: Page,
+    private readonly driver: WebdriverIO.Browser,
     private readonly cipherId: string,
-  ) {
-    this.requestCard = page.getByTestId(REQUEST_CARD);
-    this.unlicensedCard = page.getByTestId(UNLICENSED_CARD);
-    this.pendingCard = page.getByTestId(PENDING_CARD);
-    this.approvedCard = page.getByTestId(APPROVED_CARD);
-    this.activeLeaseCard = page.getByTestId(ACTIVE_LEASE_CARD);
-    this.requestAccessButton = page.locator(REQUEST_TOGGLE_BUTTON);
-    this.passwordField = page.getByTestId(PASSWORD_FIELD);
-    this.revealedPassword = page.getByTestId(REVEALED_PASSWORD);
+  ) {}
+
+  get requestCard() {
+    return byTestId(this.driver, REQUEST_CARD);
+  }
+
+  get unlicensedCard() {
+    return byTestId(this.driver, UNLICENSED_CARD);
+  }
+
+  get pendingCard() {
+    return byTestId(this.driver, PENDING_CARD);
+  }
+
+  get approvedCard() {
+    return byTestId(this.driver, APPROVED_CARD);
+  }
+
+  get activeLeaseCard() {
+    return byTestId(this.driver, ACTIVE_LEASE_CARD);
+  }
+
+  get requestAccessButton() {
+    return this.driver.$(REQUEST_TOGGLE_BUTTON);
+  }
+
+  /** Absent until the member holds a lease, since the server withholds the password. */
+  get passwordField() {
+    return byTestId(this.driver, PASSWORD_FIELD);
+  }
+
+  /** Holds the password twice: once a character at a time, and once for screen readers. */
+  get revealedPassword() {
+    return byTestId(this.driver, REVEALED_PASSWORD);
   }
 
   /**
@@ -54,7 +71,7 @@ export class GatedItem {
    * layout's row carries a test id.
    */
   async open() {
-    await this.page.goto(`/#/vault?itemId=${this.cipherId}`);
+    await this.driver.url(`/#/vault?itemId=${this.cipherId}`);
   }
 
   /**
@@ -62,8 +79,8 @@ export class GatedItem {
    * reaches an open item only through push notifications, which a local server may not run.
    */
   async reopen() {
-    await this.page.keyboard.press("Escape");
-    await expect(this.page.getByRole("dialog")).toHaveCount(0);
+    await this.driver.keys(Key.Escape);
+    await expect(this.driver.$$(DIALOG)).toBeElementsArrayOfSize(0);
     await this.open();
   }
 
@@ -73,30 +90,27 @@ export class GatedItem {
    */
   async requestAccess(reason: string) {
     await this.requestAccessButton.click();
-    await this.page
-      .locator(AUTOMATIC_REASON_INPUT)
-      .or(this.page.locator(HUMAN_REASON_INPUT))
-      .fill(reason);
-    await this.page.locator(REQUEST_SUBMIT_BUTTON).click();
-    await expect(this.page.locator(REQUEST_SUBMIT_BUTTON)).toBeHidden();
+    await this.driver.$(`${AUTOMATIC_REASON_INPUT}, ${HUMAN_REASON_INPUT}`).setValue(reason);
+    await this.driver.$(REQUEST_SUBMIT_BUTTON).click();
+    await expect(this.driver.$(REQUEST_SUBMIT_BUTTON)).not.toBeDisplayed();
   }
 
   /** Withdraws the pending request, once confirmed. */
   async cancelRequest() {
-    await confirmSimpleDialog(this.page, () => this.page.locator(CANCEL_REQUEST_BUTTON).click());
+    await confirmSimpleDialog(this.driver, () => this.driver.$(CANCEL_REQUEST_BUTTON).click());
   }
 
   /** Starts the lease of an approved request, whose countdown runs from then. */
   async startAccess() {
-    await this.page.locator(START_ACCESS_BUTTON).click();
+    await this.driver.$(START_ACCESS_BUTTON).click();
   }
 
   /** Ends the member's lease early, once confirmed. */
   async endAccess() {
-    await confirmSimpleDialog(this.page, () => this.page.locator(END_LEASE_BUTTON).click());
+    await confirmSimpleDialog(this.driver, () => this.driver.$(END_LEASE_BUTTON).click());
   }
 
   async revealPassword() {
-    await this.page.getByTestId(PASSWORD_TOGGLE).click();
+    await byTestId(this.driver, PASSWORD_TOGGLE).click();
   }
 }

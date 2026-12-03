@@ -1,57 +1,98 @@
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { BrowserContext, CDPSession, Page, chromium, expect, test as base } from "@playwright/test";
+import { browser } from "@wdio/globals";
 
-import { pruneVideo, videoDir } from "../artifacts";
-import { BROWSER_BUILD_DIR, CHROME_PROFILE_DIR, E2E_STATE_DIR } from "../paths";
-import { IS_DEV_SERVER } from "../server";
-import { skipOnboardingDialogs } from "../web/onboarding";
+import {
+  BROWSER_BUILD_DIR,
+  CHROME_NATIVE_MESSAGING_HOSTS_DIR,
+  CHROME_PROFILE_DIR,
+  E2E_STATE_DIR,
+} from "../paths";
+import { poll } from "../poll";
+import { byTestId } from "../selectors";
+
+import { BrowserName, EXTENSION_SCHEME, FIREFOX_EXTENSION_UUID, popupPath } from "./extension";
 
 // A copy of the build whose manifest grants nativeMessaging, see `NativeMessaging.Granted`.
 const GRANTED_BUILD_DIR = resolve(E2E_STATE_DIR, "browser-build-native-messaging");
 const NATIVE_MESSAGING_PERMISSION = "nativeMessaging";
-// Where the desktop app's native IPC listens; the proxy Chromium spawns inherits it.
-const IPC_SOCKET_DIR = E2E_STATE_DIR;
-const EXTENSION_SCHEME = "chrome-extension://";
-const SERVICE_WORKER_TIMEOUT_MS = 30_000;
 const ONBOARDING_TIMEOUT_MS = 60_000;
+const REOPEN_TIMEOUT_MS = 30_000;
+const REOPEN_RETRY_MS = 100;
+
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
+const POPUP_ROOT = "app-root";
+// Shown until the popup has bootstrapped, which needs a running extension behind it.
+const POPUP_LOADING_SPINNER = "#loading";
+const POPUP_BOOT_TIMEOUT_MS = 10_000;
+const LOGIN_EMAIL_INPUT = "login-email-input";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
-
-/**
- * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
- * unpacked extension off unless developer mode is on. Chromium rewrites its preferences
- * on start, so flip the toggle like a developer would.
- */
-async function enableDeveloperMode(context: BrowserContext) {
-  const page = await context.newPage();
-  await page.goto(EXTENSIONS_PAGE);
-
-  // Playwright's CSS engine pierces the page's open shadow roots.
-  const toggle = page.locator(DEVELOPER_MODE_TOGGLE);
-  // A switch with aria-checked in current Chromium; Playwright reads its state as checked.
-  if (!(await toggle.isChecked())) {
-    await toggle.click();
-  }
-  await expect(toggle).toBeChecked();
-
-  await page.close();
-}
+// Scoped to the carousel: the login page has a "Log in" button of its own.
+const CAROUSEL_LOG_IN_BUTTON = '//app-intro-carousel//button[normalize-space(.)="Log in"]';
 
 /** Whether the extension holds the optional nativeMessaging permission it needs to reach desktop. */
 export const NativeMessaging = Object.freeze({
   Optional: "optional",
-  // Granting asks through a Chromium prompt Playwright cannot answer, so the manifest requires it.
+  // Granting asks through a Chromium prompt a test cannot answer, so the manifest requires it.
   Granted: "granted",
 } as const);
 export type NativeMessaging = (typeof NativeMessaging)[keyof typeof NativeMessaging];
 
-/** Copies the build, moving nativeMessaging from optional to required permissions. */
+export type ExtensionHandle = {
+  /** URL of the extension popup, which a test opens as a full tab. */
+  readonly popupUrl: string;
+  /** Window handle of the popup the test opened last. */
+  readonly popupWindow: string;
+  /**
+   * Opens the popup in a new tab, or in `window`, as the current window, once the extension
+   * serves it. Use it after a lock closed the popup: lock restarts the whole extension
+   * (BrowserProcessReloadService), and its pages fail to load meanwhile.
+   */
+  reopenPopup(window?: string): Promise<void>;
+};
+
+export type ExtensionOptions = {
+  nativeMessaging?: NativeMessaging;
+  /** The browser to install the extension in: the session's, or a multiremote instance of it. */
+  driver?: WebdriverIO.Browser;
+};
+
+export function currentBrowser(driver: WebdriverIO.Browser): BrowserName {
+  const name = driver.capabilities.browserName?.toLowerCase();
+
+  if (name !== "chrome" && name !== "firefox") {
+    throw new Error(`The extension suite does not run on ${name}.`);
+  }
+
+  return name;
+}
+
+/**
+ * Lock restarts the extension (chrome.runtime.reload), and Chrome turns a reloaded unpacked
+ * extension off unless developer mode is on. Chrome rewrites its preferences on start, so flip
+ * the toggle like a developer would.
+ */
+async function enableDeveloperMode(driver: WebdriverIO.Browser) {
+  await driver.url(EXTENSIONS_PAGE);
+
+  const toolbar = driver.$("extensions-manager").shadow$("extensions-toolbar");
+  const toggle = toolbar.shadow$(DEVELOPER_MODE_TOGGLE);
+  if (!(await toggle.getProperty("checked"))) {
+    await toggle.click();
+  }
+  await driver.waitUntil(async () => toggle.getProperty("checked"), {
+    timeoutMsg: "Developer mode did not turn on.",
+  });
+
+  await driver.url("about:blank");
+}
+
+/** Copies the Chrome build, moving nativeMessaging from optional to required permissions. */
 function grantedBuild(): string {
   rmSync(GRANTED_BUILD_DIR, { recursive: true, force: true });
-  cpSync(BROWSER_BUILD_DIR, GRANTED_BUILD_DIR, { recursive: true });
+  cpSync(BROWSER_BUILD_DIR.chrome, GRANTED_BUILD_DIR, { recursive: true });
 
   const path = join(GRANTED_BUILD_DIR, "manifest.json");
   const manifest = JSON.parse(readFileSync(path, "utf8"));
@@ -64,202 +105,215 @@ function grantedBuild(): string {
   return GRANTED_BUILD_DIR;
 }
 
-async function launch(
-  baseURL: string | undefined,
-  recordVideoDir: string,
+/**
+ * Starts a browser with no trace of the previous test. Chrome keeps the extension's storage in
+ * its profile, so the profile is wiped while no browser holds it, except for the native messaging
+ * host manifest desktop wrote there once, when the app started. Firefox starts a new profile.
+ */
+async function restartBrowser(driver: WebdriverIO.Browser, name: BrowserName) {
+  if (name === "chrome") {
+    await driver.deleteSession({ shutdownDriver: false });
+    wipeChromeProfile();
+  }
+
+  await driver.reloadSession();
+}
+
+function wipeChromeProfile() {
+  if (!existsSync(CHROME_PROFILE_DIR)) {
+    return;
+  }
+
+  for (const entry of readdirSync(CHROME_PROFILE_DIR)) {
+    const path = join(CHROME_PROFILE_DIR, entry);
+    if (path !== CHROME_NATIVE_MESSAGING_HOSTS_DIR) {
+      rmSync(path, { recursive: true, force: true });
+    }
+  }
+}
+
+type Installation = { buildDir: string; popupUrl: string };
+
+async function installExtension(
+  driver: WebdriverIO.Browser,
+  name: BrowserName,
   nativeMessaging: NativeMessaging,
-): Promise<BrowserContext> {
-  rmSync(CHROME_PROFILE_DIR, { recursive: true, force: true });
-  const extensionDir =
-    nativeMessaging === NativeMessaging.Granted ? grantedBuild() : BROWSER_BUILD_DIR;
-
-  return chromium.launchPersistentContext(CHROME_PROFILE_DIR, {
-    channel: "chromium",
-    headless: false,
-    // The local dev server serves a self-signed certificate.
-    ignoreHTTPSErrors: IS_DEV_SERVER,
-    // Lets suites that also drive the web vault use relative URLs in this context.
-    baseURL,
-    recordVideo: { dir: recordVideoDir },
-    env: { ...process.env, BITWARDEN_IPC_SOCKET_DIR: IPC_SOCKET_DIR },
-    args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
-  });
-}
-
-/** The id is assigned at load time, and only observable once the worker registers. */
-async function extensionId(context: BrowserContext): Promise<string> {
-  const worker =
-    context.serviceWorkers().find((w) => w.url().startsWith(EXTENSION_SCHEME)) ??
-    (await context.waitForEvent("serviceworker", { timeout: SERVICE_WORKER_TIMEOUT_MS }));
-
-  return new URL(worker.url()).hostname;
-}
-
-function popupPath(): string {
-  const manifest = JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
-  const popup = manifest.action?.default_popup;
-
-  if (popup == null) {
-    throw new Error("The extension manifest declares no action popup.");
+): Promise<Installation> {
+  if (nativeMessaging === NativeMessaging.Granted && name !== "chrome") {
+    throw new Error("Only Chrome can be given the nativeMessaging permission ahead of time.");
   }
 
-  return popup;
+  const buildDir =
+    nativeMessaging === NativeMessaging.Granted ? grantedBuild() : BROWSER_BUILD_DIR[name];
+  const { extension } = await install(driver, buildDir);
+  const host = name === "firefox" ? FIREFOX_EXTENSION_UUID : extension;
+  const popupUrl = `${EXTENSION_SCHEME[name]}://${host}/${popupPath(BROWSER_BUILD_DIR[name])}`;
+
+  return { buildDir, popupUrl };
 }
 
-/** URL of the extension popup, which Playwright can open as a full page. */
-export async function popupUrl(context: BrowserContext): Promise<string> {
-  return `${EXTENSION_SCHEME}${await extensionId(context)}/${popupPath()}`;
-}
-
-const REOPEN_TIMEOUT_MS = 30_000;
-const REOPEN_RETRY_MS = 100;
-
-const SERVICE_WORKER_TARGET = "service_worker";
-const SHUTDOWN_POLL_MS = 100;
-
-/** Ids of the extension's running service workers, as the browser reports them over CDP. */
-async function workerTargetIds(session: CDPSession): Promise<Set<string>> {
-  const { targetInfos } = await session.send("Target.getTargets");
-  const workers = targetInfos.filter(
-    (target) => target.type === SERVICE_WORKER_TARGET && target.url.startsWith(EXTENSION_SCHEME),
-  );
-
-  return new Set(workers.map((target) => target.targetId));
+function install(driver: WebdriverIO.Browser, buildDir: string) {
+  return driver.webExtensionInstall({ extensionData: { type: "path", path: buildDir } });
 }
 
 /**
- * Notes the running extension instance, which lock shuts down to wipe it from memory
- * (BrowserProcessReloadService). Await it before locking, so the instance is captured before
- * the restart can happen. Await the returned function after locking: it resolves once that
- * instance is gone. The next instance starts lazily, e.g. when the popup opens; extension
- * pages opened earlier die with the old one.
- *
- * Asks the browser which workers still exist instead of waiting for the worker's "close"
- * event: Playwright does not reliably deliver it when the extension reloads on CI.
+ * Opens the popup at `url` in a new tab, or in `window`, and makes it the current window, once
+ * the extension serves it. The first tab is kept as an anchor: it keeps the browser alive when the
+ * restart closes the popup, and it is the only tab left to switch to then.
  */
-export async function watchShutdown(context: BrowserContext): Promise<() => Promise<void>> {
-  const probe = await context.newPage();
+async function openPopup(driver: WebdriverIO.Browser, url: string, window?: string) {
+  if (window == null) {
+    const [anchor] = await driver.getWindowHandles();
+    await driver.switchToWindow(anchor);
+    await driver.newWindow("about:blank");
+  } else {
+    await driver.switchToWindow(window);
+  }
 
-  try {
-    const session = await context.newCDPSession(probe);
-    const deadline = Date.now() + SERVICE_WORKER_TIMEOUT_MS;
-
-    // The worker may be idle, so it can take a moment to start.
-    let running = await workerTargetIds(session);
-    while (running.size === 0 && Date.now() < deadline) {
-      await probe.waitForTimeout(SHUTDOWN_POLL_MS);
-      running = await workerTargetIds(session);
-    }
-
-    return async () => {
+  await driver.waitUntil(
+    async () => {
       try {
-        while (Date.now() < deadline) {
-          const current = await workerTargetIds(session);
-          if (![...running].some((id) => current.has(id))) {
-            return;
-          }
-
-          await probe.waitForTimeout(SHUTDOWN_POLL_MS);
-        }
-
-        throw new Error("The extension never shut down.");
-      } finally {
-        await probe.close();
+        await driver.url(url);
+        // A failed load shows an error page that still reports the requested URL.
+        return await driver.$(POPUP_ROOT).isExisting();
+      } catch {
+        return false;
       }
-    };
-  } catch (error) {
-    await probe.close();
-    throw error;
-  }
+    },
+    {
+      timeout: REOPEN_TIMEOUT_MS,
+      interval: REOPEN_RETRY_MS,
+      timeoutMsg: "The extension popup never loaded again.",
+    },
+  );
+}
+
+async function popupBooted(driver: WebdriverIO.Browser): Promise<boolean> {
+  return driver
+    .$(POPUP_LOADING_SPINNER)
+    .waitForExist({ reverse: true, timeout: POPUP_BOOT_TIMEOUT_MS })
+    .then(
+      () => true,
+      () => false,
+    );
 }
 
 /**
- * Opens the popup at `url` in `page` (a new tab by default) once the extension serves it
- * again. Resolve `url` with {@link popupUrl} before locking: the id lookup needs a running
- * extension.
- * Lock restarts the whole extension (BrowserProcessReloadService), and its pages fail to
- * load meanwhile.
+ * The extension opens a welcome page once installed, in front of the popup. Behind another tab
+ * the popup reports itself hidden, and a hidden page never finishes the route animations that
+ * leave its buttons not interactable.
  */
-export async function reopenPopup(
-  context: BrowserContext,
-  url: string,
-  page?: Page,
-): Promise<Page> {
-  const tab = page ?? (await context.newPage());
-  const deadline = Date.now() + REOPEN_TIMEOUT_MS;
+export async function closeTabsOpenedByInstall(driver: WebdriverIO.Browser) {
+  const popup = await driver.getWindowHandle();
+  const [anchor] = await driver.getWindowHandles();
 
-  while (Date.now() < deadline) {
-    const loaded = await tab
-      .goto(url)
-      .then(() => true)
-      .catch(() => false);
-    if (loaded) {
-      return tab;
+  for (const handle of await driver.getWindowHandles()) {
+    if (handle !== popup && handle !== anchor) {
+      await driver.switchToWindow(handle);
+      await driver.closeWindow();
     }
-
-    await tab.waitForTimeout(REOPEN_RETRY_MS);
   }
 
-  throw new Error("The extension popup never loaded again.");
+  await driver.switchToWindow(popup);
 }
 
 /**
- * A fresh install walks through onboarding — the "make Bitwarden your default password
- * manager" prompt, then the intro carousel — before it offers the login page.
- * Also arms the handlers for the modals that open over the vault after login.
+ * A fresh install walks through onboarding, the "make Bitwarden your default password manager"
+ * prompt, then the intro carousel, before it offers the login page.
  */
-export async function reachLoginPage(page: Page) {
-  await skipOnboardingDialogs(page);
-
-  const email = page.getByTestId("login-email-input");
-  const skipDefaultPrompt = page.locator(SKIP_DEFAULT_MANAGER_BUTTON);
-  // Scoped to the carousel: the login page has a "Log in" button of its own.
-  const carouselLogIn = page
-    .locator("app-intro-carousel")
-    .getByRole("button", { name: "Log in", exact: true });
-
+export async function reachLoginPage(driver: WebdriverIO.Browser) {
+  // Queried on every look: an element resolved before it exists never turns up later.
+  const targets = [
+    () => byTestId(driver, LOGIN_EMAIL_INPUT),
+    () => driver.$(SKIP_DEFAULT_MANAGER_BUTTON),
+    () => driver.$(CAROUSEL_LOG_IN_BUTTON),
+  ];
   const deadline = Date.now() + ONBOARDING_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
     // Bootstrapping the popup runs state migrations, so each step takes a while to appear.
-    await expect(email.or(skipDefaultPrompt).or(carouselLogIn).first()).toBeVisible({
-      timeout: ONBOARDING_TIMEOUT_MS,
-    });
+    const shown = await poll(
+      async () => {
+        for (const [index, target] of targets.entries()) {
+          if (await target().isDisplayed()) {
+            return index;
+          }
+        }
+        return -1;
+      },
+      (index) => index >= 0,
+      { timeout: ONBOARDING_TIMEOUT_MS, message: "the popup to show a login or onboarding step" },
+    );
 
-    if (await email.isVisible()) {
+    if (shown === 0) {
       return;
     }
 
-    await ((await skipDefaultPrompt.isVisible()) ? skipDefaultPrompt : carouselLogIn).click();
+    await targets[shown]().click();
   }
 
   throw new Error("The extension popup never reached the login page.");
 }
 
-/** `popup` is the extension popup opened as a full page, which is how Playwright can drive it. */
-export const test = base.extend<{
-  nativeMessaging: NativeMessaging;
-  context: BrowserContext;
-  popup: Page;
-}>({
-  nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, nativeMessaging }, use, testInfo) => {
-    // Playwright traces this context itself: it comes from its instrumented `chromium`.
-    const context = await launch(baseURL, videoDir(testInfo), nativeMessaging);
-    await enableDeveloperMode(context);
+/**
+ * Registers the hooks that give each test a fresh browser with the extension installed and its
+ * popup open on the login page, as the current window. Locking closes the popup; get another
+ * with {@link reopenPopup}.
+ */
+export function useExtension({
+  nativeMessaging = NativeMessaging.Optional,
+  driver = browser,
+}: ExtensionOptions = {}): ExtensionHandle {
+  let installation: Installation | undefined;
+  let popupWindow: string | undefined;
 
-    await use(context);
+  const current = (): Installation => {
+    if (installation == null) {
+      throw new Error("The extension is installed only while a test runs.");
+    }
+    return installation;
+  };
 
-    await context.close();
-    pruneVideo(testInfo);
-  },
-  popup: async ({ context }, use) => {
-    const page = await context.newPage();
-    await page.goto(await popupUrl(context));
-    await reachLoginPage(page);
+  const open = async (url: string, window?: string) => {
+    await openPopup(driver, url, window);
+    popupWindow = await driver.getWindowHandle();
+  };
 
-    await use(page);
-  },
-});
+  beforeEach(async () => {
+    const name = currentBrowser(driver);
+    await restartBrowser(driver, name);
+    if (name === "chrome") {
+      await enableDeveloperMode(driver);
+    }
+    installation = await installExtension(driver, name, nativeMessaging);
+    await open(installation.popupUrl);
+    await reachLoginPage(driver);
+    await closeTabsOpenedByInstall(driver);
+  });
 
-export { expect } from "@playwright/test";
+  afterEach(() => {
+    installation = undefined;
+    popupWindow = undefined;
+  });
+
+  return {
+    get popupUrl() {
+      return current().popupUrl;
+    },
+    get popupWindow() {
+      current();
+      return popupWindow!;
+    },
+    async reopenPopup(window) {
+      const { buildDir, popupUrl } = current();
+      await open(popupUrl, window);
+
+      // Firefox leaves a self-reloaded temporary add-on without a working background; installing
+      // it again brings it back, with its storage.
+      if (currentBrowser(driver) === "firefox" && !(await popupBooted(driver))) {
+        await install(driver, buildDir);
+        await open(popupUrl, window);
+      }
+    },
+  };
+}

@@ -2,10 +2,14 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { browser, expect } from "@wdio/globals";
+
+import { useDesktop } from "../../src/desktop/fixtures";
 import { DesktopSettings } from "../../src/desktop/settings";
-import { expect, SshRequestOrigin, test } from "../../src/desktop/ssh-agent";
+import { SshRequestOrigin, useSshAgent } from "../../src/desktop/ssh-agent";
 import { disableFlags, FeatureFlag } from "../../src/feature-flags";
 import { LoginPage } from "../../src/login";
+import { poll } from "../../src/poll";
 import { prepareKeys, SshKey, SshKeyType } from "../../src/ssh/keys";
 import { SshClient } from "../../src/ssh/ssh-client";
 import { SshServer } from "../../src/ssh/ssh-server";
@@ -26,42 +30,6 @@ const servers = new Map<SshKeyType, SshServer>();
 let keys: Map<SshKeyType, SshKey>;
 let ssh: SshClient;
 
-test.beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "bw-ssh-e2e-"));
-});
-
-test.afterAll(() => {
-  servers.forEach((server) => server.stop());
-  rmSync(dir, { recursive: true, force: true });
-});
-
-test.beforeEach(async ({ app, window, agentSocket }) => {
-  // The redesigned vault's onboarding opens dialogs after login, over or under approvals.
-  await disableFlags(window, [FeatureFlag.VFO1Foundation]);
-
-  const login = new LoginPage(window);
-  await login.logIn();
-  await login.waitForVault(VAULT_URL);
-
-  const settings = new DesktopSettings(app, window);
-  await settings.open();
-  await settings.enableSshAgent();
-  await settings.close();
-
-  // The agent starts and loads the vault's keys asynchronously after the setting is saved.
-  await expect
-    .poll(
-      async () => {
-        keys = prepareKeys((await SshClient.listAgentKeys(agentSocket)).stdout, dir);
-        return keys.size;
-      },
-      { message: "The test account needs an ED25519, an ECDSA and an RSA SSH key" },
-    )
-    .toBe(KEY_TYPES.length);
-
-  ssh = new SshClient(dir, agentSocket, await serverWith(SshKeyType.Ed25519));
-});
-
 const keyOf = (type: SshKeyType) => keys.get(type)!;
 
 /** The server with a `hostKeyType` host key, trusting the keys the account's vault holds. */
@@ -76,81 +44,111 @@ async function serverWith(hostKeyType: SshKeyType): Promise<SshServer> {
   return server;
 }
 
-for (const type of KEY_TYPES) {
-  test.describe(type, () => {
-    test("authenticates to an ssh server", async ({ approval }) => {
-      const key = keyOf(type);
+describe("ssh agent", () => {
+  useDesktop();
+  const agent = useSshAgent();
 
-      // When ssh logs in with the key, and the user authorizes it
-      const login = ssh.login(key);
-      await approval.authorize(key, SshRequestOrigin.Local);
+  // The app and its signed-in vault are shared by the whole file; each test only answers approvals.
+  before(async () => {
+    dir = mkdtempSync(join(tmpdir(), "bw-ssh-e2e-"));
 
-      // Then the server accepts the agent's signature
-      const result = await login;
-      expect(result.code, result.stderr).toBe(0);
-    });
+    // The redesigned vault's onboarding opens dialogs after login, over or under approvals.
+    await disableFlags(browser, [FeatureFlag.VFO1Foundation]);
 
-    test("signs a file", async ({ approval }) => {
-      const key = keyOf(type);
-      const file = join(dir, `signed-${type}.txt`);
-      writeFileSync(file, SIGNED_CONTENTS);
+    const login = new LoginPage(browser);
+    await login.logIn();
+    await login.waitForVault(VAULT_URL);
 
-      // When ssh-keygen signs a file with the key, and the user authorizes it
-      const sign = ssh.signFile(key, file);
-      await approval.authorize(key, SshRequestOrigin.Local);
-      const signed = await sign;
-      expect(signed.code, signed.stderr).toBe(0);
+    const settings = new DesktopSettings(browser);
+    await settings.open();
+    await settings.enableSshAgent();
+    await settings.close();
 
-      // Then the signature verifies against the key
-      const verified = await ssh.verifyFile(key, file, SIGNED_CONTENTS);
-      expect(verified.code, verified.stderr).toBe(0);
-    });
+    // The agent starts and loads the vault's keys asynchronously after the setting is saved.
+    keys = await poll(
+      async () => prepareKeys((await SshClient.listAgentKeys(agent.agentSocket)).stdout, dir),
+      (listed) => listed.size === KEY_TYPES.length,
+      { message: "the test account to hold an ED25519, an ECDSA and an RSA SSH key" },
+    );
 
-    test("authenticates through a forwarded agent", async ({ approval }) => {
-      const key = keyOf(type);
-
-      // When ssh logs in with agent forwarding, and from there logs in again
-      const login = ssh.loginForwarded(key);
-
-      // Then the user authorizes the first login, and the second as forwarded
-      await approval.authorize(key, SshRequestOrigin.Local);
-      await approval.authorize(key, SshRequestOrigin.Forwarded);
-
-      const result = await login;
-      expect(result.code, result.stderr).toBe(0);
-    });
+    ssh = new SshClient(dir, agent.agentSocket, await serverWith(SshKeyType.Ed25519));
   });
-}
 
-// The agent parses the server's host key from each session bind, so every host key type
-// must work, for a direct and a forwarded login.
-for (const hostKeyType of KEY_TYPES) {
-  test.describe(`${hostKeyType} host key`, () => {
-    test("authenticates through a forwarded agent", async ({ approval, agentSocket }) => {
-      const key = keyOf(SshKeyType.Ed25519);
-      const client = new SshClient(dir, agentSocket, await serverWith(hostKeyType));
-
-      // When ssh logs in with agent forwarding, and from there logs in again
-      const login = client.loginForwarded(key);
-
-      // Then the user authorizes the first login, and the second as forwarded
-      await approval.authorize(key, SshRequestOrigin.Local);
-      await approval.authorize(key, SshRequestOrigin.Forwarded);
-
-      const result = await login;
-      expect(result.code, result.stderr).toBe(0);
-    });
+  after(() => {
+    servers.forEach((server) => server.stop());
+    rmSync(dir, { recursive: true, force: true });
   });
-}
 
-test("refuses to authenticate when the user denies the request", async ({ approval }) => {
-  const key = keyOf(SshKeyType.Ed25519);
+  for (const type of KEY_TYPES) {
+    describe(type, () => {
+      it("authenticates to an ssh server", async () => {
+        const key = keyOf(type);
 
-  // When ssh logs in with the key, and the user denies it
-  const login = ssh.login(key);
-  await approval.deny(key, SshRequestOrigin.Local);
+        // When ssh logs in with the key, and the user authorizes it
+        const login = ssh.login(key);
+        await agent.approval.authorize(key, SshRequestOrigin.Local);
 
-  // Then the server never sees a signature
-  const result = await login;
-  expect(result.code).toBe(SSH_LOGIN_FAILED);
+        // Then the server accepts the agent's signature
+        expect(await login).toMatchObject({ code: 0 });
+      });
+
+      it("signs a file", async () => {
+        const key = keyOf(type);
+        const file = join(dir, `signed-${type}.txt`);
+        writeFileSync(file, SIGNED_CONTENTS);
+
+        // When ssh-keygen signs a file with the key, and the user authorizes it
+        const sign = ssh.signFile(key, file);
+        await agent.approval.authorize(key, SshRequestOrigin.Local);
+        expect(await sign).toMatchObject({ code: 0 });
+
+        // Then the signature verifies against the key
+        expect(await ssh.verifyFile(key, file, SIGNED_CONTENTS)).toMatchObject({ code: 0 });
+      });
+
+      it("authenticates through a forwarded agent", async () => {
+        const key = keyOf(type);
+
+        // When ssh logs in with agent forwarding, and from there logs in again
+        const login = ssh.loginForwarded(key);
+
+        // Then the user authorizes the first login, and the second as forwarded
+        await agent.approval.authorize(key, SshRequestOrigin.Local);
+        await agent.approval.authorize(key, SshRequestOrigin.Forwarded);
+
+        expect(await login).toMatchObject({ code: 0 });
+      });
+    });
+  }
+
+  // The agent parses the server's host key from each session bind, so every host key type
+  // must work, for a direct and a forwarded login.
+  for (const hostKeyType of KEY_TYPES) {
+    describe(`${hostKeyType} host key`, () => {
+      it("authenticates through a forwarded agent", async () => {
+        const key = keyOf(SshKeyType.Ed25519);
+        const client = new SshClient(dir, agent.agentSocket, await serverWith(hostKeyType));
+
+        // When ssh logs in with agent forwarding, and from there logs in again
+        const login = client.loginForwarded(key);
+
+        // Then the user authorizes the first login, and the second as forwarded
+        await agent.approval.authorize(key, SshRequestOrigin.Local);
+        await agent.approval.authorize(key, SshRequestOrigin.Forwarded);
+
+        expect(await login).toMatchObject({ code: 0 });
+      });
+    });
+  }
+
+  it("refuses to authenticate when the user denies the request", async () => {
+    const key = keyOf(SshKeyType.Ed25519);
+
+    // When ssh logs in with the key, and the user denies it
+    const login = ssh.login(key);
+    await agent.approval.deny(key, SshRequestOrigin.Local);
+
+    // Then the server never sees a signature
+    expect(await login).toMatchObject({ code: SSH_LOGIN_FAILED });
+  });
 });

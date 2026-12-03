@@ -1,8 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { browser, expect } from "@wdio/globals";
 
+import { skipUnlessChrome } from "../../src/capabilities";
 import { account } from "../../src/credentials";
 import { LoginPage } from "../../src/login";
+import { waitForUrl } from "../../src/poll";
 import { logOut } from "../../src/web/account-menu";
+import { useFreshSession } from "../../src/web/fixtures";
 import {
   SETUP_EXTENSION_URL,
   skipExtensionSetup,
@@ -18,35 +21,44 @@ const POST_LOGIN_TIMEOUT_MS = 60_000;
 
 const PASSKEY_NAME = "e2e-prf";
 
-test("logs in with a PRF passkey added in settings", async ({ page }) => {
-  const user = account();
-  const authenticator = await VirtualAuthenticator.attach(page);
-  const login = new LoginPage(page);
-  const settings = new PasskeySettingsPage(page);
-  await skipOnboardingDialogs(page);
+describe("passkey login", () => {
+  before(function () {
+    skipUnlessChrome(this);
+  });
 
-  // Log in with the master password and register the passkey.
-  await page.goto("/");
-  await login.logIn();
-  await page.waitForURL(POST_LOGIN_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
-  await skipExtensionSetup(page);
+  useFreshSession();
 
-  await settings.open();
-  await settings.removeAll(PASSKEY_NAME, user.password);
-  await settings.addWithPrf(PASSKEY_NAME, user.password);
+  it("logs in with a PRF passkey added in settings", async () => {
+    const user = account();
+    const authenticator = await VirtualAuthenticator.attach(browser);
+    const login = new LoginPage(browser);
+    const settings = new PasskeySettingsPage(browser);
 
-  await logOut(page);
-  await page.waitForURL(LOGIN_URL);
+    // Log in with the master password and register the passkey.
+    await browser.url("/");
+    await login.logIn();
+    await waitForUrl(browser, POST_LOGIN_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
+    await skipExtensionSetup(browser);
+    await skipOnboardingDialogs(browser);
 
-  // The PRF output decrypts the user key, so the vault opens without a master password.
-  await login.logInWithPasskey();
-  await page.waitForURL(POST_LOGIN_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
-  await skipExtensionSetup(page);
-  await login.waitForVault(VAULT_URL);
-  await expect(page.getByTestId("login-master-password-input")).toBeHidden();
+    await settings.open();
+    await settings.removeAll(PASSKEY_NAME, user.password);
+    await settings.addWithPrf(PASSKEY_NAME, user.password);
 
-  // The virtual authenticator dies with the test; drop its server-side twin.
-  await settings.open();
-  await settings.removeAll(PASSKEY_NAME, user.password);
-  await authenticator.detach();
+    await logOut(browser);
+    await waitForUrl(browser, LOGIN_URL);
+
+    // The PRF output decrypts the user key, so the vault opens without a master password.
+    await login.logInWithPasskey();
+    await waitForUrl(browser, POST_LOGIN_URL, { timeout: POST_LOGIN_TIMEOUT_MS });
+    await skipExtensionSetup(browser);
+    await skipOnboardingDialogs(browser);
+    await login.waitForVault(VAULT_URL);
+    await expect(login.masterPasswordInput).not.toBeDisplayed();
+
+    // The virtual authenticator dies with the test; drop its server-side twin.
+    await settings.open();
+    await settings.removeAll(PASSKEY_NAME, user.password);
+    await authenticator.detach();
+  });
 });

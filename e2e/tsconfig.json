@@ -1,10 +1,18 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
+    "plugins": [],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node",
+      "@wdio/globals/types",
+      "@wdio/mocha-framework",
+      "expect-webdriverio",
+      "@wdio/electron-service"
+    ]
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "test-results"]
 }

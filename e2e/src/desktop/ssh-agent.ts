@@ -1,12 +1,7 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { browser, expect } from "@wdio/globals";
 
-import { expect, Page } from "@playwright/test";
-
+import { byTestId } from "../selectors";
 import { SshKey } from "../ssh/keys";
-
-import { test as desktopTest } from "./fixtures";
 
 // The approval dialog (apps/desktop/src/autofill/components/approve-ssh-request.html).
 const APPROVAL_DIALOG = "ssh-approval-dialog";
@@ -14,9 +9,7 @@ const FORWARDING_WARNING = "ssh-approval-forwarding-warning";
 const AUTHORIZE_BUTTON = "ssh-approval-authorize-button";
 const DENY_BUTTON = "ssh-approval-deny-button";
 
-// Unix socket paths are capped at 104 bytes on macOS; the repo's .debug dir can be deeper.
-const SOCKET_DIR_PREFIX = join(tmpdir(), "bw-ssh-");
-const SOCKET_NAME = "agent.sock";
+const AGENT_SOCKET_ENV = "BITWARDEN_SSH_AUTH_SOCK";
 
 /** Where the sign request the approval dialog shows comes from. */
 export const SshRequestOrigin = Object.freeze({
@@ -32,7 +25,7 @@ export type SshRequestOrigin = (typeof SshRequestOrigin)[keyof typeof SshRequest
  * "Ask for authorization" is "Always", the default.
  */
 export class SshApproval {
-  constructor(private window: Page) {}
+  constructor(private driver: WebdriverIO.Browser) {}
 
   /** Waits for a request to use `key`, from `origin`, and authorizes it. */
   async authorize(key: SshKey, origin: SshRequestOrigin) {
@@ -45,43 +38,45 @@ export class SshApproval {
   }
 
   private async answer(key: SshKey, origin: SshRequestOrigin, button: string) {
-    const dialog = this.window.getByTestId(APPROVAL_DIALOG);
+    const dialog = byTestId(this.driver, APPROVAL_DIALOG);
 
     // Names the vault item, so a request for another key never passes.
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(key.name);
+    await expect(dialog).toBeDisplayed();
+    await expect(dialog).toHaveText(expect.stringContaining(key.name));
 
-    const warning = dialog.getByTestId(FORWARDING_WARNING);
+    const warning = byTestId(dialog, FORWARDING_WARNING);
     if (origin === SshRequestOrigin.Forwarded) {
-      await expect(warning).toBeVisible();
+      await expect(warning).toBeDisplayed();
     } else {
-      await expect(warning).toBeHidden();
+      await expect(warning).not.toBeDisplayed();
     }
 
-    await dialog.getByTestId(button).click();
-    await expect(dialog).toBeHidden();
+    await byTestId(dialog, button).click();
+    await expect(dialog).not.toBeDisplayed();
   }
 }
 
-/**
- * Desktop `test` with the SSH agent's socket at `agentSocket` instead of the
- * user's `~/.bitwarden-ssh-agent.sock`.
- */
-export const test = desktopTest.extend<{
-  agentSocket: string;
-  approval: SshApproval;
-}>({
-  agentSocket: async ({}, use) => {
-    const dir = mkdtempSync(SOCKET_DIR_PREFIX);
-    await use(join(dir, SOCKET_NAME));
-    rmSync(dir, { recursive: true, force: true });
-  },
-  extraEnv: async ({ extraEnv, agentSocket }, use) => {
-    await use({ ...extraEnv, BITWARDEN_SSH_AUTH_SOCK: agentSocket });
-  },
-  approval: async ({ window }, use) => {
-    await use(new SshApproval(window));
-  },
-});
+export type SshAgentHandle = {
+  /** The agent's socket instead of the user's `~/.bitwarden-ssh-agent.sock`. */
+  readonly agentSocket: string;
+  readonly approval: SshApproval;
+};
 
-export { expect } from "@playwright/test";
+/**
+ * The SSH agent's socket and its approval dialog. The app takes its socket from the environment it
+ * starts with, which wdio.desktop.conf.ts sets for this spec in a temporary directory.
+ */
+export function useSshAgent(): SshAgentHandle {
+  before(() => {
+    if (!process.env[AGENT_SOCKET_ENV]) {
+      throw new Error(`Add this spec to DESKTOP_SPEC_ENV to set ${AGENT_SOCKET_ENV}.`);
+    }
+  });
+
+  return {
+    get agentSocket() {
+      return process.env[AGENT_SOCKET_ENV]!;
+    },
+    approval: new SshApproval(browser),
+  };
+}

@@ -1,5 +1,3 @@
-import { ElectronApplication } from "@playwright/test";
-
 /** Ids of application menu items (apps/desktop/src/main/menu). */
 export const MenuItem = Object.freeze({
   LockAll: "lockAllNow",
@@ -9,11 +7,11 @@ export type MenuItem = (typeof MenuItem)[keyof typeof MenuItem];
 
 /**
  * Clicks an application menu item, exactly as a user would. Native menus are outside
- * the renderer, so Playwright cannot reach them through the page.
+ * the renderer, so they are reached through the Electron main process.
  */
-export async function clickMenuItem(app: ElectronApplication, id: MenuItem) {
-  await app.evaluate(({ Menu }, itemId) => {
-    const item = Menu.getApplicationMenu()?.getMenuItemById(itemId);
+export async function clickMenuItem(driver: WebdriverIO.Browser, id: MenuItem) {
+  await driver.electron.execute((electron, itemId) => {
+    const item = electron.Menu.getApplicationMenu()?.getMenuItemById(itemId);
     if (item == null) {
       throw new Error(`No menu item ${itemId}`);
     }

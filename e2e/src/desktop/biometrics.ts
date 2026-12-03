@@ -1,10 +1,7 @@
-import { expect, Page } from "@playwright/test";
+import { browser } from "@wdio/globals";
 
 import { automationDriver, RemoteCapability } from "../automation-driver";
-
-import { test as desktopTest } from "./fixtures";
-
-const AUTOMATION_BIOMETRICS_ENV = { USE_AUTOMATION_BIOMETRICS: "1" };
+import { poll } from "../poll";
 
 export const BiometricRequestType = Object.freeze({
   Authenticate: "authenticate",
@@ -14,6 +11,7 @@ export type BiometricRequestType = (typeof BiometricRequestType)[keyof typeof Bi
 
 export type BiometricRequest = { id: string; type: BiometricRequestType; userId?: string };
 
+const AUTOMATION_BIOMETRICS_ENV = "USE_AUTOMATION_BIOMETRICS";
 const CAPABILITY = "biometrics";
 const STATE_CAPABILITY = "state";
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -44,9 +42,9 @@ export class Biometrics {
   private biometrics: RemoteCapability<BiometricsCapability>;
   private state: RemoteCapability<StateCapability>;
 
-  constructor(private page: Page) {
-    this.biometrics = automationDriver(page, CAPABILITY);
-    this.state = automationDriver(page, STATE_CAPABILITY);
+  constructor(private driver: WebdriverIO.Browser) {
+    this.biometrics = automationDriver(driver, CAPABILITY);
+    this.state = automationDriver(driver, STATE_CAPABILITY);
   }
 
   /** Sets the reported `BiometricsStatus` (libs/key-management), e.g. 0 for Available. */
@@ -75,42 +73,40 @@ export class Biometrics {
   async waitUntilEnrolled() {
     const userId = await this.state.readGlobal(ACTIVE_ACCOUNT_ID);
 
-    await expect
-      .poll(
-        () =>
-          this.page.evaluate(
-            (id) => (window as any).ipc.keyManagement.biometric.getBiometricsStatusForUser(id),
-            userId,
-          ),
-        { timeout: ENROLL_TIMEOUT_MS, message: "Biometric enrollment did not complete" },
-      )
-      .toBe(STATUS_AVAILABLE);
+    await poll(
+      () =>
+        this.driver.execute(
+          (id) => (window as any).ipc.keyManagement.biometric.getBiometricsStatusForUser(id),
+          userId,
+        ),
+      (status) => status === STATUS_AVAILABLE,
+      { timeout: ENROLL_TIMEOUT_MS, message: "biometric enrollment to complete" },
+    );
   }
 
   /** Waits for the app to raise a prompt of `type`, then approves it, like a user touching the sensor. */
   async approveNext(type: BiometricRequestType) {
-    let request: BiometricRequest | undefined;
-
-    await expect
-      .poll(
-        async () => {
-          request = (await this.listPending()).find((r) => r.type === type);
-          return request != null;
-        },
-        { timeout: REQUEST_TIMEOUT_MS },
-      )
-      .toBe(true);
+    const request = await poll(
+      async () => (await this.listPending()).find((pending) => pending.type === type),
+      (pending) => pending != null,
+      { timeout: REQUEST_TIMEOUT_MS, message: `a ${type} biometric request` },
+    );
 
     await this.approve(request!.id);
   }
 }
 
-/** Desktop `test` with the fake biometrics enabled and a {@link Biometrics} driving them. */
-export const test = desktopTest.extend<{ biometrics: Biometrics }>({
-  extraEnv: async ({ extraEnv }, use) => {
-    await use({ ...extraEnv, ...AUTOMATION_BIOMETRICS_ENV });
-  },
-  biometrics: async ({ window }, use) => {
-    await use(new Biometrics(window));
-  },
-});
+/**
+ * The {@link Biometrics} of the app window. The fake itself is switched on by the environment the
+ * app starts with, which wdio.desktop.conf.ts sets for this spec; without it the suite fails
+ * up front instead of waiting for prompts that never come.
+ */
+export function useBiometrics(driver: WebdriverIO.Browser = browser): Biometrics {
+  before(() => {
+    if (!process.env[AUTOMATION_BIOMETRICS_ENV]) {
+      throw new Error(`Add this spec to DESKTOP_SPEC_ENV to set ${AUTOMATION_BIOMETRICS_ENV}.`);
+    }
+  });
+
+  return new Biometrics(driver);
+}
