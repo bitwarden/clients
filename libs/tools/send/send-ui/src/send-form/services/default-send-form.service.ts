@@ -7,7 +7,10 @@ import { firstValueFrom, lastValueFrom } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { UserFacingError, errorMessageOf } from "@bitwarden/common/platform/errors";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
@@ -154,7 +157,18 @@ export class DefaultSendFormService implements SendFormService {
       if (err instanceof DOMException && err.name === "AbortError") {
         return undefined;
       }
-      throw err;
+      if (
+        err instanceof ErrorResponse ||
+        err instanceof UserFacingError ||
+        extractServerErrorMessages((err as Error)?.message).length > 0
+      ) {
+        throw err;
+      }
+      // SDK and transport errors carry developer text; keep it for logs, show translated copy.
+      throw new UserFacingError(errorMessageOf(err), "checkConnectionTryAgainStatus", {
+        cause: err,
+        userTitleKey: "sendNotSaved",
+      });
     } finally {
       if (this.abortController === abortController) {
         this.abortController = null;
