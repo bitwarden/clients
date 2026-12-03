@@ -1,8 +1,10 @@
+import { mock } from "jest-mock-extended";
+
 import { LoginUriView as SdkLoginUriView, UriMatchType } from "@bitwarden/sdk-internal";
 
 import { UriMatchStrategy, UriMatchStrategySetting } from "../../../models/domain/domain-service";
 import { Utils } from "../../../platform/misc/utils";
-import { NO_REGEX_MATCHES } from "../../utils/bounded-regex-matcher";
+import { BoundedRegexMatcher, NO_REGEX_MATCHES } from "../../utils/bounded-regex-matcher";
 
 import { LoginUriView } from "./login-uri.view";
 
@@ -345,7 +347,7 @@ describe("LoginUriView", () => {
     });
 
     describe("using regular expression matching", () => {
-      const regexMatcher = { matches: jest.fn<boolean, [string, string]>() };
+      const regexMatcher = mock<BoundedRegexMatcher>();
 
       beforeEach(() => {
         regexMatcher.matches.mockReset();

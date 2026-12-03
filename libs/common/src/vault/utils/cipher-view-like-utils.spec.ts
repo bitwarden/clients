@@ -14,7 +14,7 @@ import { IdentityView } from "../models/view/identity.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
-import { NO_REGEX_MATCHES } from "./bounded-regex-matcher";
+import { BoundedRegexMatcher, NO_REGEX_MATCHES } from "./bounded-regex-matcher";
 import { CipherViewLikeUtils } from "./cipher-view-like-utils";
 
 describe("CipherViewLikeUtils", () => {
@@ -663,7 +663,7 @@ describe("CipherViewLikeUtils", () => {
 
   describe("matchesUri with regular expressions", () => {
     const emptySet = new Set<string>();
-    const regexMatcher = { matches: jest.fn<boolean, [string, string]>() };
+    const regexMatcher = mock<BoundedRegexMatcher>();
 
     beforeEach(() => {
       regexMatcher.matches.mockReset().mockReturnValue(true);
