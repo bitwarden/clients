@@ -49,7 +49,11 @@ import {
   BoundedRegexMatcher,
 } from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { fieldNameRegexPattern } from "@bitwarden/common/vault/utils/field-name-regex";
+import {
+  fieldNameRegexPattern,
+  normalizedFieldName,
+  unprefixedRegexPattern,
+} from "@bitwarden/common/vault/utils/field-name-regex";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { ScriptInjectorService } from "../../platform/services/abstractions/script-injector.service";
@@ -698,7 +702,7 @@ export default class AutofillService implements AutofillServiceInterface {
 
       fields.forEach((f) => {
         if (f.name != null && AutofillService.hasValue(f.name)) {
-          fieldNames.push(f.name.toLowerCase());
+          fieldNames.push(normalizedFieldName(f.name));
         }
       });
 
@@ -3226,11 +3230,6 @@ export default class AutofillService implements AutofillServiceInterface {
     return regexMatcher;
   }
 
-  /** Returns the pattern of a `regex=` field name. */
-  private static regexPattern(name: string): string | undefined {
-    return name.startsWith("regex=") ? name.split("=", 2)[1] : undefined;
-  }
-
   /** Returns the field's property value as field names are compared against it. */
   private static normalizedFieldValue(field: any, property: string): string | undefined {
     const value = field[property] as string;
@@ -3264,7 +3263,7 @@ export default class AutofillService implements AutofillServiceInterface {
       return false;
     }
 
-    const pattern = AutofillService.regexPattern(name);
+    const pattern = unprefixedRegexPattern(name);
     if (pattern !== undefined) {
       return regexMatcher.matches(pattern, fieldVal);
     } else if (name.startsWith("csv=")) {

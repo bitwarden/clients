@@ -74,16 +74,16 @@ describe("AddEditCustomFieldDialogComponent", () => {
       component.customFieldForm.setValue({ type: FieldType.Text, label: "regex=(?<=a)b" });
 
       expect(component.customFieldForm.controls.label.errors).toEqual({
-        invalidRegex: { message: "uriRegexLookaround" },
+        invalidRegex: { message: "uriRegexLookahead" },
       });
       component.submit();
       expect(addField).not.toHaveBeenCalled();
     });
 
-    it("validates the lowercased pattern of a property-prefixed label", () => {
+    it("validates the pattern of a property-prefixed label in its original case", () => {
       component.customFieldForm.setValue({ type: FieldType.Text, label: "ID=Regex=^User" });
 
-      expect(validateRegex).toHaveBeenCalledWith("^user");
+      expect(validateRegex).toHaveBeenCalledWith("^User");
     });
 
     it("accepts labels without a `regex=` pattern", () => {
@@ -98,7 +98,7 @@ describe("AddEditCustomFieldDialogComponent", () => {
       component.customFieldForm.setValue({ type: FieldType.Text, label: "regex=(?<=a)b" });
 
       expect(component.customFieldForm.valid).toBe(true);
-      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookaround");
+      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookahead");
     });
   });
 

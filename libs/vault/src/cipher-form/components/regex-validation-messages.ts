@@ -5,7 +5,7 @@ const regexErrorMessageKeys: Partial<Record<RegexValidationError, string>> = {
   PatternTooLong: "uriRegexTooLong",
   PatternTooComplex: "uriRegexTooComplex",
   UnsupportedBackreference: "uriRegexBackreference",
-  UnsupportedLookaround: "uriRegexLookaround",
+  UnsupportedLookaround: "uriRegexLookahead",
 };
 
 /** i18n keys for why an already-saved regular expression won't be used for autofill. */
@@ -13,7 +13,7 @@ const savedRegexWarningKeys: Partial<Record<RegexValidationError, string>> = {
   PatternTooLong: "uriRegexSavedTooLong",
   PatternTooComplex: "uriRegexSavedTooComplex",
   UnsupportedBackreference: "uriRegexSavedBackreference",
-  UnsupportedLookaround: "uriRegexSavedLookaround",
+  UnsupportedLookaround: "uriRegexSavedLookahead",
 };
 
 /** Returns the i18n key explaining why a new or edited regular expression can't be saved. */

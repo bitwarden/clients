@@ -1389,6 +1389,18 @@ describe("AutofillService", () => {
         );
       });
 
+      it("keeps the case of a `regex=` pattern, since escapes such as `\\D` are case-sensitive", async () => {
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        regexMatcher.matches.mockReturnValue(false);
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+        defaultUsernameFieldView.name = "ID=Regex=^\\D+$";
+
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith("^\\D+$", expect.anything());
+        expect(regexMatcher.matches).toHaveBeenCalledWith("^\\D+$", "username");
+      });
+
       it("does not load the regex matcher when no custom field name uses `regex=`", async () => {
         await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
 

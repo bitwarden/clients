@@ -127,9 +127,9 @@ describe("UriOptionComponent", () => {
 
       expect(validateRegex).toHaveBeenCalledWith("x(?!.*logout)");
       expect(component["uriForm"].controls.uri.errors).toEqual({
-        invalidRegex: { message: "uriRegexLookaround" },
+        invalidRegex: { message: "uriRegexLookahead" },
       });
-      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookaround" } });
+      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookahead" } });
     });
 
     it("names backreferences as the reason a pattern can't be saved", () => {
@@ -156,7 +156,7 @@ describe("UriOptionComponent", () => {
       loadRegex("x(?!.*logout)");
 
       expect(component.validate()).toBeNull();
-      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookaround");
+      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookahead");
     });
 
     it("blocks save once a rejected saved pattern is edited", () => {
@@ -165,7 +165,7 @@ describe("UriOptionComponent", () => {
 
       component["uriForm"].controls.uri.setValue("y(?!.*logout)");
 
-      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookaround" } });
+      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookahead" } });
       expect(component["savedRegexWarning"]).toBeNull();
     });
 
@@ -194,7 +194,7 @@ describe("UriOptionComponent", () => {
       component.defaultMatchDetection = UriMatchStrategy.RegularExpression;
       component["uriForm"].controls.uri.setValue("x(?!.*logout)");
 
-      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookaround" } });
+      expect(component.validate()).toEqual({ invalidRegex: { message: "uriRegexLookahead" } });
     });
 
     it("warns for an unchanged saved pattern on Default when the default is regular expression", () => {
@@ -204,7 +204,7 @@ describe("UriOptionComponent", () => {
       component.writeValue({ uri: "x(?!.*logout)", matchDetection: null });
 
       expect(component.validate()).toBeNull();
-      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookaround");
+      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookahead");
     });
 
     it("does not validate URIs on Default when the default strategy isn't regular expression", () => {

@@ -6745,7 +6745,7 @@
     "message": "Enter a regular expression with no backreferences, such as \\1.",
     "description": "Form error shown when a website URI using the 'regular expression' match detection uses a backreference, which isn't supported."
   },
-  "uriRegexLookaround": {
+  "uriRegexLookahead": {
     "message": "Include only negative lookaheads, such as ^https://(?!admin\\.).",
     "description": "Form error shown when a website URI using the 'regular expression' match detection uses a lookaround other than a negative lookahead right after a fixed start."
   },
@@ -6769,7 +6769,7 @@
     "message": "This regular expression must have no backreferences, such as \\1. It won't be used for autofill until it's updated.",
     "description": "Warning shown when an already-saved website URI using the 'regular expression' match detection uses a backreference, which isn't supported."
   },
-  "uriRegexSavedLookaround": {
+  "uriRegexSavedLookahead": {
     "message": "Only negative lookaheads are allowed, such as ^https://(?!admin\\.). This regular expression won't be used for autofill until it's updated.",
     "description": "Warning shown when an already-saved website URI using the 'regular expression' match detection uses a lookaround other than a negative lookahead right after a fixed start."
   },
