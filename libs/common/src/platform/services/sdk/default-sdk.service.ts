@@ -172,7 +172,7 @@ export class DefaultSdkService implements SdkService {
         // never disposes the client: it lives as long as the user is logged in.
         return this.waitForUser$(userId).pipe(
           switchMap((user) => {
-            const loggedOut$ = this.users$.pipe(filter((users) => users.get(userId) !== user));
+            const loggedOut$ = this.user$(userId).pipe(filter((current) => current !== user));
             return concat(
               defer(() => user.client()),
               NEVER,
@@ -193,11 +193,7 @@ export class DefaultSdkService implements SdkService {
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
         longLived
-          ? this.users$.pipe(
-              map((users) => users.get(userId)),
-              distinctUntilChanged(),
-              switchMap((user) => user?.ready$ ?? of(false)),
-            )
+          ? this.user$(userId).pipe(switchMap((user) => user?.ready$ ?? of(false)))
           : of(true),
       ),
       distinctUntilChanged(),
@@ -230,10 +226,16 @@ export class DefaultSdkService implements SdkService {
       firstValueFrom(this.kdfConfigServiceProvider().getKdfConfig$(userId)),
     ]);
     const email = accounts[userId]?.email;
-    if (email == null || kdfConfig == null) {
-      const missing = email == null ? "email" : "KDF config";
+    if (email == null) {
       const error = new Error(
-        `Failed to unlock the SDK client for user (${userId}): the account has no ${missing}`,
+        `Failed to unlock the SDK client for user (${userId}): the account has no email`,
+      );
+      this.logService.error(error.message);
+      throw error;
+    }
+    if (kdfConfig == null) {
+      const error = new Error(
+        `Failed to unlock the SDK client for user (${userId}): the account has no KDF config`,
       );
       this.logService.error(error.message);
       throw error;
@@ -349,12 +351,20 @@ export class DefaultSdkService implements SdkService {
    * {@link UserNotLoggedInError} if the user has no token, or loses it first.
    */
   private waitForUser$(userId: UserId): Observable<UserClient> {
-    return combineLatest([this.loggedIn$(userId), this.users$]).pipe(
+    return combineLatest([this.loggedIn$(userId), this.user$(userId)]).pipe(
       takeWhile(([loggedIn]) => loggedIn),
-      map(([, users]) => users.get(userId)),
+      map(([, user]) => user),
       filter((user): user is UserClient => user != null),
       take(1),
       throwIfEmpty(() => new UserNotLoggedInError(userId)),
+    );
+  }
+
+  /** The user's current {@link UserClient}, or `undefined` while the user has none. */
+  private user$(userId: UserId): Observable<UserClient | undefined> {
+    return this.users$.pipe(
+      map((users) => users.get(userId)),
+      distinctUntilChanged(),
     );
   }
 
