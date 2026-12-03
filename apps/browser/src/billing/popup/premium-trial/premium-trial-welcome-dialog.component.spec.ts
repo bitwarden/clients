@@ -52,15 +52,47 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   });
 
   it("stacks its two choices at full width, import first", () => {
-    const footer = fixture.debugElement.query(By.css("[bitDialogFooter]")).nativeElement;
-    const buttons = [...footer.querySelectorAll("button")] as HTMLButtonElement[];
+    const actions = byTestId("premium-trial-welcome-actions").nativeElement;
+    const buttons = [...actions.querySelectorAll("button")] as HTMLButtonElement[];
 
-    expect(footer.classList).toContain("tw-flex-col");
+    expect(actions.classList).toContain("tw-flex-col");
     expect(buttons.map((button) => button.getAttribute("data-testid"))).toEqual([
       "premium-trial-welcome-import",
       "premium-trial-welcome-add-item",
     ]);
     buttons.forEach((button) => expect(button.classList).toContain("tw-w-full"));
+  });
+
+  it("puts the illustration above the title, as the first thing in the sheet", () => {
+    const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
+    const title = byTestId("premium-trial-welcome-title").nativeElement;
+
+    expect(illustration.parentElement.firstElementChild).toBe(illustration);
+    expect(
+      illustration.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(title.textContent.trim()).toMatch(/^premiumTrialWelcomeTitle/);
+  });
+
+  it("names the dialog after its title", async () => {
+    // The dialog service wraps the component in the element that has the dialog role.
+    const container = document.createElement("div");
+    container.setAttribute("role", "dialog");
+    document.body.appendChild(container);
+    const wrapped = TestBed.createComponent(PremiumTrialWelcomeDialogComponent);
+    container.appendChild(wrapped.nativeElement);
+    wrapped.detectChanges();
+    await wrapped.whenStable();
+
+    const title = wrapped.debugElement.query(By.css('[data-testid="premium-trial-welcome-title"]'));
+    expect(container.getAttribute("aria-labelledby")).toBe(title.nativeElement.id);
+    container.remove();
+  });
+
+  it("closes with no choice from the close button", () => {
+    byTestId("premium-trial-welcome-close").nativeElement.click();
+
+    expect(dialogRef.close).toHaveBeenCalledWith();
   });
 
   it("closes with the import choice", () => {

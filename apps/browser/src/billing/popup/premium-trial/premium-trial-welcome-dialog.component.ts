@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { CdkTrapFocus } from "@angular/cdk/a11y";
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+} from "@angular/core";
 
 import { PREMIUM_TRIAL_LENGTH_DAYS } from "@bitwarden/angular/billing/components/premium-trial";
 import {
   ButtonModule,
   DialogModule,
+  IconButtonModule,
   DialogRef,
   DialogService,
   SvgModule,
@@ -25,20 +33,51 @@ export type PremiumTrialWelcomeResult =
  * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for 30 days
  * with no card, and offers the two ways to get items into the vault. Its illustration is the
  * static end state of the design's animation, which is not built.
+ *
+ * It draws its own frame instead of using `bit-dialog`, because the design puts a full-width
+ * illustration above the title. That leaves it to name the dialog and place focus itself.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, I18nPipe, SvgModule, TypographyModule],
+  imports: [
+    ButtonModule,
+    CdkTrapFocus,
+    DialogModule,
+    I18nPipe,
+    IconButtonModule,
+    SvgModule,
+    TypographyModule,
+  ],
+  // The same footprint as a bit-dialog: the full width of a narrow window, capped on a wide one.
+  host: { class: "tw-flex tw-w-screen tw-flex-col md:tw-max-w-lg" },
 })
 export class PremiumTrialWelcomeDialogComponent {
   private readonly dialogRef = inject<DialogRef<PremiumTrialWelcomeResult>>(DialogRef);
 
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly titleId = "premium-trial-welcome-title";
   protected readonly trialLengthDays = PREMIUM_TRIAL_LENGTH_DAYS;
   protected readonly vaultIllustration = PremiumTrialWelcomeVault;
 
+  constructor() {
+    // bit-dialog names the dialog after its title; without it, that falls to this component. The
+    // element with the dialog role is the container the dialog service wraps this component in.
+    afterNextRender(() => {
+      this.elementRef.nativeElement
+        .closest('[role="dialog"]')
+        ?.setAttribute("aria-labelledby", this.titleId);
+    });
+  }
+
   static open(dialogService: DialogService) {
     return dialogService.open<PremiumTrialWelcomeResult>(PremiumTrialWelcomeDialogComponent);
+  }
+
+  /** Closing without choosing gives no result. */
+  protected async close(): Promise<void> {
+    await this.dialogRef.close();
   }
 
   protected async importItems(): Promise<void> {
