@@ -8,8 +8,10 @@ Firefox for the extension), the desktop suite drives Electron through `@wdio/ele
 ## Setup
 
 Node 24, as in `.nvmrc`, and `npm ci` at the repo root. WebdriverIO and its packages are
-pinned to 9.x: the stable `@wdio/electron-service` 10.4.1 bundles WebdriverIO 9, and only its
-`11.0.0-next` prerelease supports WebdriverIO 10.
+pinned to the exact versions `@wdio/electron-service` 10.4.1 requires, so a single copy is
+installed. That is WebdriverIO 9: only its `11.0.0-next` prerelease supports WebdriverIO 10.
+Renovate updates only `@wdio/electron-service`; in its PR, move the other pins to the versions
+it requires (`npm view @wdio/electron-service@<version> dependencies`).
 
 WebdriverIO uses the installed Chrome and Firefox, downloading a browser only if none is found, and
 downloads the matching drivers on first use into `WEBDRIVER_CACHE_DIR` or the system temp

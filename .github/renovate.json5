@@ -512,6 +512,16 @@
       matchPackageNames: ["@types/jest", "jest", "ts-jest", "jest-preset-angular"],
     },
     {
+      // Pinned to the exact versions @wdio/electron-service depends on; update by hand when it moves.
+      matchPackageNames: [
+        "!@wdio/electron-service",
+        "@wdio/*",
+        "expect-webdriverio",
+        "webdriverio",
+      ],
+      enabled: false,
+    },
+    {
       // Some electron packages are version coupled
       groupName: "electron",
       matchPackageNames: [
