@@ -4,6 +4,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
@@ -80,10 +81,25 @@ describe("DefaultSendFormService", () => {
       expect(result).toBeUndefined();
     });
 
-    it("surfaces non-abort errors from the API service", async () => {
-      sendApiService.saveView.mockRejectedValue(new Error("network error"));
+    it("surfaces non-abort errors from the API service with translated copy", async () => {
+      const error = new Error("network error");
+      sendApiService.saveView.mockRejectedValue(error);
 
-      await expect(service.submitSendForm()).rejects.toThrow("network error");
+      const result = service.submitSendForm();
+
+      await expect(result).rejects.toThrow("network error");
+      await expect(result).rejects.toMatchObject({
+        userMessageKey: "checkConnectionTryAgainStatus",
+        userTitleKey: "sendNotSaved",
+        cause: error,
+      });
+    });
+
+    it("rethrows server errors unchanged so their message is shown", async () => {
+      const error = new ErrorResponse({ Message: "Send limit reached" }, 400);
+      sendApiService.saveView.mockRejectedValue(error);
+
+      await expect(service.submitSendForm()).rejects.toBe(error);
     });
 
     it("passes an unaborted signal through to the API service on a normal submission", async () => {

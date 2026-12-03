@@ -8050,6 +8050,14 @@
   "checkConnectionTryAgainStatus": {
     "message": "Check your internet connection and try again. If this keeps happening, check status.bitwarden.com."
   },
+  "sendNotSaved": {
+    "message": "Send not saved",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendNotDeleted": {
+    "message": "Send not deleted",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "attachmentNotUploaded": {
     "message": "Attachment not uploaded"
   },
@@ -8058,5 +8066,8 @@
   },
   "fileReadFailed": {
     "message": "Bitwarden couldn't read this file. Make sure it isn't open in another app, then try again."
+  },
+  "importServerUnreachable": {
+    "message": "Nothing was imported. Check your internet connection and try again. If this keeps happening, check status.bitwarden.com."
   }
 }
