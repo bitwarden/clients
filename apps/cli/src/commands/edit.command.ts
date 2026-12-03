@@ -250,7 +250,7 @@ export class EditCommand {
       const folder = await this.folderApiService.save(encFolder, activeUserId);
       const updatedFolder = new Folder(folder);
       const decFolder = await updatedFolder.decrypt(userKey);
-      const res = new FolderResponse(decFolder, true);
+      const res = new FolderResponse(decFolder);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);
@@ -334,7 +334,7 @@ export class EditCommand {
       const serverUsers = response.users.map(
         (u) => new SelectionReadOnly(u.id, u.readOnly, u.hidePasswords, u.manage),
       );
-      const res = new OrganizationCollectionResponse(view, serverGroups, serverUsers, true);
+      const res = new OrganizationCollectionResponse(view, serverGroups, serverUsers);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);

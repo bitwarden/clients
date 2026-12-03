@@ -478,7 +478,7 @@ export class GetCommand extends DownloadCommand {
     if (decFolder == null) {
       return Response.notFound();
     }
-    const res = new FolderResponse(decFolder, true);
+    const res = new FolderResponse(decFolder);
     return Response.success(res);
   }
 
@@ -514,7 +514,7 @@ export class GetCommand extends DownloadCommand {
     if (decCollection == null) {
       return Response.notFound();
     }
-    const res = new CollectionResponse(decCollection, true);
+    const res = new CollectionResponse(decCollection);
     return Response.success(res);
   }
 
@@ -558,7 +558,7 @@ export class GetCommand extends DownloadCommand {
           : response.users.map(
               (g) => new SelectionReadOnly(g.id, g.readOnly, g.hidePasswords, g.manage),
             );
-      const res = new OrganizationCollectionResponse(decCollection, groups, users, true);
+      const res = new OrganizationCollectionResponse(decCollection, groups, users);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);
