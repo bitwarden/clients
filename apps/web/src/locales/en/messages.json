@@ -16015,9 +16015,6 @@
   "sshKeyAlgorithmRSA4096": {
     "message": "RSA 4096-Bit"
   },
-  "premiumAccounts": {
-    "message": "6 premium accounts"
-  },
   "unlimitedSharing": {
     "message": "Unlimited sharing"
   },
@@ -17267,12 +17264,6 @@
   "planDescCustom": {
     "message": "Bitwarden scales with businesses of all sizes to secure passwords and sensitive information. If you're part of a large enterprise, contact sales to request a quote."
   },
-  "familiesUnlimitedCollections": {
-    "message": "Unlimited family collections"
-  },
-  "familiesSharedStorage": {
-    "message": "Shared storage for important family info"
-  },
   "builtInVerificationCodes": {
     "message": "Built-in verification codes"
   },
@@ -17290,6 +17281,12 @@
   },
   "familiesUnlimitedSharingWithMembers": {
     "message": "Unlimited sharing with family members"
+  },
+  "familiesUnlimitedCollections": {
+    "message": "Unlimited family collections"
+  },
+  "familiesSharedStorage": {
+    "message": "Shared storage for important family info"
   },
   "limitedUsersV2": {
     "message": "Up to $COUNT$ members",
