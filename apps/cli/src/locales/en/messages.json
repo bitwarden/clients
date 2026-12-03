@@ -317,5 +317,11 @@
   },
   "cliAccountDataIncomplete": {
     "message": "Your account data on this device is incomplete. Run `bw logout`, then `bw login`, and try again."
+  },
+  "syncFailedAccountChanged": {
+    "message": "Sync failed. Your account changed on another device. Log in again with `bw login`, then run `bw sync`."
+  },
+  "syncFailedServerUnreachable": {
+    "message": "Sync failed. Bitwarden couldn't get your vault from the server. Check your internet connection and server URL (`bw config server`), then try again."
   }
 }

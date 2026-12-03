@@ -39,6 +39,14 @@ export class RestrictedCipherWriteError extends Error {
   }
 }
 
+/** The browser couldn't read the file picked for an attachment (moved, locked or unreadable). */
+export class AttachmentFileReadError extends Error {
+  constructor() {
+    super("Error reading file.");
+    this.name = "AttachmentFileReadError";
+  }
+}
+
 export abstract class CipherService {
   abstract cipherViews$(userId: UserId): Observable<CipherView[]>;
   /**

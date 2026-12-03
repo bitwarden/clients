@@ -16,13 +16,17 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { buildTestOrganization } from "@bitwarden/common/spec";
 import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import {
+  AttachmentFileReadError,
+  CipherService,
+} from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherResponse } from "@bitwarden/common/vault/models/response/cipher.response";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
@@ -293,52 +297,53 @@ describe("CipherAttachmentsComponent", () => {
         });
       });
 
-      it("shows error toast with server message when saveAttachmentWithServer fails", async () => {
-        await waitForInitialization();
-
-        const file = { size: 100 } as File;
-        component.attachmentForm.controls.file.setValue(file);
-
-        const serverError = new Error("Cipher has been modified by another client");
-        saveAttachmentWithServer.mockRejectedValue(serverError);
-
-        await component.submit();
-
-        expect(showToast).toHaveBeenCalledWith({
-          variant: "error",
+      it.each([
+        {
+          description: "a server ErrorResponse from a direct upload",
+          error: new ErrorResponse({ Message: "Cipher has been modified by another client" }, 400),
           message: "Cipher has been modified by another client",
-        });
-      });
-
-      it("shows error toast with fallback message when error has no message property", async () => {
+        },
+        {
+          description: "an SDK error with a server JSON body",
+          error: new Error(
+            '[400 Bad Request] {"message":"Cipher has been modified by another client"}',
+          ),
+          message: "Cipher has been modified by another client",
+        },
+        {
+          description: "an Azure upload failure",
+          error: new Error("Unsuccessful block PUT. Received status 403"),
+          message: "fileUploadFailedTryAgain",
+        },
+        {
+          description: "a string rejection",
+          error: "Network connection failed",
+          message: "fileUploadFailedTryAgain",
+        },
+        {
+          description: "an error with no message",
+          error: { code: "UNKNOWN_ERROR" },
+          message: "fileUploadFailedTryAgain",
+        },
+        {
+          description: "a file read failure",
+          error: new AttachmentFileReadError(),
+          message: "fileReadFailed",
+        },
+      ])("shows a titled toast for $description", async ({ error, message }) => {
         await waitForInitialization();
 
         const file = { size: 100 } as File;
         component.attachmentForm.controls.file.setValue(file);
 
-        saveAttachmentWithServer.mockRejectedValue({ code: "UNKNOWN_ERROR" });
+        saveAttachmentWithServer.mockRejectedValue(error);
 
         await component.submit();
 
         expect(showToast).toHaveBeenCalledWith({
           variant: "error",
-          message: "unexpectedError",
-        });
-      });
-
-      it("shows error toast with string error message", async () => {
-        await waitForInitialization();
-
-        const file = { size: 100 } as File;
-        component.attachmentForm.controls.file.setValue(file);
-
-        saveAttachmentWithServer.mockRejectedValue("Network connection failed");
-
-        await component.submit();
-
-        expect(showToast).toHaveBeenCalledWith({
-          variant: "error",
-          message: "Network connection failed",
+          title: "attachmentNotUploaded",
+          message,
         });
       });
     });
