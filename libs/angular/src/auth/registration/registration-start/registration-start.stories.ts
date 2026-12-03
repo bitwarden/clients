@@ -36,6 +36,11 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
+// FIXME: remove `/apps` import from `/libs`
+// FIXME: remove `src` and fix import
+// eslint-disable-next-line import/no-restricted-paths, no-restricted-imports
+import { PreloadedEnglishI18nModule } from "../../../../../../apps/web/src/app/core/tests";
+
 import { RegistrationStartComponent } from "./registration-start.component";
 
 export default {
@@ -73,6 +78,7 @@ const decorators = (options: {
     applicationConfig({
       providers: [
         importProvidersFrom(BrowserAnimationsModule),
+        importProvidersFrom(PreloadedEnglishI18nModule),
         {
           provide: EnvironmentService,
           useValue: {
