@@ -33,7 +33,8 @@ import { ScheduledTaskNames } from "@bitwarden/common/platform/scheduling";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import type { AccessLeaseView } from "@bitwarden/sdk-internal";
 
@@ -59,6 +60,7 @@ export class PamLeaseRefreshService {
     private organizationService: OrganizationService,
     private accessLeaseSdkService: AccessLeaseSdkService,
     private apiService: ApiService,
+    private cipherService: CipherService,
     private serverNotificationsService: ServerNotificationsService,
     private syncService: SyncService,
     private messageListener: MessageListener,
@@ -143,7 +145,42 @@ export class PamLeaseRefreshService {
           onlyIfHeld: true,
         })),
       ),
+      this.staleCopies$(userId).pipe(
+        map((cipherId): RefreshRequest => ({ refetch: cipherId, onlyIfHeld: true })),
+      ),
     ).pipe(concatMap(({ refetch, onlyIfHeld }) => this.refresh(userId, refetch, onlyIfHeld)));
+  }
+
+  /**
+   * Ids of held copies that fell behind the stored row. The server skips this device's own push, so
+   * a restore, delete, archive or attachment change made here only shows in the stored row. Emits
+   * once per stored state of a cipher, so a copy the server cannot bring level is not re-fetched
+   * in a loop.
+   */
+  private staleCopies$(userId: UserId): Observable<string> {
+    return defer(() => {
+      const requested = new Map<string, string>();
+      return combineLatest([
+        this.cipherService.ciphers$(userId),
+        this.leaseState(userId).state$,
+      ]).pipe(
+        // An array is an ObservableInput, so each stale id emits on its own.
+        concatMap(([stored, state]) =>
+          Object.entries(state?.leases ?? {}).flatMap(([cipherId, entry]) => {
+            const row = stored[cipherId as CipherId];
+            if (row == null || !isBehind(entry.cipher, row)) {
+              return [];
+            }
+            const key = staleKey(row);
+            if (requested.get(cipherId) === key) {
+              return [];
+            }
+            requested.set(cipherId, key);
+            return [cipherId];
+          }),
+        ),
+      );
+    });
   }
 
   /** Backstop alarm at the earliest lease end, which wakes the worker to prune session storage. */
@@ -257,6 +294,23 @@ export class PamLeaseRefreshService {
   private leaseState(userId: UserId) {
     return this.stateProvider.getUser(userId, LEASED_CIPHERS);
   }
+}
+
+/**
+ * Compares parsed revision dates, since the stored row passes through the SDK and the held copy
+ * does not, so the strings can differ in precision. The SDK's local soft delete sets no new
+ * revision date, so deleted and archived states are compared too.
+ */
+function isBehind(held: CipherData, stored: CipherData): boolean {
+  return (
+    Date.parse(stored.revisionDate) > Date.parse(held.revisionDate) ||
+    (stored.deletedDate == null) !== (held.deletedDate == null) ||
+    (stored.archivedDate == null) !== (held.archivedDate == null)
+  );
+}
+
+function staleKey(stored: CipherData): string {
+  return [stored.revisionDate, stored.deletedDate != null, stored.archivedDate != null].join("|");
 }
 
 function unlockedUserIds(statuses: Record<UserId, AuthenticationStatus>): UserId[] {
