@@ -10,6 +10,7 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { ToastService } from "@bitwarden/components";
 import { UserId } from "@bitwarden/user-core";
@@ -152,6 +153,20 @@ describe("KeyRotationDialogService", () => {
       expect(mockToastService.showToast).not.toHaveBeenCalled();
       expect(mockLogoutService.logout).not.toHaveBeenCalled();
       expect(result).toBe(false);
+    });
+
+    it("throws a UserFacingError when the Key Connector URL is missing", async () => {
+      mockUserDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(
+        of({} as UserDecryptionOptions),
+      );
+
+      const result = sut.rotateKeysForKeyConnector(mockUserId);
+
+      await expect(result).rejects.toThrow(UserFacingError);
+      await expect(result).rejects.toMatchObject({
+        message: "Key Connector URL not found in user decryption options",
+        userMessageKey: "logOutLogInTryAgain",
+      });
     });
   });
 
