@@ -343,6 +343,30 @@ describe("PamLeaseRefreshService", () => {
         expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(2);
       });
 
+      it("re-fetches every copy that fell behind with one lease read", async () => {
+        const entries = ["first", "second"].map((cipherId) => {
+          const entry = leaseEntry(cipherId);
+          Object.assign(entry.cipher, { revisionDate: at(-60_000) });
+          return entry;
+        });
+        await seedLeases(stateProvider, userId, entries);
+        accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("first"), lease("second")]);
+        subscription = service.start();
+        await awaitAsync();
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+
+        storedCiphers$.next({
+          ["first" as CipherId]: row("first", { revisionDate: at(0) }),
+          ["second" as CipherId]: row("second", { revisionDate: at(0) }),
+        });
+        await awaitAsync();
+
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(2);
+        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(2);
+        expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("first");
+        expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("second");
+      });
+
       it("ignores a row it holds no copy of", async () => {
         await holdKept();
 

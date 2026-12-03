@@ -41,7 +41,7 @@ import type { AccessLeaseView } from "@bitwarden/sdk-internal";
 import { PAM_REFRESH_LEASES } from "../lease-messages";
 import { LEASED_CIPHERS, LeasedCipherEntry, liveLeasedCiphers } from "../leased-cipher.state";
 
-type RefreshRequest = { refetch?: string; onlyIfHeld?: boolean };
+type RefreshRequest = { refetch?: readonly string[]; onlyIfHeld?: boolean };
 
 /** One more try after a failed lease list, so a revocation push is not lost to it. */
 const LIST_RETRY_MS = 30_000;
@@ -87,12 +87,16 @@ export class PamLeaseRefreshService {
 
   /**
    * Re-reads the user's leases and stores a full copy of each newly leased cipher. `refetch` also
-   * re-fetches that cipher's copy; with `onlyIfHeld`, nothing happens when no copy is held.
+   * re-fetches those ciphers' copies; with `onlyIfHeld`, nothing happens when none of them is held.
    */
-  async refresh(userId: UserId, refetch?: string, onlyIfHeld = false): Promise<void> {
+  async refresh(
+    userId: UserId,
+    refetch: readonly string[] = [],
+    onlyIfHeld = false,
+  ): Promise<void> {
     try {
       const stored = (await firstValueFrom(this.leaseState(userId).state$))?.leases ?? {};
-      if (onlyIfHeld && refetch != null && !(refetch in stored)) {
+      if (onlyIfHeld && refetch.length > 0 && !refetch.some((cipherId) => cipherId in stored)) {
         return;
       }
       const leases = (await this.allowed(userId))
@@ -135,37 +139,36 @@ export class PamLeaseRefreshService {
       ).pipe(map((): RefreshRequest => ({}))),
       this.messageListener.messages$(PAM_REFRESH_LEASES).pipe(
         filter((msg) => msg.userId === userId),
-        map((msg): RefreshRequest => ({ refetch: msg.cipherId })),
+        map((msg): RefreshRequest => ({ refetch: msg.cipherId == null ? [] : [msg.cipherId] })),
       ),
       // Core sync keeps the restricted row (PAM-318), so an edit never reaches the held copy.
       notifications$.pipe(
         filter((n) => n.type === NotificationType.SyncCipherUpdate),
         map((n): RefreshRequest => ({
-          refetch: (n.payload as SyncCipherNotification).id,
+          refetch: [(n.payload as SyncCipherNotification).id],
           onlyIfHeld: true,
         })),
       ),
       this.staleCopies$(userId).pipe(
-        map((cipherId): RefreshRequest => ({ refetch: cipherId, onlyIfHeld: true })),
+        map((cipherIds): RefreshRequest => ({ refetch: cipherIds, onlyIfHeld: true })),
       ),
     ).pipe(concatMap(({ refetch, onlyIfHeld }) => this.refresh(userId, refetch, onlyIfHeld)));
   }
 
   /**
-   * Ids of held copies that fell behind the stored row. The server skips this device's own push, so
-   * a restore, delete, archive or attachment change made here only shows in the stored row. Emits
-   * once per stored state of a cipher, so a copy the server cannot bring level is not re-fetched
-   * in a loop.
+   * Ids of held copies that fell behind the stored row, together, so one lease read serves them
+   * all. The server skips this device's own push, so a restore, delete, archive or attachment
+   * change made here only shows in the stored row. Names a cipher once per stored state, so a copy
+   * the server cannot bring level is not re-fetched in a loop.
    */
-  private staleCopies$(userId: UserId): Observable<string> {
+  private staleCopies$(userId: UserId): Observable<string[]> {
     return defer(() => {
       const requested = new Map<string, string>();
       return combineLatest([
         this.cipherService.ciphers$(userId),
         this.leaseState(userId).state$,
       ]).pipe(
-        // An array is an ObservableInput, so each stale id emits on its own.
-        concatMap(([stored, state]) =>
+        map(([stored, state]) =>
           Object.entries(state?.leases ?? {}).flatMap(([cipherId, entry]) => {
             const row = stored[cipherId as CipherId];
             if (row == null || !isBehind(entry.cipher, row)) {
@@ -179,6 +182,7 @@ export class PamLeaseRefreshService {
             return [cipherId];
           }),
         ),
+        filter((cipherIds) => cipherIds.length > 0),
       );
     });
   }
@@ -225,7 +229,7 @@ export class PamLeaseRefreshService {
   private async reconcile(
     userId: UserId,
     stored: Record<string, LeasedCipherEntry>,
-    refetch?: string,
+    refetch: readonly string[],
   ): Promise<Record<string, LeasedCipherEntry>> {
     let leases: AccessLeaseView[];
     try {
@@ -248,7 +252,7 @@ export class PamLeaseRefreshService {
           const leaseId = uuidAsString(lease.id);
           const held = stored[cipherId];
           if (
-            cipherId !== refetch &&
+            !refetch.includes(cipherId) &&
             held?.leaseId === leaseId &&
             held.notAfter === lease.notAfter
           ) {
