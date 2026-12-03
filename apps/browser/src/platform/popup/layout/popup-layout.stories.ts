@@ -1002,6 +1002,7 @@ export default {
         ChipActionComponent,
         VaultLoadingSkeletonComponent,
         SvgComponent,
+        I18nPipe,
       ],
       providers: [
         popupLayoutI18nProvider,
