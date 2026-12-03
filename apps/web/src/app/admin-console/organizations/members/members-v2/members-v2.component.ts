@@ -321,6 +321,15 @@ export class MembersV2Component {
   );
 
   /**
+   * The Groups or Collections filter has nothing to offer when the organization has none, so the
+   * chip is disabled rather than opening onto an empty menu. Waits for the first load, so the chip
+   * doesn't read as empty while options are still loading.
+   */
+  protected readonly hasNoAccessOptions = computed(
+    () => this.firstLoaded() && this.accessOptions().length === 0,
+  );
+
+  /**
    * Each member's groups, or collections without groups, as action chips sorted by name. Built
    * once per load, so chip groups don't remeasure.
    */

@@ -71,7 +71,13 @@
     <!-- Options are IDs, so groups or collections sharing a name stay separate. The menu adds its
          own search past 10 options. -->
     @if (organization?.useGroups) {
-      <bit-filter-menu key="access" [placeholderText]="'groups' | i18n" multiple>
+      <bit-filter-menu
+        key="access"
+        [placeholderText]="'groups' | i18n"
+        multiple
+        [disabled]="hasNoAccessOptions()"
+        [disabledTooltip]="'addGroupsToUseThisFilter' | i18n"
+      >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
         }
@@ -81,6 +87,10 @@
         key="access"
         [placeholderText]="'collections' | vfo1I18n: 'sharedFolders'"
         multiple
+        [disabled]="hasNoAccessOptions()"
+        [disabledTooltip]="
+          'addCollectionsToUseThisFilter' | vfo1I18n: 'addSharedFoldersToUseThisFilter'
+        "
       >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
