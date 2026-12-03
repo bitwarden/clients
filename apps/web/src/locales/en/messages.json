@@ -22213,5 +22213,11 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
   }
 }

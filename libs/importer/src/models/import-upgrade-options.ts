@@ -73,7 +73,7 @@ export const importUpgradeOptionsById = deepFreeze({
     isBrowser: false,
     acceptedFileTypes: ["1pux", "json", "1pif", "csv"],
     pasteFormats: ["json", "1pif", "csv"],
-    hasDirectImporter: false,
+    hasDirectImporter: true,
     loaders: [Loader.file],
     sourceName: "1Password",
     instructionLink: "https://bitwarden.com/help/import-from-1password/",

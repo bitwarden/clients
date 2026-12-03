@@ -6,8 +6,11 @@ import {
   ImportDestinationComponent,
   ImportUpgradeProviders,
   importTypeFromRoute,
+  OnePasswordSsoBrowser,
 } from "@bitwarden/importer-ui";
+import { safeProvider } from "@bitwarden/ui-common";
 
+import { BrowserOnePasswordSsoBrowser } from "./browser-onepassword-sso-browser";
 import {
   IMPORT_CONFIRMATION_ROUTE_PATH,
   ImportConfirmationStateService,
@@ -17,7 +20,14 @@ import {
   templateUrl: "import-destination-browser.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ImportDestinationComponent],
-  providers: [...ImportUpgradeProviders],
+  providers: [
+    ...ImportUpgradeProviders,
+    safeProvider({
+      provide: OnePasswordSsoBrowser,
+      useClass: BrowserOnePasswordSsoBrowser,
+      deps: [],
+    }),
+  ],
 })
 export class ImportDestinationBrowserComponent {
   private readonly route = inject(ActivatedRoute);

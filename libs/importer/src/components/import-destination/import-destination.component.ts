@@ -8,6 +8,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -30,7 +31,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
+import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import {
@@ -76,7 +77,16 @@ import {
 } from "../../services";
 import { ImportErrorDialogComponent } from "../dialog";
 import { errorName } from "../error-name";
-import { ImportOutcomePresenter } from "../import-confirmation/import-outcome-presenter";
+import {
+  ImportOutcomeContext,
+  ImportOutcomePresenter,
+} from "../import-confirmation/import-outcome-presenter";
+import { OnePasswordInlineAuthUi } from "../import-controls/direct/onepassword/onepassword-inline-auth-ui";
+import {
+  OnePasswordDirectImportRunner,
+  ReturnedToOnePasswordStep,
+} from "../import-controls/direct/onepassword-direct-import-runner";
+import { ImportOnePasswordPromptComponent } from "../import-controls/import-onepassword-prompt.component";
 import { FinishedImportOutcome } from "../import-controls/import-outcome";
 import { KdbxFailure, kdbxFailureFor } from "../import-controls/kdbx-failure";
 import { presentImportOutcome } from "../import-controls/present-import-outcome";
@@ -89,7 +99,8 @@ class ReturnedToFileStep extends Error {}
 /** What an import runs on: parsed items to write, or an SDK import that parses as it writes. */
 type PreparedImport =
   | { kind: "items"; items: ImportResult }
-  | { kind: "sdk"; staged: Extract<StagedImport, { kind: "sdk" }> };
+  | { kind: "sdk"; staged: Extract<StagedImport, { kind: "sdk" }> }
+  | { kind: "onepassword"; staged: Extract<StagedImport, { kind: "onepassword" }> };
 
 const RESTRICTED_TYPE_KEYS: Record<CipherType, string> = {
   [CipherType.Login]: "importRestrictedTypeLogin",
@@ -122,6 +133,7 @@ const POLICY_HELP_URL = "https://bitwarden.com/help/policies/#manage-item-types"
     FormFieldModule,
     I18nPipe,
     IconTileComponent,
+    ImportOnePasswordPromptComponent,
     ImportProgressComponent,
     LinkModule,
     RadioButtonModule,
@@ -131,6 +143,9 @@ const POLICY_HELP_URL = "https://bitwarden.com/help/policies/#manage-item-types"
     SpinnerComponent,
     TypographyModule,
   ],
+  // Scoped to the component: the runner injects ImportUpgradeServiceAbstraction, which the host
+  // components provide, and the prompt UI holds per-import state.
+  providers: [OnePasswordDirectImportRunner, OnePasswordInlineAuthUi],
 })
 export class ImportDestinationComponent {
   private readonly i18nService = inject(I18nService);
@@ -145,6 +160,8 @@ export class ImportDestinationComponent {
   private readonly stagingService = inject(ImportStagingServiceAbstraction);
   private readonly importService = inject(ImportUpgradeServiceAbstraction);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly onePasswordUi = inject(OnePasswordInlineAuthUi);
 
   /** Where an organization import was started from, so its result dialog can lead back there. */
   readonly returnTo = input<string | undefined>(undefined);
@@ -296,6 +313,9 @@ export class ImportDestinationComponent {
   });
 
   protected readonly importLabel = computed(() => {
+    if (this.onePasswordPrompt() != null) {
+      return this.i18nService.t("continue");
+    }
     if (this.typeCounts == null) {
       return this.i18nService.t("importVerb");
     }
@@ -315,12 +335,39 @@ export class ImportDestinationComponent {
   );
 
   protected readonly importDisabled = computed(
-    () => this.state().status !== "ready" || this.options().length === 0 || !this.hasStagedItems(),
+    () =>
+      this.state().status !== "ready" ||
+      this.options().length === 0 ||
+      !this.hasStagedItems() ||
+      this.onePasswordUi.waiting() ||
+      this.importWaiting(),
+  );
+
+  /** An import is running or its result is being shown, and no prompt is waiting for an answer.
+   *  A 1Password import doesn't hold the form, so without this a second press would start it again. */
+  private readonly importWaiting = computed(
+    () => this.importing() && this.onePasswordPrompt() == null,
+  );
+
+  /** The 1Password prompt waiting for the user, shown in place of the location form. */
+  protected readonly onePasswordPrompt = computed(() => {
+    const stage = this.onePasswordUi.stage();
+    return stage.kind === "code" || stage.kind === "ssoLogin" || stage.kind === "ssoCode"
+      ? stage
+      : undefined;
+  });
+
+  /** A running 1Password import can't be cancelled until it asks for something. */
+  protected readonly backDisabled = computed(
+    () => this.onePasswordUi.importing() || this.importWaiting(),
   );
 
   constructor() {
     // Drop everything staged, however this screen is left.
-    inject(DestroyRef).onDestroy(() => this.stagingService.clear());
+    inject(DestroyRef).onDestroy(() => {
+      this.onePasswordUi.leave();
+      this.stagingService.clear();
+    });
 
     // The vault the import was started from is selected once, when the cards are first known. Past
     // that, and without one, the first card is selected by default, and again if the list no longer
@@ -442,11 +489,19 @@ export class ImportDestinationComponent {
   }
 
   protected onBack(): void {
+    this.onePasswordUi.leave();
     this.stagingService.clear();
     this.back.emit();
   }
 
   protected readonly submit = async (): Promise<void> => {
+    // Import answers the prompt of a running 1Password import, and a second press can't start
+    // another one.
+    if (this.onePasswordUi.loginActive()) {
+      this.onePasswordUi.answer();
+      return;
+    }
+
     const option = this.selectedOption();
     const staged = this.stagingService.current();
     if (option == null || staged == null || this.importDisabled()) {
@@ -476,6 +531,7 @@ export class ImportDestinationComponent {
       !option.allowsUnassignedItems &&
       sharedFolder == null &&
       (prepared.kind === "sdk" ||
+        prepared.kind === "onepassword" ||
         (await this.destinationService.hasUnassignedItems(prepared.items, option.organizationId)))
     ) {
       this.requireSharedFolder();
@@ -512,18 +568,43 @@ export class ImportDestinationComponent {
       return;
     }
 
+    const finished = this.importAndContinue(
+      prepared,
+      staged,
+      option.organizationId,
+      target,
+      option.allowsUnassignedItems ?? false,
+      userId,
+      returnDestination,
+    );
+    // A 1Password import asks for codes while it runs, so the form can't wait on it.
+    if (prepared.kind === "onepassword") {
+      void finished.catch((error) => this.logService.error("Import failed:", errorName(error)));
+      return;
+    }
+    await finished;
+  };
+
+  private async importAndContinue(
+    prepared: PreparedImport,
+    staged: StagedImport,
+    organizationId: OrganizationId | undefined,
+    target: CollectionView | undefined,
+    canAccessImportExport: boolean,
+    userId: UserId,
+    returnDestination: ImportOutcomeContext["returnDestination"],
+  ): Promise<void> {
     this.importing.set(true);
     try {
-      let outcome: FinishedImportOutcome;
+      let outcome: FinishedImportOutcome | undefined;
       try {
-        outcome = await this.runImport(
-          prepared,
-          option.organizationId,
-          target,
-          option.allowsUnassignedItems ?? false,
-        );
+        outcome = await this.runImport(prepared, organizationId, target, canAccessImportExport);
       } catch (error) {
         this.reportFailure(error);
+        return;
+      }
+      // Nothing was imported and the reason is shown: the user stays here to try again.
+      if (outcome == null) {
         return;
       }
 
@@ -537,7 +618,7 @@ export class ImportDestinationComponent {
         },
         {
           userId,
-          file: staged.kind === "parsed" ? undefined : staged.importedFile,
+          file: staged.kind === "file" || staged.kind === "sdk" ? staged.importedFile : undefined,
           returnDestination,
         },
       );
@@ -546,7 +627,7 @@ export class ImportDestinationComponent {
     }
     this.stagingService.clear();
     this.continue.emit();
-  };
+  }
 
   private stagedTypeCounts(): ItemTypeCounts | undefined {
     const staged = this.stagingService.current();
@@ -600,7 +681,7 @@ export class ImportDestinationComponent {
   }
 
   private reportFailure(error: unknown): void {
-    if (error instanceof ReturnedToFileStep) {
+    if (error instanceof ReturnedToFileStep || error instanceof ReturnedToOnePasswordStep) {
       return;
     }
     // Shown as toasts, as in credential parsing. A mismatch comes only from the encrypted Bitwarden
@@ -662,15 +743,35 @@ export class ImportDestinationComponent {
       }
       case "sdk":
         return { kind: "sdk", staged };
+      case "onepassword":
+        return { kind: "onepassword", staged };
     }
   }
 
+  // `undefined`: nothing was imported and the reason is shown, so the user stays on this step.
   private async runImport(
     prepared: PreparedImport,
     organizationId: OrganizationId | undefined,
     target: CollectionView | undefined,
     canAccessImportExport: boolean,
-  ): Promise<FinishedImportOutcome> {
+  ): Promise<FinishedImportOutcome | undefined> {
+    if (prepared.kind === "onepassword") {
+      const session = this.onePasswordUi.begin();
+      try {
+        return await this.injector
+          .get(OnePasswordDirectImportRunner)
+          .runStaged(prepared.staged, organizationId, target, canAccessImportExport);
+      } catch (error) {
+        // The account was handed back to the step that collects it.
+        if (error instanceof ReturnedToOnePasswordStep) {
+          this.onBack();
+        }
+        throw error;
+      } finally {
+        this.onePasswordUi.end(session);
+      }
+    }
+
     if (prepared.kind === "items") {
       const result = await this.importService.importImportResult(
         prepared.items,

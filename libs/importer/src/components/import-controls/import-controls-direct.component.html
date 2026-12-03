@@ -49,7 +49,7 @@
     </div>
   </div>
 } @else {
-  @if (importType() === "keeper" || isLastPass()) {
+  @if (importType() === "keeper" || isLastPass() || importType() === "1password") {
     <div class="tw-flex tw-items-center tw-gap-4 tw-mb-4">
       @if (vendorIcon(); as icon) {
         <bit-svg [content]="icon" class="tw-size-12" />
@@ -92,6 +92,15 @@
       </div>
       @if (lastPassScreen().kind !== "idle") {
         <importer-controls-lastpass-login [stage]="lastPassScreen()" />
+      }
+    }
+    @case ("1password") {
+      <!-- Hidden, not removed: re-binding its inputs would clear a login error set on a field. -->
+      <div [hidden]="onePasswordScreen().kind !== 'idle'">
+        <importer-controls-onepassword-credentials [form]="form()" />
+      </div>
+      @if (onePasswordScreen().kind !== "idle") {
+        <importer-controls-onepassword-login [stage]="onePasswordScreen()" />
       }
     }
   }

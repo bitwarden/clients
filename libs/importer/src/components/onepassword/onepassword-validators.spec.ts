@@ -1,6 +1,31 @@
 import { FormControl } from "@angular/forms";
 
-import { subdomainWithMessage, trimmedEmailWithMessage } from "./onepassword-validators";
+import {
+  secretKeyWithMessage,
+  subdomainWithMessage,
+  trimmedEmailWithMessage,
+} from "./onepassword-validators";
+
+describe("secretKeyWithMessage", () => {
+  const validate = (value: string) => secretKeyWithMessage("bad key")(new FormControl(value));
+
+  it.each([
+    "A3-AAAAAA-AAAAAAAAAAAAAAAAAAAAAAAAAA",
+    " a3-aaaaaa-aaaaaaaaaaaaaaaaaaaaaaaaaa ",
+    "A3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "",
+  ])("accepts %j", (value) => {
+    expect(validate(value)).toBeNull();
+  });
+
+  it.each([
+    "A3-AAAAAA-AAAAAAAAAAAAAAAAAAAAAAAAA",
+    "A4-AAAAAA-AAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "not a secret key",
+  ])("refuses %j", (value) => {
+    expect(validate(value)).toEqual({ secretKey: { message: "bad key" } });
+  });
+});
 
 describe("trimmedEmailWithMessage", () => {
   const validate = (value: string) => trimmedEmailWithMessage("bad email")(new FormControl(value));

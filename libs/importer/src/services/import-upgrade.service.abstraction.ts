@@ -28,5 +28,8 @@ export abstract class ImportUpgradeServiceAbstraction {
   ) => Importer | null;
   abstract sdkErrorMessageKey: ImportServiceAbstraction["sdkErrorMessageKey"];
   abstract importWithSdk: ImportServiceAbstraction["importWithSdk"];
+  abstract importOnePassword: ImportServiceAbstraction["importOnePassword"];
+  abstract importOnePasswordSso: ImportServiceAbstraction["importOnePasswordSso"];
+  abstract onePasswordSignInMethods: ImportServiceAbstraction["onePasswordSignInMethods"];
   abstract importImportResult: ImportServiceAbstraction["importImportResult"];
 }

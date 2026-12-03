@@ -4156,6 +4156,237 @@ describe("ImportControlsComponent", () => {
     });
   });
 
+  describe("1Password direct import", () => {
+    const flush = () => new Promise((resolve) => setTimeout(resolve));
+    const imported = {
+      imported: { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 },
+      skipped_vaults: [] as never[],
+      skipped_items: [] as never[],
+    };
+    const account = { email: "user@example.com", subdomain: "acme", domain: "Global" } as const;
+    const controls = () => component().formGroup.controls;
+
+    beforeEach(() => {
+      const original = importService.getImportOption.getMockImplementation();
+      importService.getImportOption.mockImplementation((id) =>
+        id === "1password"
+          ? buildOption({
+              id: "1password",
+              name: "1Password",
+              acceptedFileTypes: ["1pux", "json", "1pif", "csv"],
+              pasteFormats: ["json", "1pif", "csv"],
+              hasDirectImporter: true,
+            })
+          : original?.(id),
+      );
+      importService.onePasswordSignInMethods.mockResolvedValue({ password: true, sso: false });
+    });
+
+    const fillAccount = () => {
+      controls().onePasswordEmail.setValue(account.email);
+      controls().onePasswordSignInAddress.setValue(account.subdomain);
+    };
+
+    /** Presses Continue on the account details and waits for the Secret Key and password screen. */
+    const reachCredentials = async () => {
+      component().continueFromIntro();
+      fixture.detectChanges();
+      fillAccount();
+      await component().submit();
+      await flush();
+      fixture.detectChanges();
+    };
+
+    it("goes direct by default on the desktop app, but not on the web vault", async () => {
+      await setup("1password", ClientType.Desktop);
+      expect(component().primaryMode()).toBe("direct");
+      TestBed.resetTestingModule();
+
+      await setup("1password", ClientType.Web);
+      expect(component().primaryMode()).toBe("manual");
+    });
+
+    it("enables the account fields only on the credentials sub-step, with the domain on 1password.com", async () => {
+      await setup("1password", ClientType.Desktop);
+      expect(controls().onePasswordEmail.disabled).toBe(true);
+
+      component().continueFromIntro();
+      fixture.detectChanges();
+
+      expect(controls().onePasswordEmail.disabled).toBe(false);
+      expect(controls().onePasswordSignInAddress.disabled).toBe(false);
+      expect(controls().onePasswordDomain.value).toBe("Global");
+      expect(controls().keeperEmail.disabled).toBe(true);
+      expect(controls().lastPassEmail.disabled).toBe(true);
+      expect(byId("importer-controls_input_onepassword-email")).toBeTruthy();
+      expect(byId("importer-controls_input_onepassword-sign-in-address")).toBeTruthy();
+      expect(byId("importer-controls_select_onepassword-domain")).toBeTruthy();
+    });
+
+    it("shows a required error on the email and the sign-in address, and goes no further", async () => {
+      await setup("1password", ClientType.Desktop);
+      component().continueFromIntro();
+      fixture.detectChanges();
+
+      await component().submit();
+
+      expect(controls().onePasswordEmail.errors).toMatchObject({
+        requiredWithMessage: { message: "emailIsRequired" },
+      });
+      expect(controls().onePasswordSignInAddress.errors).toMatchObject({
+        requiredWithMessage: { message: "signInAddressIsRequired" },
+      });
+      expect(importService.onePasswordSignInMethods).not.toHaveBeenCalled();
+    });
+
+    it("asks for a valid email and sign-in address", async () => {
+      await setup("1password", ClientType.Desktop);
+      component().continueFromIntro();
+      fixture.detectChanges();
+
+      controls().onePasswordEmail.setValue("user@");
+      controls().onePasswordSignInAddress.setValue("acme.1password.com");
+
+      expect(controls().onePasswordEmail.errors).toMatchObject({
+        trimmedEmail: { message: "enterValidEmailAddress" },
+      });
+      expect(controls().onePasswordSignInAddress.errors).toMatchObject({
+        subdomain: { message: "enterValidSignInAddress" },
+      });
+    });
+
+    it("shows the Secret Key and password screen once 1Password says the account signs in with them", async () => {
+      await setup("1password", ClientType.Desktop);
+
+      await reachCredentials();
+
+      expect(component().onePasswordUi.screen().kind).toBe("credentials");
+      expect(byId("importer-controls_input_onepassword-secret-key")).toBeTruthy();
+      expect(byId("importer-controls_input_onepassword-password")).toBeTruthy();
+      expect(importService.importOnePassword).not.toHaveBeenCalled();
+    });
+
+    it("imports at once with no location step, then syncs and continues", async () => {
+      await setup("1password", ClientType.Desktop);
+      importService.importOnePassword.mockResolvedValue(imported as any);
+      const continueSpy = jest.fn();
+      component().continue.subscribe(continueSpy);
+      await reachCredentials();
+
+      component().onePasswordUi.submitCredentials({ secretKey: "A3-KEY", password: "pw" });
+      await component().onePasswordLogin();
+
+      expect(importService.importOnePassword).toHaveBeenCalledWith(
+        expect.objectContaining({
+          credentials: expect.objectContaining({ account_key: "A3-KEY", password: "pw" }),
+        }),
+        undefined,
+        undefined,
+        false,
+      );
+      expect(syncService.fullSync).toHaveBeenCalled();
+      expect(continueSpy).toHaveBeenCalledTimes(1);
+      expect(stagingService.current()).toBeUndefined();
+    });
+
+    it("stages the account for the location step instead of importing when there is one", async () => {
+      destinationService = destinationsEmitting({
+        options: [
+          { id: "myVault", kind: "myVault", sharedFolders: [], restrictions: [], removedTypes: [] },
+        ],
+        hasStep: true,
+      });
+      await setup("1password", ClientType.Desktop);
+      const continueSpy = jest.fn();
+      component().continue.subscribe(continueSpy);
+      await reachCredentials();
+
+      component().onePasswordUi.submitCredentials({ secretKey: "A3-KEY", password: "pw" });
+      await component().onePasswordLogin();
+
+      expect(importService.importOnePassword).not.toHaveBeenCalled();
+      expect(stagingService.current()).toEqual({
+        kind: "onepassword",
+        account,
+        signIn: { method: "password", secretKey: "A3-KEY", password: "pw" },
+      });
+      expect(syncService.fullSync).not.toHaveBeenCalled();
+      expect(continueSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("starts step 2 over on Back from the login screens, as Keeper and LastPass do", async () => {
+      await setup("1password", ClientType.Desktop);
+      await reachCredentials();
+      const backSpy = jest.fn();
+      component().back.subscribe(backSpy);
+
+      component().onBack();
+      fixture.detectChanges();
+
+      expect(component().directStep()).toBe("intro");
+      expect(component().onePasswordUi.loginActive()).toBe(false);
+      expect(controls().onePasswordEmail.value).toBe("");
+      expect(backSpy).not.toHaveBeenCalled();
+    });
+
+    it("leaves step 2 on Back from its first page", async () => {
+      await setup("1password", ClientType.Desktop);
+      const backSpy = jest.fn();
+      component().back.subscribe(backSpy);
+
+      component().onBack();
+
+      expect(backSpy).toHaveBeenCalledTimes(1);
+    });
+
+    describe("after the location step hands the account back", () => {
+      it("shows the Secret Key and password screen again, with the Secret Key kept and the refusal marked", async () => {
+        stagingService.returnToOnePasswordStep({
+          account,
+          error: {
+            screen: "credentials",
+            secretKey: "A3-KEPT",
+            rejection: { field: "secretKey", message: "enterValidSecretKey" },
+          },
+        });
+
+        await setup("1password", ClientType.Desktop);
+        await flush();
+        fixture.detectChanges();
+
+        expect(component().directStep()).toBe("credentials");
+        expect(controls().onePasswordEmail.value).toBe(account.email);
+        expect(controls().onePasswordSignInAddress.value).toBe(account.subdomain);
+        expect(component().onePasswordUi.stage()).toEqual({
+          kind: "credentials",
+          secretKey: "A3-KEPT",
+          rejection: { field: "secretKey", message: "enterValidSecretKey" },
+        });
+        expect(importService.onePasswordSignInMethods).not.toHaveBeenCalled();
+        expect(stagingService.takeOnePasswordStepReturn()).toBeUndefined();
+      });
+
+      it("marks the account field 1Password refused, with its values kept", async () => {
+        stagingService.returnToOnePasswordStep({
+          account,
+          error: { screen: "account", field: "signInAddress", message: "enterValidSignInAddress" },
+        });
+
+        await setup("1password", ClientType.Desktop);
+        await flush();
+        fixture.detectChanges();
+
+        expect(component().directStep()).toBe("credentials");
+        expect(controls().onePasswordSignInAddress.value).toBe(account.subdomain);
+        expect(controls().onePasswordSignInAddress.errors).toEqual({
+          errors: { message: "enterValidSignInAddress" },
+        });
+        expect(controls().onePasswordSignInAddress.touched).toBe(true);
+        expect(component().onePasswordUi.loginActive()).toBe(false);
+      });
+    });
+  });
+
   describe("with location selection", () => {
     const withStep: ImportDestinations = {
       options: [

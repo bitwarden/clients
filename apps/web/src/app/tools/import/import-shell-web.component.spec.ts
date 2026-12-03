@@ -12,6 +12,8 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import {
   ImportDestinationServiceAbstraction,
@@ -80,6 +82,8 @@ describe("ImportShellWebComponent when only the organization in the URL changes"
         { provide: RestrictedItemTypesService, useValue: mock<RestrictedItemTypesService>() },
         { provide: AccountService, useValue: mock<AccountService>({ activeAccount$: of(null) }) },
         { provide: I18nService, useValue: mock<I18nService>({ t: (key: string) => key }) },
+        { provide: SyncService, useValue: mock<SyncService>() },
+        { provide: LogService, useValue: mock<LogService>() },
       ],
     }).overrideComponent(ImportShellContentWebComponent, {
       // The real router outlet and the real providers; only the chrome around them is stubbed.
