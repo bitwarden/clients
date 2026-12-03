@@ -314,5 +314,8 @@
   },
   "tooManyAttemptsDesc": {
     "message": "Wait a few minutes, then try again."
+  },
+  "cliAccountDataIncomplete": {
+    "message": "Your account data on this device is incomplete. Run `bw logout`, then `bw login`, and try again."
   }
 }

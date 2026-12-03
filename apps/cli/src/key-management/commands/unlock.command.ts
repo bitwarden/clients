@@ -14,7 +14,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { BiometricsStatus } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PureCrypto, isCryptoError, isEncryptionSettingsError } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { Response } from "../../models/response";
@@ -76,7 +76,12 @@ export class UnlockCommand {
     try {
       await this.unlockService.unlockWithMasterPassword(userId, password);
     } catch (e) {
-      return Response.error(e.message);
+      this.logService.debug(`Unlock with master password failed: ${e?.message ?? e}`);
+      return Response.error(
+        this.i18nService.t(
+          isWrongMasterPasswordError(e) ? "invalidMasterPassword" : "cliAccountDataIncomplete",
+        ),
+      );
     }
 
     if (conversionRequired) {
@@ -160,4 +165,9 @@ class Options {
     this.passwordEnv = passedOptions?.passwordenv || passedOptions?.passwordEnv;
     this.passwordFile = passedOptions?.passwordfile || passedOptions?.passwordFile;
   }
+}
+
+/** The SDK reports a master password that can't decrypt the user key as a crypto error. */
+function isWrongMasterPasswordError(e: unknown): boolean {
+  return isCryptoError(e) || (isEncryptionSettingsError(e) && e.variant === "Crypto");
 }

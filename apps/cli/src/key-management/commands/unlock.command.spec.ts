@@ -15,7 +15,12 @@ import { BiometricsStatus } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { CsprngArray } from "@bitwarden/legacy-crypto";
 import { ConsoleLogService } from "@bitwarden/logging";
-import { PureCrypto, SymmetricKey } from "@bitwarden/sdk-internal";
+import {
+  PureCrypto,
+  SymmetricKey,
+  isCryptoError,
+  isEncryptionSettingsError,
+} from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 import { UserId } from "@bitwarden/user-core";
 
@@ -26,6 +31,12 @@ import { CliBiometricsService } from "../cli-biometrics-service";
 import { ConvertToKeyConnectorCommand } from "../convert-to-key-connector.command";
 
 import { UnlockCommand } from "./unlock.command";
+
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isCryptoError: jest.fn().mockReturnValue(false),
+  isEncryptionSettingsError: jest.fn().mockReturnValue(false),
+}));
 
 describe("UnlockCommand", () => {
   let command: UnlockCommand;
@@ -208,18 +219,48 @@ describe("UnlockCommand", () => {
       expect(biometricsService.getBiometricsStatusForUser).not.toHaveBeenCalled();
     });
 
-    it("returns error response if unlockWithMasterPassword fails", async () => {
-      unlockService.unlockWithMasterPassword.mockRejectedValue(new Error("Unlock failed"));
+    it("returns account data copy and logs the detail at debug level when unlock data is missing", async () => {
+      unlockService.unlockWithMasterPassword.mockRejectedValue(
+        new Error("Master password unlock data is required is null or undefined."),
+      );
 
       const response = await command.run(mockMasterPassword, {});
 
       expect(response).not.toBeNull();
       expect(response.success).toEqual(false);
-      expect(response.message).toEqual("Unlock failed");
+      expect(response.message).toEqual("cliAccountDataIncomplete");
+      expect(logService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("Master password unlock data is required is null or undefined."),
+      );
       expect(unlockService.unlockWithMasterPassword).toHaveBeenCalledWith(
         activeAccount.id,
         mockMasterPassword,
       );
+    });
+
+    it.each([
+      {
+        description: "a CryptoError",
+        arrange: () => jest.mocked(isCryptoError).mockReturnValueOnce(true),
+        error: Object.assign(new Error("Cryptography error, Invalid key"), {
+          variant: "InvalidKey",
+        }),
+      },
+      {
+        description: "an EncryptionSettingsError with a crypto cause",
+        arrange: () => jest.mocked(isEncryptionSettingsError).mockReturnValueOnce(true),
+        error: Object.assign(new Error("Cryptography error, Mac verification failed"), {
+          variant: "Crypto",
+        }),
+      },
+    ])("returns invalidMasterPassword for $description", async ({ arrange, error }) => {
+      arrange();
+      unlockService.unlockWithMasterPassword.mockRejectedValue(error);
+
+      const response = await command.run(mockMasterPassword, {});
+
+      expect(response.success).toEqual(false);
+      expect(response.message).toEqual("invalidMasterPassword");
     });
 
     describe("calls convertToKeyConnectorCommand if required", () => {
