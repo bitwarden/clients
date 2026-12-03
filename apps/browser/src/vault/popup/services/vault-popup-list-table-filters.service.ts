@@ -93,6 +93,16 @@ const VAULT_SELECTED_SCOPE = new UserKeyDefinition<string | null>(
   },
 );
 
+/** Keys of the filter chips the user pinned to the list table's chip row. A lasting preference. */
+const VAULT_PINNED_FILTERS = new UserKeyDefinition<string[]>(
+  VAULT_TABLE_FILTERS_DISK,
+  "pinnedFilters",
+  {
+    deserializer: (v) => v,
+    clearOn: [],
+  },
+);
+
 /** The collection segment beside {@link VAULT_SELECTED_SCOPE}, e.g. "My items"; `null` for none. */
 const VAULT_SELECTED_COLLECTION = new UserKeyDefinition<string | null>(
   VAULT_TABLE_FILTERS_DISK,
@@ -212,14 +222,27 @@ export class VaultPopupListTableFiltersService {
   readonly cachedFilters = computed(() => this.userFilters()[this.activeScopeKey()] ?? {});
 
   /**
-   * Whether the toolbar's filter dialog is open. Root-scoped because the view cache seeds from its
-   * popup-open snapshot, so a recreated owner would reopen a closed dialog.
+   * Whether the toolbar's "More" filter menu is open. Root-scoped because the view cache seeds
+   * from its popup-open snapshot, so a recreated owner would reopen a closed menu.
    */
-  readonly filterDialogOpen = this.viewCacheService.signal<boolean>({
-    key: "vault-filter-dialog-open",
+  readonly filterMenuOpen = this.viewCacheService.signal<boolean>({
+    key: "vault-filter-menu-open",
     initialValue: false,
     persistNavigation: true,
   });
+
+  /** The filter chips the active user pinned to the chip row, by key. */
+  readonly pinnedFilters = toSignal(
+    this.userState$(VAULT_PINNED_FILTERS).pipe(map((keys) => keys ?? [])),
+    { initialValue: [] as string[] },
+  );
+
+  async setPinnedFilters(keys: readonly string[]): Promise<void> {
+    const userId = this.activeUserId();
+    if (userId != null) {
+      await this.stateProvider.getUser(userId, VAULT_PINNED_FILTERS).update(() => [...keys]);
+    }
+  }
 
   /** The active user's selected vault, as its `:vaultId` route segment; `null` is All items. */
   readonly cachedVaultScopeId = toSignal(this.userState$(VAULT_SELECTED_SCOPE), {

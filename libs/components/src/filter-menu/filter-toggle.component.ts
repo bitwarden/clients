@@ -80,6 +80,9 @@ export class FilterToggleComponent implements FilterControl, FilterPresenter, On
 
   protected readonly baseChip = inject(BaseChipDirective, { host: true });
 
+  /** @see FilterPresenter.overflowItem */
+  readonly overflowItem = inject(OverflowItemDirective, { self: true });
+
   /** The filterable surface this chip is projected into, if any. */
   private readonly filterHost = inject(FILTER_HOST, { optional: true });
   private readonly destroyRef = inject(DestroyRef);

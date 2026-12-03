@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  model,
   signal,
   viewChild,
 } from "@angular/core";
@@ -732,6 +733,92 @@ class DemoKitchenSinkTableComponent {
 }
 
 /**
+ * Popup-sized, with the chip row kept inline: the chips that fit stay on the row and the rest
+ * go behind a "More" button, whose menu drills into each filter's options in place.
+ */
+@Component({
+  selector: "demo-filter-overflow-menu-table",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BitTableToolbarComponent,
+    FilterMenuModule,
+    SearchModule,
+  ],
+  template: `
+    <div class="tw-flex tw-flex-col" style="width: 380px; height: 600px">
+      <bit-table-v2
+        [tableDef]="table"
+        [filter]="filter"
+        [filters]="seed()"
+        presentation="list"
+        height="fill"
+      >
+        <bit-table-toolbar filterOverflow="menu" [(pinnedFilters)]="pinned">
+          <bit-search class="tw-flex-1" placeholder="Search" aria-label="Search"></bit-search>
+
+          <bit-filter-menu key="type" placeholderText="Type" unsetLabel="All" icon="bwi-list">
+            @for (option of typeOptions; track option.value) {
+              <bit-filter-option [value]="option.value">{{ option.label }}</bit-filter-option>
+            }
+          </bit-filter-menu>
+
+          <bit-filter-menu icon="bwi-vault" key="vault" placeholderText="Vault" multiple>
+            @for (option of vaultOptions; track option.value) {
+              <bit-filter-option [value]="option.value">{{ option.label }}</bit-filter-option>
+            }
+          </bit-filter-menu>
+
+          <bit-filter-menu
+            icon="bwi-shared-folder"
+            key="collection"
+            placeholderText="Shared folders"
+            multiple
+          >
+            @for (org of collectionOrgs; track org.name) {
+              <bit-filter-section [label]="org.name">
+                @for (collection of org.collections; track collection.id) {
+                  <bit-filter-option [value]="collection.id">{{
+                    collection.name
+                  }}</bit-filter-option>
+                }
+              </bit-filter-section>
+            }
+          </bit-filter-menu>
+
+          <bit-filter-toggle
+            key="favorite"
+            label="Favorites"
+            icon="bwi-star"
+            iconActive="bwi-star-f"
+          ></bit-filter-toggle>
+        </bit-table-toolbar>
+
+        <bit-column sortable defaultSort="asc">
+          <bit-header-cell>Name</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+        </bit-column>
+      </bit-table-v2>
+    </div>
+  `,
+})
+class DemoFilterOverflowMenuTableComponent extends DemoFilterableTableComponent {
+  /** Seeds a selection in a filter that lands behind the "More" button, so its berry shows. */
+  readonly applied = input(false);
+
+  /** The pinned filter keys, as a consumer would persist them. */
+  readonly pinned = model<readonly string[]>([]);
+
+  protected readonly seed = computed<Partial<VaultFilters>>(() =>
+    this.applied() ? { collection: [COLLECTION_ORGS[0].collections[0].id] } : {},
+  );
+}
+
+/**
  * Search on its own, with no filter chips. A projected `<bit-search>` registers the
  * `search` key with the table the same way a chip registers its own key, so the
  * model's `filter` just reads `f.search` and the "no matching items" state comes for
@@ -1181,6 +1268,7 @@ export default {
         DemoStatusColumnComponent,
         DemoFilterableTableComponent,
         DemoFilterCoachmarkTableComponent,
+        DemoFilterOverflowMenuTableComponent,
         DemoKitchenSinkTableComponent,
         DemoLongLabelFiltersTableComponent,
         DemoSearchableTableComponent,
@@ -1254,6 +1342,8 @@ export default {
               all: "All",
               filter: "Filter",
               filters: "Filters",
+              more: "More",
+              pinFilters: "Pin filters",
               done: "Done",
               clearAll: "Clear all",
               showMore: "Show more",
@@ -2096,6 +2186,90 @@ export const KitchenSink: Story = {
   render: () => ({
     template: `<demo-kitchen-sink-table></demo-kitchen-sink-table>`,
   }),
+};
+
+/**
+ * `filterOverflow="menu"` on a popup-sized toolbar: the first chips stay inline and the rest sit
+ * behind the "More" button at the end of the row. A selection in an overflowed filter shows as
+ * the button's berry.
+ */
+export const FilterOverflowMenu: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true"></demo-filter-overflow-menu-table>`,
+  }),
+};
+
+/** The "More" menu open on its list of overflowed filters, with "Clear all" below a divider. */
+export const FilterOverflowMenuOpen: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true"></demo-filter-overflow-menu-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: /^More/ }));
+    await (await filterSurface()).findByRole("button", { name: /^Shared folders/ });
+  },
+  parameters: {
+    // Popover positioning is flaky in snapshots, see CL-822
+    chromatic: { disableSnapshot: true },
+  },
+};
+
+/**
+ * Shared folders pinned: it leads the row, Type fits beside it, and the rest are behind "More".
+ * The menu's "Pin filters" page is where a user edits this.
+ */
+export const FilterOverflowMenuPinned: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true" [pinned]="['collection']"></demo-filter-overflow-menu-table>`,
+  }),
+};
+
+/**
+ * Every filter pinned: the top row keeps what fits and the rest wrap onto the rows beneath. The
+ * "More" button stays, since its "Pin filters" page is the way to unpin them.
+ */
+export const FilterOverflowMenuPinnedWrapping: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true" [pinned]="['type', 'vault', 'collection', 'favorite']"></demo-filter-overflow-menu-table>`,
+  }),
+};
+
+/** The "Pin filters" page of the "More" menu, with Shared folders checked. */
+export const FilterOverflowMenuPinsPage: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true" [pinned]="['collection']"></demo-filter-overflow-menu-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: /^More/ }));
+    await userEvent.click(
+      await (await filterSurface()).findByRole("button", { name: /^Pin filters/ }),
+    );
+    await (
+      await filterSurface()
+    ).findByRole("checkbox", { name: /^Shared folders/, checked: true });
+  },
+  parameters: {
+    // Popover positioning is flaky in snapshots, see CL-822
+    chromatic: { disableSnapshot: true },
+  },
+};
+
+/** The "More" menu drilled into Shared folders, with the back row and the clear footer. */
+export const FilterOverflowMenuDrilledIn: Story = {
+  render: () => ({
+    template: `<demo-filter-overflow-menu-table [applied]="true"></demo-filter-overflow-menu-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: /^More/ }));
+    await userEvent.click(
+      await (await filterSurface()).findByRole("button", { name: /^Shared folders/ }),
+    );
+    await (await filterSurface()).findByRole("button", { name: "Clear" });
+  },
+  parameters: {
+    // Popover positioning is flaky in snapshots, see CL-822
+    chromatic: { disableSnapshot: true },
+  },
 };
 
 /**

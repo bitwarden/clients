@@ -2991,6 +2991,10 @@
   "filter": {
     "message": "Filter"
   },
+  "pinFilters": {
+    "message": "Pin filters",
+    "description": "Opens a list where the user chooses which filters stay on the filter row."
+  },
   "filtersSelected": {
     "message": "$COUNT$ selected",
     "placeholders": {

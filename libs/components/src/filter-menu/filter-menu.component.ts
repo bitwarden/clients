@@ -231,6 +231,9 @@ export class FilterMenuComponent
 
   protected readonly baseChip = inject(BaseChipDirective, { host: true });
 
+  /** @see FilterPresenter.overflowItem */
+  readonly overflowItem = inject(OverflowItemDirective, { self: true });
+
   protected readonly triggerPaddingClass = computed(() =>
     this.baseChip.size() === "small" ? "tw-ps-1.5 tw-py-0.5" : "tw-ps-2 tw-py-1",
   );

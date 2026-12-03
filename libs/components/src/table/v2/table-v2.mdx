@@ -425,6 +425,19 @@ for the option alone and led by the filter's `icon`. Dismissing one of those dro
 the others stay applied. Each chip's dismiss button is named for both the filter and the option, so
 a screen reader still hears which filter a chip belongs to.
 
+Set **`filterOverflow="menu"`** to keep the chip row inline instead. The chips that fit stay on the
+row and the rest go behind a "More" button at its end, whose menu lists them and opens each one's
+options in place, then "Clear all" and "Pin filters". Selections in those filters count toward the
+button's berry. Pinned chips lead the top row and always show: those it can't fit wrap onto rows
+beneath it. The unpinned chips fill what's left of the top row, and the rest go in the menu. The
+"More" button stays while anything is pinned, so its "Pin filters" page can unpin it. The pins are
+the two-way `pinnedFilters` model of keys; persist them as a user preference. Use this mode where a
+compact toolbar is the norm and a chip should stay one tap away, e.g. the browser popup. The dialog
+never opens in this mode; `filterMenuOpen` is the two-way model for the menu instead. A compact
+toolbar shows no item count, as the collapsed row never did.
+
+<Canvas of={stories.FilterOverflowMenu} />
+
 ```html
 <bit-table-v2 [tableDef]="table">
   <bit-table-toolbar>

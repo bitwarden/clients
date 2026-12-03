@@ -531,7 +531,9 @@ const buildProviders = (args: StoryArgs) => {
         saveFilters: () => {},
         cachedFilters: signal({}),
         setScope: () => {},
-        filterDialogOpen: signal(false),
+        filterMenuOpen: signal(false),
+        pinnedFilters: signal([] as string[]),
+        setPinnedFilters: () => Promise.resolve(),
         suspended$: () => of(false),
         selectedFilters$: of({
           cipherType: null,
@@ -721,7 +723,7 @@ const buildProviders = (args: StoryArgs) => {
     { provide: CoachmarkService, useValue: mockCoachmarkService },
     {
       provide: VaultPopupTourService,
-      useValue: { sharedFoldersRow: signal(null), filterDialogOpen: signal(false) },
+      useValue: { sharedFoldersRow: signal(null), filterMenuOpen: signal(false) },
     },
     { provide: PasswordRepromptService, useValue: {} },
     { provide: ToastService, useValue: { showToast: () => {} } },

@@ -18,8 +18,11 @@
   <bit-table-toolbar
     #toolbar
     bitCollapseOnScroll
-    [filterDialogOpen]="showFilterDialog()"
-    (filterDialogOpenChange)="setFilterDialogOpen($event)"
+    filterOverflow="menu"
+    [filterMenuOpen]="showFilterMenu()"
+    (filterMenuOpenChange)="setFilterMenuOpen($event)"
+    [pinnedFilters]="pinnedFilters()"
+    (pinnedFiltersChange)="setPinnedFilters($event)"
   >
     <bit-search
       class="tw-flex-1"
