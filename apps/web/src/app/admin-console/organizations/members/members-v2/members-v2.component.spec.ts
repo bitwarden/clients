@@ -516,6 +516,41 @@ describe("MembersV2Component", () => {
     });
   });
 
+  describe("hasNoAccessOptions", () => {
+    it("is false when the organization has groups to filter by", async () => {
+      await setup(
+        { useGroups: true },
+        [member()],
+        {},
+        {
+          accessNames: new Map([["g-sales", "Sales"]]),
+        },
+      );
+
+      expect(component.hasNoAccessOptions()).toBe(false);
+    });
+
+    it("is true when the organization has no groups, so the Groups filter chip is disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+
+      expect(component.accessOptions()).toEqual([]);
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is true when an organization without groups has no collections", async () => {
+      await setup({ useGroups: false }, [member()]);
+
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is false before the first load, so the chip doesn't flash disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+      component.firstLoaded.set(false);
+
+      expect(component.hasNoAccessOptions()).toBe(false);
+    });
+  });
+
   describe("role filter", () => {
     const members = [
       member({ id: "owner" as Guid, type: OrganizationUserType.Owner }),

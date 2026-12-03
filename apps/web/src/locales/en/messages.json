@@ -1105,6 +1105,18 @@
   "resetSearch": {
     "message": "Reset search"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. \u00c9chap on French keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph \u2318, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -5149,6 +5161,9 @@
   "premiumUpdated": {
     "message": "You've upgraded to Premium."
   },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade your account to a Premium membership and unlock some great additional features."
   },
@@ -5993,6 +6008,9 @@
   },
   "addGroup": {
     "message": "Add group"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Add groups to use this filter."
   },
   "addCollectionsToUseThisFilter": {
     "message": "Add collections to use this filter."
@@ -9327,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Add emergency contact"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Add a trusted contact as a backup"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
   },
   "designatedEmergencyContacts": {
     "message": "Designated as emergency contact"
