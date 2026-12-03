@@ -72,6 +72,7 @@ import { Environment, EnvironmentService } from "../platform/abstractions/enviro
 import { UploadOptions } from "../platform/abstractions/file-upload/file-upload.service";
 import { LogService } from "../platform/abstractions/log.service";
 import { PlatformUtilsService } from "../platform/abstractions/platform-utils.service";
+import { NetworkError } from "../platform/errors";
 import { buildFetchPipeline, FetchMiddleware } from "../platform/misc/fetch-middleware";
 import { flagEnabled } from "../platform/misc/flags";
 import { Utils } from "../platform/misc/utils";
@@ -1129,8 +1130,28 @@ export class ApiService implements ApiServiceAbstraction {
     }
     await this.applyPlatformHeaders(request.headers);
 
-    const pipeline = buildFetchPipeline(this.middlewares, (req) => this.nativeFetch(req));
+    const pipeline = buildFetchPipeline(this.middlewares, (req) => this.fetchOrNetworkError(req));
     return pipeline(request);
+  }
+
+  /**
+   * `fetch` rejects with a TypeError whose text differs per browser ("Failed to fetch",
+   * "Load failed", ...) when the request never gets a response.
+   */
+  private async fetchOrNetworkError(request: Request): Promise<Response> {
+    try {
+      return await this.nativeFetch(request);
+    } catch (e) {
+      if (e instanceof TypeError) {
+        throw new NetworkError(
+          `${request.method} ${request.url.split("?")[0]} failed: ${e.message}`,
+          {
+            cause: e,
+          },
+        );
+      }
+      throw e;
+    }
   }
 
   nativeFetch(request: Request): Promise<Response> {

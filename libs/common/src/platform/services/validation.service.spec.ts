@@ -3,6 +3,7 @@ import { mock } from "jest-mock-extended";
 import { ErrorResponse } from "../../models/response/error.response";
 import { I18nService } from "../abstractions/i18n.service";
 import { PlatformUtilsService } from "../abstractions/platform-utils.service";
+import { NetworkError, UnexpectedServerResponseError, UserFacingError } from "../errors";
 
 import { ValidationService } from "./validation.service";
 
@@ -26,6 +27,54 @@ describe("ValidationService", () => {
   });
 
   describe("showError", () => {
+    it("shows the translated copy for a UserFacingError, not its technical message", () => {
+      const error = new UnexpectedServerResponseError(
+        "KDF config response does not contain a valid KDF type",
+      );
+
+      const result = service.showError(error);
+
+      expect(result).toEqual(["unexpectedServerResponse"]);
+      expect(platformUtilsService.showToast).toHaveBeenCalledWith(
+        "error",
+        "An error has occurred.",
+        "unexpectedServerResponse",
+      );
+    });
+
+    it("uses the UserFacingError title key when it has one", () => {
+      service.showError(new NetworkError("GET https://example.com failed: Failed to fetch"));
+
+      expect(platformUtilsService.showToast).toHaveBeenCalledWith(
+        "error",
+        "cannotConnectToBitwarden",
+        "cannotConnectToBitwardenDesc",
+      );
+    });
+
+    it("uses an explicit title key on a base UserFacingError", () => {
+      service.showError(new UserFacingError("detail", "someKey", { userTitleKey: "someTitle" }));
+
+      expect(platformUtilsService.showToast).toHaveBeenCalledWith("error", "someTitle", "someKey");
+    });
+
+    it("shows translated copy for a 429 ErrorResponse", () => {
+      const result = service.showError(new ErrorResponse(null, 429));
+
+      expect(result).toEqual(["tooManyAttemptsDesc"]);
+      expect(platformUtilsService.showToast).toHaveBeenCalledWith(
+        "error",
+        "tooManyAttemptsTitle",
+        "tooManyAttemptsDesc",
+      );
+    });
+
+    it("still shows plain Error messages, which callers may have already translated", () => {
+      const result = service.showError(new Error("Translated message from caller"));
+
+      expect(result).toEqual(["Translated message from caller"]);
+    });
+
     it("shows string errors directly", () => {
       const result = service.showError("Something went wrong");
 
