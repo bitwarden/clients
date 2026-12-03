@@ -13,6 +13,12 @@ import { KeyConnectorUnlockData } from "@bitwarden/unlock";
 
 import { PrivateKeysResponseModel } from "../../../key-management/keys/response/private-keys.response";
 import { BaseResponse } from "../../../models/response/base.response";
+import {
+  IncompleteServerResponseError,
+  UnexpectedServerResponseError,
+  UserFacingError,
+  errorMessageOf,
+} from "../../../platform/errors";
 
 import { MasterPasswordPolicyResponse } from "./master-password-policy.response";
 import { UserDecryptionOptionsResponse } from "./user-decryption-options/user-decryption-options.response";
@@ -53,11 +59,15 @@ export class IdentityTokenResponse extends BaseResponse {
 
     const accessToken = this.getResponseProperty("access_token");
     if (accessToken == null || typeof accessToken !== "string") {
-      throw new Error("Identity response does not contain a valid access token");
+      throw new UnexpectedServerResponseError(
+        "Identity response does not contain a valid access token",
+      );
     }
     const tokenType = this.getResponseProperty("token_type");
     if (tokenType == null || typeof tokenType !== "string") {
-      throw new Error("Identity response does not contain a valid token type");
+      throw new UnexpectedServerResponseError(
+        "Identity response does not contain a valid token type",
+      );
     }
     this.accessToken = accessToken;
     this.tokenType = tokenType;
@@ -73,8 +83,8 @@ export class IdentityTokenResponse extends BaseResponse {
 
     this.privateKey = this.getResponseProperty("PrivateKey");
     if (this.getResponseProperty("AccountKeys") != null) {
-      this.accountKeysResponseModel = new PrivateKeysResponseModel(
-        this.getResponseProperty("AccountKeys"),
+      this.accountKeysResponseModel = asIncompleteServerResponse(
+        () => new PrivateKeysResponseModel(this.getResponseProperty("AccountKeys")),
       );
     }
     const key = this.getResponseProperty("Key");
@@ -90,13 +100,15 @@ export class IdentityTokenResponse extends BaseResponse {
 
     switch (kdf) {
       case KdfType.PBKDF2_SHA256:
-        this.kdfConfig = new PBKDF2KdfConfig(kdfIterations);
+        this.kdfConfig = asIncompleteServerResponse(() => new PBKDF2KdfConfig(kdfIterations));
         break;
       case KdfType.Argon2id:
-        this.kdfConfig = new Argon2KdfConfig(kdfIterations, kdfMemory, kdfParallelism);
+        this.kdfConfig = asIncompleteServerResponse(
+          () => new Argon2KdfConfig(kdfIterations, kdfMemory, kdfParallelism),
+        );
         break;
       default:
-        throw new Error("kdf is required on IdentityTokenResponse");
+        throw new IncompleteServerResponseError("kdf is required on IdentityTokenResponse");
     }
 
     this.forcePasswordReset = this.getResponseProperty("ForcePasswordReset");
@@ -108,7 +120,9 @@ export class IdentityTokenResponse extends BaseResponse {
 
     const userDecryptionOptions = this.getResponseProperty("UserDecryptionOptions");
     if (userDecryptionOptions != null && typeof userDecryptionOptions === "object") {
-      this.userDecryptionOptions = new UserDecryptionOptionsResponse(userDecryptionOptions);
+      this.userDecryptionOptions = asIncompleteServerResponse(
+        () => new UserDecryptionOptionsResponse(userDecryptionOptions),
+      );
     }
   }
 
@@ -143,5 +157,20 @@ export class IdentityTokenResponse extends BaseResponse {
       url: this.userDecryptionOptions!.keyConnectorOption.keyConnectorUrl,
       keyConnectorKeyWrappedUserKey: this.key!.toSdk(),
     };
+  }
+}
+
+/**
+ * Nested response models throw plain errors for missing fields. Here they mean a truncated
+ * /connect/token body or a server too old for this client, so they become a user-facing error.
+ */
+function asIncompleteServerResponse<T>(parse: () => T): T {
+  try {
+    return parse();
+  } catch (e) {
+    if (e instanceof UserFacingError) {
+      throw e;
+    }
+    throw new IncompleteServerResponseError(errorMessageOf(e), { cause: e });
   }
 }

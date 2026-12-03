@@ -48,6 +48,7 @@ import { ConfigService } from "../../../../platform/abstractions/config/config.s
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { asUuid, SdkService } from "../../../../platform/abstractions/sdk/sdk.service";
+import { UserFacingError } from "../../../../platform/errors";
 import { Utils } from "../../../../platform/misc/utils";
 import { GlobalState, GlobalStateProvider } from "../../../../platform/state";
 import { OrgKey } from "../../../../types/key";
@@ -741,7 +742,10 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       const orgKeysResponse = await this.organizationApiService.getKeys(invite.organizationId);
 
       if (orgKeysResponse == null) {
-        throw new Error(this.i18nService.t("resetPasswordOrgKeysError"));
+        throw new UserFacingError(
+          "Organization keys response missing",
+          "resetPasswordOrgKeysError",
+        );
       }
 
       const orgPublicKey = Utils.fromB64ToArray(orgKeysResponse.publicKey);

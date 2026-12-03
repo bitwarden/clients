@@ -184,6 +184,7 @@ export class Program extends BaseProgram {
             this.serviceContainer.userDecryptionOptionsService,
             this.serviceContainer.encryptedMigrator,
             this.serviceContainer.organizationApiService,
+            this.serviceContainer.logService,
           );
           const response = await command.run(email, password, options);
           this.processResponse(response, true);

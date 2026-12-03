@@ -17,6 +17,7 @@ import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/
 import { SharedUnlockSettingsService } from "@bitwarden/common/key-management/shared-unlock";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -55,6 +56,7 @@ describe("LoginDecryptionOptionsComponent", () => {
   let authService: MockProxy<AuthService>;
   let sharedUnlockSettingsService: MockProxy<SharedUnlockSettingsService>;
   let unlockService: MockProxy<UnlockService>;
+  let logService: MockProxy<LogService>;
   let destroyCallbacks: (() => void)[];
 
   const mockUserId = "user-id-123" as UserId;
@@ -85,6 +87,7 @@ describe("LoginDecryptionOptionsComponent", () => {
     authService = mock<AuthService>();
     sharedUnlockSettingsService = mock<SharedUnlockSettingsService>();
     unlockService = mock<UnlockService>();
+    logService = mock<LogService>();
 
     // Setup default mocks
     authService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.Locked));
@@ -137,6 +140,7 @@ describe("LoginDecryptionOptionsComponent", () => {
       authService,
       sharedUnlockSettingsService,
       unlockService,
+      logService,
     );
   });
 
@@ -399,6 +403,56 @@ describe("LoginDecryptionOptionsComponent", () => {
       expect(
         sharedUnlockSettingsService.setAllowSharingUnlockStateWithDesktop,
       ).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("loading the auto-enroll status for a new user", () => {
+    beforeEach(() => {
+      userDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(
+        of({
+          trustedDeviceOption: {
+            hasAdminApproval: false,
+            hasLoginApprovingDevice: false,
+            hasManageResetPasswordPermission: false,
+            isTdeOffboarding: false,
+          },
+          hasMasterPassword: false,
+          keyConnectorOption: undefined,
+        }),
+      );
+    });
+
+    it.each([
+      {
+        description: "the auto-enroll request fails",
+        arrange: () => {
+          ssoLoginService.getActiveUserOrganizationSsoIdentifier.mockResolvedValue(
+            "org-identifier",
+          );
+          organizationApiService.getAutoEnrollStatus.mockRejectedValue(
+            new TypeError("Failed to fetch"),
+          );
+        },
+      },
+      {
+        description: "the SSO identifier is missing",
+        arrange: () => {
+          ssoLoginService.getActiveUserOrganizationSsoIdentifier.mockResolvedValue(undefined);
+        },
+      },
+    ])("shows one translated toast and logs the error when $description", async ({ arrange }) => {
+      arrange();
+
+      await component.ngOnInit();
+
+      expect(logService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "error",
+        title: "deviceSetupNotFinished",
+        message: "deviceSetupOrgSettingsNotLoaded",
+      });
+      expect(validationService.showError).not.toHaveBeenCalled();
     });
   });
 
