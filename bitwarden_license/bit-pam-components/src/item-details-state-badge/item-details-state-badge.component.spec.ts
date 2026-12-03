@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 
 import { AccessRefreshService, AccessRequestSdkService } from "@bitwarden/bit-pam";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import type { CipherAccessStateView } from "@bitwarden/sdk-internal";
+import type { AccessPreCheckView, CipherAccessStateView } from "@bitwarden/sdk-internal";
 
 import { ItemDetailsStateBadgeComponent } from "./item-details-state-badge.component";
 
@@ -19,8 +19,11 @@ describe("ItemDetailsStateBadgeComponent", () => {
   let enabled$: BehaviorSubject<boolean>;
   let accessChanged$: Subject<void>;
   let revealed$: BehaviorSubject<ReadonlyMap<CipherId, CipherView>>;
+  let activeAccount$: BehaviorSubject<Account | null>;
+  let logService: { error: jest.Mock };
   let accessRequestSdkService: {
     getCipherAccessState: jest.Mock<Promise<CipherAccessStateView>, [string]>;
+    preCheck: jest.Mock<Promise<AccessPreCheckView>, [string]>;
   };
 
   function create(cipher: CipherView): void {
@@ -59,7 +62,13 @@ describe("ItemDetailsStateBadgeComponent", () => {
     enabled$ = new BehaviorSubject<boolean>(true);
     accessChanged$ = new Subject<void>();
     revealed$ = new BehaviorSubject<ReadonlyMap<CipherId, CipherView>>(new Map());
-    accessRequestSdkService = { getCipherAccessState: jest.fn() };
+    activeAccount$ = new BehaviorSubject<Account | null>({ id: "user-1" } as Account);
+    logService = { error: jest.fn() };
+    accessRequestSdkService = {
+      getCipherAccessState: jest.fn(),
+      // The slot is free unless a case takes it.
+      preCheck: jest.fn().mockResolvedValue({ canStartLease: true } as AccessPreCheckView),
+    };
 
     TestBed.configureTestingModule({
       imports: [ItemDetailsStateBadgeComponent],
@@ -70,8 +79,8 @@ describe("ItemDetailsStateBadgeComponent", () => {
           provide: AccessRefreshService,
           useValue: { accessChanged$: () => accessChanged$, notifyAccessChanged: () => {} },
         },
-        { provide: LogService, useValue: { error: jest.fn() } },
-        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
+        { provide: LogService, useValue: logService },
+        { provide: AccountService, useValue: { activeAccount$: activeAccount$ } },
         { provide: RevealedCipherService, useValue: { revealed$: () => revealed$ } },
         {
           provide: I18nService,
@@ -315,6 +324,101 @@ describe("ItemDetailsStateBadgeComponent", () => {
     expect(
       fixture.nativeElement.querySelector("[data-testid='access-state-badge-expired']"),
     ).not.toBeNull();
+  });
+
+  it("renders nothing and reports no error for an anonymous viewer, such as Send access", async () => {
+    // Anonymous pages have no active account, so the badge must not read one.
+    activeAccount$.next(null);
+    const cipher = new CipherView();
+    cipher.id = "cipher-1";
+    cipher.partial = false;
+
+    expect(() => create(cipher)).not.toThrow();
+    await settle();
+
+    expect(component["badge"]()).toBeNull();
+    expect(logService.error).not.toHaveBeenCalled();
+    expect(accessRequestSdkService.getCipherAccessState).not.toHaveBeenCalled();
+  });
+
+  it("reports no error for an anonymous viewer even when the cipher is gated", async () => {
+    activeAccount$.next(null);
+    accessRequestSdkService.getCipherAccessState.mockResolvedValue({
+      badgeState: "privileged",
+    } as unknown as CipherAccessStateView);
+
+    expect(() => create(gatedCipher())).not.toThrow();
+    await settle();
+
+    expect(logService.error).not.toHaveBeenCalled();
+  });
+
+  describe("while another member holds the single active lease", () => {
+    function badgeOnly(badgeState: CipherAccessStateView["badgeState"]): CipherAccessStateView {
+      return { cipherId: "cipher-1", badgeState } as unknown as CipherAccessStateView;
+    }
+
+    function takeSlot(): void {
+      accessRequestSdkService.preCheck.mockResolvedValue({
+        canStartLease: false,
+      } as AccessPreCheckView);
+    }
+
+    it.each(["privileged", "ready"] as const)("shows unavailable over %s", async (badgeState) => {
+      accessRequestSdkService.getCipherAccessState.mockResolvedValue(badgeOnly(badgeState));
+      takeSlot();
+
+      create(gatedCipher());
+      await settle();
+
+      expect(component["badge"]()?.kind).toBe("unavailable");
+      expect(accessRequestSdkService.preCheck).toHaveBeenCalledWith("cipher-1");
+    });
+
+    it("keeps the SDK's badge while the slot is free", async () => {
+      accessRequestSdkService.getCipherAccessState.mockResolvedValue(badgeOnly("ready"));
+
+      create(gatedCipher());
+      await settle();
+
+      expect(component["badge"]()?.kind).toBe("ready");
+    });
+
+    it("keeps a pending badge without asking for the slot", async () => {
+      accessRequestSdkService.getCipherAccessState.mockResolvedValue(badgeOnly("pending"));
+      takeSlot();
+
+      create(gatedCipher());
+      await settle();
+
+      expect(component["badge"]()?.kind).toBe("pending");
+      expect(accessRequestSdkService.preCheck).not.toHaveBeenCalled();
+    });
+
+    it("keeps the SDK's badge when the pre-check fails", async () => {
+      accessRequestSdkService.getCipherAccessState.mockResolvedValue(badgeOnly("privileged"));
+      accessRequestSdkService.preCheck.mockRejectedValue(new Error("boom"));
+
+      create(gatedCipher());
+      await settle();
+
+      expect(component["badge"]()?.kind).toBe("privileged");
+    });
+
+    it("drops back to the SDK's badge once a refresh finds the slot free", async () => {
+      accessRequestSdkService.getCipherAccessState.mockResolvedValue(badgeOnly("ready"));
+      takeSlot();
+      create(gatedCipher());
+      await settle();
+
+      accessRequestSdkService.preCheck.mockResolvedValue({
+        canStartLease: true,
+      } as AccessPreCheckView);
+      accessChanged$.next();
+      await settle();
+
+      expect(component["badge"]()?.kind).toBe("ready");
+    });
   });
 
   it("renders nothing when the access-state read fails", async () => {

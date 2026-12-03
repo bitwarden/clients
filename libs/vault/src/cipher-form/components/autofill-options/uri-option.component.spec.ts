@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import { By } from "@angular/platform-browser";
-import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import {
@@ -15,8 +14,6 @@ import {
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DialogService, SelectComponent } from "@bitwarden/components";
-
-import { CipherFormHTTPAuthenticationService } from "../../services/cipher-form-http-authentication.service";
 
 import { AdvancedUriOptionDialogComponent } from "./advanced-uri-option-dialog.component";
 import { DesktopAppRow, UriOptionComponent } from "./uri-option.component";
@@ -49,7 +46,6 @@ describe("UriOptionComponent", () => {
   let fixture: ComponentFixture<UriOptionComponent>;
   let dialogServiceMock: jest.Mocked<DialogService>;
   let dialogRefMock: jest.Mocked<DialogRef<boolean>>;
-  let httpAuthenticationService: MockProxy<CipherFormHTTPAuthenticationService>;
 
   const getToggleMatchDetectionBtn = () =>
     fixture.nativeElement.querySelector(
@@ -76,14 +72,10 @@ describe("UriOptionComponent", () => {
       afterClosed: jest.fn().mockReturnValue(of(true)),
     } as unknown as jest.Mocked<DialogRef<boolean>>;
 
-    httpAuthenticationService = mock<CipherFormHTTPAuthenticationService>();
-    httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(true);
-
     await TestBed.configureTestingModule({
       imports: [UriOptionComponent],
       providers: [
         { provide: DialogService, useValue: dialogServiceMock },
-        { provide: CipherFormHTTPAuthenticationService, useValue: httpAuthenticationService },
         {
           provide: I18nService,
           useValue: { t: (...keys: string[]) => keys.filter(Boolean).join(" ") },
@@ -825,67 +817,20 @@ describe("UriOptionComponent", () => {
     });
   });
 
-  describe("default match strategy confirmation", () => {
-    let onChange: jest.Mock;
-
-    beforeEach(() => {
-      onChange = jest.fn();
+  describe("default match strategy", () => {
+    it("applies the default strategy without a confirmation", () => {
+      const onChange = jest.fn();
       component.registerOnChange(onChange);
+      const openSpy = jest.spyOn(AdvancedUriOptionDialogComponent, "open");
       component.writeValue({ uri: "https://example.com", matchDetection: UriMatchStrategy.Host });
-    });
 
-    it("asks to confirm when the strategy changes to the default", () => {
       component["uriForm"].controls.matchDetection.setValue(null);
 
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not ask to confirm when the strategy changes between explicit strategies", () => {
-      component["uriForm"].controls.matchDetection.setValue(UriMatchStrategy.Exact);
-
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).not.toHaveBeenCalled();
-    });
-
-    it("keeps the default strategy when the user confirms", async () => {
-      component["uriForm"].controls.matchDetection.setValue(null);
-      await fixture.whenStable();
-
+      expect(openSpy).not.toHaveBeenCalled();
       expect(component["uriForm"].controls.matchDetection.value).toBeNull();
-    });
-
-    it("restores the previous strategy when the user declines", async () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-
-      component["uriForm"].controls.matchDetection.setValue(null);
-      await fixture.whenStable();
-
-      expect(component["uriForm"].controls.matchDetection.value).toBe(UriMatchStrategy.Host);
       expect(onChange).toHaveBeenLastCalledWith({
         uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Host,
-      });
-    });
-
-    it("restores the original strategy when the user declines the default and then cancels an advanced strategy", async () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-      const openSpy = jest
-        .spyOn(AdvancedUriOptionDialogComponent, "open")
-        .mockReturnValue(dialogRefMock);
-
-      component["uriForm"].controls.matchDetection.setValue(null);
-      // Let the declined confirmation settle before the next selection, as a separate user event would
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      component["uriForm"].controls.matchDetection.setValue(UriMatchStrategy.StartsWith);
-      const [, params] = openSpy.mock.calls[0] as [DialogService, { onCancel: () => void }];
-      params.onCancel();
-      await fixture.whenStable();
-
-      expect(component["uriForm"].controls.matchDetection.value).toBe(UriMatchStrategy.Host);
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenLastCalledWith({
-        uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Host,
+        matchDetection: null,
       });
     });
   });
