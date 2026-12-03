@@ -18,6 +18,8 @@ import desktopMessages from "../apps/desktop/src/locales/en/messages.json";
 import webMessages from "../apps/web/src/locales/en/messages.json";
 import docJson from "../documentation.json";
 
+import { uiServiceDefaults } from "./ui-service-defaults";
+
 setCompodocJson(docJson);
 
 // Every client's keys, web's text first, so adding or removing a key in one client doesn't change a story.
@@ -38,8 +40,12 @@ const wrapperDecorator = componentWrapperDecorator((story) => {
 const preview: Preview = {
   decorators: [
     applicationConfig({
-      // Story providers come after these, so a story's own I18nService wins.
-      providers: [provideZoneChangeDetection(), providePreloadedI18n(sharedI18nMessages)],
+      // Story providers come after these, so a story's own version of any service wins.
+      providers: [
+        provideZoneChangeDetection(),
+        providePreloadedI18n(sharedI18nMessages),
+        ...uiServiceDefaults,
+      ],
     }),
     featureFlagDecorator,
     withThemeByClassName({
