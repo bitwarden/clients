@@ -7,7 +7,9 @@ import { of } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ProviderUserAcceptRequest } from "@bitwarden/common/provider";
 import { IconComponent } from "@bitwarden/components";
@@ -30,6 +32,7 @@ describe("AcceptProviderComponent", () => {
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let router: MockProxy<Router>;
   let route: MockProxy<ActivatedRoute>;
+  let logService: MockProxy<LogService>;
 
   beforeEach(() => {
     apiService = mock<ApiService>();
@@ -37,6 +40,7 @@ describe("AcceptProviderComponent", () => {
     platformUtilsService = mock<PlatformUtilsService>();
     router = mock<Router>();
     route = mock<ActivatedRoute>();
+    logService = mock<LogService>();
 
     const i18nService = mock<I18nService>();
     // Assertions use the i18n key (plus any params), so no English text is assumed.
@@ -55,6 +59,7 @@ describe("AcceptProviderComponent", () => {
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: I18nService, useValue: i18nService },
         { provide: Router, useValue: router },
+        { provide: LogService, useValue: logService },
       ],
     }).overrideComponent(AcceptProviderComponent, {
       set: { imports: [IconComponent, I18nPipe], schemas: [NO_ERRORS_SCHEMA] },
@@ -148,7 +153,9 @@ describe("AcceptProviderComponent", () => {
     });
 
     it("shows the server error and leaves the page when accepting fails", async () => {
-      apiService.postProviderUserAccept.mockRejectedValue(new Error("boom"));
+      apiService.postProviderUserAccept.mockRejectedValue(
+        new ErrorResponse({ Message: "boom" }, 400),
+      );
 
       await render(AuthenticationStatus.Unlocked);
 
@@ -160,6 +167,21 @@ describe("AcceptProviderComponent", () => {
       );
       expect(router.navigate).toHaveBeenCalledWith(["/"]);
       expect(router.navigate).not.toHaveBeenCalledWith(["/vault"]);
+    });
+
+    it("logs a network error and shows the full failed message instead of its text", async () => {
+      const error = new TypeError("Failed to fetch");
+      apiService.postProviderUserAccept.mockRejectedValue(error);
+
+      await render(AuthenticationStatus.Unlocked);
+
+      expect(logService.error).toHaveBeenCalledWith(error);
+      expect(platformUtilsService.showToast).toHaveBeenCalledWith(
+        "error",
+        null,
+        "providerInviteAcceptFailed",
+        { timeout: 10000 },
+      );
     });
   });
 
