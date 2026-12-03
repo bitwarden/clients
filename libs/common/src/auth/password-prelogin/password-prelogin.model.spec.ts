@@ -4,6 +4,7 @@ import { Argon2KdfConfig, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 import { PasswordPreloginResponse as SdkPasswordPreloginResponse } from "@bitwarden/sdk-internal";
 
 import { MasterPasswordSalt } from "../../key-management/master-password/types/master-password.types";
+import { PreloginSecurityCheckError, UnexpectedServerResponseError } from "../../platform/errors";
 
 import { PasswordPreloginData } from "./password-prelogin.model";
 import { PasswordPreloginResponse } from "./password-prelogin.response";
@@ -152,15 +153,21 @@ describe("PasswordPreloginData", () => {
         ),
       },
     ])("throws for $description", ({ response, expectedError }) => {
-      expect(() =>
-        PasswordPreloginData.fromResponse(new PasswordPreloginResponse(response), salt),
-      ).toThrow(expectedError);
+      const act = () =>
+        PasswordPreloginData.fromResponse(new PasswordPreloginResponse(response), salt);
+      expect(act).toThrow(expectedError);
+      expect(act).toThrow(PreloginSecurityCheckError);
     });
 
     it("throws when the response omits KdfSettings entirely", () => {
       expect(() => new PasswordPreloginResponse({})).toThrow(
         "KDF config response does not contain a valid KDF type",
       );
+      expect(() => new PasswordPreloginResponse({})).toThrow(UnexpectedServerResponseError);
+    });
+
+    it("throws an UnexpectedServerResponseError when the body isn't JSON", () => {
+      expect(() => new PasswordPreloginResponse(undefined)).toThrow(UnexpectedServerResponseError);
     });
   });
 
@@ -224,6 +231,7 @@ describe("PasswordPreloginData", () => {
       expect(() => PasswordPreloginData.fromSdk(response)).toThrow(
         "A salt is required to derive the master key.",
       );
+      expect(() => PasswordPreloginData.fromSdk(response)).toThrow(UnexpectedServerResponseError);
     });
 
     // Pre-login downgrade guard. A server offering sub-minimum KDF settings would make the
@@ -277,6 +285,18 @@ describe("PasswordPreloginData", () => {
       },
     ])("throws for $description", ({ kdf, expectedError }) => {
       expect(() => PasswordPreloginData.fromSdk(sdkResponse(kdf))).toThrow(expectedError);
+      expect(() => PasswordPreloginData.fromSdk(sdkResponse(kdf))).toThrow(
+        PreloginSecurityCheckError,
+      );
+    });
+
+    it("throws an UnexpectedServerResponseError for an unknown KDF variant", () => {
+      const act = () =>
+        PasswordPreloginData.fromSdk(
+          sdkResponse({ unknown: {} } as unknown as SdkPasswordPreloginResponse["kdf"]),
+        );
+      expect(act).toThrow("Unsupported KDF type");
+      expect(act).toThrow(UnexpectedServerResponseError);
     });
   });
 });

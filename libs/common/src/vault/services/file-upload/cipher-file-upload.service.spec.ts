@@ -60,7 +60,7 @@ describe("CipherFileUploadService", () => {
       );
     });
 
-    it("rewraps ErrorResponse from fileUploadService.upload", async () => {
+    it("rethrows the ErrorResponse from fileUploadService.upload so callers keep the server message", async () => {
       const errorResponse = new ErrorResponse({ message: "upload failed" }, 500);
       fileUploadService.upload.mockRejectedValue(errorResponse);
 
@@ -75,7 +75,7 @@ describe("CipherFileUploadService", () => {
           userId,
           false,
         ),
-      ).rejects.toThrow();
+      ).rejects.toBe(errorResponse);
     });
 
     const captureCallbacks = async (

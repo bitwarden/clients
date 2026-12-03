@@ -6,6 +6,7 @@ import { IdentityTokenResponse } from "@bitwarden/common/auth/models/response/id
 import { KeyConnectorUserDecryptionOptionResponse } from "@bitwarden/common/auth/models/response/user-decryption-options/key-connector-user-decryption-option.response";
 import { TrustedDeviceUserDecryptionOptionResponse } from "@bitwarden/common/auth/models/response/user-decryption-options/trusted-device-user-decryption-option.response";
 import { WebAuthnPrfDecryptionOptionResponse } from "@bitwarden/common/auth/models/response/user-decryption-options/webauthn-prf-decryption-option.response";
+import { IncompleteServerResponseError } from "@bitwarden/common/platform/errors";
 
 /**
  * Key Connector decryption options. Intended to be sent to the client for use after authentication.
@@ -172,7 +173,7 @@ export class UserDecryptionOptions {
    */
   static fromIdentityTokenResponse(response: IdentityTokenResponse): UserDecryptionOptions {
     if (response == null) {
-      throw new Error(
+      throw new IncompleteServerResponseError(
         "User Decryption Options are required for client initialization. Response is nullish.",
       );
     }
@@ -205,7 +206,7 @@ export class UserDecryptionOptions {
         }
       }
     } else {
-      throw new Error(
+      throw new IncompleteServerResponseError(
         "User Decryption Options are required for client initialization. userDecryptionOptions is missing in response.",
       );
     }

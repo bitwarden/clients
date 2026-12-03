@@ -1,9 +1,21 @@
 import { Observable, catchError, firstValueFrom, from, shareReplay } from "rxjs";
 
+import {
+  PasswordPreloginResponse as SdkPasswordPreloginResponse,
+  isPasswordPreloginError,
+} from "@bitwarden/sdk-internal";
+
 import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { MasterPasswordServiceAbstraction } from "../../key-management/master-password/abstractions/master-password.service.abstraction";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
+import {
+  NetworkError,
+  TooManyRequestsError,
+  UnexpectedServerResponseError,
+  errorMessageOf,
+} from "../../platform/errors";
+import { extractServerErrorMessages } from "../../platform/services/validation.service";
 
 import { PasswordPreloginApiService } from "./password-prelogin-api.service";
 import { PasswordPreloginData } from "./password-prelogin.model";
@@ -89,6 +101,32 @@ export class DefaultPasswordPreloginService implements PasswordPreloginService {
   private async fetchPreloginDataFromSdk(email: string): Promise<PasswordPreloginData> {
     const client = await firstValueFrom(this.sdkService.client$);
     const loginClient = client.auth().login();
-    return PasswordPreloginData.fromSdk(await loginClient.get_password_prelogin(email));
+    let response: SdkPasswordPreloginResponse;
+    try {
+      response = await loginClient.get_password_prelogin(email);
+    } catch (e) {
+      throw toPreloginError(e);
+    }
+    return PasswordPreloginData.fromSdk(response);
   }
+}
+
+// SDK Api errors read "error in response: status code <status> <reason>: <body>" when the server
+// answered; without a status code the request never got a response.
+function toPreloginError(e: unknown): unknown {
+  const message = `SDK password prelogin failed: ${errorMessageOf(e)}`;
+  if (!isPasswordPreloginError(e) || e.variant !== "Api") {
+    return new UnexpectedServerResponseError(message, { cause: e });
+  }
+  if (extractServerErrorMessages(e.message).length > 0) {
+    return e;
+  }
+  const status = /status code (\d{3})\b/.exec(e.message)?.[1];
+  if (status === "429") {
+    return new TooManyRequestsError(message, { cause: e });
+  }
+  if (status == null) {
+    return new NetworkError(message, { cause: e });
+  }
+  return new UnexpectedServerResponseError(message, { cause: e });
 }

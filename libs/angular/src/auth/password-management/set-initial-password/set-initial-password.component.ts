@@ -123,7 +123,11 @@ export class SetInitialPasswordComponent implements OnInit {
         this.logService.error(
           `Unexpected user type: ${this.userType}. Could not set initial password.`,
         );
-        this.validationService.showError("Unexpected user type. Could not set initial password.");
+        this.toastService.showToast({
+          variant: "error",
+          title: this.i18nService.t("passwordNotSaved"),
+          message: this.i18nService.t("accountDataNotLoadedTryAgain"),
+        });
     }
   }
 

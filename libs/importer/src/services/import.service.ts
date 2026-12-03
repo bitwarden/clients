@@ -19,6 +19,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { NetworkError } from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
@@ -214,6 +215,10 @@ export class ImportService implements ImportServiceAbstraction {
         await this.handleIndividualImport(importResult, userId);
       }
     } catch (error) {
+      if (isUnreachableServerError(error)) {
+        this.logService.error(error);
+        throw new Error(this.i18nService.t("importServerUnreachable"));
+      }
       const errorResponse = new ErrorResponse(error, 400);
       throw this.handleServerError(errorResponse, importResult);
     }
@@ -828,4 +833,15 @@ export class ImportService implements ImportServiceAbstraction {
       importResult.folderRelationships.push([x[0], x[1] + 1]);
     });
   }
+}
+
+/**
+ * The request never reached the server, or something in front of it answered with a body that
+ * isn't a Bitwarden error (so there's no message to show).
+ */
+function isUnreachableServerError(error: unknown): boolean {
+  if (error instanceof NetworkError || error instanceof TypeError) {
+    return true;
+  }
+  return error instanceof ErrorResponse && !error.message && error.validationErrors == null;
 }
