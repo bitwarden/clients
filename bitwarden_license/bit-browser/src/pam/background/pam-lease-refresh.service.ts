@@ -9,11 +9,11 @@ import {
   map,
   merge,
   Observable,
-  of,
-  retry,
   skip,
+  Subject,
   Subscription,
   switchMap,
+  timer,
 } from "rxjs";
 
 import { AccessLeaseSdkService, isLeaseLive } from "@bitwarden/bit-pam";
@@ -39,8 +39,9 @@ import type { AccessLeaseView } from "@bitwarden/sdk-internal";
 
 import { PAM_REFRESH_LEASES } from "../lease-messages";
 import { LEASED_CIPHERS, LeasedCipherEntry, liveLeasedCiphers } from "../leased-cipher.state";
+import { online$ } from "../online";
 
-type RefreshRequest = { refetch?: string; onlyIfHeld?: boolean };
+type RefreshRequest = { refetch?: string; onlyIfHeld?: boolean; isRetry?: boolean };
 
 /** One more try after a failed lease list, so a revocation push is not lost to it. */
 const LIST_RETRY_MS = 30_000;
@@ -86,43 +87,60 @@ export class PamLeaseRefreshService {
   /**
    * Re-reads the user's leases and stores a full copy of each newly leased cipher. `refetch` also
    * re-fetches that cipher's copy; with `onlyIfHeld`, nothing happens when no copy is held.
+   * Resolves `false` when the lease list could not be read.
    */
-  async refresh(userId: UserId, refetch?: string, onlyIfHeld = false): Promise<void> {
+  async refresh(userId: UserId, refetch?: string, onlyIfHeld = false): Promise<boolean> {
     try {
       const stored = (await firstValueFrom(this.leaseState(userId).state$))?.leases ?? {};
       if (onlyIfHeld && refetch != null && !(refetch in stored)) {
-        return;
+        return true;
       }
-      const leases = (await this.allowed(userId))
-        ? await this.reconcile(userId, stored, refetch)
-        : null;
+      let leases: Record<string, LeasedCipherEntry> | null = null;
+      let listed = true;
+      if (await this.allowed(userId)) {
+        // Only the server can confirm a lease, so offline no copy is kept.
+        const reconciled = (await firstValueFrom(online$()))
+          ? await this.reconcile(userId, stored, refetch)
+          : {};
+        listed = reconciled != null;
+        leases = reconciled ?? {};
+      }
       if (leases == null && Object.keys(stored).length === 0) {
-        return;
+        return listed;
       }
 
       // A lock clears this state; writing after it would outlive the lock.
       const status = await firstValueFrom(this.authService.authStatusFor$(userId));
       if (status !== AuthenticationStatus.Unlocked) {
-        return;
+        return listed;
       }
 
+      // Going offline mid-reconcile must not leave the copies it fetched.
+      const online = await firstValueFrom(online$());
       await this.leaseState(userId).update(() =>
-        leases == null ? null : { refreshedAt: Date.now(), leases },
+        leases == null ? null : { refreshedAt: Date.now(), leases: online ? leases : {} },
       );
+      return listed;
     } catch (error) {
       this.logService.error(`[PAM] Failed to refresh leased ciphers: ${error}`);
+      return true;
     }
   }
 
-  /** Refreshes at once too, since a worker start or an unlock may have missed a push. */
+  /**
+   * Refreshes at once too, since a worker start or an unlock may have missed a push. Clears the
+   * copies on going offline without waiting behind a queued refresh. A plain request that arrives
+   * while another waits in the queue joins it, since that run still starts after the request.
+   */
   private refreshes$(userId: UserId): Observable<void> {
     const notifications$ = this.serverNotificationsService.notifications$.pipe(
       filter(([, id]) => id === userId),
       map(([notification]) => notification),
     );
-    return merge(
+    const listFailed$ = new Subject<void>();
+    const requests$ = merge(
       merge(
-        of(null),
+        online$().pipe(filter((online) => online)),
         notifications$.pipe(filter((n) => n.type === NotificationType.RefreshAccessRequest)),
         // Full syncs only; `syncCompleted` also follows each single-cipher push.
         this.syncService.lastSync$(userId).pipe(
@@ -143,7 +161,44 @@ export class PamLeaseRefreshService {
           onlyIfHeld: true,
         })),
       ),
-    ).pipe(concatMap(({ refetch, onlyIfHeld }) => this.refresh(userId, refetch, onlyIfHeld)));
+      listFailed$.pipe(
+        switchMap(() => timer(LIST_RETRY_MS)),
+        map((): RefreshRequest => ({ isRetry: true })),
+      ),
+    );
+    return merge(
+      online$().pipe(
+        filter((online) => !online),
+        concatMap(async () => {
+          await this.refresh(userId);
+        }),
+      ),
+      defer(() => {
+        let queuedPlain: RefreshRequest | null = null;
+        return requests$.pipe(
+          filter((request) => {
+            if (request.refetch != null) {
+              return true;
+            }
+            if (queuedPlain != null) {
+              queuedPlain.isRetry &&= request.isRetry;
+              return false;
+            }
+            queuedPlain = request;
+            return true;
+          }),
+          concatMap(async (request) => {
+            if (request === queuedPlain) {
+              queuedPlain = null;
+            }
+            const { refetch, onlyIfHeld, isRetry } = request;
+            if (!(await this.refresh(userId, refetch, onlyIfHeld)) && !isRetry) {
+              listFailed$.next();
+            }
+          }),
+        );
+      }),
+    );
   }
 
   /** Backstop alarm at the earliest lease end, which wakes the worker to prune session storage. */
@@ -189,17 +244,14 @@ export class PamLeaseRefreshService {
     userId: UserId,
     stored: Record<string, LeasedCipherEntry>,
     refetch?: string,
-  ): Promise<Record<string, LeasedCipherEntry>> {
+  ): Promise<Record<string, LeasedCipherEntry> | null> {
     let leases: AccessLeaseView[];
     try {
-      leases = await firstValueFrom(
-        defer(() => this.accessLeaseSdkService.listMyLeases(userId)).pipe(
-          retry({ count: 1, delay: LIST_RETRY_MS }),
-        ),
-      );
-    } catch {
-      // Kept copies still lapse on their own `notAfter`.
-      return liveLeasedCiphers(stored, Date.now());
+      leases = await this.accessLeaseSdkService.listMyLeases(userId);
+    } catch (error) {
+      // An unconfirmed lease may have been revoked, so its copy goes too.
+      this.logService.error(`[PAM] Failed to list leases: ${error}`);
+      return null;
     }
 
     const now = Date.now();
