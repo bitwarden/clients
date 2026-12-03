@@ -5158,9 +5158,6 @@
     "message": "Go Premium",
     "description": "Another way of saying \"Get a Premium membership\""
   },
-  "premiumUpdated": {
-    "message": "You've upgraded to Premium."
-  },
   "upgradedToPremium": {
     "message": "Upgraded to Premium"
   },

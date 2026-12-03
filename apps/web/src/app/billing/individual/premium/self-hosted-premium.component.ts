@@ -122,7 +122,7 @@ export class SelfHostedPremiumComponent {
       this.toastService.showToast({
         variant: "success",
         title: "",
-        message: this.i18nService.t("premiumUpdated"),
+        message: this.i18nService.t("upgradedToPremium"),
       });
       await this.navigateToSubscription();
     }
