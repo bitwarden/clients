@@ -56,6 +56,7 @@ import { Utils } from "../misc/utils";
 import { SingleUserState, StateProvider } from "../state";
 
 import { DefaultSyncService } from "./default-sync.service";
+import { StampChangedError } from "./stamp-changed.error";
 import { SyncResponse } from "./sync.response";
 
 describe("DefaultSyncService", () => {
@@ -194,6 +195,19 @@ describe("DefaultSyncService", () => {
         of({ hasMasterPassword: true } satisfies UserDecryptionOptions),
       );
       stateProvider.getUser.mockReturnValue(mock());
+    });
+
+    it("throws a StampChangedError and logs out when the security stamp changed", async () => {
+      tokenService.getSecurityStamp.mockResolvedValue("old-stamp");
+      apiService.getSync.mockResolvedValue(
+        new SyncResponse({
+          ...emptySyncResponse,
+          profile: { id: user1, securityStamp: "new-stamp" },
+        }),
+      );
+
+      await expect(sut.fullSync(true, true)).rejects.toThrow(StampChangedError);
+      expect(logoutCallback).toHaveBeenCalledWith("invalidSecurityStamp");
     });
 
     describe("key management sync handler", () => {

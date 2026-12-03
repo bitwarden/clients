@@ -8,11 +8,13 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
-import { DialogService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 import { UserId } from "@bitwarden/user-core";
 
@@ -32,6 +34,8 @@ describe("KeyRotationDialogComponent", () => {
   let mockKeyConnectorService: MockProxy<KeyConnectorService>;
   let mockUserDecryptionOptionsService: MockProxy<UserDecryptionOptionsServiceAbstraction>;
   let mockDeviceTrustService: MockProxy<DeviceTrustServiceAbstraction>;
+  let mockToastService: MockProxy<ToastService>;
+  let mockI18nService: MockProxy<I18nService>;
 
   const userId = "test-user-id" as UserId;
 
@@ -47,6 +51,9 @@ describe("KeyRotationDialogComponent", () => {
     mockKeyConnectorService = mock<KeyConnectorService>();
     mockUserDecryptionOptionsService = mock<UserDecryptionOptionsServiceAbstraction>();
     mockDeviceTrustService = mock<DeviceTrustServiceAbstraction>();
+    mockToastService = mock<ToastService>();
+    mockI18nService = mock<I18nService>();
+    mockI18nService.t.mockImplementation((key: string) => key);
 
     mockKeyRotationDialogService.hasLegacyCipherAttachments.mockResolvedValue(false);
     mockKeyRotationDialogService.rotateKeys.mockResolvedValue(false);
@@ -69,7 +76,8 @@ describe("KeyRotationDialogComponent", () => {
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: ValidationService, useValue: mockValidationService },
         { provide: LogService, useValue: mockLogService },
-        { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: I18nService, useValue: mockI18nService },
+        { provide: ToastService, useValue: mockToastService },
         { provide: KeyConnectorService, useValue: mockKeyConnectorService },
         {
           provide: UserDecryptionOptionsServiceAbstraction,
@@ -246,6 +254,56 @@ describe("KeyRotationDialogComponent", () => {
         });
       });
 
+      describe("rotation errors", () => {
+        beforeEach(() => {
+          component["form"].controls.masterPassword.setValue("valid-password");
+        });
+
+        it("shows translated copy instead of a raw SDK error and logs it", async () => {
+          const error = new Error("error in reqwest-middleware: error sending request for url");
+          mockKeyRotationDialogService.rotateKeys.mockRejectedValue(error);
+
+          await callSubmit();
+
+          expect(mockLogService.error).toHaveBeenCalledWith(error);
+          expect(mockToastService.showToast).toHaveBeenCalledWith({
+            variant: "error",
+            title: "encryptionKeyNotRotated",
+            message: "nothingChangedCheckConnection",
+          });
+          expect(mockValidationService.showError).not.toHaveBeenCalled();
+        });
+
+        it.each([
+          {
+            description: "server validation errors",
+            error: new ErrorResponse(
+              { Message: "Invalid", ValidationErrors: { Key: ["Bad key"] } },
+              400,
+            ),
+          },
+          {
+            description: "a server ErrorResponse with a message",
+            error: new ErrorResponse({ Message: "You must sync your vault first." }, 400),
+          },
+          {
+            description: "an SDK error with a server JSON body",
+            error: new Error('[400 Bad Request] {"message":"You must sync your vault first."}'),
+          },
+          {
+            description: "a UserFacingError",
+            error: new UserFacingError("Key Connector URL not found", "logOutLogInTryAgain"),
+          },
+        ])("passes $description to the validation service", async ({ error }) => {
+          mockKeyRotationDialogService.rotateKeys.mockRejectedValue(error);
+
+          await callSubmit();
+
+          expect(mockValidationService.showError).toHaveBeenCalledWith(error);
+          expect(mockToastService.showToast).not.toHaveBeenCalled();
+        });
+      });
+
       describe("legacy cipher attachments", () => {
         beforeEach(() => {
           component["form"].controls.masterPassword.setValue("valid-password");
@@ -294,7 +352,9 @@ describe("KeyRotationDialogComponent", () => {
           await callSubmit();
 
           expect(mockLogService.error).toHaveBeenCalled();
-          expect(mockValidationService.showError).toHaveBeenCalled();
+          expect(mockToastService.showToast).toHaveBeenCalledWith(
+            expect.objectContaining({ message: "nothingChangedCheckConnection" }),
+          );
           expect(mockDialogRef.close).not.toHaveBeenCalled();
         });
       });
@@ -361,7 +421,9 @@ describe("KeyRotationDialogComponent", () => {
           await callSubmit();
 
           expect(mockLogService.error).toHaveBeenCalledWith(error);
-          expect(mockValidationService.showError).toHaveBeenCalledWith(error);
+          expect(mockToastService.showToast).toHaveBeenCalledWith(
+            expect.objectContaining({ message: "nothingChangedCheckConnection" }),
+          );
         });
       });
     });
@@ -413,7 +475,9 @@ describe("KeyRotationDialogComponent", () => {
         await callSubmit();
 
         expect(mockLogService.error).toHaveBeenCalledWith(error);
-        expect(mockValidationService.showError).toHaveBeenCalledWith(error);
+        expect(mockToastService.showToast).toHaveBeenCalledWith(
+          expect.objectContaining({ message: "nothingChangedCheckConnection" }),
+        );
       });
     });
   });

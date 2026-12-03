@@ -120,7 +120,11 @@ export class OssServeConfigurator {
       this.serviceContainer.tokenService,
       this.serviceContainer.accountService,
     );
-    this.syncCommand = new SyncCommand(this.serviceContainer.syncService);
+    this.syncCommand = new SyncCommand(
+      this.serviceContainer.syncService,
+      this.serviceContainer.i18nService,
+      this.serviceContainer.logService,
+    );
     this.statusCommand = new StatusCommand(
       this.serviceContainer.environmentService,
       this.serviceContainer.syncService,

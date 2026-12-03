@@ -299,5 +299,32 @@
   },
   "unknown": {
     "message": "Unknown"
+  },
+  "unexpectedServerResponse": {
+    "message": "Bitwarden got an unexpected response from the server. Wait a few minutes and try again. If this keeps happening, check status.bitwarden.com."
+  },
+  "loginStoppedToProtectAccount": {
+    "message": "To protect your account, Bitwarden stopped this login because the server sent unexpected settings. Nothing in your account changed. Wait a few minutes and try again. If this keeps happening, check status.bitwarden.com."
+  },
+  "incompleteServerResponseUpdateServer": {
+    "message": "Bitwarden got an incomplete response from the server. Wait a few minutes and try again. If your organization runs its own Bitwarden server, ask your administrator to update it."
+  },
+  "cannotConnectToBitwardenDesc": {
+    "message": "Check your internet connection and try again. If you use a VPN, firewall, or proxy, make sure it allows Bitwarden."
+  },
+  "tooManyAttemptsDesc": {
+    "message": "Wait a few minutes, then try again."
+  },
+  "cliAccountDataIncomplete": {
+    "message": "Your account data on this device is incomplete. Run `bw logout`, then `bw login`, and try again."
+  },
+  "syncFailedAccountChanged": {
+    "message": "Sync failed. Your account changed on another device. Log in again with `bw login`, then run `bw sync`."
+  },
+  "syncFailedServerUnreachable": {
+    "message": "Sync failed. Bitwarden couldn't get your vault from the server. Check your internet connection and server URL (`bw config server`), then try again."
+  },
+  "importServerUnreachable": {
+    "message": "Nothing was imported. Bitwarden couldn't reach the server. Check your internet connection and server URL (`bw config server`), then try again."
   }
 }

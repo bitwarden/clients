@@ -22,6 +22,7 @@ import { Environment, EnvironmentService } from "../platform/abstractions/enviro
 import { UploadOptions } from "../platform/abstractions/file-upload/file-upload.service";
 import { LogService } from "../platform/abstractions/log.service";
 import { PlatformUtilsService } from "../platform/abstractions/platform-utils.service";
+import { NetworkError } from "../platform/errors";
 
 import { InsecureUrlNotAllowedError } from "./api-errors";
 import { ApiService, EventUploadBatchSize, HttpOperations } from "./api.service";
@@ -381,6 +382,38 @@ describe("ApiService", () => {
       ).rejects.toMatchObject(error);
     },
   );
+
+  describe("when the browser can't reach the server", () => {
+    beforeEach(() => {
+      environmentService.getEnvironment$.calledWith(testActiveUser).mockReturnValue(
+        of({
+          getApiUrl: () => "https://example.com",
+        } satisfies Partial<Environment> as Environment),
+      );
+    });
+
+    it("wraps the fetch TypeError in a NetworkError that keeps the original as cause", async () => {
+      const fetchError = new TypeError("Failed to fetch");
+      sut.nativeFetch = jest.fn().mockRejectedValue(fetchError);
+
+      const result = sut.send("GET", "/something", null, true, true, null, null);
+
+      await expect(result).rejects.toThrow(NetworkError);
+      await expect(result).rejects.toMatchObject({
+        cause: fetchError,
+        message: expect.stringContaining("Failed to fetch"),
+      });
+    });
+
+    it("rethrows other fetch rejections unchanged", async () => {
+      const abortError = new DOMException("The operation was aborted.", "AbortError");
+      sut.nativeFetch = jest.fn().mockRejectedValue(abortError);
+
+      await expect(sut.send("GET", "/something", null, true, true, null, null)).rejects.toBe(
+        abortError,
+      );
+    });
+  });
 
   it("throws error when trying to fetch an insecure URL", async () => {
     environmentService.getEnvironment$.calledWith(testActiveUser).mockReturnValue(

@@ -6,6 +6,7 @@ import { of, Subject } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { FileUploadService } from "@bitwarden/common/platform/abstractions/file-upload/file-upload.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -229,5 +230,66 @@ describe("SendAddEditDialogComponent + DefaultSendFormService integration", () =
 
     await expect(submitPromise).resolves.toBeInstanceOf(SendView);
     expect(sendsClient.delete).not.toHaveBeenCalled();
+  });
+
+  describe("deleteSend errors", () => {
+    const createDeleteDialog = (
+      sendApiService: SendApiServiceAbstraction,
+      toastService: ToastService,
+    ) => {
+      const i18nService = mock<I18nService>();
+      i18nService.t.mockImplementation((key: string) => key);
+      const dialogService = mock<DialogService>();
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+      const params: SendItemDialogParams = {
+        formConfig: {
+          mode: "edit",
+          sendType: SendType.Text,
+          areSendsAllowed: true,
+          originalSend: { id: "send-id" },
+        } as SendFormConfig,
+      };
+      return TestBed.runInInjectionContext(
+        () =>
+          new SendAddEditDialogComponent(
+            params,
+            new FakeDialogRef(),
+            i18nService,
+            sendApiService,
+            toastService,
+            dialogService,
+            sendFormService,
+            mock<SendPolicyService>(),
+            mock<Router>(),
+          ),
+      );
+    };
+
+    it.each([
+      {
+        description: "an SDK transport error",
+        error: new Error("error in reqwest-middleware: error sending request for url"),
+        message: "checkConnectionTryAgainStatus",
+      },
+      {
+        description: "a server ErrorResponse",
+        error: new ErrorResponse({ Message: "Send not found" }, 404),
+        message: "Send not found",
+      },
+    ])("shows a titled toast without raw text for $description", async ({ error, message }) => {
+      const sendApiService = mock<SendApiServiceAbstraction>();
+      sendApiService.delete.mockRejectedValue(error);
+      const toastService = mock<ToastService>();
+      const component = createDeleteDialog(sendApiService, toastService);
+
+      await component.deleteSend();
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "error",
+        title: "sendNotDeleted",
+        message,
+      });
+      expect(TestBed.inject(LogService).error).toHaveBeenCalledWith(error);
+    });
   });
 });

@@ -5,6 +5,7 @@ import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common"
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { ToastService } from "@bitwarden/components";
 import { UserId } from "@bitwarden/user-core";
@@ -80,7 +81,11 @@ export class KeyRotationDialogService {
     );
     const keyConnectorUrl = userDecryptionOptions.keyConnectorOption?.keyConnectorUrl;
     if (keyConnectorUrl == null) {
-      throw new Error("Key Connector URL not found in user decryption options");
+      throw new UserFacingError(
+        "Key Connector URL not found in user decryption options",
+        "logOutLogInTryAgain",
+        { userTitleKey: "encryptionKeyNotRotated" },
+      );
     }
 
     const success = await this.userKeyRotationService.rotateUserKey(

@@ -23,8 +23,10 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { UserFacingError } from "@bitwarden/common/platform/errors";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -226,6 +228,7 @@ export class InputPasswordComponent implements OnInit {
     private policyService: PolicyService,
     private toastService: ToastService,
     private validationService: ValidationService,
+    private logService: LogService,
   ) {}
 
   ngOnInit(): void {
@@ -322,7 +325,7 @@ export class InputPasswordComponent implements OnInit {
       }
 
       if (!this.email) {
-        throw new Error("Email not found.");
+        throw missingAccountData("Email not found.");
       }
 
       // 1. Determine kdfConfig
@@ -330,13 +333,13 @@ export class InputPasswordComponent implements OnInit {
         this.kdfConfig = DEFAULT_KDF_CONFIG;
       } else {
         if (!this.userId) {
-          throw new Error("userId not found.");
+          throw missingAccountData("userId not found.");
         }
         this.kdfConfig = await firstValueFrom(this.kdfConfigService.getKdfConfig$(this.userId));
       }
 
       if (this.kdfConfig == null) {
-        throw new Error("KdfConfig not found.");
+        throw missingAccountData("KdfConfig not found.");
       }
 
       // 2. Determine salt. Branches on userId presence:
@@ -356,7 +359,7 @@ export class InputPasswordComponent implements OnInit {
           ? await firstValueFrom(this.masterPasswordService.saltForUser$(this.userId))
           : this.masterPasswordService.emailToSalt(this.email);
       if (salt == null) {
-        throw new Error("Salt not found.");
+        throw missingAccountData("Salt not found.");
       }
 
       // 3. Verify new password
@@ -392,6 +395,7 @@ export class InputPasswordComponent implements OnInit {
       this.onPasswordFormSubmit.emit(passwordInputResult);
       return passwordInputResult;
     } catch (e) {
+      this.logService.error(e);
       this.validationService.showError(e);
     } finally {
       this.isSubmitting.emit(false);
@@ -474,8 +478,20 @@ export class InputPasswordComponent implements OnInit {
     checkForBreaches: boolean,
   ): Promise<boolean> {
     // Check if the password is breached, weak, or both
-    const passwordIsBreached =
-      checkForBreaches && (await this.auditService.passwordLeaked(newPassword)) > 0;
+    let passwordIsBreached = false;
+    if (checkForBreaches) {
+      try {
+        passwordIsBreached = (await this.auditService.passwordLeaked(newPassword)) > 0;
+      } catch (e) {
+        this.logService.error(e);
+        this.toastService.showToast({
+          variant: "error",
+          title: this.i18nService.t("breachCheckFailed"),
+          message: this.i18nService.t("breachCheckUnavailable"),
+        });
+        return false;
+      }
+    }
 
     const passwordIsWeak = passwordStrengthScore != null && passwordStrengthScore < 3;
 
@@ -623,4 +639,11 @@ export class InputPasswordComponent implements OnInit {
       message: this.i18nService.t("valueCopied", this.i18nService.t("password")),
     });
   }
+}
+
+/** Local account state that should exist after login is missing (failed sync, account switched). */
+function missingAccountData(message: string): UserFacingError {
+  return new UserFacingError(message, "accountDataNotLoadedTryAgain", {
+    userTitleKey: "passwordNotSaved",
+  });
 }

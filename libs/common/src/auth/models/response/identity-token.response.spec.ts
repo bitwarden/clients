@@ -3,6 +3,10 @@
 import { Argon2KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 
 import { makeEncString } from "../../../../spec";
+import {
+  IncompleteServerResponseError,
+  UnexpectedServerResponseError,
+} from "../../../platform/errors";
 
 import { IdentityTokenResponse } from "./identity-token.response";
 
@@ -23,6 +27,7 @@ describe("IdentityTokenResponse", () => {
     expect(() => new IdentityTokenResponse(response)).toThrow(
       "Identity response does not contain a valid access token",
     );
+    expect(() => new IdentityTokenResponse(response)).toThrow(UnexpectedServerResponseError);
   });
 
   it("should throw an error when token type is missing", () => {
@@ -204,6 +209,25 @@ describe("IdentityTokenResponse", () => {
       expect(() => new IdentityTokenResponse(response)).toThrow(
         "kdf is required on IdentityTokenResponse",
       );
+      expect(() => new IdentityTokenResponse(response)).toThrow(IncompleteServerResponseError);
+    });
+
+    it("throws an IncompleteServerResponseError when KdfIterations is missing", () => {
+      const response = { access_token: accessToken, token_type: tokenType, Kdf: 0 };
+
+      expect(() => new IdentityTokenResponse(response)).toThrow(IncompleteServerResponseError);
+    });
+
+    it("throws an IncompleteServerResponseError with the original cause for malformed AccountKeys", () => {
+      const response = {
+        access_token: accessToken,
+        token_type: tokenType,
+        ...kdfFields,
+        AccountKeys: "not-an-object",
+      };
+
+      expect(() => new IdentityTokenResponse(response)).toThrow(IncompleteServerResponseError);
+      expect(() => new IdentityTokenResponse(response)).toThrow("Response must be an object");
     });
   });
   describe("key connector unlock", () => {

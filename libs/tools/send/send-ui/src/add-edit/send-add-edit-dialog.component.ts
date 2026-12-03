@@ -1,12 +1,15 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, computed, Inject, signal, viewChild } from "@angular/core";
+import { Component, computed, Inject, inject, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { extractServerErrorMessages } from "@bitwarden/common/platform/services/validation.service";
 import { SendDisabledReason } from "@bitwarden/common/tools/models/send-disabled-reason";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
@@ -164,6 +167,8 @@ export class SendAddEditDialogComponent {
    * Whether to show the trash icon button on the far right of the footer
    */
   protected readonly showTrashIconButton = signal(false);
+
+  private readonly logService = inject(LogService);
 
   constructor(
     @Inject(DIALOG_DATA) protected params: SendItemDialogParams,
@@ -334,10 +339,15 @@ export class SendAddEditDialogComponent {
     try {
       await this.sendApiService.delete(this.config.originalSend?.id);
     } catch (e) {
+      this.logService.error(e);
+      const serverMessage =
+        e instanceof ErrorResponse
+          ? e.getSingleMessage()
+          : extractServerErrorMessages((e as Error)?.message)[0];
       this.toastService.showToast({
         variant: "error",
-        title: null,
-        message: e.message,
+        title: this.i18nService.t("sendNotDeleted"),
+        message: serverMessage || this.i18nService.t("checkConnectionTryAgainStatus"),
       });
       return;
     }
