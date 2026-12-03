@@ -14,8 +14,8 @@ import { IdentityView } from "../models/view/identity.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
+import { NO_REGEX_MATCHES } from "./bounded-regex-matcher";
 import { CipherViewLikeUtils } from "./cipher-view-like-utils";
-import { NO_REGEX_MATCHES } from "./uri-regex-matcher";
 
 describe("CipherViewLikeUtils", () => {
   const createCipherView = (type: CipherType = CipherType.Login): CipherView => {

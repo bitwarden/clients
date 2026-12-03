@@ -19,7 +19,7 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NoResults } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Fido2Utils } from "@bitwarden/common/platform/services/fido2/fido2-utils";
@@ -101,8 +101,6 @@ export class Fido2Component implements OnInit, OnDestroy {
   protected ciphers: CipherView[] = [];
   protected data$!: Observable<ViewData>;
   protected displayedCiphers: CipherView[] = [];
-  protected equivalentDomains: Set<string> = new Set();
-  protected equivalentDomainsURL: string | undefined = undefined;
   protected loading = false;
   protected noResultsIcon = NoResults;
   protected passkeyAction: PasskeyActionValue = PasskeyActions.Register;
@@ -120,7 +118,6 @@ export class Fido2Component implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private cipherService: CipherService,
     private platformUtilsService: PlatformUtilsService,
-    private domainSettingsService: DomainSettingsService,
     private searchService: SearchService,
     private logService: LogService,
     private dialogService: DialogService,
@@ -189,9 +186,6 @@ export class Fido2Component implements OnInit, OnDestroy {
               break;
             }
             const url = this.url;
-            const equivalentDomains = await firstValueFrom(
-              this.domainSettingsService.getUrlEquivalentDomains(url),
-            );
 
             const activeUserId = await firstValueFrom(
               this.accountService.activeAccount$.pipe(getUserId),
@@ -199,12 +193,14 @@ export class Fido2Component implements OnInit, OnDestroy {
             this.ciphers = (
               await this.fillCipherPolicy.ciphers(activeUserId, CipherUse.PasskeyRegistration)
             ).filter((cipher) => cipher.type === CipherType.Login && !cipher.isDeleted);
-            const regexMatcher = await this.cipherService.getUriRegexMatcher();
+            const urlMatches = await this.cipherService.filterCiphersMatchingUrl(
+              this.ciphers,
+              url,
+              UriMatchStrategy.Domain,
+            );
 
-            this.displayedCiphers = this.ciphers.filter(
-              (cipher) =>
-                cipher.login.matchesUri(url, equivalentDomains, regexMatcher) &&
-                Fido2Utils.cipherHasNoOtherPasskeys(cipher, message.userHandle),
+            this.displayedCiphers = urlMatches.filter((cipher) =>
+              Fido2Utils.cipherHasNoOtherPasskeys(cipher, message.userHandle),
             );
 
             this.passkeyAction = PasskeyActions.Register;
@@ -379,20 +375,6 @@ export class Fido2Component implements OnInit, OnDestroy {
     return;
   }
 
-  async getEquivalentDomains(): Promise<Set<string>> {
-    if (this.url == null) {
-      return this.equivalentDomains;
-    }
-    if (this.equivalentDomainsURL !== this.url) {
-      this.equivalentDomainsURL = this.url;
-      this.equivalentDomains = await firstValueFrom(
-        this.domainSettingsService.getUrlEquivalentDomains(this.url),
-      );
-    }
-
-    return this.equivalentDomains;
-  }
-
   async clearSearch() {
     this.searchText = "";
     await this.setDisplayedCiphersToAllDomainMatch();
@@ -403,11 +385,10 @@ export class Fido2Component implements OnInit, OnDestroy {
       this.displayedCiphers = [...this.ciphers];
       return;
     }
-    const url = this.url;
-    const equivalentDomains = await this.getEquivalentDomains();
-    const regexMatcher = await this.cipherService.getUriRegexMatcher();
-    this.displayedCiphers = this.ciphers.filter((cipher) =>
-      cipher.login.matchesUri(url, equivalentDomains, regexMatcher),
+    this.displayedCiphers = await this.cipherService.filterCiphersMatchingUrl(
+      this.ciphers,
+      this.url,
+      UriMatchStrategy.Domain,
     );
   }
 

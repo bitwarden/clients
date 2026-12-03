@@ -44,8 +44,12 @@ import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
+import {
+  NO_REGEX_MATCHES,
+  BoundedRegexMatcher,
+} from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { NO_REGEX_MATCHES, UriRegexMatcher } from "@bitwarden/common/vault/utils/uri-regex-matcher";
+import { fieldNameRegexPattern } from "@bitwarden/common/vault/utils/field-name-regex";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { ScriptInjectorService } from "../../platform/services/abstractions/script-injector.service";
@@ -91,6 +95,17 @@ import {
  * Login cipher, route `login.username` to the highest-priority identifier field
  * present in the form, in this order, and skip the others.
  */
+/** Properties that custom field names are matched against, in priority order. */
+const FIELD_MATCH_PROPERTIES = [
+  "htmlID",
+  "htmlName",
+  "label-left",
+  "label-right",
+  "label-tag",
+  "label-aria",
+  "placeholder",
+] as const;
+
 const loginIdentifierQualifierPriority: string[] = [
   AutofillTargetingRuleTypes.username,
   AutofillTargetingRuleTypes.email,
@@ -687,9 +702,7 @@ export default class AutofillService implements AutofillServiceInterface {
         }
       });
 
-      const regexMatcher = fieldNames.some((name) => name.includes("regex="))
-        ? await this.cipherService.getUriRegexMatcher()
-        : NO_REGEX_MATCHES;
+      const regexMatcher = await this.getFieldNameRegexMatcher(fieldNames, pageDetails.fields);
 
       pageDetails.fields.forEach((field) => {
         const fieldOpid = field.opid;
@@ -1599,21 +1612,12 @@ export default class AutofillService implements AutofillServiceInterface {
     // Check the pageUrl against cipher URIs using the configured match detection.
     // Remember: if we are in this function, the tabUrl already matches a saved URI for the login.
     // We need to verify the pageUrl also matches.
-    const equivalentDomains = await firstValueFrom(
-      this.domainSettingsService.getUrlEquivalentDomains(pageUrl),
-    );
-    const usesRegex =
-      CipherViewLikeUtils.getRegexUriPatterns(options.cipher, options.defaultUriMatch).length > 0;
-    const regexMatcher = usesRegex
-      ? await this.cipherService.getUriRegexMatcher()
-      : NO_REGEX_MATCHES;
-    const matchesUri = options.cipher.login.matchesUri(
+    const matches = await this.cipherService.filterCiphersMatchingUrl(
+      [options.cipher],
       pageUrl,
-      equivalentDomains,
-      regexMatcher,
       options.defaultUriMatch,
     );
-    return !matchesUri;
+    return matches.length === 0;
   }
 
   /**
@@ -1656,9 +1660,7 @@ export default class AutofillService implements AutofillServiceInterface {
 
     const usesRegex =
       CipherViewLikeUtils.getRegexUriPatterns(options.cipher, options.defaultUriMatch).length > 0;
-    const regexMatcher = usesRegex
-      ? await this.cipherService.getUriRegexMatcher()
-      : NO_REGEX_MATCHES;
+    const regexMatcher = usesRegex ? await this.cipherService.getRegexMatcher() : NO_REGEX_MATCHES;
 
     return secureUris.some(
       (loginUri) =>
@@ -3109,7 +3111,7 @@ export default class AutofillService implements AutofillServiceInterface {
   private findMatchingFieldIndex(
     field: AutofillField,
     names: string[],
-    regexMatcher: UriRegexMatcher,
+    regexMatcher: BoundedRegexMatcher,
   ): number {
     for (let i = 0; i < names.length; i++) {
       if (names[i].indexOf("=") > -1) {
@@ -3189,7 +3191,7 @@ export default class AutofillService implements AutofillServiceInterface {
     property: string,
     name: string,
     prefix: string,
-    regexMatcher: UriRegexMatcher,
+    regexMatcher: BoundedRegexMatcher,
     separator = "=",
   ): boolean {
     if (name.indexOf(prefix + separator) === 0) {
@@ -3198,6 +3200,44 @@ export default class AutofillService implements AutofillServiceInterface {
       return val != null && this.fieldPropertyIsMatch(field, property, val, regexMatcher);
     }
     return false;
+  }
+
+  /** Returns a matcher primed with each `regex=` field name against every field property value. */
+  private async getFieldNameRegexMatcher(
+    fieldNames: string[],
+    pageFields: AutofillField[],
+  ): Promise<BoundedRegexMatcher> {
+    const patterns = new Set(
+      fieldNames
+        .map((name) => fieldNameRegexPattern(name))
+        .filter((pattern): pattern is string => pattern !== undefined),
+    );
+    if (patterns.size === 0) {
+      return NO_REGEX_MATCHES;
+    }
+
+    const targets = pageFields.flatMap((field) =>
+      FIELD_MATCH_PROPERTIES.map((property) =>
+        AutofillService.normalizedFieldValue(field, property),
+      ).filter((value): value is string => value !== undefined),
+    );
+    const regexMatcher = await this.cipherService.getRegexMatcher();
+    patterns.forEach((pattern) => regexMatcher.primeTargets(pattern, targets));
+    return regexMatcher;
+  }
+
+  /** Returns the pattern of a `regex=` field name. */
+  private static regexPattern(name: string): string | undefined {
+    return name.startsWith("regex=") ? name.split("=", 2)[1] : undefined;
+  }
+
+  /** Returns the field's property value as field names are compared against it. */
+  private static normalizedFieldValue(field: any, property: string): string | undefined {
+    const value = field[property] as string;
+    if (!AutofillService.hasValue(value)) {
+      return undefined;
+    }
+    return value.trim().replace(/(?:\r\n|\r|\n)/g, "");
   }
 
   /**
@@ -3217,19 +3257,16 @@ export default class AutofillService implements AutofillServiceInterface {
     field: any,
     property: string,
     name: string,
-    regexMatcher: UriRegexMatcher,
+    regexMatcher: BoundedRegexMatcher,
   ): boolean {
-    let fieldVal = field[property] as string;
-    if (!AutofillService.hasValue(fieldVal)) {
+    const fieldVal = AutofillService.normalizedFieldValue(field, property);
+    if (fieldVal === undefined) {
       return false;
     }
 
-    fieldVal = fieldVal.trim().replace(/(?:\r\n|\r|\n)/g, "");
-    if (name.startsWith("regex=")) {
-      const regexParts = name.split("=", 2);
-      if (regexParts.length === 2) {
-        return regexMatcher.matches(regexParts[1], fieldVal);
-      }
+    const pattern = AutofillService.regexPattern(name);
+    if (pattern !== undefined) {
+      return regexMatcher.matches(pattern, fieldVal);
     } else if (name.startsWith("csv=")) {
       const csvParts = name.split("=", 2);
       if (csvParts.length === 2) {

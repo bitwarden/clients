@@ -5,35 +5,40 @@ import {
   PasswordManagerClient,
   uri_regex_matches,
   uri_regex_matches_batch,
+  uri_regex_matches_targets,
   validate_uri_regex,
 } from "@bitwarden/sdk-internal";
 
 import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
 
-import { NO_REGEX_MATCHES, SdkUriRegexMatcher } from "./uri-regex-matcher";
+import { NO_REGEX_MATCHES, SdkBoundedRegexMatcher } from "./bounded-regex-matcher";
 
 jest.mock("@bitwarden/sdk-internal", () => ({
   ...jest.requireActual("@bitwarden/sdk-internal"),
   isUriMatcherError: (error: unknown) => (error as Error)?.name === "UriMatcherError",
   uri_regex_matches: jest.fn(),
   uri_regex_matches_batch: jest.fn(),
+  uri_regex_matches_targets: jest.fn(),
   validate_uri_regex: jest.fn(),
 }));
 
 const uriMatcherError = (variant: string) =>
   Object.assign(new Error("Pattern is not usable"), { name: "UriMatcherError", variant });
 
-describe("SdkUriRegexMatcher", () => {
+describe("SdkBoundedRegexMatcher", () => {
   const matches = uri_regex_matches as jest.MockedFunction<typeof uri_regex_matches>;
   const matchesBatch = uri_regex_matches_batch as jest.MockedFunction<
     typeof uri_regex_matches_batch
   >;
+  const matchesTargets = uri_regex_matches_targets as jest.MockedFunction<
+    typeof uri_regex_matches_targets
+  >;
   const validate = validate_uri_regex as jest.MockedFunction<typeof validate_uri_regex>;
-  let matcher: SdkUriRegexMatcher;
+  let matcher: SdkBoundedRegexMatcher;
 
   beforeEach(() => {
     jest.resetAllMocks();
-    matcher = new SdkUriRegexMatcher();
+    matcher = new SdkBoundedRegexMatcher();
   });
 
   describe("create", () => {
@@ -42,7 +47,7 @@ describe("SdkUriRegexMatcher", () => {
       sdkService.client$ = of({} as PasswordManagerClient);
       matches.mockReturnValue(true);
 
-      const created = await SdkUriRegexMatcher.create(sdkService);
+      const created = await SdkBoundedRegexMatcher.create(sdkService);
 
       expect(created.matches("^a", "abc")).toBe(true);
     });
@@ -52,7 +57,7 @@ describe("SdkUriRegexMatcher", () => {
       sdkService.client$ = NEVER;
       const onCreated = jest.fn();
 
-      void SdkUriRegexMatcher.create(sdkService).then(onCreated);
+      void SdkBoundedRegexMatcher.create(sdkService).then(onCreated);
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       expect(onCreated).not.toHaveBeenCalled();
@@ -135,6 +140,37 @@ describe("SdkUriRegexMatcher", () => {
       await matcher.prime(["^a"], "abd");
 
       expect(matcher.matches("^a", "abd")).toBe(false);
+    });
+  });
+
+  describe("primeTargets", () => {
+    it("evaluates unique targets in one call and answers later matches from the results", () => {
+      matchesTargets.mockReturnValue([true, false]);
+
+      matcher.primeTargets("^user", ["username", "password", "username"]);
+
+      expect(matchesTargets).toHaveBeenCalledTimes(1);
+      expect(matchesTargets).toHaveBeenCalledWith("^user", ["username", "password"]);
+      expect(matcher.matches("^user", "username")).toBe(true);
+      expect(matcher.matches("^user", "password")).toBe(false);
+      expect(matches).not.toHaveBeenCalled();
+    });
+
+    it("does not call the SDK when there are no targets", () => {
+      matcher.primeTargets("^user", []);
+
+      expect(matchesTargets).not.toHaveBeenCalled();
+    });
+
+    it("keeps results for each pattern", () => {
+      matchesTargets.mockReturnValueOnce([true]).mockReturnValueOnce([false]);
+
+      matcher.primeTargets("^user", ["username"]);
+      matcher.primeTargets("^pass", ["username"]);
+
+      expect(matcher.matches("^user", "username")).toBe(true);
+      expect(matcher.matches("^pass", "username")).toBe(false);
+      expect(matches).not.toHaveBeenCalled();
     });
   });
 

@@ -256,6 +256,75 @@ describe("Cipher Service", () => {
     });
   });
 
+  describe("filterCiphersMatchingUrl", () => {
+    const url = "https://www.example.com/login";
+    const matchesBatch = uri_regex_matches_batch as jest.MockedFunction<
+      typeof uri_regex_matches_batch
+    >;
+
+    const loginCipher = (uri: string, match?: UriMatchStrategySetting) => {
+      const cipher = new CipherView();
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      const loginUri = new LoginUriView();
+      loginUri.uri = uri;
+      loginUri.match = match;
+      cipher.login.uris = [loginUri];
+      return cipher;
+    };
+
+    beforeEach(() => {
+      domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Domain);
+      sdkService.client$ = of({} as PasswordManagerClient);
+    });
+
+    it("keeps deleted ciphers whose URI matches", async () => {
+      const deleted = loginCipher("example.com", UriMatchStrategy.Domain);
+      deleted.deletedDate = new Date();
+
+      const result = await cipherService.filterCiphersMatchingUrl([deleted], url);
+
+      expect(result).toEqual([deleted]);
+    });
+
+    it("evaluates regular expression URIs in one SDK call", async () => {
+      const matching = loginCipher(
+        "^https://www\\.example\\.com/",
+        UriMatchStrategy.RegularExpression,
+      );
+      const notMatching = loginCipher("^https://other\\.com/", UriMatchStrategy.RegularExpression);
+      matchesBatch.mockReturnValue(["Match", "NoMatch"]);
+
+      const result = await cipherService.filterCiphersMatchingUrl([matching, notMatching], url);
+
+      expect(result).toEqual([matching]);
+      expect(matchesBatch).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls back to the user's default match strategy", async () => {
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Exact);
+      const cipher = loginCipher("https://www.example.com");
+
+      const result = await cipherService.filterCiphersMatchingUrl([cipher], url);
+
+      expect(result).toEqual([]);
+    });
+
+    it("prefers a given default match strategy over the user's", async () => {
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Exact);
+      const cipher = loginCipher("https://www.example.com");
+
+      const result = await cipherService.filterCiphersMatchingUrl(
+        [cipher],
+        url,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([cipher]);
+    });
+  });
+
   describe("saveAttachmentRawWithServer()", () => {
     it("routes through SDK createAttachment + uploadPrepared (non-admin)", async () => {
       const fileName = "filename";

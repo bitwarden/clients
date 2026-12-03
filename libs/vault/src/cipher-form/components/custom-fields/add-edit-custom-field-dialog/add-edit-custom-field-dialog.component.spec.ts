@@ -1,15 +1,28 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { of } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherType, FieldType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA } from "@bitwarden/components";
+import { PasswordManagerClient, validate_uri_regex } from "@bitwarden/sdk-internal";
 
 import {
   AddEditCustomFieldDialogComponent,
   AddEditCustomFieldDialogData,
 } from "./add-edit-custom-field-dialog.component";
 
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isUriMatcherError: (error: unknown) => (error as Error)?.name === "UriMatcherError",
+  validate_uri_regex: jest.fn(),
+}));
+
+const uriMatcherError = (variant: string) =>
+  Object.assign(new Error("Pattern is not usable"), { name: "UriMatcherError", variant });
+
 describe("AddEditCustomFieldDialogComponent", () => {
+  const validateRegex = validate_uri_regex as jest.MockedFunction<typeof validate_uri_regex>;
   let component: AddEditCustomFieldDialogComponent;
   let fixture: ComponentFixture<AddEditCustomFieldDialogComponent>;
   const addField = jest.fn();
@@ -27,12 +40,15 @@ describe("AddEditCustomFieldDialogComponent", () => {
     addField.mockClear();
     updateLabel.mockClear();
     removeField.mockClear();
+    validateRegex.mockReset();
+    dialogData.editLabelConfig = undefined;
 
     await TestBed.configureTestingModule({
       imports: [AddEditCustomFieldDialogComponent],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: DIALOG_DATA, useValue: dialogData },
+        { provide: SdkService, useValue: { client$: of({} as PasswordManagerClient) } },
       ],
     }).compileComponents();
 
@@ -45,6 +61,45 @@ describe("AddEditCustomFieldDialogComponent", () => {
 
   it("creates", () => {
     expect(component).toBeTruthy();
+  });
+
+  describe("regex labels", () => {
+    beforeEach(() => {
+      validateRegex.mockImplementation(() => {
+        throw uriMatcherError("UnsupportedLookaround");
+      });
+    });
+
+    it("rejects a new label whose `regex=` pattern can't be used", () => {
+      component.customFieldForm.setValue({ type: FieldType.Text, label: "regex=(?<=a)b" });
+
+      expect(component.customFieldForm.controls.label.errors).toEqual({
+        invalidRegex: { message: "uriRegexLookaround" },
+      });
+      component.submit();
+      expect(addField).not.toHaveBeenCalled();
+    });
+
+    it("validates the lowercased pattern of a property-prefixed label", () => {
+      component.customFieldForm.setValue({ type: FieldType.Text, label: "ID=Regex=^User" });
+
+      expect(validateRegex).toHaveBeenCalledWith("^user");
+    });
+
+    it("accepts labels without a `regex=` pattern", () => {
+      component.customFieldForm.setValue({ type: FieldType.Text, label: "username" });
+
+      expect(validateRegex).not.toHaveBeenCalled();
+      expect(component.customFieldForm.valid).toBe(true);
+    });
+
+    it("warns about an unchanged saved label instead of blocking it", () => {
+      dialogData.editLabelConfig = { index: 0, label: "regex=(?<=a)b" };
+      component.customFieldForm.setValue({ type: FieldType.Text, label: "regex=(?<=a)b" });
+
+      expect(component.customFieldForm.valid).toBe(true);
+      expect(component["savedRegexWarning"]).toBe("uriRegexSavedLookaround");
+    });
   });
 
   it("calls `addField` from DIALOG_DATA on with the type and label", () => {

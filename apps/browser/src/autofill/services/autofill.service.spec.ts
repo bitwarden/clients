@@ -52,7 +52,10 @@ import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import { TotpService } from "@bitwarden/common/vault/services/totp.service";
-import { NO_REGEX_MATCHES, UriRegexMatcher } from "@bitwarden/common/vault/utils/uri-regex-matcher";
+import {
+  NO_REGEX_MATCHES,
+  BoundedRegexMatcher,
+} from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { BrowserScriptInjectorService } from "../../platform/services/browser-script-injector.service";
@@ -197,6 +200,10 @@ describe("AutofillService", () => {
       autofillLifecycleService,
     );
     jest.spyOn(BrowserApi, "tabSendMessage");
+    // Defers to each test's `login.matchesUri` stub.
+    cipherService.filterCiphersMatchingUrl.mockImplementation(async (ciphers, url) =>
+      ciphers.filter((c) => (c as CipherView).login?.matchesUri(url, new Set(), NO_REGEX_MATCHES)),
+    );
   });
 
   afterEach(() => {
@@ -1348,13 +1355,19 @@ describe("AutofillService", () => {
       });
 
       it("evaluates `regex=` custom field names with the SDK regex matcher", async () => {
-        const regexMatcher = { matches: jest.fn().mockReturnValue(true) };
-        cipherService.getUriRegexMatcher.mockResolvedValue(regexMatcher);
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        regexMatcher.matches.mockReturnValue(true);
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
         defaultUsernameFieldView.name = "regex=^user";
         jest.spyOn(AutofillService, "fillByOpid");
 
         await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
 
+        expect(regexMatcher.primeTargets).toHaveBeenCalledTimes(1);
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith(
+          "^user",
+          expect.arrayContaining(["username"]),
+        );
         expect(regexMatcher.matches).toHaveBeenCalledWith("^user", "username");
         expect(AutofillService.fillByOpid).toHaveBeenCalledWith(
           expect.anything(),
@@ -1363,10 +1376,23 @@ describe("AutofillService", () => {
         );
       });
 
+      it("primes the pattern of a property-prefixed `regex=` custom field name", async () => {
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+        defaultUsernameFieldView.name = "id=regex=^user";
+
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith(
+          "^user",
+          expect.arrayContaining(["username"]),
+        );
+      });
+
       it("does not load the regex matcher when no custom field name uses `regex=`", async () => {
         await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
 
-        expect(cipherService.getUriRegexMatcher).not.toHaveBeenCalled();
+        expect(cipherService.getRegexMatcher).not.toHaveBeenCalled();
       });
 
       it("will not attempt to fill by opid fields that are not viewable and are not a `span` element", async () => {
@@ -4057,90 +4083,39 @@ describe("AutofillService", () => {
   describe("inUntrustedIframe", () => {
     it("returns a false value if the passed pageUrl is equal to the options tabUrl", async () => {
       const pageUrl = "https://www.example.com";
-      const tabUrl = "https://www.example.com";
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(true);
+      const options = createGenerateFillScriptOptionsMock({ tabUrl: pageUrl });
 
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
 
-      expect(generateFillScriptOptions.cipher.login.matchesUri).not.toHaveBeenCalled();
+      expect(cipherService.filterCiphersMatchingUrl).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
 
-    it("returns a false value if the passed pageUrl matches the domain of the tabUrl", async () => {
-      const pageUrl = "https://subdomain.example.com";
-      const tabUrl = "https://www.example.com";
-      const equivalentDomains = new Set([
-        "ejemplo.es",
-        "example.co.uk",
-        "example.com",
-        "exampleapp.com",
-      ]);
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(true);
-      cipherService.getUriRegexMatcher.mockResolvedValue(NO_REGEX_MATCHES);
-
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
-
-      expect(generateFillScriptOptions.cipher.login.matchesUri).toHaveBeenCalledWith(
-        pageUrl,
-        equivalentDomains,
-        NO_REGEX_MATCHES,
-        generateFillScriptOptions.defaultUriMatch,
-      );
-      expect(result).toBe(false);
-    });
-
-    it("returns a true value if the passed pageUrl does not match the domain of the tabUrl", async () => {
-      const equivalentDomains = new Set([
-        "ejemplo.es",
-        "example.co.uk",
-        "example.com",
-        "exampleapp.com",
-      ]);
-      const pageUrl = "https://subdomain.example.com";
-      const tabUrl = "https://www.not-example.com";
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(false);
-
-      // Mock getUrlEquivalentDomains to return the expected domains
-      jest
-        .spyOn(domainSettingsService, "getUrlEquivalentDomains")
-        .mockReturnValue(of(equivalentDomains));
-      cipherService.getUriRegexMatcher.mockResolvedValue(NO_REGEX_MATCHES);
-
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
-
-      expect(generateFillScriptOptions.cipher.login.matchesUri).toHaveBeenCalledWith(
-        pageUrl,
-        equivalentDomains,
-        NO_REGEX_MATCHES,
-        generateFillScriptOptions.defaultUriMatch,
-      );
-      expect(result).toBe(true);
-    });
-    it("only loads the regex matcher when the cipher has a regular expression URI", async () => {
+    it("returns a false value if the passed pageUrl matches the cipher", async () => {
       const pageUrl = "https://subdomain.example.com";
       const options = createGenerateFillScriptOptionsMock({ tabUrl: "https://www.example.com" });
-      const uri = new LoginUriView();
-      uri.uri = "https://www.example.com";
-      options.cipher.type = CipherType.Login;
-      options.cipher.login = mock<LoginView>({ uris: [uri], matchesUri: jest.fn(() => true) });
-      const regexMatcher = { matches: jest.fn() };
-      cipherService.getUriRegexMatcher.mockResolvedValue(regexMatcher);
+      cipherService.filterCiphersMatchingUrl.mockResolvedValue([options.cipher]);
 
-      await autofillService["inUntrustedIframe"](pageUrl, options);
-      expect(cipherService.getUriRegexMatcher).not.toHaveBeenCalled();
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
 
-      uri.match = UriMatchStrategy.RegularExpression;
-      await autofillService["inUntrustedIframe"](pageUrl, options);
-      expect(cipherService.getUriRegexMatcher).toHaveBeenCalledTimes(1);
-      expect(options.cipher.login.matchesUri).toHaveBeenLastCalledWith(
+      expect(cipherService.filterCiphersMatchingUrl).toHaveBeenCalledWith(
+        [options.cipher],
         pageUrl,
-        expect.anything(),
-        regexMatcher,
         options.defaultUriMatch,
       );
+      expect(result).toBe(false);
+    });
+
+    it("returns a true value if the passed pageUrl does not match the cipher", async () => {
+      const pageUrl = "https://subdomain.example.com";
+      const options = createGenerateFillScriptOptionsMock({
+        tabUrl: "https://www.not-example.com",
+      });
+      cipherService.filterCiphersMatchingUrl.mockResolvedValue([]);
+
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
+
+      expect(result).toBe(true);
     });
   });
 
@@ -6082,7 +6057,7 @@ describe("AutofillService", () => {
   });
 
   describe("findMatchingFieldIndex", () => {
-    const regexMatcher: UriRegexMatcher = NO_REGEX_MATCHES;
+    const regexMatcher: BoundedRegexMatcher = NO_REGEX_MATCHES;
 
     beforeEach(() => {
       jest.spyOn(autofillService as any, "fieldPropertyIsMatch");
@@ -6174,8 +6149,9 @@ describe("AutofillService", () => {
   describe("fieldPropertyIsMatch", () => {
     let field: AutofillField;
     // Test data only; production code evaluates these in the SDK.
-    const regexMatcher: UriRegexMatcher = {
+    const regexMatcher: BoundedRegexMatcher = {
       matches: (pattern, target) => new RegExp(pattern, "i").test(target),
+      primeTargets: () => {},
     };
 
     beforeEach(() => {
@@ -6253,7 +6229,8 @@ describe("AutofillService", () => {
 
       it("passes the pattern and field value to the regex matcher", () => {
         field.htmlID = "some-value";
-        const spyMatcher = { matches: jest.fn().mockReturnValue(true) };
+        const spyMatcher = mock<BoundedRegexMatcher>();
+        spyMatcher.matches.mockReturnValue(true);
 
         const result = autofillService["fieldPropertyIsMatch"](
           field,

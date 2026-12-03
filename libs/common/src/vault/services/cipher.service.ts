@@ -53,9 +53,13 @@ import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
 import { PasswordHistoryView } from "../models/view/password-history.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
+import {
+  NO_REGEX_MATCHES,
+  SdkBoundedRegexMatcher,
+  BoundedRegexMatcher,
+} from "../utils/bounded-regex-matcher";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
 import { hydrateCiphersWithLocalData } from "../utils/hydrate-ciphers-with-local-data";
-import { NO_REGEX_MATCHES, SdkUriRegexMatcher, UriRegexMatcher } from "../utils/uri-regex-matcher";
 
 import {
   ADD_EDIT_CIPHER_INFO_KEY,
@@ -573,7 +577,13 @@ export class CipherService implements CipherServiceAbstraction {
     defaultMatch ??= await firstValueFrom(
       this.domainSettingsService.resolvedDefaultUriMatchStrategy$,
     );
-    const regexMatcher = await this.getPrimedUriRegexMatcher(ciphers, url, defaultMatch);
+    const regexMatcher = await this.getPrimedRegexMatcher(
+      ciphers.filter(
+        (c) => !CipherViewLikeUtils.isDeleted(c) && !CipherViewLikeUtils.isArchived(c),
+      ),
+      url,
+      defaultMatch,
+    );
 
     return ciphers.filter((cipher) => {
       if (CipherViewLikeUtils.isRestricted(cipher)) {
@@ -611,24 +621,46 @@ export class CipherService implements CipherServiceAbstraction {
     });
   }
 
-  async getUriRegexMatcher(): Promise<UriRegexMatcher> {
-    return (await this.createSdkUriRegexMatcher()) ?? NO_REGEX_MATCHES;
+  async filterCiphersMatchingUrl<C extends CipherViewLike>(
+    ciphers: C[],
+    url: string,
+    defaultMatch?: UriMatchStrategySetting,
+  ): Promise<C[]> {
+    if (url == null) {
+      return [];
+    }
+
+    const equivalentDomains = await firstValueFrom(
+      this.domainSettingsService.getUrlEquivalentDomains(url),
+    );
+    defaultMatch ??= await firstValueFrom(
+      this.domainSettingsService.resolvedDefaultUriMatchStrategy$,
+    );
+    const regexMatcher = await this.getPrimedRegexMatcher(ciphers, url, defaultMatch);
+
+    return ciphers.filter((cipher) =>
+      CipherViewLikeUtils.matchesUri(cipher, url, equivalentDomains, regexMatcher, defaultMatch),
+    );
+  }
+
+  async getRegexMatcher(): Promise<BoundedRegexMatcher> {
+    return (await this.createSdkBoundedRegexMatcher()) ?? NO_REGEX_MATCHES;
   }
 
   /** Evaluates every regular-expression URI up front; skips the SDK when there are none. */
-  private async getPrimedUriRegexMatcher(
+  private async getPrimedRegexMatcher(
     ciphers: CipherViewLike[],
     url: string,
     defaultMatch: UriMatchStrategySetting,
-  ): Promise<UriRegexMatcher> {
-    const patterns = ciphers
-      .filter((c) => !CipherViewLikeUtils.isDeleted(c) && !CipherViewLikeUtils.isArchived(c))
-      .flatMap((c) => CipherViewLikeUtils.getRegexUriPatterns(c, defaultMatch));
+  ): Promise<BoundedRegexMatcher> {
+    const patterns = ciphers.flatMap((c) =>
+      CipherViewLikeUtils.getRegexUriPatterns(c, defaultMatch),
+    );
     if (url == null || patterns.length === 0) {
       return NO_REGEX_MATCHES;
     }
 
-    const matcher = await this.createSdkUriRegexMatcher();
+    const matcher = await this.createSdkBoundedRegexMatcher();
     if (matcher == null) {
       return NO_REGEX_MATCHES;
     }
@@ -636,9 +668,9 @@ export class CipherService implements CipherServiceAbstraction {
     return matcher;
   }
 
-  private async createSdkUriRegexMatcher(): Promise<SdkUriRegexMatcher | undefined> {
+  private async createSdkBoundedRegexMatcher(): Promise<SdkBoundedRegexMatcher | undefined> {
     try {
-      return await SdkUriRegexMatcher.create(this.sdkService);
+      return await SdkBoundedRegexMatcher.create(this.sdkService);
     } catch {
       // The error isn't logged in case it carries vault data.
       this.logService.error("SDK unavailable; regular expression URIs will not match.");

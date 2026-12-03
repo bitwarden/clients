@@ -1,3 +1,20 @@
+<ng-template #regexWarning let-name>
+  @if (savedRegexWarning(name); as warning) {
+    <button
+      bitLink
+      linkType="danger"
+      type="button"
+      [bitPopoverTriggerFor]="savedRegexWarningPopover"
+      [appA11yTitle]="'uriRegexSavedWarningTitle' | i18n"
+      startIcon="bwi-exclamation-triangle"
+      data-testid="saved-regex-warning-button"
+    ></button>
+    <bit-popover #savedRegexWarningPopover [title]="'uriRegexSavedWarningTitle' | i18n">
+      <p class="tw-mb-0">{{ warning }}</p>
+    </bit-popover>
+  }
+</ng-template>
+
 @if (hasCustomFields) {
   <section class="tw-mb-5 bit-compact:tw-mb-4" [ngClass]="{ 'tw-mb-0': disableSectionMargin }">
     <bit-section-header>
@@ -25,7 +42,14 @@
             <!-- Text Field -->
             @if (field.value.type === FieldType.Text) {
               <bit-form-field class="tw-flex-1" disableMargin>
-                <bit-label>{{ field.value.name }}</bit-label>
+                <bit-label>
+                  {{ field.value.name }}
+                  <ng-container ngProjectAs="[slot=end]">
+                    <ng-container
+                      *ngTemplateOutlet="regexWarning; context: { $implicit: field.value.name }"
+                    ></ng-container>
+                  </ng-container>
+                </bit-label>
                 <input bitInput formControlName="value" data-testid="custom-text-field" />
               </bit-form-field>
             }
@@ -33,7 +57,14 @@
             <!-- Hidden Field -->
             @if (field.value.type === FieldType.Hidden) {
               <bit-form-field class="tw-flex-1" disableMargin>
-                <bit-label>{{ field.value.name }}</bit-label>
+                <bit-label>
+                  {{ field.value.name }}
+                  <ng-container ngProjectAs="[slot=end]">
+                    <ng-container
+                      *ngTemplateOutlet="regexWarning; context: { $implicit: field.value.name }"
+                    ></ng-container>
+                  </ng-container>
+                </bit-label>
                 <input
                   bitInput
                   formControlName="value"
@@ -63,14 +94,28 @@
                   type="checkbox"
                   data-testid="custom-boolean-field"
                 />
-                <bit-label>{{ field.value.name }}</bit-label>
+                <bit-label>
+                  {{ field.value.name }}
+                  <ng-container ngProjectAs="[slot=end]">
+                    <ng-container
+                      *ngTemplateOutlet="regexWarning; context: { $implicit: field.value.name }"
+                    ></ng-container>
+                  </ng-container>
+                </bit-label>
               </bit-form-control>
             }
 
             <!-- Linked Field -->
             @if (field.value.type === FieldType.Linked) {
               <bit-form-field class="tw-flex-1" disableMargin>
-                <bit-label>{{ field.value.name }}</bit-label>
+                <bit-label>
+                  {{ field.value.name }}
+                  <ng-container ngProjectAs="[slot=end]">
+                    <ng-container
+                      *ngTemplateOutlet="regexWarning; context: { $implicit: field.value.name }"
+                    ></ng-container>
+                  </ng-container>
+                </bit-label>
                 <bit-select formControlName="linkedId" data-testid="custom-linked-field">
                   @for (option of linkedFieldOptions; track $index) {
                     <bit-option [value]="option.value" [label]="option.name"></bit-option>

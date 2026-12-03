@@ -7,7 +7,7 @@ import { UriMatchStrategy, UriMatchStrategySetting } from "../../../models/domai
 import { View } from "../../../models/view/view";
 import { SafeUrls, UrlType } from "../../../platform/misc/safe-urls";
 import { Utils } from "../../../platform/misc/utils";
-import { UriRegexMatcher } from "../../utils/uri-regex-matcher";
+import { BoundedRegexMatcher } from "../../utils/bounded-regex-matcher";
 import { LoginUri } from "../domain/login-uri";
 
 export class LoginUriView implements View {
@@ -145,7 +145,7 @@ export class LoginUriView implements View {
     targetUri: string,
     equivalentDomains: Set<string>,
     /** Evaluates `RegularExpression` rules with bounded cost; never use `RegExp` for these. */
-    regexMatcher: UriRegexMatcher,
+    regexMatcher: BoundedRegexMatcher,
     defaultUriMatch?: UriMatchStrategySetting,
     /** When present, will override the match strategy for the cipher if it is `Never` with `Domain` */
     overrideNeverMatchStrategy?: true,

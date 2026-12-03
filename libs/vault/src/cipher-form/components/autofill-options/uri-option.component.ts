@@ -38,10 +38,7 @@ import {
 } from "@bitwarden/common/models/domain/domain-service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import {
-  SdkUriRegexMatcher,
-  UriRegexValidationError,
-} from "@bitwarden/common/vault/utils/uri-regex-matcher";
+import { SdkBoundedRegexMatcher } from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 import {
   DialogService,
   FormFieldModule,
@@ -52,23 +49,9 @@ import {
   SelectModule,
 } from "@bitwarden/components";
 
+import { regexErrorMessageKey, savedRegexWarningKey } from "../regex-validation-messages";
+
 import { AdvancedUriOptionDialogComponent } from "./advanced-uri-option-dialog.component";
-
-/** i18n keys for why a regular expression can't be saved. */
-const regexErrorMessageKeys: Partial<Record<UriRegexValidationError, string>> = {
-  PatternTooLong: "uriRegexTooLong",
-  PatternTooComplex: "uriRegexTooComplex",
-  UnsupportedBackreference: "uriRegexBackreference",
-  UnsupportedLookaround: "uriRegexLookaround",
-};
-
-/** i18n keys for why an already-saved regular expression won't be used for autofill. */
-const savedRegexWarningKeys: Partial<Record<UriRegexValidationError, string>> = {
-  PatternTooLong: "uriRegexSavedTooLong",
-  PatternTooComplex: "uriRegexSavedTooComplex",
-  UnsupportedBackreference: "uriRegexSavedBackreference",
-  UnsupportedLookaround: "uriRegexSavedLookaround",
-};
 
 /** How a desktop app row was created */
 export const DesktopAppRow = Object.freeze({
@@ -118,7 +101,7 @@ export class UriOptionComponent implements ControlValueAccessor, Validator {
   @ViewChild("matchDetectionSelect")
   private matchDetectionSelect: SelectComponent<UriMatchStrategySetting>;
 
-  private regexMatcher?: SdkUriRegexMatcher;
+  private regexMatcher?: SdkBoundedRegexMatcher;
   private savedValue?: { uri: string; matchDetection: UriMatchStrategySetting | null };
   private resolvedDefaultMatchDetection: UriMatchStrategySetting | null = null;
 
@@ -323,7 +306,7 @@ export class UriOptionComponent implements ControlValueAccessor, Validator {
     sdkService.client$
       .pipe(
         take(1),
-        map(() => new SdkUriRegexMatcher()),
+        map(() => new SdkBoundedRegexMatcher()),
         // Without the SDK, validation is skipped and regex URIs don't match at autofill time.
         catchError(() => EMPTY),
         takeUntilDestroyed(),
@@ -459,12 +442,10 @@ export class UriOptionComponent implements ControlValueAccessor, Validator {
 
     // Blocking an unchanged saved rule would stop users saving unrelated edits to the item.
     if (this.isUnchangedSavedRegex(pattern)) {
-      this.savedRegexWarning = this.i18nService.t(
-        savedRegexWarningKeys[error] ?? "uriRegexSavedInvalid",
-      );
+      this.savedRegexWarning = this.i18nService.t(savedRegexWarningKey(error));
       return null;
     }
-    const message = this.i18nService.t(regexErrorMessageKeys[error] ?? "uriRegexInvalid");
+    const message = this.i18nService.t(regexErrorMessageKey(error));
     return { invalidRegex: { message } };
   }
 

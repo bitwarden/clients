@@ -554,7 +554,6 @@ const safeProviders: SafeProvider[] = [
       DesktopSettingsService,
       DesktopFido2UserVerificationService,
       PasswordRepromptService,
-      DomainSettingsService,
       MessageListener,
     ],
   }),

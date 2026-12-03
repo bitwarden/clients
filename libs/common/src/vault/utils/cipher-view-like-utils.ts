@@ -20,7 +20,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
-import { UriRegexMatcher } from "./uri-regex-matcher";
+import { BoundedRegexMatcher } from "./bounded-regex-matcher";
 
 /**
  * Type union of {@link CipherView} and {@link CipherListView}.
@@ -283,7 +283,7 @@ export class CipherViewLikeUtils {
     cipher: CipherViewLike,
     targetUri: string,
     equivalentDomains: Set<string>,
-    regexMatcher: UriRegexMatcher,
+    regexMatcher: BoundedRegexMatcher,
     defaultUriMatch: UriMatchStrategySetting = UriMatchStrategy.Domain,
     overrideNeverMatchStrategy?: true,
   ): boolean => {

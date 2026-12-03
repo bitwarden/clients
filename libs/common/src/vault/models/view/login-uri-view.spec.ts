@@ -2,7 +2,7 @@ import { LoginUriView as SdkLoginUriView, UriMatchType } from "@bitwarden/sdk-in
 
 import { UriMatchStrategy, UriMatchStrategySetting } from "../../../models/domain/domain-service";
 import { Utils } from "../../../platform/misc/utils";
-import { NO_REGEX_MATCHES } from "../../utils/uri-regex-matcher";
+import { NO_REGEX_MATCHES } from "../../utils/bounded-regex-matcher";
 
 import { LoginUriView } from "./login-uri.view";
 
