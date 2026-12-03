@@ -553,6 +553,20 @@ export class EventService {
           this.getShortId(ev.organizationUserId),
         );
         break;
+      case EventType.OrganizationUser_InviteReminderSent:
+        msg = this.i18nService.t("sentInviteReminderToUserId", this.formatOrgUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "sentInviteReminderToUserId",
+          this.getShortId(ev.organizationUserId),
+        );
+        break;
+      case EventType.OrganizationUser_Reinvited:
+        msg = this.i18nService.t("resentInviteToUserId", this.formatOrgUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "resentInviteToUserId",
+          this.getShortId(ev.organizationUserId),
+        );
+        break;
       // Org
       case EventType.Organization_Updated:
         msg = humanReadableMsg = this.i18nService.t("editedOrgSettings");
@@ -1176,6 +1190,17 @@ export class EventService {
           "pamEventRejectedAccessLeaseActivation",
           this.getShortId(ev.cipherId),
           this.getShortId(ev.accessRequestId),
+        );
+        break;
+      // A refused submit creates no request, so the item is the only subject it can name.
+      case EventType.Pam_AccessRequest_SubmissionRejected:
+        msg = this.i18nService.t(
+          "pamEventRejectedAccessRequestSubmission",
+          this.formatCipherId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "pamEventRejectedAccessRequestSubmission",
+          this.getShortId(ev.cipherId),
         );
         break;
       // Rule events name no subject: a rule spans collections and has no id column on the event.
