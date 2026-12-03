@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { BottomNavigationButton, BottomNavigationComponent } from "@bitwarden/components";
+import { BottomNavigationComponent } from "@bitwarden/components";
 
+/**
+ * Scrollable page region with a bottom navigation footer. Project `bit-bottom-nav-item`
+ * children for the footer; everything else renders in the scroll region.
+ */
 @Component({
   selector: "popup-tab-navigation",
   templateUrl: "popup-tab-navigation.component.html",
@@ -11,6 +15,4 @@ import { BottomNavigationButton, BottomNavigationComponent } from "@bitwarden/co
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PopupTabNavigationComponent {
-  readonly navButtons = input<BottomNavigationButton[]>([]);
-}
+export class PopupTabNavigationComponent {}

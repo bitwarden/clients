@@ -25,6 +25,8 @@ import {
   ToastModule,
   CalloutModule,
   LinkModule,
+  BerryComponent,
+  BottomNavItemComponent,
 } from "@bitwarden/components";
 import { KEEPER_SSO_TAB_MONITOR, LASTPASS_IMPORT_PAGE_FOCUS } from "@bitwarden/importer-ui";
 import { safeProvider } from "@bitwarden/ui-common";
@@ -83,6 +85,8 @@ import "../platform/popup/locales";
     PopupFocusWrapDirective,
     PopupPageComponent,
     PopupTabNavigationComponent,
+    BottomNavItemComponent,
+    BerryComponent,
     PopupFooterComponent,
     PopupHeaderComponent,
     UserVerificationDialogComponent,
