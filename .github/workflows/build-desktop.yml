@@ -2356,13 +2356,6 @@ jobs:
           keyvault: gh-clients
           secrets: "APP-STORE-CONNECT-AUTH-KEY,APP-STORE-CONNECT-AUTH-ID,APP-STORE-CONNECT-TEAM-ISSUER"
 
-      - name: Retrieve Slack secret
-        id: retrieve-slack-secret
-        uses: bitwarden/gh-actions/get-keyvault-secrets@main
-        with:
-          keyvault: bitwarden-ci
-          secrets: "slack-webhook-alerts-deploy-qa"
-
       - name: Download Provisioning Profiles secrets
         env:
           ACCOUNT_NAME: bitwardenci
@@ -2495,35 +2488,99 @@ jobs:
           }
           EOF
 
-      - name: Deploy to TestFlight
+      # Upload only. Apple's processing takes 8-20 minutes, so macos-testflight waits for it and
+      # sets the "What to Test" text on a Linux runner. Passing --changelog here would make
+      # fastlane wait for the build to appear, which only happens once processing is nearly done.
+      - name: Upload to TestFlight
         id: testflight-deploy
         if: |
           github.event_name != 'pull_request_target'
           && (inputs.testflight_distribute || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
-        env:
-          APP_STORE_CONNECT_TEAM_ISSUER: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-TEAM-ISSUER }}
-          APP_STORE_CONNECT_AUTH_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
-          BRANCH: ${{ github.ref }}
-          VARIANT: ${{ matrix.variant }}
         run: |
-
-          GIT_CHANGE="$(git show -s --format=%s)"
-
-          BRANCH=$(echo "$BRANCH" | sed 's/refs\/heads\///')
-
-          CHANGELOG="[$VARIANT] $BRANCH: $GIT_CHANGE"
-
           fastlane pilot upload \
             --app_identifier "com.bitwarden.desktop" \
-            --changelog "$CHANGELOG" \
             --api_key_path "$HOME/secrets/appstoreconnect-fastlane.json" \
-            --pkg "$(find ./dist/mas-universal/Bitwarden*.pkg)"
+            --pkg "$(find ./dist/mas-universal/Bitwarden*.pkg)" \
+            --skip_waiting_for_build_processing true
+
+  macos-testflight:
+    name: MacOS TestFlight Processing [${{ matrix.variant }}]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: oss
+            build_number_suffix: ""
+          - variant: bit
+            build_number_suffix: ".1"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    if: |
+      needs.setup.outputs.has_secrets == 'true'
+      && github.event_name != 'pull_request_target'
+      && (inputs.testflight_distribute || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
+    needs:
+      - setup
+      - macos-package-mas
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      _PACKAGE_VERSION: ${{ needs.setup.outputs.package_version }}
+      _BUILD_NUMBER: ${{ needs.setup.outputs.build_number }}${{ matrix.build_number_suffix }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ needs.setup.outputs.node_version }}
+
+      - name: Log in to Azure
+        uses: bitwarden/gh-actions/azure-login@main
+        with:
+          subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          client_id: ${{ secrets.AZURE_CLIENT_ID }}
+
+      - name: Get Azure Key Vault secrets
+        id: get-kv-secrets
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: gh-clients
+          secrets: "APP-STORE-CONNECT-AUTH-KEY,APP-STORE-CONNECT-AUTH-ID,APP-STORE-CONNECT-TEAM-ISSUER"
+
+      - name: Retrieve Slack secret
+        id: retrieve-slack-secret
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: bitwarden-ci
+          secrets: "slack-webhook-alerts-deploy-qa"
+
+      - name: Log out from Azure
+        uses: bitwarden/gh-actions/azure-logout@main
+
+      - name: Wait for processing and set What to Test
+        env:
+          ASC_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
+          ASC_ISSUER_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-TEAM-ISSUER }}
+          ASC_PRIVATE_KEY: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-KEY }}
+          BUNDLE_ID: com.bitwarden.desktop
+          APP_VERSION: ${{ env._PACKAGE_VERSION }}
+          BUILD_NUMBER: ${{ env._BUILD_NUMBER }}
+          BRANCH: ${{ github.ref_name }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          COMMIT_SUBJECT="$(git show -s --format=%s)"
+          export WHATS_NEW="[$VARIANT] $BRANCH: $COMMIT_SUBJECT"
+          node apps/desktop/scripts/testflight-await-processing.mjs
 
       - name: Post message to a Slack channel
         id: slack-message
-        if: |
-          github.event_name != 'pull_request_target'
-          && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop'
         uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
         with:
           webhook: ${{ steps.retrieve-slack-secret.outputs.slack-webhook-alerts-deploy-qa }}
