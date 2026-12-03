@@ -10,8 +10,10 @@ import {
   merge,
   Observable,
   of,
+  pairwise,
   retry,
   skip,
+  startWith,
   Subscription,
   switchMap,
 } from "rxjs";
@@ -158,33 +160,22 @@ export class PamLeaseRefreshService {
   /**
    * Ids of held copies that fell behind the stored row, together, so one lease read serves them
    * all. The server skips this device's own push, so a restore, delete, archive or attachment
-   * change made here only shows in the stored row. Names a cipher once per stored state, so a copy
-   * the server cannot bring level is not re-fetched in a loop.
+   * change made here only shows in the stored row. Names a cipher only when it falls behind a new
+   * stored state, so a copy the server cannot bring level is not re-fetched in a loop.
    */
   private staleCopies$(userId: UserId): Observable<string[]> {
-    return defer(() => {
-      const requested = new Map<string, string>();
-      return combineLatest([
-        this.cipherService.ciphers$(userId),
-        this.leaseState(userId).state$,
-      ]).pipe(
-        map(([stored, state]) =>
-          Object.entries(state?.leases ?? {}).flatMap(([cipherId, entry]) => {
-            const row = stored[cipherId as CipherId];
-            if (row == null || !isBehind(entry.cipher, row)) {
-              return [];
-            }
-            const key = staleKey(row);
-            if (requested.get(cipherId) === key) {
-              return [];
-            }
-            requested.set(cipherId, key);
-            return [cipherId];
-          }),
-        ),
-        filter((cipherIds) => cipherIds.length > 0),
-      );
-    });
+    return combineLatest([
+      this.cipherService.ciphers$(userId),
+      this.leaseState(userId).state$,
+    ]).pipe(
+      map(([stored, state]) => staleCopies(stored, state?.leases)),
+      startWith(new Map<string, string>()),
+      pairwise(),
+      map(([before, now]) =>
+        [...now].filter(([cipherId, key]) => before.get(cipherId) !== key).map(([id]) => id),
+      ),
+      filter((cipherIds) => cipherIds.length > 0),
+    );
   }
 
   /** Backstop alarm at the earliest lease end, which wakes the worker to prune session storage. */
@@ -299,6 +290,19 @@ export class PamLeaseRefreshService {
   private leaseState(userId: UserId) {
     return this.stateProvider.getUser(userId, LEASED_CIPHERS);
   }
+}
+
+/** Each held copy that fell behind its stored row, keyed to the row's state. */
+function staleCopies(
+  stored: Record<CipherId, CipherData>,
+  leases: Record<string, LeasedCipherEntry> | undefined,
+): Map<string, string> {
+  return new Map(
+    Object.entries(leases ?? {}).flatMap(([cipherId, entry]) => {
+      const row = stored[cipherId as CipherId];
+      return row != null && isBehind(entry.cipher, row) ? [[cipherId, staleKey(row)] as const] : [];
+    }),
+  );
 }
 
 /**
