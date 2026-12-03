@@ -170,7 +170,7 @@ export class DefaultSdkService implements SdkService {
         }
         // Emits the client once created and completes when the user logs out. Unsubscribing
         // never disposes the client: it lives as long as the user is logged in.
-        return this.waitForUser$(userId).pipe(
+        return this.waitForLoggedInUser$(userId).pipe(
           switchMap((user) => {
             const loggedOut$ = this.user$(userId).pipe(filter((current) => current !== user));
             return concat(
@@ -217,7 +217,7 @@ export class DefaultSdkService implements SdkService {
       return null;
     }
 
-    const user = await firstValueFrom(this.waitForUser$(userId));
+    const user = await firstValueFrom(this.waitForLoggedInUser$(userId));
     await user.client();
 
     const [v2UpgradeToken, accounts, kdfConfig] = await Promise.all([
@@ -350,7 +350,7 @@ export class DefaultSdkService implements SdkService {
    * access token appears, so a user with a token waits for it. Errors with
    * {@link UserNotLoggedInError} if the user has no token, or loses it first.
    */
-  private waitForUser$(userId: UserId): Observable<UserClient> {
+  private waitForLoggedInUser$(userId: UserId): Observable<UserClient> {
     return combineLatest([this.loggedIn$(userId), this.user$(userId)]).pipe(
       takeWhile(([loggedIn]) => loggedIn),
       map(([, user]) => user),
