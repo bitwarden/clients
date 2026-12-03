@@ -70,13 +70,7 @@ export class CollectionAccessDetailsResponse extends CollectionDetailsResponse {
   }
 }
 
-/**
- * A collection and the users and groups assigned to it, as returned by
- * `GET /organizations/{id}/collections/access`.
- *
- * It does not include the caller's own permissions on the collection. It stands on its own and
- * does not extend {@link CollectionResponse}, so the two can change independently.
- */
+/** A collection and the users and groups assigned to it. */
 export class CollectionAssignmentsResponse extends BaseResponse {
   id: CollectionId;
   organizationId: OrganizationId;

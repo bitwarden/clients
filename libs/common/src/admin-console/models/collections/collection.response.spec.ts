@@ -6,7 +6,7 @@ import {
 
 describe("CollectionAssignmentsResponse", () => {
   // The shape returned by GET /organizations/{id}/collections/access
-  const slim = {
+  const collectionAssignments = {
     id: "c1",
     organizationId: "o1",
     externalId: "ext-1",
@@ -19,7 +19,7 @@ describe("CollectionAssignmentsResponse", () => {
   };
 
   it("maps every field of the response", () => {
-    const response = new CollectionAssignmentsResponse(slim);
+    const response = new CollectionAssignmentsResponse(collectionAssignments);
 
     expect(response.id).toBe("c1");
     expect(response.organizationId).toBe("o1");
@@ -64,7 +64,7 @@ describe("CollectionAssignmentsResponse", () => {
 
   // Released clients parse this endpoint with CollectionAccessDetailsResponse.
   it("can still be parsed by CollectionAccessDetailsResponse", () => {
-    const response = new CollectionAccessDetailsResponse(slim);
+    const response = new CollectionAccessDetailsResponse(collectionAssignments);
 
     expect(response.id).toBe("c1");
     expect(response.organizationId).toBe("o1");

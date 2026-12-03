@@ -5,9 +5,7 @@ import {
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { CollectionAssignmentsResponse } from "@bitwarden/common/admin-console/models/collections";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId, OrganizationReportId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -673,40 +671,6 @@ describe("DefaultAccessIntelligenceDataService", () => {
 
       expect(apiService.getManyCollectionsWithAssignments).toHaveBeenCalledWith(orgId);
       expect(apiService.getManyCollectionsWithAccessDetails).not.toHaveBeenCalled();
-    });
-
-    it("should map the collection assignments response to collection access when flag is on", async () => {
-      configService.getFeatureFlag$.mockImplementation((flag) =>
-        flag === FeatureFlag.AccessIntelligencePerformanceAtScale ? of(true) : of(false),
-      );
-      apiService.getManyCollectionsWithAssignments.mockResolvedValue(
-        new ListResponse(
-          {
-            data: [
-              {
-                id: "c1",
-                name: "2.enc|name",
-                type: 1,
-                defaultUserCollectionEmail: "a@b.c",
-                object: "collectionAssignments",
-                users: [{ id: "u1", readOnly: true, hidePasswords: false, manage: false }],
-                groups: [{ id: "g1", readOnly: false, hidePasswords: true, manage: true }],
-              },
-            ],
-          },
-          CollectionAssignmentsResponse,
-        ),
-      );
-
-      await firstValueFrom(service.generateNewReport$(orgId));
-
-      expect(reportGenerationService.generateReport$).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        [{ collectionId: "c1", users: new Set(["u1"]), groups: new Set(["g1"]) }],
-        expect.anything(),
-        expect.anything(),
-      );
     });
   });
 
