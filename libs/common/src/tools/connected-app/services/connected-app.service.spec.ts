@@ -1,14 +1,11 @@
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-// eslint-disable-next-line no-restricted-imports
-import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { ConnectedAppType as SdkConnectedAppType } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { ConnectedAppType } from "../models/connected-app-type";
 import { ConnectedAppData } from "../models/data/connected-app.data";
 
@@ -28,11 +25,8 @@ describe("ConnectedAppService", () => {
     delete: jest.fn(),
     update_name: jest.fn(),
     unseal_secret: jest.fn<string, [string]>(),
-    rewrap_secret: jest.fn<string, [string, Uint8Array]>(),
     [Symbol.dispose]: jest.fn(),
   };
-
-  const newUserKey = new SymmetricCryptoKey(new Uint8Array(64).fill(1)) as UserKey;
 
   function mockUnlockedSdk() {
     const pmClient = { connected_apps: jest.fn().mockReturnValue(connectedAppsClient) };
@@ -136,30 +130,6 @@ describe("ConnectedAppService", () => {
       const [written] = stateProvider.setEncryptedConnectedApps.mock.calls[0];
       expect(written).not.toHaveProperty("a");
       expect(written).toHaveProperty("b");
-    });
-  });
-
-  describe("getRotatedData", () => {
-    it("re-wraps each connection's PSK under the new user key via the SDK", async () => {
-      stateProvider.encryptedState$ = of([userId, { a: data("a") }]);
-      sut = new ConnectedAppService(sdkService, i18nService, stateProvider);
-      connectedAppsClient.rewrap_secret.mockReturnValue("rewrapped-blob");
-
-      const rotated = await sut.getRotatedData(newUserKey, newUserKey, userId);
-
-      expect(connectedAppsClient.rewrap_secret).toHaveBeenCalledWith(
-        "sealed-blob",
-        newUserKey.toEncoded(),
-      );
-      expect(rotated).toHaveLength(1);
-      expect(rotated[0].id).toBe("a");
-      expect(rotated[0].key).toBe("rewrapped-blob");
-    });
-
-    it("throws when the new user key is missing", async () => {
-      await expect(
-        sut.getRotatedData(newUserKey, null as unknown as UserKey, userId),
-      ).rejects.toThrow();
     });
   });
 });

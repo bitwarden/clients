@@ -8,12 +8,10 @@ import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { Utils } from "../../../platform/misc/utils";
 import { UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { ConnectedAppType } from "../models/connected-app-type";
 import { ConnectedAppData } from "../models/data/connected-app.data";
 import { ConnectedApp } from "../models/domain/connected-app";
 import { ConnectedAppRecordMapper, TYPE_TO_SDK } from "../models/domain/connected-app-sdk-mapper";
-import { ConnectedAppWithIdRequest } from "../models/request/connected-app-with-id.request";
 import { ConnectedAppView } from "../models/view/connected-app.view";
 
 import { ConnectedAppStateProvider } from "./connected-app-state.provider.abstraction";
@@ -23,9 +21,9 @@ import { InternalConnectedAppService as InternalConnectedAppServiceAbstraction }
  * Manages the user's agent connections. Server operations (create/revoke/rename) are delegated to
  * the SDK's connected-apps client, which generates and seals the PSK, calls the server, and persists
  * to the SDK repository — bridged to this client's `CONNECTED_APP_USER_ENCRYPTED` state via
- * {@link ConnectedAppRecordMapper}. The remaining crypto (opening sealed PSKs for views, re-wrapping
- * for key rotation) is also delegated to the SDK. This service owns only the reactive state
- * projection and the rotation data-provider contract.
+ * {@link ConnectedAppRecordMapper}. Opening sealed PSKs for views is also delegated to the SDK.
+ * This service owns only the reactive state projection; PSK re-wrapping for account key rotation is
+ * handled entirely inside the SDK rotation flow.
  */
 export class ConnectedAppService implements InternalConnectedAppServiceAbstraction {
   private readonly mapper = new ConnectedAppRecordMapper();
@@ -105,35 +103,6 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
 
   async replace(connections: Record<string, ConnectedAppData>, userId: UserId): Promise<void> {
     await this.stateProvider.setEncryptedConnectedApps(connections, userId);
-  }
-
-  async getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<ConnectedAppWithIdRequest[]> {
-    if (originalUserKey == null) {
-      throw new Error("Original user key is required for rotation.");
-    }
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
-
-    const connections = await firstValueFrom(this.connectedApps$);
-    if (connections.length === 0) {
-      return [];
-    }
-
-    // The SDK re-wraps from the client's current (pre-rotation) user key to the new one, which it
-    // imports from the encoded bytes.
-    const newUserKeyBytes = newUserKey.toEncoded();
-    return this.withConnectedApps(userId, (client) =>
-      connections.map((connection) => {
-        const rotated = new ConnectedApp(connection.toConnectedAppData());
-        rotated.key = client.rewrap_secret(connection.key, newUserKeyBytes);
-        return new ConnectedAppWithIdRequest(rotated);
-      }),
-    );
   }
 
   private async decryptConnections(
