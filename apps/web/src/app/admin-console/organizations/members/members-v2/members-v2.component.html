@@ -260,7 +260,7 @@
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Groups)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
@@ -272,7 +272,7 @@
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Collections)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
