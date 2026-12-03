@@ -70,19 +70,19 @@ export class SelfHostedPremiumComponent {
   );
 
   protected premiumFeatures = [
-    this.i18nService.t("builtInAuthenticator"),
-    this.i18nService.t("secureFileStorage"),
-    this.i18nService.t("emergencyAccess"),
-    this.i18nService.t("breachMonitoring"),
-    this.i18nService.t("andMoreFeatures"),
+    this.i18nService.t("builtInVerificationCodes"),
+    this.i18nService.t("reportsOnRiskyPasswords"),
+    this.i18nService.t("secureFileStorageAndSharing"),
+    this.i18nService.t("trustedEmergencyContacts"),
+    this.i18nService.t("prioritySupport247"),
   ];
 
   protected readonly familiesFeatures = computed(() => [
-    this.i18nService.t("premiumAccounts"),
-    this.i18nService.t("familiesUnlimitedSharing"),
+    this.i18nService.t("premiumAccountsV2"),
+    this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     this.i18nService.t(
       this.vfo1TerminologyService.enabled()
-        ? "familiesUnlimitedSharedFolders"
+        ? "unlimitedSharedFolders"
         : "familiesUnlimitedCollections",
     ),
     this.i18nService.t("familiesSharedStorage"),

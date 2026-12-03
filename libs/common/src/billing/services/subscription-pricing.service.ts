@@ -145,11 +145,11 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
         annualPricePerAdditionalStorageGB: premiumPlan.storage?.price,
         providedStorageGB: premiumPlan.storage?.provided,
         features: [
-          this.featureTranslations.builtInAuthenticator(),
-          this.featureTranslations.secureFileStorage(),
-          this.featureTranslations.emergencyAccess(),
-          this.featureTranslations.breachMonitoring(),
-          this.featureTranslations.andMoreFeatures(),
+          this.featureTranslations.builtInVerificationCodes(),
+          this.featureTranslations.reportsOnRiskyPasswords(),
+          this.featureTranslations.secureFileStorageAndSharing(),
+          this.featureTranslations.trustedEmergencyContacts(),
+          this.featureTranslations.prioritySupport247(),
         ],
       },
     })),
@@ -319,38 +319,38 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     );
 
   private featureTranslations = {
-    builtInAuthenticator: () => ({
-      key: "builtInAuthenticator",
-      value: this.i18nService.t("builtInAuthenticator"),
+    builtInVerificationCodes: () => ({
+      key: "builtInVerificationCodes",
+      value: this.i18nService.t("builtInVerificationCodes"),
     }),
-    emergencyAccess: () => ({
-      key: "emergencyAccess",
-      value: this.i18nService.t("emergencyAccess"),
+    reportsOnRiskyPasswords: () => ({
+      key: "reportsOnRiskyPasswords",
+      value: this.i18nService.t("reportsOnRiskyPasswords"),
     }),
-    breachMonitoring: () => ({
-      key: "breachMonitoring",
-      value: this.i18nService.t("breachMonitoring"),
+    secureFileStorageAndSharing: () => ({
+      key: "secureFileStorageAndSharing",
+      value: this.i18nService.t("secureFileStorageAndSharing"),
     }),
-    andMoreFeatures: () => ({
-      key: "andMoreFeatures",
-      value: this.i18nService.t("andMoreFeatures"),
+    trustedEmergencyContacts: () => ({
+      key: "trustedEmergencyContacts",
+      value: this.i18nService.t("trustedEmergencyContacts"),
+    }),
+    prioritySupport247: () => ({
+      key: "prioritySupport247",
+      value: this.i18nService.t("prioritySupport247"),
     }),
     premiumAccounts: () => ({
       key: "premiumAccounts",
-      value: this.i18nService.t("premiumAccounts"),
-    }),
-    secureFileStorage: () => ({
-      key: "secureFileStorage",
-      value: this.i18nService.t("secureFileStorage"),
+      value: this.i18nService.t("premiumAccountsV2"),
     }),
     familiesUnlimitedSharing: () => ({
       key: "familiesUnlimitedSharing",
-      value: this.i18nService.t("familiesUnlimitedSharing"),
+      value: this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     }),
     familiesUnlimitedCollections: (vfo1Enabled?: boolean) => ({
       key: vfo1Enabled ? "familiesUnlimitedSharedFolders" : "familiesUnlimitedCollections",
       value: this.i18nService.t(
-        vfo1Enabled ? "familiesUnlimitedSharedFolders" : "familiesUnlimitedCollections",
+        vfo1Enabled ? "unlimitedSharedFolders" : "familiesUnlimitedCollections",
       ),
     }),
     familiesSharedStorage: () => ({

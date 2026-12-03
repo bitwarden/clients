@@ -17270,29 +17270,29 @@
   "planDescCustom": {
     "message": "Bitwarden scales with businesses of all sizes to secure passwords and sensitive information. If you're part of a large enterprise, contact sales to request a quote."
   },
-  "builtInAuthenticator": {
-    "message": "Built-in authenticator"
-  },
-  "breachMonitoring": {
-    "message": "Breach monitoring"
-  },
-  "andMoreFeatures": {
-    "message": "And more!"
-  },
-  "secureFileStorage": {
-    "message": "Secure file storage"
-  },
-  "familiesUnlimitedSharing": {
-    "message": "Unlimited sharing - choose who sees what"
-  },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
   },
-  "familiesUnlimitedSharedFolders": {
-    "message": "Unlimited family shared folders"
-  },
   "familiesSharedStorage": {
     "message": "Shared storage for important family info"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
   },
   "limitedUsersV2": {
     "message": "Up to $COUNT$ members",
@@ -17384,8 +17384,8 @@
   "individualUpgradeWelcomeMessage": {
     "message": "Welcome to Bitwarden"
   },
-  "individualUpgradeDescriptionMessage": {
-    "message": "Unlock more security features with Premium, or start sharing items with Families"
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prices exclude tax and are billed annually."
