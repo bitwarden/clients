@@ -2175,9 +2175,6 @@
   "deleteSelection": {
     "message": "Delete selection"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
-  },
   "deleteFolder": {
     "message": "Delete folder"
   },
@@ -2840,9 +2837,6 @@
   "newOrganization": {
     "message": "New organization"
   },
-  "newVault": {
-    "message": "New vault"
-  },
   "addPlan": {
     "message": "Add plan"
   },
@@ -3006,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ collection(s) will be permanently deleted.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Are you sure you want to continue?"
-  },
-  "deleteCollection": {
-    "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "moveSelectedItemsDesc": {
     "message": "Choose a folder that you would like to add the $COUNT$ selected item(s) to.",
@@ -6702,15 +6669,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "View collection - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Edit item - $NAME$",
     "placeholders": {
@@ -6937,15 +6895,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Deleted collections"
-  },
-  "collectionDeleted": {
-    "message": "Collection deleted"
-  },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
   },
   "deletedCollectionId": {
     "message": "Deleted collection $ID$.",
@@ -15206,20 +15155,11 @@
   "noAccess": {
     "message": "No access"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "This collection is only accessible from the admin console"
-  },
-  "organizationOptionsMenu": {
-    "message": "Toggle Organization Menu"
-  },
   "vaultOptions": {
     "message": "Vault options"
   },
   "vaultItemSelect": {
     "message": "Select vault item"
-  },
-  "collectionItemSelect": {
-    "message": "Select collection item"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Manage billing from the Provider Portal"
@@ -16585,13 +16525,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "Once archived, these items will be excluded from search results and autofill suggestions."
-  },
-  "archiveBulkItems": {
-    "message": "Archive items",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Archived items are excluded from general search results and autofill suggestions. Are you sure you want to archive these items?"
   },
   "businessUnit": {
     "message": "Business Unit"
