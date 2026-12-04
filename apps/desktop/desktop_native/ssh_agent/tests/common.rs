@@ -1,5 +1,8 @@
 //! Shared helpers for integration tests
 
+use std::sync::OnceLock;
+
+use bitwarden_random::rng;
 use ssh_agent::{
     ApprovalError, ApprovalRequester, BitwardenSSHAgent, InMemoryEncryptedKeyStore, SSHKeyData,
     SignApprovalRequest,
@@ -179,6 +182,49 @@ pub fn test_mldsa44_ed25519_public_key() -> ssh_key::public::MlDsa44Ed25519Publi
     test_mldsa44_ed25519_private_key()
         .key_data()
         .mldsa44_ed25519()
+        .expect("composite key data")
+        .into()
+}
+
+/// Key for the `ssh-mldsa87-p384` tests, generated once per test binary.
+///
+/// The composite private key has no seed constructor, so one random key is shared by the key,
+/// blob and public key helpers.
+fn test_mldsa87_p384_private_key() -> &'static ssh_key::PrivateKey {
+    static KEY: OnceLock<ssh_key::PrivateKey> = OnceLock::new();
+
+    KEY.get_or_init(|| {
+        ssh_key::PrivateKey::from(ssh_key::private::MlDsa87P384Keypair::random(&mut rng()))
+    })
+}
+
+pub fn test_mldsa87_p384_key() -> SSHKeyData {
+    let pem = test_mldsa87_p384_private_key()
+        .to_openssh(ssh_key::LineEnding::LF)
+        .expect("composite key should encode to OpenSSH")
+        .to_string();
+
+    SSHKeyData::from_private_key_pem(
+        &pem,
+        "Test ML-DSA-87 + P-384 Key".to_string(),
+        "cipher-mldsa87-p384".to_string(),
+    )
+    .expect("composite test key should be importable")
+}
+
+/// Returns the SSH wire-format public key blob for the test ML-DSA-87 + P-384 key.
+pub fn test_mldsa87_p384_key_blob() -> Vec<u8> {
+    test_mldsa87_p384_private_key()
+        .public_key()
+        .to_bytes()
+        .expect("composite public key encoding should succeed")
+}
+
+/// Returns the public key of the test ML-DSA-87 + P-384 key, for verifying agent signatures.
+pub fn test_mldsa87_p384_public_key() -> ssh_key::public::MlDsa87P384PublicKey {
+    test_mldsa87_p384_private_key()
+        .key_data()
+        .mldsa87_p384()
         .expect("composite key data")
         .into()
 }

@@ -151,6 +151,8 @@ impl QueryableKeyData for SSHKeyData {
 
 #[cfg(test)]
 mod tests {
+    use bitwarden_random::rng;
+
     use super::*;
 
     const TEST_ED25519_PEM: &str = "-----BEGIN OPENSSH PRIVATE KEY-----
@@ -291,6 +293,19 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAE3NrLXRlc3RAZXhhbXBsZS5jb20BAgMEBQY=
         let data = SSHKeyData::from_private_key_pem(&pem, "k".into(), "id".into()).unwrap();
 
         assert_eq!(data.public_key().alg(), "ssh-mldsa44-ed25519");
+    }
+
+    #[test]
+    fn from_private_key_pem_mldsa87_p384_sets_correct_algorithm_string() {
+        let keypair = ssh_key::private::MlDsa87P384Keypair::random(&mut rng());
+        let pem = ssh_key::PrivateKey::from(keypair)
+            .to_openssh(ssh_key::LineEnding::LF)
+            .unwrap()
+            .to_string();
+
+        let data = SSHKeyData::from_private_key_pem(&pem, "k".into(), "id".into()).unwrap();
+
+        assert_eq!(data.public_key().alg(), "ssh-mldsa87-p384");
     }
 
     fn unparsed(pem: &str, name: &str) -> UnparsedSSHKeyData {

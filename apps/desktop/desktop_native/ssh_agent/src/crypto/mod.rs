@@ -11,6 +11,7 @@
 //! - ML-DSA-44 + Ed25519 (`ssh-mldsa44-ed25519`), a composite signature whose
 //!   post-quantum and classic halves must both verify
 //!   (<https://www.ietf.org/archive/id/draft-ietf-sshm-composite-sigs-01.html>)
+//! - ML-DSA-87 + P-384 (`ssh-mldsa87-p384`), a composite signature with the same both-halves rule
 
 use std::fmt;
 
@@ -18,7 +19,9 @@ use anyhow::anyhow;
 use rkyv::{Archive, Deserialize, Serialize};
 use signature::Signer as _;
 use ssh_key::{
-    private::{EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, RsaKeypair},
+    private::{
+        EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, MlDsa87P384Keypair, RsaKeypair,
+    },
     Signature,
 };
 
@@ -32,6 +35,7 @@ pub enum PrivateKey {
     Ecdsa(EcdsaKeypair),
     Rsa(RsaKeypair),
     MlDsa44Ed25519(MlDsa44Ed25519Keypair),
+    MlDsa87P384(MlDsa87P384Keypair),
 }
 
 /// A private key that contains everything necessary to sign.
@@ -50,6 +54,7 @@ pub enum SignablePrivateKey {
     Ecdsa(EcdsaKeypair),
     Rsa(RsaKeypair, SignFlags),
     MlDsa44Ed25519(MlDsa44Ed25519Keypair),
+    MlDsa87P384(MlDsa87P384Keypair),
 }
 
 impl SignablePrivateKey {
@@ -59,6 +64,7 @@ impl SignablePrivateKey {
             Self::Ecdsa(kp) => kp.sign(data),
             Self::Rsa(kp, flag) => sign_rsa(kp, data, *flag),
             Self::MlDsa44Ed25519(kp) => kp.sign(data),
+            Self::MlDsa87P384(kp) => kp.sign(data),
         }
     }
 }
@@ -82,6 +88,7 @@ impl TryFrom<(PrivateKey, Option<SignFlags>)> for SignablePrivateKey {
                 .map(|flag| Self::Rsa(kp, flag))
                 .ok_or(UnsignableErrRsaRequiresFlags),
             PrivateKey::MlDsa44Ed25519(kp) => Ok(Self::MlDsa44Ed25519(kp)),
+            PrivateKey::MlDsa87P384(kp) => Ok(Self::MlDsa87P384(kp)),
         }
     }
 }
@@ -136,6 +143,12 @@ impl TryFrom<ssh_key::private::PrivateKey> for PrivateKey {
                     .ok_or(anyhow!("Failed to parse ML-DSA-44 + Ed25519 key"))?
                     .to_owned(),
             )),
+            ssh_key::Algorithm::MlDsa87P384 => Ok(Self::MlDsa87P384(
+                key.key_data()
+                    .mldsa87_p384()
+                    .ok_or(anyhow!("Failed to parse ML-DSA-87 + P-384 key"))?
+                    .to_owned(),
+            )),
             _ => Err(anyhow!("Unsupported key type: {}", key.algorithm())),
         }
     }
@@ -182,8 +195,10 @@ mod tests {
     use bitwarden_random::rng;
     use signature::Verifier as _;
     use ssh_key::{
-        private::{EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, RsaKeypair},
-        public::MlDsa44Ed25519PublicKey,
+        private::{
+            EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, MlDsa87P384Keypair, RsaKeypair,
+        },
+        public::{MlDsa44Ed25519PublicKey, MlDsa87P384PublicKey},
         EcdsaCurve, LineEnding,
     };
 
@@ -194,6 +209,10 @@ mod tests {
 
     fn mldsa44_ed25519_keypair() -> MlDsa44Ed25519Keypair {
         MlDsa44Ed25519Keypair::random(&mut rng()).unwrap()
+    }
+
+    fn mldsa87_p384_keypair() -> MlDsa87P384Keypair {
+        MlDsa87P384Keypair::random(&mut rng())
     }
 
     fn create_valid_ed25519_key_string() -> String {
@@ -472,6 +491,69 @@ mod tests {
         let mut bytes = sig.as_bytes().to_vec();
         *bytes.last_mut().unwrap() ^= 0xFF;
         let tampered = Signature::new(ssh_key::Algorithm::MlDsa44Ed25519, bytes).unwrap();
+
+        assert!(public_key.verify(TEST_DATA, &tampered).is_err());
+    }
+
+    #[test]
+    fn test_privatekey_from_mldsa87_p384() {
+        let ssh_key = ssh_key::PrivateKey::from(mldsa87_p384_keypair());
+
+        let private_key = PrivateKey::try_from(ssh_key).unwrap();
+
+        assert!(matches!(private_key, PrivateKey::MlDsa87P384(_)));
+    }
+
+    #[test]
+    fn test_privatekey_from_mldsa87_p384_openssh_roundtrip() {
+        let pem = ssh_key::PrivateKey::from(mldsa87_p384_keypair())
+            .to_openssh(LineEnding::LF)
+            .unwrap()
+            .to_string();
+
+        let ssh_key = ssh_key::PrivateKey::from_openssh(&pem).unwrap();
+
+        assert!(matches!(
+            PrivateKey::try_from(ssh_key).unwrap(),
+            PrivateKey::MlDsa87P384(_)
+        ));
+    }
+
+    #[test]
+    fn test_signing_key_from_mldsa87_p384_always_succeeds() {
+        let private_key = PrivateKey::MlDsa87P384(mldsa87_p384_keypair());
+
+        assert!(SignablePrivateKey::try_from((private_key, None)).is_ok());
+    }
+
+    #[test]
+    fn test_signing_key_sign_mldsa87_p384_algorithm() {
+        let sig = SignablePrivateKey::MlDsa87P384(mldsa87_p384_keypair()).sign(TEST_DATA);
+
+        assert_eq!(sig.algorithm(), ssh_key::Algorithm::MlDsa87P384);
+    }
+
+    #[test]
+    fn test_signing_key_sign_mldsa87_p384_produces_valid_signature() {
+        let keypair = mldsa87_p384_keypair();
+        let public_key = MlDsa87P384PublicKey::from(&keypair);
+
+        let sig = SignablePrivateKey::MlDsa87P384(keypair).sign(TEST_DATA);
+
+        public_key.verify(TEST_DATA, &sig).unwrap();
+    }
+
+    /// Both halves must verify, so a signature whose P-384 half is corrupted must be rejected
+    /// even though its ML-DSA-87 half is intact.
+    #[test]
+    fn test_mldsa87_p384_signature_with_corrupt_classic_half_is_rejected() {
+        let keypair = mldsa87_p384_keypair();
+        let public_key = MlDsa87P384PublicKey::from(&keypair);
+        let sig = SignablePrivateKey::MlDsa87P384(keypair).sign(TEST_DATA);
+
+        let mut bytes = sig.as_bytes().to_vec();
+        *bytes.last_mut().unwrap() ^= 0xFF;
+        let tampered = Signature::new(ssh_key::Algorithm::MlDsa87P384, bytes).unwrap();
 
         assert!(public_key.verify(TEST_DATA, &tampered).is_err());
     }
