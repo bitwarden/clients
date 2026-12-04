@@ -1,15 +1,23 @@
 import { Component, ChangeDetectionStrategy, computed, inject, effect } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { filter, map, of, switchMap, take } from "rxjs";
+import { combineLatest, filter, map, of, switchMap, take } from "rxjs";
 
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import {
+  PremiumUpgradeNudgeOptions,
+  PremiumUpgradeNudgeService,
+} from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import {
   VAULT_HEALTH_REPORT_IDLE,
   VaultHealthReportStatus,
 } from "@bitwarden/common/dirt/vault-health/models";
 import { VaultHealthReportService } from "@bitwarden/common/dirt/vault-health/services";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { UserId } from "@bitwarden/common/types/guid";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import { DialogService } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -25,6 +33,17 @@ import { HealthScanErrorComponent } from "./components/health-scan-error/health-
 import { HealthScanningComponent } from "./components/health-scanning/health-scanning.component";
 import { HealthAccessService } from "./services/health-access.service";
 import { HealthScanService } from "./services/health-scan.service";
+
+/** The i18n key naming Health, for the upgrade-processing surface shown after checkout. */
+const HEALTH_CHECKOUT_FEATURE_NAME_KEY = "healthFeatureName";
+
+/** The upgrade nudge shown once over a free user's first Health report. */
+const HEALTH_UPGRADE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "healthUpgradeTitle",
+  descriptionKey: "healthUpgradeDescription",
+  checkoutFeatureNameKey: HEALTH_CHECKOUT_FEATURE_NAME_KEY,
+  closeOnBackdropClick: true,
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +68,15 @@ export class HealthComponent {
   private readonly healthScanService = inject(HealthScanService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly dialogService = inject(DialogService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
+  private readonly logService = inject(LogService);
+
+  /** Whether feature-based upgrade paths are on, replacing the generic upgrade dialog. */
+  private readonly upgradePathsEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   readonly userId = toSignal(
     this.accountService.activeAccount$.pipe(map((account) => account?.id)),
@@ -141,6 +169,33 @@ export class HealthComponent {
       )
       .subscribe();
 
+    // Shows the upgrade nudge once, over a free user's first completed report. Premium is read
+    // from the service rather than `locked`, whose initial value is locked before the check settles.
+    toObservable(this.userId)
+      .pipe(
+        filterOutNullish(),
+        switchMap((userId) =>
+          combineLatest([
+            this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+            this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
+            this.healthAccessService.upgradeNudgeShown$(userId),
+            this.vaultHealthReportService.getVaultHealthReport$(userId),
+          ]).pipe(
+            filter(
+              ([upgradePathsEnabled, hasPremium, nudgeShown, scanState]) =>
+                upgradePathsEnabled &&
+                !hasPremium &&
+                !nudgeShown &&
+                scanState.status === VaultHealthReportStatus.Success,
+            ),
+            take(1),
+            switchMap(() => this.showUpgradeNudge(userId)),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+
     effect(async () => {
       const userId = this.userId();
       if (!userId) {
@@ -155,9 +210,32 @@ export class HealthComponent {
   }
 
   /** Sends a free user into the premium upgrade flow from the Health Overview. */
-  protected readonly handleUpgrade = () => {
-    PremiumUpgradeDialogComponent.open(this.dialogService);
+  protected readonly handleUpgrade = async () => {
+    if (!this.upgradePathsEnabled()) {
+      PremiumUpgradeDialogComponent.open(this.dialogService);
+      return;
+    }
+
+    try {
+      // Straight to checkout: the locked report already explains what upgrading unlocks.
+      await this.premiumUpgradeNudgeService.upgradeToPremium(HEALTH_CHECKOUT_FEATURE_NAME_KEY);
+    } catch (error: unknown) {
+      this.logService.error("Failed to start the Premium upgrade from Health", error);
+    }
   };
+
+  private async showUpgradeNudge(userId: UserId): Promise<void> {
+    try {
+      // Marked before opening: "Upgrade to Premium" opens checkout in a new tab, which closes
+      // the popup without the nudge ever reporting that it closed.
+      await this.healthAccessService.setUpgradeNudgeShown(userId);
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+        HEALTH_UPGRADE_NUDGE_OPTIONS,
+      );
+    } catch (error: unknown) {
+      this.logService.error("Failed to show the Health upgrade nudge", error);
+    }
+  }
 
   readonly handleHealthScan = async () => {
     const userId = this.userId();

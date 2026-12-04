@@ -183,6 +183,56 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
       expect(openSpy.mock.calls[0][1].disableClose).toBe(false);
     });
+
+    it("opens the nudge without disableClose on the browser extension when closeOnBackdropClick is set", async () => {
+      await service.hasPremiumOrShowUpgradeNudge({ ...options, closeOnBackdropClick: true });
+
+      expect(openSpy.mock.calls[0][1].disableClose).toBe(false);
+    });
+  });
+
+  describe("upgradeToPremium", () => {
+    it("launches checkout and marks it launched with the feature, without opening the nudge", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+
+      await service.upgradeToPremium("authenticatorFeature");
+
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(billingApiService.createPremiumCheckoutSession).toHaveBeenCalledWith({
+        platform: "browser",
+      });
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(checkoutSessionUrl);
+      expect(premiumCheckoutPendingService.markCheckoutLaunched).toHaveBeenCalledWith(userId, {
+        featureNameKey: "authenticatorFeature",
+      });
+    });
+
+    it("marks checkout launched with an undefined feature when none is given", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+
+      await service.upgradeToPremium();
+
+      expect(premiumCheckoutPendingService.markCheckoutLaunched).toHaveBeenCalledWith(userId, {
+        featureNameKey: undefined,
+      });
+    });
+
+    it("launches the web vault subscription page when external checkout is disabled", async () => {
+      await service.upgradeToPremium("authenticatorFeature");
+
+      expect(billingApiService.createPremiumCheckoutSession).not.toHaveBeenCalled();
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
+    });
+
+    it("rejects without launching anything when there is no active account", async () => {
+      activeAccount$.next(null);
+
+      await expect(service.upgradeToPremium("authenticatorFeature")).rejects.toThrow(
+        "Null or undefined account",
+      );
+
+      expect(platformUtilsService.launchUri).not.toHaveBeenCalled();
+    });
   });
 
   describe("upgrade handler", () => {

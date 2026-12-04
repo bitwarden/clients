@@ -55,9 +55,16 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
         upgrade: () =>
           this.launchCheckout(userId, { featureNameKey: options.checkoutFeatureNameKey }),
       },
-      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
+      disableClose:
+        this.platformUtilsService.getClientType() === ClientType.Browser &&
+        !options.closeOnBackdropClick,
     });
     return false;
+  }
+
+  async upgradeToPremium(checkoutFeatureNameKey?: string): Promise<void> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.launchCheckout(userId, { featureNameKey: checkoutFeatureNameKey });
   }
 
   private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<void> {
