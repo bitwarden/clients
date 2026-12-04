@@ -237,6 +237,25 @@ const premiumReports: ContentSet = {
   },
 };
 
+const autotype: ContentSet = {
+  options: {
+    titleKey: "autotypeUpgradeTitle",
+    descriptionKey: "autotypeUpgradeDescription",
+    unlockedFeatureKeys: [
+      "autotypeUnlockConnectApps",
+      "autotypeUnlockFillInstantly",
+      "autotypeUnlockSaveTime",
+    ],
+  },
+  messages: {
+    autotypeUpgradeTitle: "Log in to desktop apps instantly",
+    autotypeUpgradeDescription: "With Premium, you can log in to desktop apps using autofill.",
+    autotypeUnlockConnectApps: "Connect your desktop apps to Bitwarden",
+    autotypeUnlockFillInstantly: "Fill usernames and passwords instantly from your encrypted vault",
+    autotypeUnlockSaveTime: "Save time on every login, across every app",
+  },
+};
+
 export default {
   title: "Billing/Premium Upgrade Nudge",
   component: PremiumUpgradeNudgeComponent,
@@ -363,6 +382,16 @@ export const ArchiveDesktopSelfHosted = nudgeStory({
   client: ClientType.Desktop,
   selfHosted: true,
 });
+
+export const AutotypeDesktop: Story = {
+  ...nudgeStory({ content: autotype, client: ClientType.Desktop }),
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?node-id=7658-136210&m=dev",
+    },
+  },
+};
 
 export const TwoFactorSetup = nudgeStory({ content: twoFactorSetup, client: ClientType.Web });
 export const TwoFactorSetupSelfHosted = nudgeStory({
