@@ -117,7 +117,7 @@
     "copy-webpack-plugin": "14.0.0",
     "cross-env": "10.1.0",
     "css-loader": "7.1.4",
-    "electron": "45.4.1",
+    "electron": "45.5.0",
     "electron-builder": "26.18.0",
     "electron-log": "5.4.4",
     "electron-reload": "2.0.0-alpha.1",

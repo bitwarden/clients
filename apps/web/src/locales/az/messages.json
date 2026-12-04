@@ -650,11 +650,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Masaüstü tətbiqi",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Masaüstü tətbiqi $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -664,7 +664,7 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Keçərsiz tətbiq cütləşdirməsi",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
@@ -949,20 +949,20 @@
     "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Qovluğu bu qovluq altında yerləşdir"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Yoxdur",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "\"/\" qovluq adlarında olmamalıdır. \"/\" simvolunu silin."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Bir qovluğun altında yerləşdirmək üçün \"Qovluğu bu qovluq altında yerləşdir\" xanasından ana qovluğu seçin. Artıq çəpəki xətt əlavə etməyinizə ehtiyac yoxdur."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Silindi)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -1104,6 +1104,18 @@
   },
   "resetSearch": {
     "message": "Axtarışı sıfırla"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Bura klikləyərək və ya Esc-ə basaraq təmizlə.",
@@ -1902,7 +1914,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 element",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
@@ -3094,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Yararlı bir fayl parolu daxil edin."
   },
+  "filePasswordInvalidV2": {
+    "message": "Keçərsiz fayl parolu."
+  },
+  "importPasteContent": {
+    "message": "Məzmunu yapışdır"
+  },
+  "importFileLabel": {
+    "message": "Faylı daxilə köçür"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "$VENDOR$ mənbəsindən xaricə köçürüləcək faylı seçin və ya fayl məzmununu kopyalayıb yapışdırın. Biz faylı təhlil edəcəyik və daxilə köçürməzdən əvvəl sizə önizləməsini göstərəcəyik.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ayrıntılı $NAME$ təlimatlarımıza kömək saytımızda",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "baxın"
+  },
+  "importPasteContentRequired": {
+    "message": "Daxilə köçürmək istədiyiniz mətni əlavə edin."
+  },
+  "importFileRequired": {
+    "message": "Yükləmək istədiyiniz $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Bu fayl növü dəstəklənmir. $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Veri yanlış formatlanıb. Fayl verisini kopyalayıb yapışdırın."
+  },
+  "importFileStructureInvalid": {
+    "message": "Fayl yanlış formatlanıb. Faylınızı yoxlayıb yenidən sınayın."
+  },
+  "importFileEmpty": {
+    "message": "Daxilə köçürmə faylı boşdur"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Şifrləmə açarı, xaricə köçürmək üçün istifadə edilən açarla uyuşmur."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Şifrlənmiş faylların daxilə köçürülməsi hazırda dəstəklənmir."
+  },
+  "importTooMuchData": {
+    "message": "Bu faylda eyni anda daxilə köçürülməyəcək qədər həddən artıq element var. Onu daha kiçik fayllara bölüb yenidən sınayın."
+  },
+  "noSourcesMatch": {
+    "message": "“$VALUE$” ilə uyuşan mənbə yoxdur",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Çox faktorlu kimlik doğrulama ləğv edildi."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Çox faktorlu kimlik doğrulama uğursuz oldu."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "LastPass veriləri tapılmadı."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Yanlış istifadəçi adı və ya parol."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Yüklədiyiniz fayl parolla qorunur. Davam etmək üçün parolu daxil edin."
   },
@@ -3164,10 +3273,10 @@
     "message": "Xaricə köçürmə zamanı 1 zədəli qoşma ötürüldü. Digər bütün seyf veriləri və qoşmaları uğurla xaricə köçürüldü."
   },
   "exportExcludedGatedItem": {
-    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+    "message": "1 element bu xaricə köçürməyə daxil edilmədi. Həmin element imtiyazlı erişim qaydası ilə qorunur, ona görə də onun kimlik məlumatları bu cihazda mövcud deyil."
   },
   "exportExcludedGatedItems": {
-    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "message": "$COUNT$ element bu xaricə köçürməyə daxil edilmədi. Həmin elementlər imtiyazlı erişim qaydası ilə qorunur, ona görə də onların kimlik məlumatları bu cihazda mövcud deyil.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -3515,10 +3624,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Daxilə köçürmə uğurludur"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "$AMOUNT$ elementi uğurla Bitwarden-ə köçürdünüz.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -3527,13 +3636,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "1 elementi uğurla Bitwarden-ə köçürdünüz."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "İpucu:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "$FILENAME$ faylını silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -3542,13 +3651,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Daxilə köçürmə faylınızı silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Daxilə köçürülür"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Bu proses bir neçə dəqiqə çəkə bilər."
   },
   "dataExportSuccess": {
     "message": "Verilər uğurla xaricə köçürüldü"
@@ -5052,6 +5161,9 @@
   "premiumUpdated": {
     "message": "\"Premium\"a yüksəltdiniz."
   },
+  "upgradedToPremium": {
+    "message": "\"Premium\"a yüksəldildi"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Hesabınızı premium üzvlüyə yüksəldin və bəzi möhtəşəm əlavə özəlliklərin kilidini açın."
   },
@@ -5789,19 +5901,19 @@
     }
   },
   "trialIncludesPrivilegedControls": {
-    "message": "Your trial includes Privileged Controls."
+    "message": "Sınaq müddətinizə \"İmtiyazlı Nəzarət\" daxildir."
   },
   "trialPrivilegedControlsThroughSales": {
-    "message": "Privileged Controls is available through the Bitwarden sales team and isn't included with this organization."
+    "message": "İmtiyazlı Nəzarət, Bitwarden satış komandası vasitəsilə təmin edilə bilər və bu təşkilat paketinə daxil deyil."
   },
   "contactSales": {
-    "message": "Contact sales"
+    "message": "Satışla əlaqə"
   },
   "privilegedControlsAddThroughSales": {
-    "message": "Privileged Controls is available through the Bitwarden sales team. Contact sales to add it to your organization."
+    "message": "İmtiyazlı Nəzarət, Bitwarden satış komandası vasitəsilə təmin edilə bilər. Təşkilatınıza əlavə etmək üçün satış komandası ilə əlaqə saxlayın."
   },
   "privilegedControlsChangeThroughSales": {
-    "message": "To change your Privileged Controls seats, contact sales."
+    "message": "İmtiyazlı Nəzarət yerlərinizi dəyişdirmək üçün satış komandası ilə əlaqə saxlayın."
   },
   "privilegedControlsSeatsInUse": {
     "message": "$OCCUPIED$ of $TOTAL$ seats in use",
@@ -5896,6 +6008,9 @@
   },
   "addGroup": {
     "message": "Qrup əlavə et"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Add groups to use this filter."
   },
   "addCollectionsToUseThisFilter": {
     "message": "Add collections to use this filter."
@@ -8300,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Bu dəvəti qəbul etmək üçün ana parolunuzla giriş edin."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "$ORGANIZATION_NAME$ qoşulma dəvətini qəbul edənə qədər SSO ilə giriş edə bilməzsiniz.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8309,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "$ORGANIZATION_NAME$ - qoşulma prosesini tamamlamaq üçün e-poçtunuzu yoxlayın.",
+  "couldntCompleteLogin": {
+    "message": "Couldn't complete login"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9115,20 +9233,20 @@
     "message": "Parolu çıxart"
   },
   "removeEmailVerification": {
-    "message": "Remove email verification"
+    "message": "E-poçt doğrulamasını aradan qaldır"
   },
   "removedPassword": {
     "message": "Parol çıxarıldı"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "E-poçt doğrulaması aradan qaldırıldı"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "Bu Send-dən parol tələbini aradan qaldırmaq istədiyinizə əminsiniz?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "Bu Send-dən e-poçt doğrulaması tələbini aradan qaldırmaq istədiyinizə əminsiniz?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
@@ -9227,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Fövqəladə hal kontaktı əlavə et"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Güvəndiyiniz bir kontaktı yedək olaraq əlavə edin"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Fövqəladə hallarda seyfinizə erişə bilməsi üçün güvəndiyiniz bir şəxsi təyin edin."
   },
   "designatedEmergencyContacts": {
     "message": "Fövqəladə hal kontaktı kimi təyin edilənlər"
@@ -9581,7 +9705,7 @@
     }
   },
   "sentInviteReminderToUserId": {
-    "message": "Sent invite reminder to user $ID$.",
+    "message": "$ID$ istifadəçisinə dəvət xatırladıcısı göndərilib.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -9590,7 +9714,7 @@
     }
   },
   "resentInviteToUserId": {
-    "message": "Resent invite to user $ID$.",
+    "message": "$ID$ istifadəçisinə təkrar dəvət göndərildi.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -9626,25 +9750,25 @@
     "message": "Üzvlər üçün masaüstü avto-yazmanı fəallaşdır."
   },
   "desktopAppAutofillPolicyTitle": {
-    "message": "Desktop app autofill"
+    "message": "Masaüstü tətbiqində avto-doldur"
   },
   "desktopAppAutofillPolicyDesc": {
-    "message": "Turn on desktop autofill by default for all members."
+    "message": "Bütün üzvlər üçün masaüstündə avto-doldurmanı ilkin olaraq işə sal."
   },
   "desktopAppAutofillPolicyDrawerDesc": {
-    "message": "Turn on desktop app autofill by default for all members. You can set a keyboard shortcut and choose whether members must confirm before it fills. This feature is in beta."
+    "message": "Bütün üzvlər üçün masaüstü tətbiqində avto-doldurmanı ilkin olaraq işə salın. Klaviatura qısayolu təyin edə və məlumatları doldurmazdan əvvəl üzvlərin təsdiq vermələrinin lazım olub-olmadığını seçə bilərsiniz. Bu özəllik beta versiyasındadır."
   },
   "keyboardShortcut": {
-    "message": "Keyboard shortcut"
+    "message": "Klaviatura qısayolu"
   },
   "appAutofillShortcut": {
-    "message": "App autofill shortcut"
+    "message": "Tətbiq avto-doldurma qısayolu"
   },
   "appAutofillShortcutDesc": {
-    "message": "Members can change this keyboard shortcut at any time."
+    "message": "Üzvlər bu klaviatura qısayolunu istədikləri zaman dəyişə bilərlər."
   },
   "autotypeDefaultShortcutDesc": {
-    "message": "Use the Bitwarden default shortcut: $SHORTCUT$.",
+    "message": "Bitwarden ilkin qısayolunu istifadə et: $SHORTCUT$.",
     "placeholders": {
       "shortcut": {
         "content": "$1",
@@ -9653,19 +9777,19 @@
     }
   },
   "autotypeCustomShortcutDesc": {
-    "message": "Enter your own custom shortcut."
+    "message": "Öz özəl qısayolunuzu daxil edin."
   },
   "defaultKeyboardShortcutPolicyHint": {
-    "message": "Include Ctrl, Alt, or Win and at least 1 letter."
+    "message": "Ctrl, Alt və ya Win və ən azı 1 hərf daxildir."
   },
   "alwaysAskBeforeFilling": {
-    "message": "Always ask before filling"
+    "message": "Doldurmazdan əvvəl həmişə soruş"
   },
   "alwaysAskBeforeFillingDesc": {
-    "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
+    "message": "Masaüstü qısayolu daxil edildiyi zaman üzvlərə həmişə təsdiq istəyi göstərilsin."
   },
   "invalidShortcut": {
-    "message": "Invalid shortcut"
+    "message": "Keçərsiz qısayol"
   },
   "disableSend": {
     "message": "\"Send\"i sil"
@@ -9818,7 +9942,7 @@
     "message": "Təxmini vergi"
   },
   "prorationChargeMayDiffer": {
-    "message": "Your final charge may differ slightly, since proration is calculated up to the moment you submit."
+    "message": "Son ödəniş məbləğiniz bir qədər fərqli ola bilər, çünki müraciətinizi təqdim etdiyiniz ana qədər olan dövr üçün hesablanma aparılır."
   },
   "subtotal": {
     "message": "Aralıq cəm"
@@ -11002,7 +11126,7 @@
     "message": "Mövcud bir təşkilat üçün bir təklifi qəbul edin və ya yeni bir Ailələr təşkilatını yaradın."
   },
   "acceptSponsoredFamiliesPlanHelp": {
-    "message": "$ORGANIZATION$ has sponsored a free Bitwarden Families plan for you! You can apply your complimentary plan to an existing family vault or create a new one.",
+    "message": "$ORGANIZATION$ sizə ödənişsiz \"Bitwarden Ailələr\" planını hədiyyə etdi! Bu hədiyyə planını mövcud ailə seyfinizə tətbiq edə və ya yenisini yarada bilərsiniz.",
     "description": "Sponsored Families redemption page. The single 'or' is the approved copy.",
     "placeholders": {
       "organization": {
@@ -11012,7 +11136,7 @@
     }
   },
   "acceptSponsoredFamiliesPlanHelpNoOrg": {
-    "message": "You've been sponsored a free Bitwarden Families plan! You can apply your complimentary plan to an existing family vault or create a new one.",
+    "message": "Sizə ödənişsiz \"Bitwarden Ailələr\" planı hədiyyə edildi! Bu hədiyyə planını mövcud ailə seyfinizə tətbiq edə və ya yenisini yarada bilərsiniz.",
     "description": "Fallback for the redemption page when the sponsoring organization name is unavailable. The single 'or' is the approved copy."
   },
   "setupSponsoredFamiliesLoginDesc": {
@@ -11784,7 +11908,7 @@
     }
   },
   "forwarderUnsafeUrl": {
-    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "message": "Bu URL-yə icazə verilmədi. URL https istifadə etməlidir və lokal və ya özəl bir şəbəkə ünvanını göstərməməlidir.",
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
@@ -11796,7 +11920,7 @@
     "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderUnsafeUrlDialogContent": {
-    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "message": "Bu URL təhlükəli ola və ya özəl bir şəbəkəni göstərə bilər. Bunu istifadə etmək məxfi verilərin ifşa olunması ilə nəticələnə bilər. Yalnız bu serverə güvəndiyiniz halda davam edin.",
     "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderTrustUrl": {
@@ -12914,7 +13038,7 @@
     "message": "Təsdiqləmə lazımdır"
   },
   "membersNeedConfirmation": {
-    "message": "$COUNT$ members need confirmation",
+    "message": "$COUNT$ üzv təsdiqlənməlidir",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12923,7 +13047,7 @@
     }
   },
   "memberNeedsConfirmation": {
-    "message": "1 member needs confirmation"
+    "message": "1 üzv təsdiqlənməlidir"
   },
   "memberRole": {
     "message": "Üzv rolu"
@@ -13163,24 +13287,24 @@
     "message": "Bu istifadəçi \"Sirr Meneceri\"nə erişə bilər"
   },
   "products": {
-    "message": "Products"
+    "message": "Məhsullar"
   },
   "privilegedControls": {
     "message": "İmtiyazlı nəzarət",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsPurchaseDesc": {
-    "message": "Quickly and easily protect your privileged and business-critical accounts with this add-on for Bitwarden Password Manager.",
+    "message": "Bitwarden Parol Meneceri üçün bu əlavə ilə imtiyazlı və biznes cəhətdən kritik hesablarınızı cəld və sürətli şəkildə qoruyun.",
     "description": "'Bitwarden Password Manager' is a product name and should not be translated."
   },
   "privilegedControlsFeatureCredentialLeasing": {
-    "message": "Credential leasing"
+    "message": "Kimlik məlumatı icarəsi"
   },
   "privilegedControlsFeatureAccessRules": {
-    "message": "Advanced access rules"
+    "message": "Qabaqcıl erişim qaydaları"
   },
   "privilegedControlsFeatureRotation": {
-    "message": "Automated password rotation"
+    "message": "Avtomatlaşdırılmış parol yeniləmə"
   },
   "privilegedControlsFeatureAuditLog": {
     "message": "Compliance-ready audit logs"
@@ -16642,6 +16766,12 @@
     "message": "Arxivlə",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Arxivdən çıxart"
   },
@@ -18978,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Access ended by requester"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Access revoked"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Access revoked by approver"
   },
   "pamAuditLoadError": {
     "message": "Could not load the audit trail"
@@ -19092,6 +19222,9 @@
   },
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Təsdiq müddəti istifadə olunmadan bitib"
+  },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Request rejected"
   },
   "pamAuditKindAccessActivated": {
     "message": "Erişim aktivdir"
@@ -19276,6 +19409,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
@@ -20571,7 +20717,7 @@
     "message": "Intervals are anchored to the calendar. Day intervals restart on the 1st of each month, and month intervals run on the 1st and restart in January."
   },
   "pamRotationScheduleInvalidInterval": {
-    "message": "Enter how often the rotation repeats and the time of day."
+    "message": "Yeniləmə prosesinin nə qədər tez-tez təkrarlanacağını və günün saatını seçin."
   },
   "pamRotationScheduleIntervalCountWholeNumber": {
     "message": "Enter a whole number."
@@ -20758,7 +20904,7 @@
     "message": "Enter a name"
   },
   "pamTargetSystemMethodLabel": {
-    "message": "Rotation method"
+    "message": "Yeniləmə üsulu"
   },
   "pamTargetSystemTypeUnverifiedHint": {
     "message": "This target's integration could not be confirmed. Choose it again to finish setup."
@@ -20806,7 +20952,7 @@
     "message": "The target system was created, but setup could not finish. Save again to finish securing it."
   },
   "pamTargetSystemSetupGuidanceTitle": {
-    "message": "Finish setting up rotation"
+    "message": "Yeniləmə qurulumunu tamamla"
   },
   "pamTargetSystemSetupGuidanceCredential": {
     "message": "Add a managed credential on the Managed credentials tab."
@@ -20980,10 +21126,10 @@
     "message": "Configuration"
   },
   "pamAccessConnectorTabRotationHistory": {
-    "message": "Rotation history"
+    "message": "Yeniləmə tarixçəsi"
   },
   "pamAccessConnectorRotationHeading": {
-    "message": "Rotation"
+    "message": "Yeniləmə"
   },
   "pamAccessConnectorTargetSystemsPlaceholder": {
     "message": "Choose target systems"
@@ -21064,7 +21210,7 @@
     "message": "Last rotated"
   },
   "pamRotationConfigColumnNextRotation": {
-    "message": "Next rotation"
+    "message": "Növbəti yeniləmə"
   },
   "pamRotationConfigStatusPaused": {
     "message": "Paused"
@@ -21076,13 +21222,13 @@
     "message": "Not connected"
   },
   "pamRotationConfigStatusManualRotation": {
-    "message": "Manual rotation"
+    "message": "Manual yeniləmə"
   },
   "pamRotationConfigColumnAccount": {
     "message": "Account"
   },
   "pamRotationFilterTrigger": {
-    "message": "Rotation trigger"
+    "message": "Yeniləmə tətikləyicisi"
   },
   "pamRotationTriggerSchedule": {
     "message": "On a schedule"
@@ -21241,13 +21387,13 @@
     "message": "Due schedule"
   },
   "pamRotationHistoryColumnRotationTrigger": {
-    "message": "Rotation trigger"
+    "message": "Yeniləmə tətikləyicisi"
   },
   "pamRotationHistoryRetrySucceeded": {
     "message": "The first attempt failed; the retry succeeded."
   },
   "pamRotationHistoryColumnRotationStarted": {
-    "message": "Rotation started"
+    "message": "Yeniləmə başladıldı"
   },
   "pamRotationHistoryColumnFinalResult": {
     "message": "Final result"
@@ -22037,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Created a privileged access rule."
   },
@@ -22067,5 +22222,161 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }

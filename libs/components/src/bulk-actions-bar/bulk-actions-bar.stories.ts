@@ -214,6 +214,7 @@ export const WithAdditionalActions: Story = {
         <bit-bulk-additional-action [action]="noop" icon="bwi-upload" label="Export" />
         <bit-bulk-additional-action [action]="noop" icon="bwi-share" label="Share" />
         <bit-bulk-additional-action [action]="noop" label="Move to organization" />
+        <bit-bulk-additional-action [action]="noop" icon="bwi-clear" label="Remove" variant="danger" />
       </bit-bulk-actions-bar>
     `,
   }),
