@@ -12,11 +12,13 @@ import {
   getOrganizationById,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventResponse, EventSystemUser, EventView } from "@bitwarden/common/dirt/event-logs";
 import { EventLogApiService } from "@bitwarden/common/dirt/event-logs/services/event-log-api.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -29,6 +31,8 @@ import {
 } from "@bitwarden/components";
 
 import { SharedModule } from "../../../../shared";
+import { EventExportService } from "../../../../tools/event-export";
+import { EventItemNameService } from "../../services/event-item-name.service";
 import {
   EventOptions,
   EventService,
@@ -50,6 +54,15 @@ export interface EntityEventsDialogParams {
   showUser?: boolean;
   name?: string;
 }
+
+const EXPORT_FILE_PREFIX: Record<EntityEventsDialogParams["entity"], string> = {
+  user: "member-events",
+  cipher: "item-events",
+  send: "send-events",
+  secret: "secret-events",
+  project: "project-events",
+  "service-account": "machine-account-events",
+};
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -77,7 +90,7 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
   private providerId?: string;
   // Resolved once for the lifetime of the dialog (params.organizationId doesn't change across
   // switchEntity calls).
-  private organizationName?: string;
+  private organization?: Organization;
 
   get showUser() {
     return this.params.showUser ?? false;
@@ -99,6 +112,9 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
     private activeRoute: ActivatedRoute,
     private accountService: AccountService,
     protected organizationService: OrganizationService,
+    private eventExportService: EventExportService,
+    private fileDownloadService: FileDownloadService,
+    private eventItemNameService: EventItemNameService,
   ) {}
 
   async ngOnInit() {
@@ -109,12 +125,11 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
 
     if (this.params.organizationId != null) {
       const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-      const organization = await firstValueFrom(
+      this.organization = await firstValueFrom(
         this.organizationService
           .organizations$(userId)
           .pipe(getOrganizationById(this.params.organizationId)),
       );
-      this.organizationName = organization?.name;
     }
 
     const defaultDates = this.eventService.getDefaultDateFilters();
@@ -220,25 +235,69 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
     await this.loadEvents(true);
   };
 
+  // Fetches every page in the selected date range, independent of what the table has loaded, so
+  // the export always matches the current date filter.
+  exportEvents = async () => {
+    const dates = this.parseDates();
+    if (dates == null) {
+      return;
+    }
+
+    let events: EventView[] = [];
+    let continuationToken: string = null;
+    do {
+      const page = await this.fetchEventsPage(dates, continuationToken);
+      events = events.concat(page.events);
+      continuationToken = page.continuationToken;
+    } while (continuationToken != null);
+
+    const itemNames = await this.eventItemNameService.getItemNames(this.organization, events);
+    const data = await this.eventExportService.getEventExport(events, itemNames);
+    this.fileDownloadService.download({
+      fileName: this.eventExportService.getFileName(EXPORT_FILE_PREFIX[this.entity], "csv"),
+      blobData: data,
+      blobOptions: { type: "text/plain" },
+    });
+  };
+
   private async loadEvents(clearExisting: boolean) {
+    const dates = this.parseDates();
+    if (dates == null) {
+      return;
+    }
+
+    const page = await this.fetchEventsPage(dates, clearExisting ? null : this.continuationToken);
+    this.continuationToken = page.continuationToken;
+
+    if (!clearExisting && this.dataSource.data != null && this.dataSource.data.length > 0) {
+      this.dataSource.data = this.dataSource.data.concat(page.events);
+    } else {
+      this.dataSource.data = page.events;
+    }
+  }
+
+  private parseDates(): string[] | null {
     let dates: string[] = null;
     try {
       dates = this.eventService.formatDateFilters(
         this.filterFormGroup.value.start,
         this.filterFormGroup.value.end,
       );
-      // FIXME: Remove when updating file. Eslint update
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
+    } catch {
       this.toastService.showToast({
         variant: "error",
         title: this.i18nService.t("errorOccurred"),
         message: this.i18nService.t("invalidDateRange"),
       });
-      return;
+      return null;
     }
+    return dates;
+  }
 
-    const token = clearExisting ? null : this.continuationToken;
+  private async fetchEventsPage(
+    dates: string[],
+    token: string,
+  ): Promise<{ events: EventView[]; continuationToken: string }> {
     const orgId = this.params.organizationId;
 
     let response: ListResponse<EventResponse>;
@@ -308,9 +367,8 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
     // load member data (showUser=false) get an empty set, so creator ids render as plain text rather
     // than links that would resolve to nothing on click.
     options.linkableMemberIds = collectLinkableMemberIds(this.orgUsersUserIdMap);
-    options.getOrganizationName = () => this.organizationName;
+    options.getOrganizationName = () => this.organization?.name;
 
-    this.continuationToken = response.continuationToken;
     const events: EventView[] = await Promise.all(
       response.data.map(async (r) => {
         const userId = r.actingUserId == null ? r.userId : r.actingUserId;
@@ -332,15 +390,12 @@ export class EntityEventsComponent implements OnInit, OnDestroy {
           installationId: r.installationId,
           systemUser: r.systemUser,
           serviceAccountId: r.serviceAccountId,
+          cipherId: r.cipherId,
         });
       }),
     );
 
-    if (!clearExisting && this.dataSource.data != null && this.dataSource.data.length > 0) {
-      this.dataSource.data = this.dataSource.data.concat(events);
-    } else {
-      this.dataSource.data = events;
-    }
+    return { events, continuationToken: response.continuationToken };
   }
 
   // Send access rows show the accessor (a confirmed member, the claimed domain, or "External"),

@@ -199,6 +199,14 @@ export abstract class BaseEventsComponent implements OnDestroy {
     return undefined;
   }
 
+  /**
+   * Item names (keyed by cipher id) for the export's item name column. The default resolves
+   * nothing — subclasses with organization context override this.
+   */
+  protected getItemNames(_events: EventView[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(new Map());
+  }
+
   protected async loadAndParseEvents(
     startDate: string,
     endDate: string,
@@ -235,6 +243,7 @@ export abstract class BaseEventsComponent implements OnDestroy {
           installationId: r.installationId,
           systemUser: r.systemUser,
           serviceAccountId: r.serviceAccountId,
+          cipherId: r.cipherId,
         });
       }),
     );
@@ -268,7 +277,7 @@ export abstract class BaseEventsComponent implements OnDestroy {
       events = events.concat(result.events);
     }
 
-    const data = await this.exportService.getEventExport(events);
+    const data = await this.exportService.getEventExport(events, await this.getItemNames(events));
     const fileName = this.exportService.getFileName(this.exportFileName, "csv");
     this.fileDownloadService.download({
       fileName,
