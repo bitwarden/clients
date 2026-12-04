@@ -9816,4 +9816,30 @@
   "premiumTrialPrioritySupportDesc": {
     "message": "Get faster answers from our team."
   }
+,
+  "premiumTrialTourHealthTitle": {
+    "message": "Check your vault health"
+  },
+  "premiumTrialTourHealthBody": {
+    "message": "Find and fix passwords that are exposed in a breach, weak, or reused in your vault."
+  },
+  "premiumTrialTourShareTitle": {
+    "message": "Share an item with a link"
+  },
+  "premiumTrialTourShareBody": {
+    "message": "Share an item with anyone for a set amount of time using a secure link. Click More options by any item and select $FEATURE$.",
+    "description": "FEATURE is the name of the menu option, 'Share via link', shown in bold.",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "Share via link"
+      }
+    }
+  },
+  "premiumTrialTourSendTitle": {
+    "message": "Send a file securely"
+  },
+  "premiumTrialTourSendBody": {
+    "message": "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments."
+  }
 }

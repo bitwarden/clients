@@ -11,6 +11,7 @@
                 [class.tw-text-fg-brand]="rla.isActive"
                 [class.tw-text-fg-body]="!rla.isActive"
                 [routerLink]="button.page"
+                [attr.data-nav-page]="button.page"
                 [appA11yTitle]="buttonTitle(button)"
                 routerLinkActive
                 #rla="routerLinkActive"

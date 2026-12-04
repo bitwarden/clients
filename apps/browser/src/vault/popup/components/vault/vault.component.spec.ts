@@ -56,6 +56,8 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
+import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
@@ -145,6 +147,16 @@ class PopOutStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PremiumTrialChipStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-tour",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialTourStubComponent {
+  readonly enabled = input(false);
+}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -348,6 +360,7 @@ describe("VaultComponent", () => {
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
   const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
+  const premiumTrialTourSvc = mock<PremiumTrialTourService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -368,6 +381,8 @@ describe("VaultComponent", () => {
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
     premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
+    premiumTrialTourSvc.start.mockReset();
+    premiumTrialTourSvc.start.mockResolvedValue();
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     routeParams$.next(convertToParamMap({}));
     vaultNav$.next({ vaults: [], organizationDataOwnership: false });
@@ -450,6 +465,7 @@ describe("VaultComponent", () => {
           useValue: importConfirmationPopupSvc,
         },
         { provide: PremiumTrialWelcomeService, useValue: premiumTrialWelcomeSvc },
+        { provide: PremiumTrialTourService, useValue: premiumTrialTourSvc },
         {
           provide: SearchService,
           useValue: { isCipherSearching$: of(false) },
@@ -484,6 +500,7 @@ describe("VaultComponent", () => {
           NewItemDropdownComponent,
           PopOutComponent,
           PremiumTrialChipComponent,
+          PremiumTrialTourComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -505,6 +522,7 @@ describe("VaultComponent", () => {
           NewItemDropdownStubComponent,
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
+          PremiumTrialTourStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -1458,6 +1476,37 @@ describe("VaultComponent", () => {
       initVault();
 
       expect(newExperienceDialogSpy).not.toHaveBeenCalled();
+    }));
+
+    it("begins the trial tour on an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(premiumTrialTourSvc.start).toHaveBeenCalledTimes(1);
+    }));
+
+    it("does not begin the trial tour when there was no import result to show", fakeAsync(() => {
+      initVault();
+
+      expect(premiumTrialTourSvc.start).not.toHaveBeenCalled();
+    }));
+
+    it("lets the trial tour show a coach mark only after the first-run prompts", fakeAsync(() => {
+      const fixture = TestBed.createComponent(VaultComponent);
+      const tourEnabled = () =>
+        fixture.debugElement
+          .query(By.directive(PremiumTrialTourStubComponent))
+          .componentInstance.enabled() as boolean;
+      // Starts ngOnInit, which is still waiting on its prompts.
+      fixture.detectChanges();
+      expect(tourEnabled()).toBe(false);
+
+      tick();
+      fixture.detectChanges();
+
+      expect(tourEnabled()).toBe(true);
+      flush();
     }));
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {

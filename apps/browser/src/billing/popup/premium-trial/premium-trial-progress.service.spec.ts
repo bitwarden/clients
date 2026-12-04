@@ -1,7 +1,9 @@
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject, firstValueFrom, Subscription } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
@@ -13,6 +15,7 @@ import { HealthAccessService } from "../../../dirt/health/popup/services/health-
 
 import {
   PREMIUM_TRIAL_FEATURES_TRIED,
+  PremiumTrialFeature,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -23,6 +26,8 @@ describe("PremiumTrialProgressService", () => {
 
   let sends$: BehaviorSubject<Send[]>;
   let hasRunHealthScan$: BehaviorSubject<boolean>;
+  let healthEnabled$: BehaviorSubject<boolean>;
+  let sharingEnabled$: BehaviorSubject<boolean>;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialProgressService;
   let subscription: Subscription | undefined;
@@ -41,6 +46,8 @@ describe("PremiumTrialProgressService", () => {
   beforeEach(() => {
     sends$ = new BehaviorSubject<Send[]>([]);
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
+    healthEnabled$ = new BehaviorSubject<boolean>(true);
+    sharingEnabled$ = new BehaviorSubject<boolean>(true);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
 
@@ -49,7 +56,17 @@ describe("PremiumTrialProgressService", () => {
         { provide: AccountService, useValue: accountService },
         {
           provide: HealthAccessService,
-          useValue: { hasRunHealthScan$: () => hasRunHealthScan$ },
+          useValue: {
+            hasRunHealthScan$: () => hasRunHealthScan$,
+            healthEnabled$: () => healthEnabled$,
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: {
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              flag === FeatureFlag.PM34203TemporaryItemSharing ? sharingEnabled$ : of(false),
+          },
         },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
@@ -153,5 +170,28 @@ describe("PremiumTrialProgressService", () => {
     await settle();
 
     expect(emissions.at(-1)).toEqual({ health: false, shareViaLink: false, sendFiles: false });
+  });
+
+  describe("availableFeatures$", () => {
+    const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+    const available = () => firstValueFrom(sut.availableFeatures$(userId));
+
+    it("offers all three, in the order the trial introduces them", async () => {
+      expect(await available()).toEqual([Health, ShareViaLink, SendFiles]);
+    });
+
+    it("leaves out Health when the user cannot open it", async () => {
+      // Health is behind its own flag and organization rules. Its route guard would bounce them.
+      healthEnabled$.next(false);
+
+      expect(await available()).toEqual([ShareViaLink, SendFiles]);
+    });
+
+    it("leaves out share via link while its feature flag is off", async () => {
+      // No item's menu offers "Share via link" then, so there is nothing to try.
+      sharingEnabled$.next(false);
+
+      expect(await available()).toEqual([Health, SendFiles]);
+    });
   });
 });
