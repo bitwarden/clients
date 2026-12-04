@@ -16,6 +16,7 @@ import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
 /** The places in the extension that can carry the trial's teal dot. */
 export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
+  ImportItems: "importItems",
   HealthTab: "healthTab",
   SendTab: "sendTab",
   CreateSend: "createSend",
@@ -39,9 +40,9 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
 /**
  * Decides where the reverse Premium trial's teal dots show.
  *
- * A dot marks the way back to something the user was pointed at: the chip once the welcome has
- * been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
- * once theirs has. It goes when the user selects what it sits on, or tries the feature.
+ * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
+ * "Import items" once the welcome has been shown, the Health tab once its coach mark has been
+ * shown, the Send tab and "Create Send" once theirs has. It goes when the user selects what it sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
@@ -65,7 +66,7 @@ export class PremiumTrialBerryService {
         const pointedAt = (feature: PremiumTrialFeature) =>
           (tour?.shown.includes(feature) ?? false) && !progress[feature];
         const due: PremiumTrialBerry[] = [
-          ...(welcomeShown ? [PremiumTrialBerry.Chip] : []),
+          ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
           ...(pointedAt(PremiumTrialFeature.Health) ? [PremiumTrialBerry.HealthTab] : []),
           ...(pointedAt(PremiumTrialFeature.SendFiles)
             ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]

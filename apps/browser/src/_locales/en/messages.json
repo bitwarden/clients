@@ -9842,4 +9842,14 @@
   "premiumTrialTourSendBody": {
     "message": "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments."
   }
+,
+  "premiumTrialExploreAnytimeTitle": {
+    "message": "Explore Premium anytime"
+  },
+  "premiumTrialExploreAnytimeBody": {
+    "message": "Open your trial anytime from here to see everything that's included."
+  },
+  "premiumTrialEmptyVaultBody": {
+    "message": "Add logins, IDs, cards, and other items to get started using Premium features."
+  }
 }
