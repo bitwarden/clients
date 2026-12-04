@@ -127,16 +127,25 @@ export class PamLeaseRefreshService {
    * stored partial copies stay hidden until a sync. Core sync keeps the restricted rows (see
    * below), so only a full sync replaces them. The revision-date check makes this cheap when
    * nothing changed; the server bumps it when a rule's collections change.
+   *
+   * @returns whether the sync moved the last-sync time. `fullSync` says nothing about that: it sets
+   *   it without returning true when the revision check finds no change, and returns without
+   *   setting it when that check fails. The `lastSync$` branch of {@link refreshes$} refreshes the
+   *   leases whenever it moves.
    */
-  private async syncIfChanged(userId: UserId): Promise<void> {
+  private async syncIfChanged(userId: UserId): Promise<boolean> {
     try {
       const status = await firstValueFrom(this.authService.authStatusFor$(userId));
       if (status !== AuthenticationStatus.Unlocked || !(await this.allowed(userId))) {
-        return;
+        return false;
       }
+      const before = await firstValueFrom(this.syncService.lastSync$(userId));
       await this.syncService.fullSync(false);
+      const after = await firstValueFrom(this.syncService.lastSync$(userId));
+      return after?.getTime() !== before?.getTime();
     } catch (error) {
       this.logService.error(`[PAM] Failed to sync after the popup opened: ${error}`);
+      return false;
     }
   }
 
@@ -160,12 +169,14 @@ export class PamLeaseRefreshService {
       this.messageListener.messages$(PAM_REFRESH_LEASES).pipe(
         filter((msg) => msg.userId === userId),
         // A rule change sends no push, so the popup opening is the cue to check for one (PAM-739).
-        concatMap(async (msg): Promise<RefreshRequest> => {
-          if (msg.cipherId == null) {
-            await this.syncIfChanged(userId);
+        concatMap(async (msg): Promise<RefreshRequest | null> => {
+          // The sync moving the last-sync time already queues a refresh above, so skip this one.
+          if (msg.cipherId == null && (await this.syncIfChanged(userId))) {
+            return null;
           }
           return { refetch: msg.cipherId == null ? [] : [msg.cipherId] };
         }),
+        filter((request): request is RefreshRequest => request != null),
       ),
       // Core sync keeps the restricted row (PAM-318), so an edit never reaches the held copy.
       notifications$.pipe(

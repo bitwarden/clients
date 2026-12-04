@@ -275,6 +275,40 @@ describe("PamLeaseRefreshService", () => {
         expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
       });
 
+      it("reads the leases once when the sync moves the last-sync time, as the real service does", async () => {
+        syncService.fullSync.mockImplementation(async () => {
+          lastSync$.next(new Date(NOW + 1_000));
+          return true;
+        });
+        accessLeaseSdkService.listMyLeases.mockClear();
+
+        await popupOpens();
+
+        expect(syncService.fullSync).toHaveBeenCalledTimes(1);
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+      });
+
+      it("reads the leases once when the revision check finds no change but still sets the last-sync time", async () => {
+        syncService.fullSync.mockImplementation(async () => {
+          lastSync$.next(new Date(NOW + 2_000));
+          return false;
+        });
+        accessLeaseSdkService.listMyLeases.mockClear();
+
+        await popupOpens();
+
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+      });
+
+      it("reads the leases once when the sync leaves the last-sync time alone", async () => {
+        syncService.fullSync.mockResolvedValue(false);
+        accessLeaseSdkService.listMyLeases.mockClear();
+
+        await popupOpens();
+
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+      });
+
       it("does not loop: the sync's own last-sync change does not trigger another sync", async () => {
         await popupOpens();
         lastSync$.next(new Date(NOW + 1));
