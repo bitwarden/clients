@@ -963,6 +963,12 @@ export class CipherService implements CipherServiceAbstraction {
       throw new Error("Failed to share cipher: no result returned from SDK");
     }
 
+    // The share left the cipher reachable only through privileged collections, so the result is
+    // restricted and cannot be encrypted. The SDK already stored it, so return the stored copy.
+    if (CipherViewLikeUtils.isRestricted(result)) {
+      return (await this.get(cipher.id, userId)) ?? undefined;
+    }
+
     const encryptResult = await this.cipherEncryptionService.encrypt(result, userId);
     return encryptResult.cipher;
   }
