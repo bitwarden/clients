@@ -2,6 +2,7 @@ import { expect, Locator, Page } from "@playwright/test";
 
 import { exactly } from "./exactly";
 import { confirmSimpleDialog } from "./simple-dialog";
+import { expectToast } from "./toast";
 
 const ADD_BUTTON = "#rotation-shell_button_add";
 const ADD_MANAGED_CREDENTIAL = "#rotation-shell_menu-item_add-managed-credential";
@@ -149,12 +150,13 @@ export class AccessConnectorsTab {
   async deactivate(name: string) {
     const options = await this.openOptions(name);
     await confirmSimpleDialog(this.page, () => options.deactivate.click());
+    await expectToast(this.page, "Access connector deactivated.");
   }
 
   async activate(name: string) {
     const options = await this.openOptions(name);
     await options.activate.click();
-    await expect(options.activate).toBeHidden();
+    await expectToast(this.page, "Access connector activated.");
   }
 
   /** Deletes the connector, once confirmed. */
@@ -316,12 +318,13 @@ export class ManagedCredentialsTab {
   async pause(itemName: string) {
     const options = await this.openOptions(itemName);
     await confirmSimpleDialog(this.page, () => options.pause.click());
+    await expectToast(this.page, "Rotation paused.");
   }
 
   async resume(itemName: string) {
     const options = await this.openOptions(itemName);
     await options.resume.click();
-    await expect(options.resume).toBeHidden();
+    await expectToast(this.page, "Rotation resumed.");
   }
 }
 
