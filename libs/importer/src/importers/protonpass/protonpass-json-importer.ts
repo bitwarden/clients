@@ -3,6 +3,7 @@
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FieldType, SecureNoteType, CipherType } from "@bitwarden/common/vault/enums";
 import { BankAccountView } from "@bitwarden/common/vault/models/view/bank-account.view";
 import { CardView } from "@bitwarden/common/vault/models/view/card.view";
@@ -19,6 +20,7 @@ import {
 } from "@bitwarden/sdk-internal";
 
 import { ImportResult } from "../../models/import-result";
+import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
@@ -71,8 +73,9 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
   constructor(
     private i18nService: I18nService,
     private configService: ConfigService,
+    logService: LogService,
   ) {
-    super();
+    super(logService);
   }
 
   private processExtraFields(cipher: CipherView, extraFields: ProtonPassItemExtraField[] = []) {
@@ -140,7 +143,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     const useNewDedicatedTypes = await this.configService.getFeatureFlag(
       FeatureFlag.PM32009NewItemTypes,
     );
-    const result = new ImportResult();
+    const result = new ImportUpgradeResult();
     const results: ProtonPassJsonFile = JSON.parse(data);
     if (results == null || results.vaults == null) {
       result.success = false;
@@ -150,6 +153,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     if (results.encrypted) {
       result.success = false;
       result.errorMessage = this.i18nService.t("unsupportedEncryptedImport");
+      result.errorKey = ImportResultErrorKey.EncryptedUnsupported;
       return Promise.resolve(result);
     }
 
