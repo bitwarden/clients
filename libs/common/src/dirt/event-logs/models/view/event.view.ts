@@ -18,6 +18,7 @@ export class EventView {
   installationId: string;
   systemUser: EventSystemUser;
   serviceAccountId: string;
+  cipherId: string;
 
   constructor(data: Required<EventView>) {
     this.message = data.message;
@@ -34,5 +35,6 @@ export class EventView {
     this.installationId = data.installationId;
     this.systemUser = data.systemUser;
     this.serviceAccountId = data.serviceAccountId;
+    this.cipherId = data.cipherId;
   }
 }
