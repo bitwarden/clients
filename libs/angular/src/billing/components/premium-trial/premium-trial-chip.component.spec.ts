@@ -12,6 +12,7 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService } from "@bitwarden/components";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
@@ -34,6 +35,10 @@ describe("PremiumTrialChipComponent", () => {
   const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
 
   const chip = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-chip"]'));
+  const berry = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-berry"]'));
+
+  /** Undefined stands for a client that gives the chip no teal dot. */
+  let chipBerry: { visible$: BehaviorSubject<boolean>; clear: jest.Mock } | undefined;
 
   async function render(account: Account | null = { id: "user-1" } as Account) {
     const accountService = mock<AccountService>();
@@ -47,6 +52,14 @@ describe("PremiumTrialChipComponent", () => {
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
         { provide: PremiumTrialEndPromptService, useValue: premiumTrialEndPromptService },
+        ...(chipBerry
+          ? [
+              {
+                provide: PremiumTrialChipBerry,
+                useValue: { visible$: () => chipBerry!.visible$, clear: chipBerry.clear },
+              },
+            ]
+          : []),
       ],
     }).compileComponents();
 
@@ -55,6 +68,7 @@ describe("PremiumTrialChipComponent", () => {
   }
 
   beforeEach(() => {
+    chipBerry = undefined;
     trial$ = new BehaviorSubject<PremiumTrial | null>(null);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
@@ -174,5 +188,61 @@ describe("PremiumTrialChipComponent", () => {
     fixture.detectChanges();
 
     expect(chip()).toBeNull();
+  });
+
+  describe("teal dot", () => {
+    beforeEach(() => {
+      trial$.next(activeTrial(30));
+      chipBerry = { visible$: new BehaviorSubject<boolean>(true), clear: jest.fn() };
+      chipBerry.clear.mockResolvedValue(undefined);
+    });
+
+    it("has none in a client that does not supply one", async () => {
+      chipBerry = undefined;
+
+      await render();
+
+      expect(chip()).not.toBeNull();
+      expect(berry()).toBeNull();
+    });
+
+    it("shows while the client says it is due", async () => {
+      await render();
+
+      expect(berry()).not.toBeNull();
+    });
+
+    it("is hidden from screen readers", async () => {
+      await render();
+
+      expect(berry().nativeElement.getAttribute("aria-hidden")).toBe("true");
+    });
+
+    it("does not show when the client says it is not due", async () => {
+      chipBerry!.visible$.next(false);
+
+      await render();
+
+      expect(berry()).toBeNull();
+    });
+
+    it("is cleared the first time the chip is selected", async () => {
+      await render();
+
+      chip().nativeElement.click();
+      await fixture.whenStable();
+
+      expect(chipBerry!.clear).toHaveBeenCalledWith("user-1");
+    });
+
+    it("is not cleared again by a chip that carries none", async () => {
+      chipBerry!.visible$.next(false);
+      await render();
+
+      chip().nativeElement.click();
+      await fixture.whenStable();
+
+      expect(chipBerry!.clear).not.toHaveBeenCalled();
+    });
   });
 });

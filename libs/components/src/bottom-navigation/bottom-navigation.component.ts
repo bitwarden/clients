@@ -6,7 +6,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { A11yTitleDirective } from "../a11y";
-import { BerryComponent } from "../berry";
+import { BerryComponent, BerryVariant } from "../berry";
 import { SvgModule } from "../svg";
 
 export type BottomNavigationButton = {
@@ -15,6 +15,8 @@ export type BottomNavigationButton = {
   icon: BitSvg;
   iconActive: BitSvg;
   showBerry?: boolean;
+  /** The berry's colour. Defaults to `danger`, the colour of a notification. */
+  berryVariant?: BerryVariant;
 };
 
 @Component({

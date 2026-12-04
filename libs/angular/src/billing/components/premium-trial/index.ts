@@ -1,3 +1,5 @@
+export * from "./premium-trial-berry.component";
+export * from "./premium-trial-chip-berry";
 export * from "./premium-trial-chip.component";
 export * from "./premium-trial-hub.component";
 export * from "./premium-trial-hub-features";

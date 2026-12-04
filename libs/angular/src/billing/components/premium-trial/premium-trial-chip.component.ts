@@ -10,6 +10,8 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ChipActionComponent, DialogService } from "@bitwarden/components";
 
+import { PremiumTrialBerryComponent } from "./premium-trial-berry.component";
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
@@ -30,19 +32,24 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   host: { "[class.tw-hidden]": "!(visible() && trial())" },
   template: `
     @if (visible() && trial()) {
-      <button
-        type="button"
-        bit-chip-action
-        variant="accent-primary"
-        startIcon="bwi-premium"
-        data-testid="premium-trial-chip"
-        [label]="label()"
-        (click)="open()"
-      ></button>
+      <span class="tw-relative tw-inline-flex">
+        <button
+          type="button"
+          bit-chip-action
+          variant="accent-primary"
+          startIcon="bwi-premium"
+          data-testid="premium-trial-chip"
+          [label]="label()"
+          (click)="open()"
+        ></button>
+        @if (berry()) {
+          <app-premium-trial-berry></app-premium-trial-berry>
+        }
+      </span>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipActionComponent],
+  imports: [ChipActionComponent, PremiumTrialBerryComponent],
 })
 export class PremiumTrialChipComponent {
   private readonly accountService = inject(AccountService);
@@ -50,6 +57,8 @@ export class PremiumTrialChipComponent {
   private readonly dialogService = inject(DialogService);
   private readonly i18nService = inject(I18nService);
   private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
+
+  private readonly chipBerry = inject(PremiumTrialChipBerry, { optional: true });
 
   private readonly account = toSignal(this.accountService.activeAccount$, { initialValue: null });
 
@@ -71,6 +80,19 @@ export class PremiumTrialChipComponent {
     { initialValue: null },
   );
 
+  /** The teal dot, in a client that has one, until the chip is selected. */
+  protected readonly berry = toSignal(
+    this.accountService.activeAccount$.pipe(
+      switchMap((account) => {
+        if (!account) {
+          return of(false);
+        }
+        return this.chipBerry?.visible$(account.id) ?? of(false);
+      }),
+    ),
+    { initialValue: false },
+  );
+
   protected readonly label = computed(() => {
     const trial = this.trial();
     if (trial == null) {
@@ -86,6 +108,9 @@ export class PremiumTrialChipComponent {
 
   protected async open(): Promise<void> {
     const account = this.account();
+    if (account && this.berry()) {
+      await this.chipBerry?.clear(account.id);
+    }
     if (this.trial()?.status === PremiumTrialStatus.Ended) {
       // The trial hub describes a running trial. Once it has ended, the chip reopens the choice
       // between keeping premium and the Free plan.
