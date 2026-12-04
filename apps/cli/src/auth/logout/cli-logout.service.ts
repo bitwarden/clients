@@ -32,9 +32,9 @@ export class CliLogoutService implements LogoutService {
   async logout(userId: UserId, logoutReason: LogoutReason): Promise<NewActiveUser | undefined> {
     this.logService.info("Logging out user %s for reason: %s", userId, logoutReason);
 
-    // Dispose the SDK client before clearing the user's keys and state, so nothing that
-    // reacts to the logout can still use it.
-    this.sdkService.logout(userId);
+    // Clear the SDK client's keys before the user's state is cleared. The client itself stays
+    // available to logout cleanup, and is disposed when the access token is removed.
+    await this.sdkService.lock(userId);
 
     this.authService.logOut(() => {
       /* Do nothing */

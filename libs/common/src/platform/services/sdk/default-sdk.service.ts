@@ -1,6 +1,8 @@
 import {
   combineLatest,
+  concat,
   concatMap,
+  defer,
   Observable,
   share,
   shareReplay,
@@ -16,6 +18,8 @@ import {
   firstValueFrom,
   filter,
   of,
+  NEVER,
+  takeUntil,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -37,6 +41,8 @@ import {
 
 import { ApiService } from "../../../abstractions/api.service";
 import { AccountInfo, AccountService } from "../../../auth/abstractions/account.service";
+import { TokenService } from "../../../auth/abstractions/token.service";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { AccountCryptographicStateService } from "../../../key-management/account-cryptography/account-cryptographic-state.service";
 import { JsWasmStateBridge } from "../../../key-management/state-bridge";
 import { V2UpgradeTokenStateService } from "../../../key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
@@ -50,6 +56,7 @@ import { SdkClientFactory } from "../../abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import {
   asUuid,
+  SdkClientUnavailableError,
   SdkService,
   SdkUnlockRequest,
   toSdkDevice,
@@ -61,6 +68,8 @@ import { StateProvider } from "../../state";
 import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
+import { UserClient } from "./user-client";
+import { UserClients } from "./user-clients";
 
 /**
  * A token provider that exposes the access token to the SDK.
@@ -88,6 +97,11 @@ const CRYPTO_TRACK = "Crypto";
 export class DefaultSdkService implements SdkService {
   private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient>>>();
 
+  /** The long-lived clients of the logged-in users who are on the long-lived path. */
+  private readonly userClients: UserClients;
+  /** The rollout flag, read once per user and kept for the life of the service. */
+  private longLivedFlags = new Map<UserId, Promise<boolean>>();
+
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
       await SdkLoadService.Ready;
@@ -98,7 +112,7 @@ export class DefaultSdkService implements SdkService {
         settings,
         managedSettings,
       );
-      await this.loadFeatureFlags(client);
+      await this.loadServerConfigFlags(client);
       return client;
     }),
     shareReplay({ refCount: true, bufferSize: 1 }),
@@ -113,21 +127,199 @@ export class DefaultSdkService implements SdkService {
     private sdkClientFactory: SdkClientFactory,
     private environmentService: EnvironmentService,
     private platformUtilsService: PlatformUtilsService,
-    private accountService: AccountService,
+    protected accountService: AccountService,
     private kdfConfigServiceProvider: () => KdfConfigService,
-    private keyServiceProvider: () => KeyService,
+    protected keyServiceProvider: () => KeyService,
     private accountCryptographyStateServiceProvider: () => AccountCryptographicStateService,
     private apiServiceProvider: () => ApiService,
-    private stateProvider: StateProvider,
+    protected stateProvider: StateProvider,
     private configServiceProvider: () => ConfigService,
     private v2UpgradeTokenStateService: V2UpgradeTokenStateService,
     private managedSettingsService: ManagedSettingsService,
     private appIdService: AppIdService,
     private logService: LogService,
+    private tokenServiceProvider: () => TokenService,
     private userAgent: string | null = null,
-  ) {}
+  ) {
+    this.userClients = new UserClients(
+      accountService,
+      tokenServiceProvider,
+      (userId) => this.longLivedEnabled(userId),
+      (userId) => new UserClient(userId, () => this.createLockedClient(userId), logService),
+      logService,
+    );
+  }
+
+  /** Starts creating and disposing the long-lived clients as users log in and out. */
+  init(): void {
+    this.userClients.init();
+  }
 
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
+    return defer(() => this.longLivedEnabled(userId)).pipe(
+      switchMap((longLived) => {
+        if (!longLived) {
+          return this.legacyUserClient$(userId);
+        }
+        // Emits the client once created and completes when the user logs out. Unsubscribing
+        // never disposes the client: it lives as long as the user is logged in.
+        return this.userClients.waitForLoggedIn$(userId).pipe(
+          switchMap((user) => {
+            const loggedOut$ = this.userClients
+              .get$(userId)
+              .pipe(filter((current) => current !== user));
+            return concat(
+              defer(() => user.client()),
+              NEVER,
+            ).pipe(takeUntil(loggedOut$));
+          }),
+        );
+      }),
+    );
+  }
+
+  /**
+   * On the long-lived path, an unlock writes the user key to state before the organization keys
+   * reach the client, so consumers can wait for this before they decrypt. The short-lived client is
+   * rebuilt from state whenever the keys change and is never missing keys that state has, so it is
+   * always ready.
+   */
+  cryptoReady$(userId: UserId): Observable<boolean> {
+    return defer(() => this.longLivedEnabled(userId)).pipe(
+      switchMap((longLived) =>
+        longLived
+          ? this.userClients.get$(userId).pipe(switchMap((user) => user?.ready$ ?? of(false)))
+          : of(true),
+      ),
+      distinctUntilChanged(),
+    );
+  }
+
+  /**
+   * Unlocks the user crypto of the user's long-lived client and returns that client. Organization
+   * keys follow in {@link setOrgKeys}. A client that is already unlocked keeps the keys it holds,
+   * and the unlock succeeds.
+   *
+   * The returned {@link Rc} is the one the service keeps for the life of the client, so taking a
+   * reference and disposing it never frees the client.
+   */
+  async unlock(
+    userId: UserId,
+    request: SdkUnlockRequest,
+  ): Promise<Rc<PasswordManagerClient> | null> {
+    // `null` makes the caller unlock through a register client.
+    if (!(await this.longLivedEnabled(userId))) {
+      return null;
+    }
+
+    const user = await firstValueFrom(this.userClients.waitForLoggedIn$(userId));
+    await user.client();
+
+    const [v2UpgradeToken, accounts, kdfConfig] = await Promise.all([
+      firstValueFrom(this.v2UpgradeTokenStateService.v2UpgradeToken$(userId)),
+      firstValueFrom(this.accountService.accounts$),
+      firstValueFrom(this.kdfConfigServiceProvider().getKdfConfig$(userId)),
+    ]);
+    const email = accounts[userId]?.email;
+    if (email == null) {
+      const error = new Error(
+        `Failed to unlock the SDK client for user (${userId}): the account has no email`,
+      );
+      this.logService.error(error.message);
+      throw error;
+    }
+    if (kdfConfig == null) {
+      const error = new Error(
+        `Failed to unlock the SDK client for user (${userId}): the account has no KDF config`,
+      );
+      this.logService.error(error.message);
+      throw error;
+    }
+
+    return await user.unlock({
+      ...request,
+      email,
+      kdfParams: kdfConfig.toSdkConfig(),
+      upgradeToken: v2UpgradeToken ?? undefined,
+    });
+  }
+
+  /**
+   * Clears the keys of the user's long-lived client. The client instance is kept, so a later
+   * {@link unlock} unlocks the same instance.
+   *
+   * Never rejects: the lock service wipes the rest of the user's decrypted state after this
+   * resolves, and a rejection would leave the vault unlocked.
+   */
+  async lock(userId: UserId): Promise<void> {
+    const user = this.userClients.get(userId);
+    // Without a client there is nothing to lock, and a client created later starts locked.
+    if (user == null) {
+      return;
+    }
+    await user.lock();
+  }
+
+  logout(userId: UserId): void {
+    this.userClients.remove(userId);
+  }
+
+  /**
+   * Loads the flags into the user's long-lived client. See {@link UserClient.setFlags} for how it
+   * waits for a client that is being created.
+   */
+  async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {
+    // The short-lived path has no long-lived client to update.
+    if (!(await this.longLivedEnabled(userId))) {
+      return;
+    }
+    const user = this.userClients.get(userId);
+    if (user == null) {
+      throw new SdkClientUnavailableError(userId, "missing");
+    }
+    await user.setFlags(flags);
+  }
+
+  /**
+   * The completion point of every unlock: once the keys are applied, the client is ready. See
+   * {@link UserClient.setOrgKeys} for the states it applies in and how it fails closed.
+   */
+  async setOrgKeys(
+    userId: UserId,
+    orgKeys: Record<OrganizationId, UnsignedSharedKey>,
+  ): Promise<void> {
+    // The short-lived path has no long-lived client to update.
+    if (!(await this.longLivedEnabled(userId))) {
+      return;
+    }
+    const user = this.userClients.get(userId);
+    if (user == null) {
+      throw new SdkClientUnavailableError(userId, "missing");
+    }
+    await user.setOrgKeys(orgKeys);
+  }
+
+  /**
+   * Whether the user is on the long-lived client path. A failed flag lookup lands on the
+   * short-lived path.
+   */
+  protected longLivedEnabled(userId: UserId): Promise<boolean> {
+    let enabled = this.longLivedFlags.get(userId);
+    if (enabled == null) {
+      enabled = firstValueFrom(
+        defer(() =>
+          this.configServiceProvider().userCachedFeatureFlag$(
+            FeatureFlag.PM31844_LongLivedSdkClient,
+            userId,
+          ),
+        ),
+      ).catch(() => false);
+      this.longLivedFlags.set(userId, enabled);
+    }
+    return enabled;
+  }
+
+  private legacyUserClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
     return this.internalClient$(userId).pipe(
       takeWhile((client) => client !== undefined, false),
       // Filter out clients that have been marked for disposal. This can happen in the
@@ -141,29 +333,26 @@ export class DefaultSdkService implements SdkService {
     );
   }
 
-  cryptoReady$(userId: UserId): Observable<boolean> {
-    // Per-user clients are rebuilt from the same state their consumers read, so there is no
-    // window in which the state shows a user key that the client cannot decrypt with.
-    return of(true);
+  /** Creates a client that can make authenticated requests but holds no keys. */
+  private async createLockedClient(userId: UserId): Promise<PasswordManagerClient> {
+    await SdkLoadService.Ready;
+    const env = await firstValueFrom(this.environmentService.getEnvironment$(userId));
+    const settings = await this.toSettings(env);
+    const managedSettings = await firstValueFrom(this.managedSettingsService.client$);
+    const client = await this.sdkClientFactory.createSdkClient(
+      new JsTokenProvider(this.apiServiceProvider, userId),
+      settings,
+      managedSettings,
+    );
+    try {
+      await this.initializeClient(userId, client);
+      await this.loadStoredFlags(userId, client);
+    } catch (e) {
+      client.free();
+      throw e;
+    }
+    return client;
   }
-
-  async unlock(
-    userId: UserId,
-    request: SdkUnlockRequest,
-  ): Promise<Rc<PasswordManagerClient> | null> {
-    return null;
-  }
-
-  async lock(userId: UserId): Promise<void> {}
-
-  logout(userId: UserId): void {}
-
-  async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {}
-
-  async setOrgKeys(
-    userId: UserId,
-    orgKeys: Record<OrganizationId, UnsignedSharedKey>,
-  ): Promise<void> {}
 
   /**
    * Creates a client for a specific user by using the existing state of the application.
@@ -238,6 +427,7 @@ export class DefaultSdkService implements SdkService {
               );
               createMeasurement.finish();
               await this.initializeClient(userId, client);
+              await this.loadServerConfigFlags(client);
 
               // Returns a locked SDK client, if any of these values are missing
               if (kdfParams == null || accountCryptographicState == null || userKey == null) {
@@ -301,7 +491,6 @@ export class DefaultSdkService implements SdkService {
     client
       .km_state_bridge()
       .register_bridge_impl(new JsWasmStateBridge(this.stateProvider, userId));
-    await this.loadFeatureFlags(client);
   }
 
   private async initializeClientCrypto(
@@ -343,9 +532,23 @@ export class DefaultSdkService implements SdkService {
     orgCryptoMeasurement.finish([["Organizations", Object.keys(orgKeys).length]]);
   }
 
-  private async loadFeatureFlags(client: PasswordManagerClient) {
+  /** Loads the flags of the active user's server config, which may wait for a config refresh. */
+  private async loadServerConfigFlags(client: PasswordManagerClient) {
     const serverConfig = await firstValueFrom(this.configServiceProvider().serverConfig$);
     await client.platform().load_flags(toSdkFeatureFlags(serverConfig));
+  }
+
+  /**
+   * Loads the flags of the user's stored server config. It must not wait for a config refresh: a
+   * refresh pushes its flags through {@link setFlags}, and that waits for the long-lived client
+   * to be created. A user without a stored config, such as right after login, runs with the SDK's
+   * default flags until the first refresh pushes them.
+   */
+  private async loadStoredFlags(userId: UserId, client: PasswordManagerClient) {
+    const storedConfig = await firstValueFrom(
+      this.configServiceProvider().userCachedServerConfig$(userId),
+    );
+    await client.platform().load_flags(toSdkFeatureFlags(storedConfig));
   }
 
   private async toSettings(env: Environment): Promise<ClientSettings> {

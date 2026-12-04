@@ -19,6 +19,31 @@ export class UserNotLoggedInError extends Error {
   }
 }
 
+/**
+ * Why the user's long-lived SDK client cannot take a push right now.
+ *
+ * - `locked`: the client holds no user key, or is still being created and will start locked.
+ * - `missing`: the user has no client, because the user logged out, the client was never created,
+ *   or its creation failed.
+ */
+export type SdkClientUnavailableReason = "locked" | "missing";
+
+/**
+ * The user's long-lived SDK client cannot take a push right now. Only thrown on the long-lived
+ * path. A caller that keeps the pushed data in state can catch it, because the client loads that
+ * state when it is created or unlocked.
+ */
+export class SdkClientUnavailableError extends Error {
+  constructor(
+    readonly userId: UserId,
+    readonly reason: SdkClientUnavailableReason,
+    readonly cause?: unknown,
+  ) {
+    super(`The SDK client of user (${userId}) is unavailable: ${reason}`);
+    this.name = "SdkClientUnavailableError";
+  }
+}
+
 export class InvalidUuid extends Error {
   constructor(uuid: string) {
     super(`Invalid UUID: ${uuid}`);
@@ -118,6 +143,14 @@ export abstract class SdkService {
   abstract client$: Observable<PasswordManagerClient>;
 
   /**
+   * Starts following the logged-in accounts, so each user on the long-lived path gets a client.
+   * Call once at app startup, after state migrations and before any unlock. Until then, an
+   * {@link unlock} or {@link userClient$} for a logged-in user waits. Calling it again does
+   * nothing.
+   */
+  abstract init(): void;
+
+  /**
    * Retrieve a client initialized for a specific user.
    * This client can be used for operations that require a user context, such as retrieving ciphers
    * and operations involving crypto. It can also be used for operations that don't require a user context.
@@ -138,7 +171,7 @@ export abstract class SdkService {
 
   /**
    * Whether the user's client can decrypt: user crypto initialized **and** organization keys applied.
-   * False from the start of an {@link unlock} until {@link setOrgKeys} completes it, and after
+   * False from an {@link unlock} of a locked client until {@link setOrgKeys} completes it, and after
    * {@link lock} or {@link logout}. Always true while the long-lived client rollout is off.
    *
    * The user key appearing in state is not a readiness signal: it is written partway through
@@ -148,10 +181,11 @@ export abstract class SdkService {
   abstract cryptoReady$(userId: UserId): Observable<boolean>;
 
   /**
-   * Unlock the user's live client.
+   * Unlock the user's long-lived client. A client that is already unlocked keeps the keys it
+   * holds, and the unlock succeeds.
    *
-   * Returns the unlocked client, or `null` when the live client is not used and the caller should
-   * fall back to the register client.
+   * Returns the unlocked client, or `null` on the short-lived path, where the caller unlocks
+   * through the register client.
    *
    * @param userId The user whose client to unlock
    * @param request The data needed to unlock the client
@@ -169,20 +203,27 @@ export abstract class SdkService {
   abstract lock(userId: UserId): Promise<void>;
 
   /**
-   * Dispose the user's client and complete its `userClient$` (logout).
+   * Dispose the user's client and complete its `userClient$`. Meant to be called at the end of
+   * logout, once every logout goes through a `LogoutService` (PM-21212). Until then, the client is
+   * disposed when the user's access token is removed.
    * @param userId The user whose client to dispose
    */
   abstract logout(userId: UserId): void;
 
   /**
-   * Apply feature flags to the user's live client.
+   * Apply feature flags to the user's long-lived client. Waits for a client that is being
+   * created. Does nothing on the short-lived path.
    * @param userId The user whose client to update
    * @param flags The feature flags to apply
+   * @throws {SdkClientUnavailableError} with reason `missing` if the user has no client
    */
   abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
 
   /**
-   * Apply organization keys to the user's live client.
+   * Apply organization keys to the user's long-lived client. Does nothing on the short-lived
+   * path.
+   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
+   * created, and `missing` if the user has no client
    * @param userId The user whose client to update
    * @param orgKeys The organization keys, each encapsulated to the user's public key
    */

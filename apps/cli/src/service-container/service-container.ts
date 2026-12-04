@@ -563,6 +563,7 @@ export class ServiceContainer {
       managedSettingsService,
       this.appIdService,
       this.logService,
+      () => this.tokenService,
       customUserAgent,
     );
 
@@ -1267,6 +1268,7 @@ export class ServiceContainer {
 
     const accounts = await firstValueFrom(this.accountService.accounts$);
     await this.tokenService.cleanupTokenStorage(Object.keys(accounts) as UserId[]);
+    this.sdkService.init();
 
     // If a user has a BW_SESSION key stored in their env (not process.env.BW_SESSION),
     // this should set the user key to unlock the vault on init.
