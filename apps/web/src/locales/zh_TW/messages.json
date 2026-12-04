@@ -962,7 +962,7 @@
     "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$（已刪除）",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -1104,6 +1104,18 @@
   },
   "resetSearch": {
     "message": "重設搜尋"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "按此或Esc鍵以清除。",
@@ -2672,7 +2684,7 @@
     "message": "沒有項目符合所選篩選條件"
   },
   "noItemsMatchTheSelectedFilters": {
-    "message": "No items match the selected filters"
+    "message": "沒有項目符合已選取的篩選器"
   },
   "noItemsMatchSearchTerm": {
     "message": "沒有項目符合「$SEARCH_TERM$」",
@@ -3093,6 +3105,103 @@
   },
   "filePasswordInvalid": {
     "message": "輸入有效的檔案密碼。"
+  },
+  "filePasswordInvalidV2": {
+    "message": "檔案密碼無效。"
+  },
+  "importPasteContent": {
+    "message": "貼上內容"
+  },
+  "importFileLabel": {
+    "message": "匯入檔案"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "詳細 $NAME$ 操作說明可見我們的",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "幫助頁面"
+  },
+  "importPasteContentRequired": {
+    "message": "新增你想匯入的文字。"
+  },
+  "importFileRequired": {
+    "message": "選擇一個 $TYPES$ 檔案以上傳。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "不支援此檔案類別。請選擇一個 $TYPES$ 檔案。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "輸入有效的密碼。"
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "輸入有效的密碼。"
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "使用者名稱或密碼錯誤。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上傳的檔案受密碼保護。請輸入密碼以繼續。"
@@ -3518,7 +3627,7 @@
     "message": "匯入成功"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "您已成功匯入 $AMOUNT$ 個項目至 Bitwarden。",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -3527,13 +3636,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "你已成功匯入 1 項項目至 Bitwarden。"
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "提示："
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "別忘記刪除 $FILENAME$。它內含敏感資料並可能沒有加密。",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -3542,13 +3651,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "別忘記刪除您匯入的檔案。它內含敏感資料並可能沒有加密。"
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "匯入中"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "此過程可能需要幾分鐘。"
   },
   "dataExportSuccess": {
     "message": "資料匯出成功"
@@ -3713,17 +3822,17 @@
     "message": "選擇一個位置"
   },
   "importDestinationDescription": {
-    "message": "Choose where to import these items."
+    "message": "選擇您想匯入這些項目的位置。"
   },
   "importMyItemsOption": {
     "message": "我的項目",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "僅您可見"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "由 $ORGANIZATION$ 擁有，但僅您可見",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -3797,7 +3906,7 @@
     }
   },
   "importItemsSingular": {
-    "message": "匯入1項項目"
+    "message": "匯入 1 項項目"
   },
   "importToOrganization": {
     "message": "匯入至 $ORGANIZATION$",
@@ -3829,15 +3938,15 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
-    "message": "secure notes",
+    "message": "安全筆記",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "付款卡",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "身分",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
@@ -5052,6 +5161,9 @@
   "premiumUpdated": {
     "message": "您已升級至進階版"
   },
+  "upgradedToPremium": {
+    "message": "已升級至進階版"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "將您的帳戶升級至進階版，並解鎖一些很棒的附加功能。"
   },
@@ -5795,7 +5907,7 @@
     "message": "Privileged Controls is available through the Bitwarden sales team and isn't included with this organization."
   },
   "contactSales": {
-    "message": "Contact sales"
+    "message": "聯絡銷售團隊"
   },
   "privilegedControlsAddThroughSales": {
     "message": "Privileged Controls is available through the Bitwarden sales team. Contact sales to add it to your organization."
@@ -5835,10 +5947,10 @@
     "message": "您的新組織已準備好！"
   },
   "trialStarted": {
-    "message": "Trial started"
+    "message": "試用已開始"
   },
   "trialActive": {
-    "message": "Your free trial is now active."
+    "message": "您的免費試用現已啟用。"
   },
   "organizationUpgraded": {
     "message": "組織已升級"
@@ -5897,11 +6009,14 @@
   "addGroup": {
     "message": "新增群組"
   },
+  "addGroupsToUseThisFilter": {
+    "message": "新增群組以使用此篩選器。"
+  },
   "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
+    "message": "新增集合以使用此篩選器。"
   },
   "addSharedFoldersToUseThisFilter": {
-    "message": "Add shared folders to use this filter."
+    "message": "新增共享資料夾以使用此篩選器。"
   },
   "editGroup": {
     "message": "編輯群組"
@@ -6030,7 +6145,7 @@
     "message": "編輯成員"
   },
   "viewMember": {
-    "message": "View member"
+    "message": "檢視成員"
   },
   "fieldOnTabRequiresAttention": {
     "message": "「$TAB$」分頁的欄位需要您的注意。",
@@ -8300,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "若要完成接受此邀請，請使用您的主密碼登入。"
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "在接受加入 $ORGANIZATION_NAME$ 的邀請之前，您無法使用 SSO 登入。",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "檢查您的電子郵件以完成加入 $ORGANIZATION_NAME$。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8309,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "請查看您的電子郵件以完成加入 $ORGANIZATION_NAME$。",
+  "couldntCompleteLogin": {
+    "message": "無法完成登入"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "您需要被邀請至 $ORGANIZATION_NAME$ 才能加入及檢視其 Bitwarden 密碼庫。聯絡您的管理員尋求協助。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8436,22 +8554,22 @@
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
   },
   "reused": {
-    "message": "Reused",
+    "message": "已重用",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "已暴露",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "變更密碼"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "密碼已在資料外洩中暴露。",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "密碼過短或過於簡單。",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
@@ -8459,11 +8577,11 @@
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "處於風險",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "您的組織要求你變更此密碼。",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -9228,6 +9346,12 @@
   "addEmergencyContact": {
     "message": "新增緊急聯絡人"
   },
+  "emergencyContactUpgradeTitle": {
+    "message": "Add a trusted contact as a backup"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+  },
   "designatedEmergencyContacts": {
     "message": "已指定為緊急聯絡人"
   },
@@ -9626,16 +9750,16 @@
     "message": "為成員啟用桌面自動輸入。"
   },
   "desktopAppAutofillPolicyTitle": {
-    "message": "Desktop app autofill"
+    "message": "桌面應用程式自動填寫"
   },
   "desktopAppAutofillPolicyDesc": {
-    "message": "Turn on desktop autofill by default for all members."
+    "message": "為所有成員預設開啟桌面應用程式自動填寫。"
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Turn on desktop app autofill by default for all members. You can set a keyboard shortcut and choose whether members must confirm before it fills. This feature is in beta."
   },
   "keyboardShortcut": {
-    "message": "Keyboard shortcut"
+    "message": "鍵盤快速鍵"
   },
   "appAutofillShortcut": {
     "message": "App autofill shortcut"
@@ -9644,7 +9768,7 @@
     "message": "Members can change this keyboard shortcut at any time."
   },
   "autotypeDefaultShortcutDesc": {
-    "message": "Use the Bitwarden default shortcut: $SHORTCUT$.",
+    "message": "使用 Bitwarden 預設快速鍵：$SHORTCUT$。",
     "placeholders": {
       "shortcut": {
         "content": "$1",
@@ -9653,10 +9777,10 @@
     }
   },
   "autotypeCustomShortcutDesc": {
-    "message": "Enter your own custom shortcut."
+    "message": "輸入您個人自訂的快速鍵。"
   },
   "defaultKeyboardShortcutPolicyHint": {
-    "message": "Include Ctrl, Alt, or Win and at least 1 letter."
+    "message": "包含 Ctrl、Alt、或 Win 鍵及最少 1 個字母。"
   },
   "alwaysAskBeforeFilling": {
     "message": "Always ask before filling"
@@ -9665,7 +9789,7 @@
     "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
   },
   "invalidShortcut": {
-    "message": "Invalid shortcut"
+    "message": "無效快速鍵"
   },
   "disableSend": {
     "message": "停用 Send"
@@ -16642,6 +16766,12 @@
     "message": "封存",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "取消封存"
   },
@@ -18692,7 +18822,7 @@
     "description": "Status filter option on Access requests > My requests, selecting the rows whose access the requester currently holds. The row's own badge counts the time left rather than repeating this word."
   },
   "pamStatusEndingSoon": {
-    "message": "Ending soon",
+    "message": "快將完結",
     "description": "Status filter option on Access requests > My requests, selecting active access within five minutes of lapsing, the same threshold at which the access badge escalates."
   },
   "pamNoSharedFoldersToFilter": {
@@ -18733,7 +18863,7 @@
     "message": "操作"
   },
   "pamWindowOnDay": {
-    "message": "$DAY$, $TIME$",
+    "message": "$DAY$，$TIME$",
     "description": "Puts the day in front of a time, or in front of a whole range, in the Requested window column, for example 'Tomorrow, 9 AM to 1 PM' or 'Aug 25, 8:07 PM'. Only used when the window does not fall on today.",
     "placeholders": {
       "day": {
@@ -18747,7 +18877,7 @@
     }
   },
   "pamWindowRange": {
-    "message": "$START$ to $END$",
+    "message": "由 $START$ 至 $END$",
     "description": "The range an access window covers, on the secondary line of the Requested window column on My requests and on Approvals, for example '5:11 PM to 7:11 PM', or 'Sep 30, 4:12 PM to Oct 3, 4:12 PM' when it spans days. The window's length is stated above it.",
     "placeholders": {
       "start": {
@@ -18761,7 +18891,7 @@
     }
   },
   "pamWindowOpenUntil": {
-    "message": "Until $END$",
+    "message": "直至 $END$",
     "description": "An access window that has already opened, so only its end is left to state, shown in the Requested window column on My requests and on Approvals. The end is a time alone when it falls today, otherwise a date and time.",
     "placeholders": {
       "end": {
@@ -18771,7 +18901,7 @@
     }
   },
   "pamLeaseExpires": {
-    "message": "Expires $DATE$ at $TIME$",
+    "message": "於 $DATE$ $TIME$ 到期",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -18784,7 +18914,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Expires today at $TIME$",
+    "message": "於今日 $TIME$ 到期",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -18824,7 +18954,7 @@
     "message": "未知使用者"
   },
   "pamInboxInSharedFolder": {
-    "message": "in $COLLECTION$",
+    "message": "$COLLECTION$ 裡",
     "placeholders": {
       "collection": {
         "content": "$1",
@@ -18972,14 +19102,14 @@
     "description": "Controlled access filter option in the vault table: items with an active access session."
   },
   "pamControlledAccessFilterEndingSoon": {
-    "message": "Ending soon",
+    "message": "快將結束",
     "description": "Controlled access filter option in the vault table: items whose access session is about to end."
   },
   "pamAuditKindAccessEndedByRequester": {
     "message": "要求者已結束存取"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "存取權限已撤銷"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Access revoked by approver"
   },
   "pamAuditLoadError": {
     "message": "無法載入稽核軌跡"
@@ -19006,7 +19136,7 @@
     }
   },
   "pamAuditCustomRange": {
-    "message": "$START$ – $END$",
+    "message": "$START$ — $END$",
     "description": "The custom range in force on the audit log's Time period filter, shown on the filter chip and as the selected option in its menu.",
     "placeholders": {
       "start": {
@@ -19020,7 +19150,7 @@
     }
   },
   "pamAuditCustomRangeFrom": {
-    "message": "From $START$",
+    "message": "由 $START$",
     "description": "A custom range on the audit log's Time period filter that has a start date but no end date.",
     "placeholders": {
       "start": {
@@ -19030,7 +19160,7 @@
     }
   },
   "pamAuditCustomRangeUntil": {
-    "message": "Until $END$",
+    "message": "直至 $END$",
     "description": "A custom range on the audit log's Time period filter that has an end date but no start date.",
     "placeholders": {
       "end": {
@@ -19093,6 +19223,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "核准已到期且未使用"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "請求被拒"
+  },
   "pamAuditKindAccessActivated": {
     "message": "存取權限已啟用"
   },
@@ -19115,7 +19248,7 @@
     "message": "Controlled access bypassed"
   },
   "pamAuditKindVaultExported": {
-    "message": "Vault exported"
+    "message": "已匯出密碼庫"
   },
   "pamAuditKindRuleCreated": {
     "message": "存取規則已建立"
@@ -19178,7 +19311,7 @@
     "description": "Label for the requester who ended their own access."
   },
   "pamDecisionEmail": {
-    "message": "Email",
+    "message": "電子郵件",
     "description": "Label for the deciding approver's email address."
   },
   "pamDecisionComment": {
@@ -19186,23 +19319,23 @@
     "description": "Label for the note an approver left with their decision."
   },
   "pamStartSessionButton": {
-    "message": "Start session",
+    "message": "開始工作階段",
     "description": "Starts the approved access window, on the access request dialog. The tables call the same action 'Start access'."
   },
   "pamEndSessionButton": {
-    "message": "End session",
+    "message": "結束工作階段",
     "description": "Ends a running access session as the approver, on the access request dialog. The tables call the same action 'Revoke'."
   },
   "pamDecisionAutomatic": {
-    "message": "System (automatic)",
+    "message": "系統（自動）",
     "description": "Stands in for the approver when an access rule decided a request on its own. Distinct from the audit drawer's 'Access rule' label, which names the field rather than the decider."
   },
   "pamSubmitNewRequest": {
-    "message": "Submit new request",
+    "message": "遞交新請求",
     "description": "Takes a requester back to the item to raise a fresh request, after theirs was denied or expired."
   },
   "pamWithdrawReasonLabel": {
-    "message": "Reason",
+    "message": "原因",
     "description": "Label for the note an approver must give when withdrawing an approval."
   },
   "pamWithdrawReasonPlaceholder": {
@@ -19244,10 +19377,10 @@
     "message": "存取要求等待核准"
   },
   "pamPendingSubmittedJustNow": {
-    "message": "Submitted just now"
+    "message": "剛才已遞交"
   },
   "pamPendingSubmittedAgo": {
-    "message": "Submitted $WHEN$",
+    "message": "$WHEN$ 前已遞交",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -19263,7 +19396,7 @@
     "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestToUse": {
-    "message": "Request to use"
+    "message": "請求使用"
   },
   "pamEndedBannerHeading": {
     "message": "Your access has ended"
@@ -19277,8 +19410,21 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
-    "message": "Ready to use"
+    "message": "可用"
   },
   "pamApprovedAccessUntilToday": {
     "message": "You can access this credential until $TIME$ today.",
@@ -19406,7 +19552,7 @@
     "message": "無法取消要求。"
   },
   "requestAccessModalSubmitV2": {
-    "message": "Send request"
+    "message": "傳送請求"
   },
   "requestAccessModalAutomaticDescription": {
     "message": "選擇存取時間長度，即可立即取得該時段的存取權限。"
@@ -19631,7 +19777,7 @@
     "message": "Could not load history"
   },
   "pamHistoryRequestCount": {
-    "message": "$COUNT$ requests",
+    "message": "$COUNT$ 個請求",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19640,7 +19786,7 @@
     }
   },
   "pamHistoryRequestCountSingular": {
-    "message": "1 request"
+    "message": "1 個請求"
   },
   "pamHistoryRangeOfTotal": {
     "message": "$START$–$END$ of $TOTAL$ requests",
@@ -19722,7 +19868,7 @@
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalReasonLabel": {
-    "message": "Reason"
+    "message": "原因"
   },
   "pamWithdrawApprovalReasonPlaceholder": {
     "message": "Shown to the requester in their decision log."
@@ -19827,7 +19973,7 @@
     "message": "選用條件"
   },
   "pamAccessRuleSharedFoldersSelect": {
-    "message": "Select shared folders"
+    "message": "選擇共享資料夾"
   },
   "pamAccessRuleSharedFoldersHint": {
     "message": "This access rule will apply to all selected shared folders."
@@ -19887,7 +20033,7 @@
     "message": "核准者"
   },
   "pamAccessRuleApproversSharedFolderManagers": {
-    "message": "Shared folder managers"
+    "message": "共享資料夾管理器"
   },
   "pamAccessRuleDuplicateName": {
     "message": "$NAME$（複本）",
@@ -20012,16 +20158,16 @@
     "message": "IP 限制存取"
   },
   "pamAccessRuleSharedFoldersColumn": {
-    "message": "Shared folders"
+    "message": "共享資料夾"
   },
   "pamAccessRuleCollectionsNone": {
     "message": "未指派"
   },
   "pamAccessRuleSharedFolderCountSingular": {
-    "message": "1 shared folder"
+    "message": "1 個共享資料夾"
   },
   "pamAccessRuleSharedFolderCount": {
-    "message": "$COUNT$ shared folders",
+    "message": "$COUNT$ 個共享資料夾",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -20503,7 +20649,7 @@
     }
   },
   "pamRotationScheduleColumnEveryDayUtc": {
-    "message": "Every day at $TIME$ UTC",
+    "message": "每日的 $TIME$ UTC",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -20512,7 +20658,7 @@
     }
   },
   "pamRotationScheduleColumnEveryNDaysUtc": {
-    "message": "Every $COUNT$ days at $TIME$ UTC",
+    "message": "每 $COUNT$ 日的 $TIME$ UTC",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -20525,7 +20671,7 @@
     }
   },
   "pamRotationScheduleColumnEveryMonthUtc": {
-    "message": "Every month at $TIME$ UTC",
+    "message": "每月的 $TIME$ UTC",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -20534,7 +20680,7 @@
     }
   },
   "pamRotationScheduleColumnEveryNMonthsUtc": {
-    "message": "Every $COUNT$ months at $TIME$ UTC",
+    "message": "每 $COUNT$ 月的 $TIME$ UTC",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -20670,13 +20816,13 @@
     "message": "已停用目標系統。"
   },
   "pamTargetSystemDeactivateFailed": {
-    "message": "Couldn't deactivate. Try again."
+    "message": "無法停用。請重試。"
   },
   "pamTargetSystemActivateSuccess": {
     "message": "已啟用目標系統。"
   },
   "pamTargetSystemActivateFailed": {
-    "message": "Couldn't activate. Try again."
+    "message": "無法啟用。請重試。"
   },
   "pamTargetSystemDeleteDialogTitle": {
     "message": "Delete target system"
@@ -20691,7 +20837,7 @@
     "message": "已刪除目標系統。"
   },
   "pamTargetSystemDeleteFailed": {
-    "message": "Couldn't delete. Try again."
+    "message": "無法刪除。請重試。"
   },
   "pamTargetSystemMethodAutomatic": {
     "message": "自動"
@@ -21070,7 +21216,7 @@
     "message": "已暫停"
   },
   "pamRotationConfigStatusFailed": {
-    "message": "Failed"
+    "message": "失敗"
   },
   "pamRotationConfigStatusNotConnected": {
     "message": "Not connected"
@@ -21079,7 +21225,7 @@
     "message": "Manual rotation"
   },
   "pamRotationConfigColumnAccount": {
-    "message": "Account"
+    "message": "帳號"
   },
   "pamRotationFilterTrigger": {
     "message": "Rotation trigger"
@@ -21100,7 +21246,7 @@
     "message": "None"
   },
   "pamRotationRelativeMinutesAgo": {
-    "message": "$COUNT$m ago",
+    "message": "$COUNT$ 分鐘前",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21109,7 +21255,7 @@
     }
   },
   "pamRotationRelativeHoursAgo": {
-    "message": "$COUNT$hr ago",
+    "message": "$COUNT$ 小時前",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21118,7 +21264,7 @@
     }
   },
   "pamRotationRelativeDaysAgo": {
-    "message": "$COUNT$d ago",
+    "message": "$COUNT$ 天前",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21127,7 +21273,7 @@
     }
   },
   "pamRotationRelativeWeeksAgo": {
-    "message": "$COUNT$w ago",
+    "message": "$COUNT$ 星期前",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21136,7 +21282,7 @@
     }
   },
   "pamRotationRelativeMonthsAgo": {
-    "message": "$COUNT$mo ago",
+    "message": "$COUNT$ 月前",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21145,7 +21291,7 @@
     }
   },
   "pamRotationRelativeYesterday": {
-    "message": "Yesterday"
+    "message": "昨天"
   },
   "pamRotationRelativeInHours": {
     "message": "In $COUNT$hr",
@@ -21166,7 +21312,7 @@
     }
   },
   "pamRotationRelativeDueDaysAgo": {
-    "message": "Due $COUNT$d ago",
+    "message": "於 $COUNT$ 天前到期",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21217,7 +21363,7 @@
     "message": "Every credential on this target system uses these."
   },
   "pamRotationDetailUsernameHintEntra": {
-    "message": "The account's sign-in name, for example name@company.onmicrosoft.com."
+    "message": "帳號登入名稱，例如：name@company.onmicrosoft.com。"
   },
   "pamRotationDetailUsernameHintCustomScript": {
     "message": "The value your script uses to identify the account, for example its username."
@@ -21253,7 +21399,7 @@
     "message": "Final result"
   },
   "pamRotationHistoryAttemptFailed": {
-    "message": "Attempt $NUMBER$ failed.",
+    "message": "第 $NUMBER$ 次嘗試失敗。",
     "placeholders": {
       "number": {
         "content": "$1",
@@ -21265,19 +21411,19 @@
     "message": "No access connector picked up this rotation."
   },
   "pamRotationHistorySessionsEnded": {
-    "message": "Sessions ended"
+    "message": "工作階段已完結"
   },
   "pamRotationHistorySessionsNotEnded": {
-    "message": "Couldn't end sessions"
+    "message": "無法結束工作階段"
   },
   "pamRotationDetailsDrawerTitle": {
     "message": "Rotation details"
   },
   "pamRotationAttemptResultFailed": {
-    "message": "Failed"
+    "message": "失敗"
   },
   "pamRotationAttemptResultSucceeded": {
-    "message": "Succeeded"
+    "message": "成功"
   },
   "pamRotationAttemptCauseTargetUnreachable": {
     "message": "The target system didn't respond."
@@ -21825,13 +21971,13 @@
     "message": "You change passwords on this target system yourself, then mark them as rotated."
   },
   "pamTargetSystemSystemTypeLabel": {
-    "message": "System type"
+    "message": "系統類別"
   },
   "pamTargetSystemSystemTypeHint": {
     "message": "Tells the access connector how to change passwords on this system."
   },
   "pamTargetSystemEndingSessions": {
-    "message": "Ending sessions"
+    "message": "正在結束工作階段"
   },
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra can sign out active sessions after rotation."
@@ -21846,7 +21992,7 @@
     "message": "Shows once you choose a system type."
   },
   "pamTargetSystemSystemTypePlaceholder": {
-    "message": "Select a system type"
+    "message": "選擇一種系統類別"
   },
   "pamTargetSystemAccessConnectorsPlaceholder": {
     "message": "Choose access connectors"
@@ -21909,10 +22055,10 @@
     "message": "Characters to include"
   },
   "pamTargetSystemPolicyUppercaseLetters": {
-    "message": "Uppercase letters"
+    "message": "大寫字母"
   },
   "pamTargetSystemPolicyLowercaseLetters": {
-    "message": "Lowercase letters"
+    "message": "小寫字母"
   },
   "pamTargetSystemPolicyDigitsOption": {
     "message": "Digits"
@@ -22037,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "已建立特殊權限存取規則。"
   },
@@ -22065,7 +22220,163 @@
     }
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "隨時取消",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }
