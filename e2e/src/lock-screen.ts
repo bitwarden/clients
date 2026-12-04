@@ -7,7 +7,7 @@ const MASTER_PASSWORD_UNLOCK_BUTTON = "lock-master-password-unlock-button";
 const PIN_INPUT = "lock-pin-input";
 const BIOMETRIC_UNLOCK_BUTTON = "lock-biometric-unlock-button";
 const BIOMETRIC_SWAP_BUTTON = "lock-biometric-swap-button";
-const LOG_OUT_BUTTON = "Log out";
+const LOG_OUT_BUTTON = "lock-log-out-button";
 const UNLOCK_TIMEOUT_MS = 60_000;
 
 export class LockScreen {
@@ -68,7 +68,7 @@ export class LockScreen {
    * result, since desktop reloads on logout.
    */
   async logOut() {
-    await this.page.getByRole("button", { name: LOG_OUT_BUTTON, exact: true }).click();
+    await this.page.getByTestId(LOG_OUT_BUTTON).click();
     await this.page.getByRole("dialog").getByRole("button").first().click();
   }
 
