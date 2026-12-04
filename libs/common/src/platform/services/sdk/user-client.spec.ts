@@ -13,7 +13,10 @@ import {
 import { ObservableTracker } from "../../../../spec";
 import { OrganizationId, UserId } from "../../../types/guid";
 import { LogService } from "../../abstractions/log.service";
-import { SdkClientLockedError, UserNotLoggedInError } from "../../abstractions/sdk/sdk.service";
+import {
+  SdkClientUnavailableError,
+  UserNotLoggedInError,
+} from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
 
 import { UserClient } from "./user-client";
@@ -126,17 +129,79 @@ describe("UserClient", () => {
       expect(user.kind).toBe("unlocked");
     });
 
-    it("does nothing on lock, setOrgKeys and setFlags", async () => {
+    it("does nothing on lock", async () => {
       const user = createUserClient(pendingCreation().create);
 
       await user.lock();
-      await user.setOrgKeys({});
-      await user.setFlags(new Map([["flag", true]]));
 
       expect(user.kind).toBe("creating");
       expect(client.unlock).not.toHaveBeenCalled();
+    });
+
+    it("rejects setOrgKeys as locked without calling the SDK", async () => {
+      const user = createUserClient(pendingCreation().create);
+
+      await expect(user.setOrgKeys({})).rejects.toMatchObject(unavailable("locked"));
+
+      expect(user.kind).toBe("creating");
       expect(client.crypto).not.toHaveBeenCalled();
-      expect(client.platform).not.toHaveBeenCalled();
+    });
+
+    it("waits for the client in setFlags, then loads the flags", async () => {
+      const creation = pendingCreation();
+      const user = createUserClient(creation.create);
+      const flags = new Map([["flag", true]]);
+
+      const setFlags = user.setFlags(flags);
+      await settle();
+      expect(loadFlags).not.toHaveBeenCalled();
+      creation.resolve(client);
+      await setFlags;
+
+      expect(loadFlags).toHaveBeenCalledTimes(1);
+      expect(loadFlags).toHaveBeenCalledWith(flags);
+      expect(user.kind).toBe("locked");
+    });
+
+    it("loads only the latest of several flag pushes that waited for the client", async () => {
+      const creation = pendingCreation();
+      const user = createUserClient(creation.create);
+      const older = new Map([["flag", false]]);
+      const newer = new Map([["flag", true]]);
+
+      const pushes = Promise.all([user.setFlags(older), user.setFlags(newer)]);
+      creation.resolve(client);
+      await pushes;
+
+      expect(loadFlags).toHaveBeenCalledTimes(1);
+      expect(loadFlags).toHaveBeenCalledWith(newer);
+    });
+
+    it("rejects setFlags as missing, with the creation error as cause, when creation fails", async () => {
+      const creation = pendingCreation();
+      const user = createUserClient(creation.create);
+      const creationError = new Error("creation failed");
+
+      const setFlags = user.setFlags(new Map());
+      creation.reject(creationError);
+
+      const error = await setFlags.catch((e: unknown) => e);
+      expect(error).toMatchObject(unavailable("missing"));
+      expect((error as SdkClientUnavailableError).cause).toMatchObject({ cause: creationError });
+      expect(loadFlags).not.toHaveBeenCalled();
+    });
+
+    it("rejects setFlags as missing when disposed while waiting for the client", async () => {
+      const creation = pendingCreation();
+      const user = createUserClient(creation.create);
+
+      const setFlags = user.setFlags(new Map());
+      user.dispose();
+
+      await expect(setFlags).rejects.toMatchObject(unavailable("missing"));
+      creation.resolve(client);
+      await settle();
+      expect(loadFlags).not.toHaveBeenCalled();
     });
 
     describe("given creation fails", () => {
@@ -318,11 +383,11 @@ describe("UserClient", () => {
       expect(tracker.emissions).toEqual([true]);
     });
 
-    it("rejects with SdkClientLockedError on a locked client, even with no organization keys", async () => {
+    it("rejects as locked on a locked client, even with no organization keys", async () => {
       const user = await createLocked();
       const tracker = new ObservableTracker(user.ready$);
 
-      await expect(user.setOrgKeys({})).rejects.toThrow(SdkClientLockedError);
+      await expect(user.setOrgKeys({})).rejects.toMatchObject(unavailable("locked"));
 
       expect(user.kind).toBe("locked");
       expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
@@ -334,7 +399,7 @@ describe("UserClient", () => {
       await user.unlock(request);
       await user.lock();
 
-      await expect(user.setOrgKeys({})).rejects.toThrow(SdkClientLockedError);
+      await expect(user.setOrgKeys({})).rejects.toMatchObject(unavailable("locked"));
 
       expect(user.kind).toBe("locked");
       await expect(firstValueFrom(user.ready$)).resolves.toBe(false);
@@ -449,8 +514,19 @@ describe("UserClient", () => {
   });
 
   describe("setFlags", () => {
-    it("loads the flags into the client", async () => {
-      const user = await createLocked();
+    it.each([
+      ["locked", createLocked],
+      [
+        "unlocked",
+        async () => {
+          const user = await createLocked();
+          await user.unlock(request);
+          return user;
+        },
+      ],
+      ["ready", createReady],
+    ])("loads the flags into a %s client", async (_, start) => {
+      const user = await start();
       const flags = new Map([["flag", true]]);
 
       await user.setFlags(flags);
@@ -502,7 +578,7 @@ describe("UserClient", () => {
       expect(user.kind).toBe("disposed");
     });
 
-    it("makes client() reject with UserNotLoggedInError and the other operations do nothing", async () => {
+    it("makes client() and unlock reject with UserNotLoggedInError, the pushes reject as missing and lock do nothing", async () => {
       const user = await createReady();
       unlockClient.lock.mockClear();
       crypto.initialize_org_crypto.mockClear();
@@ -512,8 +588,8 @@ describe("UserClient", () => {
       await expect(user.client()).rejects.toThrow(UserNotLoggedInError);
       await expect(user.unlock(request)).rejects.toThrow(UserNotLoggedInError);
       await user.lock();
-      await user.setOrgKeys({});
-      await user.setFlags(new Map());
+      await expect(user.setOrgKeys({})).rejects.toMatchObject(unavailable("missing"));
+      await expect(user.setFlags(new Map())).rejects.toMatchObject(unavailable("missing"));
       expect(unlockClient.lock).not.toHaveBeenCalled();
       expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
       expect(loadFlags).not.toHaveBeenCalled();
@@ -521,6 +597,15 @@ describe("UserClient", () => {
     });
   });
 });
+
+/** Matches a {@link SdkClientUnavailableError} for the test user with the given reason. */
+function unavailable(reason: SdkClientUnavailableError["reason"]) {
+  return expect.objectContaining({
+    constructor: SdkClientUnavailableError,
+    userId: "0da62ebd-98bb-4f42-a846-64e8555087d7",
+    reason,
+  });
+}
 
 function unlockError(variant: UnlockError["variant"]): UnlockError {
   return Object.assign(new Error(variant), { name: "UnlockError" as const, variant });

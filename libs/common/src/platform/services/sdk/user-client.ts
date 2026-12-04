@@ -11,7 +11,7 @@ import { OrganizationId, UserId } from "../../../types/guid";
 import { LogService } from "../../abstractions/log.service";
 import {
   asUuid,
-  SdkClientLockedError,
+  SdkClientUnavailableError,
   UserNotLoggedInError,
 } from "../../abstractions/sdk/sdk.service";
 import { Rc } from "../../misc/reference-counting/rc";
@@ -49,6 +49,8 @@ export class UserClient {
   private readonly readySubject = new BehaviorSubject(false);
   private readonly disposedSignal: Promise<void>;
   private signalDisposed!: () => void;
+  /** Counts {@link setFlags} calls, so a push that waited can tell whether a newer one exists. */
+  private flagPushes = 0;
 
   /**
    * Whether the client can decrypt: true only in the `ready` state. Emits false and completes
@@ -161,23 +163,24 @@ export class UserClient {
    *
    * Rejects on a `locked` client without calling the SDK. A locked client has no user key to
    * complete, and the SDK would accept an empty set of keys without one, which must not count as
-   * ready. An unlock that a lock overtakes therefore fails here. Does nothing while the client is
-   * being created or after disposal.
+   * ready. An unlock that a lock overtakes therefore fails here. A client that is being created
+   * holds no user key either, and rejects the same way.
    *
    * Fails closed: if the keys cannot be applied to an `unlocked` client, the client is locked, so
    * the unlock ends in a lock instead of an unlocked user whose client never becomes ready. A
    * failure on a `ready` client is rethrown, and the client stays in the `ready` state.
    *
-   * @throws {SdkClientLockedError} if the client is locked
+   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
+   * created, and `missing` after disposal
    * @throws The SDK error when the keys cannot be applied
    */
   async setOrgKeys(orgKeys: Record<OrganizationId, UnsignedSharedKey>): Promise<void> {
     const from = this.state;
-    if (from.kind === "locked") {
-      throw new SdkClientLockedError(this.userId);
+    if (from.kind === "creating" || from.kind === "locked") {
+      throw new SdkClientUnavailableError(this.userId, "locked");
     }
-    if (from.kind !== "unlocked" && from.kind !== "ready") {
-      return;
+    if (from.kind === "disposed") {
+      throw new SdkClientUnavailableError(this.userId, "missing");
     }
 
     try {
@@ -213,13 +216,33 @@ export class UserClient {
   }
 
   /**
-   * Loads feature flags into the client. Does nothing while the client is being created, since a
-   * new client loads the current flags itself, or after disposal.
+   * Loads feature flags into the client. While the client is being created, waits for it and then
+   * loads the flags, because the new client may have read the flags before these were stored. Of
+   * several pushes that wait, only the latest loads its flags.
+   *
+   * @throws {SdkClientUnavailableError} with reason `missing` after disposal, or if the client
+   * could not be created
    */
   async setFlags(flags: Map<string, boolean>): Promise<void> {
+    const push = ++this.flagPushes;
+    if (this.state.kind === "creating") {
+      try {
+        await this.client();
+      } catch (e) {
+        throw new SdkClientUnavailableError(
+          this.userId,
+          "missing",
+          e instanceof UserNotLoggedInError ? undefined : e,
+        );
+      }
+      if (push !== this.flagPushes) {
+        return;
+      }
+    }
+
     const state = this.state;
     if (state.kind === "creating" || state.kind === "disposed") {
-      return;
+      throw new SdkClientUnavailableError(this.userId, "missing");
     }
     using ref = state.client.take();
     await ref.value.platform().load_flags(flags);
