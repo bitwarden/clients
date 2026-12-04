@@ -70,7 +70,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   pageDetailsUpdateRequired = false;
   private showInlineMenuIdentities: boolean = false;
   private showInlineMenuCards: boolean = false;
-  private filterInlineMenuByFieldValue: boolean = false;
+  private inlineMenuFilteringIsEnabled: boolean = false;
   private showInlineMenuSshKeys: boolean = false;
   private readonly findTabs = tabbable;
   private readonly sendExtensionMessage = sendExtensionMessage;
@@ -187,7 +187,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     }
     this.isMonitoring = true;
     void this.getInlineMenuCardsVisibility();
-    void this.getFilterInlineMenuByFieldValue();
+    void this.getFilterInlineMenuSettingValue();
     void this.getInlineMenuIdentitiesVisibility();
     void this.getInlineMenuSshKeysVisibility();
 
@@ -852,19 +852,13 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    */
   private handleFormFieldInputEvent = (formFieldElement: ElementWithOpId<FormFieldElement>) => {
     const debouncedFormFieldInput = debounce(
-      (isTrustedEvent: unknown) =>
-        this.triggerFormFieldInput(formFieldElement, isTrustedEvent === true),
+      (event: Event) => this.triggerFormFieldInput(formFieldElement, event),
       100,
       true,
     );
-
-    const formFieldInputHandler = (event: Event) => {
-      const isTrustedEvent = EventSecurity.isEventTrusted(event);
-      debouncedFormFieldInput(isTrustedEvent);
-    };
     const memoIndex = this.getFormFieldHandlerMemoIndex(formFieldElement, EVENTS.INPUT);
 
-    return this.useEventHandlersMemo(formFieldInputHandler, memoIndex);
+    return this.useEventHandlersMemo(debouncedFormFieldInput, memoIndex);
   };
 
   /**
@@ -873,13 +867,13 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    * vault item. It also acts to remove the inline menu list while the user is typing.
    *
    * @param formFieldElement - The form field element that triggered the input event.
-   * @param isTrustedEvent - Whether the input event originated from the user agent. The field
-   * value is only shared with the background for trusted events, so page script cannot drive
-   * the inline menu filter by setting field values or dispatching synthetic events.
+   * @param event - The input event. The field value is only shared with the background for events
+   * that originated from the user agent, so page script cannot drive the inline menu filter by
+   * setting field values or dispatching synthetic events.
    */
   private async triggerFormFieldInput(
     formFieldElement: ElementWithOpId<FormFieldElement>,
-    isTrustedEvent: boolean,
+    event: Event,
   ) {
     if (!elementIsFillableFormField(formFieldElement)) {
       return;
@@ -893,6 +887,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
 
+    const isTrustedEvent = EventSecurity.isEventTrusted(event);
     const filterableFieldValue = isTrustedEvent
       ? this.getFilterableFieldValue(formFieldElement)
       : undefined;
@@ -1488,7 +1483,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
     this.handleHiddenElementFallbackEvent(formFieldElement);
-    await this.triggerFormFieldInput(formFieldElement, EventSecurity.isEventTrusted(event));
+    await this.triggerFormFieldInput(formFieldElement, event);
   };
 
   /**
@@ -1557,9 +1552,9 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    * ciphers by the value entered in the focused field. Defaults to false.
    * @private
    */
-  private async getFilterInlineMenuByFieldValue() {
-    this.filterInlineMenuByFieldValue =
-      (await this.sendExtensionMessage("getFilterInlineMenuByFieldValue")) === true;
+  private async getFilterInlineMenuSettingValue() {
+    this.inlineMenuFilteringIsEnabled =
+      (await this.sendExtensionMessage("getFilterInlineMenuSettingValue")) === true;
   }
 
   /**
@@ -1574,7 +1569,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   ): string | undefined {
     const autofillFieldData = this.formFieldElements.get(formFieldElement);
     if (
-      !this.filterInlineMenuByFieldValue ||
+      !this.inlineMenuFilteringIsEnabled ||
       !elementIsFillableFormField(formFieldElement) ||
       autofillFieldData?.inlineMenuFillType !== CipherType.Login ||
       !this.inlineMenuFieldQualificationService.isUsernameField(autofillFieldData)

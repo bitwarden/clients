@@ -547,7 +547,7 @@ describe("AutofillOverlayContentService", () => {
         });
 
         it("sends the username field value and keeps the inline menu list open when filtering is enabled", async () => {
-          autofillOverlayContentService["filterInlineMenuByFieldValue"] = true;
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
           (autofillFieldElement as HTMLInputElement).value = "test";
 
           await autofillOverlayContentService.setupOverlayListeners(
@@ -568,7 +568,7 @@ describe("AutofillOverlayContentService", () => {
         });
 
         it("sends an empty value when the username field is cleared so the filter is removed", async () => {
-          autofillOverlayContentService["filterInlineMenuByFieldValue"] = true;
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
           (autofillFieldElement as HTMLInputElement).value = "";
 
           await autofillOverlayContentService.setupOverlayListeners(
@@ -585,7 +585,7 @@ describe("AutofillOverlayContentService", () => {
         });
 
         it("does not send the field value for an untrusted input event when filtering is enabled", async () => {
-          autofillOverlayContentService["filterInlineMenuByFieldValue"] = true;
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
           (autofillFieldElement as HTMLInputElement).value = "test";
 
           await autofillOverlayContentService.setupOverlayListeners(
@@ -608,7 +608,7 @@ describe("AutofillOverlayContentService", () => {
         });
 
         it("does not include the field value in the focused field data", async () => {
-          autofillOverlayContentService["filterInlineMenuByFieldValue"] = true;
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
           (autofillFieldElement as HTMLInputElement).value = "test";
 
           await autofillOverlayContentService.setupOverlayListeners(
@@ -642,7 +642,7 @@ describe("AutofillOverlayContentService", () => {
         });
 
         it("does not send the value of a password field when filtering is enabled", async () => {
-          autofillOverlayContentService["filterInlineMenuByFieldValue"] = true;
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
           const passwordFieldElement = document.getElementById(
             "password-field",
           ) as ElementWithOpId<FillableFormFieldElement>;

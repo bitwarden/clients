@@ -99,6 +99,7 @@ import {
   specialCharacterToKeyMap,
 } from "../utils";
 import { trackGeneratedCredential } from "../utils/credential-history-utils";
+import { filterInlineMenuCiphersByEnteredValue } from "../utils/inline-menu-filter-utils";
 import { getSubFrameUrlVariations } from "../utils/url-variations";
 
 import {
@@ -203,7 +204,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.checkIsInlineMenuCiphersPopulated(sender),
     updateFocusedFieldData: ({ message, sender }) => this.setFocusedFieldData(message, sender),
     updateFocusedFieldValue: ({ message, sender }) => this.updateFocusedFieldValue(message, sender),
-    getFilterInlineMenuByFieldValue: () => this.getFilterInlineMenuByFieldValue(),
+    getFilterInlineMenuSettingValue: () => this.getFilterInlineMenuSettingValue(),
     updateIsFieldCurrentlyFocused: ({ message, sender }) =>
       this.updateIsFieldCurrentlyFocused(message, sender),
     checkIsFieldCurrentlyFocused: () => this.checkIsFieldCurrentlyFocused(),
@@ -678,9 +679,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   }
 
   /**
-   * Narrows the page-matched ciphers to those whose username starts with the value entered
-   * in the focused username/email field, or, when no username matches, whose name starts with
-   * it. Never adds ciphers to the list. Sets
+   * Narrows the page-matched ciphers by the value entered in the focused username/email field,
+   * when filtering applies to the focused field. Never adds ciphers to the list. Sets
    * `inlineMenuFilterIsActive` to indicate whether the returned list is filtered.
    *
    * @param inlineMenuCiphersArray - The page-matched inline menu ciphers
@@ -689,36 +689,36 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     inlineMenuCiphersArray: [string, CipherView][],
   ): Promise<[string, CipherView][]> {
     this.inlineMenuFilterIsActive = false;
-    const fieldValue = this.focusedFieldValue.trim().toLowerCase();
 
     if (
-      !fieldValue ||
+      !this.focusedFieldValue.trim() ||
       !inlineMenuCiphersArray.length ||
       this.showAllInlineMenuItems ||
       this.focusedFieldData?.inlineMenuFillType !== CipherType.Login ||
       this.shouldShowInlineMenuAccountCreation() ||
-      !(await this.getFilterInlineMenuByFieldValue())
+      !(await this.getFilterInlineMenuSettingValue())
     ) {
       return inlineMenuCiphersArray;
     }
 
-    this.inlineMenuFilterIsActive = true;
-    const usernameMatches = inlineMenuCiphersArray.filter(([, cipher]) =>
-      cipher.login?.username?.trim().toLowerCase().startsWith(fieldValue),
+    const filteredCiphersArray = filterInlineMenuCiphersByEnteredValue(
+      inlineMenuCiphersArray,
+      this.focusedFieldValue,
+      this.i18nService.translationLocale,
     );
-    if (usernameMatches.length) {
-      return usernameMatches;
+
+    if (!filteredCiphersArray) {
+      return inlineMenuCiphersArray;
     }
 
-    return inlineMenuCiphersArray.filter(([, cipher]) =>
-      cipher.name?.trim().toLowerCase().startsWith(fieldValue),
-    );
+    this.inlineMenuFilterIsActive = true;
+    return filteredCiphersArray;
   }
 
   /**
    * Gets the setting that enables filtering the inline menu ciphers by the focused field's value.
    */
-  private async getFilterInlineMenuByFieldValue(): Promise<boolean> {
+  private async getFilterInlineMenuSettingValue(): Promise<boolean> {
     return (
       (await firstValueFrom(this.autofillSettingsService.filterInlineMenuByFieldValue$)) === true
     );

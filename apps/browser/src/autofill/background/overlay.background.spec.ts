@@ -236,6 +236,7 @@ describe("OverlayBackground", () => {
     autofillSettingsService = mock<AutofillSettingsService>();
     autofillSettingsService.inlineMenuVisibility$ = inlineMenuVisibilityMock$;
     i18nService = mock<I18nService>();
+    i18nService.translationLocale = "en";
     platformUtilsService = mock<BrowserPlatformUtilsService>();
     enablePasskeysMock$ = new BehaviorSubject(true);
     vaultSettingsServiceMock = mock<VaultSettingsService>();
@@ -1276,6 +1277,20 @@ describe("OverlayBackground", () => {
 
         expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
         expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(true);
+      });
+
+      it("lowercases with the translation locale", async () => {
+        i18nService.translationLocale = "tr";
+        const originalUsername = loginCipher2.login.username;
+        loginCipher2.login.username = "\u0131van";
+        overlayBackground["focusedFieldValue"] = "IVAN";
+
+        try {
+          // Turkish lowercases "I" to the dotless "\u0131", which a locale-unaware lowercase would not match.
+          expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-1"]);
+        } finally {
+          loginCipher2.login.username = originalUsername;
+        }
       });
 
       it("falls back to the cipher name when no username matches", async () => {
