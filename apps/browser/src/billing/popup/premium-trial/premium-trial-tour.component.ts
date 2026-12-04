@@ -12,6 +12,12 @@ import {
 import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
 import { combineLatest, filter, map, of, switchMap, take } from "rxjs";
 
+import {
+  BitSvg,
+  PremiumTrialTourHealth,
+  PremiumTrialTourSendFiles,
+  PremiumTrialTourShareViaLink,
+} from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -21,6 +27,7 @@ import {
   PopoverRef,
   PopoverService,
   PositionIdentifier,
+  SvgModule,
 } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
@@ -31,7 +38,7 @@ type TourStop = {
   titleKey: string;
   bodyKey: string;
   /** The design's illustration, shown above the title. Decorative. */
-  illustration: string;
+  illustration: BitSvg;
   /** Finds the element in the popup that the coach mark points at. */
   anchorSelector: string;
   position: PositionIdentifier;
@@ -44,7 +51,7 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.Health]: {
     titleKey: "premiumTrialTourHealthTitle",
     bodyKey: "premiumTrialTourHealthBody",
-    illustration: "health.svg",
+    illustration: PremiumTrialTourHealth,
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
     // Health is the fourth of five tabs. Centred on it, the coach mark would run off the popup
     // and be pushed back in, which leaves its arrow, fixed at the middle, off the tab. Opening
@@ -55,7 +62,7 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.ShareViaLink]: {
     titleKey: "premiumTrialTourShareTitle",
     bodyKey: "premiumTrialTourShareBody",
-    illustration: "share-via-link.svg",
+    illustration: PremiumTrialTourShareViaLink,
     // The first item in the list stands for "any item".
     anchorSelector: "app-item-more-options button",
     position: "above-end",
@@ -63,7 +70,7 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.SendFiles]: {
     titleKey: "premiumTrialTourSendTitle",
     bodyKey: "premiumTrialTourSendBody",
-    illustration: "send-files.svg",
+    illustration: PremiumTrialTourSendFiles,
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/send"]',
     position: "above-center",
   },
@@ -87,18 +94,16 @@ const ANCHOR_POLL_MS = 100;
   selector: "app-premium-trial-tour",
   template: `
     <bit-popover [title]="title()" (closed)="close()">
-      @if (illustration(); as src) {
+      @if (illustration(); as content) {
         <bit-popover-header>
-          <!-- Its size is given so the coach mark is its full height when it is positioned. -->
-          <img
+          <!-- Decorative, so bit-svg hides it from assistive technology. It is inline, so the
+               coach mark is its full height when it is positioned. -->
+          <bit-svg
             slot="media"
-            alt=""
-            width="336"
-            height="160"
-            class="tw-block tw-h-auto tw-w-full"
+            class="tw-w-full"
             data-testid="premium-trial-tour-illustration"
-            [src]="src"
-          />
+            [content]="content"
+          ></bit-svg>
         </bit-popover-header>
       }
       <!-- Takes the focus when the coach mark opens. Otherwise it lands on the close button, whose
@@ -118,7 +123,7 @@ const ANCHOR_POLL_MS = 100;
     </bit-popover>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PopoverModule],
+  imports: [PopoverModule, SvgModule],
   // Keeps the empty host from taking up room as a flex item on the page it is placed in.
   host: { class: "tw-hidden" },
 })
@@ -149,7 +154,7 @@ export class PremiumTrialTourComponent {
 
   protected readonly illustration = computed(() => {
     const stop = this.stop();
-    return stop ? `../../../images/premium-trial-tour/${TOUR_STOPS[stop].illustration}` : null;
+    return stop ? TOUR_STOPS[stop].illustration : null;
   });
 
   /**
