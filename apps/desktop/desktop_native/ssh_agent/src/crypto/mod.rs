@@ -8,10 +8,8 @@
 //! - Ed25519
 //! - ECDSA
 //! - RSA
-//! - ML-DSA-44 + Ed25519 (`ssh-mldsa44-ed25519`), a composite signature whose
-//!   post-quantum and classic halves must both verify
-//!   (<https://www.ietf.org/archive/id/draft-ietf-sshm-composite-sigs-01.html>)
-//! - ML-DSA-87 + P-384 (`ssh-mldsa87-p384`), a composite signature with the same both-halves rule
+//! - ML-DSA-44 + Ed25519
+//! - ML-DSA-87 + P-384
 
 use std::fmt;
 
