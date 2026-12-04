@@ -2,20 +2,23 @@
 // @ts-strict-ignore
 import { Jsonify } from "type-fest";
 
+import { AgentAccessData } from "@bitwarden/sdk-internal";
+
 import { View } from "../../../../models/view/view";
 import { ConnectedAppType } from "../connected-app-type";
 import { ConnectedApp } from "../domain/connected-app";
 
 /**
- * Decrypted view of an {@link ConnectedApp}. {@link psk} is the plaintext agent-access PSK and
- * is Protected Data — never log it or send it to the server.
+ * Decrypted view of an {@link ConnectedApp}. {@link data} is the typed plaintext agent-access payload
+ * (the PSK at pairing, the transport state later) and is Protected Data — never log it or send the
+ * plaintext to the server.
  */
 export class ConnectedAppView implements View {
   id: string = null;
   type: ConnectedAppType = null;
   partnerClientId: string = null;
   name: string = null;
-  psk: string = null;
+  data: AgentAccessData = null;
   creationDate: Date = null;
   revisionDate: Date = null;
   revokedDate: Date | null = null;

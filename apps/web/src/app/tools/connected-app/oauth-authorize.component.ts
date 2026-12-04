@@ -116,8 +116,9 @@ export class OAuthAuthorizeComponent implements OnInit {
       // here cannot orphan a connection. No PSK is sent.
       const { token } = await this.brokerApiService.postConsent(this.returnUrl);
 
-      // The SDK generates the PSK (plaintext stays client-side), seals it under the user key, and
-      // stores the ciphertext via `POST /connected-apps` under the name the user chose.
+      // The SDK generates the agent-access PSK, seals it under the user key, and stores the record
+      // via `POST /connected-apps`; it returns the one-time plaintext PSK for the agent hand-off.
+      // The plaintext stays client-side; a client fills the payload's `transport` field later.
       const { connectedApp, psk } = await this.connectedAppService.create(
         ConnectedAppType.AgentAccess,
         this.context.clientId,

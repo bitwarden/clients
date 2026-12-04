@@ -2,7 +2,7 @@
 // @ts-strict-ignore
 import { Observable, concatMap, firstValueFrom, map } from "rxjs";
 
-import { ConnectedAppsClient } from "@bitwarden/sdk-internal";
+import { AgentAccessData, ConnectedAppsClient } from "@bitwarden/sdk-internal";
 
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../platform/abstractions/log.service";
@@ -19,12 +19,12 @@ import { ConnectedAppStateProvider } from "./connected-app-state.provider.abstra
 import { InternalConnectedAppService as InternalConnectedAppServiceAbstraction } from "./connected-app.service.abstraction";
 
 /**
- * Manages the user's agent connections. Server operations (create/revoke/rename) are delegated to
- * the SDK's connected-apps client, which generates and seals the PSK, calls the server, and persists
- * to the SDK repository — bridged to this client's `CONNECTED_APP_USER_ENCRYPTED` state via
- * {@link ConnectedAppRecordMapper}. Opening sealed PSKs for views is also delegated to the SDK.
- * This service owns only the reactive state projection; PSK re-wrapping for account key rotation is
- * handled entirely inside the SDK rotation flow.
+ * Manages the user's agent connections. Server operations (create/update/revoke) are delegated to
+ * the SDK's connected-apps client, which seals the client-provided {@link AgentAccessData} under the
+ * user key, calls the server, and persists to the SDK repository — bridged to this client's
+ * `CONNECTED_APP_USER_ENCRYPTED` state via {@link ConnectedAppRecordMapper}. Opening the sealed
+ * payload for views is also delegated to the SDK. This service owns only the reactive state
+ * projection; re-wrapping for account key rotation is handled entirely inside the SDK rotation flow.
  */
 export class ConnectedAppService implements InternalConnectedAppServiceAbstraction {
   private readonly mapper = new ConnectedAppRecordMapper();
@@ -46,9 +46,10 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
   ) {}
 
   /**
-   * Creates a connected app on the server via the SDK: a fresh PSK is generated and sealed, the
-   * record is persisted (and mirrored into local state), and the one-time plaintext PSK is returned
-   * for the agent hand-off. The PSK is Protected Data — never persist or log it.
+   * Creates a connected app on the server via the SDK: the SDK generates the PSK, seals it under the
+   * user key, persists the record, mirrors it into local state, and returns the stored record plus
+   * the one-time plaintext PSK for the agent hand-off. The PSK is Protected Data — never persist or
+   * log it.
    */
   async create(
     type: ConnectedAppType,
@@ -75,6 +76,14 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
   /** Renames a connected app on the server via the SDK; local state refreshes via the repository. */
   async updateName(id: string, name: string, userId: UserId): Promise<void> {
     await this.withConnectedAppsAsync(userId, (client) => client.update_name(id, name));
+  }
+
+  /**
+   * Re-seals and stores a new agent-access `data` blob (e.g. transport state a client initialized)
+   * via the SDK, syncing it to the user's other clients. The SDK seals it under the user key.
+   */
+  async updateData(id: string, data: AgentAccessData, userId: UserId): Promise<void> {
+    await this.withConnectedAppsAsync(userId, (client) => client.update_data(id, data));
   }
 
   async delete(id: string | string[]): Promise<void> {
@@ -109,9 +118,9 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
             return [view];
           }
           try {
-            view.psk = client.unseal_secret(connection.key);
+            view.data = client.unseal_secret(connection.key);
           } catch (e) {
-            // One connection's sealed PSK could not be opened — e.g. a newer `DataEnvelope` format
+            // One connection's sealed blob could not be opened — e.g. a newer `DataEnvelope` format
             // version written by another device. Skip just that connection rather than hiding every
             // connection from the user. (The error describes why decryption failed; it carries no
             // plaintext or key material.)

@@ -26,7 +26,8 @@ describe("ConnectedAppService", () => {
     create: jest.fn(),
     delete: jest.fn(),
     update_name: jest.fn(),
-    unseal_secret: jest.fn<string, [string]>(),
+    update_data: jest.fn(),
+    unseal_secret: jest.fn(),
     [Symbol.dispose]: jest.fn(),
   };
 
@@ -62,7 +63,7 @@ describe("ConnectedAppService", () => {
   });
 
   describe("create", () => {
-    it("delegates to the SDK and returns the stored record plus the PSK", async () => {
+    it("delegates to the SDK and returns the stored record plus the one-time PSK", async () => {
       connectedAppsClient.create.mockResolvedValue({
         connected_app: {
           id: "new-id",
@@ -89,9 +90,9 @@ describe("ConnectedAppService", () => {
         partnerClientId: "partner.acme",
         name: "Acme Bot",
       });
-      expect(result.psk).toBe("plaintext-psk");
       expect(result.connectedApp.id).toBe("new-id");
       expect(result.connectedApp.key).toBe("sealed-blob");
+      expect(result.psk).toBe("plaintext-psk");
     });
 
     it("throws when the SDK is unavailable", async () => {
@@ -110,6 +111,18 @@ describe("ConnectedAppService", () => {
       await sut.revoke("some-id", userId);
 
       expect(connectedAppsClient.delete).toHaveBeenCalledWith("some-id");
+    });
+  });
+
+  describe("updateData", () => {
+    it("delegates the re-seal + store of a new data blob to the SDK", async () => {
+      connectedAppsClient.update_data.mockResolvedValue(undefined);
+
+      await sut.updateData("some-id", { transport: "new-transport-blob" }, userId);
+
+      expect(connectedAppsClient.update_data).toHaveBeenCalledWith("some-id", {
+        transport: "new-transport-blob",
+      });
     });
   });
 
@@ -148,7 +161,7 @@ describe("ConnectedAppService", () => {
         if (key === "sealed-blob-b") {
           throw new Error("Unsupported format version");
         }
-        return "psk-plaintext";
+        return { psk: "psk-plaintext" };
       });
       stateProvider.encryptedState$ = of([userId, { a, b }]);
       sut = new ConnectedAppService(sdkService, i18nService, stateProvider, logService);
