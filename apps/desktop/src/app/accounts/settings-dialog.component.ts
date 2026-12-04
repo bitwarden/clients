@@ -2,7 +2,7 @@
 // @ts-strict-ignore
 import { Component, DestroyRef, OnInit, computed, inject, signal } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import { BehaviorSubject, EMPTY, firstValueFrom, from, fromEvent } from "rxjs";
 import { catchError, concatMap, map, switchMap, timeout } from "rxjs/operators";
@@ -858,8 +858,8 @@ export class SettingsDialogComponent implements OnInit {
     await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
-  protected async openAutotypeUpgradeNudge() {
-    if (!this.featureBasedUpgradePaths()) {
+  protected async openAutotypeUpgradeNudge(checkbox: AbstractControl) {
+    if (!this.featureBasedUpgradePaths() || checkbox.enabled) {
       return;
     }
     await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(AUTOTYPE_NUDGE_OPTIONS);
