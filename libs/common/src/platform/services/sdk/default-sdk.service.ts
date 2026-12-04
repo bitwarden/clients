@@ -1,5 +1,4 @@
 import {
-  BehaviorSubject,
   combineLatest,
   concat,
   concatMap,
@@ -19,11 +18,8 @@ import {
   firstValueFrom,
   filter,
   of,
-  mergeMap,
-  distinct,
   NEVER,
   takeUntil,
-  take,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -73,6 +69,7 @@ import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
 import { UserClient } from "./user-client";
+import { UserClients } from "./user-clients";
 
 /**
  * A token provider that exposes the access token to the SDK.
@@ -100,14 +97,10 @@ const CRYPTO_TRACK = "Crypto";
 export class DefaultSdkService implements SdkService {
   private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient>>>();
 
-  /**
-   * The long-lived client of each logged-in user. A user has one while their access token exists
-   * and the rollout flag is on.
-   */
-  private users$ = new BehaviorSubject<ReadonlyMap<UserId, UserClient>>(new Map());
+  /** The long-lived clients of the logged-in users who are on the long-lived path. */
+  private readonly userClients: UserClients;
   /** The rollout flag, read once per user and kept for the life of the service. */
   private longLivedFlags = new Map<UserId, Promise<boolean>>();
-  private initialized = false;
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -147,20 +140,19 @@ export class DefaultSdkService implements SdkService {
     private logService: LogService,
     private tokenServiceProvider: () => TokenService,
     private userAgent: string | null = null,
-  ) {}
+  ) {
+    this.userClients = new UserClients(
+      accountService,
+      tokenServiceProvider,
+      (userId) => this.longLivedEnabled(userId),
+      (userId) => new UserClient(userId, () => this.createLockedClient(userId), logService),
+      logService,
+    );
+  }
 
+  /** Starts creating and disposing the long-lived clients as users log in and out. */
   init(): void {
-    if (this.initialized) {
-      return;
-    }
-    this.initialized = true;
-
-    this.accountService.accounts$
-      .pipe(
-        mergeMap((accounts) => Object.keys(accounts) as UserId[]),
-        distinct(),
-      )
-      .subscribe((userId) => this.followAccessToken(userId));
+    this.userClients.init();
   }
 
   userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
@@ -171,9 +163,11 @@ export class DefaultSdkService implements SdkService {
         }
         // Emits the client once created and completes when the user logs out. Unsubscribing
         // never disposes the client: it lives as long as the user is logged in.
-        return this.waitForLoggedInUser$(userId).pipe(
+        return this.userClients.waitForLoggedIn$(userId).pipe(
           switchMap((user) => {
-            const loggedOut$ = this.user$(userId).pipe(filter((current) => current !== user));
+            const loggedOut$ = this.userClients
+              .get$(userId)
+              .pipe(filter((current) => current !== user));
             return concat(
               defer(() => user.client()),
               NEVER,
@@ -194,7 +188,7 @@ export class DefaultSdkService implements SdkService {
     return defer(() => this.longLivedEnabled(userId)).pipe(
       switchMap((longLived) =>
         longLived
-          ? this.user$(userId).pipe(switchMap((user) => user?.ready$ ?? of(false)))
+          ? this.userClients.get$(userId).pipe(switchMap((user) => user?.ready$ ?? of(false)))
           : of(true),
       ),
       distinctUntilChanged(),
@@ -218,7 +212,7 @@ export class DefaultSdkService implements SdkService {
       return null;
     }
 
-    const user = await firstValueFrom(this.waitForLoggedInUser$(userId));
+    const user = await firstValueFrom(this.userClients.waitForLoggedIn$(userId));
     await user.client();
 
     const [v2UpgradeToken, accounts, kdfConfig] = await Promise.all([
@@ -258,7 +252,7 @@ export class DefaultSdkService implements SdkService {
    * resolves, and a rejection would leave the vault unlocked.
    */
   async lock(userId: UserId): Promise<void> {
-    const user = this.user(userId);
+    const user = this.userClients.get(userId);
     // Without a client there is nothing to lock, and a client created later starts locked.
     if (user == null) {
       return;
@@ -267,7 +261,7 @@ export class DefaultSdkService implements SdkService {
   }
 
   logout(userId: UserId): void {
-    this.removeUser(userId);
+    this.userClients.remove(userId);
   }
 
   /**
@@ -279,7 +273,7 @@ export class DefaultSdkService implements SdkService {
     if (!(await this.longLivedEnabled(userId))) {
       return;
     }
-    const user = this.user(userId);
+    const user = this.userClients.get(userId);
     if (user == null) {
       throw new SdkClientUnavailableError(userId, "missing");
     }
@@ -298,7 +292,7 @@ export class DefaultSdkService implements SdkService {
     if (!(await this.longLivedEnabled(userId))) {
       return;
     }
-    const user = this.user(userId);
+    const user = this.userClients.get(userId);
     if (user == null) {
       throw new SdkClientUnavailableError(userId, "missing");
     }
@@ -323,87 +317,6 @@ export class DefaultSdkService implements SdkService {
       this.longLivedFlags.set(userId, enabled);
     }
     return enabled;
-  }
-
-  /**
-   * Follows the access token of one account for the life of the service. While the token exists
-   * (logged in), a user on the long-lived path has a {@link UserClient}, and when it disappears
-   * the object is disposed. The token also covers logouts that do not call {@link logout}.
-   */
-  private followAccessToken(userId: UserId): void {
-    let loggedIn = false;
-    this.loggedIn$(userId).subscribe({
-      next: (hasToken) => {
-        loggedIn = hasToken;
-        if (!hasToken) {
-          this.removeUser(userId);
-          return;
-        }
-        void this.longLivedEnabled(userId).then((longLived) => {
-          // The token can disappear while the flag is read.
-          if (longLived && loggedIn) {
-            this.addUser(userId);
-          }
-        });
-      },
-      error: (e: unknown) =>
-        this.logService.error(`Failed to watch the access token of user (${userId})`, e),
-    });
-  }
-
-  private addUser(userId: UserId): void {
-    if (this.users$.value.has(userId)) {
-      return;
-    }
-    const user = new UserClient(userId, () => this.createLockedClient(userId), this.logService);
-    this.users$.next(new Map(this.users$.value).set(userId, user));
-  }
-
-  /** Removes the user's object before disposing it, so its `userClient$` completes first. */
-  private removeUser(userId: UserId): void {
-    const user = this.user(userId);
-    // Already removed, or never had a client: there is nothing to dispose.
-    if (user == null) {
-      return;
-    }
-    const users = new Map(this.users$.value);
-    users.delete(userId);
-    this.users$.next(users);
-    user.dispose();
-  }
-
-  /**
-   * Emits the user's {@link UserClient} and completes. The object is added shortly after the
-   * access token appears, so a user with a token waits for it. Errors with
-   * {@link UserNotLoggedInError} if the user has no token, or loses it first.
-   */
-  private waitForLoggedInUser$(userId: UserId): Observable<UserClient> {
-    return combineLatest([this.loggedIn$(userId), this.user$(userId)]).pipe(
-      takeWhile(([loggedIn]) => loggedIn),
-      map(([, user]) => user),
-      filter((user): user is UserClient => user != null),
-      take(1),
-      throwIfEmpty(() => new UserNotLoggedInError(userId)),
-    );
-  }
-
-  /** The user's current {@link UserClient}, or `undefined` while the user has none. */
-  private user(userId: UserId): UserClient | undefined {
-    return this.users$.value.get(userId);
-  }
-
-  /** The user's current {@link UserClient}, or `undefined` while the user has none. */
-  private user$(userId: UserId): Observable<UserClient | undefined> {
-    return this.users$.pipe(
-      map((users) => users.get(userId)),
-      distinctUntilChanged(),
-    );
-  }
-
-  private loggedIn$(userId: UserId): Observable<boolean> {
-    return defer(() => this.tokenServiceProvider().hasAccessToken$(userId)).pipe(
-      distinctUntilChanged(),
-    );
   }
 
   private legacyUserClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
