@@ -41,6 +41,8 @@ import { MemberActionsService } from "../services/member-actions/member-actions.
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
+import { BulkAddProduct } from "./dialogs/bulk-add-to-product-dialog.component";
+
 export type MemberBulkAction =
   | "invite"
   | "confirm"
@@ -234,6 +236,8 @@ export class MembersBulkActionsBarComponent {
     confirm: () => this.confirm(),
     resendInvite: () => this.resendInvite(),
     restore: () => this.restore(),
+    addToSecretsManager: () => this.addToProduct("secretsManager"),
+    addToPrivilegedControls: () => this.addToProduct("privilegedControls"),
   };
 
   private toBarAction(action: MemberBulkAction): BarAction {
@@ -241,8 +245,8 @@ export class MembersBulkActionsBarComponent {
       action,
       ...ACTION_DISPLAY[action],
       variant: DESTRUCTIVE_ACTIONS.has(action) ? "danger" : "primary",
-      // Revoke, Add to Secrets Manager, Add to Privileged Controls, Remove and Delete are
-      // wired in later tickets of this stack; until then they show but do nothing.
+      // Revoke, Remove and Delete are wired in later tickets of this stack; until then they show
+      // but do nothing.
       run: () => void this.runners[action]?.(),
     };
   }
@@ -331,6 +335,31 @@ export class MembersBulkActionsBarComponent {
         members.map((member) => member.id),
       ),
       this.restoreCopy,
+    );
+  }
+
+  /**
+   * Lists the members for the admin to approve, then gives them access to the product. Cancelling
+   * sends nothing and keeps the selection.
+   */
+  private async addToProduct(product: BulkAddProduct): Promise<void> {
+    const organization = this.organization();
+    const members = this.limitToMaxChecked(this.selectedInTableOrder());
+    const approved = await this.memberDialogManager.openBulkAddToProductDialog({
+      product,
+      members,
+    });
+    if (!approved) {
+      return;
+    }
+
+    const ids = members.map((member) => member.id);
+    await this.runAction(
+      members,
+      product === "secretsManager"
+        ? this.memberActionsService.bulkEnableSecretsManager(organization, ids)
+        : this.memberActionsService.bulkEnablePam(organization, ids),
+      this.addToProductCopy(this.i18nService.t(product)),
     );
   }
 
@@ -426,6 +455,26 @@ export class MembersBulkActionsBarComponent {
     failureSummary: (failed, succeeded) =>
       this.i18nService.t("membersNotConfirmedSummary", failed.toString(), succeeded.toString()),
   };
+
+  /** Add to Secrets Manager and Add to Privileged Controls, with the product's name filled in. */
+  private addToProductCopy(productName: string): ResultCopy {
+    return {
+      success: (count) =>
+        count === 1
+          ? this.i18nService.t("memberAddedToProductToast", productName)
+          : this.i18nService.t("membersAddedToProductToast", count.toString(), productName),
+      failureTitle: (failed) =>
+        failed === 1
+          ? this.i18nService.t("memberNotAddedToProductTitle", productName)
+          : this.i18nService.t("membersNotAddedToProductTitle", failed.toString(), productName),
+      failureSummary: (failed, succeeded) =>
+        this.i18nService.t(
+          "membersNotAddedToProductSummary",
+          failed.toString(),
+          succeeded.toString(),
+        ),
+    };
+  }
 
   private readonly restoreCopy: ResultCopy = {
     success: (count) =>
