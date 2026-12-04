@@ -3,10 +3,9 @@ import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/an
 import { expect, userEvent, waitFor } from "storybook/test";
 
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags, formatArgsForCodeSnippet } from "@bitwarden/storybook";
+import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
 import { BannerModule } from "../banner";
 import { ButtonModule } from "../button";
@@ -95,13 +94,7 @@ export const WithContent: Story = {
   }),
 };
 
-export const WithContentVfo1: Story = {
-  ...WithContent,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
-export const StickyHeaderAndFooterVfo1: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
+export const StickyHeaderAndFooter: Story = {
   render: (args) => ({
     props: { ...args, logo: PasswordManagerLogo, items: Array.from({ length: 30 }, (_, i) => i) },
     template: /* HTML */ `
@@ -139,8 +132,7 @@ export const StickyHeaderAndFooterVfo1: Story = {
   },
 };
 
-export const HeaderBorderAlwaysVfo1: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
+export const HeaderBorderAlways: Story = {
   render: (args) => ({
     props: { ...args, logo: PasswordManagerLogo },
     template: /* HTML */ `
@@ -162,8 +154,7 @@ export const HeaderBorderAlwaysVfo1: Story = {
 };
 
 /** Tall switcher content scrolls within a capped row so body rows stay reachable. */
-export const ExpandedSwitcherVfo1: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
+export const ExpandedSwitcher: Story = {
   render: (args) => ({
     props: { ...args, logo: PasswordManagerLogo, orgs: Array.from({ length: 20 }, (_, i) => i) },
     template: /* HTML */ `
@@ -222,11 +213,6 @@ export const Rounded: Story = {
   },
 };
 
-export const RoundedVfo1: Story = {
-  ...Rounded,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 export const BannerAndHeader: Story = {
   render: (args) => ({
     props: args,
@@ -246,9 +232,4 @@ export const BannerAndHeader: Story = {
       </bit-layout>
     `,
   }),
-};
-
-export const BannerAndHeaderVfo1: Story = {
-  ...BannerAndHeader,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };

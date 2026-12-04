@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
-import { BehaviorSubject } from "rxjs";
 
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider } from "@bitwarden/state";
 
@@ -34,7 +32,7 @@ class HostComponent {
  * Collapsed nav items hide their text label, so the tooltip is the only thing naming them. It
  * replaced a native `title`, which never appeared on keyboard focus — hence the focus coverage.
  */
-describe("NavItemComponent tooltip (vfo1)", () => {
+describe("NavItemComponent tooltip", () => {
   let fixture: ComponentFixture<HostComponent>;
   let sideNavService: SideNavService;
 
@@ -47,16 +45,11 @@ describe("NavItemComponent tooltip (vfo1)", () => {
           useFactory: () => new I18nMockService({ submenu: "submenu" }),
         },
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
-        {
-          provide: ConfigService,
-          useValue: { getFeatureFlag$: () => new BehaviorSubject<boolean>(true).asObservable() },
-        },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HostComponent);
     sideNavService = TestBed.inject(SideNavService);
-    sideNavService.version.set("vfo1");
   });
 
   afterEach(() => {
@@ -141,47 +134,4 @@ describe("NavItemComponent tooltip (vfo1)", () => {
       expect(contentWrapper().getAttribute("title")).toBe("Reports");
     });
   });
-});
-
-describe("NavItemComponent tooltip (default version)", () => {
-  let fixture: ComponentFixture<HostComponent>;
-  let sideNavService: SideNavService;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HostComponent, RouterModule.forRoot([])],
-      providers: [
-        {
-          provide: I18nService,
-          useFactory: () => new I18nMockService({ submenu: "submenu" }),
-        },
-        { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
-        {
-          provide: ConfigService,
-          useValue: { getFeatureFlag$: () => new BehaviorSubject<boolean>(false).asObservable() },
-        },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(HostComponent);
-    sideNavService = TestBed.inject(SideNavService);
-  });
-
-  afterEach(() => {
-    document.querySelectorAll(".cdk-overlay-container").forEach((el) => el.remove());
-  });
-
-  it("is unchanged — native title only, no tooltip", fakeAsync(() => {
-    sideNavService.open.set(false);
-    fixture.detectChanges();
-
-    const el = fixture.debugElement.query(By.css("[data-testid='nav-item-interactive']"))
-      .nativeElement as HTMLElement;
-    el.dispatchEvent(new MouseEvent("mouseenter"));
-    tick(TOOLTIP_DELAY_MS);
-    fixture.detectChanges();
-
-    expect(document.querySelector("[role='tooltip']")).toBeNull();
-    expect(el.querySelector("div")!.getAttribute("title")).toBe("Reports");
-  }));
 });

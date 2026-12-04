@@ -9,7 +9,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -97,7 +96,6 @@ Object.defineProperty(window, "matchMedia", {
 describe("UserLayoutComponent", () => {
   let fixture: ComponentFixture<UserLayoutComponent>;
 
-  const flag$ = new BehaviorSubject<boolean>(false);
   const viewModel$ = new BehaviorSubject<VaultsNavViewModel>(emptyViewModel);
 
   const canArchive$ = new BehaviorSubject<boolean>(true);
@@ -168,7 +166,6 @@ describe("UserLayoutComponent", () => {
 
   beforeEach(async () => {
     activeStepId.set(null);
-    flag$.next(false);
     viewModel$.next(emptyViewModel);
 
     jest.clearAllMocks();
@@ -182,10 +179,8 @@ describe("UserLayoutComponent", () => {
       (stepId) => `position-for-${stepId}` as never,
     );
     coachmarkService.isStepActive.mockImplementation((stepId) => activeStepId() === stepId);
-    // Keep PAM on in both blocks so the Access requests assertions exercise the nav placement.
-    configService.getFeatureFlag$.mockImplementation((flag) =>
-      flag === FeatureFlag.Pam ? of(true) : flag$,
-    );
+    // Keep PAM on so the Access requests assertions exercise the nav placement.
+    configService.getFeatureFlag$.mockReturnValue(of(true));
     policyService.policyAppliesToUser$.mockReturnValue(of(false));
     cipherArchiveService.userCanArchive$.mockReturnValue(canArchive$);
     cipherArchiveService.archivedCiphers$.mockReturnValue(archivedCiphers$ as any);
@@ -252,121 +247,85 @@ describe("UserLayoutComponent", () => {
     fixture.detectChanges();
   });
 
-  describe("flag off", () => {
-    it("renders the current navigation unchanged", () => {
-      const text = navText();
+  it("renders Tools with Reports, Send and Generator, and no Import", () => {
+    const text = navText();
 
-      expect(text).toContain("vaults");
-      expect(text).not.toContain("manage");
-      expect(text).not.toContain("allItems");
-      expect(childText(expandGroup("tools"))).toEqual(
-        expect.arrayContaining(["generator", "importNoun", "exportNoun"]),
-      );
+    expect(text).toEqual(expect.arrayContaining(["tools", "reports", "send", "generator"]));
+    expect(text).not.toContain("importNoun");
+  });
+
+  it("renders Manage with My folders, Archive, Trash and Settings", () => {
+    const text = navText();
+
+    expect(text).toEqual(
+      expect.arrayContaining(["manage", "myFolders", "archiveNoun", "trash", "settings"]),
+    );
+  });
+
+  it("renders Access requests first in Manage, directly above My folders", () => {
+    organizations$.next([{ usePam: true }]);
+    fixture.detectChanges();
+
+    const text = navText();
+    const manage = text.indexOf("manage");
+
+    expect(text.slice(manage, manage + 3)).toEqual([
+      "manage",
+      "pamAccessRequestsTitle",
+      "myFolders",
+    ]);
+  });
+
+  it("renders Access requests below Tools", () => {
+    organizations$.next([{ usePam: true }]);
+    fixture.detectChanges();
+
+    const text = navText();
+
+    expect(text.indexOf("pamAccessRequestsTitle")).toBeGreaterThan(text.indexOf("tools"));
+  });
+
+  it("omits Access requests entirely without a PAM organization", () => {
+    expect(navText()).not.toContain("pamAccessRequestsTitle");
+  });
+
+  it("renders Export as the last Settings child", () => {
+    const children = childText(expandGroup("settings"));
+
+    expect(children[children.length - 1]).toBe("exportNoun");
+  });
+
+  it("links Export directly to the Settings export page so it shows as selected", () => {
+    expandGroup("settings");
+
+    expect(exportNavRoute()).toBe("/settings/export");
+  });
+
+  it("anchors the security step on Reports", () => {
+    expect(coachmarkAnchors()).toEqual({ reports: "position-for-monitorSecurity" });
+  });
+
+  it("anchors the shared folders step on the vaults nav section", () => {
+    viewModel$.next({
+      vaults: [
+        { id: "org-a", label: "Acme corporation", icon: "bwi-business", type: "organization" },
+      ] as VaultsNavViewModel["vaults"],
+      organizationDataOwnership: true,
     });
+    fixture.detectChanges();
+    expandGroup("Acme corporation");
 
-    it("keeps Access requests above Tools", () => {
-      organizations$.next([{ usePam: true }]);
-      fixture.detectChanges();
-
-      const text = navText();
-
-      expect(text).toContain("pamAccessRequestsTitle");
-      expect(text.indexOf("pamAccessRequestsTitle")).toBeLessThan(text.indexOf("tools"));
-    });
-
-    it("links Export to the Tools export page", () => {
-      expandGroup("tools");
-
-      expect(exportNavRoute()).toBe("/tools/export");
+    expect(coachmarkAnchors()).toEqual({
+      reports: "position-for-monitorSecurity",
+      sharedFolders: "position-for-shareWithCollections",
     });
   });
 
-  describe("flag on", () => {
-    beforeEach(() => {
-      flag$.next(true);
-      fixture.detectChanges();
-    });
+  it("renders Add plan after Appearance and before Domain rules", () => {
+    const children = childText(expandGroup("settings"));
 
-    it("renders Tools with Reports, Send and Generator, and no Import", () => {
-      const text = navText();
-
-      expect(text).toEqual(expect.arrayContaining(["tools", "reports", "send", "generator"]));
-      expect(text).not.toContain("importNoun");
-    });
-
-    it("renders Manage with My folders, Archive, Trash and Settings", () => {
-      const text = navText();
-
-      expect(text).toEqual(
-        expect.arrayContaining(["manage", "myFolders", "archiveNoun", "trash", "settings"]),
-      );
-    });
-
-    it("renders Access requests first in Manage, directly above My folders", () => {
-      organizations$.next([{ usePam: true }]);
-      fixture.detectChanges();
-
-      const text = navText();
-      const manage = text.indexOf("manage");
-
-      expect(text.slice(manage, manage + 3)).toEqual([
-        "manage",
-        "pamAccessRequestsTitle",
-        "myFolders",
-      ]);
-    });
-
-    it("no longer renders Access requests above Tools", () => {
-      organizations$.next([{ usePam: true }]);
-      fixture.detectChanges();
-
-      const text = navText();
-
-      expect(text.indexOf("pamAccessRequestsTitle")).toBeGreaterThan(text.indexOf("tools"));
-    });
-
-    it("omits Access requests entirely without a PAM organization", () => {
-      expect(navText()).not.toContain("pamAccessRequestsTitle");
-    });
-
-    it("renders Export as the last Settings child", () => {
-      const children = childText(expandGroup("settings"));
-
-      expect(children[children.length - 1]).toBe("exportNoun");
-    });
-
-    it("links Export directly to the Settings export page so it shows as selected", () => {
-      expandGroup("settings");
-
-      expect(exportNavRoute()).toBe("/settings/export");
-    });
-
-    it("anchors the security step on Reports", () => {
-      expect(coachmarkAnchors()).toEqual({ reports: "position-for-monitorSecurity" });
-    });
-
-    it("anchors the shared folders step on the vaults nav section", () => {
-      viewModel$.next({
-        vaults: [
-          { id: "org-a", label: "Acme corporation", icon: "bwi-business", type: "organization" },
-        ] as VaultsNavViewModel["vaults"],
-        organizationDataOwnership: true,
-      });
-      fixture.detectChanges();
-      expandGroup("Acme corporation");
-
-      expect(coachmarkAnchors()).toEqual({
-        reports: "position-for-monitorSecurity",
-        sharedFolders: "position-for-shareWithCollections",
-      });
-    });
-
-    it("renders Add plan after Appearance and before Domain rules", () => {
-      const children = childText(expandGroup("settings"));
-
-      expect(children).toContain("addPlan");
-      expect(children.indexOf("appearance")).toBeLessThan(children.indexOf("addPlan"));
-      expect(children.indexOf("addPlan")).toBeLessThan(children.indexOf("domainRules"));
-    });
+    expect(children).toContain("addPlan");
+    expect(children.indexOf("appearance")).toBeLessThan(children.indexOf("addPlan"));
+    expect(children.indexOf("addPlan")).toBeLessThan(children.indexOf("domainRules"));
   });
 });
