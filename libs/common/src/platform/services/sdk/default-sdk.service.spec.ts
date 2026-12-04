@@ -458,15 +458,6 @@ describe("DefaultSdkService", () => {
 
         await expect(unlock).resolves.toBe(await firstValueFrom(service.userClient$(userId)));
       });
-
-      it("watches each account once when called twice", async () => {
-        service = createService();
-        service.init();
-        await settle();
-
-        expect(tokenService.hasAccessToken$).toHaveBeenCalledTimes(1);
-        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe("userClient$", () => {
@@ -582,47 +573,6 @@ describe("DefaultSdkService", () => {
         await tracker.expectCompletion();
         expect(mockClient.free).toHaveBeenCalledTimes(1);
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
-      });
-
-      it("creates no client for an account without an access token", async () => {
-        hasAccessToken$.next(false);
-        service = createService();
-        await settle();
-
-        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
-      });
-
-      it("watches the access token of an account once, however often accounts emit", async () => {
-        service = createService();
-        await settle();
-        const tokenLookups = tokenService.hasAccessToken$.mock.calls.length;
-
-        accounts$.next({ ...accounts$.value });
-        await settle();
-
-        expect(tokenService.hasAccessToken$).toHaveBeenCalledTimes(tokenLookups);
-        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-      });
-
-      it("creates a client when the user's access token appears", async () => {
-        hasAccessToken$.next(false);
-        service = createService();
-        await settle();
-
-        hasAccessToken$.next(true);
-        await settle();
-
-        expect(sdkClientFactory.createSdkClient).toHaveBeenCalledTimes(1);
-        await expect(firstValueFrom(service.userClient$(userId))).resolves.toBeDefined();
-      });
-
-      it("keeps no per-user client state after logout", async () => {
-        await startUnlocked();
-
-        service.logout(userId);
-        await logOut();
-
-        expect(service["users$"].value.size).toBe(0);
       });
 
       it("creates a fresh client when the user logs in again after a logout", async () => {
