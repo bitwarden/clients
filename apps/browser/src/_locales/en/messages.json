@@ -456,12 +456,6 @@
       }
     }
   },
-  "noFoldersAdded": {
-    "message": "No folders added"
-  },
-  "createFoldersToOrganize": {
-    "message": "Create folders to organize your vault items"
-  },
   "deleteFolderPermanently": {
     "message": "Are you sure you want to permanently delete this folder?"
   },
@@ -6894,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Save a login item for this site to autofill"
   },
-  "yourVaultIsEmpty": {
-    "message": "Your vault is empty"
-  },
   "noItemsMatchSearch": {
     "message": "No items match your search"
   },
@@ -7262,21 +7253,6 @@
   },
   "filters": {
     "message": "Filters"
-  },
-  "filterVault": {
-    "message": "Filter vault"
-  },
-  "filterApplied": {
-    "message": "One filter applied"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filters applied",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Personal details"
@@ -7750,9 +7726,6 @@
   "noItemsInTrash": {
     "message": "No items in trash"
   },
-  "noItemsInTrashDesc": {
-    "message": "Items you delete will appear here and be permanently deleted after 30 days"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
   },
@@ -8025,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Vault options"
-  },
-  "emptyVaultDescription": {
-    "message": "The vault protects more than just your passwords. Store secure logins, IDs, cards and notes securely here."
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
