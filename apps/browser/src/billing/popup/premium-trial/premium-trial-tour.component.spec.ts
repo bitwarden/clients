@@ -145,23 +145,26 @@ describe("PremiumTrialTourComponent", () => {
   };
 
   it.each([
-    [Health, "health.svg"],
-    [ShareViaLink, "share-via-link.svg"],
-    [SendFiles, "send-files.svg"],
-  ])("shows the %s coach mark's illustration as decoration", async (stop, file) => {
+    [Health, "premium-trial-tour-health-a"],
+    [ShareViaLink, "premium-trial-tour-share-a"],
+    [SendFiles, "premium-trial-tour-send-a"],
+  ])("shows the %s coach mark's illustration as decoration", async (stop, clipPathId) => {
     addTab(stop === SendFiles ? "/tabs/send" : "/tabs/health");
     addAnchor("<app-item-more-options><button></button></app-item-more-options>");
     dueStop$.next(stop);
     await render();
 
-    const illustration = renderCoachMark().querySelector<HTMLImageElement>(
+    const illustration = renderCoachMark().querySelector<HTMLElement>(
       '[data-testid="premium-trial-tour-illustration"]',
     )!;
 
-    expect(illustration.getAttribute("src")).toBe(`../../../images/premium-trial-tour/${file}`);
-    expect(illustration.getAttribute("alt")).toBe("");
-    expect(illustration.getAttribute("width")).toBe("336");
-    expect(illustration.getAttribute("height")).toBe("160");
+    // Each illustration's ids carry its own prefix, which tells the three apart.
+    expect(illustration.querySelector(`svg #${clipPathId}`)).not.toBeNull();
+    expect(illustration.getAttribute("aria-hidden")).toBe("true");
+    // Scales with the coach mark: the size comes from the viewBox alone.
+    const svg = illustration.querySelector("svg")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 336 160");
+    expect(svg.hasAttribute("width")).toBe(false);
   });
 
   it("puts the opening focus on its text, so the close button's tooltip stays hidden", async () => {

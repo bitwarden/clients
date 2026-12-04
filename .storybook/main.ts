@@ -87,10 +87,6 @@ const config: StorybookConfig = {
     // the same directory under `/images` too.
     { from: "../apps/web/src/images", to: "/images" },
     { from: "../libs/angular/src/billing/images/premium", to: "/images/premium" },
-    {
-      from: "../apps/browser/src/images/premium-trial-tour",
-      to: "/images/premium-trial-tour",
-    },
   ],
   refs: (config, { configType }) => {
     if (configType === "PRODUCTION") {
