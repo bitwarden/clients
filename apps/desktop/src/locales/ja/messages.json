@@ -123,8 +123,20 @@
   "resetSearch": {
     "message": "検索をリセット"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
-    "message": "Clear by clicking here or pressing Esc.",
+    "message": "ここをクリックするか、Esc キーを押すと消去します。",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
   },
   "addItem": {
@@ -168,7 +180,7 @@
     }
   },
   "foldersInParent": {
-    "message": "Folders in $NAME$",
+    "message": "フォルダー $NAME$",
     "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
     "placeholders": {
       "name": {
@@ -196,7 +208,7 @@
     }
   },
   "nestedSharedFolderCount": {
-    "message": "$COUNT$ nested shared folders",
+    "message": "$COUNT$ 個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
     "placeholders": {
       "count": {
@@ -206,11 +218,11 @@
     }
   },
   "nestedSharedFolderSingular": {
-    "message": "1 nested shared folder",
+    "message": "1 個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
   },
   "nestedFolderCount": {
-    "message": "$COUNT$ nested folders",
+    "message": "$COUNT$ 個のネストされた共有フォルダー",
     "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
     "placeholders": {
       "count": {
@@ -220,7 +232,7 @@
     }
   },
   "nestedFolderSingular": {
-    "message": "1 nested folder",
+    "message": "1 個のネストされたフォルダー",
     "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
@@ -972,7 +984,7 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "デスクトップアプリ",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
@@ -2428,7 +2440,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 アイテム",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -3373,7 +3385,7 @@
     "message": "カスタム"
   },
   "deleteSend": {
-    "message": "Delete Send",
+    "message": "Send を削除",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
@@ -3418,13 +3430,13 @@
     "message": "パスワードを削除"
   },
   "removeEmailVerification": {
-    "message": "Remove email verification"
+    "message": "メール認証を削除"
   },
   "removedPassword": {
     "message": "パスワードを削除しました"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "メール認証を削除しました"
   },
   "removeSendPasswordConfirmation": {
     "message": "Are you sure you want to remove the password requirement from this Send?",
@@ -4618,7 +4630,7 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "インポートに成功しました"
   },
   "importConfirmationBody": {
     "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
@@ -4633,7 +4645,7 @@
     "message": "You’ve successfully imported 1 item into Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "ヒント:"
   },
   "importDeleteFileTip": {
     "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
@@ -4987,7 +4999,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+    "message": "アクセスインテリジェンスに移動"
   },
   "chooseFile": {
     "message": "ファイルを選択"
@@ -5110,7 +5122,7 @@
     "message": "プロフィール"
   },
   "importManuallyInstead": {
-    "message": "Import manually instead"
+    "message": "代わりに手動でインポート"
   },
   "directlyImportInstead": {
     "message": "Directly import instead"
@@ -5446,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "有効なファイルパスワードを入力してください。"
   },
+  "filePasswordInvalidV2": {
+    "message": "無効なファイルパスワードです。"
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "ファイルをインポート"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "アップロードされたファイルはパスワードで保護されています。続行するにはパスワードを入力してください。"
   },
@@ -5747,7 +5856,7 @@
     "message": "お客様のアカウントは秘密鍵とパスワードで保護されています。続行するには、両方を入力する必要があります。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "SSO でログイン"
   },
   "onePasswordSsoSwitchToSignInPage": {
     "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
@@ -6345,7 +6454,7 @@
     "message": "Nest folder under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "なし",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
@@ -6355,7 +6464,7 @@
     "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (削除済み)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6380,7 +6489,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "テキストやファイルを安全に誰とでも共有できます。あなたの情報はエンドツーエンドで暗号化されます。"
   },
   "sendsBodyNoSearchResults": {
     "message": "フィルタをクリアするか、別の検索ワードをお試しください"
@@ -6473,7 +6582,7 @@
     "message": "アイテム"
   },
   "itemUpper": {
-    "message": "Item"
+    "message": "アイテム"
   },
   "itemsLower": {
     "message": "アイテム"
@@ -6745,6 +6854,12 @@
   "archiveVerb": {
     "message": "アーカイブ",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "アーカイブ解除"
@@ -7158,11 +7273,11 @@
     "message": "共有フォルダーを追加して、他のメンバーと保管庫アイテムを安全に共有します。"
   },
   "pinned": {
-    "message": "Pinned",
+    "message": "固定済み",
     "description": "Heading of the side navigation section that lists the shared folders the user pinned."
   },
   "pinToSidebar": {
-    "message": "Pin to sidebar",
+    "message": "サイドバーに固定",
     "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
   },
   "unpinFromSidebar": {
@@ -7864,7 +7979,7 @@
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
-    "message": "Item"
+    "message": "アイテム"
   },
   "cancelAnytime": {
     "message": "Cancel anytime",
