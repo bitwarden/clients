@@ -21,12 +21,12 @@ import { AutotypeKeyboardShortcut } from "../models/main-autotype-keyboard-short
 class MainAutotypeDriver implements AutotypeDriver {
   constructor(private autotypeService: MainDesktopAutotypeService) {}
 
-  // TODO: Apply the requested enabled state (PM-38967)
+  // TODO: Apply the requested enabled state (PM-27100)
   async set_autotype_enabled(_enabled: boolean): Promise<boolean> {
     return false;
   }
 
-  // TODO: Apply the requested keyboard shortcut (PM-38967)
+  // TODO: Apply the requested keyboard shortcut (PM-27100)
   async set_autotype_keyboard_shortcut(_shortcut: string[]): Promise<boolean> {
     return false;
   }

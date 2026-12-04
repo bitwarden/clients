@@ -21,7 +21,8 @@ pub mod autotype {
     pub async fn get_running_apps() -> napi::Result<Vec<RunningApp>> {
         #[cfg(windows)]
         {
-            // Listing the apps blocks on COM calls, so it runs off the JavaScript thread
+            // Listing the apps blocks on COM calls, so it runs on Tokio's blocking pool instead of
+            // an async worker thread
             let apps = tokio::task::spawn_blocking(::autotype::get_running_apps)
                 .await
                 .map_err(|e| {

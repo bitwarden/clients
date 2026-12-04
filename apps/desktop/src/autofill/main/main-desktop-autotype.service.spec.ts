@@ -38,7 +38,7 @@ jest.mock("@bitwarden/sdk-internal", () => ({
   the constructor, `init()`, `listRunningApps()`, the Autotype IPC driver,
   `disableAutotype()` and `dispose()`. The private `enableAutotype()` and
   `setKeyboardShortcut()` methods have no caller yet (the driver doesn't apply
-  the enabled state or the keyboard shortcut until PM-38967), so they are left
+  the enabled state or the keyboard shortcut until PM-27100), so they are left
   for the tickets that wire them up.
 */
 describe("MainDesktopAutotypeService", () => {
