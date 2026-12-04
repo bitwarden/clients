@@ -15,7 +15,7 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
@@ -28,7 +28,6 @@ export class DesktopSetInitialPasswordService
     protected apiService: ApiService,
     protected encryptService: EncryptService,
     protected i18nService: I18nService,
-    protected kdfConfigService: KdfConfigService,
     protected keyService: KeyService,
     protected masterPasswordApiService: MasterPasswordApiService,
     protected masterPasswordService: InternalMasterPasswordServiceAbstraction,
@@ -44,7 +43,6 @@ export class DesktopSetInitialPasswordService
       apiService,
       encryptService,
       i18nService,
-      kdfConfigService,
       keyService,
       masterPasswordApiService,
       masterPasswordService,

@@ -46,7 +46,7 @@ import {
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KdfConfigService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG, KdfConfig } from "@bitwarden/legacy-crypto";
+import { KdfConfig } from "@bitwarden/legacy-crypto";
 
 import { PasswordCalloutComponent } from "../password-callout/password-callout.component";
 import { compareInputs, ValidationGoal } from "../validators/compare-inputs.validator";
@@ -326,17 +326,23 @@ export class InputPasswordComponent implements OnInit {
       }
 
       // 1. Determine kdfConfig
-      if (this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration) {
-        this.kdfConfig = DEFAULT_KDF_CONFIG;
+      //   - SetInitialPasswordAccountRegistration, SetInitialPasswordAuthedUser: no master-password
+      //     unlock data, so no KDF. The caller or the SDK chooses it.
+      //   - other flows: KDF from the master-password unlock data
+      if (
+        this.flow === InputPasswordFlow.SetInitialPasswordAccountRegistration ||
+        this.flow === InputPasswordFlow.SetInitialPasswordAuthedUser
+      ) {
+        this.kdfConfig = null;
       } else {
         if (!this.userId) {
           throw new Error("userId not found.");
         }
         this.kdfConfig = await firstValueFrom(this.kdfConfigService.getKdfConfig$(this.userId));
-      }
 
-      if (this.kdfConfig == null) {
-        throw new Error("KdfConfig not found.");
+        if (this.kdfConfig == null) {
+          throw new Error("KdfConfig not found.");
+        }
       }
 
       // 2. Determine salt. Branches on userId presence:
@@ -372,7 +378,7 @@ export class InputPasswordComponent implements OnInit {
       // 4. Build a PasswordInputResult object
       const passwordInputResult: PasswordInputResult = {
         newPassword,
-        kdfConfig: this.kdfConfig,
+        kdfConfig: this.kdfConfig ?? undefined,
         salt,
         newPasswordHint,
       };

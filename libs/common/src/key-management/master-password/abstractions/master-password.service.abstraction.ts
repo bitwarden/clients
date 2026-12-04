@@ -92,6 +92,14 @@ export abstract class MasterPasswordServiceAbstraction {
    * @throws If the user ID is missing.
    */
   abstract userHasMasterPassword(userId: UserId): Promise<boolean>;
+
+  /**
+   * An observable that emits the master password unlock data for the target user.
+   * @param userId The user ID.
+   * @throws If the user ID is null or undefined.
+   * @returns An observable that emits the master password unlock data or null if not found.
+   */
+  abstract masterPasswordUnlockData$(userId: UserId): Observable<MasterPasswordUnlockData | null>;
 }
 
 export abstract class InternalMasterPasswordServiceAbstraction extends MasterPasswordServiceAbstraction {
@@ -124,12 +132,4 @@ export abstract class InternalMasterPasswordServiceAbstraction extends MasterPas
    * @throws Error If the user ID is missing.
    */
   abstract clearMasterPasswordUnlockData(userId: UserId): Promise<void>;
-
-  /**
-   * An observable that emits the master password unlock data for the target user.
-   * @param userId The user ID.
-   * @throws If the user ID is null or undefined.
-   * @returns An observable that emits the master password unlock data or null if not found.
-   */
-  abstract masterPasswordUnlockData$(userId: UserId): Observable<MasterPasswordUnlockData | null>;
 }

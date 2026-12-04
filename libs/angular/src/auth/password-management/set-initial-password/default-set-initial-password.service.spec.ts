@@ -34,13 +34,12 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { makeEncString, makeSymmetricCryptoKey } from "@bitwarden/common/spec";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
   DEFAULT_KDF_CONFIG,
   EncryptService,
   EncString,
-  fromSdkKdfConfig,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import {
@@ -64,7 +63,6 @@ describe("DefaultSetInitialPasswordService", () => {
   let apiService: MockProxy<ApiService>;
   let encryptService: MockProxy<EncryptService>;
   let i18nService: MockProxy<I18nService>;
-  let kdfConfigService: MockProxy<KdfConfigService>;
   let keyService: MockProxy<KeyService>;
   let masterPasswordApiService: MockProxy<MasterPasswordApiService>;
   let masterPasswordService: MockProxy<InternalMasterPasswordServiceAbstraction>;
@@ -82,7 +80,6 @@ describe("DefaultSetInitialPasswordService", () => {
     apiService = mock<ApiService>();
     encryptService = mock<EncryptService>();
     i18nService = mock<I18nService>();
-    kdfConfigService = mock<KdfConfigService>();
     keyService = mock<KeyService>();
     masterPasswordApiService = mock<MasterPasswordApiService>();
     masterPasswordService = mock<InternalMasterPasswordServiceAbstraction>();
@@ -100,7 +97,6 @@ describe("DefaultSetInitialPasswordService", () => {
       apiService,
       encryptService,
       i18nService,
-      kdfConfigService,
       keyService,
       masterPasswordApiService,
       masterPasswordService,
@@ -131,7 +127,6 @@ describe("DefaultSetInitialPasswordService", () => {
       credentials = {
         newPassword: "new-Password",
         salt: "salt" as MasterPasswordSalt,
-        kdfConfig: DEFAULT_KDF_CONFIG,
         newPasswordHint: "newPasswordHint",
       };
 
@@ -139,14 +134,14 @@ describe("DefaultSetInitialPasswordService", () => {
 
       authenticationData = {
         salt: credentials.salt,
-        kdf: credentials.kdfConfig,
+        kdf: DEFAULT_KDF_CONFIG,
         masterPasswordAuthenticationHash:
           "masterPasswordAuthenticationHash" as MasterPasswordAuthenticationHash,
       };
 
       unlockData = {
         salt: credentials.salt,
-        kdf: credentials.kdfConfig,
+        kdf: DEFAULT_KDF_CONFIG,
         masterKeyWrappedUserKey: "masterKeyWrappedUserKey" as MasterKeyWrappedUserKey,
       } as MasterPasswordUnlockData;
 
@@ -180,7 +175,7 @@ describe("DefaultSetInitialPasswordService", () => {
         });
       });
 
-      ["kdfConfig", "newPasswordHint"].forEach((key) => {
+      ["newPasswordHint"].forEach((key) => {
         it(`should throw if ${key} is null/undefined on the SetInitialPasswordTdeOffboardingCredentials object`, async () => {
           // Arrange
           const invalidCredentials: SetInitialPasswordTdeOffboardingCredentials = {
@@ -228,13 +223,13 @@ describe("DefaultSetInitialPasswordService", () => {
       // Assert
       expect(masterPasswordService.makeMasterPasswordAuthenticationData).toHaveBeenCalledWith(
         credentials.newPassword,
-        credentials.kdfConfig,
+        DEFAULT_KDF_CONFIG,
         credentials.salt,
       );
 
       expect(masterPasswordService.makeMasterPasswordUnlockData).toHaveBeenCalledWith(
         credentials.newPassword,
-        credentials.kdfConfig,
+        DEFAULT_KDF_CONFIG,
         credentials.salt,
         userKey,
       );
@@ -358,11 +353,6 @@ describe("DefaultSetInitialPasswordService", () => {
       expect(userDecryptionOptionsService.setUserDecryptionOptionsById).toHaveBeenCalledWith(
         userId,
         expect.objectContaining({ hasMasterPassword: true }),
-      );
-
-      expect(kdfConfigService.setKdfConfig).toHaveBeenCalledWith(
-        userId,
-        fromSdkKdfConfig(sdkRegistrationResult.master_password_unlock.kdf),
       );
     });
 
@@ -488,7 +478,6 @@ describe("DefaultSetInitialPasswordService", () => {
       credentials = {
         newPassword: "newPassword123!",
         salt: "user@example.com" as MasterPasswordSalt,
-        kdfConfig: DEFAULT_KDF_CONFIG,
         newPasswordHint: "newPasswordHint",
         orgSsoIdentifier: "orgSsoIdentifier",
         orgId: "orgId" as OrganizationId,
@@ -501,7 +490,7 @@ describe("DefaultSetInitialPasswordService", () => {
 
       authenticationData = {
         salt: credentials.salt,
-        kdf: credentials.kdfConfig,
+        kdf: DEFAULT_KDF_CONFIG,
         masterPasswordAuthenticationHash:
           "masterPasswordAuthenticationHash" as MasterPasswordAuthenticationHash,
       };
@@ -511,7 +500,7 @@ describe("DefaultSetInitialPasswordService", () => {
 
       unlockData = {
         salt: credentials.salt,
-        kdf: credentials.kdfConfig,
+        kdf: DEFAULT_KDF_CONFIG,
         masterKeyWrappedUserKey: "masterKeyWrappedUserKey" as MasterKeyWrappedUserKey,
       } as MasterPasswordUnlockData;
       masterPasswordService.makeMasterPasswordUnlockData.mockResolvedValue(unlockData);
@@ -549,7 +538,7 @@ describe("DefaultSetInitialPasswordService", () => {
         });
       });
 
-      ["kdfConfig", "newPasswordHint", "resetPasswordAutoEnroll"].forEach((key) => {
+      ["newPasswordHint", "resetPasswordAutoEnroll"].forEach((key) => {
         it(`should throw if ${key} is null on the SetInitialPasswordTdeUserWithPermissionCredentials object`, async () => {
           // Arrange
           const invalidCredentials: SetInitialPasswordTdeUserWithPermissionCredentials = {
@@ -599,13 +588,13 @@ describe("DefaultSetInitialPasswordService", () => {
       // Assert
       expect(masterPasswordService.makeMasterPasswordAuthenticationData).toHaveBeenCalledWith(
         credentials.newPassword,
-        credentials.kdfConfig,
+        DEFAULT_KDF_CONFIG,
         credentials.salt,
       );
 
       expect(masterPasswordService.makeMasterPasswordUnlockData).toHaveBeenCalledWith(
         credentials.newPassword,
-        credentials.kdfConfig,
+        DEFAULT_KDF_CONFIG,
         credentials.salt,
         userKey,
       );
@@ -652,7 +641,6 @@ describe("DefaultSetInitialPasswordService", () => {
           userId,
           expect.objectContaining({ hasMasterPassword: true }),
         );
-        expect(kdfConfigService.setKdfConfig).toHaveBeenCalledWith(userId, credentials.kdfConfig);
       });
 
       describe("given resetPasswordAutoEnroll is false", () => {
