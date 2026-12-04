@@ -13,6 +13,8 @@ import { SelfHostedEnvironment } from "@bitwarden/common/platform/services/defau
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
+import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import {
   ButtonModule,
   BadgeModule,
@@ -133,6 +135,45 @@ describe("SendListItemsContainerComponent", () => {
       variant: "success",
       title: null,
       message: "valueCopied",
+    });
+  });
+
+  it("should not copy the link for a Send that doesn't comply with policy", async () => {
+    const send = { id: "123", accessId: "abc", urlB64Key: "xyz", disabled: true } as SendView;
+
+    await component.copySendLink(send);
+
+    expect(copyToClipboard).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  describe("copy link button", () => {
+    function renderSend(overrides: Partial<SendView>): HTMLElement {
+      const send = Object.assign(new SendView(), {
+        id: "123",
+        name: "My Send",
+        type: SendType.Text,
+        authType: AuthType.None,
+        deletionDate: new Date("2030-01-01T12:00:00Z"),
+        ...overrides,
+      });
+      component.sends = [send];
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    }
+
+    it("is shown for a Send that complies with policy", () => {
+      const element = renderSend({});
+
+      expect(element.querySelector("button[bitIconButton='bwi-clone']")).not.toBeNull();
+    });
+
+    it("is hidden for a Send that doesn't comply with policy", () => {
+      const element = renderSend({ disabled: true });
+
+      expect(element.querySelector("button[bitIconButton='bwi-clone']")).toBeNull();
+      // The delete button still renders, so the item's actions did load
+      expect(element.querySelector("button[bitIconButton='bwi-trash']")).not.toBeNull();
     });
   });
 });

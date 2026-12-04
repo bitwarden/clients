@@ -414,6 +414,11 @@ export class SendComponent implements OnDestroy {
   }
 
   protected async onCopySend(send: SendView): Promise<void> {
+    // Sends that don't comply with policy can't be shared
+    if (send.disabled) {
+      return;
+    }
+
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(map((a) => a?.id)));
     const env = await firstValueFrom(this.environmentService.getEnvironment$(userId));
     const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
