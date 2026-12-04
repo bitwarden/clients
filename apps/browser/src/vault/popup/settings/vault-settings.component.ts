@@ -7,6 +7,7 @@ import { firstValueFrom, map, switchMap } from "rxjs";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
+import { ArchiveUpgradeNudgeNavigationService } from "@bitwarden/browser/billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -56,6 +57,9 @@ import { ImportUpgradeNavigationService } from "../../../tools/popup/settings/im
 export class VaultSettingsComponent implements OnInit, OnDestroy {
   private readonly premiumBadgeComponent = viewChild(PremiumBadgeComponent);
   private readonly importUpgradeNavigationService = inject(ImportUpgradeNavigationService);
+  private readonly archiveUpgradeNudgeNavigationService = inject(
+    ArchiveUpgradeNudgeNavigationService,
+  );
 
   lastSync = "--";
   syncLoading = false;
@@ -149,10 +153,16 @@ export class VaultSettingsComponent implements OnInit, OnDestroy {
    */
   async conditionallyRouteToArchive(event: Event) {
     event.preventDefault();
-    const premiumBadge = this.premiumBadgeComponent();
     if (this.userCanArchive() || this.userHasArchivedItems()) {
       await this.router.navigate(["/archive"]);
-    } else if (premiumBadge) {
+      return;
+    }
+    if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+      await this.archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge();
+      return;
+    }
+    const premiumBadge = this.premiumBadgeComponent();
+    if (premiumBadge) {
       await premiumBadge.promptForPremium(event);
     }
   }

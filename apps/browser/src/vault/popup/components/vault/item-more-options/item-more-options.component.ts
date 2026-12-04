@@ -16,11 +16,14 @@ import { filter } from "rxjs/operators";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { ArchiveUpgradeNudgeNavigationService } from "@bitwarden/browser/billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -130,6 +133,15 @@ export class ItemMoreOptionsComponent {
 
   protected readonly RestrictedCipherAction = RestrictedCipherAction;
   private readonly revealedCipherService = inject(RevealedCipherService);
+  private readonly configService = inject(ConfigService);
+  private readonly archiveUpgradeNudgeNavigationService = inject(
+    ArchiveUpgradeNudgeNavigationService,
+  );
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   /** Actions another feature adds (`VAULT_ROW_ACTIONS`), shown after View. */
   protected readonly contributedActions = uniqueContributedActions(
@@ -479,5 +491,11 @@ export class ItemMoreOptionsComponent {
       variant: "success",
       message: this.i18nService.t("itemArchiveToast"),
     });
+  }
+
+  protected async openArchiveUpgradeNudge(): Promise<void> {
+    if (await this.archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge()) {
+      await this.archive();
+    }
   }
 }

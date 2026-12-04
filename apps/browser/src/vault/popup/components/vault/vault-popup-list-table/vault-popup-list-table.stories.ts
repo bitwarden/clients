@@ -79,6 +79,7 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
+import { ArchiveUpgradeNudgeNavigationService } from "../../../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { PopupWidthOptions } from "../../../../../platform/browser/browser-popup-utils";
 import { PopupHeaderComponent } from "../../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../../platform/popup/layout/popup-page.component";
@@ -759,6 +760,10 @@ const buildProviders = (args: StoryArgs) => {
       // item can be shared. Stubbed so the real service is not constructed.
       provide: ShareLinkService,
       useValue: { cipherCanBeShared$: () => of(false) },
+    },
+    {
+      provide: ArchiveUpgradeNudgeNavigationService,
+      useValue: { openArchiveWithUpgradeNudge: () => Promise.resolve(false) },
     },
   ];
 };

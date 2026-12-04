@@ -59,6 +59,7 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
+import { ArchiveUpgradeNudgeNavigationService } from "../../../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
@@ -356,6 +357,10 @@ describe("VaultPopupListTableComponent", () => {
         // The rows' more-options menu hosts the share entry point, which asks whether the
         // item can be shared. Stubbed so the real service is not constructed.
         { provide: ShareLinkService, useValue: { cipherCanBeShared$: () => of(false) } },
+        {
+          provide: ArchiveUpgradeNudgeNavigationService,
+          useValue: mock<ArchiveUpgradeNudgeNavigationService>(),
+        },
       ],
     }).compileComponents();
 
