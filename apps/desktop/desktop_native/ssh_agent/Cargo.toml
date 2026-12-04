@@ -17,12 +17,10 @@ rsa = "=0.10.0"
 secure_memory = { path = "../secure_memory" }
 sha2 = "=0.11.0"
 signature = "=3.0.0"
-# ssh-key, and its ssh-encoding/ssh-cipher dependencies, are redirected to upstream master by
-# `[patch.crates-io]` in the workspace manifest, for the `unstable-mldsa-eddsa` composite key type.
-ssh-key = { version = "=0.7.0-rc.12", features = [
+ssh-key = { version = "=0.7.0-rc.13", features = [
     "encryption",
     "ed25519",
-    "unstable-mldsa-eddsa",
+    "mldsa44-ed25519",
     "p256",
     "p384",
     "p521",

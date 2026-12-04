@@ -4635,8 +4635,9 @@ dependencies = [
 
 [[package]]
 name = "ssh-cipher"
-version = "0.4.0-pre"
-source = "git+https://github.com/RustCrypto/SSH.git?rev=2849e3bdef210432fb3028365c9e452735c4518b#2849e3bdef210432fb3028365c9e452735c4518b"
+version = "0.4.0-rc.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10ea83b52338eaa0a55ee94b6bbb09d37c578f2d81879b4e9a80f759e11d415e"
 dependencies = [
  "aead",
  "aes 0.9.3",
@@ -4652,8 +4653,9 @@ dependencies = [
 
 [[package]]
 name = "ssh-encoding"
-version = "0.4.0-rc.0"
-source = "git+https://github.com/RustCrypto/SSH.git?rev=2849e3bdef210432fb3028365c9e452735c4518b#2849e3bdef210432fb3028365c9e452735c4518b"
+version = "0.4.0-rc.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eba1ca56f98e11d505435cff13941addebb68aa2a324e74cb17101897bc4db6e"
 dependencies = [
  "base64ct",
  "crypto-bigint",
@@ -4665,8 +4667,9 @@ dependencies = [
 
 [[package]]
 name = "ssh-key"
-version = "0.7.0-rc.12"
-source = "git+https://github.com/RustCrypto/SSH.git?rev=2849e3bdef210432fb3028365c9e452735c4518b#2849e3bdef210432fb3028365c9e452735c4518b"
+version = "0.7.0-rc.13"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ab2552014ed24ac5428e40ff546eb8eab78bd5107899295de1811fde40823da"
 dependencies = [
  "bcrypt-pbkdf",
  "ctutils",
@@ -4800,7 +4803,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0136791f7c95b1f6dd99f9cc786b91bb81c3800b639b3478e561ddb7be95e5f1"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

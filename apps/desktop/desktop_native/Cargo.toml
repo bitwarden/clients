@@ -108,15 +108,3 @@ cargo-sort = { version = "2.0.2", locked = true }
 cargo-udeps = { version = "0.1.57", locked = true }
 cargo-llvm-cov = { version = "0.6.16", locked = true }
 cargo-xwin = { version = "0.23.0", locked = true }
-
-# TEMPORARY: the RustCrypto SSH crates come from upstream master, which adds the
-# `ssh-mldsa44-ed25519` composite key type (https://github.com/RustCrypto/SSH/pull/583) but is
-# not published yet. Remove this section and move ssh_agent back to crates.io releases once it
-# is.
-#
-# All three crates must come from the same revision: it changes `Decode::decode` to take
-# `&mut Decoder<impl Reader>` instead of `&mut impl Reader`.
-[patch.crates-io]
-ssh-cipher = { git = "https://github.com/RustCrypto/SSH.git", rev = "2849e3bdef210432fb3028365c9e452735c4518b" }
-ssh-encoding = { git = "https://github.com/RustCrypto/SSH.git", rev = "2849e3bdef210432fb3028365c9e452735c4518b" }
-ssh-key = { git = "https://github.com/RustCrypto/SSH.git", rev = "2849e3bdef210432fb3028365c9e452735c4518b" }
