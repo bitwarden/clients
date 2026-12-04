@@ -1,11 +1,12 @@
 import { OverlayContainer } from "@angular/cdk/overlay";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -42,9 +43,11 @@ describe("VaultCipherRowComponent", () => {
   let fixture: ComponentFixture<VaultCipherRowComponent<CipherViewLike>>;
   let overlayContainer: OverlayContainer;
   let showQuickCopyActions$: BehaviorSubject<boolean>;
+  let upgradePathsFlag: boolean;
 
   beforeEach(async () => {
     showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
+    upgradePathsFlag = false;
 
     await TestBed.configureTestingModule({
       imports: [VaultCipherRowComponent],
@@ -62,7 +65,13 @@ describe("VaultCipherRowComponent", () => {
         },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(true)) },
+          useValue: {
+            getFeatureFlag$: jest
+              .fn()
+              .mockImplementation((flag: FeatureFlag) =>
+                of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : true),
+              ),
+          },
         },
         {
           provide: EnvironmentService,
@@ -161,6 +170,58 @@ describe("VaultCipherRowComponent", () => {
 
       const content = openOptionsMenuAndGetContent();
       expect(content).not.toContain("appcopyfield");
+    });
+  });
+
+  describe("archive upgrade", () => {
+    let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+    let emitted: jest.SpyInstance;
+
+    const render = () => {
+      fixture = TestBed.createComponent(VaultCipherRowComponent);
+      fixture.componentRef.setInput("cipher", createLoginCipher());
+      fixture.componentRef.setInput("disabled", false);
+      fixture.componentRef.setInput("userCanArchive", false);
+      emitted = jest.spyOn(fixture.componentInstance["onEvent"], "emit");
+    };
+
+    const clickArchiveUpgrade = () => {
+      openOptionsMenuAndGetContent();
+      const archiveUpgrade = Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLButtonElement>("button"),
+      ).find((button) => button.querySelector("app-premium-badge"));
+      expect(archiveUpgrade).toBeTruthy();
+
+      archiveUpgrade!.click();
+    };
+
+    beforeEach(() => {
+      Object.assign(TestBed.inject(AccountService), { activeAccount$: of(null) });
+      premiumUpgradePromptService = TestBed.inject(
+        PremiumUpgradePromptService,
+      ) as MockProxy<PremiumUpgradePromptService>;
+    });
+
+    it("prompts from the badge with feature-based upgrade paths off", () => {
+      render();
+
+      clickArchiveUpgrade();
+
+      expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+      expect(emitted).not.toHaveBeenCalled();
+    });
+
+    it("emits archive for the vault's archive gate with feature-based upgrade paths on", () => {
+      upgradePathsFlag = true;
+      render();
+
+      clickArchiveUpgrade();
+
+      expect(emitted).toHaveBeenCalledWith({
+        type: "archive",
+        items: [fixture.componentInstance["cipher"]()],
+      });
+      expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
     });
   });
 

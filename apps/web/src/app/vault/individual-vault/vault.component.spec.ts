@@ -32,6 +32,7 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { BroadcasterService } from "@bitwarden/common/platform/abstractions/broadcaster.service";
@@ -40,7 +41,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
@@ -59,7 +59,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { DialogRef, DialogService, ScrollLayoutService, ToastService } from "@bitwarden/components";
 import { MessageListener } from "@bitwarden/messaging";
-import { GlobalStateProvider } from "@bitwarden/state";
+import { StateProvider, GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import {
   ASSIGN_COLLECTIONS_DIALOG,
@@ -206,6 +206,7 @@ describe("VaultComponent", () => {
         { provide: BillingApiServiceAbstraction, useValue: mock<BillingApiServiceAbstraction>() },
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
         { provide: SyncService, useValue: mock<SyncService>() },
         {
           provide: ConfigService,
