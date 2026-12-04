@@ -261,7 +261,7 @@ export class KeeperDirectImporter extends BaseImporter {
     try {
       keyView = import_ssh_key(keyPair.privateKey, passphrase);
     } catch {
-      this.logService.warning(`Unable to import SSH key (title: ${record.title})`);
+      this.logService.warning(`Unable to import SSH key (id: ${record.id})`);
       return false;
     }
     if (!keyView) {
