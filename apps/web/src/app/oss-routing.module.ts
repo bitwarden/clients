@@ -59,13 +59,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/components";
 import { canActivateImportType, IMPORT_DESTINATION_ROUTE_PATH } from "@bitwarden/importer-ui";
 import { LockComponent, RemovePasswordComponent } from "@bitwarden/key-management-ui";
-import {
-  FOLDER_ID_PARAM,
-  FOLDERS_ROUTE,
-  vaultFilterRestoreGuard,
-  vaultScopeGuard,
-  type VaultScopeRouteData,
-} from "@bitwarden/vault";
+import { FOLDER_ID_PARAM, FOLDERS_ROUTE, vaultScopeGuard } from "@bitwarden/vault";
 import { premiumInterestRedirectGuard } from "@bitwarden/web-vault/app/vault/guards/premium-interest-redirect/premium-interest-redirect.guard";
 
 import { flagEnabled, Flags } from "../utils/flags";
@@ -746,10 +740,8 @@ const routes: Routes = [
         canActivate: [
           canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
           vaultScopeGuard,
-          vaultFilterRestoreGuard,
         ],
-        data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
-          VaultScopeRouteData,
+        data: { titleId: "vaults" } satisfies RouteDataProperties,
       },
       {
         path: "sm-landing",

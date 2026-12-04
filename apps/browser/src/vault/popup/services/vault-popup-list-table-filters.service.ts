@@ -10,7 +10,6 @@ import {
   shareReplay,
   startWith,
   switchMap,
-  take,
 } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
@@ -43,24 +42,19 @@ import {
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { getNestedFolderTree } from "@bitwarden/common/vault/utils/folder-utils";
 import { ChipFilterOption, getAvatarDefaultColor } from "@bitwarden/components";
-import {
-  StateProvider,
-  UserKeyDefinition,
-  VAULT_TABLE_FILTERS_DISK,
-  VAULT_TABLE_FILTERS_MEMORY,
-} from "@bitwarden/state";
+import { StateProvider, UserKeyDefinition, VAULT_TABLE_FILTERS_DISK } from "@bitwarden/state";
 import {
   ALL_ITEMS_SCOPE,
   idString,
   MY_VAULT,
-  NO_FOLDER,
   orgIconTile,
   personalIconTile,
   scopeKey,
   type VaultScope,
 } from "@bitwarden/vault";
 
-interface CachedTableFilterState {
+/** The chip selection the table reports, in its own ids. */
+export interface TableFilterSelection {
   organizationIds?: string[];
   collectionIds?: string[];
   folderIds?: string[];
@@ -68,20 +62,6 @@ interface CachedTableFilterState {
   /** Selected option IDs of each contributed chip (`VAULT_ITEM_FILTER`), keyed by its `key`. */
   contributedFilterIds?: Record<string, string[]>;
 }
-
-/**
- * Each vault's chip selection for a user, keyed by {@link scopeKey}. Stored per user so that
- * switching accounts brings back that user's filters, which the popup view cache can't do — the
- * background clears it on every account switch. Cleared on lock and logout.
- */
-const VAULT_TABLE_FILTERS = UserKeyDefinition.record<CachedTableFilterState>(
-  VAULT_TABLE_FILTERS_DISK,
-  "tableFiltersByScope",
-  {
-    deserializer: (v) => v,
-    clearOn: ["lock", "logout"],
-  },
-);
 
 /** The `:vaultId` route segment of the vault a user last selected, or `null` for All items. */
 const VAULT_SELECTED_SCOPE = new UserKeyDefinition<string | null>(
@@ -97,19 +77,6 @@ const VAULT_SELECTED_SCOPE = new UserKeyDefinition<string | null>(
 const VAULT_SELECTED_COLLECTION = new UserKeyDefinition<string | null>(
   VAULT_TABLE_FILTERS_DISK,
   "selectedScopeCollection",
-  {
-    deserializer: (v) => v,
-    clearOn: ["lock", "logout"],
-  },
-);
-
-/**
- * Each vault's search text for a user, keyed by {@link scopeKey}. Search terms can name sites and
- * accounts.
- */
-const VAULT_SEARCH_TEXT = UserKeyDefinition.record<string>(
-  VAULT_TABLE_FILTERS_MEMORY,
-  "searchTextByScope",
   {
     deserializer: (v) => v,
     clearOn: ["lock", "logout"],
@@ -153,63 +120,19 @@ export class VaultPopupListTableFiltersService {
     );
   }
 
-  private readonly userFilters = toSignal(
-    this.userState$(VAULT_TABLE_FILTERS).pipe(map((filtersByScope) => filtersByScope ?? {})),
-    { initialValue: {} as Record<string, CachedTableFilterState> },
-  );
-
-  private readonly userSearchText = toSignal(
-    this.userState$(VAULT_SEARCH_TEXT).pipe(map((searchText) => searchText ?? {})),
-    { initialValue: {} as Record<string, string> },
-  );
-
-  /**
-   * The search the user last typed in this popup.
-   */
-  private readonly typedSearchText = signal<{ userId: UserId; key: string; text: string } | null>(
-    null,
-  );
-
-  /** The search text for the active user's vault in view. */
-  readonly searchText = computed(() => {
-    const key = this.activeScopeKey();
-    const typed = this.typedSearchText();
-    return typed?.userId === this.activeUserId() && typed?.key === key
-      ? typed.text
-      : (this.userSearchText()[key] ?? "");
-  });
-
-  /** Sets the search text for the active user's vault in view. */
-  async setSearchText(text: string): Promise<void> {
-    const userId = this.activeUserId();
-    if (userId == null) {
-      return;
-    }
-
-    const key = this.activeScopeKey();
-    const typed = { userId, key, text };
-    this.typedSearchText.set(typed);
-    try {
-      await this.stateProvider
-        .getUser(userId, VAULT_SEARCH_TEXT)
-        .update((searchText) => ({ ...searchText, [key]: text }));
-    } catch (error) {
-      // The text never reached storage, so fall back to what is stored.
-      if (this.typedSearchText() === typed) {
-        this.typedSearchText.set(null);
-      }
-      throw error;
-    }
-  }
-
   /** The {@link scopeKey} of the vault in view, which every read and write below targets. */
   private readonly activeScopeKey = signal(scopeKey(ALL_ITEMS_SCOPE));
 
-  /** The {@link scopeKey} of the vault in view, for other per-vault state such as search text. */
+  /** The {@link scopeKey} of the vault in view. The table stores its state under it. */
   readonly scopeKey = this.activeScopeKey.asReadonly();
 
-  /** The chip selection for the active user's vault in view. */
-  readonly cachedFilters = computed(() => this.userFilters()[this.activeScopeKey()] ?? {});
+  private readonly _filterSelection = signal<TableFilterSelection>({});
+
+  /**
+   * The table's current chip selection. The table owns and remembers it; this is a live copy for
+   * the rest of the page — the new-item button, the autofill section.
+   */
+  readonly filterSelection = this._filterSelection.asReadonly();
 
   /**
    * Whether the toolbar's filter dialog is open. Root-scoped because the view cache seeds from its
@@ -268,7 +191,7 @@ export class VaultPopupListTableFiltersService {
 
   /** Whether any chip filter is currently selected. */
   readonly hasFilterApplied = computed(() => {
-    const filters = this.cachedFilters();
+    const filters = this.filterSelection();
     return !!(
       filters.organizationIds?.length ||
       filters.collectionIds?.length ||
@@ -307,7 +230,7 @@ export class VaultPopupListTableFiltersService {
    */
   readonly selectedFilters$ = toObservable(
     computed(() => {
-      const filters = this.cachedFilters();
+      const filters = this.filterSelection();
       return {
         cipherType: filters.cipherType ?? null,
         organization: filters.organizationIds ?? [],
@@ -318,8 +241,9 @@ export class VaultPopupListTableFiltersService {
   );
 
   /**
-   * Points the cached selection at the vault in view. Call before the table restores, so it seeds
-   * from this vault's entry rather than the previous one's. A `null` scope keys as All items.
+   * Names the vault in view, which the table stores its state under. Call before the table
+   * mounts, so it restores this vault's entry rather than the previous one's. A `null` scope keys
+   * as All items.
    */
   setScope(scope: VaultScope | null): void {
     this.activeScopeKey.set(scopeKey(scope ?? ALL_ITEMS_SCOPE));
@@ -339,112 +263,21 @@ export class VaultPopupListTableFiltersService {
     ),
   );
 
-  /**
-   * Persists the current chip selection to the active user's state, under the vault in view.
-   * Call this whenever the table's `filterValues` signal emits a new value.
-   */
-  saveFilters(values: {
+  /** Records the table's chip selection as it changes. */
+  setFilterSelection(values: {
     cipherType?: CipherType | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
     contributed?: Record<string, string[]>;
   }): void {
-    const userId = this.activeUserId();
-    if (userId == null) {
-      return;
-    }
-
-    // Both resolved now rather than in the update, which lands after a later switch could move them.
-    const key = this.activeScopeKey();
-    void this.stateProvider.getUser(userId, VAULT_TABLE_FILTERS).update((filtersByScope) => ({
-      ...filtersByScope,
-      [key]: {
-        organizationIds: values.organization ?? [],
-        collectionIds: values.collection ?? [],
-        folderIds: values.folder ?? [],
-        cipherType: values.cipherType ?? null,
-        contributedFilterIds: values.contributed ?? {},
-      },
-    }));
-  }
-
-  /**
-   * Resolves the vault in view's cached filter state back to chip-selectable ids, emitting once.
-   *
-   * Call this after the table's filter chips are registered to seed them from the
-   * previously-persisted state. The observable takes the first emission of
-   * `organizations$`, `collections$`, and the active user's folder views, drops any cached id
-   * that no longer names a real option (e.g. a deleted folder), and completes.
-   */
-  restoreFilters$(): Observable<{
-    cipherType?: CipherType | null;
-    organization?: string[];
-    collection?: string[];
-    folder?: string[];
-    contributed?: Record<string, string[]>;
-  }> {
-    return combineLatest([
-      this.organizations$,
-      this.collections$,
-      this.activeUserId$.pipe(switchMap((userId) => this.folderService.folderViews$(userId))),
-      // Not `userState$`, which starts empty: the first emission here is the stored state.
-      this.activeUserId$.pipe(
-        switchMap((userId) => this.stateProvider.getUser(userId, VAULT_TABLE_FILTERS).state$),
-      ),
-    ]).pipe(
-      take(1),
-      map(([orgOptions, collectionOptions, folderViews, filtersByScope]) => {
-        const state = filtersByScope?.[this.activeScopeKey()] ?? {};
-        const result: {
-          cipherType?: CipherType | null;
-          organization?: string[];
-          collection?: string[];
-          folder?: string[];
-          contributed?: Record<string, string[]>;
-        } = {};
-
-        if (state.organizationIds?.length) {
-          const validIds = new Set(orgOptions.map((o) => idString(o.value?.id)));
-          const organization = state.organizationIds.filter((id) => validIds.has(id));
-          if (organization.length) {
-            result.organization = organization;
-          }
-        }
-
-        if (state.collectionIds?.length) {
-          const flatCollections = collectionOptions.flatMap((c) => this.flattenOptions(c));
-          const validIds = new Set(flatCollections.map((c) => idString(c.value?.id)));
-          const collection = state.collectionIds.filter((id) => validIds.has(id));
-          if (collection.length) {
-            result.collection = collection;
-          }
-        }
-
-        if (state.folderIds?.length) {
-          const validIds = new Set(folderViews.map((f) => f.id || NO_FOLDER));
-          const folder = state.folderIds.filter((id) => validIds.has(id));
-          if (folder.length) {
-            result.folder = folder;
-          }
-        }
-
-        if (state.cipherType != null) {
-          result.cipherType = state.cipherType;
-        }
-
-        // Not validated here: the service does not know the options, and the table passes every
-        // row for an ID the provider does not offer.
-        const contributed = Object.entries(state.contributedFilterIds ?? {}).filter(
-          ([, ids]) => ids.length,
-        );
-        if (contributed.length) {
-          result.contributed = Object.fromEntries(contributed);
-        }
-
-        return result;
-      }),
-    );
+    this._filterSelection.set({
+      organizationIds: values.organization ?? [],
+      collectionIds: values.collection ?? [],
+      folderIds: values.folder ?? [],
+      cipherType: values.cipherType ?? null,
+      contributedFilterIds: values.contributed ?? {},
+    });
   }
 
   /**

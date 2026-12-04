@@ -61,9 +61,7 @@ import {
   organizationVaultGuard,
   SHARED_FOLDERS_ROUTE,
   vaultFilterLegacyRedirectGuard,
-  vaultFilterRestoreGuard,
   vaultScopeGuard,
-  type VaultScopeRouteData,
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../auth/components/account-switcher/account-switcher-v2.component";
@@ -493,8 +491,6 @@ export const routes: Routes = [
             },
             flaggedRouteOptions: {
               path: "",
-              canActivate: [vaultFilterRestoreGuard],
-              data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
             },
           }),
           {
@@ -503,9 +499,7 @@ export const routes: Routes = [
             canActivate: [
               canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
               vaultScopeGuard,
-              vaultFilterRestoreGuard,
             ],
-            data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
           // An organization's "My items" collection. A page of the vault rather than one of its
           // shared folders, so it sits alongside the list rather than under it — see
@@ -516,10 +510,8 @@ export const routes: Routes = [
             canActivate: [
               canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
               vaultScopeGuard,
-              vaultFilterRestoreGuard,
             ],
-            data: { ...MY_ITEMS_ROUTE_DATA, vaultFilterScope: true } satisfies RouteDataProperties &
-              VaultScopeRouteData,
+            data: MY_ITEMS_ROUTE_DATA satisfies RouteDataProperties,
           },
           // An organization vault's shared folders.
           {
@@ -540,9 +532,7 @@ export const routes: Routes = [
             canActivate: [
               canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
               vaultScopeGuard,
-              vaultFilterRestoreGuard,
             ],
-            data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
         ],
       },
@@ -559,9 +549,7 @@ export const routes: Routes = [
         canActivate: [
           canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
           vaultScopeGuard,
-          vaultFilterRestoreGuard,
         ],
-        data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
       },
       {
         path: "send",

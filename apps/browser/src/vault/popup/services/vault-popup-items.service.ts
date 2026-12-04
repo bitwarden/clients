@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, NgZone } from "@angular/core";
+import { computed, inject, Injectable, NgZone, signal } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
   combineLatest,
@@ -73,14 +73,15 @@ export class VaultPopupItemsService {
     },
   );
 
+  /** The VFO1 search text, as the vault table applies it — the table's search box remembers it. */
+  private readonly scopedSearchText = signal("");
+
   /**
-   * The search text in view. With VFO1 it is the active user's per-vault search text, otherwise
-   * the legacy view-cached text.
+   * The search text in view. With VFO1 it is what the vault table applied, otherwise the legacy
+   * view-cached text.
    */
   readonly searchText = computed(() =>
-    this.vfo1Enabled()
-      ? this.vaultPopupListTableFiltersService.searchText()
-      : this.cachedSearchText(),
+    this.vfo1Enabled() ? this.scopedSearchText() : this.cachedSearchText(),
   );
 
   readonly searchText$ = toObservable(this.searchText);
@@ -399,12 +400,12 @@ export class VaultPopupItemsService {
     private configService: ConfigService,
     private vaultPopupListTableFiltersService: VaultPopupListTableFiltersService,
   ) {
-    // Switching the active account must always clear the legacy search text. This service is
+    // Switching the active account must always clear the search text. This service is
     // `providedIn: "root"` and lives through the switch, so manual clearing is necessary.
-    // The VFO1 search text is stored per user, so it needs no clearing.
-    this.activeUserId$
-      .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
-      .subscribe(() => this.cachedSearchText.set(""));
+    this.activeUserId$.pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed()).subscribe(() => {
+      this.cachedSearchText.set("");
+      this.scopedSearchText.set("");
+    });
   }
 
   /** Sets the legacy search text, which is held in the popup view cache. */
@@ -412,9 +413,9 @@ export class VaultPopupItemsService {
     this.cachedSearchText.set(newSearchText);
   }
 
-  /** Sets the search text for the vault in view, stored per user and vault (VFO1). */
+  /** Sets the search text for the vault in view (VFO1). The table remembers it per vault. */
   applyScopedFilter(newSearchText: string) {
-    void this.vaultPopupListTableFiltersService.setSearchText(newSearchText);
+    this.scopedSearchText.set(newSearchText);
   }
 
   /**

@@ -275,7 +275,7 @@ export class VaultComponent implements OnInit, OnDestroy {
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
 
-  protected popupListFiltersValues = this.vaultPopupListTableFiltersService.cachedFilters;
+  protected popupListFiltersValues = this.vaultPopupListTableFiltersService.filterSelection;
 
   protected organizations$ = this.activeUserId$.pipe(
     switchMap((userId) => this.organizationService.memberOrganizations$(userId)),

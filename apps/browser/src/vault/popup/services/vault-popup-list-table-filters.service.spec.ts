@@ -27,12 +27,10 @@ import {
   RestrictedItemTypesService,
 } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { StateProvider } from "@bitwarden/state";
-import { ALL_ITEMS_SCOPE, VaultScopeType } from "@bitwarden/vault";
 
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
 const USER_ID = "userId" as UserId;
-const OTHER_USER_ID = "otherUserId" as UserId;
 
 const restricted$ = new BehaviorSubject<RestrictedCipherType[]>([]);
 const featureFlag$ = new BehaviorSubject<boolean>(false);
@@ -187,209 +185,46 @@ describe("VaultPopupListTableFiltersService — cipherTypes$", () => {
     const types = await firstValueFrom(service.cipherTypes$);
     expect(types.map((t) => t.value)).toContain(CipherType.BankAccount);
   });
-
-  describe("contributed filter selection", () => {
-    /** Saves land in state asynchronously, so let them settle before reading back. */
-    const save = async (
-      values: Parameters<VaultPopupListTableFiltersService["saveFilters"]>[0],
-    ) => {
-      service.saveFilters(values);
-      await new Promise((resolve) => setTimeout(resolve));
-    };
-
-    it("persists the selection under the filter's key and reports a filter applied", async () => {
-      await save({ contributed: { status: ["pending", "ready"] } });
-
-      expect(service.cachedFilters().contributedFilterIds).toEqual({
-        status: ["pending", "ready"],
-      });
-      expect(service.hasFilterApplied()).toBe(true);
-    });
-
-    it("reports no filter once the selection is cleared", async () => {
-      await save({ contributed: { status: ["pending"] } });
-      await save({ contributed: { status: [] } });
-
-      expect(service.hasFilterApplied()).toBe(false);
-    });
-
-    it("restores the selection under the filter's key", async () => {
-      await save({ contributed: { status: ["pending"] }, cipherType: CipherType.Login });
-
-      expect(await firstValueFrom(service.restoreFilters$())).toMatchObject({
-        contributed: { status: ["pending"] },
-        cipherType: CipherType.Login,
-      });
-    });
-
-    it("restores nothing for an empty selection", async () => {
-      await save({ contributed: { status: [] } });
-
-      expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("contributed");
-    });
-  });
 });
 
 describe("VaultPopupListTableFiltersService — per-vault filters", () => {
   const ORG_A = "6b0a3a9c-0b5e-4d8d-9a43-1f0c5e0e7a11" as OrganizationId;
-  const ORG_B = "0f6f1a2e-7c3d-4b9a-8e21-5d4c3b2a1f00" as OrganizationId;
-  const orgA = { type: VaultScopeType.Organization, organizationId: ORG_A } as const;
-  const orgB = { type: VaultScopeType.Organization, organizationId: ORG_B } as const;
-  const myVault = { type: VaultScopeType.MyVault } as const;
 
   let service: VaultPopupListTableFiltersService;
 
-  /** Saves land in state asynchronously, so let them settle before reading back. */
-  const save = async (values: Parameters<VaultPopupListTableFiltersService["saveFilters"]>[0]) => {
-    service.saveFilters(values);
-    await new Promise((resolve) => setTimeout(resolve));
-  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
 
   beforeEach(() => {
     service = setUpService();
   });
 
-  it("starts each vault with an empty selection", async () => {
-    service.setScope(orgA);
-    await save({ cipherType: CipherType.Card, folder: ["folder-1"] });
-
-    service.setScope(orgB);
-
-    expect(service.cachedFilters()).toEqual({});
+  it("starts with an empty selection", () => {
+    expect(service.filterSelection()).toEqual({});
     expect(service.hasFilterApplied()).toBe(false);
   });
 
-  it("restores a vault's own selection, including its type, on switching back", async () => {
-    service.setScope(orgA);
-    await save({ cipherType: CipherType.Card, folder: ["folder-1"] });
-    service.setScope(orgB);
-    await save({ cipherType: CipherType.Login });
+  it("reports the selection the table set, including a contributed chip's", () => {
+    service.setFilterSelection({
+      cipherType: CipherType.Login,
+      folder: ["folder-1"],
+      contributed: { phished: ["pending"] },
+    });
 
-    service.setScope(orgA);
-
-    expect(service.cachedFilters()).toEqual({
+    expect(service.filterSelection()).toEqual({
       organizationIds: [],
       collectionIds: [],
       folderIds: ["folder-1"],
-      cipherType: CipherType.Card,
-      contributedFilterIds: {},
+      cipherType: CipherType.Login,
+      contributedFilterIds: { phished: ["pending"] },
     });
     expect(service.hasFilterApplied()).toBe(true);
   });
 
-  it("keys All items, My vault, and an organization apart", async () => {
-    service.setScope(ALL_ITEMS_SCOPE);
-    await save({ cipherType: CipherType.Login });
-    service.setScope(myVault);
-    await save({ cipherType: CipherType.Card });
-    service.setScope(orgA);
-    await save({ cipherType: CipherType.Identity });
+  it("reports no filter once the selection is cleared", () => {
+    service.setFilterSelection({ cipherType: CipherType.Login });
+    service.setFilterSelection({});
 
-    service.setScope(ALL_ITEMS_SCOPE);
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
-    service.setScope(myVault);
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
-    service.setScope(orgA);
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Identity);
-  });
-
-  it("keys a null scope as All items", async () => {
-    service.setScope(ALL_ITEMS_SCOPE);
-    await save({ cipherType: CipherType.Login });
-    service.setScope(orgA);
-
-    service.setScope(null);
-
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
-  });
-
-  it("restores the vault in view's selection, dropping folders that no longer exist", async () => {
-    folderViews$.next([{ id: "folder-1" } as FolderView]);
-    service.setScope(orgA);
-    await save({ cipherType: CipherType.Card, folder: ["folder-1", "deleted-folder"] });
-    service.setScope(orgB);
-    await save({ cipherType: CipherType.Login });
-
-    service.setScope(orgA);
-    const restored = await firstValueFrom(service.restoreFilters$());
-
-    expect(restored).toEqual({ cipherType: CipherType.Card, folder: ["folder-1"] });
-  });
-
-  it("restores each user's own selections when the active account changes", async () => {
-    service.setScope(orgA);
-    await save({ cipherType: CipherType.Card });
-
-    await accountService.switchAccount(OTHER_USER_ID);
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(service.cachedFilters()).toEqual({});
-    await save({ cipherType: CipherType.Login });
-
-    await accountService.switchAccount(USER_ID);
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
-    await accountService.switchAccount(OTHER_USER_ID);
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
-  });
-
-  it("doesn't read user state when no account is active", async () => {
-    const getUser = jest.spyOn(stateProvider, "getUser");
-
-    accountService.activeAccountSubject.next(null);
-    await new Promise((resolve) => setTimeout(resolve));
-
-    expect(getUser).not.toHaveBeenCalledWith(undefined, expect.anything());
-    expect(getUser).not.toHaveBeenCalledWith(null, expect.anything());
-    expect(service.cachedFilters()).toEqual({});
-  });
-
-  const settle = () => new Promise((resolve) => setTimeout(resolve));
-
-  it("starts a vault with no search text of its own", async () => {
-    service.setScope(orgA);
-    await service.setSearchText("github");
-
-    service.setScope(orgB);
-
-    expect(service.searchText()).toBe("");
-  });
-
-  it("restores a vault's own search text when switching back", async () => {
-    service.setScope(orgA);
-    await service.setSearchText("github");
-    service.setScope(myVault);
-    await service.setSearchText("bank");
-
-    service.setScope(orgA);
-
-    expect(service.searchText()).toBe("github");
-  });
-
-  it("shows a search as typed before it has been stored", async () => {
-    const stored = service.setSearchText("git");
-
-    expect(service.searchText()).toBe("git");
-    await stored;
-    expect(service.searchText()).toBe("git");
-  });
-
-  it("restores each user's own search text and selected vault when the active account changes", async () => {
-    await service.setSearchText("github");
-    await service.setCachedVaultScopeId(ORG_A);
-
-    await accountService.switchAccount(OTHER_USER_ID);
-    await settle();
-    expect(service.searchText()).toBe("");
-    expect(service.cachedVaultScopeId()).toBeNull();
-    await service.setSearchText("bank");
-    await service.setCachedVaultScopeId(ORG_B);
-
-    await accountService.switchAccount(USER_ID);
-    await settle();
-    expect(service.searchText()).toBe("github");
-    expect(service.cachedVaultScopeId()).toBe(ORG_A);
-    expect(await service.storedVaultScopeId()).toBe(ORG_A);
+    expect(service.hasFilterApplied()).toBe(false);
   });
 
   it("stores All items as a selected vault of null", async () => {

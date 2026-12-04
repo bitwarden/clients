@@ -80,7 +80,11 @@ export class StorybookActiveUserState<T> implements ActiveUserState<T> {
     configureState: (state: T | null, dependency: TCombine) => T | null,
     options?: Partial<StateUpdateOptions<T, TCombine>>,
   ): Promise<[UserId, T | null]> {
-    const newState = configureState(this._state$.value, null as TCombine);
+    const current = this._state$.value;
+    if (options?.shouldUpdate && !options.shouldUpdate(current as T, null as TCombine)) {
+      return [STORYBOOK_USER_ID, current];
+    }
+    const newState = configureState(current, null as TCombine);
     this._state$.next(newState);
     return [STORYBOOK_USER_ID, newState];
   }
@@ -124,8 +128,15 @@ export class StorybookStateProvider implements StateProvider {
     throw new Error("StorybookStateProvider: setUserState is not implemented.");
   }
 
-  getUser<T>(): SingleUserState<T> {
-    throw new Error("StorybookStateProvider: getUser is not implemented.");
+  /** A view of the same store as {@link getActive} — Storybook has one user. */
+  getUser<T>(_userId: UserId, userKeyDefinition: UserKeyDefinition<T>): SingleUserState<T> {
+    const active = this.getActive(userKeyDefinition);
+    return {
+      userId: STORYBOOK_USER_ID,
+      state$: active.state$,
+      combinedState$: active.combinedState$,
+      update: async (configureState, options) => (await active.update(configureState, options))[1],
+    };
   }
 
   getGlobal<T>(): GlobalState<T> {
