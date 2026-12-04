@@ -44,6 +44,15 @@ import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
+import {
+  NO_REGEX_MATCHES,
+  BoundedRegexMatcher,
+} from "@bitwarden/common/vault/utils/bounded-regex-matcher";
+import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import {
+  fieldNameRegexPattern,
+  normalizedFieldName,
+} from "@bitwarden/common/vault/utils/field-name-regex";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { ScriptInjectorService } from "../../platform/services/abstractions/script-injector.service";
@@ -80,6 +89,29 @@ import {
   IdentityAutoFillConstants,
   SshKeyAutoFillConstants,
 } from "./autofill-constants";
+
+/** Properties that custom field names are matched against, in priority order. */
+const FIELD_MATCH_PROPERTIES = [
+  "htmlID",
+  "htmlName",
+  "label-left",
+  "label-right",
+  "label-tag",
+  "label-aria",
+  "placeholder",
+] as const;
+
+/** How a custom field name, after any property prefix, is compared with a field's value. */
+const FieldMatchStrategy = Object.freeze({
+  Csv: "csv",
+  Regex: "regex",
+  Text: "text",
+} as const);
+
+type FieldMatcher =
+  | { strategy: typeof FieldMatchStrategy.Csv; values: string[] }
+  | { strategy: typeof FieldMatchStrategy.Regex; pattern: string }
+  | { strategy: typeof FieldMatchStrategy.Text; text: string };
 
 /**
  * A Login cipher stores a single `login.username` that represents whatever the
@@ -681,9 +713,11 @@ export default class AutofillService implements AutofillServiceInterface {
 
       fields.forEach((f) => {
         if (f.name != null && AutofillService.hasValue(f.name)) {
-          fieldNames.push(f.name.toLowerCase());
+          fieldNames.push(normalizedFieldName(f.name));
         }
       });
+
+      const regexMatcher = await this.getFieldNameRegexMatcher(fieldNames, pageDetails.fields);
 
       pageDetails.fields.forEach((field) => {
         const fieldOpid = field.opid;
@@ -703,7 +737,7 @@ export default class AutofillService implements AutofillServiceInterface {
           return;
         }
 
-        const matchingIndex = this.findMatchingFieldIndex(field, fieldNames);
+        const matchingIndex = this.findMatchingFieldIndex(field, fieldNames, regexMatcher);
         if (matchingIndex > -1) {
           const matchingField: FieldView = fields[matchingIndex];
           let val: string;
@@ -1593,15 +1627,12 @@ export default class AutofillService implements AutofillServiceInterface {
     // Check the pageUrl against cipher URIs using the configured match detection.
     // Remember: if we are in this function, the tabUrl already matches a saved URI for the login.
     // We need to verify the pageUrl also matches.
-    const equivalentDomains = await firstValueFrom(
-      this.domainSettingsService.getUrlEquivalentDomains(pageUrl),
-    );
-    const matchesUri = options.cipher.login.matchesUri(
+    const matches = await this.cipherService.filterCiphersMatchingUrl(
+      [options.cipher],
       pageUrl,
-      equivalentDomains,
       options.defaultUriMatch,
     );
-    return !matchesUri;
+    return matches.length === 0;
   }
 
   /**
@@ -1642,10 +1673,19 @@ export default class AutofillService implements AutofillServiceInterface {
       this.domainSettingsService.getUrlEquivalentDomains(securePageUrl.href),
     );
 
+    const usesRegex =
+      CipherViewLikeUtils.getRegexUriPatterns(options.cipher, options.defaultUriMatch).length > 0;
+    const regexMatcher = usesRegex ? await this.cipherService.getRegexMatcher() : NO_REGEX_MATCHES;
+
     return secureUris.some(
       (loginUri) =>
         Utils.getUrl(loginUri.uri)?.hostname === parsedPageUrl.hostname ||
-        loginUri.matchesUri(securePageUrl.href, equivalentDomains, options.defaultUriMatch),
+        loginUri.matchesUri(
+          securePageUrl.href,
+          equivalentDomains,
+          regexMatcher,
+          options.defaultUriMatch,
+        ),
     );
   }
 
@@ -3057,10 +3097,12 @@ export default class AutofillService implements AutofillServiceInterface {
         totpField = f;
 
         if (
-          this.findMatchingFieldIndex(f, [
-            ...AutoFillConstants.TotpFieldNames,
-            ...AutoFillConstants.AmbiguousTotpFieldNames,
-          ]) > -1 ||
+          // Built-in field names contain no `regex=` rules.
+          this.findMatchingFieldIndex(
+            f,
+            [...AutoFillConstants.TotpFieldNames, ...AutoFillConstants.AmbiguousTotpFieldNames],
+            NO_REGEX_MATCHES,
+          ) > -1 ||
           f.autoCompleteType === "one-time-code"
         ) {
           // We found an exact match. No need to keep looking.
@@ -3077,54 +3119,69 @@ export default class AutofillService implements AutofillServiceInterface {
    * present in a list of attribute names.
    * @param {AutofillField} field
    * @param {string[]} names
+   * @param regexMatcher Evaluates names that start with "regex=".
    * @returns {number}
    * @private
    */
-  private findMatchingFieldIndex(field: AutofillField, names: string[]): number {
+  private findMatchingFieldIndex(
+    field: AutofillField,
+    names: string[],
+    regexMatcher: BoundedRegexMatcher,
+  ): number {
     for (let i = 0; i < names.length; i++) {
       if (names[i].indexOf("=") > -1) {
-        if (this.fieldPropertyIsPrefixMatch(field, "htmlID", names[i], "id")) {
+        if (this.fieldPropertyIsPrefixMatch(field, "htmlID", names[i], "id", regexMatcher)) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "htmlName", names[i], "name")) {
+        if (this.fieldPropertyIsPrefixMatch(field, "htmlName", names[i], "name", regexMatcher)) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "label-left", names[i], "label")) {
+        if (this.fieldPropertyIsPrefixMatch(field, "label-left", names[i], "label", regexMatcher)) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "label-right", names[i], "label")) {
+        if (
+          this.fieldPropertyIsPrefixMatch(field, "label-right", names[i], "label", regexMatcher)
+        ) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "label-tag", names[i], "label")) {
+        if (this.fieldPropertyIsPrefixMatch(field, "label-tag", names[i], "label", regexMatcher)) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "label-aria", names[i], "label")) {
+        if (this.fieldPropertyIsPrefixMatch(field, "label-aria", names[i], "label", regexMatcher)) {
           return i;
         }
-        if (this.fieldPropertyIsPrefixMatch(field, "placeholder", names[i], "placeholder")) {
+        if (
+          this.fieldPropertyIsPrefixMatch(
+            field,
+            "placeholder",
+            names[i],
+            "placeholder",
+            regexMatcher,
+          )
+        ) {
           return i;
         }
       }
 
-      if (this.fieldPropertyIsMatch(field, "htmlID", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "htmlID", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "htmlName", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "htmlName", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "label-left", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "label-left", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "label-right", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "label-right", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "label-tag", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "label-tag", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "label-aria", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "label-aria", names[i], regexMatcher)) {
         return i;
       }
-      if (this.fieldPropertyIsMatch(field, "placeholder", names[i])) {
+      if (this.fieldPropertyIsMatch(field, "placeholder", names[i], regexMatcher)) {
         return i;
       }
     }
@@ -3139,6 +3196,7 @@ export default class AutofillService implements AutofillServiceInterface {
    * @param {string} property
    * @param {string} name
    * @param {string} prefix
+   * @param regexMatcher Evaluates names that start with "regex=".
    * @param {string} separator
    * @returns {boolean}
    * @private
@@ -3148,60 +3206,95 @@ export default class AutofillService implements AutofillServiceInterface {
     property: string,
     name: string,
     prefix: string,
+    regexMatcher: BoundedRegexMatcher,
     separator = "=",
   ): boolean {
     if (name.indexOf(prefix + separator) === 0) {
       const sepIndex = name.indexOf(separator);
       const val = name.substring(sepIndex + 1);
-      return val != null && this.fieldPropertyIsMatch(field, property, val);
+      return val != null && this.fieldPropertyIsMatch(field, property, val, regexMatcher);
     }
     return false;
   }
 
+  /** Returns a matcher primed with each `regex=` field name against every field property value. */
+  private async getFieldNameRegexMatcher(
+    fieldNames: string[],
+    pageFields: AutofillField[],
+  ): Promise<BoundedRegexMatcher> {
+    const patterns = new Set(
+      fieldNames
+        .map((name) => fieldNameRegexPattern(name))
+        .filter((pattern): pattern is string => pattern !== undefined),
+    );
+    if (patterns.size === 0) {
+      return NO_REGEX_MATCHES;
+    }
+
+    const targets = pageFields.flatMap((field) =>
+      FIELD_MATCH_PROPERTIES.map((property) =>
+        AutofillService.normalizedFieldValue(field, property),
+      ).filter((value): value is string => value !== undefined),
+    );
+    const regexMatcher = await this.cipherService.getRegexMatcher();
+    patterns.forEach((pattern) => regexMatcher.primeTargets(pattern, targets));
+    return regexMatcher;
+  }
+
+  /** Returns the field's property value as field names are compared against it. */
+  private static normalizedFieldValue(field: any, property: string): string | undefined {
+    const value = field[property] as string;
+    if (!AutofillService.hasValue(value)) {
+      return undefined;
+    }
+    return value.trim().replace(/(?:\r\n|\r|\n)/g, "");
+  }
+
   /**
    * Identifies if a given property within a field matches the value
-   * of the passed "name" parameter. If the name starts with "regex=",
-   * the value is tested against a case-insensitive regular expression.
-   * If the name starts with "csv=", the value is treated as a
-   * comma-separated list of values to match.
+   * of the passed "name" parameter, using the strategy from `parseFieldMatcher`.
    * @param field
    * @param {string} property
    * @param {string} name
+   * @param regexMatcher Evaluates names that start with "regex=".
    * @returns {boolean}
    * @private
    */
-  private fieldPropertyIsMatch(field: any, property: string, name: string): boolean {
-    let fieldVal = field[property] as string;
-    if (!AutofillService.hasValue(fieldVal)) {
+  private fieldPropertyIsMatch(
+    field: any,
+    property: string,
+    name: string,
+    regexMatcher: BoundedRegexMatcher,
+  ): boolean {
+    const fieldVal = AutofillService.normalizedFieldValue(field, property);
+    if (fieldVal === undefined) {
       return false;
     }
 
-    fieldVal = fieldVal.trim().replace(/(?:\r\n|\r|\n)/g, "");
-    if (name.startsWith("regex=")) {
-      try {
-        const regexParts = name.split("=", 2);
-        if (regexParts.length === 2) {
-          const regex = new RegExp(regexParts[1], "i");
-          return regex.test(fieldVal);
-        }
-      } catch (e) {
-        this.logService.error(e);
-      }
-    } else if (name.startsWith("csv=")) {
-      const csvParts = name.split("=", 2);
-      if (csvParts.length === 2) {
-        const csvVals = csvParts[1].split(",");
-        for (let i = 0; i < csvVals.length; i++) {
-          const val = csvVals[i];
-          if (val != null && val.trim().toLowerCase() === fieldVal.toLowerCase()) {
-            return true;
-          }
-        }
-        return false;
-      }
+    const matcher = AutofillService.parseFieldMatcher(name);
+    switch (matcher.strategy) {
+      case FieldMatchStrategy.Regex:
+        return regexMatcher.matches(matcher.pattern, fieldVal);
+      case FieldMatchStrategy.Csv:
+        return matcher.values.includes(fieldVal.toLowerCase());
+      case FieldMatchStrategy.Text:
+        return matcher.text === fieldVal.toLowerCase();
     }
+  }
 
-    return fieldVal.toLowerCase() === name;
+  /** Parses a custom field name, after any property prefix, into how it matches a field's value. */
+  private static parseFieldMatcher(name: string): FieldMatcher {
+    if (name.startsWith("regex=")) {
+      return { strategy: FieldMatchStrategy.Regex, pattern: name.substring("regex=".length) };
+    }
+    if (name.startsWith("csv=")) {
+      const values = name.substring("csv=".length).split(",");
+      return {
+        strategy: FieldMatchStrategy.Csv,
+        values: values.map((value) => value.trim().toLowerCase()),
+      };
+    }
+    return { strategy: FieldMatchStrategy.Text, text: name.toLowerCase() };
   }
 
   /**

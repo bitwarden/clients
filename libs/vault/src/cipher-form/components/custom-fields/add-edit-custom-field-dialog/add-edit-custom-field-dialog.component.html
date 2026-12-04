@@ -18,7 +18,25 @@
     }
 
     <bit-form-field disableMargin>
-      <bit-label>{{ "fieldLabel" | i18n }}</bit-label>
+      <bit-label>
+        {{ "fieldLabel" | i18n }}
+        @if (savedRegexWarning) {
+          <ng-container ngProjectAs="[slot=end]">
+            <button
+              bitLink
+              linkType="danger"
+              type="button"
+              [bitPopoverTriggerFor]="savedRegexWarningPopover"
+              [appA11yTitle]="'uriRegexSavedWarningTitle' | i18n"
+              startIcon="bwi-exclamation-triangle"
+              data-testid="saved-regex-warning-button"
+            ></button>
+            <bit-popover #savedRegexWarningPopover [title]="'uriRegexSavedWarningTitle' | i18n">
+              <p class="tw-mb-0">{{ savedRegexWarning }}</p>
+            </bit-popover>
+          </ng-container>
+        }
+      </bit-label>
       <input bitInput id="fieldLabel" formControlName="label" type="text" />
       @if (customFieldForm.value.type === FieldType.Linked) {
         <bit-hint>

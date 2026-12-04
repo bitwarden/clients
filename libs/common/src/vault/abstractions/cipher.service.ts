@@ -12,6 +12,7 @@ import { Cipher } from "../models/domain/cipher";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
+import { BoundedRegexMatcher } from "../utils/bounded-regex-matcher";
 import { CipherViewLike } from "../utils/cipher-view-like-utils";
 
 import { DecryptAllCiphersResult } from "./cipher-sdk.service";
@@ -123,6 +124,20 @@ export abstract class CipherService {
     /** When true, will override the match strategy for the cipher if it is Never. */
     overrideNeverMatchStrategy?: true,
   ): Promise<C[]>;
+  /**
+   * Keeps the ciphers with a login URI matching `url`, without {@link filterCiphersForUrl}'s other
+   * exclusions. `defaultMatch` falls back to the user's setting.
+   */
+  abstract filterCiphersMatchingUrl<C extends CipherViewLike = CipherView>(
+    ciphers: C[],
+    url: string,
+    defaultMatch?: UriMatchStrategySetting,
+  ): Promise<C[]>;
+  /**
+   * Returns a matcher for `RegularExpression` rules outside cipher URI matching, such as autofill
+   * field names. If the SDK is unavailable, those rules never match.
+   */
+  abstract getRegexMatcher(): Promise<BoundedRegexMatcher>;
   abstract getAllFromApiForOrganization(
     organizationId: string,
     includeMemberItems?: boolean,

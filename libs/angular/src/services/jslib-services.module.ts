@@ -751,6 +751,7 @@ const safeProviders: SafeProvider[] = [
       logService: LogService,
       cipherEncryptionService: CipherEncryptionService,
       cipherSdkService: CipherSdkService,
+      sdkService: SdkService,
     ) =>
       new CipherService(
         keyService,
@@ -767,6 +768,7 @@ const safeProviders: SafeProvider[] = [
         logService,
         cipherEncryptionService,
         cipherSdkService,
+        sdkService,
       ),
     deps: [
       KeyService,
@@ -783,6 +785,7 @@ const safeProviders: SafeProvider[] = [
       LogService,
       CipherEncryptionService,
       CipherSdkService,
+      SdkService,
     ],
   }),
   safeProvider({

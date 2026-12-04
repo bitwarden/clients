@@ -1013,6 +1013,7 @@ export class ServiceContainer {
       this.logService,
       this.cipherEncryptionService,
       this.cipherSdkService,
+      this.sdkService,
     );
 
     this.cipherArchiveService = new DefaultCipherArchiveService(

@@ -52,6 +52,10 @@ import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import { TotpService } from "@bitwarden/common/vault/services/totp.service";
+import {
+  NO_REGEX_MATCHES,
+  BoundedRegexMatcher,
+} from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { BrowserScriptInjectorService } from "../../platform/services/browser-script-injector.service";
@@ -196,6 +200,10 @@ describe("AutofillService", () => {
       autofillLifecycleService,
     );
     jest.spyOn(BrowserApi, "tabSendMessage");
+    // Defers to each test's `login.matchesUri` stub.
+    cipherService.filterCiphersMatchingUrl.mockImplementation(async (ciphers, url) =>
+      ciphers.filter((c) => (c as CipherView).login?.matchesUri(url, new Set(), NO_REGEX_MATCHES)),
+    );
   });
 
   afterEach(() => {
@@ -1344,6 +1352,59 @@ describe("AutofillService", () => {
           duplicateUsernameField,
           duplicateUsernameField.value,
         );
+      });
+
+      it("evaluates `regex=` custom field names with the SDK regex matcher", async () => {
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        regexMatcher.matches.mockReturnValue(true);
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+        defaultUsernameFieldView.name = "regex=^user";
+        jest.spyOn(AutofillService, "fillByOpid");
+
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(regexMatcher.primeTargets).toHaveBeenCalledTimes(1);
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith(
+          "^user",
+          expect.arrayContaining(["username"]),
+        );
+        expect(regexMatcher.matches).toHaveBeenCalledWith("^user", "username");
+        expect(AutofillService.fillByOpid).toHaveBeenCalledWith(
+          expect.anything(),
+          defaultUsernameField,
+          defaultUsernameFieldView.value,
+        );
+      });
+
+      it("primes the pattern of a property-prefixed `regex=` custom field name", async () => {
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+        defaultUsernameFieldView.name = "id=regex=^user";
+
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith(
+          "^user",
+          expect.arrayContaining(["username"]),
+        );
+      });
+
+      it("keeps the case of a `regex=` pattern, since escapes such as `\\D` are case-sensitive", async () => {
+        const regexMatcher = mock<BoundedRegexMatcher>();
+        regexMatcher.matches.mockReturnValue(false);
+        cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+        defaultUsernameFieldView.name = "ID=Regex=^\\D+$";
+
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(regexMatcher.primeTargets).toHaveBeenCalledWith("^\\D+$", expect.anything());
+        expect(regexMatcher.matches).toHaveBeenCalledWith("^\\D+$", "username");
+      });
+
+      it("does not load the regex matcher when no custom field name uses `regex=`", async () => {
+        await autofillService["generateFillScript"](pageDetail, generateFillScriptOptions);
+
+        expect(cipherService.getRegexMatcher).not.toHaveBeenCalled();
       });
 
       it("will not attempt to fill by opid fields that are not viewable and are not a `span` element", async () => {
@@ -4034,62 +4095,38 @@ describe("AutofillService", () => {
   describe("inUntrustedIframe", () => {
     it("returns a false value if the passed pageUrl is equal to the options tabUrl", async () => {
       const pageUrl = "https://www.example.com";
-      const tabUrl = "https://www.example.com";
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(true);
+      const options = createGenerateFillScriptOptionsMock({ tabUrl: pageUrl });
 
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
 
-      expect(generateFillScriptOptions.cipher.login.matchesUri).not.toHaveBeenCalled();
+      expect(cipherService.filterCiphersMatchingUrl).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
 
-    it("returns a false value if the passed pageUrl matches the domain of the tabUrl", async () => {
+    it("returns a false value if the passed pageUrl matches the cipher", async () => {
       const pageUrl = "https://subdomain.example.com";
-      const tabUrl = "https://www.example.com";
-      const equivalentDomains = new Set([
-        "ejemplo.es",
-        "example.co.uk",
-        "example.com",
-        "exampleapp.com",
-      ]);
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(true);
+      const options = createGenerateFillScriptOptionsMock({ tabUrl: "https://www.example.com" });
+      cipherService.filterCiphersMatchingUrl.mockResolvedValue([options.cipher]);
 
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
 
-      expect(generateFillScriptOptions.cipher.login.matchesUri).toHaveBeenCalledWith(
+      expect(cipherService.filterCiphersMatchingUrl).toHaveBeenCalledWith(
+        [options.cipher],
         pageUrl,
-        equivalentDomains,
-        generateFillScriptOptions.defaultUriMatch,
+        options.defaultUriMatch,
       );
       expect(result).toBe(false);
     });
 
-    it("returns a true value if the passed pageUrl does not match the domain of the tabUrl", async () => {
-      const equivalentDomains = new Set([
-        "ejemplo.es",
-        "example.co.uk",
-        "example.com",
-        "exampleapp.com",
-      ]);
+    it("returns a true value if the passed pageUrl does not match the cipher", async () => {
       const pageUrl = "https://subdomain.example.com";
-      const tabUrl = "https://www.not-example.com";
-      const generateFillScriptOptions = createGenerateFillScriptOptionsMock({ tabUrl });
-      generateFillScriptOptions.cipher.login.matchesUri = jest.fn().mockReturnValueOnce(false);
+      const options = createGenerateFillScriptOptionsMock({
+        tabUrl: "https://www.not-example.com",
+      });
+      cipherService.filterCiphersMatchingUrl.mockResolvedValue([]);
 
-      // Mock getUrlEquivalentDomains to return the expected domains
-      jest
-        .spyOn(domainSettingsService, "getUrlEquivalentDomains")
-        .mockReturnValue(of(equivalentDomains));
+      const result = await autofillService["inUntrustedIframe"](pageUrl, options);
 
-      const result = await autofillService["inUntrustedIframe"](pageUrl, generateFillScriptOptions);
-
-      expect(generateFillScriptOptions.cipher.login.matchesUri).toHaveBeenCalledWith(
-        pageUrl,
-        equivalentDomains,
-        generateFillScriptOptions.defaultUriMatch,
-      );
       expect(result).toBe(true);
     });
   });
@@ -6032,6 +6069,8 @@ describe("AutofillService", () => {
   });
 
   describe("findMatchingFieldIndex", () => {
+    const regexMatcher: BoundedRegexMatcher = NO_REGEX_MATCHES;
+
     beforeEach(() => {
       jest.spyOn(autofillService as any, "fieldPropertyIsMatch");
     });
@@ -6051,14 +6090,17 @@ describe("AutofillService", () => {
       attributes.forEach((attribute) => {
         const field = createAutofillFieldMock({ [attribute[0]]: value });
 
-        const result = autofillService["findMatchingFieldIndex"](field, [
-          `${attribute[1]}=${value}`,
-        ]);
+        const result = autofillService["findMatchingFieldIndex"](
+          field,
+          [`${attribute[1]}=${value}`],
+          regexMatcher,
+        );
 
         expect(autofillService["fieldPropertyIsMatch"]).toHaveBeenCalledWith(
           field,
           attribute[0],
           value,
+          regexMatcher,
         );
         expect(result).toBe(0);
       });
@@ -6079,7 +6121,7 @@ describe("AutofillService", () => {
       attributes.forEach((attribute) => {
         const field = createAutofillFieldMock({ [attribute]: value });
 
-        const result = autofillService["findMatchingFieldIndex"](field, [value]);
+        const result = autofillService["findMatchingFieldIndex"](field, [value], regexMatcher);
 
         expect(result).toBe(0);
       });
@@ -6095,6 +6137,7 @@ describe("AutofillService", () => {
         "htmlID",
         "id=username",
         "id",
+        NO_REGEX_MATCHES,
       );
 
       expect(result).toBe(true);
@@ -6108,6 +6151,7 @@ describe("AutofillService", () => {
         "htmlID",
         "id=some-othername",
         "id",
+        NO_REGEX_MATCHES,
       );
 
       expect(result).toBe(false);
@@ -6116,6 +6160,11 @@ describe("AutofillService", () => {
 
   describe("fieldPropertyIsMatch", () => {
     let field: AutofillField;
+    // Test data only; production code evaluates these in the SDK.
+    const regexMatcher: BoundedRegexMatcher = {
+      matches: (pattern, target) => new RegExp(pattern, "i").test(target),
+      primeTargets: () => {},
+    };
 
     beforeEach(() => {
       field = createAutofillFieldMock();
@@ -6125,7 +6174,12 @@ describe("AutofillService", () => {
     it("returns false if the property within the field does not have a value", () => {
       field.htmlID = "";
 
-      const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "some-value");
+      const result = autofillService["fieldPropertyIsMatch"](
+        field,
+        "htmlID",
+        "some-value",
+        regexMatcher,
+      );
 
       expect(AutofillService.hasValue).toHaveBeenCalledWith("");
       expect(result).toBe(false);
@@ -6134,7 +6188,12 @@ describe("AutofillService", () => {
     it("returns true if the property within the field provides a value that is equal to the passed `name`", () => {
       field.htmlID = "some-value";
 
-      const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "some-value");
+      const result = autofillService["fieldPropertyIsMatch"](
+        field,
+        "htmlID",
+        "some-value",
+        regexMatcher,
+      );
 
       expect(AutofillService.hasValue).toHaveBeenCalledWith("some-value");
       expect(result).toBe(true);
@@ -6144,7 +6203,12 @@ describe("AutofillService", () => {
       it("returns false if the property within the field fails the `name` regex check", () => {
         field.htmlID = "some-false-value";
 
-        const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "regex=some-value");
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "regex=some-value",
+          regexMatcher,
+        );
 
         expect(result).toBe(false);
       });
@@ -6152,7 +6216,12 @@ describe("AutofillService", () => {
       it("returns true if the property within the field equals the `name` regex check", () => {
         field.htmlID = "some-value";
 
-        const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "regex=some-value");
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "regex=some-value",
+          regexMatcher,
+        );
 
         expect(result).toBe(true);
       });
@@ -6160,18 +6229,44 @@ describe("AutofillService", () => {
       it("returns true if the property within the field has a partial match to the `name` regex check", () => {
         field.htmlID = "some-value";
 
-        const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "regex=value");
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "regex=value",
+          regexMatcher,
+        );
 
         expect(result).toBe(true);
       });
 
-      it("will log an error when the regex triggers a catch block", () => {
+      it("passes the pattern and field value to the regex matcher", () => {
+        field.htmlID = "some-value";
+        const spyMatcher = mock<BoundedRegexMatcher>();
+        spyMatcher.matches.mockReturnValue(true);
+
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "regex=^some",
+          spyMatcher,
+        );
+
+        expect(spyMatcher.matches).toHaveBeenCalledWith("^some", "some-value");
+        expect(result).toBe(true);
+      });
+
+      it("returns false without logging when the pattern can't be used", () => {
         field.htmlID = "some-value";
         jest.spyOn(autofillService["logService"], "error");
 
-        const result = autofillService["fieldPropertyIsMatch"](field, "htmlID", "regex=+");
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "regex=+",
+          NO_REGEX_MATCHES,
+        );
 
-        expect(autofillService["logService"].error).toHaveBeenCalled();
+        expect(autofillService["logService"].error).not.toHaveBeenCalled();
         expect(result).toBe(false);
       });
     });
@@ -6184,6 +6279,7 @@ describe("AutofillService", () => {
           field,
           "htmlID",
           "csv=some-value,some-other-value,some-third-value",
+          regexMatcher,
         );
 
         expect(result).toBe(false);
@@ -6196,10 +6292,40 @@ describe("AutofillService", () => {
           field,
           "htmlID",
           "csv=some-value,some-other-value,some-third-value",
+          regexMatcher,
         );
 
         expect(result).toBe(true);
       });
+
+      it("keeps `=` within a value", () => {
+        field.htmlID = "a=b";
+
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "csv=other, a=b",
+          regexMatcher,
+        );
+
+        expect(result).toBe(true);
+      });
+    });
+
+    it("evaluates the whole `regex=` pattern, including any `=`", () => {
+      const matcher = mock<BoundedRegexMatcher>();
+      matcher.matches.mockReturnValue(true);
+      field.htmlID = "a=b";
+
+      const result = autofillService["fieldPropertyIsMatch"](
+        field,
+        "htmlID",
+        "regex=^a=b$",
+        matcher,
+      );
+
+      expect(matcher.matches).toHaveBeenCalledWith("^a=b$", "a=b");
+      expect(result).toBe(true);
     });
   });
 
