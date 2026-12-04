@@ -3294,7 +3294,7 @@ export default class AutofillService implements AutofillServiceInterface {
         values: values.map((value) => value.trim().toLowerCase()),
       };
     }
-    return { strategy: FieldMatchStrategy.Text, text: name };
+    return { strategy: FieldMatchStrategy.Text, text: name.toLowerCase() };
   }
 
   /**
