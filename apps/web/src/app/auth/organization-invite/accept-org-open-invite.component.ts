@@ -277,9 +277,9 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
         });
         await this.router.navigate(["/"]);
         return;
-      case "stashed-for-mp-policy-detour":
-        // Service has already stashed the invite and logged the user out; when they
-        // re-authenticate, LoginComponent will replay the invite acceptance.
+      case "stashed-for-reauthentication":
+        // Service has already stashed the invite, persisted this URL, and logged the user
+        // out; after they sign in again, the deep-link guard replays this page to accept.
         return;
       case "email-domain-not-allowed":
         await this.renderEmailDomainNotAllowed();
