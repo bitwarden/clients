@@ -106,6 +106,9 @@ describe("AuditEventDrawerComponent", () => {
             pamColumnWindow: "Window",
             pamAuditTargetSystem: "Target system",
             pamAuditAccessConnector: "Access connector",
+            pamAuditRestricted: "Restricted",
+            pamAuditRestrictedItemTooltip: "You don't have access to this item.",
+            pamAuditRestrictedSharedFolderTooltip: "You don't have access to this shared folder.",
             pamAccessRequestTitle: "Access request",
             pamAccessRequestLeaseTitle: "Access",
             pamResolverAccessRule: "Access rule",
@@ -254,6 +257,42 @@ describe("AuditEventDrawerComponent", () => {
 
       expect(text("item")).toBe("prod-postgres-01");
       expect(text("access-connector")).toBe("—");
+    });
+
+    it("reads Restricted for an item and shared folder the event names but the viewer cannot resolve", async () => {
+      await render({
+        row: row({
+          cipherName: null,
+          cipherId: "cipher-1",
+          ruleName: null,
+          collectionName: null,
+          collectionId: "collection-1",
+        }),
+      });
+
+      expect(text("item")).toBe("Restricted");
+      expect(text("collection")).toBe("Restricted");
+      expect(field("item").querySelector("span")?.getAttribute("title")).toBe(
+        "You don't have access to this item.",
+      );
+      expect(field("collection").querySelector("span")?.getAttribute("title")).toBe(
+        "You don't have access to this shared folder.",
+      );
+    });
+
+    it("reads a dash when the event names no item or shared folder", async () => {
+      await render({
+        row: row({
+          cipherName: null,
+          cipherId: null,
+          ruleName: null,
+          collectionName: null,
+          collectionId: null,
+        }),
+      });
+
+      expect(text("item")).toBe("—");
+      expect(text("collection")).toBe("—");
     });
 
     it("reads System rather than a dash for an automated event", async () => {

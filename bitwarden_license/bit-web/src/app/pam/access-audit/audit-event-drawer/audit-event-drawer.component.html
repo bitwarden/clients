@@ -92,6 +92,10 @@
             {{ row.accessConnectorName }}
           } @else if (row.targetSystemName) {
             {{ row.targetSystemName }}
+          } @else if (row.cipherId) {
+            <span class="tw-text-muted" [title]="'pamAuditRestrictedItemTooltip' | i18n">{{
+              "pamAuditRestricted" | i18n
+            }}</span>
           } @else {
             <span class="tw-text-muted">—</span>
           }
@@ -114,6 +118,10 @@
             >
           } @else if (row.collectionName) {
             {{ row.collectionName }}
+          } @else if (row.collectionId) {
+            <span class="tw-text-muted" [title]="'pamAuditRestrictedSharedFolderTooltip' | i18n">{{
+              "pamAuditRestricted" | i18n
+            }}</span>
           } @else {
             <span class="tw-text-muted">—</span>
           }
