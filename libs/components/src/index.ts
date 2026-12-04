@@ -47,7 +47,6 @@ export * from "./multi-select";
 export * from "./navigation";
 export * from "./popover";
 export * from "./progress";
-export * from "./pulse";
 export * from "./radio-button";
 export * from "./search";
 export * from "./section";

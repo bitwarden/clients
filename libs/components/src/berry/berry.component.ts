@@ -11,7 +11,7 @@ export type BerryVariant =
  * like a navigation item, button, or icon button.
  * They draw users’ attention to status changes or new notifications.
  *
- * The `premium` variant pulses on render (see `bit-pulse`).
+ * The `premium` variant pulses on render.
  *
  * `NOTE:` By default, the full numeric value is displayed. Use `maxDigits` to cap the number of
  * digits shown — values at or above `10^maxDigits` display as `(10^maxDigits - 1)+` (e.g., `maxDigits=2` shows `99+`).

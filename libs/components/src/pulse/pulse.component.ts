@@ -6,6 +6,8 @@ export type PulseColor = "accentPrimary" | "brand";
  * Draws attention to the element it wraps, such as an icon, with a halo that pulses three times
  * on render. The halo sits behind the wrapped element and is hidden when reduced motion is
  * preferred.
+ *
+ * @internal
  */
 @Component({
   selector: "bit-pulse",
