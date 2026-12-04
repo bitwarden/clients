@@ -49,8 +49,6 @@ export class UserClient {
   private readonly readySubject = new BehaviorSubject(false);
   private readonly disposedSignal: Promise<void>;
   private signalDisposed!: () => void;
-  /** Counts {@link setFlags} calls, so a push that waited can tell whether a newer one exists. */
-  private flagPushes = 0;
 
   /**
    * Whether the client can decrypt: true only in the `ready` state. Emits false and completes
@@ -217,14 +215,12 @@ export class UserClient {
 
   /**
    * Loads feature flags into the client. While the client is being created, waits for it and then
-   * loads the flags, because the new client may have read the flags before these were stored. Of
-   * several pushes that wait, only the latest loads its flags.
+   * loads the flags, because the new client may have read the flags before these were stored.
    *
    * @throws {SdkClientUnavailableError} with reason `missing` after disposal, or if the client
    * could not be created
    */
   async setFlags(flags: Map<string, boolean>): Promise<void> {
-    const push = ++this.flagPushes;
     if (this.state.kind === "creating") {
       try {
         await this.client();
@@ -234,9 +230,6 @@ export class UserClient {
           "missing",
           e instanceof UserNotLoggedInError ? undefined : e,
         );
-      }
-      if (push !== this.flagPushes) {
-        return;
       }
     }
 
