@@ -74,9 +74,9 @@ import { ImportDialogComponent } from "../../tools/import/import-dialog.componen
 import { WebVaultItemActionsService } from "../services/vault-item-actions.service";
 import { WebVaultPromptService } from "../services/web-vault-prompt.service";
 
-import { VaultNextComponent } from "./vault-next.component";
+import { VaultComponent } from "./vault.component";
 
-describe("VaultNextComponent", () => {
+describe("VaultComponent", () => {
   const userId = "user-1" as UserId;
   const organizationId = "1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d" as OrganizationId;
   const otherOrganizationId = "9a8b7c6d-5e4f-4a3b-8c2d-1e2f3a4b5c6d" as OrganizationId;
@@ -87,7 +87,7 @@ describe("VaultNextComponent", () => {
   const engineeringId = "aaaa3333-bbbb-4ccc-8ddd-eeee11112222" as CollectionId;
   const platformId = "aaaa4444-bbbb-4ccc-8ddd-eeee11112222" as CollectionId;
 
-  let fixture: ComponentFixture<VaultNextComponent>;
+  let fixture: ComponentFixture<VaultComponent>;
   let itemActions: MockProxy<WebVaultItemActionsService>;
   let cipherArchiveService: MockProxy<CipherArchiveService>;
   let batchBarService: {
@@ -335,7 +335,7 @@ describe("VaultNextComponent", () => {
       .mockReturnValue({ closed: of(undefined) } as unknown as DialogRef<CollectionDialogResult>);
 
     await TestBed.configureTestingModule({
-      imports: [VaultNextComponent],
+      imports: [VaultComponent],
       providers: [
         { provide: AccountService, useValue: accountService },
         {
@@ -360,7 +360,7 @@ describe("VaultNextComponent", () => {
         { provide: VaultNavService, useValue: { viewModel$: () => vaultNav$ } },
       ],
     })
-      .overrideComponent(VaultNextComponent, {
+      .overrideComponent(VaultComponent, {
         set: {
           // The child components pull in their own dependency trees (the header needs a router, the
           // table needs search and copy services), so NO_ERRORS_SCHEMA stands in for them. It has to
@@ -397,7 +397,7 @@ describe("VaultNextComponent", () => {
       })
       .compileComponents();
 
-    fixture = TestBed.createComponent(VaultNextComponent);
+    fixture = TestBed.createComponent(VaultComponent);
     fixture.detectChanges();
   });
 

@@ -15,12 +15,12 @@ import {
 import { RouteDataProperties } from "../../core";
 
 import { SharedFoldersComponent } from "./shared-folders/shared-folders.component";
-import { VaultNextComponent } from "./vault-next.component";
+import { VaultComponent } from "./vault.component";
 
 const routes: Routes = [
   {
     path: "",
-    component: VaultNextComponent,
+    component: VaultComponent,
     data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
       VaultScopeRouteData,
     // Order matters: the legacy rewrite runs first, so a pre-namespace URL's own filters win
@@ -29,7 +29,7 @@ const routes: Routes = [
   },
   {
     path: ":vaultId",
-    component: VaultNextComponent,
+    component: VaultComponent,
     canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
     data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
       VaultScopeRouteData,
@@ -38,7 +38,7 @@ const routes: Routes = [
   // folders, so it sits alongside the list rather than under it — see `MY_ITEMS_ROUTE`.
   {
     path: `:vaultId/${MY_ITEMS_ROUTE}`,
-    component: VaultNextComponent,
+    component: VaultComponent,
     canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
     data: {
       ...MY_ITEMS_ROUTE_DATA,
@@ -57,7 +57,7 @@ const routes: Routes = [
   // segment rather than adding to it — see `vaultScopeCommands`.
   {
     path: `:vaultId/${SHARED_FOLDERS_ROUTE}/:collectionId`,
-    component: VaultNextComponent,
+    component: VaultComponent,
     canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
     data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
       VaultScopeRouteData,
