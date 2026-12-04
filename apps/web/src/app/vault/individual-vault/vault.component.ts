@@ -141,8 +141,8 @@ function selectionScopeDetail(scope: VaultScope): string {
  * see `VaultScope`.
  */
 @Component({
-  selector: "app-vault-next",
-  templateUrl: "./vault-next.component.html",
+  selector: "app-vault",
+  templateUrl: "./vault.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: "tw-flex tw-flex-col tw-h-full tw-min-h-0",
@@ -198,7 +198,7 @@ function selectionScopeDetail(scope: VaultScope): string {
     }),
   ],
 })
-export class VaultNextComponent implements OnInit {
+export class VaultComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly cipherRowMenuService = inject(CipherRowMenuService);
   private readonly cipherService = inject(CipherService);

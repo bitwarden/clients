@@ -740,9 +740,7 @@ const routes: Routes = [
       {
         path: `${FOLDERS_ROUTE}/:${FOLDER_ID_PARAM}`,
         loadComponent: () =>
-          import("./vault/individual-vault/vault-next.component").then(
-            (mod) => mod.VaultNextComponent,
-          ),
+          import("./vault/individual-vault/vault.component").then((mod) => mod.VaultComponent),
         canActivate: [
           canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
           vaultScopeGuard,
