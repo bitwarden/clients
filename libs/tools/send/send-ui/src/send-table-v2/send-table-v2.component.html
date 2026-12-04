@@ -141,10 +141,12 @@
             label="{{ 'options' | i18n }}"
           ></button>
           <bit-menu #sendOptions>
-            <button type="button" bitMenuItem (click)="onCopySendLink(s)">
-              <bit-icon name="bwi-clone" fixedWidth />
-              {{ "copySendLink" | i18n }}
-            </button>
+            @if (canCopySendLink(s)) {
+              <button type="button" bitMenuItem (click)="onCopySendLink(s)">
+                <bit-icon name="bwi-clone" fixedWidth />
+                {{ "copySendLink" | i18n }}
+              </button>
+            }
             @if (canRemoveAuth(s)) {
               <button type="button" bitMenuItem (click)="onRemoveAuth(s)">
                 <bit-icon name="bwi-close" fixedWidth />
@@ -158,14 +160,16 @@
           </bit-menu>
         } @else {
           <div class="tw-flex tw-flex-nowrap tw-items-center tw-gap-2">
-            <button
-              class="tw-p-1"
-              bitIconButton="bwi-clone"
-              size="small"
-              type="button"
-              (click)="onCopySendLink(s)"
-              label="{{ 'copyLink' | i18n }} - {{ s.name }}"
-            ></button>
+            @if (canCopySendLink(s)) {
+              <button
+                class="tw-p-1"
+                bitIconButton="bwi-clone"
+                size="small"
+                type="button"
+                (click)="onCopySendLink(s)"
+                label="{{ 'copyLink' | i18n }} - {{ s.name }}"
+              ></button>
+            }
             <button
               bitIconButton="bwi-trash"
               size="small"

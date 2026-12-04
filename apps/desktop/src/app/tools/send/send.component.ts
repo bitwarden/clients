@@ -160,6 +160,11 @@ export class SendComponent {
   }
 
   protected async onCopySend(send: SendView): Promise<void> {
+    // Sends that don't comply with policy can't be shared
+    if (send.disabled) {
+      return;
+    }
+
     const env = await this.environmentService.getEnvironment();
     const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
     this.platformUtilsService.copyToClipboard(link);
