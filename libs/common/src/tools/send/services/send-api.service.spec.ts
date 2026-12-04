@@ -163,6 +163,19 @@ describe("SendApiService", () => {
       expect(auth).toEqual({ type: "preserve" });
     });
 
+    it("emits `AuthEdit::Preserve` for an email-preserving edit", async () => {
+      const existingId = Utils.newGuid();
+      const view = textView({ id: existingId, authType: AuthType.Email });
+      const send = sendResolvingTo(view, existingId);
+
+      await service.save([send, mock<EncArrayBuffer>()]);
+
+      expect(sendService.getFromState).not.toHaveBeenCalled();
+      const request = sendsClient.edit.mock.calls[0][1] as SendEditRequest;
+      const auth: AuthEdit = request.auth;
+      expect(auth).toEqual({ type: "preserve" });
+    });
+
     it("throws when a password-protected create has no plaintext password", async () => {
       const view = textView({ authType: AuthType.Password });
       const send = sendResolvingTo(view, null);
