@@ -158,6 +158,8 @@ describe("AccessAuditComponent", () => {
             pamAuditColumnDetail: "Detail",
             pamAuditDurationExtendedTo: "Extended to __$1__",
             pamAuditSystem: "System",
+            pamAuditRestricted: "Restricted",
+            pamAuditRestrictedItemTooltip: "You don't have access to this item.",
             pamAuditIncomplete: "Incomplete",
             pamAuditOutcomeUnconfirmedTooltip: "Outcome never confirmed.",
             pamAuditKindRequestSubmitted: "Access requested",
@@ -1839,10 +1841,16 @@ describe("AccessAuditComponent", () => {
       expect(text(ITEM)).toBe("prod-postgres-01");
     });
 
-    it("leaves an item that did not decrypt unlinked", async () => {
+    it("leaves an item that did not decrypt unlinked and reads Restricted", async () => {
       await render([event({ CipherId: "cipher-1", CollectionId: "col-1" })]);
 
       expect(link("item")).toBeNull();
+      expect(text(ITEM)).toBe("Restricted");
+    });
+
+    it("reads a dash for an event that names no item", async () => {
+      await render([event({ CipherId: null, CollectionId: null })]);
+
       expect(text(ITEM)).toBe("—");
     });
 
