@@ -94,34 +94,6 @@
       (onAddItemDialog)="openAddItemDialog()"
       (onImport)="openImport()"
     />
-  } @else {
-    <bit-search
-      class="tw-mb-4 tw-px-6"
-      [ngModel]="currentSearchText$ | async"
-      (ngModelChange)="filterSearchText($event)"
-      [placeholder]="searchPlaceholderText()"
-      appAutofocus
-    />
-    <app-vault-list
-      class="tw-h-full"
-      [ciphers]="ciphers"
-      [collections]="collectionsToDisplay"
-      [allCollections]="allCollections"
-      [allOrganizations]="allOrganizations"
-      [disabled]="refreshing"
-      [showOwner]="true"
-      [userCanArchive]="userCanArchive$ | async"
-      [enforceOrgDataOwnershipPolicy]="enforceOrgDataOwnershipPolicy$ | async"
-      [placeholderText]="searchPlaceholderText()"
-      [isEmpty]="isEmpty && !performingInitialLoad"
-      [showAddCipherBtn]="showAddCipherBtn$ | async"
-      [emptyStateItem]="emptyState$ | async"
-      [showPremiumCallout]="showPremiumCallout$ | async"
-      (onEvent)="onVaultItemsEvent($event)"
-      (onAddCipher)="addCipher($event)"
-      (onAddFolder)="addFolder()"
-      (onAddItemDialog)="openAddItemDialog()"
-    />
   }
   <bit-vault-batch-action />
 </div>

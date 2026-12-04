@@ -15,7 +15,6 @@ import {
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   firstValueFrom,
@@ -26,7 +25,6 @@ import {
   Observable,
   BehaviorSubject,
   combineLatest,
-  debounceTime,
   distinctUntilChanged,
   of,
   skip,
@@ -34,24 +32,11 @@ import {
 import { filter, map, shareReplay, concatMap, tap } from "rxjs/operators";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
-import { SearchPipe } from "@bitwarden/angular/pipes/search.pipe";
-import {
-  NoResults,
-  DeactivatedOrg,
-  EmptyTrash,
-  FavoritesIcon,
-  ItemTypes,
-  BitSvg,
-} from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
-import { CollectionView, Unassigned } from "@bitwarden/common/admin-console/models/collections";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import {
-  getNestedCollectionTree,
-  getFlatCollectionTree,
-} from "@bitwarden/common/admin-console/utils";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -63,22 +48,16 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherId, OrganizationId, UserId, CollectionId } from "@bitwarden/common/types/guid";
-import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType, toCipherType } from "@bitwarden/common/vault/enums";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
-import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
@@ -88,8 +67,6 @@ import {
   DialogRef,
   DialogService,
   ToastService,
-  SearchModule,
-  AutofocusDirective,
   IconTileComponent,
   SideNavService,
 } from "@bitwarden/components";
@@ -118,7 +95,6 @@ import {
   VaultItemDialogMode,
   VaultItemDialogResult,
   createFilterFunction,
-  All,
   VaultItemsTransferService,
   NewCipherMenuComponent,
   ASSIGN_COLLECTIONS_DIALOG,
@@ -126,7 +102,6 @@ import {
   VaultBatchActionComponent,
   VaultBatchBarService,
   VaultOrganizationUserNotificationsComponent,
-  Vfo1TerminologyService,
   ALL_ITEMS_SCOPE,
   cipherInScope,
   collectionInScope,
@@ -170,7 +145,6 @@ import { BulkDeleteDialogDesktopAdapter } from "./bulk-action-dialogs/bulk-delet
 import { VaultItemEvent } from "./vault-items/vault-item-event";
 import { vaultListCiphers$ } from "./vault-list-ciphers";
 import { VaultListTableComponent } from "./vault-list-table/vault-list-table.component";
-import { VaultListComponent } from "./vault-list.component";
 
 const BroadcasterSubscriptionId = "VaultComponent";
 
@@ -183,14 +157,6 @@ const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
 
 type EmptyStateType = "trash" | "favorites" | "archive";
 
-type EmptyStateItem = {
-  title: string;
-  description: string;
-  icon: BitSvg;
-};
-
-type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
-
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -198,15 +164,11 @@ type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
   templateUrl: "vault.component.html",
   imports: [
     CommonModule,
-    VaultListComponent,
     VaultListTableComponent,
     DesktopHeaderComponent,
     NewCipherMenuComponent,
-    SearchModule,
-    FormsModule,
     VaultBatchActionComponent,
     VaultOrganizationUserNotificationsComponent,
-    AutofocusDirective,
     CardGridComponent,
     VaultBreadcrumbsComponent,
     CollectionOptionsMenuComponent,
@@ -234,8 +196,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private syncService = inject(SyncService);
   private configService = inject(ConfigService);
   private eventCollectionService = inject(EventCollectionService);
-  private searchService = inject(SearchService);
-  private searchPipe = inject(SearchPipe);
   private passwordRepromptService = inject(PasswordRepromptService);
   private dialogService = inject(DialogService);
   private billingAccountProfileStateService = inject(BillingAccountProfileStateService);
@@ -246,7 +206,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private collectionService = inject(CollectionService);
   private organizationService = inject(OrganizationService);
   private restrictedItemTypesService = inject(RestrictedItemTypesService);
-  private cipherArchiveService = inject(CipherArchiveService);
   private policyService = inject(PolicyService);
   private logService = inject(LogService);
   private injector = inject(Injector);
@@ -257,7 +216,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private vaultItemTransferService: VaultItemsTransferService = inject(VaultItemsTransferService);
   private platformUtilsService = inject(PlatformUtilsService);
   private totpService = inject(TotpService);
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
   private folderService = inject(FolderService);
   private vaultNavService = inject(VaultNavService);
 
@@ -276,14 +234,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   private activeUserId: UserId | null = null;
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
-  showPremiumCallout$: Observable<boolean> = this.userId$.pipe(
-    switchMap((userId) =>
-      combineLatest([
-        this.routedVaultFilterBridgeService.activeFilter$,
-        this.cipherArchiveService.showSubscriptionEndedMessaging$(userId),
-      ]).pipe(map(([activeFilter, showMessaging]) => activeFilter.isArchived && showMessaging)),
-    ),
-  );
 
   readonly userHasPremium = toSignal(
     this.accountService.activeAccount$.pipe(
@@ -515,18 +465,12 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     map((selectedOrganization) => !selectedOrganization || selectedOrganization.enabled),
   );
 
-  protected deactivatedOrgIcon = DeactivatedOrg;
-  protected emptyTrashIcon = EmptyTrash;
-  protected favoritesIcon = FavoritesIcon;
-  protected itemTypesIcon = ItemTypes;
-  protected noResultsIcon = NoResults;
   protected performingInitialLoad = true;
   protected refreshing = false;
   protected allOrganizations: Organization[] = [];
   protected allCollections: CollectionView[] = [];
   protected scopedOrganizations: Organization[] = [];
   protected scopedCollections: CollectionView[] = [];
-  protected collectionsToDisplay: CollectionView[] = [];
 
   /**
    * The shared folder the current vault scope has drilled into, by name — relayed through
@@ -535,85 +479,16 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
    */
   protected emptySharedFolderName?: string;
 
-  protected readonly searchPlaceholderText = computed(() =>
-    this.i18nService.t(this.calculateSearchBarLocalizationString(this.activeFilter())),
-  );
   protected ciphers: C[] = [];
   /** Every allowed item, unfiltered by the page, for the card grid's item counts. */
   protected allCiphers: CipherViewLike[] = [];
-  protected isEmpty: boolean;
-  protected currentSearchText$: Observable<string> = this.route.queryParams.pipe(
-    map((queryParams) => queryParams.search),
-  );
-  private searchText$ = new Subject<string>();
   private refresh$ = new BehaviorSubject<void>(null);
   private destroy$ = new Subject<void>();
-
-  protected userCanArchive$ = this.userId$.pipe(
-    switchMap((userId) => {
-      return this.cipherArchiveService.userCanArchive$(userId);
-    }),
-  );
 
   protected enforceOrgDataOwnershipPolicy$ = this.userId$.pipe(
     switchMap((userId) =>
       this.policyService.policyAppliesToUser$(PolicyType.OrganizationDataOwnership, userId),
     ),
-  );
-
-  emptyState$ = combineLatest([
-    this.currentSearchText$,
-    this.routedVaultFilterService.filter$,
-    this.organizations$,
-  ]).pipe(
-    map(([searchText, filter, organizations]) => {
-      const selectedOrg = organizations?.find((org) => org.id === filter.organizationId);
-      const isOrgDisabled = selectedOrg && !selectedOrg.enabled;
-
-      if (isOrgDisabled) {
-        return {
-          title: "organizationIsSuspended",
-          description: "organizationIsSuspendedDesc",
-          icon: this.deactivatedOrgIcon,
-        };
-      }
-
-      if (searchText) {
-        return {
-          title: "noSearchResults",
-          description: "clearFiltersOrTryAnother",
-          icon: this.noResultsIcon,
-        };
-      }
-
-      const emptyStateMap: EmptyStateMap = {
-        trash: {
-          title: "noItemsInTrash",
-          description: "noItemsInTrashDesc",
-          icon: this.emptyTrashIcon,
-        },
-        favorites: {
-          title: "emptyFavorites",
-          description: "emptyFavoritesDesc",
-          icon: this.favoritesIcon,
-        },
-        archive: {
-          title: "noItemsInArchive",
-          description: "noItemsInArchiveDesc",
-          icon: this.itemTypesIcon,
-        },
-      };
-
-      if (filter?.type && filter.type in emptyStateMap) {
-        return emptyStateMap[filter.type as EmptyStateType];
-      }
-
-      return {
-        title: "noItemsInVault",
-        description: "emptyVaultDescription",
-        icon: this.itemTypesIcon,
-      };
-    }),
   );
 
   async ngOnInit() {
@@ -733,26 +608,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     );
 
     const allCollections$ = this.collectionService.decryptedCollections$(activeUserId);
-    const nestedCollections$ = allCollections$.pipe(
-      map((collections) => getNestedCollectionTree(collections)),
-    );
-
-    this.searchText$
-      .pipe(
-        debounceTime(SearchTextDebounceInterval),
-        distinctUntilChanged(),
-        takeUntil(this.destroy$),
-      )
-      .subscribe((searchText) =>
-        this.router.navigate([], {
-          queryParams: { search: Utils.isNullOrEmpty(searchText) ? null : searchText },
-          queryParamsHandling: "merge",
-          replaceUrl: true,
-          state: {
-            focusMainAfterNav: false,
-          },
-        }),
-      );
 
     const _ciphers = vaultListCiphers$(this.cipherService, activeUserId, this.vfo1Foundation$).pipe(
       filter((c) => c !== null),
@@ -772,64 +627,16 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       ),
     );
 
-    const ciphers$ = combineLatest([allowedCiphers$, rowFilter$, this.currentSearchText$]).pipe(
+    // The table searches the rows itself, so the page only narrows them to the scope.
+    const ciphers$ = combineLatest([allowedCiphers$, rowFilter$]).pipe(
       filter(([ciphers, filterFunction]) => ciphers != undefined && filterFunction != undefined),
-      concatMap(async ([ciphers, filterFunction, searchText]) => {
+      concatMap(async ([ciphers, filterFunction]) => {
         const failedCiphers =
           (await firstValueFrom(this.cipherService.failedToDecryptCiphers$(activeUserId))) ?? [];
         // Append any failed to decrypt ciphers to the top of the cipher list
         const allCiphers = [...failedCiphers, ...ciphers];
 
-        if (await this.searchService.isSearchable(searchText)) {
-          const result = await this.searchService.searchCiphers<C>(
-            activeUserId,
-            null,
-            searchText,
-            allCiphers as C[],
-          );
-          return result.filter(filterFunction);
-        }
-
         return allCiphers.filter(filterFunction) as C[];
-      }),
-      shareReplay({ refCount: true, bufferSize: 1 }),
-    );
-
-    const collections$ = combineLatest([nestedCollections$, filter$, this.currentSearchText$]).pipe(
-      filter(([collections, filter]) => collections != undefined && filter != undefined),
-      concatMap(async ([collections, filter, searchText]) => {
-        if (filter.collectionId === undefined || filter.collectionId === Unassigned) {
-          return [];
-        }
-        let searchableCollectionNodes: TreeNode<CollectionView>[] = [];
-        if (filter.organizationId !== undefined && filter.collectionId === All) {
-          searchableCollectionNodes = collections.filter(
-            (c) => c.node.organizationId === filter.organizationId,
-          );
-        } else if (filter.collectionId === All) {
-          searchableCollectionNodes = collections;
-        } else {
-          const selectedCollection = ServiceUtils.getTreeNodeObjectFromList(
-            collections,
-            filter.collectionId,
-          );
-          searchableCollectionNodes = selectedCollection?.children ?? [];
-        }
-
-        if (await this.searchService.isSearchable(searchText)) {
-          // Flatten the tree for searching through all levels
-          const flatCollectionTree: CollectionView[] =
-            getFlatCollectionTree(searchableCollectionNodes);
-
-          return this.searchPipe.transform(
-            flatCollectionTree,
-            searchText,
-            (collection) => collection.name,
-            (collection) => collection.id,
-          );
-        }
-
-        return searchableCollectionNodes.map((treeNode: TreeNode<CollectionView>) => treeNode.node);
       }),
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
@@ -842,7 +649,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
             allCollections$,
             this.organizations$,
             ciphers$,
-            collections$,
             this.vfo1Foundation$,
             this.vaultScope$,
             allowedCiphers$,
@@ -851,15 +657,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
         takeUntil(this.destroy$),
       )
       .subscribe(
-        ([
-          allCollections,
-          allOrganizations,
-          ciphers,
-          collections,
-          vfo1Foundation,
-          scope,
-          allowedCiphers,
-        ]) => {
+        ([allCollections, allOrganizations, ciphers, vfo1Foundation, scope, allowedCiphers]) => {
           this.allCollections = allCollections;
           this.allOrganizations = allOrganizations;
           this.scopedCollections = vfo1Foundation
@@ -873,8 +671,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
             : allOrganizations;
           this.ciphers = ciphers;
           this.allCiphers = allowedCiphers;
-          this.collectionsToDisplay = collections;
-          this.isEmpty = collections?.length === 0 && ciphers?.length === 0;
           const initialLoad = this.performingInitialLoad;
           this.performingInitialLoad = false;
           this.refreshing = false;
@@ -1146,59 +942,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     return this.allCollections.filter((c) => c.organizationId === organization?.id && !c.readOnly);
   }
 
-  private calculateSearchBarLocalizationString(vaultFilter: VaultFilter): string {
-    if (vaultFilter.isFavorites) {
-      return "searchFavorites";
-    }
-    if (vaultFilter.isArchived) {
-      return "searchArchive";
-    }
-    if (vaultFilter.isDeleted) {
-      return "searchTrash";
-    }
-    if (vaultFilter.cipherType != null) {
-      if (vaultFilter.cipherType === CipherType.Login) {
-        return "searchLogin";
-      }
-      if (vaultFilter.cipherType === CipherType.Card) {
-        return "searchCard";
-      }
-      if (vaultFilter.cipherType === CipherType.Identity) {
-        return "searchIdentity";
-      }
-      if (vaultFilter.cipherType === CipherType.SecureNote) {
-        return "searchSecureNote";
-      }
-      if (vaultFilter.cipherType === CipherType.SshKey) {
-        return "searchSshKey";
-      }
-      if (vaultFilter.cipherType === CipherType.Passport) {
-        return "searchPassport";
-      }
-      if (vaultFilter.cipherType === CipherType.BankAccount) {
-        return "searchBankAccount";
-      }
-      return "searchType";
-    }
-    if (vaultFilter.folderId != null && vaultFilter.folderId !== "none") {
-      return this.vfo1TerminologyService.enabled() ? "searchMyFolder" : "searchFolder";
-    }
-    if (vaultFilter.collectionId != null) {
-      return this.vfo1TerminologyService.enabled() ? "searchSharedFolder" : "searchCollection";
-    }
-    if (vaultFilter.organizationId != null) {
-      if (vaultFilter.isMyVaultSelected) {
-        return "searchMyVault";
-      } else {
-        return "searchOrganization";
-      }
-    }
-    if (vaultFilter.isMyVaultSelected) {
-      return "searchMyVault";
-    }
-    return "searchVault";
-  }
-
   async addFolder() {
     if (await this.configService.getFeatureFlag(FeatureFlag.PM32009NewItemTypes)) {
       const folderRef = AddEditFolderDialogComponent.open(this.dialogService, {
@@ -1268,10 +1011,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     this.dialogService.open(ImportDesktopComponent, {
       data: { defaultOrganizationId, defaultCollectionId },
     });
-  }
-
-  filterSearchText(searchText: string) {
-    this.searchText$.next(searchText);
   }
 
   /** Trigger a refresh of the vault data */
