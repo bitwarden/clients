@@ -22,7 +22,7 @@ import { ConfigApiServiceAbstraction } from "../../abstractions/config/config-ap
 import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
-import { SdkService } from "../../abstractions/sdk/sdk.service";
+import { SdkClientUnavailableError, SdkService } from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
 import { ServerConfigData } from "../../models/data/server-config.data";
 import {
@@ -222,6 +222,44 @@ describe("ConfigService", () => {
                   activeUserId,
                 );
                 expect(events).toEqual(["setFlags resolved", "setUserState"]);
+              });
+
+              it.each(["locked", "missing"] as const)(
+                "logs and still saves the config when the SDK client is %s",
+                async (reason) => {
+                  sdkService.setFlags.mockRejectedValue(
+                    new SdkClientUnavailableError(activeUserId, reason),
+                  );
+
+                  await firstValueFrom(sut.serverConfig$);
+
+                  expect(logService.info).toHaveBeenCalledWith(
+                    `Feature flags were not applied to the SDK client of user ${activeUserId}: ${reason}`,
+                  );
+                  expect(logService.error).not.toHaveBeenCalled();
+                  expect(stateProvider.mock.setUserState).toHaveBeenCalledWith(
+                    USER_SERVER_CONFIG,
+                    expect.anything(),
+                    activeUserId,
+                  );
+                },
+              );
+
+              it("logs an error and does not save the config when the push fails for another reason", async () => {
+                const error = new Error("load flags failed");
+                sdkService.setFlags.mockRejectedValue(error);
+
+                await firstValueFrom(sut.serverConfig$);
+
+                expect(logService.error).toHaveBeenCalledWith(
+                  expect.stringContaining("Unable to fetch ServerConfig"),
+                  error,
+                );
+                expect(stateProvider.mock.setUserState).not.toHaveBeenCalledWith(
+                  USER_SERVER_CONFIG,
+                  expect.anything(),
+                  activeUserId,
+                );
               });
 
               it("completes the push before the renewed config is observable", async () => {

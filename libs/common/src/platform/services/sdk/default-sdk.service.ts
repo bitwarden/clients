@@ -60,6 +60,7 @@ import { SdkClientFactory } from "../../abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import {
   asUuid,
+  SdkClientUnavailableError,
   SdkService,
   SdkUnlockRequest,
   toSdkDevice,
@@ -257,15 +258,24 @@ export class DefaultSdkService implements SdkService {
    * resolves, and a rejection would leave the vault unlocked.
    */
   async lock(userId: UserId): Promise<void> {
-    await this.user(userId)?.lock();
+    const user = this.user(userId);
+    // Without a client there is nothing to lock, and a client created later starts locked.
+    if (user == null) {
+      return;
+    }
+    await user.lock();
   }
 
   logout(userId: UserId): void {
     this.removeUser(userId);
   }
 
+  /**
+   * Loads the flags into the user's long-lived client. See {@link UserClient.setFlags} for how it
+   * waits for a client that is being created.
+   */
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {
-    await this.user(userId)?.setFlags(flags);
+    await (await this.userForPush(userId))?.setFlags(flags);
   }
 
   /**
@@ -276,7 +286,7 @@ export class DefaultSdkService implements SdkService {
     userId: UserId,
     orgKeys: Record<OrganizationId, UnsignedSharedKey>,
   ): Promise<void> {
-    await this.user(userId)?.setOrgKeys(orgKeys);
+    await (await this.userForPush(userId))?.setOrgKeys(orgKeys);
   }
 
   /**
@@ -333,9 +343,29 @@ export class DefaultSdkService implements SdkService {
     this.users$.next(new Map(this.users$.value).set(userId, user));
   }
 
+  /**
+   * The user's {@link UserClient} for a push, or `null` on the short-lived path, where pushes do
+   * nothing. The object is read before the flag, so a push lands on the client that exists when
+   * it is made.
+   *
+   * @throws {SdkClientUnavailableError} with reason `missing` if the user is on the long-lived
+   * path and has no client
+   */
+  private async userForPush(userId: UserId): Promise<UserClient | null> {
+    const user = this.user(userId);
+    if (user != null) {
+      return user;
+    }
+    if (!(await this.longLivedEnabled(userId))) {
+      return null;
+    }
+    throw new SdkClientUnavailableError(userId, "missing");
+  }
+
   /** Removes the user's object before disposing it, so its `userClient$` completes first. */
   private removeUser(userId: UserId): void {
     const user = this.user(userId);
+    // Already removed, or never had a client: there is nothing to dispose.
     if (user == null) {
       return;
     }

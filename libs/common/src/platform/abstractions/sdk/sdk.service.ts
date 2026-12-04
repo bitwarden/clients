@@ -20,11 +20,27 @@ export class UserNotLoggedInError extends Error {
 }
 
 /**
- * The user's SDK client is locked, so the operation would have no user key to work with.
+ * Why the user's long-lived SDK client cannot take a push right now.
+ *
+ * - `locked`: the client holds no user key, or is still being created and will start locked.
+ * - `missing`: the user has no client, because the user logged out, the client was never created,
+ *   or its creation failed.
  */
-export class SdkClientLockedError extends Error {
-  constructor(userId: UserId) {
-    super(`The SDK client of user (${userId}) is locked`);
+export type SdkClientUnavailableReason = "locked" | "missing";
+
+/**
+ * The user's long-lived SDK client cannot take a push right now. Only thrown on the long-lived
+ * path. A caller that keeps the pushed data in state can catch it, because the client loads that
+ * state when it is created or unlocked.
+ */
+export class SdkClientUnavailableError extends Error {
+  constructor(
+    readonly userId: UserId,
+    readonly reason: SdkClientUnavailableReason,
+    readonly cause?: unknown,
+  ) {
+    super(`The SDK client of user (${userId}) is unavailable: ${reason}`);
+    this.name = "SdkClientUnavailableError";
   }
 }
 
@@ -193,15 +209,19 @@ export abstract class SdkService {
   abstract logout(userId: UserId): void;
 
   /**
-   * Apply feature flags to the user's long-lived client.
+   * Apply feature flags to the user's long-lived client. Waits for a client that is being
+   * created. Does nothing on the short-lived path.
    * @param userId The user whose client to update
    * @param flags The feature flags to apply
+   * @throws {SdkClientUnavailableError} with reason `missing` if the user has no client
    */
   abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
 
   /**
-   * Apply organization keys to the user's long-lived client. Rejects with
-   * {@link SdkClientLockedError} if the client is locked.
+   * Apply organization keys to the user's long-lived client. Does nothing on the short-lived
+   * path.
+   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
+   * created, and `missing` if the user has no client
    * @param userId The user whose client to update
    * @param orgKeys The organization keys, each encapsulated to the user's public key
    */

@@ -11,7 +11,7 @@ import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upg
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
-  SdkClientLockedError,
+  SdkClientUnavailableError,
   SdkService,
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Rc } from "@bitwarden/common/platform/misc/reference-counting/rc";
@@ -474,7 +474,7 @@ describe("DefaultUnlockService", () => {
     it("fails the unlock and locks the long-lived client when a lock lands before the organization keys are applied", async () => {
       sdkService.unlock.mockResolvedValue(liveClient());
       sdkService.lock.mockResolvedValue(undefined);
-      const error = new SdkClientLockedError(mockUserId);
+      const error = new SdkClientUnavailableError(mockUserId, "locked");
       sdkService.setOrgKeys.mockRejectedValue(error);
       const action = jest.fn().mockResolvedValue(undefined);
       service.registerOnUnlockAction(action);

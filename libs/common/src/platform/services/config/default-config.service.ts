@@ -32,7 +32,7 @@ import { ConfigService } from "../../abstractions/config/config.service";
 import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService, Region } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
-import { SdkService } from "../../abstractions/sdk/sdk.service";
+import { SdkClientUnavailableError, SdkService } from "../../abstractions/sdk/sdk.service";
 import { devFlagEnabled, devFlagValue } from "../../misc/flags";
 import { ServerConfigData } from "../../models/data/server-config.data";
 import { ServerSettings } from "../../models/domain/server-settings";
@@ -291,7 +291,17 @@ export class DefaultConfigService implements ConfigService {
         });
       } else {
         // The SDK client must hold the new flags before anything observing the stored config reacts.
-        await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig));
+        try {
+          await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig));
+        } catch (e) {
+          // A client created later loads its flags from the stored config.
+          if (!(e instanceof SdkClientUnavailableError)) {
+            throw e;
+          }
+          this.logService.info(
+            `Feature flags were not applied to the SDK client of user ${userId}: ${e.reason}`,
+          );
+        }
         // update state with new pulled config
         await this.stateProvider.setUserState(USER_SERVER_CONFIG, newConfig, userId);
       }
