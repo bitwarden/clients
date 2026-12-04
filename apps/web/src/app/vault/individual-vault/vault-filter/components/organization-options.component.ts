@@ -35,7 +35,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   ALL_ITEMS_SCOPE,
-  OrganizationFilter,
   VAULT_BASE_ROUTE,
   vaultScopeCommands,
   VaultScopeType,
@@ -44,7 +43,6 @@ import {
 import { OrganizationUserResetPasswordService } from "../../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
 import { EnrollMasterPasswordReset } from "../../../../admin-console/organizations/users/enroll-master-password-reset.component";
 import { LinkSsoService } from "../../../../auth/core/services";
-import { OptionsInput } from "../shared/components/vault-filter-section.component";
 
 type MenuState = {
   organization: Organization;
@@ -56,8 +54,6 @@ type MenuState = {
 /**
  * The options menu for an organization the user belongs to: account recovery enrollment, SSO
  * linking, and leaving the organization.
- *
- * TODO: with the VFO1Foundation flag, move this component out of `individual-vault/vault-filter/`.
  */
 @Component({
   selector: "app-organization-options",
@@ -67,17 +63,7 @@ type MenuState = {
 })
 export class OrganizationOptionsComponent {
   /** The organization to show options for. Set by the vault side nav. */
-  readonly organizationId = input<OrganizationId>();
-
-  /**
-   * The organization node the legacy vault filter provides.
-   *
-   * TODO: remove with the VFO1Foundation flag, along with the branch that reads it in
-   * `organization$`. Then make `organizationId` required.
-   */
-  private readonly optionsInput$ = inject<Observable<OrganizationFilter>>(OptionsInput, {
-    optional: true,
-  });
+  readonly organizationId = input.required<OrganizationId>();
 
   private readonly i18nService = inject(I18nService);
   private readonly apiService = inject(ApiService);
@@ -100,21 +86,18 @@ export class OrganizationOptionsComponent {
   private readonly router = inject(Router);
   private readonly vaultBaseRoute = inject(VAULT_BASE_ROUTE);
 
-  /** TODO: remove with the VFO1Foundation flag, along with the legacy trigger button. */
-  protected readonly legacyFilter = this.optionsInput$ != null;
-
   private readonly userId$ = this.accountService.activeAccount$.pipe(getUserId);
 
   private readonly organizations$ = this.userId$.pipe(
     switchMap((userId) => this.organizationService.organizations$(userId)),
   );
 
-  private readonly organization$: Observable<Organization | undefined> =
-    // TODO: remove the `optionsInput$` branch with the VFO1Foundation flag.
-    this.optionsInput$ ??
-    combineLatest([toObservable(this.organizationId), this.organizations$]).pipe(
-      map(([organizationId, organizations]) => organizations.find((o) => o.id === organizationId)),
-    );
+  private readonly organization$: Observable<Organization | undefined> = combineLatest([
+    toObservable(this.organizationId),
+    this.organizations$,
+  ]).pipe(
+    map(([organizationId, organizations]) => organizations.find((o) => o.id === organizationId)),
+  );
 
   /** `undefined` while loading, or once the user is no longer a member. */
   protected readonly menuState = toSignal(

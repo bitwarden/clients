@@ -60,7 +60,6 @@ import {
   VaultNavService,
   VaultRemountOnDirective,
   VaultsNavViewModel,
-  Vfo1I18nPipe,
   CoachmarkComponent,
   CoachmarkService,
   PinnedSharedFoldersService,
@@ -373,7 +372,6 @@ describe("VaultNextComponent", () => {
           // `#importCoachmark.popover()`, which a schema-stubbed element cannot answer.
           imports: [
             I18nPipe,
-            Vfo1I18nPipe,
             VaultRemountOnDirective,
             CoachmarkComponent,
             CollectionOptionsMenuComponent,
