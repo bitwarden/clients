@@ -8,12 +8,9 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { lastValueFrom, switchMap, combineLatest, map, firstValueFrom, of } from "rxjs";
 
 import { NoSendsIcon } from "@bitwarden/assets/svg";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -120,15 +117,9 @@ export class SendComponent implements OnDestroy {
   });
   protected readonly allSends = toSignal(this.sendService.sendViews$);
 
-  protected readonly disableSend = toSignal(
-    this.accountService.activeAccount$.pipe(
-      getUserId,
-      switchMap((userId) =>
-        this.policyService.policyAppliesToUser$(PolicyType.DisableSend, userId),
-      ),
-    ),
-    { initialValue: false },
-  );
+  protected readonly disableSend = toSignal(this.sendPolicyService.disableSend$, {
+    initialValue: false,
+  });
 
   protected readonly sendAuthRequired = toSignal(this.sendPolicyService.sendAuthRequired$, {
     initialValue: false,
@@ -209,7 +200,6 @@ export class SendComponent implements OnDestroy {
     private i18nService: I18nService,
     private platformUtilsService: PlatformUtilsService,
     private environmentService: EnvironmentService,
-    private policyService: PolicyService,
     private logService: LogService,
     private sendApiService: SendApiService,
     private dialogService: DialogService,
