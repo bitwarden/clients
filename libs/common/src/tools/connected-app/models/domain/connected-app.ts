@@ -17,8 +17,8 @@ export class ConnectedApp extends Domain {
   type: ConnectedAppType;
   partnerClientId: string;
   name: string;
-  /** Opaque SDK-sealed PSK blob — server-stored ciphertext. */
-  key: string;
+  /** Opaque SDK-sealed agent-access blob — server-stored ciphertext. */
+  data: string;
   creationDate: Date;
   revisionDate: Date;
   revokedDate: Date | null;
@@ -33,7 +33,7 @@ export class ConnectedApp extends Domain {
     this.type = obj.type;
     this.partnerClientId = obj.partnerClientId;
     this.name = obj.name;
-    this.key = obj.key ?? null;
+    this.data = obj.data ?? null;
     this.creationDate = obj.creationDate != null ? new Date(obj.creationDate) : null;
     this.revisionDate = obj.revisionDate != null ? new Date(obj.revisionDate) : null;
     this.revokedDate = obj.revokedDate != null ? new Date(obj.revokedDate) : null;
@@ -44,16 +44,16 @@ export class ConnectedApp extends Domain {
   }
 
   toConnectedAppData(): ConnectedAppData {
-    const data = new ConnectedAppData();
-    data.id = this.id;
-    data.type = this.type;
-    data.partnerClientId = this.partnerClientId;
-    data.name = this.name;
-    data.key = this.key ?? null;
-    data.creationDate = this.creationDate?.toISOString() ?? null;
-    data.revisionDate = this.revisionDate?.toISOString() ?? null;
-    data.revokedDate = this.revokedDate?.toISOString() ?? null;
-    return data;
+    const record = new ConnectedAppData();
+    record.id = this.id;
+    record.type = this.type;
+    record.partnerClientId = this.partnerClientId;
+    record.name = this.name;
+    record.data = this.data ?? null;
+    record.creationDate = this.creationDate?.toISOString() ?? null;
+    record.revisionDate = this.revisionDate?.toISOString() ?? null;
+    record.revokedDate = this.revokedDate?.toISOString() ?? null;
+    return record;
   }
 
   static fromJSON(obj: Jsonify<ConnectedApp>): ConnectedApp {

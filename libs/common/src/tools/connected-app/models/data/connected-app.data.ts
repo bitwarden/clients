@@ -5,15 +5,15 @@ import { ConnectedAppResponse } from "../response/connected-app.response";
 
 /**
  * The string-shaped, encrypted-at-rest representation of an {@link ConnectedApp} stored in
- * `CONNECTED_APP_USER_ENCRYPTED` state. `key` holds the user-key-encrypted PSK as an
- * `encryptedString`.
+ * `CONNECTED_APP_USER_ENCRYPTED` state. `data` holds the user-key-sealed agent-access payload as an
+ * opaque string.
  */
 export class ConnectedAppData {
   id: string;
   type: ConnectedAppType;
   partnerClientId: string;
   name: string;
-  key: string;
+  data: string;
   creationDate: string;
   revisionDate: string;
   revokedDate: string | null;
@@ -27,7 +27,7 @@ export class ConnectedAppData {
     this.type = response.type;
     this.partnerClientId = response.partnerClientId;
     this.name = response.name;
-    this.key = response.key;
+    this.data = response.data;
     this.creationDate = response.creationDate;
     this.revisionDate = response.revisionDate;
     this.revokedDate = response.revokedDate;

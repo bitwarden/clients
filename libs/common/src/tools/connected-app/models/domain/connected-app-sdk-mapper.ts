@@ -21,9 +21,9 @@ const TYPE_FROM_SDK: Record<SdkConnectedAppType, ConnectedAppType> = {
 
 /**
  * Bridges the client's `CONNECTED_APP_USER_ENCRYPTED` state to the SDK's connected-app repository so
- * the SDK's CRUD methods read and write from the same state legacy sync already populates. `key`
- * (the opaque SDK-sealed PSK blob) maps to the SDK's `protectedData`; dates are stored as ISO
- * strings on both sides.
+ * the SDK's CRUD methods read and write from the same state legacy sync already populates. `data`
+ * (the opaque SDK-sealed blob) maps to the SDK's `data`; dates are stored as ISO strings on both
+ * sides.
  */
 export class ConnectedAppRecordMapper implements SdkRecordMapper<
   ConnectedAppData,
@@ -39,7 +39,7 @@ export class ConnectedAppRecordMapper implements SdkRecordMapper<
       type: TYPE_TO_SDK[value.type],
       partnerClientId: value.partnerClientId,
       name: value.name,
-      protectedData: value.key,
+      data: value.data,
       creationDate: value.creationDate,
       revisionDate: value.revisionDate,
       revokedDate: value.revokedDate ?? undefined,
@@ -47,17 +47,17 @@ export class ConnectedAppRecordMapper implements SdkRecordMapper<
   }
 
   fromSdk(value: SdkConnectedApp): ConnectedAppData {
-    const data = new ConnectedAppData();
+    const record = new ConnectedAppData();
     // `Uuid` is an opaque SDK alias; a persisted connected app always carries a string id.
-    data.id = value.id as unknown as string;
-    data.type = TYPE_FROM_SDK[value.type];
-    data.partnerClientId = value.partnerClientId;
-    data.name = value.name;
-    data.key = value.protectedData;
+    record.id = value.id as unknown as string;
+    record.type = TYPE_FROM_SDK[value.type];
+    record.partnerClientId = value.partnerClientId;
+    record.name = value.name;
+    record.data = value.data;
     // The SDK types dates as `DateTime<Utc>` (an opaque alias); on the wire they are ISO strings.
-    data.creationDate = value.creationDate as unknown as string;
-    data.revisionDate = value.revisionDate as unknown as string;
-    data.revokedDate = (value.revokedDate as unknown as string) ?? null;
-    return data;
+    record.creationDate = value.creationDate as unknown as string;
+    record.revisionDate = value.revisionDate as unknown as string;
+    record.revokedDate = (value.revokedDate as unknown as string) ?? null;
+    return record;
   }
 }

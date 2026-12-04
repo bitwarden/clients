@@ -43,7 +43,7 @@ describe("ConnectedAppService", () => {
     d.type = ConnectedAppType.AgentAccess;
     d.partnerClientId = "partner.acme";
     d.name = "Acme Bot";
-    d.key = "sealed-blob";
+    d.data = "sealed-blob";
     d.creationDate = "2024-01-01T00:00:00.000Z";
     d.revisionDate = "2024-01-01T00:00:00.000Z";
     d.revokedDate = null;
@@ -70,7 +70,7 @@ describe("ConnectedAppService", () => {
           type: SdkConnectedAppType.AgentAccess,
           partnerClientId: "partner.acme",
           name: "Acme Bot",
-          protectedData: "sealed-blob",
+          data: "sealed-blob",
           creationDate: "2024-01-01T00:00:00.000Z",
           revisionDate: "2024-01-01T00:00:00.000Z",
           revokedDate: undefined,
@@ -91,7 +91,7 @@ describe("ConnectedAppService", () => {
         name: "Acme Bot",
       });
       expect(result.connectedApp.id).toBe("new-id");
-      expect(result.connectedApp.key).toBe("sealed-blob");
+      expect(result.connectedApp.data).toBe("sealed-blob");
       expect(result.psk).toBe("plaintext-psk");
     });
 
@@ -153,9 +153,9 @@ describe("ConnectedAppService", () => {
     it("skips a connection that fails to decrypt instead of hiding all of them", async () => {
       i18nService.collator = null;
       const a = data("a");
-      a.key = "sealed-blob-a";
+      a.data = "sealed-blob-a";
       const b = data("b");
-      b.key = "sealed-blob-b";
+      b.data = "sealed-blob-b";
       // "a" decrypts; "b" throws (e.g. a newer DataEnvelope format written by another device).
       connectedAppsClient.unseal_secret.mockImplementation((key: string) => {
         if (key === "sealed-blob-b") {

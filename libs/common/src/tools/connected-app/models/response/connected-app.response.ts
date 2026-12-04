@@ -3,7 +3,7 @@ import { ConnectedAppType } from "../connected-app-type";
 
 /**
  * API response for an {@link ConnectedApp} returned by the server (sync and the
- * `/connected-apps` endpoints). `key` is the user-key-encrypted agent-access PSK; the server
+ * `/connected-apps` endpoints). `data` is the user-key-sealed agent-access payload; the server
  * stores and relays it as ciphertext only and cannot decrypt it.
  */
 export class ConnectedAppResponse extends BaseResponse {
@@ -11,7 +11,7 @@ export class ConnectedAppResponse extends BaseResponse {
   type: ConnectedAppType;
   partnerClientId: string;
   name: string;
-  key: string;
+  data: string;
   creationDate: string;
   revisionDate: string;
   revokedDate: string | null;
@@ -22,7 +22,7 @@ export class ConnectedAppResponse extends BaseResponse {
     this.type = this.getResponseProperty("Type");
     this.partnerClientId = this.getResponseProperty("PartnerClientId");
     this.name = this.getResponseProperty("Name");
-    this.key = this.getResponseProperty("Key");
+    this.data = this.getResponseProperty("Data");
     this.creationDate = this.getResponseProperty("CreationDate");
     this.revisionDate = this.getResponseProperty("RevisionDate");
     this.revokedDate = this.getResponseProperty("RevokedDate") ?? null;

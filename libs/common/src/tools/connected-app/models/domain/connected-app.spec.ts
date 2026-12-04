@@ -8,7 +8,7 @@ describe("ConnectedApp", () => {
     d.id = "id-1";
     d.partnerClientId = "partner.acme";
     d.name = "Acme Bot";
-    d.key = "sealed-blob";
+    d.data = "sealed-blob";
     d.creationDate = "2024-01-01T00:00:00.000Z";
     d.revisionDate = "2024-01-02T00:00:00.000Z";
     d.revokedDate = null;
@@ -21,8 +21,8 @@ describe("ConnectedApp", () => {
     expect(connection.id).toBe("id-1");
     expect(connection.partnerClientId).toBe("partner.acme");
     expect(connection.name).toBe("Acme Bot");
-    // The PSK blob is carried as an opaque SDK-sealed string; crypto is delegated to the SDK.
-    expect(connection.key).toBe("sealed-blob");
+    // The payload is carried as an opaque SDK-sealed string; crypto is delegated to the SDK.
+    expect(connection.data).toBe("sealed-blob");
     expect(connection.creationDate).toEqual(new Date("2024-01-01T00:00:00.000Z"));
     expect(connection.revisionDate).toEqual(new Date("2024-01-02T00:00:00.000Z"));
     expect(connection.revokedDate).toBeNull();

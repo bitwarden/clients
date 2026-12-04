@@ -114,11 +114,11 @@ export class ConnectedAppService implements InternalConnectedAppServiceAbstracti
       views = await this.withConnectedApps(userId, (client) =>
         connections.flatMap((connection) => {
           const view = new ConnectedAppView(connection);
-          if (connection.key == null) {
+          if (connection.data == null) {
             return [view];
           }
           try {
-            view.data = client.unseal_secret(connection.key);
+            view.data = client.unseal_secret(connection.data);
           } catch (e) {
             // One connection's sealed blob could not be opened — e.g. a newer `DataEnvelope` format
             // version written by another device. Skip just that connection rather than hiding every
