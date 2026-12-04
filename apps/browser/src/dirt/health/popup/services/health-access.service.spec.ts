@@ -261,6 +261,43 @@ describe("HealthAccessService", () => {
     });
   });
 
+  describe("upgradeNudgeShown$", () => {
+    it("emits false when the User has never been shown the upgrade nudge", async () => {
+      const shown = await firstValueFrom(service.upgradeNudgeShown$(userId));
+
+      expect(shown).toBe(false);
+    });
+
+    it("emits true once the User has been shown the upgrade nudge", async () => {
+      await service.setUpgradeNudgeShown(userId);
+
+      const shown = await firstValueFrom(service.upgradeNudgeShown$(userId));
+
+      expect(shown).toBe(true);
+    });
+
+    it("reads the state scoped to the provided User", async () => {
+      await firstValueFrom(service.upgradeNudgeShown$(userId));
+
+      expect(stateProvider.mock.getUserState$).toHaveBeenCalledWith(
+        expect.objectContaining({ key: "healthUpgradeNudgeShown" }),
+        userId,
+      );
+    });
+  });
+
+  describe("setUpgradeNudgeShown", () => {
+    it("persists the flag for the provided User", async () => {
+      await service.setUpgradeNudgeShown(userId);
+
+      expect(stateProvider.mock.setUserState).toHaveBeenCalledWith(
+        expect.objectContaining({ key: "healthUpgradeNudgeShown" }),
+        true,
+        userId,
+      );
+    });
+  });
+
   describe("healthNavButton$", () => {
     beforeEach(() => {
       setFeatureFlag(true);

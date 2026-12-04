@@ -101,6 +101,29 @@ export class HealthAccessService {
   }
 
   /**
+   * Given a UserId, returns an observable that emits true/false based on whether the User has been shown the
+   * Premium upgrade nudge over their Health report. It is shown once, so a later visit gets the locked report alone.
+   *
+   * @param userId A User's ID.
+   * @returns An observable that emits true if the User has been shown the upgrade nudge, false otherwise.
+   */
+  upgradeNudgeShown$(userId: UserId): Observable<boolean> {
+    return this.stateProvider
+      .getUserState$(UPGRADE_NUDGE_SHOWN_KEY, userId)
+      .pipe(map((shown) => shown ?? false));
+  }
+
+  /**
+   * For the provided UserId, updates a flag that indicates the User has been shown the Premium upgrade nudge over
+   * their Health report.
+   *
+   * @param userId - A User's ID.
+   */
+  async setUpgradeNudgeShown(userId: UserId): Promise<void> {
+    await this.stateProvider.setUserState(UPGRADE_NUDGE_SHOWN_KEY, true, userId);
+  }
+
+  /**
    * Given a UserId, returns an observable that emits the Health tab's entry in the popup's bottom navigation.
    *
    * @param userId A User's ID.
@@ -136,6 +159,15 @@ const HEALTH_TAB_OPENED_KEY = new UserKeyDefinition<boolean>(
 const RUN_HEALTH_SCAN_KEY = new UserKeyDefinition<boolean>(
   BROWSER_HEALTH_DISK,
   "hasRunHealthScan",
+  {
+    deserializer: (value) => value ?? false,
+    clearOn: [],
+  },
+);
+
+const UPGRADE_NUDGE_SHOWN_KEY = new UserKeyDefinition<boolean>(
+  BROWSER_HEALTH_DISK,
+  "healthUpgradeNudgeShown",
   {
     deserializer: (value) => value ?? false,
     clearOn: [],
