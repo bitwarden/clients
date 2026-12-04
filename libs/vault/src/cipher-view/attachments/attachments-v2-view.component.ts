@@ -25,6 +25,11 @@ import { KeyService } from "@bitwarden/key-management";
 import { DownloadAttachmentComponent } from "../../components/download-attachment/download-attachment.component";
 import { TruncatedFilenameComponent } from "../../components/truncated-filename";
 
+import {
+  AttachmentImagePreviewComponent,
+  isPreviewableImage,
+} from "./attachment-image-preview.component";
+
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -39,6 +44,7 @@ import { TruncatedFilenameComponent } from "../../components/truncated-filename"
     TruncatedFilenameComponent,
     TypographyModule,
     DownloadAttachmentComponent,
+    AttachmentImagePreviewComponent,
   ],
 })
 export class AttachmentsV2ViewComponent {
@@ -94,6 +100,8 @@ export class AttachmentsV2ViewComponent {
         }
       });
   }
+
+  protected readonly isImage = isPreviewableImage;
 
   getAttachmentFileName(attachment: AttachmentView): string {
     if (attachment.hasDecryptionError) {

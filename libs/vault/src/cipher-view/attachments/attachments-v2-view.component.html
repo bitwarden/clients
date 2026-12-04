@@ -26,6 +26,14 @@
           </bit-item-action>
         </ng-container>
       </bit-item>
+      @if (isImage(attachment)) {
+        <app-attachment-image-preview
+          [cipher]="cipher"
+          [attachment]="attachment"
+          [admin]="admin"
+          [emergencyAccessId]="emergencyAccessId"
+        />
+      }
     }
   </bit-item-group>
 </section>
