@@ -159,7 +159,7 @@ export class VaultCollectionRowComponent<C extends CipherViewLike> {
    * Query params to navigate to this collection. Nulls the stale `collectionId` param so that a
    * `queryParamsHandling: "merge"` navigation removes it from the URL.
    */
-  get collectionQueryParams() {
+  get collectionQueryParams(): { sharedFolderId: string | null; collectionId: string | null } {
     return { sharedFolderId: this.collection.id ?? null, collectionId: null };
   }
 
