@@ -16,6 +16,7 @@ import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import { MemberActionConfirmDialogComponent } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
 import { BulkConfirmFingerprintDialogComponent } from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
@@ -450,6 +451,82 @@ describe("MemberDialogManagerService", () => {
       );
       const { data } = dialogService.open.mock.calls[0][1] as any;
       await expect(data.request).resolves.toEqual(failed);
+    });
+  });
+
+  describe("openMemberActionConfirm", () => {
+    const params = (action: "revoke" | "remove" | "delete") => ({
+      action,
+      members: [mockUser],
+      selfExcluded: false,
+      organizationName: "Acme",
+    });
+
+    it.each(["revoke", "remove"] as const)(
+      "opens the confirmation for %s without the delete warning",
+      async (action) => {
+        dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+        const result = await service.openMemberActionConfirm(mockOrganization, params(action));
+
+        expect(result).toBe(true);
+        expect(dialogService.open).toHaveBeenCalledWith(MemberActionConfirmDialogComponent, {
+          data: params(action),
+        });
+        expect(deleteManagedMemberWarningService.warningAcknowledged).not.toHaveBeenCalled();
+        expect(deleteManagedMemberWarningService.acknowledgeWarning).not.toHaveBeenCalled();
+      },
+    );
+
+    it("resolves false when the dialog is cancelled or dismissed", async () => {
+      dialogService.open.mockReturnValue({ closed: of(undefined) } as any);
+
+      expect(await service.openMemberActionConfirm(mockOrganization, params("remove"))).toBe(false);
+    });
+
+    it("shows the delete warning first and acknowledges it once Delete is confirmed", async () => {
+      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(false));
+      deleteManagedMemberWarningService.showWarning.mockResolvedValue(true);
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const result = await service.openMemberActionConfirm(mockOrganization, params("delete"));
+
+      expect(result).toBe(true);
+      expect(deleteManagedMemberWarningService.showWarning).toHaveBeenCalled();
+      expect(deleteManagedMemberWarningService.acknowledgeWarning).toHaveBeenCalledWith(
+        mockOrganization.id,
+      );
+    });
+
+    it("stops without the confirmation when the delete warning is cancelled", async () => {
+      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(false));
+      deleteManagedMemberWarningService.showWarning.mockResolvedValue(false);
+
+      const result = await service.openMemberActionConfirm(mockOrganization, params("delete"));
+
+      expect(result).toBe(false);
+      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(deleteManagedMemberWarningService.acknowledgeWarning).not.toHaveBeenCalled();
+    });
+
+    it("doesn't acknowledge the delete warning when the confirmation is cancelled", async () => {
+      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(false));
+      deleteManagedMemberWarningService.showWarning.mockResolvedValue(true);
+      dialogService.open.mockReturnValue({ closed: of(false) } as any);
+
+      await service.openMemberActionConfirm(mockOrganization, params("delete"));
+
+      expect(deleteManagedMemberWarningService.acknowledgeWarning).not.toHaveBeenCalled();
+    });
+
+    it("skips the delete warning once acknowledged", async () => {
+      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(true));
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      await service.openMemberActionConfirm(mockOrganization, params("delete"));
+
+      expect(deleteManagedMemberWarningService.showWarning).not.toHaveBeenCalled();
+      expect(dialogService.open).toHaveBeenCalled();
     });
   });
 

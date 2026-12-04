@@ -14,6 +14,10 @@ import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
+  MemberActionConfirmDialogComponent,
+  MemberActionConfirmParams,
+} from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
+import {
   AccountRecoveryDialogComponent,
   AccountRecoveryDialogResultType,
 } from "../../components/account-recovery";
@@ -155,19 +159,8 @@ export class MemberDialogManagerService {
     organization: Organization,
     users: OrganizationUserView[],
   ): Promise<void> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return;
     }
 
     const dialogRef = BulkDeleteDialogComponent.open(this.dialogService, {
@@ -310,19 +303,8 @@ export class MemberDialogManagerService {
     user: OrganizationUserView,
     organization: Organization,
   ): Promise<boolean> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return false;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return false;
     }
 
     const confirmed = await this.dialogService.openSimpleDialog({
@@ -346,6 +328,49 @@ export class MemberDialogManagerService {
     }
 
     return confirmed;
+  }
+
+  /**
+   * Asks the admin to confirm Revoke, Remove or Delete for one or more members. Delete first shows
+   * the "Delete is a new action!" warning until it's acknowledged; confirming Delete acknowledges it.
+   * Resolves `true` when the admin confirms.
+   */
+  async openMemberActionConfirm(
+    organization: Organization,
+    params: MemberActionConfirmParams,
+  ): Promise<boolean> {
+    if (params.action === "delete" && !(await this.passDeleteManagedMemberWarning(organization))) {
+      return false;
+    }
+
+    const dialogRef = MemberActionConfirmDialogComponent.open(this.dialogService, { data: params });
+    const confirmed = (await firstValueFrom(dialogRef.closed)) === true;
+
+    if (confirmed && params.action === "delete") {
+      await this.deleteManagedMemberWarningService.acknowledgeWarning(organization.id);
+    }
+
+    return confirmed;
+  }
+
+  /**
+   * Shows the "Delete is a new action!" warning to Enterprise admins who haven't acknowledged it.
+   * Resolves `false` when they cancel it, which leaves it to show again next time.
+   */
+  private async passDeleteManagedMemberWarning(organization: Organization): Promise<boolean> {
+    const warningAcknowledged = await firstValueFrom(
+      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
+    );
+
+    if (
+      warningAcknowledged ||
+      !organization.canManageUsers ||
+      organization.productTierType !== ProductTierType.Enterprise
+    ) {
+      return true;
+    }
+
+    return await this.deleteManagedMemberWarningService.showWarning();
   }
 
   private async openNoMasterPasswordConfirmationDialog(
