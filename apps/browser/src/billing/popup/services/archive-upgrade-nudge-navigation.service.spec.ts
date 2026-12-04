@@ -89,6 +89,28 @@ describe("ArchiveUpgradeNudgeNavigationService", () => {
     expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
   });
 
+  it("does not open the nudge when the navigation is redirected away from the archive", async () => {
+    router.resetConfig([
+      { path: "archive", canActivate: [() => router.parseUrl("/other")], children: [] },
+      { path: "other", children: [] },
+    ]);
+
+    await expect(service.openArchiveWithUpgradeNudge()).resolves.toBe(false);
+
+    expect(router.url).toBe("/other");
+    expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+  });
+
+  it("returns to the vault list when the nudge fails after reaching the archive", async () => {
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(
+      new Error("nudge failed"),
+    );
+
+    await service.openArchiveWithUpgradeNudge();
+
+    expect(router.url).toBe("/tabs/vault");
+  });
+
   it("returns to the vault list when dismissed while on the archive", async () => {
     const onDismissed = await captureOnDismissed();
     expect(router.url).toBe("/archive");

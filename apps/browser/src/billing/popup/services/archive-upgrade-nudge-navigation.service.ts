@@ -8,8 +8,9 @@ import { ToastService } from "@bitwarden/components";
 import { ARCHIVE_NUDGE_OPTIONS } from "@bitwarden/vault";
 
 /**
- * Takes a user without Premium to the Archive page and shows the Premium upgrade nudge over it.
- * Shared by every extension entry point into Archive so the navigation lives in one place.
+ * Opens the Archive page and shows the Premium upgrade nudge over it. Shared by the extension's
+ * Premium-gated entry points into Archive so the navigate-then-nudge sequence lives in one place.
+ * Callers should already know the user cannot archive.
  */
 @Injectable({ providedIn: "root" })
 export class ArchiveUpgradeNudgeNavigationService {
@@ -20,15 +21,19 @@ export class ArchiveUpgradeNudgeNavigationService {
   private readonly i18nService = inject(I18nService);
 
   /**
-   * Opens the Archive page, then the upgrade nudge. Closing the nudge without starting an upgrade
-   * returns the user to the vault list.
+   * Opens the Archive page, then the upgrade nudge. If the nudge closes for any reason other than
+   * a started upgrade, or fails to open, the user is sent to the vault list, provided they are
+   * still on the Archive page.
    *
-   * @returns `true` when the user already has Premium, so no nudge was shown and the caller can
-   * carry on with the archive action; otherwise `false`.
+   * @returns `true` if the user turned out to have Premium: no nudge was shown and they are left
+   * on the Archive page. `false` if the nudge was opened, the navigation did not end on the
+   * Archive page, or an error occurred (logged and shown as a toast). Resolves when the nudge
+   * opens, not when it closes.
    */
   async openArchiveWithUpgradeNudge(): Promise<boolean> {
     try {
-      if (!(await this.router.navigate(["/archive"]))) {
+      // A guard can redirect the navigation and still resolve it `true`, so check where it ended.
+      if (!(await this.router.navigate(["/archive"])) || !this.onArchivePage()) {
         return false;
       }
       return await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
@@ -41,12 +46,15 @@ export class ArchiveUpgradeNudgeNavigationService {
         variant: "error",
         message: this.i18nService.t("unexpectedError"),
       });
+      await this.returnToVault();
       return false;
     }
   }
 
   private async returnToVault(): Promise<void> {
-    if (!this.router.url.startsWith("/archive")) {
+    // The nudge can close after the user has already left the Archive page; only move them if
+    // they are still on it.
+    if (!this.onArchivePage()) {
       return;
     }
     try {
@@ -54,5 +62,9 @@ export class ArchiveUpgradeNudgeNavigationService {
     } catch (error: unknown) {
       this.logService.error("Failed to return to the vault from the archive upgrade nudge", error);
     }
+  }
+
+  private onArchivePage(): boolean {
+    return this.router.url.startsWith("/archive");
   }
 }

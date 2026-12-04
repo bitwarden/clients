@@ -149,7 +149,7 @@ export class VaultSettingsComponent implements OnInit, OnDestroy {
 
   /**
    * When a user can archive or has previously archived items, route them to
-   * the archive page. Otherwise, prompt them to upgrade to premium.
+   * the archive page. Otherwise, start the Premium upgrade flow for Archive.
    */
   async conditionallyRouteToArchive(event: Event) {
     event.preventDefault();

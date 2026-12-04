@@ -8,6 +8,7 @@ import { BehaviorSubject, of } from "rxjs";
 import { NudgesService } from "@bitwarden/angular/vault";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -182,7 +183,12 @@ describe("VaultSettingsComponent", () => {
 
     describe("with feature-based upgrade paths on", () => {
       beforeEach(() => {
-        jest.spyOn(TestBed.inject(ConfigService), "getFeatureFlag").mockResolvedValue(true);
+        // Only the rollout flag is on, so gating on any other flag would fail these tests.
+        jest
+          .spyOn(TestBed.inject(ConfigService), "getFeatureFlag")
+          .mockImplementation(
+            async (flag: FeatureFlag) => flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+          );
       });
 
       it("opens the archive with the upgrade nudge when user cannot archive and has no archived items", async () => {
