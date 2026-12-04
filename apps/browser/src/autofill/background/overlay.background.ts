@@ -343,8 +343,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     this.updateOverlayCiphers$
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
+        // A rejected update must not error the stream: that would end the subscription and stop
+        // every later update, leaving the inline menu list empty until the extension restarts.
         switchMap((updateOverlayCiphersParams) =>
-          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams),
+          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams).catch((error) =>
+            this.logService.error(error),
+          ),
         ),
       )
       .subscribe();
@@ -501,7 +505,14 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.focusedFieldData.tabId !== undefined &&
       currentTab?.id !== this.focusedFieldData.tabId
     ) {
-      const focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId);
+      // The tab of the previously focused field may have been closed or replaced since,
+      // in which case `chrome.tabs.get` rejects and there is no inline menu left to close.
+      let focusedFieldTab: chrome.tabs.Tab | null = null;
+      try {
+        focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId);
+      } catch {
+        focusedFieldTab = null;
+      }
       if (focusedFieldTab) {
         this.closeInlineMenu({ tab: focusedFieldTab }, { forceCloseInlineMenu: true });
       }
