@@ -56,6 +56,7 @@ import {
   ScrollLayoutDirective,
   SvgComponent,
   BottomNavItemComponent,
+  BottomNavigationComponent,
   BerryComponent,
   IconTileComponent,
   TypographyModule,
@@ -970,6 +971,7 @@ export default {
         ScrollLayoutDirective,
         PopupTabNavigationComponent,
         BottomNavItemComponent,
+        BottomNavigationComponent,
         BerryComponent,
         PopupHeaderComponent,
         PopupPageComponent,
@@ -1065,6 +1067,7 @@ type Story = StoryObj<PopupPageComponent>;
 type PopupTabNavigationStory = StoryObj<PopupTabNavigationComponent>;
 
 const navItems = /*html*/ `
+  <bit-bottom-navigation>
   <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
     {{ "vault" | i18n }}
   </bit-bottom-nav-item>
@@ -1083,7 +1086,8 @@ const navItems = /*html*/ `
       <bit-berry type="status" [variant]="berry"></bit-berry>
     }
     {{ "settings" | i18n }}
-  </bit-bottom-nav-item>`;
+  </bit-bottom-nav-item>
+  </bit-bottom-navigation>`;
 
 const navIcons = {
   VaultInactive,
