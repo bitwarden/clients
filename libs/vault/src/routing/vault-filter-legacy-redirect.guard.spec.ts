@@ -10,8 +10,6 @@ import {
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { VAULT_ITEM_FILTER, VaultItemFilter } from "../tokens/vault-item-filter.token";
@@ -24,7 +22,6 @@ jest.mock("@angular/router", () => ({
 }));
 
 describe("vaultFilterLegacyRedirectGuard", () => {
-  let configService: MockProxy<ConfigService>;
   let router: MockProxy<Router>;
 
   const state = mock<RouterStateSnapshot>();
@@ -44,16 +41,12 @@ describe("vaultFilterLegacyRedirectGuard", () => {
   }
 
   beforeEach(() => {
-    configService = mock<ConfigService>();
     router = mock<Router>();
     router.createUrlTree.mockReturnValue(mockScopeUrlTree);
     jest.mocked(createUrlTreeFromSnapshot).mockReturnValue(mockUrlTree);
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: ConfigService, useValue: configService },
-        { provide: Router, useValue: router },
-      ],
+      providers: [{ provide: Router, useValue: router }],
     });
   });
 
@@ -61,37 +54,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
     jest.clearAllMocks();
   });
 
-  describe("when VFO1Foundation is disabled", () => {
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-    });
-
-    it("returns true without redirecting", async () => {
-      const result = await runGuard(makeRoute({ type: "login" }));
-
-      expect(result).toBe(true);
-      expect(createUrlTreeFromSnapshot).not.toHaveBeenCalled();
-    });
-
-    it("returns true without redirecting a scope type", async () => {
-      const result = await runGuard(makeRoute({ type: "trash" }));
-
-      expect(result).toBe(true);
-      expect(router.createUrlTree).not.toHaveBeenCalled();
-    });
-
-    it("verifies the guard checked the correct feature flag", async () => {
-      await runGuard(makeRoute({ type: "login" }));
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-    });
-  });
-
-  describe("when VFO1Foundation is enabled", () => {
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(true);
-    });
-
+  describe("legacy params", () => {
     describe("with no legacy params", () => {
       it("returns true when no query params are present", async () => {
         expect(await runGuard(makeRoute({}))).toBe(true);
@@ -266,13 +229,6 @@ describe("vaultFilterLegacyRedirectGuard", () => {
       it("keeps the vault.folder chip for a ?folderId that is not a guid", async () => {
         await runGuard(makeRoute({ folderId: "folder-abc" }));
 
-        expect(router.createUrlTree).not.toHaveBeenCalled();
-      });
-
-      it("does not redirect when VFO1Foundation is disabled", async () => {
-        configService.getFeatureFlag.mockResolvedValue(false);
-
-        expect(await runGuard(makeRoute({ folderId: FOLDER_ID }))).toBe(true);
         expect(router.createUrlTree).not.toHaveBeenCalled();
       });
     });
