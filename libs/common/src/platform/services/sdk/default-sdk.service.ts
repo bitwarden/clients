@@ -112,7 +112,7 @@ export class DefaultSdkService implements SdkService {
         settings,
         managedSettings,
       );
-      await this.loadFeatureFlags(client);
+      await this.loadServerConfigFlags(client);
       return client;
     }),
     shareReplay({ refCount: true, bufferSize: 1 }),
@@ -346,6 +346,7 @@ export class DefaultSdkService implements SdkService {
     );
     try {
       await this.initializeClient(userId, client);
+      await this.loadStoredFlags(userId, client);
     } catch (e) {
       client.free();
       throw e;
@@ -426,6 +427,7 @@ export class DefaultSdkService implements SdkService {
               );
               createMeasurement.finish();
               await this.initializeClient(userId, client);
+              await this.loadServerConfigFlags(client);
 
               // Returns a locked SDK client, if any of these values are missing
               if (kdfParams == null || accountCryptographicState == null || userKey == null) {
@@ -489,7 +491,6 @@ export class DefaultSdkService implements SdkService {
     client
       .km_state_bridge()
       .register_bridge_impl(new JsWasmStateBridge(this.stateProvider, userId));
-    await this.loadFeatureFlags(client);
   }
 
   private async initializeClientCrypto(
@@ -531,9 +532,23 @@ export class DefaultSdkService implements SdkService {
     orgCryptoMeasurement.finish([["Organizations", Object.keys(orgKeys).length]]);
   }
 
-  private async loadFeatureFlags(client: PasswordManagerClient) {
+  /** Loads the flags of the active user's server config, which may wait for a config refresh. */
+  private async loadServerConfigFlags(client: PasswordManagerClient) {
     const serverConfig = await firstValueFrom(this.configServiceProvider().serverConfig$);
     await client.platform().load_flags(toSdkFeatureFlags(serverConfig));
+  }
+
+  /**
+   * Loads the flags of the user's stored server config. It must not wait for a config refresh: a
+   * refresh pushes its flags through {@link setFlags}, and that waits for the long-lived client
+   * to be created. A user without a stored config, such as right after login, runs with the SDK's
+   * default flags until the first refresh pushes them.
+   */
+  private async loadStoredFlags(userId: UserId, client: PasswordManagerClient) {
+    const storedConfig = await firstValueFrom(
+      this.configServiceProvider().userCachedServerConfig$(userId),
+    );
+    await client.platform().load_flags(toSdkFeatureFlags(storedConfig));
   }
 
   private async toSettings(env: Environment): Promise<ClientSettings> {
