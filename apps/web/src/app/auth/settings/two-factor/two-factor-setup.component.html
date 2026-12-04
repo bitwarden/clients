@@ -1,15 +1,13 @@
 @if (organizationId != null) {
   <app-header>
-    @if (showBreadcrumbs()) {
-      <bit-breadcrumbs slot="breadcrumbs">
-        <bit-breadcrumb [route]="['/organizations', organizationId, 'settings']" icon="bwi-cog">{{
-          "settings" | i18n
-        }}</bit-breadcrumb>
-        <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
-          "twoStepLogin" | i18n
-        }}</bit-breadcrumb>
-      </bit-breadcrumbs>
-    }
+    <bit-breadcrumbs slot="breadcrumbs">
+      <bit-breadcrumb [route]="['/organizations', organizationId, 'settings']" icon="bwi-cog">{{
+        "settings" | i18n
+      }}</bit-breadcrumb>
+      <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+        "twoStepLogin" | i18n
+      }}</bit-breadcrumb>
+    </bit-breadcrumbs>
   </app-header>
 }
 
