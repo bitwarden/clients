@@ -371,6 +371,65 @@ describe("DefaultSyncService", () => {
       expect(keyService.setOrgKeys).toHaveBeenCalledWith([], [], user1);
     });
 
+    describe("reverse Premium trial end date", () => {
+      const syncWithProfile = async (profile: Record<string, unknown>) => {
+        apiService.getSync.mockResolvedValue(
+          new SyncResponse({
+            profile: {
+              id: user1,
+              key: "encryptedUserKey",
+              privateKey: "privateKey",
+              providers: [] as any[],
+              organizations: [] as any[],
+              providerOrganizations: [] as any[],
+              avatarColor: "#fff",
+              securityStamp: "stamp",
+              emailVerified: true,
+              verifyDevices: false,
+              premiumPersonally: false,
+              premiumFromOrganization: false,
+              usesKeyConnector: false,
+              accountKeys: {
+                publicKeyEncryptionKeyPair: {
+                  wrappedPrivateKey: "wrappedPrivateKey",
+                  publicKey: "publicKey",
+                },
+              },
+              ...profile,
+            },
+            folders: [],
+            collections: [],
+            ciphers: [],
+            sends: [],
+            domains: [],
+            policies: [],
+          }),
+        );
+        await sut.fullSync(true);
+      };
+
+      it("stores the trial end date the server reports", async () => {
+        await syncWithProfile({ premiumTrialEndDate: "2027-01-31T08:30:00Z" });
+
+        expect(billingAccountProfileStateService.setPremiumTrialEndDate).toHaveBeenCalledWith(
+          new Date("2027-01-31T08:30:00Z"),
+          user1,
+        );
+      });
+
+      it.each([
+        ["omits the field", {}],
+        ["reports null", { premiumTrialEndDate: null }],
+      ])("clears the stored trial end date when the server %s", async (_, profile) => {
+        await syncWithProfile(profile);
+
+        expect(billingAccountProfileStateService.setPremiumTrialEndDate).toHaveBeenCalledWith(
+          null,
+          user1,
+        );
+      });
+    });
+
     it("sets the correct keys for a V2 user", async () => {
       const v2Profile = {
         id: user1,
