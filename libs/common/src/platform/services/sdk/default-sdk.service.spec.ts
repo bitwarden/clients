@@ -41,7 +41,7 @@ import { SdkClientFactory } from "../../abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import {
   asUuid,
-  SdkClientLockedError,
+  SdkClientUnavailableError,
   SdkUnlockRequest,
   UserNotLoggedInError,
 } from "../../abstractions/sdk/sdk.service";
@@ -901,6 +901,20 @@ describe("DefaultSdkService", () => {
         expect(mockClient.free).not.toHaveBeenCalled();
       });
 
+      it("resolves without a client", async () => {
+        service = createService({ init: false });
+
+        await expect(service.lock(userId)).resolves.toBeUndefined();
+        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+      });
+
+      it("resolves after logout", async () => {
+        await startUnlocked();
+        service.logout(userId);
+
+        await expect(service.lock(userId)).resolves.toBeUndefined();
+      });
+
       it("resolves and logs when clearing the keys fails", async () => {
         await startUnlocked();
         unlockClient.lock.mockRejectedValue(new Error("clear failed"));
@@ -921,6 +935,71 @@ describe("DefaultSdkService", () => {
         await service.setFlags(userId, flags);
 
         expect(mockClient.platform().load_flags).toHaveBeenCalledWith(flags);
+      });
+
+      it("waits for a client that is being created, then loads the flags", async () => {
+        let finishCreation!: (client: PasswordManagerClient) => void;
+        sdkClientFactory.createSdkClient.mockReturnValue(
+          new Promise((resolve) => (finishCreation = resolve)),
+        );
+        service = createService();
+        await settle();
+        const flags = new Map([["flag", true]]);
+
+        const setFlags = service.setFlags(userId, flags);
+        await settle();
+        expect(mockClient.platform().load_flags).not.toHaveBeenCalledWith(flags);
+        finishCreation(mockClient);
+        await setFlags;
+
+        expect(mockClient.platform().load_flags).toHaveBeenLastCalledWith(flags);
+      });
+
+      it("rejects as missing without a client", async () => {
+        service = createService({ init: false });
+
+        await expect(service.setFlags(userId, new Map())).rejects.toMatchObject(
+          unavailable("missing"),
+        );
+        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+      });
+
+      it("rejects as missing after logout", async () => {
+        await startUnlocked();
+        service.logout(userId);
+        jest.mocked(mockClient.platform().load_flags).mockClear();
+
+        await expect(service.setFlags(userId, new Map())).rejects.toMatchObject(
+          unavailable("missing"),
+        );
+        expect(mockClient.platform().load_flags).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("setOrgKeys", () => {
+      it("rejects as missing without a client", async () => {
+        service = createService({ init: false });
+
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("missing"));
+        expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+      });
+
+      it("rejects as locked while the client is being created", async () => {
+        sdkClientFactory.createSdkClient.mockReturnValue(new Promise(() => {}));
+        service = createService();
+        await settle();
+
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("locked"));
+        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
+      });
+
+      it("rejects as missing after logout", async () => {
+        await startUnlocked();
+        service.logout(userId);
+        crypto.initialize_org_crypto.mockClear();
+
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("missing"));
+        expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
       });
     });
 
@@ -1004,7 +1083,7 @@ describe("DefaultSdkService", () => {
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
 
-        await expect(service.setOrgKeys(userId, {})).rejects.toThrow(SdkClientLockedError);
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("locked"));
 
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
         expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
@@ -1027,7 +1106,7 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
-      it("rejects organization keys pushed to a locked client with SdkClientLockedError", async () => {
+      it("rejects organization keys pushed to a locked client as locked", async () => {
         service = createService();
         await service.unlock(userId, unlockRequest);
         await service.lock(userId);
@@ -1036,7 +1115,7 @@ describe("DefaultSdkService", () => {
           service.setOrgKeys(userId, {
             [Utils.newGuid() as OrganizationId]: "2.org-key" as UnsignedSharedKey,
           }),
-        ).rejects.toThrow(SdkClientLockedError);
+        ).rejects.toMatchObject(unavailable("locked"));
 
         expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
@@ -1062,24 +1141,24 @@ describe("DefaultSdkService", () => {
         expect(ref.value).toBe(secondClient);
       });
 
-      it("stays false when there is no client to apply the organization keys to", async () => {
+      it("stays false and rejects as missing when there is no client to apply the organization keys to", async () => {
         hasAccessToken$.next(false);
         service = createService();
 
-        await service.setOrgKeys(userId, {});
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("missing"));
 
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
         expect(crypto.initialize_org_crypto).not.toHaveBeenCalled();
       });
 
-      it("stays false after logout while the disposed client is still referenced", async () => {
+      it("stays false and rejects as missing after logout while the disposed client is still referenced", async () => {
         service = createService();
         const rc = await firstValueFrom(service.userClient$(userId));
         using ref = rc.take();
         service.logout(userId);
         await settle();
 
-        await service.setOrgKeys(userId, {});
+        await expect(service.setOrgKeys(userId, {})).rejects.toMatchObject(unavailable("missing"));
 
         expect(rc.isMarkedForDisposal).toBe(true);
         expect(ref.value).toBe(mockClient);
@@ -1156,4 +1235,9 @@ function createMockClient(): MockProxy<PasswordManagerClient> {
     [Symbol.dispose]: jest.fn(),
   } as any);
   return client;
+}
+
+/** Matches a {@link SdkClientUnavailableError} with the given reason. */
+function unavailable(reason: SdkClientUnavailableError["reason"]) {
+  return expect.objectContaining({ constructor: SdkClientUnavailableError, reason });
 }
