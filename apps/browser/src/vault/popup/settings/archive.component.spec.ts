@@ -10,6 +10,11 @@ import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -41,9 +46,13 @@ describe("ArchiveComponent", () => {
   let userHasPremium$: jest.Mock;
   let archivedCiphers$: jest.Mock;
   let vfo1Enabled$: BehaviorSubject<boolean>;
+  let showSubscriptionEndedMessaging$: BehaviorSubject<boolean>;
+  let premiumTrial$: BehaviorSubject<PremiumTrial | null>;
 
   beforeEach(async () => {
     navigate = jest.fn();
+    showSubscriptionEndedMessaging$ = new BehaviorSubject(false);
+    premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
     showPasswordPrompt = jest.fn().mockResolvedValue(true);
     hasOrganizations = jest.fn().mockReturnValue(of(false));
     decryptedCollections$ = jest.fn().mockReturnValue(of([]));
@@ -60,6 +69,10 @@ describe("ArchiveComponent", () => {
           provide: AccountService,
           useValue: { activeAccount$: new BehaviorSubject({ id: "user-id" }) },
         },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => premiumTrial$ },
+        },
         { provide: PasswordRepromptService, useValue: { showPasswordPrompt } },
         {
           provide: OrganizationService,
@@ -73,7 +86,7 @@ describe("ArchiveComponent", () => {
             userHasPremium$,
             archivedCiphers$,
             userCanArchive$: jest.fn().mockReturnValue(of(true)),
-            showSubscriptionEndedMessaging$: jest.fn().mockReturnValue(of(false)),
+            showSubscriptionEndedMessaging$: () => showSubscriptionEndedMessaging$,
           },
         },
         { provide: ToastService, useValue: mock<ToastService>() },
@@ -122,6 +135,47 @@ describe("ArchiveComponent", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe("premium ended notice", () => {
+    const notice = (): HTMLElement => fixture.nativeElement.querySelector("bit-card");
+
+    it("says the subscription ended and offers to restart it for a user with no trial", () => {
+      showSubscriptionEndedMessaging$.next(true);
+      fixture.detectChanges();
+
+      expect(notice().textContent).toContain("premiumSubscriptionEnded");
+      expect(notice().textContent).toContain("archivePremiumRestart");
+      expect(notice().textContent).toContain("restartPremium");
+    });
+
+    it("says the trial ended and offers an upgrade when a reverse Premium trial has ended", () => {
+      premiumTrial$.next({
+        endDate: new Date(0),
+        status: PremiumTrialStatus.Ended,
+        daysRemaining: 0,
+      });
+      showSubscriptionEndedMessaging$.next(true);
+      fixture.detectChanges();
+
+      expect(notice().textContent).toContain("premiumTrialEndedArchiveTitle");
+      expect(notice().textContent).toContain("premiumTrialEndedArchiveDesc");
+      expect(notice().textContent).toContain("upgradeToPremium");
+      expect(notice().textContent).not.toContain("premiumSubscriptionEnded");
+      expect(notice().textContent).not.toContain("restartPremium");
+    });
+
+    it("keeps the subscription wording while a reverse Premium trial is running", () => {
+      premiumTrial$.next({
+        endDate: new Date(Date.now() + 86_400_000),
+        status: PremiumTrialStatus.Active,
+        daysRemaining: 1,
+      });
+      showSubscriptionEndedMessaging$.next(true);
+      fixture.detectChanges();
+
+      expect(notice().textContent).toContain("premiumSubscriptionEnded");
+    });
   });
 
   describe("empty state", () => {

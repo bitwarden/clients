@@ -1,12 +1,20 @@
 @if (showPremiumCallout()) {
   <div class="tw-m-4">
-    <bit-callout type="subtle" [title]="'premiumSubscriptionEnded' | i18n">
+    <bit-callout
+      type="subtle"
+      [title]="
+        (premiumTrialEnded() ? 'premiumTrialEndedArchiveTitle' : 'premiumSubscriptionEnded') | i18n
+      "
+    >
       <ng-container>
         <div>
-          {{ "premiumSubscriptionEndedDesc" | i18n }}
+          {{
+            (premiumTrialEnded() ? "premiumTrialEndedArchiveDesc" : "premiumSubscriptionEndedDesc")
+              | i18n
+          }}
         </div>
         <a bitLink href="#" appStopClick (click)="navigateToGetPremium()">
-          {{ "restartPremium" | i18n }}
+          {{ (premiumTrialEnded() ? "upgradeToPremium" : "restartPremium") | i18n }}
         </a>
       </ng-container>
     </bit-callout>

@@ -29,6 +29,7 @@ import {
 } from "rxjs/operators";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { injectPremiumTrialEnded } from "@bitwarden/angular/billing/components/premium-trial";
 import { SearchPipe } from "@bitwarden/angular/pipes/search.pipe";
 import {
   NoResults,
@@ -336,6 +337,9 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       return this.cipherArchiveService.userCanArchive$(userId);
     }),
   );
+
+  /** The user never had a subscription if what ended was their reverse Premium trial. */
+  protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected showSubscriptionEndedMessaging$ = this.userId$.pipe(
     switchMap((userId) =>

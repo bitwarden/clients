@@ -153,6 +153,7 @@ describe("VaultComponent", () => {
     collectionServiceMock.decryptedCollections$.mockReturnValue(of([]));
 
     const billingMock = mock<BillingAccountProfileStateService>();
+    billingMock.premiumTrial$.mockReturnValue(of(null));
     billingMock.hasPremiumFromAnySource$.mockReturnValue(of(false));
 
     const policyServiceMock = mock<PolicyService>();
