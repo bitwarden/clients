@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, NO_ERRORS_SCHEMA } from "@an
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
-import { firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, NEVER, Observable, of } from "rxjs";
 
 // Passthrough tab components so all tab content renders regardless of active tab
 @Component({
@@ -23,6 +23,7 @@ class MockTabComponent {
   readonly label = input<string>();
 }
 
+import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
@@ -32,6 +33,7 @@ import { ClearClipboardDelay } from "@bitwarden/common/autofill/constants";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
@@ -119,6 +121,7 @@ describe("SettingsDialogComponent", () => {
   const desktopAutotypeService = mock<DesktopAutotypeService>();
   const desktopAutofillService = mock<DesktopAutofillService>();
   const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
+  const premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
   const configService = mock<ConfigService>();
   const userVerificationService = mock<UserVerificationService>();
   const vaultCopyButtonsService = mock<VaultCopyButtonsService>();
@@ -187,6 +190,7 @@ describe("SettingsDialogComponent", () => {
         { provide: DesktopAutotypeService, useValue: desktopAutotypeService },
         { provide: DesktopAutofillService, useValue: desktopAutofillService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: VaultCopyButtonsService, useValue: vaultCopyButtonsService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -1389,6 +1393,189 @@ describe("SettingsDialogComponent", () => {
         fixture.detectChanges();
 
         expect((component as any).showEnableAutotypeGa()).toBe(false);
+      });
+    });
+
+    describe("upgrade nudge on windows", () => {
+      const autotypeRows = [
+        { row: "MVP", mvpEnabled: true, gaEnabled: false, controlName: "enableAutotype" },
+        { row: "GA", mvpEnabled: false, gaEnabled: true, controlName: "enableAutotypeGa" },
+      ] as const;
+
+      async function renderAutotypeRow({
+        mvpEnabled,
+        gaEnabled,
+        rolloutFlag$,
+        hasPremium$,
+      }: {
+        mvpEnabled: boolean;
+        gaEnabled: boolean;
+        rolloutFlag$: Observable<boolean>;
+        hasPremium$: Observable<boolean>;
+      }) {
+        platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
+        configService.getFeatureFlag$.mockImplementation((flag) => {
+          if (flag === FeatureFlag.WindowsDesktopAutotype) {
+            return of(mvpEnabled);
+          }
+          if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
+            return of(gaEnabled);
+          }
+          if (flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths) {
+            return rolloutFlag$;
+          }
+          return of(false);
+        });
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+
+        fixture = TestBed.createComponent(SettingsDialogComponent);
+        component = fixture.componentInstance;
+        await component.ngOnInit();
+        fixture.detectChanges();
+        await new Promise(process.nextTick);
+        const checkNoChanges = false;
+        fixture.detectChanges(checkNoChanges);
+        fixture.detectChanges();
+      }
+
+      function autotypeRow(controlName: string): HTMLElement {
+        return fixture.debugElement
+          .query(By.css(`input[formControlName='${controlName}']`))
+          .nativeElement.closest("bit-form-control");
+      }
+
+      async function click(element: Element) {
+        element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        await new Promise(process.nextTick);
+        fixture.detectChanges();
+      }
+
+      describe.each(autotypeRows)("$row row", ({ mvpEnabled, gaEnabled, controlName }) => {
+        describe("with the rollout flag on", () => {
+          beforeEach(async () => {
+            await renderAutotypeRow({
+              mvpEnabled,
+              gaEnabled,
+              rolloutFlag$: of(true),
+              hasPremium$: of(false),
+            });
+          });
+
+          it("shows a free user the Premium label beside the shortcut and keeps the checkbox disabled", () => {
+            const row = autotypeRow(controlName);
+
+            expect(row.querySelector("code").textContent).toContain("Ctrl");
+            expect(row.querySelector("app-premium-badge app-premium-pill")).not.toBeNull();
+            expect(row.querySelector("app-premium-badge button")).toBeNull();
+            expect((component as any).form.controls[controlName].disabled).toBe(true);
+          });
+
+          it("lets a click on the disabled checkbox fall through to the row", () => {
+            const checkbox = autotypeRow(controlName).querySelector("input[type='checkbox']");
+
+            expect(checkbox.classList).toContain("disabled:tw-pointer-events-none");
+          });
+
+          it("opens the Autotype nudge when a free user clicks the badge", async () => {
+            await click(
+              autotypeRow(controlName).querySelector("app-premium-badge app-premium-pill"),
+            );
+
+            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(
+              1,
+            );
+            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith({
+              titleKey: "autotypeUpgradeTitle",
+              descriptionKey: "autotypeUpgradeDescription",
+              unlockedFeatureKeys: [
+                "autotypeUnlockConnectApps",
+                "autotypeUnlockFillInstantly",
+                "autotypeUnlockSaveTime",
+              ],
+              checkoutFeatureNameKey: "autotypeFeatureName",
+            });
+          });
+
+          it("opens the Autotype nudge when a free user clicks elsewhere on the row and leaves the checkbox disabled", async () => {
+            await click(autotypeRow(controlName));
+
+            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(
+              1,
+            );
+            expect((component as any).form.controls[controlName].disabled).toBe(true);
+          });
+        });
+
+        describe("with the rollout flag off", () => {
+          beforeEach(async () => {
+            await renderAutotypeRow({
+              mvpEnabled,
+              gaEnabled,
+              rolloutFlag$: of(false),
+              hasPremium$: of(false),
+            });
+          });
+
+          it("keeps the Upgrade badge opening the existing Premium dialog", async () => {
+            const badgeButton = autotypeRow(controlName).querySelector("app-premium-badge button");
+
+            await click(badgeButton);
+
+            expect(badgeButton.textContent).toContain("upgrade");
+            expect(dialogService.open).toHaveBeenCalledWith(
+              PremiumUpgradeDialogComponent,
+              expect.anything(),
+            );
+            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+          });
+
+          it("does not open the Autotype nudge when a free user clicks the row", async () => {
+            await click(autotypeRow(controlName));
+
+            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+            expect(dialogService.open).not.toHaveBeenCalled();
+          });
+        });
+
+        it("does not open the Autotype nudge before the rollout flag has loaded", async () => {
+          await renderAutotypeRow({
+            mvpEnabled,
+            gaEnabled,
+            rolloutFlag$: NEVER,
+            hasPremium$: of(false),
+          });
+
+          await click(autotypeRow(controlName));
+
+          expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        });
+
+        it("shows a Premium user no badge and an enabled checkbox", async () => {
+          await renderAutotypeRow({
+            mvpEnabled,
+            gaEnabled,
+            rolloutFlag$: of(true),
+            hasPremium$: of(true),
+          });
+
+          expect(autotypeRow(controlName).querySelector("app-premium-badge *")).toBeNull();
+          expect((component as any).form.controls[controlName].enabled).toBe(true);
+        });
+
+        it("enables the checkbox in place when Premium arrives", async () => {
+          const hasPremium$ = new BehaviorSubject(false);
+          await renderAutotypeRow({
+            mvpEnabled,
+            gaEnabled,
+            rolloutFlag$: of(true),
+            hasPremium$,
+          });
+          expect((component as any).form.controls[controlName].disabled).toBe(true);
+
+          hasPremium$.next(true);
+
+          expect((component as any).form.controls[controlName].enabled).toBe(true);
+        });
       });
     });
 
