@@ -29,7 +29,7 @@ export default {
     },
     variant: {
       control: "select",
-      options: ["primary", "subtle", "success", "warning", "danger", "accentPrimary", "contrast"],
+      options: ["primary", "subtle", "success", "warning", "danger", "contrast", "premium"],
       description: "The visual style variant of the berry",
       table: {
         category: "Inputs",
@@ -85,7 +85,7 @@ export const statusType: Story = {
             <bit-berry [type]="'status'" variant="success"></bit-berry>
             <bit-berry [type]="'status'" variant="warning"></bit-berry>
             <bit-berry [type]="'status'" variant="danger"></bit-berry>
-            <bit-berry [type]="'status'" variant="accentPrimary"></bit-berry>
+            <bit-berry [type]="'status'" variant="premium"></bit-berry>
             <div class="tw-p-2 tw-bg-bg-contrast">
               <bit-berry [type]="'status'" variant="contrast"></bit-berry>
             </div>
@@ -117,6 +117,18 @@ export const WithMaxDigits: Story = {
     value: 100,
     maxDigits: 2,
   },
+};
+
+export const Premium: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+        <div class="tw-flex tw-items-center tw-gap-4">
+            <bit-berry type="status" variant="premium"></bit-berry>
+            <bit-berry variant="premium" [value]="5"></bit-berry>
+        </div>
+    `,
+  }),
 };
 
 export const AllVariants: Story = {
@@ -169,12 +181,12 @@ export const AllVariants: Story = {
         </div>
 
         <div class="tw-flex tw-items-center tw-gap-4">
-            <span class="tw-w-20">Accent primary:</span>
-            <bit-berry type="status" variant="accentPrimary"></bit-berry>
-            <bit-berry variant="accentPrimary" [value]="5"></bit-berry>
-            <bit-berry variant="accentPrimary" [value]="50"></bit-berry>
-            <bit-berry variant="accentPrimary" [value]="500"></bit-berry>
-            <bit-berry variant="accentPrimary" [value]="5000"></bit-berry>
+            <span class="tw-w-20">Premium:</span>
+            <bit-berry type="status" variant="premium"></bit-berry>
+            <bit-berry variant="premium" [value]="5"></bit-berry>
+            <bit-berry variant="premium" [value]="50"></bit-berry>
+            <bit-berry variant="premium" [value]="500"></bit-berry>
+            <bit-berry variant="premium" [value]="5000"></bit-berry>
         </div>
 
         <div class="tw-flex tw-items-center tw-gap-4 tw-bg-bg-contrast">
