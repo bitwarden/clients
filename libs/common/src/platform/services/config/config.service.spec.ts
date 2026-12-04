@@ -442,6 +442,55 @@ describe("ConfigService", () => {
     });
   });
 
+  describe("userCachedServerConfig$", () => {
+    const otherUserId = "otherUserId" as UserId;
+    let sut: DefaultConfigService;
+
+    beforeEach(() => {
+      sut = new DefaultConfigService(
+        configApiService,
+        environmentService,
+        logService,
+        stateProvider,
+        authService,
+        sdkService,
+      );
+    });
+
+    it("emits the config stored for each user", async () => {
+      const userConfig = serverConfigFactory("user");
+      const otherUserConfig = serverConfigFactory("other-user");
+      userState.nextState(userConfig);
+      stateProvider.singleUser.getFake(otherUserId, USER_SERVER_CONFIG).nextState(otherUserConfig);
+
+      await expect(firstValueFrom(sut.userCachedServerConfig$(userId))).resolves.toBe(userConfig);
+      await expect(firstValueFrom(sut.userCachedServerConfig$(otherUserId))).resolves.toBe(
+        otherUserConfig,
+      );
+    });
+
+    it("emits null without a stored config and does not fetch one", async () => {
+      userState.nextState(null);
+
+      await expect(firstValueFrom(sut.userCachedServerConfig$(userId))).resolves.toBeNull();
+      expect(configApiService.get).not.toHaveBeenCalled();
+    });
+
+    it("does not apply feature flag overrides", async () => {
+      const overrideState: FakeGlobalState<Record<string, AllowedFeatureFlagTypes>> =
+        stateProvider.global.getFake(GLOBAL_FEATURE_FLAG_OVERRIDES);
+      overrideState.stateSubject.next({ [FeatureFlag.FedRampGovRegion]: true });
+      const config = new ServerConfig(
+        new ServerConfigData({ featureStates: { [FeatureFlag.FedRampGovRegion]: false } }),
+      );
+      userState.nextState(config);
+
+      const stored = await firstValueFrom(sut.userCachedServerConfig$(userId));
+
+      expect(stored?.featureStates).toEqual({ [FeatureFlag.FedRampGovRegion]: false });
+    });
+  });
+
   describe("userCachedFeatureFlag$", () => {
     it("maps saved user config to a feature flag", async () => {
       const updateFeature = (value: boolean) => {

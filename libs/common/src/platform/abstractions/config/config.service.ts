@@ -33,6 +33,13 @@ export abstract class ConfigService {
   getFeatureFlag$: <Flag extends FeatureFlag>(key: Flag) => Observable<FeatureFlagValueType<Flag>>;
 
   /**
+   * The server config stored for the given user. This will NOT call to the server, and feature flag
+   * overrides are not applied.
+   * @param userId The user id of the user to get the stored server config for.
+   */
+  abstract userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null>;
+
+  /**
    * Retrieves the cached feature flag value for a give user. This will NOT call to the server to get
    * the most up to date feature flag.
    * @param key The feature flag key to get the value for.

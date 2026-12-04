@@ -135,7 +135,7 @@ export class DefaultConfigService implements ConfigService {
               this.environmentService
                 .getEnvironment$(userId)
                 .pipe(distinctUntilChanged(environmentComparer)),
-              this.userConfigFor$(userId),
+              this.userCachedServerConfig$(userId),
             ]).pipe(
               switchMap(([environment, config]) => {
                 if (config == null) {
@@ -195,11 +195,14 @@ export class DefaultConfigService implements ConfigService {
     );
   }
 
+  userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null> {
+    return this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$;
+  }
+
   userCachedFeatureFlag$<Flag extends FeatureFlag>(key: Flag, userId: UserId) {
-    return combineLatest([
-      this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$,
-      this.featureFlagOverrides$,
-    ]).pipe(map(([config, overrides]) => this.resolveFlag(config, overrides, key)));
+    return combineLatest([this.userCachedServerConfig$(userId), this.featureFlagOverrides$]).pipe(
+      map(([config, overrides]) => this.resolveFlag(config, overrides, key)),
+    );
   }
 
   async getFeatureFlag<Flag extends FeatureFlag>(key: Flag) {
@@ -317,10 +320,6 @@ export class DefaultConfigService implements ConfigService {
     return this.stateProvider
       .getGlobal(GLOBAL_SERVER_CONFIGURATIONS)
       .state$.pipe(map((configs) => configs?.[apiUrl] ?? null));
-  }
-
-  private userConfigFor$(userId: UserId): Observable<ServerConfig | null> {
-    return this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$;
   }
 
   private parseBootstrapConfig(response: ServerConfigResponse) {
