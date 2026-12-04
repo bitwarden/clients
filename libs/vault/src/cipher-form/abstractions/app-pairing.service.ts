@@ -1,15 +1,17 @@
 import { DesktopAutotypePairingUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 
 /**
- * Service to list the desktop apps a login can be paired with for Autotype. Only the desktop
- * client provides it.
+ * This service provides functions related to the Autotype Pairing Flow.
+ *
+ * This is currently only meant to be used from the Bitwarden desktop app. Other clients don't
+ * provide it, so shared code must inject it as optional.
  */
 export abstract class AppPairingService {
   /**
-   * Lists the apps that are running, as Desktop Autotype Pairing URIs sorted by app name.
+   * Lists the apps currently running, sorted by app name. Only Windows is supported; other
+   * platforms return an empty array.
    *
-   * Returns `null` if the apps couldn't be listed, for example because the request failed, timed
-   * out or was aborted through `signal`.
+   * Returns `null` if the request failed, timed out or was aborted through `signal`.
    *
    * The pairing URIs hold the apps' names and paths, so they must never be logged.
    */
