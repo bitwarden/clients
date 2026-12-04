@@ -21,7 +21,7 @@ describe("VaultComponent openImport", () => {
   const router = mock<Router>();
   const dialogService = mock<DialogService>();
 
-  const openImport = (options: { importUpgrade: boolean; vfo1: boolean; scope: VaultScope }) => {
+  const openImport = (options: { importUpgrade: boolean; scope: VaultScope }) => {
     configService.getFeatureFlag.mockImplementation((flag) =>
       Promise.resolve(flag === FeatureFlag.ImportUpgrade ? options.importUpgrade : false),
     );
@@ -29,7 +29,6 @@ describe("VaultComponent openImport", () => {
       configService,
       router,
       dialogService,
-      vfo1Foundation: () => options.vfo1,
       vaultScope: () => options.scope,
       vaultNav: () => undefined,
     }) as unknown as { openImport(): Promise<void> };
@@ -49,7 +48,7 @@ describe("VaultComponent openImport", () => {
 
   describe("with the import upgrade on", () => {
     it("starts the import on the organization when viewing its vault", async () => {
-      await openImport({ importUpgrade: true, vfo1: true, scope: organizationScope() });
+      await openImport({ importUpgrade: true, scope: organizationScope() });
 
       expect(router.navigate).toHaveBeenCalledWith(["/import"], {
         queryParams: { defaultOrganizationId: organizationId },
@@ -60,7 +59,6 @@ describe("VaultComponent openImport", () => {
     it("starts the import on the shared folder too when viewing one", async () => {
       await openImport({
         importUpgrade: true,
-        vfo1: true,
         scope: organizationScope(sharedFolderId),
       });
 
@@ -72,7 +70,6 @@ describe("VaultComponent openImport", () => {
     it("leaves out the collection while it is still the My items placeholder, not an id", async () => {
       await openImport({
         importUpgrade: true,
-        vfo1: true,
         scope: organizationScope(MY_ITEMS_ROUTE),
       });
 
@@ -89,20 +86,14 @@ describe("VaultComponent openImport", () => {
     ])(
       "starts the import from the personal page %j so it ends there",
       async (scope, startedFrom) => {
-        await openImport({ importUpgrade: true, vfo1: true, scope });
+        await openImport({ importUpgrade: true, scope });
 
         expect(router.navigate).toHaveBeenCalledWith(["/import"], { queryParams: { startedFrom } });
       },
     );
 
     it("passes no scope when viewing all items", async () => {
-      await openImport({ importUpgrade: true, vfo1: true, scope: ALL_ITEMS_SCOPE });
-
-      expect(router.navigate).toHaveBeenCalledWith(["/import"]);
-    });
-
-    it("passes no scope without the new vault layout, as the legacy import didn't", async () => {
-      await openImport({ importUpgrade: true, vfo1: false, scope: organizationScope() });
+      await openImport({ importUpgrade: true, scope: ALL_ITEMS_SCOPE });
 
       expect(router.navigate).toHaveBeenCalledWith(["/import"]);
     });
@@ -112,7 +103,6 @@ describe("VaultComponent openImport", () => {
     it("opens the legacy import dialog on the organization and shared folder", async () => {
       await openImport({
         importUpgrade: false,
-        vfo1: true,
         scope: organizationScope(sharedFolderId),
       });
 
@@ -120,14 +110,6 @@ describe("VaultComponent openImport", () => {
         data: { defaultOrganizationId: organizationId, defaultCollectionId: sharedFolderId },
       });
       expect(router.navigate).not.toHaveBeenCalled();
-    });
-
-    it("opens the legacy import dialog with no scope without the new vault layout", async () => {
-      await openImport({ importUpgrade: false, vfo1: false, scope: organizationScope() });
-
-      expect(dialogService.open).toHaveBeenCalledWith(ImportDesktopComponent, {
-        data: { defaultOrganizationId: undefined, defaultCollectionId: undefined },
-      });
     });
   });
 });
