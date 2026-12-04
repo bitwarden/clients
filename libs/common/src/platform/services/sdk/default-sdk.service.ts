@@ -256,7 +256,7 @@ export class DefaultSdkService implements SdkService {
    * resolves, and a rejection would leave the vault unlocked.
    */
   async lock(userId: UserId): Promise<void> {
-    await this.users$.value.get(userId)?.lock();
+    await this.user(userId)?.lock();
   }
 
   logout(userId: UserId): void {
@@ -264,7 +264,7 @@ export class DefaultSdkService implements SdkService {
   }
 
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {
-    await this.users$.value.get(userId)?.setFlags(flags);
+    await this.user(userId)?.setFlags(flags);
   }
 
   /**
@@ -275,7 +275,7 @@ export class DefaultSdkService implements SdkService {
     userId: UserId,
     orgKeys: Record<OrganizationId, UnsignedSharedKey>,
   ): Promise<void> {
-    await this.users$.value.get(userId)?.setOrgKeys(orgKeys);
+    await this.user(userId)?.setOrgKeys(orgKeys);
   }
 
   /**
@@ -334,7 +334,7 @@ export class DefaultSdkService implements SdkService {
 
   /** Removes the user's object before disposing it, so its `userClient$` completes first. */
   private removeUser(userId: UserId): void {
-    const user = this.users$.value.get(userId);
+    const user = this.user(userId);
     if (user == null) {
       return;
     }
@@ -357,6 +357,11 @@ export class DefaultSdkService implements SdkService {
       take(1),
       throwIfEmpty(() => new UserNotLoggedInError(userId)),
     );
+  }
+
+  /** The user's current {@link UserClient}, or `undefined` while the user has none. */
+  private user(userId: UserId): UserClient | undefined {
+    return this.users$.value.get(userId);
   }
 
   /** The user's current {@link UserClient}, or `undefined` while the user has none. */
