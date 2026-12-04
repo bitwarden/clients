@@ -52,7 +52,6 @@ import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-l
 import {
   fieldNameRegexPattern,
   normalizedFieldName,
-  unprefixedRegexPattern,
 } from "@bitwarden/common/vault/utils/field-name-regex";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
@@ -91,14 +90,6 @@ import {
   SshKeyAutoFillConstants,
 } from "./autofill-constants";
 
-/**
- * A Login cipher stores a single `login.username` that represents whatever the
- * primary login identifier is (an actual username, an email, or a phone number).
- * A targeting-rule `account-login` form may expose that identifier under any of
- * these field types (and often has no `username` field at all). When filling a
- * Login cipher, route `login.username` to the highest-priority identifier field
- * present in the form, in this order, and skip the others.
- */
 /** Properties that custom field names are matched against, in priority order. */
 const FIELD_MATCH_PROPERTIES = [
   "htmlID",
@@ -110,6 +101,26 @@ const FIELD_MATCH_PROPERTIES = [
   "placeholder",
 ] as const;
 
+/** How a custom field name, after any property prefix, is compared with a field's value. */
+const FieldMatchStrategy = Object.freeze({
+  Csv: "csv",
+  Regex: "regex",
+  Text: "text",
+} as const);
+
+type FieldMatcher =
+  | { strategy: typeof FieldMatchStrategy.Csv; values: string[] }
+  | { strategy: typeof FieldMatchStrategy.Regex; pattern: string }
+  | { strategy: typeof FieldMatchStrategy.Text; text: string };
+
+/**
+ * A Login cipher stores a single `login.username` that represents whatever the
+ * primary login identifier is (an actual username, an email, or a phone number).
+ * A targeting-rule `account-login` form may expose that identifier under any of
+ * these field types (and often has no `username` field at all). When filling a
+ * Login cipher, route `login.username` to the highest-priority identifier field
+ * present in the form, in this order, and skip the others.
+ */
 const loginIdentifierQualifierPriority: string[] = [
   AutofillTargetingRuleTypes.username,
   AutofillTargetingRuleTypes.email,
@@ -3241,10 +3252,7 @@ export default class AutofillService implements AutofillServiceInterface {
 
   /**
    * Identifies if a given property within a field matches the value
-   * of the passed "name" parameter. If the name starts with "regex=",
-   * the value is tested against a case-insensitive regular expression.
-   * If the name starts with "csv=", the value is treated as a
-   * comma-separated list of values to match.
+   * of the passed "name" parameter, using the strategy from `parseFieldMatcher`.
    * @param field
    * @param {string} property
    * @param {string} name
@@ -3263,24 +3271,30 @@ export default class AutofillService implements AutofillServiceInterface {
       return false;
     }
 
-    const pattern = unprefixedRegexPattern(name);
-    if (pattern !== undefined) {
-      return regexMatcher.matches(pattern, fieldVal);
-    } else if (name.startsWith("csv=")) {
-      const csvParts = name.split("=", 2);
-      if (csvParts.length === 2) {
-        const csvVals = csvParts[1].split(",");
-        for (let i = 0; i < csvVals.length; i++) {
-          const val = csvVals[i];
-          if (val != null && val.trim().toLowerCase() === fieldVal.toLowerCase()) {
-            return true;
-          }
-        }
-        return false;
-      }
+    const matcher = AutofillService.parseFieldMatcher(name);
+    switch (matcher.strategy) {
+      case FieldMatchStrategy.Regex:
+        return regexMatcher.matches(matcher.pattern, fieldVal);
+      case FieldMatchStrategy.Csv:
+        return matcher.values.includes(fieldVal.toLowerCase());
+      case FieldMatchStrategy.Text:
+        return matcher.text === fieldVal.toLowerCase();
     }
+  }
 
-    return fieldVal.toLowerCase() === name;
+  /** Parses a custom field name, after any property prefix, into how it matches a field's value. */
+  private static parseFieldMatcher(name: string): FieldMatcher {
+    if (name.startsWith("regex=")) {
+      return { strategy: FieldMatchStrategy.Regex, pattern: name.substring("regex=".length) };
+    }
+    if (name.startsWith("csv=")) {
+      const values = name.substring("csv=".length).split(",");
+      return {
+        strategy: FieldMatchStrategy.Csv,
+        values: values.map((value) => value.trim().toLowerCase()),
+      };
+    }
+    return { strategy: FieldMatchStrategy.Text, text: name };
   }
 
   /**

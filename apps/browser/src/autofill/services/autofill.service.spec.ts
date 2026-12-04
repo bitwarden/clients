@@ -6297,6 +6297,35 @@ describe("AutofillService", () => {
 
         expect(result).toBe(true);
       });
+
+      it("keeps `=` within a value", () => {
+        field.htmlID = "a=b";
+
+        const result = autofillService["fieldPropertyIsMatch"](
+          field,
+          "htmlID",
+          "csv=other, a=b",
+          regexMatcher,
+        );
+
+        expect(result).toBe(true);
+      });
+    });
+
+    it("evaluates the whole `regex=` pattern, including any `=`", () => {
+      const matcher = mock<BoundedRegexMatcher>();
+      matcher.matches.mockReturnValue(true);
+      field.htmlID = "a=b";
+
+      const result = autofillService["fieldPropertyIsMatch"](
+        field,
+        "htmlID",
+        "regex=^a=b$",
+        matcher,
+      );
+
+      expect(matcher.matches).toHaveBeenCalledWith("^a=b$", "a=b");
+      expect(result).toBe(true);
     });
   });
 

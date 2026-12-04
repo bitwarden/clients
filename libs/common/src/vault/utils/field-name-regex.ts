@@ -24,8 +24,3 @@ export function normalizedFieldName(name: string): string {
   }
   return name.substring(0, name.length - pattern.length).toLowerCase() + pattern;
 }
-
-/** Returns the pattern of a field name that starts with `regex=`, after any property prefix is removed. */
-export function unprefixedRegexPattern(name: string): string | undefined {
-  return name.startsWith(REGEX_PREFIX) ? name.substring(REGEX_PREFIX.length) : undefined;
-}
