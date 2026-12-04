@@ -69,7 +69,7 @@ export class DefaultSsoJitProvisionFinishService implements SsoJitProvisionFinis
           org_public_key: params.orgPublicKey,
           master_password: params.newPassword,
           master_password_hint: params.newPasswordHint,
-          salt: params.salt,
+          email: params.email,
           organization_sso_identifier: params.orgSsoIdentifier,
           user_id: asUuid<SdkUserId>(params.userId),
           reset_password_enroll: params.resetPasswordAutoEnroll,

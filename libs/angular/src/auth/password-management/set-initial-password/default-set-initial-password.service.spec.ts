@@ -273,7 +273,7 @@ describe("DefaultSetInitialPasswordService", () => {
       orgId: orgId,
       resetPasswordAutoEnroll: false,
       newPassword: "Test@Password123!",
-      salt: "user@example.com" as unknown as MasterPasswordSalt,
+      email: "user@example.com",
     };
 
     const orgKeys: OrganizationKeysResponse = {
@@ -329,7 +329,7 @@ describe("DefaultSetInitialPasswordService", () => {
         orgSsoIdentifier: credentials.orgSsoIdentifier,
         newPassword: credentials.newPassword,
         newPasswordHint: credentials.newPasswordHint,
-        salt: credentials.salt,
+        email: credentials.email,
         resetPasswordAutoEnroll: credentials.resetPasswordAutoEnroll,
       });
 
@@ -373,7 +373,7 @@ describe("DefaultSetInitialPasswordService", () => {
         "orgId",
         "resetPasswordAutoEnroll",
         "newPassword",
-        "salt",
+        "email",
       ])("should throw error when %s is null", async (field) => {
         const invalidCredentials = {
           ...credentials,
