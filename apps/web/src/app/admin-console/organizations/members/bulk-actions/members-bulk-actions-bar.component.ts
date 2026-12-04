@@ -13,7 +13,7 @@ import {
   ViewContainerRef,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { firstValueFrom, Observable } from "rxjs";
+import { firstValueFrom, map, Observable, of } from "rxjs";
 
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
@@ -233,6 +233,7 @@ export class MembersBulkActionsBarComponent {
 
   private readonly runners: Partial<Record<MemberBulkAction, () => Promise<void>>> = {
     invite: () => this.invite(),
+    confirm: () => this.confirm(),
     resendInvite: () => this.resendInvite(),
     restore: () => this.restore(),
     revoke: () => this.confirmDestructive("revoke"),
@@ -245,8 +246,8 @@ export class MembersBulkActionsBarComponent {
       action,
       ...ACTION_DISPLAY[action],
       variant: DESTRUCTIVE_ACTIONS.has(action) ? "danger" : "primary",
-      // Confirm, Add to Secrets Manager and Add to Privileged Controls are wired in later tickets
-      // of this stack; until then they show but do nothing.
+      // Add to Secrets Manager and Add to Privileged Controls are wired in a later ticket of this
+      // stack; until then they show but do nothing.
       run: () => void this.runners[action]?.(),
     };
   }
@@ -265,6 +266,49 @@ export class MembersBulkActionsBarComponent {
         members.map((member) => member.id),
       ),
       this.inviteCopy,
+    );
+  }
+
+  /**
+   * Fetches the keys once, has the admin verify each fingerprint phrase, then confirms with those
+   * same keys. Members without a usable key are left out and reported as failed. Cancelling sends
+   * nothing and keeps the selection.
+   */
+  private async confirm(): Promise<void> {
+    const organization = this.organization();
+    const members = this.limitToMaxChecked(this.selectedInTableOrder());
+    const { withKey, withoutKey } = await firstValueFrom(
+      this.memberActionsService.getConfirmKeys(organization, members),
+    );
+
+    if (withKey.length === 0) {
+      const nothingSent = new BulkActionResult();
+      nothingSent.failed = withoutKey;
+      await this.runAction(members, of(nothingSent), this.confirmCopy);
+      return;
+    }
+
+    // Every withKey entry is one of `members`, so this shows exactly the keys that get used.
+    const fingerprints = new Map(withKey.map((entry) => [entry.id, entry.fingerprint]));
+    const approved = await this.memberDialogManager.openBulkConfirmFingerprintDialog(
+      members.flatMap((member) => {
+        const fingerprint = fingerprints.get(member.id);
+        return fingerprint == null ? [] : [{ member, fingerprint }];
+      }),
+    );
+    if (!approved) {
+      return;
+    }
+
+    await this.runAction(
+      members,
+      this.memberActionsService.bulkConfirm(organization, withKey).pipe(
+        map((result) => ({
+          successful: result.successful,
+          failed: [...result.failed, ...withoutKey],
+        })),
+      ),
+      this.confirmCopy,
     );
   }
 
@@ -418,6 +462,19 @@ export class MembersBulkActionsBarComponent {
         : this.i18nService.t("invitesDidNotSendTitle", failed.toString()),
     failureSummary: (failed, succeeded) =>
       this.i18nService.t("invitesDidNotSendSummary", failed.toString(), succeeded.toString()),
+  };
+
+  private readonly confirmCopy: ResultCopy = {
+    success: (count) =>
+      count === 1
+        ? this.i18nService.t("memberConfirmedToast")
+        : this.i18nService.t("membersConfirmedToast", count.toString()),
+    failureTitle: (failed) =>
+      failed === 1
+        ? this.i18nService.t("memberNotConfirmedTitle")
+        : this.i18nService.t("membersNotConfirmedTitle", failed.toString()),
+    failureSummary: (failed, succeeded) =>
+      this.i18nService.t("membersNotConfirmedSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly restoreCopy: ResultCopy = {

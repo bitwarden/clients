@@ -19,6 +19,7 @@ import { OrganizationUserView } from "../../../core/views/organization-user.view
 import { MemberActionConfirmDialogComponent } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import { BulkConfirmFingerprintDialogComponent } from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
@@ -275,6 +276,27 @@ describe("MemberDialogManagerService", () => {
           },
         }),
       );
+    });
+  });
+
+  describe("openBulkConfirmFingerprintDialog", () => {
+    const rows = () => [{ member: mockUser, fingerprint: "alpha-bravo" }];
+
+    it("opens the fingerprint dialog with the rows and resolves true on Confirm members", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const approved = await service.openBulkConfirmFingerprintDialog(rows());
+
+      expect(dialogService.open).toHaveBeenCalledWith(BulkConfirmFingerprintDialogComponent, {
+        data: { rows: rows() },
+      });
+      expect(approved).toBe(true);
+    });
+
+    it.each([false, undefined])("resolves false when closed with %s", async (closedWith) => {
+      dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
+
+      await expect(service.openBulkConfirmFingerprintDialog(rows())).resolves.toBe(false);
     });
   });
 
