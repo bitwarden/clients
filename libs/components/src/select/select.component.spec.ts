@@ -92,6 +92,26 @@ describe("Select Component", () => {
     it("labelForId is derived from the component id with a '-search' suffix", () => {
       expect(select.formFieldControl.labelForId()).toBe(`${select.formFieldControl.id()}-search`);
     });
+
+    it("describes the search input with the selected value", async () => {
+      select.items.set([
+        { label: "Apple", value: "apple" },
+        { label: "Pear", value: "pear" },
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
+      const valueId = `${select.formFieldControl.id()}-value`;
+      expect(input.getAttribute("aria-describedby")).toBe(valueId);
+      expect(fixture.nativeElement.querySelector(`#${valueId}`).textContent).toBe("Apple");
+    });
+
+    it("omits the value from the description when nothing is selected", () => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
+      expect(input.getAttribute("aria-describedby")).toBe("");
+    });
   });
 
   describe("disabled state", () => {
