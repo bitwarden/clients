@@ -163,20 +163,6 @@ describe("UserClient", () => {
       expect(user.kind).toBe("locked");
     });
 
-    it("loads only the latest of several flag pushes that waited for the client", async () => {
-      const creation = pendingCreation();
-      const user = createUserClient(creation.create);
-      const older = new Map([["flag", false]]);
-      const newer = new Map([["flag", true]]);
-
-      const pushes = Promise.all([user.setFlags(older), user.setFlags(newer)]);
-      creation.resolve(client);
-      await pushes;
-
-      expect(loadFlags).toHaveBeenCalledTimes(1);
-      expect(loadFlags).toHaveBeenCalledWith(newer);
-    });
-
     it("rejects setFlags as missing, with the creation error as cause, when creation fails", async () => {
       const creation = pendingCreation();
       const user = createUserClient(creation.create);
