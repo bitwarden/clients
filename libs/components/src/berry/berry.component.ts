@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from "@angular/core";
 
+import { PulseComponent } from "../pulse";
+
 export type BerryVariant =
-  "primary" | "subtle" | "success" | "warning" | "danger" | "accentPrimary" | "contrast";
+  "primary" | "subtle" | "success" | "warning" | "danger" | "contrast" | "premium";
 
 /**
  * The berry component is a compact visual indicator used to display short,
@@ -9,12 +11,15 @@ export type BerryVariant =
  * like a navigation item, button, or icon button.
  * They draw users’ attention to status changes or new notifications.
  *
+ * The `premium` variant pulses on render (see `bit-pulse`).
+ *
  * `NOTE:` By default, the full numeric value is displayed. Use `maxDigits` to cap the number of
  * digits shown — values at or above `10^maxDigits` display as `(10^maxDigits - 1)+` (e.g., `maxDigits=2` shows `99+`).
  */
 @Component({
   selector: "bit-berry",
   templateUrl: "berry.component.html",
+  imports: [PulseComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     "[class]": "containerClasses()",
@@ -51,14 +56,26 @@ export class BerryComponent {
   });
 
   protected readonly textColor = computed(() => {
-    return this.variant() === "contrast" ? "tw-text-fg-heading" : "tw-text-fg-contrast";
+    switch (this.variant()) {
+      case "contrast":
+        return "tw-text-fg-heading";
+      case "premium":
+        return "tw-text-fg-dark";
+      default:
+        return "tw-text-fg-contrast";
+    }
   });
 
   protected readonly padding = computed(() => {
-    return (this.content()?.toString().length ?? 0) > 2 ? "tw-px-1.5 tw-py-0.5" : "";
+    return (this.content()?.toString().length ?? 0) > 2 ? "tw-px-1.5" : "";
   });
 
-  protected readonly containerClasses = computed(() => {
+  // Premium draws the dot inside bit-pulse so the halo sits behind it; the host only lays out.
+  protected readonly containerClasses = computed(() =>
+    this.variant() === "premium" ? "tw-inline-flex tw-align-middle" : this.berryClasses(),
+  );
+
+  protected readonly berryClasses = computed(() => {
     const baseClasses = [
       "tw-inline-flex",
       "tw-items-center",
@@ -79,8 +96,10 @@ export class BerryComponent {
       success: "tw-bg-bg-success",
       warning: "tw-bg-bg-warning",
       danger: "tw-bg-bg-danger",
-      accentPrimary: "tw-bg-fg-accent-primary-strong",
       contrast: "tw-bg-bg-primary",
+      // box-content keeps the border outside the fill: 8px + 2px on each side = 12px.
+      premium:
+        "tw-box-content tw-border-2 tw-border-solid tw-border-border-accent-primary-stronger tw-bg-bg-accent-primary",
     };
 
     return [
