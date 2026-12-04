@@ -388,10 +388,15 @@ export const AutotypeDesktop: Story = {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?node-id=7658-136210&m=dev",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=7658-136210",
     },
   },
 };
+export const AutotypeDesktopSelfHosted = nudgeStory({
+  content: autotype,
+  client: ClientType.Desktop,
+  selfHosted: true,
+});
 
 export const TwoFactorSetup = nudgeStory({ content: twoFactorSetup, client: ClientType.Web });
 export const TwoFactorSetupSelfHosted = nudgeStory({
