@@ -8284,20 +8284,20 @@
   "upgradeNow": {
     "message": "Upgrade now"
   },
-  "builtInAuthenticator": {
-    "message": "Built-in authenticator"
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
   },
-  "secureFileStorage": {
-    "message": "Secure file storage"
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
   },
-  "emergencyAccess": {
-    "message": "Emergency access"
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
   },
-  "breachMonitoring": {
-    "message": "Breach monitoring"
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
   },
-  "andMoreFeatures": {
-    "message": "And more!"
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Advanced online security"
