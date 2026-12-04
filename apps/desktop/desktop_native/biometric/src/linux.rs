@@ -207,6 +207,11 @@ async fn polkit_authenticate_bitwarden_policy() -> Result<bool> {
     // If D-Bus unique name is not available, fall back to the traditional unix-process
     // approach for compatibility with non-sandboxed environments.
     let subject = if let Some(bus_name) = connection.unique_name() {
+        // zbus_polkit provides no direct constructor for a system-bus-name Subject from
+        // a name string; the only public API is new_for_message_header, which extracts
+        // the sender field from a message header. A local message is constructed here
+        // solely to carry the bus name in its sender field — the path and method are
+        // irrelevant and are never sent over the wire.
         let msg = zbus::Message::method_call("/org/freedesktop/DBus", "Ping")
             .sender(bus_name.as_str())
             .build(&())?;
