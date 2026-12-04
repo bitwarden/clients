@@ -26,17 +26,20 @@ export class DesktopAppPairingService implements AppPairingService {
 
   async getRunningApps(signal: AbortSignal): Promise<DesktopAutotypePairingUri[] | null> {
     let apps: AutotypeRunningApp[];
+
     try {
       const response = await autotypeRequestListRunningApps(
         this.ipcService.client,
         AbortSignal.any([signal, AbortSignal.timeout(LIST_RUNNING_APPS_TIMEOUT_MS)]),
       );
+
       apps = response.apps;
     } catch (e) {
       // Aborting through `signal` means the apps are no longer needed, so it isn't an error
       if (!signal.aborted) {
         this.logService.error("Failed to list the running apps for Autotype.", e);
       }
+
       return null;
     }
 
