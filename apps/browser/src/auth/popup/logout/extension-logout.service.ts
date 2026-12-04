@@ -30,9 +30,9 @@ export class ExtensionLogoutService extends DefaultLogoutService implements Logo
     const accountSwitchFinishPromise =
       this.accountSwitcherService.listenForSwitchAccountFinish(null);
 
-    // Dispose the SDK client before broadcasting logout, so nothing reacting to the logout
-    // (including the account switch) can still use it.
-    this.sdkService.logout(userId);
+    // Clear the SDK client's keys before the user's state is cleared. The client itself stays
+    // available to logout cleanup, and is disposed when the access token is removed.
+    await this.sdkService.lock(userId);
 
     // send the logout message
     this.messagingService.send("logout", { userId, logoutReason });

@@ -601,6 +601,28 @@ describe("DefaultSdkService", () => {
         await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
       });
 
+      it("emits the locked client to logout cleanup after the lock at logout start, and disposes it when the token is removed", async () => {
+        await startUnlocked();
+
+        await service.lock(userId);
+        // Logout cleanup subscribes after the lock, while the access token still exists.
+        const tracker = new ObservableTracker(service.userClient$(userId), false);
+        const [rc] = await tracker.pauseUntilReceived(1);
+
+        {
+          using ref = rc.take();
+          expect(ref.value).toBe(mockClient);
+        }
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(false);
+        expect(mockClient.free).not.toHaveBeenCalled();
+
+        await logOut();
+
+        await tracker.expectCompletion();
+        expect(mockClient.free).toHaveBeenCalledTimes(1);
+      });
+
       it("creates a fresh client when the user logs in again after a logout", async () => {
         service = createService();
         await settle();
