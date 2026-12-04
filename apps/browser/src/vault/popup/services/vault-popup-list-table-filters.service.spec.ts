@@ -346,48 +346,46 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
 
   const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-  it("starts a vault with no search text of its own", async () => {
+  it("starts a vault with no search text of its own", () => {
     service.setScope(orgA);
-    await service.setSearchText("github");
+    service.setSearchText("github");
 
     service.setScope(orgB);
 
     expect(service.searchText()).toBe("");
   });
 
-  it("restores a vault's own search text when switching back", async () => {
+  it("restores a vault's own search text when switching back", () => {
     service.setScope(orgA);
-    await service.setSearchText("github");
+    service.setSearchText("github");
     service.setScope(myVault);
-    await service.setSearchText("bank");
+    service.setSearchText("bank");
 
     service.setScope(orgA);
 
     expect(service.searchText()).toBe("github");
   });
 
-  it("shows a search as typed before it has been stored", async () => {
-    const stored = service.setSearchText("git");
-
-    expect(service.searchText()).toBe("git");
-    await stored;
-    expect(service.searchText()).toBe("git");
+  it("keeps search text in the popup view cache across navigation", () => {
+    expect(TestBed.inject(ViewCacheService).signal).toHaveBeenCalledWith(
+      expect.objectContaining({ key: "vault-search-text-by-scope", persistNavigation: true }),
+    );
   });
 
-  it("restores each user's own search text and selected vault when the active account changes", async () => {
-    await service.setSearchText("github");
+  it("clears search text but restores the selected vault when the active account changes", async () => {
+    service.setSearchText("github");
     await service.setCachedVaultScopeId(ORG_A);
 
     await accountService.switchAccount(OTHER_USER_ID);
     await settle();
     expect(service.searchText()).toBe("");
     expect(service.cachedVaultScopeId()).toBeNull();
-    await service.setSearchText("bank");
+    service.setSearchText("bank");
     await service.setCachedVaultScopeId(ORG_B);
 
     await accountService.switchAccount(USER_ID);
     await settle();
-    expect(service.searchText()).toBe("github");
+    expect(service.searchText()).toBe("");
     expect(service.cachedVaultScopeId()).toBe(ORG_A);
     expect(await service.storedVaultScopeId()).toBe(ORG_A);
   });

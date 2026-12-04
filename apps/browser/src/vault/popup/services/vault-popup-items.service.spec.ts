@@ -74,7 +74,7 @@ describe("VaultPopupItemsService", () => {
   const searchTextByScope = signal<Record<string, string>>({});
   const vaultPopupListTableFiltersServiceMock = mock<VaultPopupListTableFiltersService>({
     searchText: computed(() => searchTextByScope()["allItems"] ?? ""),
-    setSearchText: jest.fn(async (text: string) => searchTextByScope.set({ allItems: text })),
+    setSearchText: jest.fn((text: string) => searchTextByScope.set({ allItems: text })),
   });
   const configServiceMock = mock<ConfigService>();
   let filters$: BehaviorSubject<PopupListFilter>;
@@ -677,7 +677,7 @@ describe("VaultPopupItemsService", () => {
       vfo1Enabled$.next(true);
     });
 
-    it("should store the search text per user when applyScopedFilter is called", () => {
+    it("should store the search text per vault when applyScopedFilter is called", () => {
       service.applyScopedFilter("test search");
 
       expect(vaultPopupListTableFiltersServiceMock.setSearchText).toHaveBeenCalledWith(
@@ -686,7 +686,7 @@ describe("VaultPopupItemsService", () => {
       expect(viewCacheService.mockSignal()).toBe("");
     });
 
-    it("should read the search text from the per-user state", () => {
+    it("should read the per-vault search text", () => {
       service.applyScopedFilter("test search");
 
       expect(service.searchText()).toBe("test search");
