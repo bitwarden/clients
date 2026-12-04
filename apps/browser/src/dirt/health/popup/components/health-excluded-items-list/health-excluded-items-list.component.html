@@ -1,6 +1,6 @@
 @if (items().length > 0) {
   <bit-section class="tw-m-2">
-    <bit-section-header class="tw-p-[0.25rem]">
+    <bit-section-header class="tw-p-1">
       <h2 bitTypography="h5">{{ "excludedFromList" | i18n }}</h2>
       <span slot="end" class="tw-flex tw-items-center tw-gap-2"
         >{{ items().length }}
@@ -10,6 +10,7 @@
           label="{{ 'toggleCollapse' | i18n }}"
           buttonType="subtleGhost"
           (click)="onCollapseClick()"
+          aria-expanded="{{ !isCollapsed() }}"
         ></button>
       </span>
     </bit-section-header>
