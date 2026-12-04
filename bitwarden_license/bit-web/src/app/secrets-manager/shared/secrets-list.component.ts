@@ -1,20 +1,23 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { SelectionModel } from "@angular/cdk/collections";
 import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
+  computed,
   effect,
   inject,
   input,
   output,
+  signal,
+  untracked,
+  viewChild,
 } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { catchError, concatMap, map, Observable, of, Subject, switchMap, takeUntil } from "rxjs";
 
 import { NoResults } from "@bitwarden/assets/svg";
-import { SecretListView, SecretService, SecretView } from "@bitwarden/bit-sm";
+import { SecretListView, SecretService } from "@bitwarden/bit-sm";
 import {
   getOrganizationById,
   OrganizationService,
@@ -26,7 +29,15 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogRef, DialogService, TableDataSource, ToastService } from "@bitwarden/components";
+import {
+  BitTableV2Component,
+  defineTable,
+  DialogRef,
+  DialogService,
+  SelectionConfig,
+  TableDataSource,
+  ToastService,
+} from "@bitwarden/components";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 @Component({
@@ -37,8 +48,6 @@ import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs
 })
 export class SecretsListComponent implements OnDestroy {
   private readonly configService = inject(ConfigService);
-
-  protected readonly dataSource = new TableDataSource<SecretListView>();
 
   readonly noItemsIcon = NoResults;
 
@@ -59,7 +68,14 @@ export class SecretsListComponent implements OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
 
-  readonly selection = new SelectionModel<string>(true, []);
+  private readonly tableRef = viewChild<BitTableV2Component<SecretListView>>(BitTableV2Component);
+  protected readonly table = defineTable<SecretListView, "actions">(
+    computed(() => this.secrets() ?? []),
+  );
+  protected readonly selectionConfig: SelectionConfig<SecretListView> = { multiple: true };
+  private readonly selected = signal<readonly SecretListView[]>([]);
+  protected readonly filter = (row: SecretListView) =>
+    TableDataSource.simpleStringFilter(this.search() ?? "")(row);
   protected readonly viewEventsAllowed$: Observable<boolean>;
   protected readonly secretVersioningEnabled$: Observable<boolean>;
 
@@ -72,21 +88,11 @@ export class SecretsListComponent implements OnDestroy {
     private readonly accountService: AccountService,
     private readonly logService: LogService,
   ) {
-    this.selection.changed
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((_) => this.onSecretCheckedEvent.emit(this.selection.selected));
-
-    // The table data source is not signal based, so input changes have to be
-    // copied into it. Selections are cleared because the rows they point at
-    // may no longer be in the table.
+    // Selections are cleared because the rows they point at may no longer be in the table.
     effect(() => {
-      this.selection.clear();
-      this.dataSource.data = this.secrets() ?? [];
-    });
-
-    effect(() => {
-      this.selection.clear();
-      this.dataSource.filter = this.search() ?? "";
+      this.secrets();
+      this.search();
+      untracked(() => this.tableRef()?.selectionModel()?.clear());
     });
 
     this.viewEventsAllowed$ = this.activatedRoute.params.pipe(
@@ -125,15 +131,12 @@ export class SecretsListComponent implements OnDestroy {
     this.destroy$.complete();
   }
 
-  isAllSelected() {
-    if (this.selection.selected?.length > 0) {
-      const numSelected = this.selection.selected.length;
-      const numRows = this.dataSource.filteredData.length;
-      return numSelected === numRows;
-    }
-    return false;
+  protected onSelectedChange(rows: readonly SecretListView[]) {
+    this.selected.set(rows);
+    this.onSecretCheckedEvent.emit(rows.map((row) => row.id));
   }
-  readonly openEventsDialog = (secret: SecretView): DialogRef<void> =>
+
+  readonly openEventsDialog = (secret: SecretListView): DialogRef<void> =>
     openEntityEventsDialog(this.dialogService, {
       data: {
         name: secret.name,
@@ -143,19 +146,9 @@ export class SecretsListComponent implements OnDestroy {
       },
     });
 
-  toggleAll() {
-    if (this.isAllSelected()) {
-      this.selection.clear();
-    } else {
-      this.selection.select(...this.dataSource.filteredData.map((s) => s.id));
-    }
-  }
-
-  bulkDeleteSecrets() {
-    if (this.selection.selected.length >= 1) {
-      this.deleteSecretsEvent.emit(
-        this.secrets().filter((secret) => this.selection.isSelected(secret.id)),
-      );
+  readonly bulkDeleteSecrets = () => {
+    if (this.selected().length >= 1) {
+      this.deleteSecretsEvent.emit([...this.selected()]);
     } else {
       this.toastService.showToast({
         variant: "error",
@@ -163,11 +156,11 @@ export class SecretsListComponent implements OnDestroy {
         message: this.i18nService.t("nothingSelected"),
       });
     }
-  }
+  };
 
-  bulkRestoreSecrets() {
-    if (this.selection.selected.length >= 1) {
-      this.restoreSecretsEvent.emit(this.selection.selected);
+  readonly bulkRestoreSecrets = () => {
+    if (this.selected().length >= 1) {
+      this.restoreSecretsEvent.emit(this.selected().map((secret) => secret.id));
     } else {
       this.toastService.showToast({
         variant: "error",
@@ -175,7 +168,7 @@ export class SecretsListComponent implements OnDestroy {
         message: this.i18nService.t("nothingSelected"),
       });
     }
-  }
+  };
 
   readonly sortProjects = (a: SecretListView, b: SecretListView): number => {
     const aProjects = a.projects;
