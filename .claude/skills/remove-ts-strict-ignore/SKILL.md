@@ -1,7 +1,20 @@
 ---
 name: remove-ts-strict-ignore
-allowed-tools: Read, Edit, Write, Glob, Grep, Bash(npm run test:types:*), Bash(npx tsc-strict:*), Bash(npx nx lint:*), Bash(npx nx test:*), Bash(git log:*), Bash(git diff:*), Bash(git show:*)
 description: Removes @ts-strict-ignore suppressions from Bitwarden clients files and fixes the resulting type errors with no observable behavior changes. Use when asked to migrate a file or directory to ts-strict, remove ts-strict-ignore, fix typescript-strict-plugin errors, or triage ts-strict work into tickets. DO NOT invoke for general TypeScript type errors in files that are already strict-compliant.
+allowed-tools:
+  - Bash(git diff:*)
+  - Bash(git log:*)
+  - Bash(git show:*)
+  - Bash(npm run test:types:*)
+  - Bash(npx nx lint:*)
+  - Bash(npx nx show projects)
+  - Bash(npx nx test:*)
+  - Bash(npx tsc-strict:*)
+  - Edit
+  - Glob
+  - Grep
+  - Read
+  - Write
 ---
 
 # Remove @ts-strict-ignore
@@ -83,9 +96,8 @@ A wrong guess on a core model cascades to dozens of call sites.
 
 Identify the target files and confirm each actually carries `@ts-strict-ignore`:
 
-```bash
-grep -rl "@ts-strict-ignore" <path>
-```
+Use the Grep tool (`pattern: "@ts-strict-ignore"`, `path: <path>`, `output_mode: "files_with_matches"`)
+rather than shelling out.
 
 Some files listed as non-compliant turn out to be clean already — verify before doing work.
 
@@ -107,14 +119,14 @@ Do not guess at what will break. Let the compiler enumerate it.
 
 ### 3. Classify each error before fixing
 
-| Error                                 | Meaning                        | Default fix                                        |
-| ------------------------------------- | ------------------------------ | -------------------------------------------------- |
-| TS2564 "no initializer"               | `strictPropertyInitialization` | Real initializer, or optional — **ask before `!`** |
-| TS2532 / TS18048 "possibly undefined" | Nullability                    | Null guard, or `?? undefined` at the boundary      |
-| TS7006 implicit `any` param           | Missing annotation             | Add the explicit type                              |
-| TS2345 / TS2322 not assignable        | Shape mismatch                 | Fix the shape — never cast through `unknown`       |
-| TS2554 wrong arg count                | Signature changed              | Update call sites, not the signature               |
-| TS18046 `e` is of type `unknown`      | Untyped catch binding          | `catch (e: unknown)`, then narrow before use       |
+| Error                                 | Meaning                           | Default fix                                                                           |
+| ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| TS2564 "no initializer"               | `strictPropertyInitialization`    | Real initializer, or optional — **ask before `!`**                                    |
+| TS2532 / TS18048 "possibly undefined" | Nullability                       | Null guard, or `?? undefined` at the boundary                                         |
+| TS7006 implicit `any` param           | Missing annotation                | Add the explicit type                                                                 |
+| TS2345 / TS2322 not assignable        | Shape mismatch                    | Fix the shape — never cast through `unknown`                                          |
+| TS2554 wrong arg count                | Signature changed                 | Update call sites, not the signature                                                  |
+| TS18046 `e` is of type `unknown`      | Use of an `unknown` catch binding | Narrow before use (`e instanceof Error`) — annotating `catch (e: unknown)` is a no-op |
 
 Keep "no initializer" and "nullability" mentally separate — they are different checks and
 conflating them leads to over-broad changes.
@@ -148,15 +160,26 @@ yours — commonly a file newly pulled into the strict set, or an unrelated merg
 git log --oneline -1 -- <file>      # when did this file last change?
 ```
 
-To test whether an error predates your work, check the file out from `main` in a scratch worktree
-rather than stashing — `git stash pop` after an unrelated `git stash` can restore the wrong entry
-into your working tree:
+To test whether an error predates your work, start with the cheap check — if the erroring file is
+not in your diff and does not import anything that is, it is pre-existing:
 
 ```bash
-git worktree add /tmp/strict-base main
-(cd /tmp/strict-base && npm ci && npx tsc-strict)   # does it fail on main too?
-git worktree remove /tmp/strict-base
+git diff --name-only $(git merge-base HEAD origin/main)
 ```
+
+Only when that is inconclusive, build a baseline worktree. Compare against the **merge base**, not
+local `main`, which may be stale — and `mktemp -d` so a leftover directory cannot collide:
+
+```bash
+BASE=$(mktemp -d)
+git worktree add "$BASE" $(git merge-base HEAD origin/main)
+(cd "$BASE" && npm ci && npx tsc-strict)   # does it fail without my changes?
+git worktree remove "$BASE"
+```
+
+The `npm ci` is a full monorepo install — slow and disk-hungry, which is why it is the fallback
+and not the first move. Do not stash to achieve the same thing: `git stash pop` after an
+unrelated `git stash` can restore the wrong entry into your working tree.
 
 If it fails on `main` too, it is **out of scope**. Revert and say so. Do not fold unrelated
 fixes into a ts-strict PR.
@@ -203,3 +226,5 @@ See [triage-example.md](triage-example.md) for a worked example over `admin-cons
 - `writing-client-code` skill — already bans adding `// @ts-strict-ignore` to new files. That rule
   keeps new suppressions out; this skill removes the ones already there.
 - `angular-modernization` skill — pairs with this when the file also needs OnPush/signals work
+- `.claude/rules/typescript.md` — repo-wide nullable-value and ADR-0025 rules, auto-attached to
+  `**/*.ts`. Rules 1 and 6 above narrow them for migration work rather than replacing them.
