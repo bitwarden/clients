@@ -1,4 +1,5 @@
-import { DOCUMENT } from "@angular/common";
+import { DomPortal, DomPortalOutlet } from "@angular/cdk/portal";
+import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,15 +26,18 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { BerryComponent } from "../../berry/berry.component";
 import { ButtonModule } from "../../button";
 import { ButtonGroupComponent, ButtonGroupOrientation } from "../../button-group";
+import { CheckboxModule } from "../../checkbox";
 import { ChipGroupComponent, ChipGroupItem } from "../../chips";
 import { DialogRef, DialogService } from "../../dialog";
 import {
   FilterDialogComponent,
   FilterDialogParams,
 } from "../../filter-menu/filter-dialog.component";
-import { FILTER_PRESENTER, selectionCount } from "../../filter-menu/filter-tokens";
+import { FILTER_PRESENTER, FilterPresenter, selectionCount } from "../../filter-menu/filter-tokens";
+import { IconComponent } from "../../icon";
 import { IconButtonModule } from "../../icon-button";
 import { CollapseOnScrollDirective } from "../../layout/collapse-on-scroll.directive";
+import { MenuModule, MenuTriggerForDirective } from "../../menu";
 import {
   OverflowItemDirective,
   OverflowListDirective,
@@ -41,6 +45,7 @@ import {
   measureWidth,
   observedWidth,
 } from "../../overflow-list";
+import { TooltipDirective } from "../../tooltip";
 import { focusAfterRender } from "../../utils/focus-after-render";
 import { BREAKPOINTS } from "../../utils/responsive-utils";
 
@@ -49,6 +54,18 @@ import { BitTableV2Component } from "./table-v2.component";
 
 /** The narrowest the search gets before the `slot=end` buttons move to their own row. */
 const SEARCH_MIN_REM = 15;
+
+/** The chip row's gap, in px. Matches `tw-gap-2`. */
+const FILTER_ROW_GAP = 8;
+
+/**
+ * What the toolbar does with filter chips that don't fit on the chip row:
+ * - `"dialog"` — collapse the whole row to one trigger that opens the filter dialog. Always on a
+ *   compact toolbar.
+ * - `"menu"` — keep the chips that fit inline and list the rest in a "More" menu at the end of the
+ *   row, each opening its options inside that menu.
+ */
+export type TableFilterOverflow = "dialog" | "menu";
 
 /**
  * Toolbar for `bit-table-v2`. Project a `<bit-search>` (its own slot), filter chips,
@@ -59,15 +76,20 @@ const SEARCH_MIN_REM = 15;
   selector: "bit-table-toolbar",
   templateUrl: "./bit-table-toolbar.component.html",
   imports: [
+    NgTemplateOutlet,
     I18nPipe,
     IconButtonModule,
+    IconComponent,
     BerryComponent,
     ChipGroupComponent,
     ButtonModule,
     ButtonGroupComponent,
+    CheckboxModule,
+    MenuModule,
     OverflowListDirective,
     OverflowItemDirective,
     OverflowTriggerDirective,
+    TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -86,8 +108,28 @@ export class BitTableToolbarComponent {
    */
   readonly rangeLabel = input<(range: TableRowRange) => string>();
 
+  /** How the chip row handles chips that don't fit. See {@link TableFilterOverflow}. */
+  readonly filterOverflow = input<TableFilterOverflow>("dialog");
+
   /** Whether the collapsed filter dialog is open. Two-way so a consumer can persist it. */
   readonly filterDialogOpen = model(false);
+
+  /**
+   * Whether the "More" menu of overflowed filters is open. `filterOverflow="menu"` only. Two-way
+   * so a consumer can open it, e.g. to anchor a popover to one of its rows via {@link filterRow}.
+   */
+  readonly filterMenuOpen = model(false);
+
+  /**
+   * Keys of the filters pinned to the chip row. `filterOverflow="menu"` only. Pinned chips lead
+   * the top row and always show: those it can't fit wrap onto rows beneath it. The unpinned chips
+   * fill what's left of the top row, and the rest go behind the "More" button, which stays while
+   * anything is pinned so the menu's "Pin filters" page can unpin it. Two-way; a consumer persists
+   * it.
+   */
+  readonly pinnedFilters = model<readonly string[]>([]);
+
+  protected readonly menuMode = computed(() => this.filterOverflow() === "menu");
 
   private readonly dialogRef = signal<DialogRef<unknown, FilterDialogComponent> | undefined>(
     undefined,
@@ -98,14 +140,42 @@ export class BitTableToolbarComponent {
   /** The collapsed filter button, for anchoring a popover. `undefined` while chips show inline. */
   readonly filterButton = viewChild("filterButton", { read: ElementRef<HTMLElement> });
 
-  /** The filter dialog's list-page row for `key`. `undefined` while closed or drilled in. */
+  /**
+   * The list-page row for `key` in whichever surface holds the overflowed filters: the filter
+   * dialog, or the "More" menu. `undefined` while that surface is closed or drilled in.
+   */
   filterRow(key: string): Signal<ElementRef<HTMLElement> | undefined> {
     let row = this.filterRows.get(key);
     if (!row) {
-      row = computed(() => this.dialogRef()?.componentInstance?.row(key));
+      row = computed(() => this.dialogRef()?.componentInstance?.row(key) ?? this.menuRow(key));
       this.filterRows.set(key, row);
     }
     return row;
+  }
+
+  private readonly filterChipRefs = new Map<string, Signal<ElementRef<HTMLElement> | undefined>>();
+
+  /**
+   * The chip for `key` while it's on screen, inline or in a pinned row beneath, for anchoring a
+   * popover. `undefined` while it's behind the "More" button.
+   */
+  filterChip(key: string): Signal<ElementRef<HTMLElement> | undefined> {
+    let chip = this.filterChipRefs.get(key);
+    if (!chip) {
+      chip = computed(() => {
+        if (this.collapsed()) {
+          return undefined;
+        }
+        const filter = this.filters().find((f) => this.keyOf(f) === key);
+        const item = filter?.overflowItem;
+        if (!item) {
+          return undefined;
+        }
+        return this.overflowedFilters().includes(filter) ? undefined : item.elementRef;
+      });
+      this.filterChipRefs.set(key, chip);
+    }
+    return chip;
   }
 
   /** The filter chips and "Clear all", for anchoring a popover. `undefined` while collapsed. */
@@ -166,10 +236,85 @@ export class BitTableToolbarComponent {
    * Everything competing for the chip row, in DOM order. Passed to `bitOverflowList`
    * via `items`, since it can't query this component's content itself.
    */
-  protected readonly overflowItems = computed(() => [
-    ...this.projectedItems(),
-    ...this.localItems(),
-  ]);
+  protected readonly overflowItems = computed(() => {
+    const pinned = this.pinnedItems();
+    return [
+      // Pinned first, so the list fits them before anything else; they're drawn first too.
+      ...pinned,
+      ...this.projectedItems().filter((item) => !pinned.includes(item)),
+      ...this.localItems(),
+    ];
+  });
+
+  /** The pinned chips' overflow items, in row order. Empty outside `menu` mode. */
+  private readonly pinnedItems = computed(() =>
+    this.menuMode()
+      ? this.filters().flatMap((filter) =>
+          this.pinned(filter) && filter.overflowItem ? [filter.overflowItem] : [],
+        )
+      : [],
+  );
+
+  /** The chips the top row's overflow list has hidden, in row order. */
+  private readonly hiddenFilters = computed((): readonly FilterPresenter[] => {
+    const list = this.overflowList();
+    if (!this.menuMode() || !list) {
+      return [];
+    }
+    const items = list.items();
+    const hidden = new Set(list.overflow().map((index) => items[index]));
+    return this.filters().filter(
+      (filter) => filter.overflowItem != null && hidden.has(filter.overflowItem),
+    );
+  });
+
+  /** The pinned chips the top row couldn't fit: drawn in the rows beneath it. */
+  private readonly pinnedBeneath = computed(() =>
+    this.hiddenFilters().flatMap((filter) =>
+      this.pinned(filter) && filter.overflowItem ? [filter.overflowItem] : [],
+    ),
+  );
+
+  protected readonly anyPinnedBeneath = computed(() => this.pinnedBeneath().length > 0);
+
+  /** Whether the "More" button shows: something is behind it, or its menu has a row to offer. */
+  protected readonly showMore = computed(
+    () =>
+      this.overflowedFilters().length > 0 ||
+      this.appliedCount() > 0 ||
+      this.pinnedFilters().length > 0,
+  );
+
+  private readonly pinnedTopEl = viewChild("pinnedTop", { read: ElementRef<HTMLElement> });
+  private readonly pinnedBeneathEl = viewChild("pinnedBeneath", { read: ElementRef<HTMLElement> });
+
+  /** Where each pinned chip has been moved to. A detach puts it back in its projected slot. */
+  private readonly placed = new Map<OverflowItemDirective, DomPortalOutlet>();
+
+  /**
+   * Moves the pinned chips out of their projected slots: to the front of the top row, or to the
+   * rows beneath once the top row has overflowed them. Rebuilt in row order on every change, so
+   * the front of the row reads in the chips' order. After render, so the list has applied its
+   * pass; the rows beneath undo its hide by class.
+   */
+  private readonly placePinned = afterRenderEffect(() => {
+    const top = this.pinnedTopEl()?.nativeElement;
+    const beneath = this.pinnedBeneathEl()?.nativeElement;
+    const pinned = this.pinnedItems();
+    const overflowed = this.pinnedBeneath();
+    for (const outlet of this.placed.values()) {
+      outlet.detach();
+    }
+    this.placed.clear();
+    if (!top || !beneath) {
+      return;
+    }
+    for (const item of pinned) {
+      const outlet = new DomPortalOutlet(overflowed.includes(item) ? beneath : top);
+      outlet.attach(new DomPortal(item.elementRef));
+      this.placed.set(item, outlet);
+    }
+  });
 
   private readonly overflowList = viewChild(OverflowListDirective);
   private readonly filterRowEl = viewChild<ElementRef<HTMLElement>>("filterRow");
@@ -191,14 +336,17 @@ export class BitTableToolbarComponent {
    * The small-screen layout: a narrow toolbar, or one whose `slot=end` buttons have moved to
    * their own row. Collapses the filters to the trigger and lets the search fill its row.
    */
-  private readonly compact = computed(() => !this.wide() || !this.endInline());
+  protected readonly compact = computed(() => !this.wide() || !this.endInline());
 
   /**
-   * Whether the filter row is collapsed to the single trigger + dialog. Always in the compact
-   * layout; otherwise, once the row stops fitting on one line. Gated on `ready()` so the
-   * first paint doesn't flash the collapsed view.
+   * Whether the filter row is collapsed to the single trigger + dialog. Never in `menu` mode.
+   * Otherwise always in the compact layout, and once the row stops fitting on one line. Gated on
+   * `ready()` so the first paint doesn't flash the collapsed view.
    */
   protected readonly collapsed = computed(() => {
+    if (this.menuMode()) {
+      return false;
+    }
     if (this.compact()) {
       return true;
     }
@@ -258,7 +406,11 @@ export class BitTableToolbarComponent {
    */
   protected readonly filterRowClasses = computed(() => [
     "tw-flex",
-    "tw-flex-wrap",
+    // In `menu` mode the overflow list keeps the row to one line, so a chip the first paint has
+    // yet to hide stays out of sight until the row has been measured.
+    ...(this.menuMode()
+      ? ["tw-flex-nowrap", ...(this.overflowList()?.ready() ? [] : ["tw-invisible"])]
+      : ["tw-flex-wrap"]),
     "tw-items-center",
     "tw-gap-2",
     this.insetX(),
@@ -267,6 +419,159 @@ export class BitTableToolbarComponent {
     ...(this.collapsed()
       ? ["tw-invisible", "tw-pointer-events-none", "tw-absolute", "tw-inset-x-0", "tw-top-0"]
       : []),
+  ]);
+
+  private readonly countEl = viewChild("count", { read: ElementRef<HTMLElement> });
+  private readonly filterRowWidth = observedWidth(() => this.filterRowEl());
+  private readonly countWidth = observedWidth(() => this.countEl());
+
+  /**
+   * The chip row's budget in `menu` mode: the row less the item count, which sits outside the
+   * overflow list there (the "More" button is its trigger) and measures 0 while hidden. `null`
+   * otherwise, so the list measures its own host.
+   */
+  protected readonly overflowContainerWidth = computed(() => {
+    if (!this.menuMode() || this.filterRowWidth() === 0) {
+      return null;
+    }
+    const count = this.countWidth();
+    return this.filterRowWidth() - (count > 0 ? count + FILTER_ROW_GAP : 0);
+  });
+
+  protected readonly countClasses =
+    "tw-ms-auto tw-flex-none tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-fg-body-subtle";
+
+  // The chip popover's sizing, so a filter reads the same from the "More" menu as from its chip.
+  protected readonly menuBodyClasses =
+    "tw-flex tw-max-h-96 tw-min-w-72 tw-max-w-[min(32rem,calc(100vw-3.25rem))] tw-flex-col [&_[data-filter-scroll]]:-tw-mx-2 [&_[data-filter-scroll]]:-tw-mb-2 [&_[data-filter-scroll]]:tw-px-2 [&_[data-filter-scroll]]:tw-pb-2";
+
+  protected readonly menuRowClasses =
+    "tw-flex tw-w-full tw-items-center tw-gap-2 tw-rounded tw-border-none tw-bg-transparent tw-px-3 tw-py-2 tw-text-start tw-text-sm tw-text-fg-body hover:tw-bg-bg-brand-softer focus-visible:tw-z-10 focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus";
+
+  /** The filters behind the "More" button, in row order: hidden by the top row and not pinned. */
+  protected readonly overflowedFilters = computed(() =>
+    this.hiddenFilters().filter((filter) => !this.pinned(filter)),
+  );
+
+  /** Selections behind the "More" button — its berry count. */
+  protected readonly overflowedCount = computed(() =>
+    this.overflowedFilters().reduce((total, filter) => total + selectionCount(filter), 0),
+  );
+
+  /** The "More" menu's page: its list, the "Pin filters" page, or a filter drilled into. */
+  private readonly menuPage = signal<"list" | "pins" | FilterPresenter>("list");
+
+  /** The overflowed filter drilled into inside the "More" menu; `undefined` on any other page. */
+  protected readonly menuFilter = computed(() => {
+    const page = this.menuPage();
+    return typeof page === "object" ? page : undefined;
+  });
+
+  protected readonly menuFilterCount = computed(() => {
+    const filter = this.menuFilter();
+    return filter ? selectionCount(filter) : 0;
+  });
+
+  protected readonly moreTrigger = viewChild<MenuTriggerForDirective>("moreTrigger");
+  private readonly menuRowEls = viewChildren("menuRow", { read: ElementRef<HTMLElement> });
+  private readonly menuBackEl = viewChild("menuBack", { read: ElementRef<HTMLElement> });
+
+  /**
+   * A filter's key, or `undefined` for the tick between a chip registering and Angular binding
+   * its required `key` input. Reading it still subscribes, so a signal reader re-runs once bound.
+   */
+  private keyOf(filter: FilterPresenter): string | undefined {
+    try {
+      return filter.key();
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** The "More" menu's list-page row for filter `key`. */
+  private menuRow(key: string): ElementRef<HTMLElement> | undefined {
+    const index = this.overflowedFilters().findIndex((filter) => this.keyOf(filter) === key);
+    return index === -1 ? undefined : this.menuRowEls()[index];
+  }
+
+  /** Kept out of the template so no whitespace lands between the label and the colon. */
+  protected menuRowLabel(filter: FilterPresenter): string {
+    return filter.summary() ? `${filter.label()}: ${filter.summary()}` : filter.label();
+  }
+
+  protected readonly pinsPage = computed(() => this.menuPage() === "pins");
+
+  /** The filters a user can pin: those on the chip row, in row order. */
+  protected readonly pinnableFilters = computed(() =>
+    this.filters().filter((filter) => filter.overflowItem != null),
+  );
+
+  protected pinned(filter: FilterPresenter): boolean {
+    return this.pinnedFilters().includes(this.keyOf(filter) ?? "");
+  }
+
+  protected togglePin(filter: FilterPresenter): void {
+    const key = filter.key();
+    const pins = this.pinnedFilters();
+    this.pinnedFilters.set(pins.includes(key) ? pins.filter((k) => k !== key) : [...pins, key]);
+  }
+
+  protected openPinsPage(): void {
+    this.menuPage.set("pins");
+    focusAfterRender(this.injector, () => this.menuBackEl()?.nativeElement);
+  }
+
+  /** A row tap: drill into a filter that has options, or flip a toggle in place. */
+  protected selectMenuFilter(filter: FilterPresenter): void {
+    if (filter.optionsTemplate()) {
+      this.menuPage.set(filter);
+      focusAfterRender(this.injector, () => this.menuBackEl()?.nativeElement);
+    } else {
+      filter.flip();
+    }
+  }
+
+  /** Return from a drill-in to the "More" menu's list, with focus on the row just left. */
+  protected backToMenuList(): void {
+    const key = this.menuFilter()?.key();
+    this.menuPage.set("list");
+    focusAfterRender(this.injector, () =>
+      key ? this.menuRow(key)?.nativeElement : this.menuPinsRowEl()?.nativeElement,
+    );
+  }
+
+  private readonly menuPinsRowEl = viewChild("menuPinsRow", { read: ElementRef<HTMLElement> });
+
+  /** Reset the drilled-into filter's selection; focus stays on the surviving back button. */
+  protected clearMenuFilter(): void {
+    this.menuFilter()?.clear();
+    focusAfterRender(this.injector, () => this.menuBackEl()?.nativeElement);
+  }
+
+  /** Reset every projected filter from the "More" menu, which closes since its row goes with it. */
+  protected clearAllFromMenu(): void {
+    this.filters().forEach((filter) => filter.clear());
+    this.filterMenuOpen.set(false);
+  }
+
+  protected onMoreMenuClosed(): void {
+    this.menuPage.set("list");
+  }
+
+  /** The last open state seen on the trigger, so only a transition writes {@link filterMenuOpen}. */
+  private readonly menuWasOpen = signal(false);
+
+  // The overflow list hides a chip it overflowed by attribute and inline style; the chip is still
+  // one of its items. `!important` is what beats the inline style, with the chip's own display.
+  protected readonly pinnedBeneathClasses = computed(() => [
+    "tw-flex",
+    "tw-flex-wrap",
+    "tw-items-center",
+    "tw-gap-2",
+    "[&>bit-filter-menu]:!tw-inline-flex",
+    "[&>bit-filter-toggle]:!tw-inline-flex",
+    this.insetX(),
+    this.anyPinnedBeneath() ? (this.isList() ? "tw-pb-2" : "tw-pb-3.5") : "tw-hidden",
   ]);
 
   protected readonly activeFilterRowClasses = computed(() => [
@@ -363,6 +668,35 @@ export class BitTableToolbarComponent {
           }
         } else if (!open && ref) {
           void ref.close();
+        }
+      });
+    });
+
+    // The "More" menu follows its model, and the model follows the menu. Opening needs a
+    // measured row with something overflowed to anchor to; asked for without one, the model is
+    // dropped rather than left to open later.
+    effect(() => {
+      const open = this.filterMenuOpen();
+      const trigger = this.moreTrigger();
+      const canOpen = this.showMore();
+      const settled = this.overflowList()?.ready() ?? false;
+      untracked(() => {
+        if (!trigger || open === trigger.isOpen()) {
+          return;
+        }
+        if (!open || canOpen) {
+          trigger.toggleMenu();
+        } else if (settled) {
+          this.filterMenuOpen.set(false);
+        }
+      });
+    });
+    effect(() => {
+      const isOpen = this.moreTrigger()?.isOpen() ?? false;
+      untracked(() => {
+        if (isOpen !== this.menuWasOpen()) {
+          this.menuWasOpen.set(isOpen);
+          this.filterMenuOpen.set(isOpen);
         }
       });
     });
