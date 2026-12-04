@@ -12,7 +12,6 @@ import { OrganizationBadgeModule } from "./organization-badge/organization-badge
 import { PipesModule } from "./pipes/pipes.module";
 import { VaultNextComponent } from "./vault-next.component";
 import { VaultRoutingModule } from "./vault-routing.module";
-import { VaultComponent } from "./vault.component";
 
 @NgModule({
   imports: [
@@ -25,7 +24,6 @@ import { VaultComponent } from "./vault.component";
     BulkDialogsModule,
     BulkDeleteDialogsModule,
     CollectionDialogComponent,
-    VaultComponent,
     VaultNextComponent,
   ],
 })
