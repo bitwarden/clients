@@ -15,6 +15,7 @@ export enum FeatureFlag {
   GroupsComponentRefactor = "pm-43419-groups-table-v2",
   MembersTableV2 = "pm-37463-members-table-v2",
   OrganizationMembershipSdk = "pm-41568-org-memberships-v2",
+  AccountRecoverySdk = "pm-46381-org-memberships-v2-account-recovery",
 
   /* Auth */
   // TODO: PM-40137 - Remove this flag
@@ -86,6 +87,7 @@ export enum FeatureFlag {
 
   /* Platform */
   FedRampGovRegion = "fedramp-gov-region",
+  ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
   ManagedDeviceFramework = "pm-27719-managed-device-framework",
   PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
 
@@ -120,6 +122,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.GroupsComponentRefactor]: FALSE,
   [FeatureFlag.MembersTableV2]: FALSE,
   [FeatureFlag.OrganizationMembershipSdk]: FALSE,
+  [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
@@ -187,6 +190,7 @@ export const DefaultFeatureFlagValue = {
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
+  [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
   [FeatureFlag.ManagedDeviceFramework]: FALSE,
   [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
 

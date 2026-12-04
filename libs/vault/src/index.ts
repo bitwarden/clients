@@ -37,6 +37,7 @@ export { DownloadAttachmentComponent } from "./components/download-attachment/do
 export { TruncatedFilenameComponent } from "./components/truncated-filename";
 export { truncateFilename } from "./components/truncated-filename/truncate-filename";
 export { deleteFailureMessageKey } from "./utils/delete-failure-message";
+export { isRowActivationClick } from "./utils/row-activation";
 export { TruncateFilenamePipe } from "./components/truncated-filename/truncate-filename.pipe";
 export { PasswordHistoryViewComponent } from "./components/password-history-view/password-history-view.component";
 export { DecryptionFailureDialogComponent } from "./components/decryption-failure-dialog/decryption-failure-dialog.component";
@@ -217,3 +218,4 @@ export * from "./directives/remount-on.directive";
 export { VAULT_RENDERED_MARK } from "./utils/vault-performance";
 export { VaultTourCalloutComponent } from "./components/vault-tour-callout/vault-tour-callout.component";
 export { Vfo1TourCalloutService } from "./services/vfo1-tour-callout.service";
+export { ARCHIVE_NUDGE_OPTIONS } from "./premium-upgrade-nudge-options";

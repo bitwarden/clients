@@ -70,6 +70,10 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in
   `request-window-fields/`): seven states, six off `cipher_access_state()` (including Unavailable,
   when the rule refuses a request right now, and Access ended) and the licensing block (PM-39423).
+  Unavailable also renders for the rule's single-active-lease slot, but not off
+  `cipher_access_state()`: that comes off a separate `preCheck` read (`canStartLease`), and only
+  under an auto-approving rule (`requestBlockedBySlot`), since a human-approval request is still
+  worth making while the slot is held.
   The Request access card, and the Access ended card when a new request is possible, hold the
   Request access button, which folds the request form out in the item view, or opens it in a bottom
   sheet where `CIPHER_VIEW_BANNER_LAYOUT` says `popup` (the extension, which also puts the actions
@@ -143,17 +147,24 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   here: for one item, the SDK ranks the three states into `CipherAccessStateView.badgeState`, and
   `cipherAccessBadgeState()` only adapts that onto the presentation model (a `kind`
   discriminant, a parsed `Date`).
-  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are the
-  one exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
-  ranks the caller's own requests the same way, so the list needs no request per row.
+  Add a state by teaching the SDK, not by re-ranking the parts client-side. The list views are one
+  exception, by design: `badgesFromMyRequests()` (`bit-pam/src/helpers/request-list-badges.ts`)
+  ranks the caller's own requests the same way, so the list needs no request per row. The other
+  is temporary: `withSlotTaken$` (item-details host) re-badges `privileged` and `ready` as
+  `unavailable` off `preCheck().canStartLease`, since `cipher_access_state()` carries no slot.
+  Remove it once the SDK ranks Unavailable itself (PAM-717).
   `ENDING_SOON_THRESHOLD_MS` (`access-badge-state.ts`) is the five-minute cutoff at which an
   active lease escalates to the danger recipe, a fixed cutoff, not a fraction of the lease's
   length (PM-40498). It is exported rather than private to the badge because the cipher-view
   banner escalates on it too: that surface has the `active` badge suppressed, so its heading is
   the only countdown there and has to carry the warning itself. A new countdown must read this
   constant, not restate five minutes.
-- `collection-access-rule-callout/`, the callout naming the rules that govern a collection,
-  inside the collection edit dialog. Renders only for users who can manage access rules.
+- `collection-access-rule-callout/`, the callout flagging a gated collection inside the collection
+  edit dialog. Like the sidebar lock and the banner, gating comes from the collection's
+  server-derived `hasEnabledAccessRule`, not from the rule read. Only users who can manage access
+  rules see the governing rules named and linked.
+- `row-activation/`, `pamActivateRow`: forwards a click on a table row's empty space to the row's
+  `data-pam-row-activator` control, through vault's `isRowActivationClick`.
 - `services/`, this folder's own services, among them `AccessRulesService`,
   `GovernedCollectionsService`, `PamRevealedCipherService` and the nav badge. The SDK-backed
   implementations of the `abstractions/` contracts are in `bit-pam/src/services/`.
