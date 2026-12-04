@@ -282,6 +282,27 @@ export class MemberActionsService {
     }
   }
 
+  /**
+   * Clears the account recovery key the organization holds for the member, leaving it unable to
+   * reset their master password.
+   *
+   * Unlike {@link enrollInAccountRecovery} this takes no verification: the request only ever
+   * removes the caller's own key, and the access token the request is authenticated with already
+   * identifies them.
+   */
+  async withdrawFromAccountRecovery(organizationId: OrganizationId): Promise<MemberActionResult> {
+    try {
+      await firstValueFrom(
+        this.withMembersManagementClient$((client) =>
+          client.withdraw_from_account_recovery(asUuid<SdkOrganizationId>(organizationId)),
+        ),
+      );
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: this.sdkErrorMessage(error) };
+    }
+  }
+
   bulkReinvite(
     organization: Organization,
     users: OrganizationUserView[],

@@ -52,6 +52,7 @@ describe("MemberActionsService", () => {
     reinvite: jest.Mock;
     get_organization_public_key_fingerprint: jest.Mock;
     enroll_in_account_recovery: jest.Mock;
+    withdraw_from_account_recovery: jest.Mock;
   };
   let disposeClient: jest.Mock;
 
@@ -76,6 +77,7 @@ describe("MemberActionsService", () => {
       reinvite: jest.fn(),
       get_organization_public_key_fingerprint: jest.fn(),
       enroll_in_account_recovery: jest.fn(),
+      withdraw_from_account_recovery: jest.fn(),
     };
     disposeClient = jest.fn();
     const clientRef = {
@@ -715,6 +717,35 @@ describe("MemberActionsService", () => {
 
       expect(result.successful.map((u) => u.id)).toEqual([firstId]);
       expect(result.failed).toEqual([{ id: secondId, error: "Invalid email" }]);
+    });
+  });
+
+  describe("withdrawFromAccountRecovery", () => {
+    it("clears the organization's recovery key through the SDK", async () => {
+      membersClient.withdraw_from_account_recovery.mockResolvedValue(undefined);
+
+      const result = await service.withdrawFromAccountRecovery(organizationId);
+
+      expect(result).toEqual({ success: true });
+      expect(membersClient.withdraw_from_account_recovery).toHaveBeenCalledWith(organizationId);
+    });
+
+    it("releases the SDK client afterwards", async () => {
+      membersClient.withdraw_from_account_recovery.mockResolvedValue(undefined);
+
+      await service.withdrawFromAccountRecovery(organizationId);
+
+      expect(disposeClient).toHaveBeenCalled();
+    });
+
+    it("reports the server's message when the withdrawal is rejected", async () => {
+      membersClient.withdraw_from_account_recovery.mockRejectedValue(
+        sdkRequestFailure("Organization not found."),
+      );
+
+      const result = await service.withdrawFromAccountRecovery(organizationId);
+
+      expect(result).toEqual({ success: false, error: "Organization not found." });
     });
   });
 
