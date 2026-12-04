@@ -53,6 +53,8 @@ describe("MemberActionsService", () => {
   let encryptService: MockProxy<EncryptService>;
   let membersClient: {
     send_staged_invites: jest.Mock;
+    bulk_enable_secrets_manager: jest.Mock;
+    bulk_enable_pam: jest.Mock;
     bulk_reinvite: jest.Mock;
     reinvite: jest.Mock;
   };
@@ -78,6 +80,8 @@ describe("MemberActionsService", () => {
 
     membersClient = {
       send_staged_invites: jest.fn(),
+      bulk_enable_secrets_manager: jest.fn(),
+      bulk_enable_pam: jest.fn(),
       bulk_reinvite: jest.fn(),
       reinvite: jest.fn(),
     };
@@ -477,6 +481,76 @@ describe("MemberActionsService", () => {
         "Seat limit has been reached.",
         "Seat limit has been reached.",
       ]);
+    });
+  });
+
+  describe.each([
+    {
+      method: "bulkEnableSecretsManager",
+      sdkMethod: "bulk_enable_secrets_manager",
+      run: (s: MemberActionsService, ids: string[]) =>
+        s.bulkEnableSecretsManager(mockOrganization, ids),
+    },
+    {
+      method: "bulkEnablePam",
+      sdkMethod: "bulk_enable_pam",
+      run: (s: MemberActionsService, ids: string[]) => s.bulkEnablePam(mockOrganization, ids),
+    },
+  ] as const)("$method", ({ sdkMethod, run }) => {
+    const addedId = userIdToManage;
+    const skippedId = newGuid();
+
+    it("sends every member to the SDK and splits the response into successful and failed", async () => {
+      membersClient[sdkMethod].mockResolvedValue([
+        memberOutcome(addedId),
+        memberOutcome(skippedId, "Member already has access."),
+      ]);
+
+      const result = await firstValueFrom(run(service, [addedId, skippedId]));
+
+      expect(membersClient[sdkMethod]).toHaveBeenCalledWith(organizationId, [addedId, skippedId]);
+      expect(result.successful.map((r) => r.id)).toEqual([addedId]);
+      expect(result.failed).toEqual([{ id: skippedId, error: "Member already has access." }]);
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+      expect(disposeClient).toHaveBeenCalled();
+    });
+
+    it("doesn't refresh the metadata cache when no member was added", async () => {
+      membersClient[sdkMethod].mockResolvedValue([
+        memberOutcome(skippedId, "Member already has access."),
+      ]);
+
+      await firstValueFrom(run(service, [skippedId]));
+
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("fails every member with the server message when the request is rejected as a whole", async () => {
+      membersClient[sdkMethod].mockRejectedValue(
+        sdkRequestFailure("You have reached the maximum number of Secrets Manager seats."),
+      );
+
+      const result = await firstValueFrom(run(service, [addedId, skippedId]));
+
+      expect(result.successful).toHaveLength(0);
+      expect(result.failed).toEqual([
+        { id: addedId, error: "You have reached the maximum number of Secrets Manager seats." },
+        { id: skippedId, error: "You have reached the maximum number of Secrets Manager seats." },
+      ]);
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("is processing only while the request runs", async () => {
+      let resolve!: (rows: OrganizationUserBulkResponse[]) => void;
+      membersClient[sdkMethod].mockReturnValue(new Promise((r) => (resolve = r)));
+
+      const pending = firstValueFrom(run(service, [addedId]));
+      await Promise.resolve();
+      expect(service.isProcessing()).toBe(true);
+
+      resolve([memberOutcome(addedId)]);
+      await pending;
+      expect(service.isProcessing()).toBe(false);
     });
   });
 

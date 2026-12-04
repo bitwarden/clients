@@ -228,6 +228,52 @@ export class MemberActionsService {
   }
 
   /**
+   * Gives the members access to Secrets Manager in one request. The server reports each member's
+   * outcome, so a member who already has access fails on its own row. A request rejected as a
+   * whole, such as one that runs out of Secrets Manager seats, fails every member.
+   */
+  bulkEnableSecretsManager(
+    organization: Organization,
+    userIds: string[],
+  ): Observable<BulkActionResult> {
+    return this.bulkEnableProduct(userIds, (client) =>
+      client.bulk_enable_secrets_manager(
+        asUuid<SdkOrganizationId>(organization.id),
+        userIds.map((id) => asUuid<OrganizationUserId>(id)),
+      ),
+    );
+  }
+
+  /** Gives the members access to Privileged Controls, as {@link bulkEnableSecretsManager} does. */
+  bulkEnablePam(organization: Organization, userIds: string[]): Observable<BulkActionResult> {
+    return this.bulkEnableProduct(userIds, (client) =>
+      client.bulk_enable_pam(
+        asUuid<SdkOrganizationId>(organization.id),
+        userIds.map((id) => asUuid<OrganizationUserId>(id)),
+      ),
+    );
+  }
+
+  /** Refreshes the metadata after any success, since adding members to a product can use seats. */
+  private bulkEnableProduct(
+    userIds: string[],
+    operation: (
+      client: OrganizationUsersManagementClient,
+    ) => Promise<SdkOrganizationUserBulkResponse[]>,
+  ): Observable<BulkActionResult> {
+    return this.withMembersClient$(operation).pipe(
+      map((rows) => partitionResults(rows.map(toBulkResult))),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(userIds, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
    * Restores revoked members in one request. The server reports each member's outcome, so a member
    * it skipped (for example, one who breaks the single organization policy) fails on its own row.
    * A request rejected as a whole, such as one that hits the seat limit, fails every member.
