@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of, throwError } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -34,6 +34,7 @@ import { OrganizationId, UserId } from "../../../types/guid";
 import { UserKey } from "../../../types/key";
 import { AppIdService } from "../../abstractions/app-id.service";
 import { ConfigService } from "../../abstractions/config/config.service";
+import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
 import { PlatformUtilsService } from "../../abstractions/platform-utils.service";
@@ -47,6 +48,7 @@ import {
 } from "../../abstractions/sdk/sdk.service";
 import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
+import { ServerConfigData } from "../../models/data/server-config.data";
 
 import { DefaultSdkService } from "./default-sdk.service";
 
@@ -103,6 +105,7 @@ describe("DefaultSdkService", () => {
 
     configService.serverConfig$ = new BehaviorSubject(null);
     configService.sdkFeatureFlags$ = new BehaviorSubject(new Map());
+    configService.userCachedServerConfig$.mockReturnValue(of(null));
     logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
     tokenService = mock<TokenService>();
     tokenService.hasAccessToken$.mockReturnValue(of(true));
@@ -150,6 +153,17 @@ describe("DefaultSdkService", () => {
 
       const [, settings] = sdkClientFactory.createSdkClient.mock.calls[0];
       expect(settings?.deviceIdentifier).toBe(appId);
+    });
+
+    it("loads the SDK feature flags from the config service", async () => {
+      const flags = new Map([["server-flag", true]]);
+      configService.sdkFeatureFlags$ = new BehaviorSubject(flags);
+      service = createService();
+
+      const client = await firstValueFrom(service.client$);
+
+      expect(client.platform().load_flags).toHaveBeenCalledWith(flags);
+      expect(configService.userCachedServerConfig$).not.toHaveBeenCalled();
     });
   });
 
@@ -229,6 +243,7 @@ describe("DefaultSdkService", () => {
             await firstValueFrom(service.userClient$(userId));
 
             expect(mockClient.platform().load_flags).toHaveBeenCalledWith(flags);
+            expect(configService.userCachedServerConfig$).not.toHaveBeenCalled();
           });
 
           it("provides the user's access token from the API service to the SDK client", async () => {
@@ -886,6 +901,61 @@ describe("DefaultSdkService", () => {
       });
     });
 
+    describe("flags at creation", () => {
+      it("loads the flags of the user's stored config, not the active user's server config", async () => {
+        expect(await firstValueFrom(accountService.activeAccount$)).not.toMatchObject({
+          id: userId,
+        });
+        configService.serverConfig$ = new BehaviorSubject(configWithFlags({ "server-flag": true }));
+        configService.userCachedServerConfig$.mockImplementation((id) =>
+          of(id === userId ? configWithFlags({ "stored-flag": true }) : null),
+        );
+
+        service = createService();
+        await firstValueFrom(service.userClient$(userId));
+
+        expect(mockClient.platform().load_flags).toHaveBeenCalledTimes(1);
+        expect(mockClient.platform().load_flags).toHaveBeenCalledWith(
+          new Map([["stored-flag", true]]),
+        );
+      });
+
+      it("loads no flags without a stored config", async () => {
+        service = createService();
+        await firstValueFrom(service.userClient$(userId));
+
+        expect(mockClient.platform().load_flags).toHaveBeenCalledWith(new Map());
+      });
+
+      it("completes while a config refresh waits on setFlags", async () => {
+        // A refresh pushes its flags before it stores the config and emits on serverConfig$.
+        const refreshedConfig$ = new Subject<ServerConfig | null>();
+        configService.serverConfig$ = refreshedConfig$;
+        configService.userCachedServerConfig$.mockImplementation((id) =>
+          of(id === userId ? configWithFlags({ "stored-flag": false }) : null),
+        );
+        let finishCreation!: (client: PasswordManagerClient) => void;
+        sdkClientFactory.createSdkClient.mockReturnValue(
+          new Promise((resolve) => (finishCreation = resolve)),
+        );
+        service = createService();
+        await settle();
+        const pushedFlags = new Map([["stored-flag", true]]);
+
+        const refresh = service
+          .setFlags(userId, pushedFlags)
+          .then(() => refreshedConfig$.next(configWithFlags({ "stored-flag": true })));
+        finishCreation(mockClient);
+        await refresh;
+
+        await expect(firstValueFrom(service.userClient$(userId))).resolves.toBeDefined();
+        expect(jest.mocked(mockClient.platform().load_flags).mock.calls).toEqual([
+          [new Map([["stored-flag", false]])],
+          [pushedFlags],
+        ]);
+      });
+    });
+
     describe("setFlags", () => {
       it("loads the flags into the long-lived client", async () => {
         service = createService();
@@ -1174,6 +1244,10 @@ describe("DefaultSdkService", () => {
     }
   });
 });
+
+function configWithFlags(featureStates: Record<string, boolean>): ServerConfig {
+  return new ServerConfig(new ServerConfigData({ featureStates }));
+}
 
 function unlockError(variant: UnlockError["variant"]): UnlockError {
   return Object.assign(new Error(variant), { name: "UnlockError" as const, variant });
