@@ -114,6 +114,24 @@ export class PamLeaseRefreshService {
     }
   }
 
+  /**
+   * Deactivating or deleting an access rule un-gates items without any push or edit to them, so the
+   * stored partial copies stay hidden until a sync. Core sync keeps the restricted rows (see
+   * below), so only a full sync replaces them. The revision-date check makes this cheap when
+   * nothing changed; the server bumps it when a rule's collections change.
+   */
+  private async syncIfChanged(userId: UserId): Promise<void> {
+    try {
+      const status = await firstValueFrom(this.authService.authStatusFor$(userId));
+      if (status !== AuthenticationStatus.Unlocked || !(await this.allowed(userId))) {
+        return;
+      }
+      await this.syncService.fullSync(false);
+    } catch (error) {
+      this.logService.error(`[PAM] Failed to sync after the popup opened: ${error}`);
+    }
+  }
+
   /** Refreshes at once too, since a worker start or an unlock may have missed a push. */
   private refreshes$(userId: UserId): Observable<void> {
     const notifications$ = this.serverNotificationsService.notifications$.pipe(
@@ -133,7 +151,13 @@ export class PamLeaseRefreshService {
       ).pipe(map((): RefreshRequest => ({}))),
       this.messageListener.messages$(PAM_REFRESH_LEASES).pipe(
         filter((msg) => msg.userId === userId),
-        map((msg): RefreshRequest => ({ refetch: msg.cipherId })),
+        // A rule change sends no push, so the popup opening is the cue to check for one (PAM-739).
+        concatMap(async (msg): Promise<RefreshRequest> => {
+          if (msg.cipherId == null) {
+            await this.syncIfChanged(userId);
+          }
+          return { refetch: msg.cipherId };
+        }),
       ),
       // Core sync keeps the restricted row (PAM-318), so an edit never reaches the held copy.
       notifications$.pipe(

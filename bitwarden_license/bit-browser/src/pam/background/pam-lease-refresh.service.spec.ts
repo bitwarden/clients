@@ -39,6 +39,7 @@ describe("PamLeaseRefreshService", () => {
   let apiService: MockProxy<ApiService>;
   let notifications$: Subject<readonly [NotificationResponse, UserId]>;
   let lastSync$: BehaviorSubject<Date | null>;
+  let syncService: MockProxy<SyncService>;
   let messages$: Subject<Message<Record<string, unknown>>>;
   let taskSchedulerService: MockProxy<BrowserTaskSchedulerService>;
   let service: PamLeaseRefreshService;
@@ -84,7 +85,8 @@ describe("PamLeaseRefreshService", () => {
     const serverNotificationsService = mock<ServerNotificationsService>();
     serverNotificationsService.notifications$ = notifications$;
     lastSync$ = new BehaviorSubject<Date | null>(new Date(0));
-    const syncService = mock<SyncService>();
+    syncService = mock<SyncService>();
+    syncService.fullSync.mockResolvedValue(true);
     syncService.lastSync$.mockReturnValue(lastSync$);
     messages$ = new Subject();
     taskSchedulerService = mock<BrowserTaskSchedulerService>();
@@ -191,6 +193,89 @@ describe("PamLeaseRefreshService", () => {
       await awaitAsync();
 
       expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(3);
+    });
+
+    describe("when the popup opens (PAM-739)", () => {
+      const popupOpens = async (overrides: Record<string, unknown> = {}) => {
+        messages$.next({ command: PAM_REFRESH_LEASES.command, userId, ...overrides });
+        await awaitAsync();
+      };
+
+      beforeEach(async () => {
+        subscription = service.start();
+        await awaitAsync();
+        syncService.fullSync.mockClear();
+      });
+
+      it("checks for a changed vault, so items un-gated by a rule change replace their partial copies", async () => {
+        await popupOpens();
+
+        expect(syncService.fullSync).toHaveBeenCalledTimes(1);
+        expect(syncService.fullSync).toHaveBeenCalledWith(false);
+      });
+
+      it("syncs before it re-reads the leases", async () => {
+        const order: string[] = [];
+        syncService.fullSync.mockImplementation(async () => {
+          order.push("sync");
+          return true;
+        });
+        accessLeaseSdkService.listMyLeases.mockImplementation(async () => {
+          order.push("leases");
+          return [];
+        });
+
+        await popupOpens();
+
+        expect(order).toEqual(["sync", "leases"]);
+      });
+
+      it("does not sync when the popup asks about a single cipher", async () => {
+        await popupOpens({ cipherId: "kept" });
+
+        expect(syncService.fullSync).not.toHaveBeenCalled();
+      });
+
+      it("does not sync for another user's message", async () => {
+        await popupOpens({ userId: "someone-else" });
+
+        expect(syncService.fullSync).not.toHaveBeenCalled();
+      });
+
+      it("does not sync once the user has locked", async () => {
+        authStatuses$.next({ [userId]: AuthenticationStatus.Locked });
+        await awaitAsync();
+        syncService.fullSync.mockClear();
+
+        await popupOpens();
+
+        expect(syncService.fullSync).not.toHaveBeenCalled();
+      });
+
+      it("does not sync when PAM is off for the user", async () => {
+        configService.userCachedFeatureFlag$.mockReturnValue(of(false));
+
+        await popupOpens();
+
+        expect(syncService.fullSync).not.toHaveBeenCalled();
+      });
+
+      it("still re-reads the leases when the sync fails", async () => {
+        syncService.fullSync.mockRejectedValue(new Error("offline"));
+        accessLeaseSdkService.listMyLeases.mockClear();
+
+        await popupOpens();
+
+        expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not loop: the sync's own last-sync change does not trigger another sync", async () => {
+        await popupOpens();
+        lastSync$.next(new Date(NOW + 1));
+        await awaitAsync();
+
+        expect(syncService.fullSync).toHaveBeenCalledTimes(1);
+      });
     });
 
     it("refreshes after a full sync, not after every sync message", async () => {
