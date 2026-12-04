@@ -134,6 +134,32 @@ export class MemberCipherDetailsResponse extends BaseResponse {
   }
 }
 
+/** A member from `GET organizations/{id}/users/report-details`, the member list for report readers. */
+export class OrganizationUserReportDetailsResponse extends BaseResponse {
+  id: string;
+  userId: string;
+  name: string | undefined;
+  email: string;
+  avatarColor: string;
+  twoFactorEnabled: boolean;
+  usesKeyConnector: boolean;
+  resetPasswordEnrolled: boolean;
+  groups: string[];
+
+  constructor(response: any) {
+    super(response);
+    this.id = this.getResponseProperty("Id");
+    this.userId = this.getResponseProperty("UserId");
+    this.name = this.getResponseProperty("Name");
+    this.email = this.getResponseProperty("Email");
+    this.avatarColor = this.getResponseProperty("AvatarColor");
+    this.twoFactorEnabled = this.getResponseProperty("TwoFactorEnabled") ?? false;
+    this.usesKeyConnector = this.getResponseProperty("UsesKeyConnector") ?? false;
+    this.resetPasswordEnrolled = this.getResponseProperty("ResetPasswordEnrolled") ?? false;
+    this.groups = this.getResponseProperty("Groups") ?? [];
+  }
+}
+
 export interface UpdateRiskInsightsApplicationDataRequest {
   data: {
     applicationData: string;

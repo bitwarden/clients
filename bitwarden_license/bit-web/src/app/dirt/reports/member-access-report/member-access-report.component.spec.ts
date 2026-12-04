@@ -25,6 +25,7 @@ import {
   OrganizationUserApiService,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
+import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
@@ -128,6 +129,7 @@ function environmentProviders(): (Provider | EnvironmentProviders)[] {
         canEditAnyCollection: true,
         allowAdminAccessToAllCollectionItems: true,
         permissions: { manageUsers: true },
+        canManageUsers: true,
         productTierType: 3,
         useCustomPermissions: true,
       },
@@ -181,6 +183,10 @@ function environmentProviders(): (Provider | EnvironmentProviders)[] {
     { provide: MemberAccessReportService, useValue: reportService },
     { provide: GroupApiService, useValue: mock<GroupApiService>() },
     { provide: OrganizationUserApiService, useValue: mock<OrganizationUserApiService>() },
+    {
+      provide: OrganizationUserReportDetailsApiService,
+      useValue: mock<OrganizationUserReportDetailsApiService>(),
+    },
     { provide: OrganizationUserService, useValue: mock<OrganizationUserService>() },
     { provide: SdkService, useValue: mock<SdkService>() },
     { provide: ApiService, useValue: mock<ApiService>() },
@@ -282,6 +288,43 @@ describe("MemberAccessReportComponent", () => {
         }),
       );
       expect(open.mock.calls[0][1]?.data).toHaveProperty("readonly", false);
+    });
+  });
+
+  describe("member name link", () => {
+    async function initWithCanManageUsers(canManageUsers: boolean) {
+      await TestBed.configureTestingModule({
+        imports: [MemberAccessReportComponent],
+        providers: [
+          ...environmentProviders(),
+          { provide: DialogService, useValue: mock<DialogService>() },
+        ],
+      })
+        .overrideComponent(MemberAccessReportComponent, { set: { template: "" } })
+        .compileComponents();
+
+      const organizationService = TestBed.inject(
+        OrganizationService,
+      ) as MockProxy<OrganizationService>;
+      organizationService.organizations$.mockReturnValue(
+        of([{ id: ORGANIZATION_ID, canManageUsers } as unknown as Organization]),
+      );
+
+      const component = TestBed.createComponent(MemberAccessReportComponent).componentInstance;
+      await component.ngOnInit();
+      return component;
+    }
+
+    it("is enabled when the user can manage users", async () => {
+      const component = await initWithCanManageUsers(true);
+
+      expect(component["canManageUsers"]()).toBe(true);
+    });
+
+    it("is disabled when the user can only access reports", async () => {
+      const component = await initWithCanManageUsers(false);
+
+      expect(component["canManageUsers"]()).toBe(false);
     });
   });
 
