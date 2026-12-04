@@ -275,7 +275,15 @@ export class DefaultSdkService implements SdkService {
    * waits for a client that is being created.
    */
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {
-    await (await this.userForPush(userId))?.setFlags(flags);
+    // The short-lived path has no long-lived client to update.
+    if (!(await this.longLivedEnabled(userId))) {
+      return;
+    }
+    const user = this.user(userId);
+    if (user == null) {
+      throw new SdkClientUnavailableError(userId, "missing");
+    }
+    await user.setFlags(flags);
   }
 
   /**
@@ -286,7 +294,15 @@ export class DefaultSdkService implements SdkService {
     userId: UserId,
     orgKeys: Record<OrganizationId, UnsignedSharedKey>,
   ): Promise<void> {
-    await (await this.userForPush(userId))?.setOrgKeys(orgKeys);
+    // The short-lived path has no long-lived client to update.
+    if (!(await this.longLivedEnabled(userId))) {
+      return;
+    }
+    const user = this.user(userId);
+    if (user == null) {
+      throw new SdkClientUnavailableError(userId, "missing");
+    }
+    await user.setOrgKeys(orgKeys);
   }
 
   /**
@@ -341,25 +357,6 @@ export class DefaultSdkService implements SdkService {
     }
     const user = new UserClient(userId, () => this.createLockedClient(userId), this.logService);
     this.users$.next(new Map(this.users$.value).set(userId, user));
-  }
-
-  /**
-   * The user's {@link UserClient} for a push, or `null` on the short-lived path, where pushes do
-   * nothing. The object is read before the flag, so a push lands on the client that exists when
-   * it is made.
-   *
-   * @throws {SdkClientUnavailableError} with reason `missing` if the user is on the long-lived
-   * path and has no client
-   */
-  private async userForPush(userId: UserId): Promise<UserClient | null> {
-    const user = this.user(userId);
-    if (user != null) {
-      return user;
-    }
-    if (!(await this.longLivedEnabled(userId))) {
-      return null;
-    }
-    throw new SdkClientUnavailableError(userId, "missing");
   }
 
   /** Removes the user's object before disposing it, so its `userClient$` completes first. */
