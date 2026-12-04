@@ -89,8 +89,8 @@ describe("AccountRecoveryEnrollmentService", () => {
     configService = mock<ConfigService>();
     memberActionsService = mock<MemberActionsService>();
 
-    memberActionsService.getAccountRecoveryFingerprint.mockReturnValue(of(FINGERPRINT));
-    memberActionsService.enrollInAccountRecovery.mockReturnValue(of({ success: true }));
+    memberActionsService.getAccountRecoveryFingerprint.mockResolvedValue(FINGERPRINT);
+    memberActionsService.enrollInAccountRecovery.mockResolvedValue({ success: true });
 
     // The member confirms the fingerprint by default.
     (AccountRecoveryTrustComponent.open as jest.Mock).mockReturnValue({ closed: of(true) });
@@ -233,9 +233,10 @@ describe("AccountRecoveryEnrollmentService", () => {
     });
 
     it("surfaces a failed enrollment as a verification failure", async () => {
-      memberActionsService.enrollInAccountRecovery.mockReturnValue(
-        of({ success: false, error: "Server said no" }),
-      );
+      memberActionsService.enrollInAccountRecovery.mockResolvedValue({
+        success: false,
+        error: "Server said no",
+      });
 
       await expect(
         runWith({ type: VerificationType.MasterPassword, secret: "pw" }),
@@ -243,9 +244,10 @@ describe("AccountRecoveryEnrollmentService", () => {
     });
 
     it("shows why enrollment failed, rather than leaving it as a generic verification error", async () => {
-      memberActionsService.enrollInAccountRecovery.mockReturnValue(
-        of({ success: false, error: "Fingerprint mismatch" }),
-      );
+      memberActionsService.enrollInAccountRecovery.mockResolvedValue({
+        success: false,
+        error: "Fingerprint mismatch",
+      });
       i18nService.t.mockReturnValue("An error has occurred.");
 
       await expect(

@@ -724,7 +724,7 @@ describe("MemberActionsService", () => {
         "sticky-kettle-mural",
       );
 
-      const result = await firstValueFrom(service.getAccountRecoveryFingerprint(organizationId));
+      const result = await service.getAccountRecoveryFingerprint(organizationId);
 
       expect(result).toBe("sticky-kettle-mural");
       expect(membersClient.get_organization_public_key_fingerprint).toHaveBeenCalledWith(
@@ -735,7 +735,7 @@ describe("MemberActionsService", () => {
     it("releases the SDK client afterwards", async () => {
       membersClient.get_organization_public_key_fingerprint.mockResolvedValue("a-b-c");
 
-      await firstValueFrom(service.getAccountRecoveryFingerprint(organizationId));
+      await service.getAccountRecoveryFingerprint(organizationId);
 
       expect(disposeClient).toHaveBeenCalled();
     });
@@ -745,9 +745,9 @@ describe("MemberActionsService", () => {
         new Error("no public key"),
       );
 
-      await expect(
-        firstValueFrom(service.getAccountRecoveryFingerprint(organizationId)),
-      ).rejects.toThrow("no public key");
+      await expect(service.getAccountRecoveryFingerprint(organizationId)).rejects.toThrow(
+        "no public key",
+      );
     });
   });
 
@@ -755,12 +755,10 @@ describe("MemberActionsService", () => {
     it("passes the confirmed phrase to the SDK as the manually trusted fingerprint", async () => {
       membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
-      const result = await firstValueFrom(
-        service.enrollInAccountRecovery(
-          organizationId,
-          { masterPassword: "pw" },
-          "sticky-kettle-mural",
-        ),
+      const result = await service.enrollInAccountRecovery(
+        organizationId,
+        { masterPassword: "pw" },
+        "sticky-kettle-mural",
       );
 
       expect(result).toEqual({ success: true });
@@ -774,9 +772,7 @@ describe("MemberActionsService", () => {
     it("sends a one-time code through unchanged", async () => {
       membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
-      await firstValueFrom(
-        service.enrollInAccountRecovery(organizationId, { otp: "123456" }, "a-b-c"),
-      );
+      await service.enrollInAccountRecovery(organizationId, { otp: "123456" }, "a-b-c");
 
       expect(membersClient.enroll_in_account_recovery).toHaveBeenCalledWith(
         organizationId,
@@ -790,8 +786,10 @@ describe("MemberActionsService", () => {
         new Error('error in response: status code 400: {"message":"Fingerprint mismatch"}'),
       );
 
-      const result = await firstValueFrom(
-        service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c"),
+      const result = await service.enrollInAccountRecovery(
+        organizationId,
+        { masterPassword: "pw" },
+        "a-b-c",
       );
 
       expect(result).toEqual({ success: false, error: "Fingerprint mismatch" });
@@ -800,9 +798,7 @@ describe("MemberActionsService", () => {
     it("releases the SDK client after enrolling", async () => {
       membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
-      await firstValueFrom(
-        service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c"),
-      );
+      await service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c");
 
       expect(disposeClient).toHaveBeenCalled();
     });

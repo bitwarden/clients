@@ -111,9 +111,8 @@ export class AccountRecoveryEnrollmentService {
     const verification = this.toSdkVerification(secret);
     const organizationId = organization.id;
 
-    const fingerprint = await firstValueFrom(
-      this.memberActionsService.getAccountRecoveryFingerprint(organizationId),
-    );
+    const fingerprint =
+      await this.memberActionsService.getAccountRecoveryFingerprint(organizationId);
 
     const dialogRef = AccountRecoveryTrustComponent.open(this.dialogService, {
       name: organization.name,
@@ -124,8 +123,10 @@ export class AccountRecoveryEnrollmentService {
       throw new Error("Organization not trusted, aborting account recovery enrollment");
     }
 
-    const result = await firstValueFrom(
-      this.memberActionsService.enrollInAccountRecovery(organizationId, verification, fingerprint),
+    const result = await this.memberActionsService.enrollInAccountRecovery(
+      organizationId,
+      verification,
+      fingerprint,
     );
     if (result.success === false) {
       // The verification dialog reports every thrown error as "verification failed", which would
