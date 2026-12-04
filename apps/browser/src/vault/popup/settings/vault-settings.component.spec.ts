@@ -8,6 +8,7 @@ import { BehaviorSubject, of } from "rxjs";
 import { NudgesService } from "@bitwarden/angular/vault";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -16,6 +17,7 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ToastService } from "@bitwarden/components";
 
+import { ArchiveUpgradeNudgeNavigationService } from "../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -55,6 +57,7 @@ describe("VaultSettingsComponent", () => {
   let router: Router;
   let mockCipherArchiveService: jest.Mocked<CipherArchiveService>;
   let mockImportUpgradeNavigationService: jest.Mocked<ImportUpgradeNavigationService>;
+  let mockArchiveUpgradeNudgeNavigationService: jest.Mocked<ArchiveUpgradeNudgeNavigationService>;
 
   const mockActiveAccount$ = new BehaviorSubject<{ id: string }>({
     id: "user-id",
@@ -80,6 +83,7 @@ describe("VaultSettingsComponent", () => {
     mockShowNudgeBadge$.next(false);
 
     mockImportUpgradeNavigationService = mock<ImportUpgradeNavigationService>();
+    mockArchiveUpgradeNudgeNavigationService = mock<ArchiveUpgradeNudgeNavigationService>();
 
     mockCipherArchiveService = mock<CipherArchiveService>({
       userCanArchive$: jest.fn().mockReturnValue(mockUserCanArchive$),
@@ -104,6 +108,10 @@ describe("VaultSettingsComponent", () => {
           },
         },
         { provide: ImportUpgradeNavigationService, useValue: mockImportUpgradeNavigationService },
+        {
+          provide: ArchiveUpgradeNudgeNavigationService,
+          useValue: mockArchiveUpgradeNudgeNavigationService,
+        },
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: CipherArchiveService, useValue: mockCipherArchiveService },
         {
@@ -168,6 +176,47 @@ describe("VaultSettingsComponent", () => {
       await fixture.whenStable();
 
       expect(badge!.promptForPremium).toHaveBeenCalled();
+      expect(
+        mockArchiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+      ).not.toHaveBeenCalled();
+    });
+
+    describe("with feature-based upgrade paths on", () => {
+      beforeEach(() => {
+        // Only the rollout flag is on, so gating on any other flag would fail these tests.
+        jest
+          .spyOn(TestBed.inject(ConfigService), "getFeatureFlag")
+          .mockImplementation(
+            async (flag: FeatureFlag) => flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+          );
+      });
+
+      it("opens the archive with the upgrade nudge when user cannot archive and has no archived items", async () => {
+        setArchiveState(false, []);
+        const badge = component["premiumBadgeComponent"]();
+        jest.spyOn(badge!, "promptForPremium");
+
+        queryByTestId("premium-archive-link")?.nativeElement.click();
+        await fixture.whenStable();
+
+        expect(
+          mockArchiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+        ).toHaveBeenCalledTimes(1);
+        expect(badge!.promptForPremium).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      it("routes to archive without the nudge when user has archived items but cannot archive", async () => {
+        setArchiveState(false, [{ id: "cipher1" } as CipherView]);
+
+        queryByTestId("premium-archive-link")?.nativeElement.click();
+        await fixture.whenStable();
+
+        expect(router.navigate).toHaveBeenCalledWith(["/archive"]);
+        expect(
+          mockArchiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+        ).not.toHaveBeenCalled();
+      });
     });
   });
 

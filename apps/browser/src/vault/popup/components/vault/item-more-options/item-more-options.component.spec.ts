@@ -7,9 +7,12 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   UriMatchStrategy,
   UriMatchStrategySetting,
@@ -34,6 +37,7 @@ import {
   type VaultItemsTableRowAction,
 } from "@bitwarden/vault";
 
+import { ArchiveUpgradeNudgeNavigationService } from "../../../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
 import {
@@ -78,6 +82,9 @@ describe("ItemMoreOptionsComponent", () => {
   };
 
   const revealedCipherService = mock<RevealedCipherService>();
+  const archiveUpgradeNudgeNavigationService = mock<ArchiveUpgradeNudgeNavigationService>();
+  let featureBasedUpgradePaths$: BehaviorSubject<boolean>;
+  let userCanArchive$: BehaviorSubject<boolean>;
   let revealed$: BehaviorSubject<ReadonlyMap<CipherId, CipherView>>;
   /** Contributed menu actions (`VAULT_ROW_ACTIONS`), read when the component is created. */
   let rowActions: VaultItemsTableRowAction<CipherViewLike>[];
@@ -102,7 +109,10 @@ describe("ItemMoreOptionsComponent", () => {
 
   beforeEach(waitForAsync(async () => {
     jest.clearAllMocks();
+    archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockReset();
     rowActions = [];
+    featureBasedUpgradePaths$ = new BehaviorSubject<boolean>(false);
+    userCanArchive$ = new BehaviorSubject<boolean>(true);
     await setup();
   }));
 
@@ -132,7 +142,7 @@ describe("ItemMoreOptionsComponent", () => {
         { provide: RestrictedItemTypesService, useValue: { restricted$: of([]) } },
         {
           provide: CipherArchiveService,
-          useValue: { userCanArchive$: () => of(true) },
+          useValue: { userCanArchive$: () => userCanArchive$ },
         },
         { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
@@ -147,7 +157,20 @@ describe("ItemMoreOptionsComponent", () => {
         },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: () => of(false) },
+          useValue: {
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
+                ? featureBasedUpgradePaths$
+                : of(false),
+          },
+        },
+        {
+          provide: ArchiveUpgradeNudgeNavigationService,
+          useValue: archiveUpgradeNudgeNavigationService,
+        },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$: () => of(false) },
         },
         {
           provide: ShareLinkService,
@@ -591,6 +614,77 @@ describe("ItemMoreOptionsComponent", () => {
       fixture.detectChanges();
 
       expect(menuTrigger()).not.toBeNull();
+    });
+  });
+
+  describe("archive upgrade", () => {
+    let overlayContainer: OverlayContainer;
+
+    function openArchiveUpgradeItem(): HTMLButtonElement {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]')!.click();
+      fixture.detectChanges();
+      return overlayContainer
+        .getContainerElement()
+        .querySelector<HTMLButtonElement>('[bitmenuitem][aria-label="upgradeToUseArchive"]')!;
+    }
+
+    beforeEach(() => {
+      overlayContainer = TestBed.inject(OverlayContainer);
+      userCanArchive$.next(false);
+    });
+
+    afterEach(() => {
+      overlayContainer.ngOnDestroy();
+    });
+
+    it("does not archive when the helper resolves false", async () => {
+      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(false);
+      const archiveSpy = jest.spyOn(component, "archive").mockResolvedValue();
+
+      await component["openArchiveUpgradeNudge"]();
+
+      expect(
+        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+      ).toHaveBeenCalledTimes(1);
+      expect(archiveSpy).not.toHaveBeenCalled();
+    });
+
+    it("archives when the helper resolves true", async () => {
+      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(true);
+      const archiveSpy = jest.spyOn(component, "archive").mockResolvedValue();
+
+      await component["openArchiveUpgradeNudge"]();
+
+      expect(archiveSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("prompts through the badge and not the helper when the flag is off", async () => {
+      const promptSpy = jest
+        .spyOn(PremiumBadgeComponent.prototype, "promptForPremium")
+        .mockResolvedValue();
+
+      openArchiveUpgradeItem().click();
+      await fixture.whenStable();
+
+      expect(promptSpy).toHaveBeenCalledTimes(1);
+      expect(
+        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("opens the helper and not the badge prompt when the flag is on", async () => {
+      featureBasedUpgradePaths$.next(true);
+      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(false);
+      const promptSpy = jest.spyOn(PremiumBadgeComponent.prototype, "promptForPremium");
+
+      openArchiveUpgradeItem().click();
+      await fixture.whenStable();
+
+      expect(
+        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
+      ).toHaveBeenCalledTimes(1);
+      expect(promptSpy).not.toHaveBeenCalled();
     });
   });
 
