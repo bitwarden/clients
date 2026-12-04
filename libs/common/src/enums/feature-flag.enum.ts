@@ -39,6 +39,7 @@ export enum FeatureFlag {
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
   SSHecdsa = "ssh-ecdsa",
+  PostQuantumSshKeys = "post-quantum-ssh-keys",
 
   /* Billing */
   PM29108_EnablePersonalDiscounts = "pm-29108-enable-personal-discounts",
@@ -132,6 +133,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
   [FeatureFlag.SSHecdsa]: FALSE,
+  [FeatureFlag.PostQuantumSshKeys]: FALSE,
 
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
