@@ -3,6 +3,7 @@ import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
+import { BerryComponent } from "../berry";
 import { ButtonType, ButtonTypes } from "../shared/button-like.abstraction";
 import { TypographyModule } from "../typography";
 import { I18nMockService } from "../utils";
@@ -14,7 +15,7 @@ export default {
   component: BitIconButtonComponent,
   decorators: [
     moduleMetadata({
-      imports: [TypographyModule],
+      imports: [TypographyModule, BerryComponent],
       providers: [
         {
           provide: I18nService,
@@ -534,4 +535,20 @@ export const InteractionStates: Story = {
       },
     },
   },
+};
+
+export const WithBerry: Story = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <div class="tw-flex tw-gap-4">
+        <button type="button" bitIconButton="bwi-sliders" label="Filters, 3 applied">
+          <bit-berry [value]="3"></bit-berry>
+        </button>
+        <button type="button" bitIconButton="bwi-ellipsis-v" label="More options, new">
+          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+        </button>
+      </div>
+    `,
+  }),
 };

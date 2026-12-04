@@ -198,3 +198,26 @@ export const ActionMenu: Story = {
       `,
   }),
 };
+
+export const WithBerry: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <div class="tw-h-40">
+        <div class="cdk-overlay-pane bit-menu-panel">
+          <ng-container *ngTemplateOutlet="berryMenu.templateRef()"></ng-container>
+        </div>
+      </div>
+      <bit-menu #berryMenu>
+        <button type="button" bitMenuItem>
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry slot="end" type="status" variant="accentPrimary"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem>
+          <bit-icon name="bwi-clone" slot="start" />
+          Clone
+        </button>
+      </bit-menu>
+    `,
+  }),
+};

@@ -1,5 +1,6 @@
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
+import { BerryComponent } from "../../berry";
 import { sharedArgTypes, variantArgType, sizeArgType } from "../shared/shared-story-arg-types";
 
 import { ChipActionComponent } from "./chip-action.component";
@@ -9,7 +10,7 @@ export default {
   component: ChipActionComponent,
   decorators: [
     moduleMetadata({
-      imports: [ChipActionComponent],
+      imports: [ChipActionComponent, BerryComponent],
     }),
   ],
   args: {
@@ -166,4 +167,20 @@ export const InteractionStates: Story = {
       },
     },
   },
+};
+
+export const WithBerry: Story = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <div class="tw-flex tw-gap-4 tw-p-2">
+        <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days">
+          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+        </button>
+        <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="25 days">
+          <bit-berry [value]="1" variant="accentPrimary"></bit-berry>
+        </button>
+      </div>
+    `,
+  }),
 };
