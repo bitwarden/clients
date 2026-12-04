@@ -1105,6 +1105,18 @@
   "resetSearch": {
     "message": "Repor pesquisa"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clique aqui ou prima Esc para limpar.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -3094,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Introduza uma palavra-passe de ficheiro válida."
   },
+  "filePasswordInvalidV2": {
+    "message": "Palavra-passe do ficheiro inválida."
+  },
+  "importPasteContent": {
+    "message": "Colar conteúdo"
+  },
+  "importFileLabel": {
+    "message": "Importar ficheiro"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecione o ficheiro de exportação do $VENDOR$ ou copie e cole o respetivo conteúdo. Vamos analisá-lo e apresentar-lhe uma pré-visualização antes de o importar.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "site de ajuda"
+  },
+  "importPasteContentRequired": {
+    "message": "Adicione o texto que pretende importar."
+  },
+  "importFileRequired": {
+    "message": "Selecione um ficheiro $TYPES$ para carregar.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Este tipo de ficheiro não é suportado. Selecione um ficheiro $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Os dados estão num formato incorreto. Copie e cole os dados do ficheiro."
+  },
+  "importFileStructureInvalid": {
+    "message": "O ficheiro está num formato incorreto. Verifique o ficheiro e tente novamente."
+  },
+  "importFileEmpty": {
+    "message": "O ficheiro de importação está vazio"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "A chave de encriptação não corresponde à utilizada na exportação."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "A importação de ficheiros encriptados não é atualmente suportada."
+  },
+  "importTooMuchData": {
+    "message": "Este ficheiro contém demasiados itens para serem importados de uma só vez. Divida-o em ficheiros mais pequenos e tente novamente."
+  },
+  "noSourcesMatch": {
+    "message": "Não existem origens correspondentes a «$VALUE$»",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Autenticação multifator cancelada."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Falha na autenticação multifator."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Não foram encontrados dados do LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nome de utilizador ou palavra-passe incorretos."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "O ficheiro carregado está protegido por palavra-passe. Introduza a palavra-passe para continuar."
   },
@@ -3952,7 +4061,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "Consulte instruções detalhadas para $NAME$ no nosso",
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -5052,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Atualizou para o Premium."
   },
+  "upgradedToPremium": {
+    "message": "Atualizado para o Premium"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Atualize a sua conta para uma subscrição Premium e desbloqueie algumas funcionalidades adicionais fantásticas."
   },
@@ -5896,6 +6008,9 @@
   },
   "addGroup": {
     "message": "Adicionar grupo"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Adicione grupos para utilizar este filtro."
   },
   "addCollectionsToUseThisFilter": {
     "message": "Adicione coleções para utilizar este filtro."
@@ -8300,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Para concluir a aceitação deste convite, inicie sessão com a sua palavra-passe mestra."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Não pode iniciar sessão com SSO enquanto não aceitar um convite para aderir a $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Consulte o seu e-mail para concluir a adesão a $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8309,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Consulte o seu e-mail para concluir a adesão a $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Não foi possível concluir o início de sessão"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Tem de receber um convite para $ORGANIZATION_NAME$ para poder aderir e aceder ao respetivo cofre do Bitwarden. Contacte o administrador para obter ajuda.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9227,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Adicionar contacto de emergência"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Adicione um contacto de confiança como alternativa"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Designe uma pessoa de confiança para aceder ao seu cofre em caso de emergência, se ficar sem acesso à sua conta."
   },
   "designatedEmergencyContacts": {
     "message": "Designado como contacto de emergência"
@@ -16642,6 +16766,12 @@
     "message": "Arquivar",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Desarquivar"
   },
@@ -18978,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Acesso terminado pelo requerente"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Acesso revogado"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Acesso revogado pelo aprovador"
   },
   "pamAuditLoadError": {
     "message": "Não foi possível carregar o registo de auditoria"
@@ -19092,6 +19222,9 @@
   },
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Aprovação expirada sem utilização"
+  },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Pedido rejeitado"
   },
   "pamAuditKindAccessActivated": {
     "message": "Acesso ativado"
@@ -19276,6 +19409,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "A regra de acesso desta credencial não permite pedidos a partir da sua rede atual ou neste horário."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Outra pessoa está a utilizar esta credencial",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Pode pedir acesso, mas isso não reserva esta credencial para si."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Pode iniciar o acesso quando a outra pessoa terminar."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Pode pedir acesso quando a outra pessoa terminar."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Pronto a utilizar"
@@ -22037,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "O pedido de acesso privilegiado ao item $ITEM$ foi rejeitado pela respetiva regra de acesso.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Regra de acesso privilegiado criada."
   },
@@ -22067,5 +22222,161 @@
   "cancelAnytime": {
     "message": "Cancele quando quiser",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }
