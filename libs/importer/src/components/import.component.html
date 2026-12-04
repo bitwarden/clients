@@ -35,7 +35,7 @@
               : ''
           "
         >
-          <bit-option [value]="null" [label]="'selectPlaceholder' | i18n" />
+          <bit-option [value]="null" [label]="'importTargetNone' | i18n" />
           @if (!organizationId) {
             @for (f of folders$ | async; track f) {
               <bit-option [value]="f" [label]="f.name" icon="bwi-folder" />

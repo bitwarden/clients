@@ -5533,6 +5533,10 @@
   "importTargetHintFolder": {
     "message": "Select this option if you want the imported file contents moved to a folder"
   },
+  "importTargetNone": {
+    "message": "None",
+    "description": "Option in the import destination select for importing without a folder or collection."
+  },
   "importTargetHintSharedFolder": {
     "message": "Select this option if you want the imported file contents moved to a shared folder"
   },
