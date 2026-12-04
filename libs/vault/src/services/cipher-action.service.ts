@@ -31,7 +31,7 @@ import {
   AttachmentDialogResult,
   AttachmentsV2Component,
 } from "../cipher-view/attachments/attachments-v2.component";
-import { ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
+import { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { deleteFailureMessageKey } from "../utils/delete-failure-message";
 
 import { ArchiveCipherUtilitiesService } from "./archive-cipher-utilities.service";
@@ -149,7 +149,13 @@ export class CipherActionService {
       return;
     }
 
-    if (!this.userCanArchive()) {
+    if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+      if (
+        !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS))
+      ) {
+        return;
+      }
+    } else if (!this.userCanArchive()) {
       await this.premiumUpgradePromptService.promptForPremium();
       return;
     }

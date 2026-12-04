@@ -905,6 +905,28 @@ describe("Cipher Service", () => {
         cipherService.shareWithServer(cipherView, orgId, collectionIds, userId),
       ).rejects.toThrow("Cipher is already associated with an organization.");
     });
+
+    it("returns the stored cipher without encrypting when the result is restricted", async () => {
+      const cipherView = new CipherView(new Cipher(cipherData));
+      cipherView.organizationId = null;
+      const restrictedView = new CipherView(new Cipher(cipherData));
+      restrictedView.partial = true;
+      const storedCipher = new Cipher(cipherData);
+
+      jest.spyOn(cipherSdkService, "shareWithServer").mockResolvedValue(restrictedView);
+      const getSpy = jest.spyOn(cipherService, "get").mockResolvedValue(storedCipher);
+
+      const result = await cipherService.shareWithServer(
+        cipherView,
+        orgId,
+        ["collection1"] as CollectionId[],
+        userId,
+      );
+
+      expect(getSpy).toHaveBeenCalledWith(cipherView.id, userId);
+      expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
+      expect(result).toBe(storedCipher);
+    });
   });
 
   describe("shareManyWithServer()", () => {

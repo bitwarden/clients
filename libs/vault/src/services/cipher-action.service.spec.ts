@@ -27,7 +27,7 @@ import {
   AttachmentDialogResult,
   AttachmentsV2Component,
 } from "../cipher-view/attachments/attachments-v2.component";
-import { ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
+import { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 
 import { ArchiveCipherUtilitiesService } from "./archive-cipher-utilities.service";
 import { CipherActionService } from "./cipher-action.service";
@@ -279,6 +279,49 @@ describe("CipherActionService", () => {
 
       expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
       expect(archiveCipherUtilitiesService.archiveCipher).not.toHaveBeenCalled();
+    });
+
+    it("does not show the upgrade nudge when the feature-based upgrade flag is off", async () => {
+      userCanArchiveSubject.next(false);
+
+      await service.archive(makeCipher());
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    describe("when the feature-based upgrade flag is on", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("shows the upgrade nudge with the archive options", async () => {
+        await service.archive(makeCipher());
+
+        expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+      });
+
+      it("does not archive or prompt for premium when the nudge returns false", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+
+        await service.archive(makeCipher());
+
+        expect(archiveCipherUtilitiesService.archiveCipher).not.toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("archives when the nudge returns true, regardless of userCanArchive", async () => {
+        userCanArchiveSubject.next(false);
+
+        await service.archive(makeCipher());
+
+        expect(archiveCipherUtilitiesService.archiveCipher).toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
     });
 
     it("archives the full cipher view", async () => {
