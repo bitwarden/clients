@@ -1068,6 +1068,13 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
       return this.extractZipContent(file, "Proton Pass/data.json");
     }
 
+    if (this.format === "devolutionscsv" && file.name.toLowerCase().endsWith(".zip")) {
+      return new JSZip().loadAsync(file).then((zip) => {
+        const entry = zip.file(/\.csv$/i)[0];
+        return entry != null ? entry.async("string") : "";
+      });
+    }
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsText(file, "utf-8");

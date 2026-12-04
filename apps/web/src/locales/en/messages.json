@@ -4428,6 +4428,9 @@
   "importDelineaCsvInstructions": {
     "message": "Log in to Delinea, search for “Import/Export” -> select “Export” -> Select “CSV” as Export format -> Select “QuantumLock” as Authenticator type -> enter your password and select “Export” to save the CSV file."
   },
+  "importDevolutionsInstructions": {
+    "message": "In Devolutions Password Manager, go to Tools → Export, select a vault and the entries to export, then choose CSV, JSON (RDMExport) or RDM XML. For JSON and RDM XML, turn off “Obfuscate sensitive values” and leave “Encrypt with password” unchecked. Save the file."
+  },
   "options": {
     "message": "Options"
   },
