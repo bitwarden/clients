@@ -105,6 +105,12 @@ describe("VaultHeaderComponent", () => {
     vfo1Enabled = false;
 
     mockI18nService.t.mockImplementation((key: string, ...args: any[]) => {
+      if (key === "orgNameCollections") {
+        return `${args[0]} collections`;
+      }
+      if (key === "orgNameSharedFolders") {
+        return `${args[0]} shared folders`;
+      }
       const map: Record<string, string> = {
         collections: "Collections",
         sharedFolders: "Shared folders",
@@ -130,7 +136,14 @@ describe("VaultHeaderComponent", () => {
         { provide: AccountService, useValue: mockAccountService },
         {
           provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: () => vfo1Enabled },
+          useValue: {
+            iconClass: (icon: string) => icon,
+            enabled: () => vfo1Enabled,
+            collectionQueryParams: (id: string | undefined) =>
+              vfo1Enabled
+                ? { sharedFolderId: id ?? null, collectionId: null }
+                : { collectionId: id ?? null, sharedFolderId: null },
+          },
         },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -161,6 +174,12 @@ describe("VaultHeaderComponent", () => {
       expect((component as any).title()).toBe("Acme Corp collections");
     });
 
+    it("passes the org name to the translation instead of lowercasing the collections term", () => {
+      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
+      (component as any).title();
+      expect(mockI18nService.t).toHaveBeenCalledWith("orgNameCollections", "Acme Corp");
+    });
+
     it("returns 'Collections' when org has no name", () => {
       setInputs({ organization: makeOrg({ name: "" }) });
       expect((component as any).title()).toBe("Collections");
@@ -178,6 +197,19 @@ describe("VaultHeaderComponent", () => {
       vfo1Enabled = true;
       setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
       expect((component as any).title()).toBe(mockI18nService.t("sharedFolders"));
+    });
+  });
+
+  describe("organizationBreadcrumb", () => {
+    it("returns '<OrgName> collections'", () => {
+      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
+      expect((component as any).organizationBreadcrumb()).toBe("Acme Corp collections");
+    });
+
+    it("returns '<OrgName> shared folders' when the VFO1 flag is on", () => {
+      vfo1Enabled = true;
+      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
+      expect((component as any).organizationBreadcrumb()).toBe("Acme Corp shared folders");
     });
   });
 
@@ -207,6 +239,37 @@ describe("VaultHeaderComponent", () => {
     it("is false when collectionId equals All", () => {
       setInputs({ filter: { organizationId: orgId, collectionId: All } });
       expect((component as any).showBreadcrumbs()).toBe(false);
+    });
+  });
+
+  describe("showFullNestingBreadcrumbs", () => {
+    it("is false when the VFO1 flag is off, leaving the legacy breadcrumbs in place", () => {
+      setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
+      expect((component as any).showFullNestingBreadcrumbs()).toBe(false);
+      expect((component as any).showBreadcrumbs()).toBe(true);
+    });
+
+    it("is true when the VFO1 flag is on and a collection is in view", () => {
+      vfo1Enabled = true;
+      setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
+      expect((component as any).showFullNestingBreadcrumbs()).toBe(true);
+    });
+
+    it("is false when the VFO1 flag is on but no collection is in view", () => {
+      vfo1Enabled = true;
+      setInputs({ filter: { organizationId: orgId } });
+      expect((component as any).showFullNestingBreadcrumbs()).toBe(false);
+    });
+  });
+
+  describe("orgRootQueryParams", () => {
+    it("clears the shared folder param when the VFO1 flag is on", () => {
+      vfo1Enabled = true;
+      setInputs({});
+      expect((component as any).orgRootQueryParams()).toEqual({
+        collectionId: null,
+        sharedFolderId: null,
+      });
     });
   });
 
