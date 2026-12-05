@@ -1122,6 +1122,29 @@ describe("InlineMenuFieldQualificationService", () => {
             inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
           ).toBe(false);
         });
+
+        it("does not treat GitHub's author filter as a credit card field when its class contains 'cc' as a substring", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            placeholder: "Filter authors",
+            htmlClass: "prc-components-Input-IwWrt",
+            "label-aria": "Filter authors",
+          });
+          const cardNumberField = mock<AutofillField>({
+            placeholder: "card number",
+            autoCompleteType: "cc-number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            placeholder: "card cvv",
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
       });
 
       describe("has a parent form", () => {
@@ -1187,6 +1210,40 @@ describe("InlineMenuFieldQualificationService", () => {
           });
           pageDetails.forms = {};
           pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("is itself the credit card number field on the page", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            placeholder: "card number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            placeholder: "card cvv",
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("still qualifies a field literally named 'cc' as a credit card number field", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            htmlName: "cc",
+          });
+          const cardCvvField = mock<AutofillField>({
+            placeholder: "card cvv",
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardCvvField];
 
           expect(
             inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
