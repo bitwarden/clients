@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnDestroy, OnInit, output } from "@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { firstValueFrom, Subject, takeUntil } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -33,6 +34,7 @@ import { UnlockViaPrfComponent } from "../unlock-via-prf.component";
   imports: [
     JslibModule,
     ReactiveFormsModule,
+    EnvironmentSelectorComponent,
     ButtonModule,
     FormFieldModule,
     AsyncActionsModule,

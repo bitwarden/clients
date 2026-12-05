@@ -560,11 +560,6 @@ const routes: Routes = [
         children: [
           { path: "", component: LoginComponent },
           { path: "", component: LoginSecondaryContentComponent, outlet: "secondary" },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
@@ -693,8 +688,9 @@ const routes: Routes = [
           pageTitle: {
             key: "yourVaultIsLockedV2",
           },
-          showReadonlyHostname: true,
           showAcctSwitcher: true,
+          // The server is shown under the unlock field, which leaves the footer empty.
+          hideFooter: true,
           contentVerticalPadding: "compact",
           footerVerticalPadding: "compact",
           elevation: 1,

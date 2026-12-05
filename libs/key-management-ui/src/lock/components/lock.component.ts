@@ -15,6 +15,7 @@ import {
   tap,
 } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
@@ -110,6 +111,7 @@ const BIOMETRIC_UNLOCK_TEMPORARY_UNAVAILABLE_STATUSES = [
     UnlockViaPrfComponent,
     MasterPasswordLockComponent,
     TooltipDirective,
+    EnvironmentSelectorComponent,
   ],
 })
 export class LockComponent implements OnInit, OnDestroy {

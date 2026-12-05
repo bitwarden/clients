@@ -12,6 +12,7 @@ import {
   OrganizationUserApiService,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
+import { EnvironmentSelectorComponentService } from "@bitwarden/angular/auth/environment-selector/environment-selector-component.service";
 import { DefaultLoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/default-login-via-webauthn-component.service";
 import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn-component.service";
 import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
@@ -187,6 +188,7 @@ import {
   LinkSsoService,
   WebChangePasswordService,
   WebDeepLinkRedirectService,
+  WebEnvironmentSelectorComponentService,
   WebLoginComponentService,
   WebLoginDecryptionOptionsService,
   WebRegistrationFinishService,
@@ -402,6 +404,11 @@ const safeProviders: SafeProvider[] = [
     provide: LoginViaWebAuthnComponentService,
     useClass: DefaultLoginViaWebAuthnComponentService,
     deps: [],
+  }),
+  safeProvider({
+    provide: EnvironmentSelectorComponentService,
+    useClass: WebEnvironmentSelectorComponentService,
+    deps: [PlatformUtilsService],
   }),
   safeProvider({
     provide: LoginComponentService,

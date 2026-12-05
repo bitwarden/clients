@@ -473,6 +473,8 @@ import {
 import { AccountDeletionDialogService } from "../auth/account-deletion";
 import { DefaultDeviceManagementComponentService } from "../auth/device-management/default-device-management-component.service";
 import { DeviceManagementComponentServiceAbstraction } from "../auth/device-management/device-management-component.service.abstraction";
+import { DefaultEnvironmentSelectorComponentService } from "../auth/environment-selector/default-environment-selector-component.service";
+import { EnvironmentSelectorComponentService } from "../auth/environment-selector/environment-selector-component.service";
 import {
   ChangePasswordService,
   DefaultChangePasswordService,
@@ -1938,6 +1940,11 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: ViewCacheService,
     useExisting: NoopViewCacheService,
+    deps: [],
+  }),
+  safeProvider({
+    provide: EnvironmentSelectorComponentService,
+    useClass: DefaultEnvironmentSelectorComponentService,
     deps: [],
   }),
   safeProvider({

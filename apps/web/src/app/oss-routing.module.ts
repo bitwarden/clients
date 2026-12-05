@@ -278,11 +278,6 @@ const routes: Routes = [
             component: LoginSecondaryContentComponent,
             outlet: "secondary",
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
@@ -461,7 +456,6 @@ const routes: Routes = [
             key: "yourVaultIsLockedV2",
           },
           pageIcon: LockIcon,
-          showReadonlyHostname: true,
         } satisfies AnonLayoutWrapperData,
       },
       {
