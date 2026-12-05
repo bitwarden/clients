@@ -143,10 +143,11 @@
         }
 
         @if (showEnableAutotype()) {
-          <bit-form-control>
+          <bit-form-control (click)="openAutotypeUpgradeNudge(form.controls.enableAutotype)">
             <input
               type="checkbox"
               bitCheckbox
+              class="disabled:tw-pointer-events-none"
               formControlName="enableAutotype"
               (change)="saveEnableAutotype()"
             />
@@ -176,10 +177,11 @@
         }
 
         @if (showEnableAutotypeGa()) {
-          <bit-form-control>
+          <bit-form-control (click)="openAutotypeUpgradeNudge(form.controls.enableAutotypeGa)">
             <input
               type="checkbox"
               bitCheckbox
+              class="disabled:tw-pointer-events-none"
               formControlName="enableAutotypeGa"
               (change)="saveEnableAutotypeGa()"
             />
