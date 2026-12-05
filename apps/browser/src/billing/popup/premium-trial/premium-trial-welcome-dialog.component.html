@@ -1,8 +1,10 @@
 <!-- The sheet's own frame, not bit-dialog: the design opens with a full-width illustration above the
-     title, with the close button over it, and bit-dialog always starts with its title bar. -->
+     title, with the close button over it, and bit-dialog always starts with its title bar. It
+     scrolls, as a bit-dialog's body does, so a short window can still reach the buttons. -->
 <section
-  class="tw-relative tw-flex tw-w-full tw-flex-col tw-self-center tw-overflow-hidden tw-rounded-t-xl tw-border tw-border-solid tw-border-secondary-100 tw-bg-background tw-text-main tw-shadow-lg md:tw-rounded-xl"
+  class="tw-relative tw-flex tw-min-h-0 tw-w-full tw-flex-col tw-self-center tw-overflow-y-auto tw-rounded-t-xl tw-border tw-border-solid tw-border-secondary-100 tw-bg-background tw-text-main tw-shadow-lg md:tw-rounded-xl"
   cdkTrapFocus
+  data-testid="premium-trial-welcome-sheet"
 >
   <!-- Decorative: the text below says everything, so it is hidden from screen readers. -->
   <div

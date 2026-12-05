@@ -49,8 +49,9 @@ export type PremiumTrialWelcomeResult =
     SvgModule,
     TypographyModule,
   ],
-  // The same footprint as a bit-dialog: the full width of a narrow window, capped on a wide one.
-  host: { class: "tw-flex tw-w-screen tw-flex-col md:tw-max-w-lg" },
+  // The same footprint as a bit-dialog: the full width of a narrow window, capped on a wide one,
+  // and never taller than the window. The section scrolls when the sheet would be.
+  host: { class: "tw-flex tw-max-h-[90vh] tw-w-screen tw-flex-col md:tw-max-w-lg" },
 })
 export class PremiumTrialWelcomeDialogComponent {
   private readonly dialogRef = inject<DialogRef<PremiumTrialWelcomeResult>>(DialogRef);

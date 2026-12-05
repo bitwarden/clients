@@ -63,6 +63,15 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     buttons.forEach((button) => expect(button.classList).toContain("tw-w-full"));
   });
 
+  it("stays within the window and scrolls, so a short window can reach the buttons", () => {
+    const sheet = byTestId("premium-trial-welcome-sheet").nativeElement as HTMLElement;
+
+    expect(fixture.nativeElement.classList).toContain("tw-max-h-[90vh]");
+    expect(sheet.classList).toContain("tw-min-h-0");
+    expect(sheet.classList).toContain("tw-overflow-y-auto");
+    expect(sheet.contains(byTestId("premium-trial-welcome-actions").nativeElement)).toBe(true);
+  });
+
   it("puts the illustration above the title, as the first thing in the sheet", () => {
     const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
     const title = byTestId("premium-trial-welcome-title").nativeElement;
