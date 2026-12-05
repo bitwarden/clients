@@ -983,4 +983,24 @@ describe("DefaultVaultHealthReportService", () => {
       expect((await buckets()).exposed).toEqual(["a"]);
     });
   });
+
+  describe("restoreExcludedCipher", () => {
+    it("resolves without error", async () => {
+      await expect(service.restoreExcludedCipher("cipher-1")).resolves.toBeUndefined();
+
+      expect(logService.error).not.toHaveBeenCalled();
+    });
+
+    it("leaves the published report untouched", async () => {
+      await service.buildVaultHealthReport(
+        withRisks([{ cipher: login("a"), risk: risk("a", { exposed: 3 }) }]),
+        userId,
+      );
+      const before = await firstValueFrom(service.getVaultHealthReport$(userId));
+
+      await service.restoreExcludedCipher("a");
+
+      await expect(firstValueFrom(service.getVaultHealthReport$(userId))).resolves.toEqual(before);
+    });
+  });
 });
