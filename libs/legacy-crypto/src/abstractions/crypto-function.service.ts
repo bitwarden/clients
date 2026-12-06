@@ -56,6 +56,4 @@ export abstract class CryptoFunctionService {
     privateKey: Uint8Array,
     algorithm: "sha1",
   ): Promise<Uint8Array>;
-  abstract rsaExtractPublicKey(privateKey: Uint8Array): Promise<Uint8Array>;
-  abstract rsaGenerateKeyPair(length: 2048): Promise<[Uint8Array, Uint8Array]>;
 }

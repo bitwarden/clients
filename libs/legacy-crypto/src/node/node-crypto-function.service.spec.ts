@@ -176,23 +176,6 @@ describe("NodeCrypto Function Service", () => {
       expect(Utils.fromArrayToUtf8(decValue)).toBe("EncryptMe!");
     });
   });
-
-  describe("rsaExtractPublicKey", () => {
-    it("should successfully extract key", async () => {
-      const nodeCryptoFunctionService = new NodeCryptoFunctionService();
-      const privKey = Utils.fromB64ToArray(RsaPrivateKey);
-      const publicKey = await nodeCryptoFunctionService.rsaExtractPublicKey(privKey);
-      expect(Utils.fromArrayToB64(publicKey)).toBe(RsaPublicKey);
-    });
-  });
-
-  describe("rsaGenerateKeyPair", () => {
-    testRsaGenerateKeyPair(2048);
-
-    // Generating 4096 bit keys is really slow with Forge lib.
-    // Maybe move to something else if we ever want to generate keys of this size.
-    // testRsaGenerateKeyPair(4096);
-  });
 });
 
 function testPbkdf2(
@@ -338,18 +321,4 @@ function testHash(
     const hash = await cryptoFunctionService.hash(Utils.fromUtf8ToArray(regularValue), algorithm);
     expect(Utils.fromArrayToHex(hash)).toBe(regularHash);
   });
-}
-
-function testRsaGenerateKeyPair(length: 2048) {
-  it(
-    "should successfully generate a " + length + " bit key pair",
-    async () => {
-      const cryptoFunctionService = new NodeCryptoFunctionService();
-      const keyPair = await cryptoFunctionService.rsaGenerateKeyPair(length);
-      expect(keyPair[0] == null || keyPair[1] == null).toBe(false);
-      const publicKey = await cryptoFunctionService.rsaExtractPublicKey(keyPair[1]);
-      expect(Utils.fromBufferToB64(keyPair[0])).toBe(Utils.fromBufferToB64(publicKey));
-    },
-    30000,
-  );
 }
