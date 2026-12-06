@@ -431,7 +431,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       StateServiceAbstraction,
       EncryptService,
-      CryptoFunctionServiceAbstraction,
       MessagingServiceAbstraction,
       EncryptedMessageHandlerService,
       DialogService,
