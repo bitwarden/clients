@@ -896,7 +896,6 @@ export default class MainBackground {
     this.biometricsService = browserBiometricsService;
 
     this.keyService = new DefaultKeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -1124,7 +1123,6 @@ export default class MainBackground {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,

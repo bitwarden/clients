@@ -6,7 +6,6 @@ import { measured, PerfTrackGroup } from "@bitwarden/logging";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
-import { UnsignedPublicKey } from "../types/key-types";
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Crypto;
 const PERF_TRACK = "Slow Crypto";
@@ -155,19 +154,6 @@ export class WebCryptoFunctionService implements CryptoFunctionService {
   ): Promise<Uint8Array> {
     await SdkLoadService.Ready;
     return PureCrypto.rsa_decrypt_data(data, privateKey);
-  }
-
-  async rsaExtractPublicKey(privateKey: Uint8Array): Promise<UnsignedPublicKey> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_extract_public_key(privateKey) as UnsignedPublicKey;
-  }
-
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async rsaGenerateKeyPair(_length: 2048): Promise<[UnsignedPublicKey, Uint8Array]> {
-    await SdkLoadService.Ready;
-    const privateKey = PureCrypto.rsa_generate_keypair();
-    const publicKey = await this.rsaExtractPublicKey(privateKey);
-    return [publicKey, privateKey];
   }
 
   private toBuf(value: string | Uint8Array): Uint8Array<ArrayBuffer> {

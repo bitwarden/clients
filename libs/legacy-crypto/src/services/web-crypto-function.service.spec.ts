@@ -179,22 +179,6 @@ describe("WebCrypto Function Service", () => {
       expect(Utils.fromArrayToUtf8(decValue)).toBe("EncryptMe!");
     });
   });
-
-  describe("rsaExtractPublicKey", () => {
-    it("should successfully extract key", async () => {
-      const cryptoFunctionService = getWebCryptoFunctionService();
-      const privKey = Utils.fromB64ToArray(RsaPrivateKey);
-      const publicKey = await cryptoFunctionService.rsaExtractPublicKey(privKey);
-      expect(Utils.fromBufferToB64(publicKey)).toBe(RsaPublicKey);
-    });
-  });
-
-  describe("rsaGenerateKeyPair", () => {
-    testRsaGenerateKeyPair(2048);
-
-    // Generating 4096 bit keys can be slow. Commenting it out to save CI.
-    // testRsaGenerateKeyPair(4096);
-  });
 });
 
 function testPbkdf2(
@@ -340,22 +324,6 @@ function testHash(
     const hash = await cryptoFunctionService.hash(Utils.fromUtf8ToArray(regularValue), algorithm);
     expect(Utils.fromArrayToHex(hash)).toBe(regularHash);
   });
-}
-
-function testRsaGenerateKeyPair(length: 2048) {
-  it(
-    "should successfully generate a " + length + " bit key pair",
-    async () => {
-      const cryptoFunctionService = getWebCryptoFunctionService();
-      const keyPair = (await cryptoFunctionService.rsaGenerateKeyPair(length)).map(
-        (k) => new Uint8Array(k),
-      );
-      expect(keyPair[0] == null || keyPair[1] == null).toBe(false);
-      const publicKey = await cryptoFunctionService.rsaExtractPublicKey(keyPair[1]);
-      expect(Utils.fromBufferToB64(keyPair[0])).toBe(Utils.fromBufferToB64(publicKey));
-    },
-    30000,
-  );
 }
 
 function getWebCryptoFunctionService() {

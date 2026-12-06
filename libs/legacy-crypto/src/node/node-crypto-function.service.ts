@@ -5,7 +5,6 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
-import { UnsignedPublicKey } from "../types/key-types";
 
 export class NodeCryptoFunctionService implements CryptoFunctionService {
   pbkdf2(
@@ -100,18 +99,6 @@ export class NodeCryptoFunctionService implements CryptoFunctionService {
   ): Promise<Uint8Array> {
     await SdkLoadService.Ready;
     return PureCrypto.rsa_decrypt_data(data, privateKey);
-  }
-
-  async rsaExtractPublicKey(privateKey: Uint8Array): Promise<UnsignedPublicKey> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_extract_public_key(privateKey) as UnsignedPublicKey;
-  }
-
-  async rsaGenerateKeyPair(_length: 2048): Promise<[UnsignedPublicKey, Uint8Array]> {
-    await SdkLoadService.Ready;
-    const privateKey = PureCrypto.rsa_generate_keypair();
-    const publicKey = await this.rsaExtractPublicKey(privateKey);
-    return [publicKey, privateKey];
   }
 
   private hmac(
