@@ -25,11 +25,10 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { type SortState, ToastService } from "@bitwarden/components";
+import { type SortState, TableSelectionModel, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
@@ -276,16 +275,30 @@ describe("MembersV2Component", () => {
   });
 
   describe("selection", () => {
-    it("is capped at MaxCheckedCount when the admin can manage users", async () => {
+    it("is uncapped when the admin can manage users, so each bulk action applies its own limit", async () => {
       await setup({ canManageUsers: true }, []);
 
-      expect(component.selection()).toEqual({ multiple: true, max: MaxCheckedCount });
+      expect(component.selection()).toEqual({ multiple: true });
     });
 
     it("is off when the admin can't manage users", async () => {
       await setup({ canManageUsers: false }, []);
 
       expect(component.selection()).toBeUndefined();
+    });
+
+    it("clears on reload, so the bulk actions bar doesn't keep the previous load's members", async () => {
+      await setup({ canManageUsers: true }, [member({ id: "a" as Guid })]);
+      const selectionModel = new TableSelectionModel<OrganizationUserView>({
+        multiple: true,
+        rows: component.members,
+      });
+      selectionModel.select(...component.members());
+      component.membersTable = () => ({ selectionModel: signal(selectionModel) });
+
+      await component.load({ id: ORG_ID } as Organization);
+
+      expect(selectionModel.count()).toBe(0);
     });
   });
 
@@ -500,6 +513,41 @@ describe("MembersV2Component", () => {
       expect(component.accessChips().get(members[0])).toEqual([
         { id: "c-1", label: "Finance", startIcon: "bwi-collection-shared" },
       ]);
+    });
+  });
+
+  describe("hasNoAccessOptions", () => {
+    it("is false when the organization has groups to filter by", async () => {
+      await setup(
+        { useGroups: true },
+        [member()],
+        {},
+        {
+          accessNames: new Map([["g-sales", "Sales"]]),
+        },
+      );
+
+      expect(component.hasNoAccessOptions()).toBe(false);
+    });
+
+    it("is true when the organization has no groups, so the Groups filter chip is disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+
+      expect(component.accessOptions()).toEqual([]);
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is true when an organization without groups has no collections", async () => {
+      await setup({ useGroups: false }, [member()]);
+
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is false before the first load, so the chip doesn't flash disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+      component.firstLoaded.set(false);
+
+      expect(component.hasNoAccessOptions()).toBe(false);
     });
   });
 

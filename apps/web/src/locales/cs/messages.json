@@ -1105,6 +1105,18 @@
   "resetSearch": {
     "message": "Resetovat hledání"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Příkaz",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Vymažete klepnutím sem nebo stisknutím klávesy ESC",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -3094,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Zadejte platné heslo k souboru."
   },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo k souboru."
+  },
+  "importPasteContent": {
+    "message": "Vložit obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovat soubor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný soubor z $VENDOR$ nebo zkopírujte a vložte obsah souboru. Před importem jej analyzujeme a ukážeme Vám náhled.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny k $NAME$ najdete na",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránce nápovědy"
+  },
+  "importPasteContentRequired": {
+    "message": "Přidejte text, který chcete importovat."
+  },
+  "importFileRequired": {
+    "message": "Vyberte soubor $TYPES$ k nahrání.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ souboru není podporován. Vyberte soubor $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data mají nesprávný formát. Zkopírujte a vložte data souboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Nesprávný formát souboru. Zkontrolujte soubor a zkuste to znovu."
+  },
+  "importFileEmpty": {
+    "message": "Soubor k importu je prázdný"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací klíč neodpovídá klíči použitému pro export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Import šifrovaných souborů není aktuálně podporován."
+  },
+  "importTooMuchData": {
+    "message": "Tento soubor má příliš mnoho položek k importu najednou. Rozdělte je na menší soubory a zkuste to znovu."
+  },
+  "noSourcesMatch": {
+    "message": "Žádné zdroje neodpovídají \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Vícefázové ověření zrušeno."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Vícefaktorové ověření se nezdařilo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nebyla nalezena žádná data LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávné uživatelské jméno nebo heslo."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný soubor je chráněn heslem. Chcete-li pokračovat, zadejte heslo."
   },
@@ -5052,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Aktualizovali jste na Premium."
   },
+  "upgradedToPremium": {
+    "message": "Aktualizováno na Premium"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Aktualizujte svůj účet na členství Premium a odemkněte další skvělé funkce."
   },
@@ -5896,6 +6008,9 @@
   },
   "addGroup": {
     "message": "Přidat skupinu"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Přidejte skupiny pro použití tohoto filtru."
   },
   "addCollectionsToUseThisFilter": {
     "message": "Přidejte sbírky pro použití tohoto filtru."
@@ -8300,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Chcete-li dokončit přijetí této pozvánky, přihlaste se pomocí hlavního hesla."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Nemůžete se přihlásit pomocí SSO, dokud nepřijmete pozvánku do $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Pro dokončení připojení k $ORGANIZATION_NAME$ zkontrolujte svůj e-mail.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8309,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Pro dokončení připojení k $ORGANIZATION_NAME$ zkontrolujte svůj e-mail.",
+  "couldntCompleteLogin": {
+    "message": "Nelze dokončit přihlášení"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Musíte být pozváni do $ORGANIZATION_NAME$, abyste se mohli připojit a zobrazit její trezor Bitwarden. Pro pomoc kontaktujte správce.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9227,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Přidat nouzový kontakt"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Přidat důvěryhodný kontakt jako zálohu"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Určete důvěryhodnou osobu, která bude mít přístup do Vašeho trezoru v případě, že se zamknete mimo trezor."
   },
   "designatedEmergencyContacts": {
     "message": "Označen jako nouzový kontakt"
@@ -16642,6 +16766,12 @@
     "message": "Archivovat",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Odebrat z archivu"
   },
@@ -18978,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Přístup skončil zadavatelem"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Přístup byl odvolán"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Přístup byl odvolán schvalovatelem"
   },
   "pamAuditLoadError": {
     "message": "Nelze načíst auditní stopu"
@@ -19092,6 +19222,9 @@
   },
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Platnost schválení vypršela nevyužita"
+  },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Žádost byla zamítnuta"
   },
   "pamAuditKindAccessActivated": {
     "message": "Přístup byl aktivován"
@@ -19276,6 +19409,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Toto pravidlo pro přístup neumožňuje žádosti z aktuální sítě nebo v tuto dobu."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Někdo jiný používá tyto přihlašovací údaje",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Můžete požádat o přístup, ale tyto přihlašovací údaje Vám nebudou vyhrazeny."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Jakmile budou hotovi, můžete začít s přístupem."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Jakmile budou hotovi, můžete požádat o přístup."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Připraveno k použití"
@@ -22037,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Žádost o privilegovaný přístup k položce $ITEM$ byla zamítnuta pravidlem přístupu.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Vytvořeno pravidlo privilegovaného přístupu."
   },
@@ -22067,5 +22222,161 @@
   "cancelAnytime": {
     "message": "Můžete zrušit kdykoli",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }
