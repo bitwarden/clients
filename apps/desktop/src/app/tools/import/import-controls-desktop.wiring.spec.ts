@@ -60,8 +60,15 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
   let syncService: MockProxy<SyncService>;
   let importers: {
     onepassword_sign_in_methods: jest.Mock;
-    import_onepassword: jest.Mock;
-    import_onepassword_sso: jest.Mock;
+    open_onepassword_account: jest.Mock;
+    open_onepassword_account_sso: jest.Mock;
+    submit_onepassword_account: jest.Mock;
+  };
+  const handle = {
+    skipped_vaults: () => [],
+    skipped_items: () => [],
+    item_counts: () => [],
+    free: jest.fn(),
   };
   let hasStep: boolean;
 
@@ -106,8 +113,9 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
 
     importers = {
       onepassword_sign_in_methods: jest.fn().mockResolvedValue({ password: true, sso: false }),
-      import_onepassword: jest.fn().mockResolvedValue(summary),
-      import_onepassword_sso: jest.fn().mockResolvedValue(summary),
+      open_onepassword_account: jest.fn().mockResolvedValue(handle),
+      open_onepassword_account_sso: jest.fn().mockResolvedValue(handle),
+      submit_onepassword_account: jest.fn().mockResolvedValue(summary.imported),
     };
     const sdkService = mock<SdkService>();
     sdkService.userClient$.mockReturnValue(
@@ -237,14 +245,17 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
     type("importer-controls_input_onepassword-password", "pw");
     await pressContinue();
 
-    expect(importers.import_onepassword).toHaveBeenCalledTimes(1);
-    const [credentials, , options] = importers.import_onepassword.mock.calls[0];
+    expect(importers.open_onepassword_account).toHaveBeenCalledTimes(1);
+    const [credentials] = importers.open_onepassword_account.mock.calls[0];
     expect(credentials).toEqual({
       username: "user@example.com",
       password: "pw",
       account_key: SECRET_KEY,
       sign_in_address: { subdomain: "acme", domain: "Global" },
     });
+    expect(importers.submit_onepassword_account).toHaveBeenCalledTimes(1);
+    const [submitted, options] = importers.submit_onepassword_account.mock.calls[0];
+    expect(submitted).toBe(handle);
     expect(options.organization_id).toBeUndefined();
     expect(syncService.fullSync).toHaveBeenCalled();
     expect(presenter.present).toHaveBeenCalledWith(
@@ -264,11 +275,12 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
 
     await pressContinue();
 
-    expect(importers.import_onepassword).not.toHaveBeenCalled();
+    expect(importers.open_onepassword_account).toHaveBeenCalledTimes(1);
+    expect(importers.submit_onepassword_account).not.toHaveBeenCalled();
     expect(stagingService.current()).toEqual({
       kind: "onepassword",
       account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
-      signIn: { method: "password", secretKey: SECRET_KEY, password: "pw" },
+      opened: expect.anything(),
     });
     expect(router.navigate).toHaveBeenCalled();
   });
@@ -283,7 +295,7 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
     // Without the host's provider the default says single sign-on is unsupported and the user is
     // told so; with it, no Secret Key is asked for and the SSO import runs.
     expect(byId("importer-controls_input_onepassword-secret-key")).toBeNull();
-    expect(importers.import_onepassword_sso).toHaveBeenCalledTimes(1);
-    expect(importers.import_onepassword).not.toHaveBeenCalled();
+    expect(importers.open_onepassword_account_sso).toHaveBeenCalledTimes(1);
+    expect(importers.open_onepassword_account).not.toHaveBeenCalled();
   });
 });

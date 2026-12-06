@@ -1,37 +1,31 @@
 import { Injectable, inject } from "@angular/core";
 import { FormControl } from "@angular/forms";
 
-import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ToastService } from "@bitwarden/components";
 
 import { OnePasswordAccountDetails, OnePasswordSignIn } from "../../../models";
 import {
   OnePasswordErrorField,
-  OnePasswordImportSummary,
   OnePasswordSignInDomain,
+  OpenedOnePasswordAccount,
   onePasswordErrorDisplay,
   onePasswordErrorLogName,
 } from "../../../sdk";
-import {
-  ImportStagingServiceAbstraction,
-  ImportUpgradeServiceAbstraction,
-  OnePasswordStepReturn,
-  StagedImport,
-} from "../../../services";
+import { ImportUpgradeServiceAbstraction, StagedImport } from "../../../services";
 import {
   OnePasswordSsoBrowser,
   OnePasswordSsoSignInClosedError,
 } from "../../onepassword/onepassword-sso-browser";
-import { FinishedImportOutcome, ImportOutcome } from "../import-outcome";
+import { ImportOutcome } from "../import-outcome";
 
 import {
   OnePasswordAuthSession,
   OnePasswordCredentialsRejection,
 } from "./onepassword/onepassword-auth-session";
 import { OnePasswordInlineAuthUi } from "./onepassword/onepassword-inline-auth-ui";
+import { OnePasswordSubmitter } from "./onepassword-submitter";
 
 export interface OnePasswordAccountControls {
   email: FormControl<string | null>;
@@ -39,16 +33,8 @@ export interface OnePasswordAccountControls {
   domain: FormControl<OnePasswordSignInDomain | null>;
 }
 
-/** Thrown by `runStaged` once the account is handed back to the step that collects it. */
-export class ReturnedToOnePasswordStep extends Error {
-  constructor() {
-    super("The 1Password import returned to the account step.");
-    this.name = "ReturnedToOnePasswordStep";
-  }
-}
-
-type Attempt =
-  | { kind: "imported"; summary: OnePasswordImportSummary }
+type Opening =
+  | { kind: "opened"; opened: OpenedOnePasswordAccount }
   | { kind: "cancelled" }
   | { kind: "credentialsRejected"; rejection: OnePasswordCredentialsRejection }
   | { kind: "accountRejected"; field: "email" | "signInAddress"; message: string }
@@ -66,7 +52,7 @@ interface ErrorDescription {
 @Injectable()
 export class OnePasswordDirectImportRunner {
   private readonly importService = inject(ImportUpgradeServiceAbstraction);
-  private readonly stagingService = inject(ImportStagingServiceAbstraction);
+  private readonly submitter = inject(OnePasswordSubmitter);
   private readonly ui = inject(OnePasswordInlineAuthUi);
   private readonly ssoBrowser = inject(OnePasswordSsoBrowser);
   private readonly i18nService = inject(I18nService);
@@ -74,39 +60,65 @@ export class OnePasswordDirectImportRunner {
   private readonly toastService = inject(ToastService);
 
   /**
-   * Step 2: finds out how the account signs in, asks for the Secret Key and password, then imports
-   * now or stages the account for the location step. `resume` skips the lookup after the location
-   * step handed a refused Secret Key and password back.
+   * Step 2: finds out how the account signs in, asks for the Secret Key and password if it needs
+   * them, signs in and downloads the account, then imports it now or stages it for the location
+   * step.
    */
   async run(
     controls: OnePasswordAccountControls,
     hooks: { stagesImport: boolean; stage: (staged: StagedImport) => ImportOutcome },
-    resume?: { secretKey: string; rejection: OnePasswordCredentialsRejection },
   ): Promise<ImportOutcome> {
     // Captured now: a later import replaces the current session, and this one must not read it.
     const session = this.ui.session;
     const account = accountFrom(controls);
 
-    let method: OnePasswordSignIn["method"] | undefined = "password";
-    if (resume == null) {
-      method = await this.signInMethod(account, controls);
-      if (method == null || session.userLeft) {
+    const method = await this.signInMethod(account, controls);
+    if (method == null || session.userLeft) {
+      return { kind: "cancelled" };
+    }
+
+    const opening =
+      method === "sso"
+        ? await this.open(session, account, { method: "sso" })
+        : await this.openWithPassword(session, account);
+
+    switch (opening.kind) {
+      case "opened": {
+        const { opened } = opening;
+        if (session.userLeft) {
+          opened.release();
+          return { kind: "cancelled" };
+        }
+        this.warnIfPartial(opened);
+        if (hooks.stagesImport) {
+          return hooks.stage({ kind: "onepassword", account, opened });
+        }
+        session.markSigningIn();
+        const outcome = await this.submitter.submit(opened, undefined, undefined, false);
+        if (outcome == null) {
+          opened.release();
+          return { kind: "cancelled" };
+        }
+        return outcome;
+      }
+      case "accountRejected":
+        this.markField(
+          opening.field === "email" ? controls.email : controls.subdomain,
+          opening.message,
+        );
         return { kind: "cancelled" };
-      }
+      default:
+        return { kind: "cancelled" };
     }
+  }
 
-    if (method === "sso") {
-      if (hooks.stagesImport) {
-        return hooks.stage({ kind: "onepassword", account, signIn: { method: "sso" } });
-      }
-      return this.finishAttempt(
-        await this.attempt(session, account, { method: "sso" }, undefined, undefined, false),
-        controls,
-      );
-    }
-
-    let secretKey = resume?.secretKey ?? "";
-    let rejection = resume?.rejection;
+  /** Asks for the Secret Key and password until the account opens or the user gives up. */
+  private async openWithPassword(
+    session: OnePasswordAuthSession,
+    account: OnePasswordAccountDetails,
+  ): Promise<Opening> {
+    let secretKey = "";
+    let rejection: OnePasswordCredentialsRejection | undefined;
     for (;;) {
       const entered = await session.askCredentials({
         secretKey,
@@ -115,79 +127,14 @@ export class OnePasswordDirectImportRunner {
       if (entered == null) {
         return { kind: "cancelled" };
       }
-      if (hooks.stagesImport) {
-        return hooks.stage({
-          kind: "onepassword",
-          account,
-          signIn: { method: "password", ...entered },
-        });
-      }
-
-      const result = await this.attempt(
-        session,
-        account,
-        { method: "password", ...entered },
-        undefined,
-        undefined,
-        false,
-      );
+      const result = await this.open(session, account, { method: "password", ...entered });
       if (result.kind !== "credentialsRejected") {
-        return this.finishAttempt(result, controls);
+        return result;
       }
       // The Secret Key is kept for another try; the password is not.
       secretKey = entered.secretKey;
       rejection = result.rejection;
     }
-  }
-
-  /**
-   * The location step: imports the staged account into the chosen location. Resolves with
-   * `undefined` when nothing was imported and the user stays on the step. A refusal the user can
-   * correct hands the account back to step 2 and throws `ReturnedToOnePasswordStep`.
-   */
-  async runStaged(
-    staged: Extract<StagedImport, { kind: "onepassword" }>,
-    organizationId: OrganizationId | undefined,
-    target: CollectionView | undefined,
-    canAccessImportExport: boolean,
-  ): Promise<FinishedImportOutcome | undefined> {
-    const result = await this.attempt(
-      this.ui.session,
-      staged.account,
-      staged.signIn,
-      organizationId,
-      target,
-      canAccessImportExport,
-    );
-    switch (result.kind) {
-      case "imported":
-        return this.imported(result.summary);
-      case "credentialsRejected":
-        if (staged.signIn.method !== "password") {
-          return undefined;
-        }
-        this.returnToStep2({
-          account: staged.account,
-          error: {
-            screen: "credentials",
-            secretKey: staged.signIn.secretKey,
-            rejection: result.rejection,
-          },
-        });
-        throw new ReturnedToOnePasswordStep();
-      case "accountRejected":
-        this.returnToStep2({
-          account: staged.account,
-          error: { screen: "account", field: result.field, message: result.message },
-        });
-        throw new ReturnedToOnePasswordStep();
-      default:
-        return undefined;
-    }
-  }
-
-  private returnToStep2(state: OnePasswordStepReturn): void {
-    this.stagingService.returnToOnePasswordStep(state);
   }
 
   private async signInMethod(
@@ -228,44 +175,32 @@ export class OnePasswordDirectImportRunner {
     return undefined;
   }
 
-  /** Signs in and imports. Everything the user can act on comes back typed; the rest is shown. */
-  private async attempt(
+  /** Signs in and downloads the account. Everything the user can act on comes back typed; the rest
+   *  is shown. */
+  private async open(
     session: OnePasswordAuthSession,
     account: OnePasswordAccountDetails,
     signIn: OnePasswordSignIn,
-    organizationId: OrganizationId | undefined,
-    target: CollectionView | undefined,
-    canAccessImportExport: boolean,
-  ): Promise<Attempt> {
+  ): Promise<Opening> {
     const signInAddress = { subdomain: account.subdomain, domain: account.domain };
     session.markSigningIn();
     try {
-      const summary =
+      const opened =
         signIn.method === "sso"
-          ? await this.importService.importOnePasswordSso(
-              {
-                credentials: { username: account.email, sign_in_address: signInAddress },
-                ui: session.ssoUi,
+          ? await this.importService.openOnePasswordSso({
+              credentials: { username: account.email, sign_in_address: signInAddress },
+              ui: session.ssoUi,
+            })
+          : await this.importService.openOnePassword({
+              credentials: {
+                username: account.email,
+                password: signIn.password,
+                account_key: signIn.secretKey.trim(),
+                sign_in_address: signInAddress,
               },
-              organizationId,
-              target,
-              canAccessImportExport,
-            )
-          : await this.importService.importOnePassword(
-              {
-                credentials: {
-                  username: account.email,
-                  password: signIn.password,
-                  account_key: signIn.secretKey.trim(),
-                  sign_in_address: signInAddress,
-                },
-                twoFactorUi: session.twoFactorUi,
-              },
-              organizationId,
-              target,
-              canAccessImportExport,
-            );
-      return { kind: "imported", summary };
+              twoFactorUi: session.twoFactorUi,
+            });
+      return { kind: "opened", opened };
     } catch (error) {
       return this.failure(session, error, signIn);
     }
@@ -275,7 +210,7 @@ export class OnePasswordDirectImportRunner {
     session: OnePasswordAuthSession,
     thrown: unknown,
     signIn: OnePasswordSignIn,
-  ): Attempt {
+  ): Opening {
     let error = thrown;
     // The SDK takes a failed browser step for a canceled one, so the failure is kept to show.
     const ssoFailure = session.takeSsoLoginFailure();
@@ -311,33 +246,16 @@ export class OnePasswordDirectImportRunner {
     return { kind: "failed" };
   }
 
-  private finishAttempt(result: Attempt, controls: OnePasswordAccountControls): ImportOutcome {
-    switch (result.kind) {
-      case "imported":
-        return this.imported(result.summary);
-      case "accountRejected":
-        this.markField(
-          result.field === "email" ? controls.email : controls.subdomain,
-          result.message,
-        );
-        return { kind: "cancelled" };
-      default:
-        return { kind: "cancelled" };
-    }
-  }
-
-  private imported(summary: OnePasswordImportSummary): FinishedImportOutcome {
-    // The SDK reports what it could not read rather than failing the whole import, so a partial
-    // import is not mistaken for a complete one.
-    const skipped = summary.skipped_vaults.length + summary.skipped_items.length;
-    if (skipped > 0) {
+  /** The SDK reports what it could not read rather than failing the whole import, so a partial
+   *  import is not mistaken for a complete one. Known as soon as the account is downloaded. */
+  private warnIfPartial(opened: OpenedOnePasswordAccount): void {
+    if (opened.skippedCount > 0) {
       this.toastService.showToast({
         variant: "warning",
         title: undefined,
-        message: this.i18nService.t("onePasswordPartialImport", skipped.toString()),
+        message: this.i18nService.t("onePasswordPartialImport", opened.skippedCount.toString()),
       });
     }
-    return { kind: "importedWithSdk", sdkSummary: summary.imported };
   }
 
   /** Marks a refusal on its field when 1Password named one; otherwise the message is a toast. */

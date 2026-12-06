@@ -7,8 +7,6 @@
         </div>
       } @else if (failed()) {
         <bit-callout type="danger">{{ "errorOccurred" | i18n }}</bit-callout>
-      } @else if (onePasswordPrompt(); as prompt) {
-        <importer-onepassword-prompt [stage]="prompt" />
       } @else if (importing()) {
         <importer-progress
           [heading]="'importingTitle' | i18n"
@@ -108,7 +106,6 @@
           bitButton
           bitFormButton
           buttonType="secondary"
-          [disabled]="backDisabled()"
           (mousedown)="$event.preventDefault()"
           (click)="onBack()"
           id="import-destination_button_back"

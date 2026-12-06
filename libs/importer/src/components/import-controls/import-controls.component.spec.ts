@@ -29,6 +29,8 @@ import {
   ImportResultErrorKey,
   UpgradeImportType,
 } from "../../models";
+import { OpenedOnePasswordAccount } from "../../sdk";
+import { openedOnePasswordAccount } from "../../sdk/testing/opened-onepassword-account";
 import {
   DefaultImportStagingService,
   FileStepReturn,
@@ -4158,11 +4160,7 @@ describe("ImportControlsComponent", () => {
 
   describe("1Password direct import", () => {
     const flush = () => new Promise((resolve) => setTimeout(resolve));
-    const imported = {
-      imported: { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 },
-      skipped_vaults: [] as never[],
-      skipped_items: [] as never[],
-    };
+    const imported = { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 };
     const account = { email: "user@example.com", subdomain: "acme", domain: "Global" } as const;
     const controls = () => component().formGroup.controls;
 
@@ -4180,6 +4178,8 @@ describe("ImportControlsComponent", () => {
           : original?.(id),
       );
       importService.onePasswordSignInMethods.mockResolvedValue({ password: true, sso: false });
+      importService.openOnePassword.mockImplementation(async () => openedOnePasswordAccount());
+      importService.submitOnePassword.mockResolvedValue(imported);
     });
 
     const fillAccount = () => {
@@ -4263,12 +4263,11 @@ describe("ImportControlsComponent", () => {
       expect(component().onePasswordUi.screen().kind).toBe("credentials");
       expect(byId("importer-controls_input_onepassword-secret-key")).toBeTruthy();
       expect(byId("importer-controls_input_onepassword-password")).toBeTruthy();
-      expect(importService.importOnePassword).not.toHaveBeenCalled();
+      expect(importService.openOnePassword).not.toHaveBeenCalled();
     });
 
-    it("imports at once with no location step, then syncs and continues", async () => {
+    it("opens the account and submits it at once with no location step, then syncs and continues", async () => {
       await setup("1password", ClientType.Desktop);
-      importService.importOnePassword.mockResolvedValue(imported as any);
       const continueSpy = jest.fn();
       component().continue.subscribe(continueSpy);
       await reachCredentials();
@@ -4276,10 +4275,13 @@ describe("ImportControlsComponent", () => {
       component().onePasswordUi.submitCredentials({ secretKey: "A3-KEY", password: "pw" });
       await component().onePasswordLogin();
 
-      expect(importService.importOnePassword).toHaveBeenCalledWith(
+      expect(importService.openOnePassword).toHaveBeenCalledWith(
         expect.objectContaining({
           credentials: expect.objectContaining({ account_key: "A3-KEY", password: "pw" }),
         }),
+      );
+      expect(importService.submitOnePassword).toHaveBeenCalledWith(
+        expect.anything(),
         undefined,
         undefined,
         false,
@@ -4289,7 +4291,7 @@ describe("ImportControlsComponent", () => {
       expect(stagingService.current()).toBeUndefined();
     });
 
-    it("stages the account for the location step instead of importing when there is one", async () => {
+    it("signs in on this step and stages the opened account for the location step when there is one", async () => {
       destinationService = destinationsEmitting({
         options: [
           { id: "myVault", kind: "myVault", sharedFolders: [], restrictions: [], removedTypes: [] },
@@ -4304,12 +4306,14 @@ describe("ImportControlsComponent", () => {
       component().onePasswordUi.submitCredentials({ secretKey: "A3-KEY", password: "pw" });
       await component().onePasswordLogin();
 
-      expect(importService.importOnePassword).not.toHaveBeenCalled();
+      expect(importService.openOnePassword).toHaveBeenCalledTimes(1);
+      expect(importService.submitOnePassword).not.toHaveBeenCalled();
       expect(stagingService.current()).toEqual({
         kind: "onepassword",
         account,
-        signIn: { method: "password", secretKey: "A3-KEY", password: "pw" },
+        opened: expect.any(OpenedOnePasswordAccount),
       });
+      expect(JSON.stringify(stagingService.current())).not.toContain("A3-KEY");
       expect(syncService.fullSync).not.toHaveBeenCalled();
       expect(continueSpy).toHaveBeenCalledTimes(1);
     });
@@ -4340,15 +4344,8 @@ describe("ImportControlsComponent", () => {
     });
 
     describe("after the location step hands the account back", () => {
-      it("shows the Secret Key and password screen again, with the Secret Key kept and the refusal marked", async () => {
-        stagingService.returnToOnePasswordStep({
-          account,
-          error: {
-            screen: "credentials",
-            secretKey: "A3-KEPT",
-            rejection: { field: "secretKey", message: "enterValidSecretKey" },
-          },
-        });
+      it("shows the account details again with the values kept, to sign in again", async () => {
+        stagingService.returnToOnePasswordStep({ account });
 
         await setup("1password", ClientType.Desktop);
         await flush();
@@ -4357,32 +4354,10 @@ describe("ImportControlsComponent", () => {
         expect(component().directStep()).toBe("credentials");
         expect(controls().onePasswordEmail.value).toBe(account.email);
         expect(controls().onePasswordSignInAddress.value).toBe(account.subdomain);
-        expect(component().onePasswordUi.stage()).toEqual({
-          kind: "credentials",
-          secretKey: "A3-KEPT",
-          rejection: { field: "secretKey", message: "enterValidSecretKey" },
-        });
+        expect(controls().onePasswordDomain.value).toBe(account.domain);
+        expect(component().onePasswordUi.loginActive()).toBe(false);
         expect(importService.onePasswordSignInMethods).not.toHaveBeenCalled();
         expect(stagingService.takeOnePasswordStepReturn()).toBeUndefined();
-      });
-
-      it("marks the account field 1Password refused, with its values kept", async () => {
-        stagingService.returnToOnePasswordStep({
-          account,
-          error: { screen: "account", field: "signInAddress", message: "enterValidSignInAddress" },
-        });
-
-        await setup("1password", ClientType.Desktop);
-        await flush();
-        fixture.detectChanges();
-
-        expect(component().directStep()).toBe("credentials");
-        expect(controls().onePasswordSignInAddress.value).toBe(account.subdomain);
-        expect(controls().onePasswordSignInAddress.errors).toEqual({
-          errors: { message: "enterValidSignInAddress" },
-        });
-        expect(controls().onePasswordSignInAddress.touched).toBe(true);
-        expect(component().onePasswordUi.loginActive()).toBe(false);
       });
     });
   });

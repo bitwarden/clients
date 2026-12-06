@@ -8,25 +8,14 @@ import {
   importScopeFromQuery,
   importTypeFromRoute,
   navigateCarryingImportParams,
-  OnePasswordSsoBrowser,
 } from "@bitwarden/importer-ui";
-import { safeProvider } from "@bitwarden/ui-common";
 import { vaultCommandsAfterImport } from "@bitwarden/vault";
-
-import { DesktopOnePasswordSsoBrowser } from "./desktop-onepassword-sso-browser";
 
 @Component({
   templateUrl: "import-destination-desktop.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ImportDestinationComponent],
-  providers: [
-    ...ImportUpgradeProviders,
-    safeProvider({
-      provide: OnePasswordSsoBrowser,
-      useClass: DesktopOnePasswordSsoBrowser,
-      deps: [],
-    }),
-  ],
+  providers: [...ImportUpgradeProviders],
 })
 export class ImportDestinationDesktopComponent {
   private readonly route = inject(ActivatedRoute);

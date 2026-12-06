@@ -1,7 +1,6 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { DOCUMENT } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -103,11 +102,9 @@ import {
 } from "./direct/lastpass/lastpass-email-validators";
 import { LastPassInlineAuthUi } from "./direct/lastpass/lastpass-inline-auth-ui";
 import { LastPassDirectImportRunner } from "./direct/lastpass-direct-import-runner";
-import {
-  OnePasswordCredentialsRejection,
-  OnePasswordInlineAuthUi,
-} from "./direct/onepassword/onepassword-inline-auth-ui";
+import { OnePasswordInlineAuthUi } from "./direct/onepassword/onepassword-inline-auth-ui";
 import { OnePasswordDirectImportRunner } from "./direct/onepassword-direct-import-runner";
+import { OnePasswordSubmitter } from "./direct/onepassword-submitter";
 import { ImportControlsChromiumComponent } from "./import-controls-chromium.component";
 import { DirectStep, ImportControlsDirectComponent } from "./import-controls-direct.component";
 import { ImportControlsManualComponent } from "./import-controls-manual.component";
@@ -170,6 +167,7 @@ function isBitwardenEncryptedJson(contents: string): boolean {
     KeeperDirectImportRunner,
     LastPassDirectImportRunner,
     OnePasswordDirectImportRunner,
+    OnePasswordSubmitter,
     KeeperInlineAuthUi,
     LastPassInlineAuthUi,
     OnePasswordInlineAuthUi,
@@ -385,11 +383,6 @@ export class ImportControlsComponent {
 
   /** The running 1Password login and import, started by submit() without awaiting it. */
   private readonly onePasswordLogin = signal<Promise<void>>(Promise.resolve());
-
-  /** A refused Secret Key and password handed back from the location step, for the next run. */
-  private readonly onePasswordResume = signal<
-    { secretKey: string; rejection: OnePasswordCredentialsRejection } | undefined
-  >(undefined);
 
   /** A direct importer is writing the vault, so there is nothing left to cancel. */
   protected readonly directImporting = computed(
@@ -1068,13 +1061,7 @@ export class ImportControlsComponent {
 
     let onePasswordReturn = this.stagingService.takeOnePasswordStepReturn();
     effect(() => {
-      // The destinations and policy have to be known before the import can run again.
-      if (
-        onePasswordReturn == null ||
-        !this.isOnePassword() ||
-        this.primaryMode() !== "direct" ||
-        this.continueBlocked()
-      ) {
+      if (onePasswordReturn == null || !this.isOnePassword() || this.primaryMode() !== "direct") {
         return;
       }
       const state = onePasswordReturn;
@@ -1365,8 +1352,6 @@ export class ImportControlsComponent {
           );
       }
       if (this.isOnePassword()) {
-        const resume = untracked(this.onePasswordResume);
-        this.onePasswordResume.set(undefined);
         const controls = this.formGroup.controls;
         return this.injector.get(OnePasswordDirectImportRunner).run(
           {
@@ -1375,7 +1360,6 @@ export class ImportControlsComponent {
             domain: controls.onePasswordDomain,
           },
           { stagesImport: this.stagesImport(), stage: (staged) => this.stage(staged) },
-          resume,
         );
       }
       // Direct vendor with no handler wired up.
@@ -1779,22 +1763,5 @@ export class ImportControlsComponent {
     controls.onePasswordEmail.setValue(returned.account.email);
     controls.onePasswordSignInAddress.setValue(returned.account.subdomain);
     controls.onePasswordDomain.setValue(returned.account.domain);
-
-    const { error } = returned;
-    if (error.screen === "account") {
-      const control =
-        error.field === "email" ? controls.onePasswordEmail : controls.onePasswordSignInAddress;
-      // Binding the fields to their inputs re-runs their validation, so it has to be rendered first.
-      afterNextRender(
-        () => {
-          control.setErrors({ errors: { message: error.message } });
-          control.markAsTouched();
-        },
-        { injector: this.injector },
-      );
-      return;
-    }
-    this.onePasswordResume.set({ secretKey: error.secretKey, rejection: error.rejection });
-    this.onePasswordLogin.set(this.runOnePasswordLogin());
   }
 }

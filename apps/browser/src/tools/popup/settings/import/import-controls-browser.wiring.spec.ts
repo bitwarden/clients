@@ -53,7 +53,17 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
   let stagingService: DefaultImportStagingService;
   let presenter: MockProxy<ImportOutcomePresenter>;
   let syncService: MockProxy<SyncService>;
-  let importers: { onepassword_sign_in_methods: jest.Mock; import_onepassword: jest.Mock };
+  let importers: {
+    onepassword_sign_in_methods: jest.Mock;
+    open_onepassword_account: jest.Mock;
+    submit_onepassword_account: jest.Mock;
+  };
+  const handle = {
+    skipped_vaults: () => [],
+    skipped_items: () => [],
+    item_counts: () => [],
+    free: jest.fn(),
+  };
   let hasStep: boolean;
 
   const flush = () => new Promise((resolve) => setTimeout(resolve));
@@ -97,7 +107,8 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
 
     importers = {
       onepassword_sign_in_methods: jest.fn().mockResolvedValue({ password: true, sso: false }),
-      import_onepassword: jest.fn().mockResolvedValue(summary),
+      open_onepassword_account: jest.fn().mockResolvedValue(handle),
+      submit_onepassword_account: jest.fn().mockResolvedValue(summary.imported),
     };
     const sdkService = mock<SdkService>();
     sdkService.userClient$.mockReturnValue(
@@ -213,7 +224,8 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
     type("importer-controls_input_onepassword-password", "pw");
     await pressContinue();
 
-    expect(importers.import_onepassword).toHaveBeenCalledTimes(1);
+    expect(importers.open_onepassword_account).toHaveBeenCalledTimes(1);
+    expect(importers.submit_onepassword_account).toHaveBeenCalledWith(handle, expect.anything());
     expect(syncService.fullSync).toHaveBeenCalled();
     expect(presenter.present).toHaveBeenCalledWith(
       { kind: "importedWithSdk", sdkSummary: summary.imported },
@@ -232,7 +244,8 @@ describe("ImportControlsBrowserComponent wired to the real import flow", () => {
 
     await pressContinue();
 
-    expect(importers.import_onepassword).not.toHaveBeenCalled();
+    expect(importers.open_onepassword_account).toHaveBeenCalledTimes(1);
+    expect(importers.submit_onepassword_account).not.toHaveBeenCalled();
     expect(stagingService.current()).toMatchObject({ kind: "onepassword" });
     expect(router.navigate).toHaveBeenCalledWith([
       "/import-source-select",

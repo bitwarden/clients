@@ -1,6 +1,10 @@
 import { TestBed } from "@angular/core/testing";
 
 import { ImportResult } from "../models/import-result";
+import {
+  onePasswordHandle,
+  openedOnePasswordAccount,
+} from "../sdk/testing/opened-onepassword-account";
 
 import { ImportShellStagingService } from "./import-shell-staging.service";
 
@@ -38,11 +42,25 @@ describe("ImportShellStagingService", () => {
     const sut = TestBed.inject(ImportShellStagingService);
     sut.returnToOnePasswordStep({
       account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
-      error: { screen: "account", field: "email", message: "bad email" },
     });
 
     TestBed.resetTestingModule();
 
     expect(sut.takeOnePasswordStepReturn()).toBeUndefined();
+  });
+
+  it("frees a staged 1Password account when it is destroyed", () => {
+    TestBed.configureTestingModule({ providers: [ImportShellStagingService] });
+    const sut = TestBed.inject(ImportShellStagingService);
+    const handle = onePasswordHandle();
+    sut.stage({
+      kind: "onepassword",
+      account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
+      opened: openedOnePasswordAccount(handle),
+    });
+
+    TestBed.resetTestingModule();
+
+    expect(handle.free).toHaveBeenCalledTimes(1);
   });
 });

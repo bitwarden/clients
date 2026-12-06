@@ -30,6 +30,8 @@ export class DefaultImportStagingService implements ImportStagingServiceAbstract
       if (staged.credentials.kind === "passwordWithKeyFile") {
         staged.credentials.keyFile?.fill(0);
       }
+    } else if (staged?.kind === "onepassword") {
+      staged.opened.release();
     }
     this.stagedSubject.next(undefined);
   }

@@ -20,7 +20,7 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { ImportError } from "@bitwarden/sdk-internal";
+import { CipherTypeCount, CipherType as SdkCipherType, ImportError } from "@bitwarden/sdk-internal";
 
 import {
   ImportDestinationKind,
@@ -30,6 +30,11 @@ import {
   ImportResultError,
   ImportResultErrorKey,
 } from "../../models";
+import { OpenedOnePasswordAccount } from "../../sdk";
+import {
+  onePasswordHandle,
+  openedOnePasswordAccount,
+} from "../../sdk/testing/opened-onepassword-account";
 import {
   DefaultImportStagingService,
   ImportDestinationServiceAbstraction,
@@ -47,7 +52,6 @@ import {
   ImportConfirmationDialogComponent,
   ImportOutcomePresenter,
 } from "../import-confirmation";
-import { OnePasswordSsoBrowser } from "../onepassword/onepassword-sso-browser";
 
 import { ImportDestinationComponent } from "./import-destination.component";
 
@@ -2043,37 +2047,32 @@ describe("ImportDestinationComponent", () => {
 
     describe("a staged 1Password account", () => {
       const account = { email: "user@example.com", subdomain: "acme", domain: "Global" } as const;
-      const signIn = { method: "password", secretKey: "A3-KEY", password: "pw" } as const;
-      const imported = {
-        imported: { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 },
-        skipped_vaults: [] as never[],
-        skipped_items: [] as never[],
-      };
+      const imported = { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 };
       const flush = () => new Promise((resolve) => setTimeout(resolve));
+      let handle: ReturnType<typeof onePasswordHandle>;
+      let opened: OpenedOnePasswordAccount;
+
+      const stageOpened = (itemCounts: CipherTypeCount[] = []) => {
+        handle = onePasswordHandle({ itemCounts });
+        opened = openedOnePasswordAccount(handle);
+        stagingService.stage({ kind: "onepassword", account, opened });
+      };
 
       beforeEach(() => {
-        stagingService.stage({ kind: "onepassword", account, signIn });
+        stageOpened();
+        importService.submitOnePassword.mockResolvedValue(imported);
       });
 
-      it("imports into My vault with the account, then continues and drops what was staged", async () => {
+      it("submits the opened account to My vault, then continues and drops what was staged", async () => {
         await setup();
-        importService.importOnePassword.mockResolvedValue(imported as any);
         const continueSpy = jest.fn();
         component().continue.subscribe(continueSpy);
 
         await submit();
         await flush();
 
-        expect(importService.importOnePassword).toHaveBeenCalledWith(
-          {
-            credentials: {
-              username: "user@example.com",
-              password: "pw",
-              account_key: "A3-KEY",
-              sign_in_address: { subdomain: "acme", domain: "Global" },
-            },
-            twoFactorUi: expect.anything(),
-          },
+        expect(importService.submitOnePassword).toHaveBeenCalledWith(
+          opened,
           undefined,
           undefined,
           false,
@@ -2081,6 +2080,16 @@ describe("ImportDestinationComponent", () => {
         expect(importService.importImportResult).not.toHaveBeenCalled();
         expect(continueSpy).toHaveBeenCalledTimes(1);
         expect(stagingService.current()).toBeUndefined();
+      });
+
+      it("labels Import with the number of items the account holds, after restrictions", async () => {
+        stageOpened([
+          { type: SdkCipherType.Login, count: 3 },
+          { type: SdkCipherType.Card, count: 2 },
+        ]);
+        await setup();
+
+        expect(component().importLabel()).toBe("importItemsCount:5");
       });
 
       it("refuses an organization when no shared folder is chosen, as it has no items to inspect", async () => {
@@ -2100,14 +2109,16 @@ describe("ImportDestinationComponent", () => {
         expect(component().moveToSharedFolderControl.errors).toEqual({
           sharedFolderRequired: { message: "importSharedFolderRequired" },
         });
-        expect(importService.importOnePassword).not.toHaveBeenCalled();
+        expect(importService.submitOnePassword).not.toHaveBeenCalled();
+        expect(handle.free).not.toHaveBeenCalled();
       });
 
-      it("hands a refused Secret Key back to step 2 with it kept, and shows nothing here", async () => {
+      it("hands the account details back to step 2 and signs in again when the SDK used the account up", async () => {
         await setup();
-        importService.importOnePassword.mockRejectedValue(
-          importError("OnePasswordInvalidSecretKey"),
-        );
+        importService.submitOnePassword.mockImplementation(async (account) => {
+          account.take();
+          throw importError("OnePasswordNetwork");
+        });
         const back = jest.fn();
         component().back.subscribe(back);
 
@@ -2115,22 +2126,18 @@ describe("ImportDestinationComponent", () => {
         await flush();
 
         expect(back).toHaveBeenCalledTimes(1);
-        expect(dialogService.open).not.toHaveBeenCalled();
-        expect(toastService.showToast).not.toHaveBeenCalled();
-        expect(stagingService.current()).toBeUndefined();
-        expect(stagingService.takeOnePasswordStepReturn()).toEqual({
-          account,
-          error: {
-            screen: "credentials",
-            secretKey: "A3-KEY",
-            rejection: { field: "secretKey", message: "enterValidSecretKey" },
-          },
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "onePasswordImportError",
         });
+        expect(stagingService.current()).toBeUndefined();
+        expect(stagingService.takeOnePasswordStepReturn()).toEqual({ account });
       });
 
-      it("stays on the step with a toast for a failure the user can't correct", async () => {
+      it("stays on the step with a toast when the SDK was never reached, keeping the account for another try", async () => {
         await setup();
-        importService.importOnePassword.mockRejectedValue(importError("OnePasswordNetwork"));
+        importService.submitOnePassword.mockRejectedValue(new Error("SDK not available"));
         const back = jest.fn();
         const continueSpy = jest.fn();
         component().back.subscribe(back);
@@ -2147,109 +2154,52 @@ describe("ImportDestinationComponent", () => {
         expect(back).not.toHaveBeenCalled();
         expect(continueSpy).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
+        expect(opened.consumed).toBe(false);
         expect(component().importing()).toBe(false);
       });
 
-      it("shows the verification code prompt in place of the form, and Import answers it", async () => {
-        let code: string | undefined;
-        importService.importOnePassword.mockImplementation(async (request) => {
-          code = await request.twoFactorUi.provideTotp(0);
-          return imported as any;
-        });
-        await setup();
-
-        await submit();
-        await flush();
-        fixture.detectChanges();
-
-        expect(fixture.debugElement.query(By.css("importer-onepassword-prompt"))).not.toBeNull();
-        expect(cards()).toHaveLength(0);
-        expect(component().importLabel()).toBe("continue");
-        // The button that answers the prompt, and Back that calls it off, stay usable.
-        expect(component().importDisabled()).toBe(false);
-        expect(component().backDisabled()).toBe(false);
-
-        const input = byId("importer-controls_input_onepassword-code")
-          .nativeElement as HTMLInputElement;
-        input.value = "123 456";
-        input.dispatchEvent(new Event("input"));
-        await submit();
-        await flush();
-
-        expect(code).toBe("123456");
-        expect(importService.importOnePassword).toHaveBeenCalledTimes(1);
-      });
-
-      it("ignores a second press, and disables Import and Back, while the result is being shown", async () => {
+      it("shows the importing progress, with Import still the only way on, until the result is shown", async () => {
         let finishSync: (synced: boolean) => void = () => undefined;
         syncService.fullSync.mockReturnValue(new Promise((resolve) => (finishSync = resolve)));
-        importService.importOnePassword.mockResolvedValue(imported as any);
         await setup();
 
-        await submit();
+        const submitting = submit();
         await flush();
         expect(component().importing()).toBe(true);
-        expect(component().importDisabled()).toBe(true);
-        expect(component().backDisabled()).toBe(true);
-        await submit();
 
-        expect(importService.importOnePassword).toHaveBeenCalledTimes(1);
         finishSync(true);
-        await flush();
+        await submitting;
         expect(stagingService.current()).toBeUndefined();
       });
 
-      it("disables Import, as step 2 disables Continue, while the single sign-on window is open", async () => {
-        importService.importOnePasswordSso.mockImplementation(async (request) => {
-          await request.ui.performSsoLogin("https://login.example", "onepassword://redirect");
-          throw importError("OnePasswordCanceled");
-        });
-        stagingService.stage({ kind: "onepassword", account, signIn: { method: "sso" } });
+      it("frees the downloaded account when the user goes back", async () => {
         await setup();
-        // The sign-in window never answers: the wait is what is under test.
-        const ssoBrowser = TestBed.inject(OnePasswordSsoBrowser);
-        jest.spyOn(ssoBrowser, "login").mockReturnValue(new Promise(() => undefined));
-
-        await submit();
-        await flush();
-        fixture.detectChanges();
-
-        expect(component().onePasswordUi.stage().kind).toBe("ssoLogin");
-        expect(component().importDisabled()).toBe(true);
-        expect(component().backDisabled()).toBe(false);
-      });
-
-      it("calls a waiting prompt off when the step is destroyed any other way", async () => {
-        let code: string | undefined = "unset";
-        importService.importOnePassword.mockImplementation(async (request) => {
-          code = await request.twoFactorUi.provideTotp(0);
-          throw importError("OnePasswordCanceled");
-        });
-        await setup();
-        await submit();
-        await flush();
-
-        fixture.destroy();
-        await flush();
-
-        expect(code).toBeUndefined();
-      });
-
-      it("calls a waiting prompt off when the user goes back", async () => {
-        let code: string | undefined = "unset";
-        importService.importOnePassword.mockImplementation(async (request) => {
-          code = await request.twoFactorUi.provideTotp(0);
-          throw importError("OnePasswordCanceled");
-        });
-        await setup();
-        await submit();
-        await flush();
 
         component().onBack();
+
+        expect(handle.free).toHaveBeenCalledTimes(1);
+        expect(stagingService.current()).toBeUndefined();
+      });
+
+      it("frees the downloaded account when the step is destroyed any other way", async () => {
+        await setup();
+
+        fixture.destroy();
+
+        expect(handle.free).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not free an account the SDK already took", async () => {
+        await setup();
+        importService.submitOnePassword.mockImplementation(async (account) => {
+          account.take();
+          return imported;
+        });
+
+        await submit();
         await flush();
 
-        expect(code).toBeUndefined();
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(handle.free).not.toHaveBeenCalled();
       });
     });
 

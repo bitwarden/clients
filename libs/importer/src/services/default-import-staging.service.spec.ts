@@ -1,6 +1,10 @@
 import { firstValueFrom } from "rxjs";
 
 import { ImportResult } from "../models/import-result";
+import {
+  onePasswordHandle,
+  openedOnePasswordAccount,
+} from "../sdk/testing/opened-onepassword-account";
 
 import { DefaultImportStagingService } from "./default-import-staging.service";
 import {
@@ -135,11 +139,6 @@ describe("DefaultImportStagingService", () => {
   describe("a 1Password import handed back to step 2", () => {
     const returned = (): OnePasswordStepReturn => ({
       account: { email: "user@example.com", subdomain: "acme", domain: "Global" },
-      error: {
-        screen: "credentials",
-        secretKey: "A3-KEY",
-        rejection: { field: "secretKey", message: "bad key" },
-      },
     });
 
     it("hands it over once", () => {
@@ -150,7 +149,11 @@ describe("DefaultImportStagingService", () => {
     });
 
     it("keeps it when the staged import is cleared, as leaving the location step does", () => {
-      sut.stage({ kind: "onepassword", account: returned().account, signIn: { method: "sso" } });
+      sut.stage({
+        kind: "onepassword",
+        account: returned().account,
+        opened: openedOnePasswordAccount(),
+      });
       sut.returnToOnePasswordStep(returned());
 
       sut.clear();
@@ -166,16 +169,39 @@ describe("DefaultImportStagingService", () => {
 
       expect(sut.takeOnePasswordStepReturn()).toBeUndefined();
     });
+  });
 
-    it("stages and clears an account without touching any bytes", () => {
-      sut.stage({
-        kind: "onepassword",
-        account: returned().account,
-        signIn: { method: "password", secretKey: "A3-KEY", password: "pw" },
-      });
+  describe("a staged 1Password account", () => {
+    const account = { email: "user@example.com", subdomain: "acme", domain: "Global" } as const;
 
-      expect(() => sut.clear()).not.toThrow();
+    it("is released when cleared", () => {
+      const handle = onePasswordHandle();
+      sut.stage({ kind: "onepassword", account, opened: openedOnePasswordAccount(handle) });
+
+      sut.clear();
+
+      expect(handle.free).toHaveBeenCalledTimes(1);
       expect(sut.current()).toBeUndefined();
+    });
+
+    it("is released when something else is staged over it", () => {
+      const handle = onePasswordHandle();
+      sut.stage({ kind: "onepassword", account, opened: openedOnePasswordAccount(handle) });
+
+      sut.stage(parsed());
+
+      expect(handle.free).toHaveBeenCalledTimes(1);
+    });
+
+    it("is not freed again once the SDK has taken it", () => {
+      const handle = onePasswordHandle();
+      const opened = openedOnePasswordAccount(handle);
+      sut.stage({ kind: "onepassword", account, opened });
+      opened.take();
+
+      sut.clear();
+
+      expect(handle.free).not.toHaveBeenCalled();
     });
   });
 

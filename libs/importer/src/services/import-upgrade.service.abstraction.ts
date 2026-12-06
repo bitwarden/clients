@@ -30,6 +30,9 @@ export abstract class ImportUpgradeServiceAbstraction {
   abstract importWithSdk: ImportServiceAbstraction["importWithSdk"];
   abstract importOnePassword: ImportServiceAbstraction["importOnePassword"];
   abstract importOnePasswordSso: ImportServiceAbstraction["importOnePasswordSso"];
+  abstract openOnePassword: ImportServiceAbstraction["openOnePassword"];
+  abstract openOnePasswordSso: ImportServiceAbstraction["openOnePasswordSso"];
+  abstract submitOnePassword: ImportServiceAbstraction["submitOnePassword"];
   abstract onePasswordSignInMethods: ImportServiceAbstraction["onePasswordSignInMethods"];
   abstract importImportResult: ImportServiceAbstraction["importImportResult"];
 }
