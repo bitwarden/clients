@@ -65,9 +65,9 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
     submit_onepassword_account: jest.Mock;
   };
   const handle = {
-    skipped_vaults: () => [],
-    skipped_items: () => [],
-    item_counts: () => [],
+    skipped_vaults: (): never[] => [],
+    skipped_items: (): never[] => [],
+    item_counts: (): never[] => [],
     free: jest.fn(),
   };
   let hasStep: boolean;
