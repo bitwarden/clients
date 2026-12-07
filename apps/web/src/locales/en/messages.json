@@ -16514,6 +16514,12 @@
   "sshKeyImported": {
     "message": "SSH key imported successfully"
   },
+  "sshKeyOutdatedType": {
+    "message": "Outdated key type"
+  },
+  "sshKeyOutdatedTypeDesc": {
+    "message": "This key type uses outdated cryptography. Are you sure you want to import it?"
+  },
   "copySSHPrivateKey": {
     "message": "Copy private key"
   },

@@ -8037,6 +8037,12 @@
   "sshKeyImported": {
     "message": "SSH key imported successfully"
   },
+  "sshKeyOutdatedType": {
+    "message": "Outdated key type"
+  },
+  "sshKeyOutdatedTypeDesc": {
+    "message": "This key type uses outdated cryptography. Are you sure you want to import it?"
+  },
   "cannotRemoveViewOnlyCollections": {
     "message": "You cannot remove collections with View only permissions: $COLLECTIONS$",
     "placeholders": {

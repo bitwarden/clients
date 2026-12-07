@@ -17,6 +17,9 @@ import { SshImportPromptService } from "./ssh-import-prompt.service";
  */
 @Injectable()
 export class DefaultSshImportPromptService implements SshImportPromptService {
+  /** Key types that prompt a warning before import. */
+  private static readonly OUTDATED_KEY_TYPES = ["ssh-ed25519", "ecdsa-sha2-nistp256"];
+
   constructor(
     private dialogService: DialogService,
     private toastService: ToastService,
@@ -64,6 +67,10 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       }
     }
 
+    if (this.isOutdatedKeyType(parsedKey!.publicKey) && !(await this.confirmOutdatedImport())) {
+      return null;
+    }
+
     this.toastService.showToast({
       variant: "success",
       title: "",
@@ -106,6 +113,20 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       default:
         return "errorOccurred";
     }
+  }
+
+  /** Matches the public key's type, e.g. `ssh-ed25519` in `ssh-ed25519 AAAA... comment`. */
+  private isOutdatedKeyType(publicKey: string): boolean {
+    const keyType = publicKey.split(" ")[0];
+    return DefaultSshImportPromptService.OUTDATED_KEY_TYPES.includes(keyType);
+  }
+
+  private async confirmOutdatedImport(): Promise<boolean> {
+    return await this.dialogService.openSimpleDialog({
+      title: { key: "sshKeyOutdatedType" },
+      content: { key: "sshKeyOutdatedTypeDesc" },
+      type: "warning",
+    });
   }
 
   private async getSshKeyPassword(): Promise<string | undefined> {

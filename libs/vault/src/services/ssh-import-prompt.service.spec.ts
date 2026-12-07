@@ -25,6 +25,18 @@ const exampleEcdsaKey = {
   fingerprint: "ecdsa_fingerprint",
 } as sdkInternal.SshKeyView;
 
+const exampleEd25519Key = {
+  privateKey: "ed25519_private_key",
+  publicKey: "ssh-ed25519 AAAA...",
+  fingerprint: "ed25519_fingerprint",
+} as sdkInternal.SshKeyView;
+
+const exampleEcdsaP384Key = {
+  privateKey: "ecdsa_p384_private_key",
+  publicKey: "ecdsa-sha2-nistp384 AAAA...",
+  fingerprint: "ecdsa_p384_fingerprint",
+} as sdkInternal.SshKeyView;
+
 const exampleSshKeyData = new SshKeyData(
   new SshKeyApi({
     publicKey: exampleSshKey.publicKey,
@@ -121,11 +133,50 @@ describe("SshImportPromptService", () => {
     it("imports ECDSA key", async () => {
       jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleEcdsaKey);
       platformUtilsService.readFromClipboard.mockResolvedValue("ecdsa_key");
+      dialogService.openSimpleDialog.mockResolvedValue(true);
 
       expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
       expect(toastService.showToast).toHaveBeenCalledWith(
         expect.objectContaining({ variant: "success" }),
       );
+    });
+
+    it.each([
+      ["Ed25519", exampleEd25519Key],
+      ["ECDSA P-256", exampleEcdsaKey],
+    ])("warns before importing an outdated %s key and aborts when declined", async (_, key) => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(key);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+      dialogService.openSimpleDialog.mockResolvedValue(false);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toBeNull();
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "warning",
+          content: { key: "sshKeyOutdatedTypeDesc" },
+        }),
+      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("imports an outdated key when the warning is confirmed", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleEd25519Key);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
+      expect(dialogService.openSimpleDialog).toHaveBeenCalled();
+    });
+
+    it.each([
+      ["RSA", exampleSshKey],
+      ["ECDSA P-384", exampleEcdsaP384Key],
+    ])("does not warn before importing a %s key", async (_, key) => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(key);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
+      expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
     });
   });
 });
