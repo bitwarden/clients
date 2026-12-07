@@ -197,7 +197,7 @@ export class ImportService implements ImportServiceAbstraction {
     canAccessImportExport: boolean = false,
   ): Promise<ImportResult> {
     this.validateImportResult(importResult);
-    await this.importSshKeys(importResult);
+    await this.reencodeSSHKeys(importResult);
 
     const restrictedItemTypes = await this.restrictedTypesFor(organizationId);
 
@@ -231,9 +231,9 @@ export class ImportService implements ImportServiceAbstraction {
 
   /**
    * Replaces each SSH key with the SDK's re-encoding of it, the same as the UI's SSH key import.
-   * Removes the SSH keys the SDK cannot import, reporting each by its 1-based position.
+   * Removes the SSH keys the SDK cannot import.
    */
-  private async importSshKeys(importResult: ImportResult): Promise<void> {
+  private async reencodeSSHKeys(importResult: ImportResult): Promise<void> {
     const failed = new Set<number>();
     for (const [index, cipher] of importResult.ciphers.entries()) {
       if (cipher.type !== CipherType.SshKey) {
