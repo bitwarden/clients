@@ -38,7 +38,7 @@ import { Utils } from "../../misc/utils";
 import { CBOR } from "./cbor";
 import { compareCredentialIds, parseCredentialId } from "./credential-id-utils";
 import {
-  algorithmByCurve,
+  algorithmByKey,
   Fido2Algorithm,
   Fido2KeyPair,
   preferredAlgorithm,
@@ -383,9 +383,14 @@ export class Fido2AuthenticatorService<
           userVerification: userVerified,
         });
 
-        const algorithm = algorithmByCurve(selectedFido2Credential.keyCurve);
+        const algorithm = algorithmByKey(
+          selectedFido2Credential.keyAlgorithm,
+          selectedFido2Credential.keyCurve,
+        );
         if (algorithm === undefined) {
-          throw new Error(`Unsupported key curve: ${selectedFido2Credential.keyCurve}`);
+          throw new Error(
+            `Unsupported key: ${selectedFido2Credential.keyAlgorithm} ${selectedFido2Credential.keyCurve}`,
+          );
         }
 
         const signature = await algorithm.sign(

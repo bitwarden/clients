@@ -652,19 +652,19 @@ describe("FidoAuthenticatorService", () => {
       it.each([
         {
           alg: Fido2AlgorithmIdentifier.MLDSA44,
-          curve: "ML-DSA-44",
+          keyAlgorithm: "ML-DSA-44",
           // {1: 7, 3: -48, -1: 1312-byte pub}
           header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20],
         },
         {
           alg: Fido2AlgorithmIdentifier.MLDSA65,
-          curve: "ML-DSA-65",
+          keyAlgorithm: "ML-DSA-65",
           // {1: 7, 3: -49, -1: 1952-byte pub}
           header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x30, 0x20, 0x59, 0x07, 0xa0],
         },
       ])(
-        "should create an $curve credential and sign assertions with it",
-        async ({ alg, curve, header }) => {
+        "should create an $keyAlgorithm credential and sign assertions with it",
+        async ({ alg, keyAlgorithm, header }) => {
           const params = await createParams({
             credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
           });
@@ -672,8 +672,8 @@ describe("FidoAuthenticatorService", () => {
           const created = await authenticator.makeCredential(params, windowReference);
 
           expect(created.publicKeyAlgorithm).toBe(alg);
-          expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe("ML-DSA");
-          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe(curve);
+          expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe(keyAlgorithm);
+          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("");
 
           // The AKP COSE key follows the 16 byte credential ID.
           const coseKey = created.authData.slice(71);

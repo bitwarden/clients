@@ -139,7 +139,7 @@ async function encodeEc2CoseKey(publicKey: CryptoKey, params: EcdsaParams) {
 
 interface MlDsaParams {
   id: Fido2AlgorithmIdentifier;
-  keyCurve: Fido2CredentialView["keyCurve"];
+  keyAlgorithm: Fido2CredentialView["keyAlgorithm"];
   parameterSet: MlDsaParameterSet;
   /** https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf Table 2 */
   publicKeyLength: number;
@@ -150,8 +150,9 @@ function mlDsa(params: MlDsaParams): Fido2Algorithm {
   return {
     id: params.id,
     category: Fido2AlgorithmCategory.Category2,
-    keyAlgorithm: "ML-DSA",
-    keyCurve: params.keyCurve,
+    keyAlgorithm: params.keyAlgorithm,
+    // ML-DSA has no curve.
+    keyCurve: "",
 
     async generate() {
       await SdkLoadService.Ready;
@@ -225,13 +226,13 @@ const Algorithms: Fido2Algorithm[] = [
   }),
   mlDsa({
     id: Fido2AlgorithmIdentifier.MLDSA44,
-    keyCurve: "ML-DSA-44",
+    keyAlgorithm: "ML-DSA-44",
     parameterSet: MlDsaParameterSet.MlDsa44,
     publicKeyLength: 1312,
   }),
   mlDsa({
     id: Fido2AlgorithmIdentifier.MLDSA65,
-    keyCurve: "ML-DSA-65",
+    keyAlgorithm: "ML-DSA-65",
     parameterSet: MlDsaParameterSet.MlDsa65,
     publicKeyLength: 1952,
   }),
@@ -264,7 +265,7 @@ export function preferredAlgorithm(ids: number[]): Fido2Algorithm | undefined {
   return undefined;
 }
 
-/** Returns the algorithm for a stored credential's curve, or `undefined` if unsupported. */
-export function algorithmByCurve(curve: string): Fido2Algorithm | undefined {
-  return Algorithms.find((a) => a.keyCurve === curve);
+/** Returns the algorithm for a stored credential's key algorithm and curve, or `undefined` if unsupported. */
+export function algorithmByKey(keyAlgorithm: string, keyCurve: string): Fido2Algorithm | undefined {
+  return Algorithms.find((a) => a.keyAlgorithm === keyAlgorithm && a.keyCurve === keyCurve);
 }
