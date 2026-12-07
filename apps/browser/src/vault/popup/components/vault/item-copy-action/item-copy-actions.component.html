@@ -3,4 +3,16 @@
     [cipher]="cipher()"
     [showQuickCopyActions]="(showQuickCopyActions$ | async) ?? false"
   ></vault-item-copy-actions>
+} @else if (revealable()) {
+  <bit-item-action>
+    <button
+      type="button"
+      id="item-copy-actions_button_show-copy-options"
+      bitIconButton="bwi-clone"
+      size="small"
+      [label]="'showCopyOptions' | i18n"
+      [loading]="revealing()"
+      (click)="reveal()"
+    ></button>
+  </bit-item-action>
 }

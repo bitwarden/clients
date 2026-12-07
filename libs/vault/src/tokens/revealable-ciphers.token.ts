@@ -13,6 +13,12 @@ export interface RevealableCiphers {
    * Empty until known and on failure, so the menu fails closed.
    */
   revealable$(userId: UserId): Observable<ReadonlySet<CipherId>>;
+
+  /**
+   * IDs of the ciphers being revealed now, for a loading state while a reveal fetches. A client
+   * that reveals without a wait may omit it.
+   */
+  revealing$?(userId: UserId): Observable<ReadonlySet<CipherId>>;
 }
 
 /**

@@ -30,6 +30,8 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   PasswordRepromptService,
+  REVEALABLE_CIPHERS,
+  type RevealableCiphers,
   VAULT_ROW_ACTIONS,
   type VaultItemsTableRowAction,
 } from "@bitwarden/vault";
@@ -79,6 +81,7 @@ describe("ItemMoreOptionsComponent", () => {
 
   const revealedCipherService = mock<RevealedCipherService>();
   let revealed$: BehaviorSubject<ReadonlyMap<CipherId, CipherView>>;
+  let revealable$: BehaviorSubject<ReadonlySet<CipherId>>;
   /** Contributed menu actions (`VAULT_ROW_ACTIONS`), read when the component is created. */
   let rowActions: VaultItemsTableRowAction<CipherViewLike>[];
 
@@ -110,6 +113,7 @@ describe("ItemMoreOptionsComponent", () => {
   async function setup() {
     revealed$ = new BehaviorSubject<ReadonlyMap<CipherId, CipherView>>(new Map());
     revealedCipherService.revealed$.mockReturnValue(revealed$);
+    revealable$ = new BehaviorSubject<ReadonlySet<CipherId>>(new Set());
 
     cipherService.getFullCipherView.mockImplementation(async (c) => ({ ...baseCipher, ...c }));
 
@@ -117,6 +121,10 @@ describe("ItemMoreOptionsComponent", () => {
       imports: [ItemMoreOptionsComponent, NoopAnimationsModule],
       providers: [
         { provide: RevealedCipherService, useValue: revealedCipherService },
+        {
+          provide: REVEALABLE_CIPHERS,
+          useValue: { revealable$: () => revealable$ } satisfies RevealableCiphers,
+        },
         { provide: VAULT_ROW_ACTIONS, useFactory: () => rowActions },
         { provide: CipherService, useValue: cipherService },
         { provide: VaultPopupAutofillService, useValue: autofillSvc },
@@ -449,6 +457,39 @@ describe("ItemMoreOptionsComponent", () => {
       expect(component.canEdit).toBe(true);
       expect(component["allows"](RestrictedCipherAction.Delete)).toBe(true);
       expect(component["allows"](RestrictedCipherAction.Clone)).toBe(false);
+    });
+
+    it("offers what a reveal allows for a restricted cipher the user may reveal now", () => {
+      component.cipher = { ...baseCipher, partial: true };
+
+      revealable$.next(new Set(["cipher-1" as CipherId]));
+
+      expect(component["isLocked"]).toBe(false);
+      expect(component.canAutofill).toBe(true);
+      expect(component.canEdit).toBe(true);
+      expect(component["allows"](RestrictedCipherAction.Clone)).toBe(false);
+    });
+
+    it("reveals a restricted cipher the user may reveal now before filling it", async () => {
+      const revealed = { ...baseCipher, partial: false } as CipherView;
+      revealedCipherService.getOrReveal.mockResolvedValue(revealed);
+      revealable$.next(new Set(["cipher-1" as CipherId]));
+      component.cipher = { ...baseCipher, partial: true };
+
+      await component.doAutofillAndSave();
+
+      expect(revealedCipherService.getOrReveal).toHaveBeenCalledWith("UserId", "cipher-1");
+      expect(autofillSvc.doAutofillAndSave).toHaveBeenCalledWith(revealed);
+      expect(cipherService.getFullCipherView).not.toHaveBeenCalled();
+    });
+
+    it("fills nothing when the reveal fails", async () => {
+      revealedCipherService.getOrReveal.mockResolvedValue(null);
+      component.cipher = { ...baseCipher, partial: true };
+
+      await component.doAutofillAndSave();
+
+      expect(autofillSvc.doAutofillAndSave).not.toHaveBeenCalled();
     });
 
     it("allows edit of a revealed view, but not share or assign collections", () => {

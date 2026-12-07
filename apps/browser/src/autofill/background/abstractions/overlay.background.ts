@@ -196,6 +196,8 @@ export type InlineMenuCipherData = {
   favorite: boolean;
   icon: CipherIconDetails;
   accountCreationFieldType?: string;
+  /** True when the full cipher is fetched only once it is picked, so the list shows a loader. */
+  fetchedOnFill?: boolean;
   login?: {
     totp?: string;
     totpField?: boolean;

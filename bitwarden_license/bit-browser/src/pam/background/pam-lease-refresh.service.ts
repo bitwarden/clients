@@ -49,8 +49,10 @@ type RefreshRequest = { refetch?: readonly string[]; onlyIfHeld?: boolean };
 const LIST_RETRY_MS = 30_000;
 
 /**
- * Keeps an encrypted full copy of each cipher the user holds a live lease on, for the
- * background's autofill surfaces and the popup to join. Background only.
+ * Keeps the user's live leases, for the background's autofill surfaces and the popup to join, and
+ * an encrypted full copy of each leased cipher once the user uses it. The server audits each fetch
+ * as a use, so a copy is fetched only when asked for, never because a lease started. Background
+ * only.
  */
 export class PamLeaseRefreshService {
   private expiryTimer?: Subscription;
@@ -88,8 +90,8 @@ export class PamLeaseRefreshService {
   }
 
   /**
-   * Re-reads the user's leases and stores a full copy of each newly leased cipher. `refetch` also
-   * re-fetches those ciphers' copies; with `onlyIfHeld`, nothing happens when none of them is held.
+   * Re-reads the user's leases. `refetch` also fetches those ciphers' copies, which is a use; with
+   * `onlyIfHeld`, only the copies already held are fetched again, and nothing happens when none is.
    */
   async refresh(
     userId: UserId,
@@ -98,11 +100,14 @@ export class PamLeaseRefreshService {
   ): Promise<void> {
     try {
       const stored = (await firstValueFrom(this.leaseState(userId).state$))?.leases ?? {};
-      if (onlyIfHeld && refetch.length > 0 && !refetch.some((cipherId) => cipherId in stored)) {
+      const fetch = onlyIfHeld
+        ? refetch.filter((cipherId) => stored[cipherId]?.cipher != null)
+        : refetch;
+      if (onlyIfHeld && refetch.length > 0 && fetch.length === 0) {
         return;
       }
       const leases = (await this.allowed(userId))
-        ? await this.reconcile(userId, stored, refetch)
+        ? await this.reconcile(userId, stored, fetch)
         : null;
       if (leases == null && Object.keys(stored).length === 0) {
         return;
@@ -122,7 +127,7 @@ export class PamLeaseRefreshService {
     }
   }
 
-  /** Refreshes at once too, since a worker start or an unlock may have missed a push. */
+  /** Lists at once too, since a worker start or an unlock may have missed a push. */
   private refreshes$(userId: UserId): Observable<void> {
     const notifications$ = this.serverNotificationsService.notifications$.pipe(
       filter(([, id]) => id === userId),
@@ -143,7 +148,8 @@ export class PamLeaseRefreshService {
         filter((msg) => msg.userId === userId),
         map((msg): RefreshRequest => ({ refetch: msg.cipherId == null ? [] : [msg.cipherId] })),
       ),
-      // Core sync keeps the restricted row (PAM-318), so an edit never reaches the held copy.
+      // Core sync keeps the restricted row (PAM-318), so an edit never reaches the held copy. A
+      // cipher the user has not used yet is not fetched for an edit.
       notifications$.pipe(
         filter((n) => n.type === NotificationType.SyncCipherUpdate),
         map((n): RefreshRequest => ({
@@ -217,10 +223,14 @@ export class PamLeaseRefreshService {
     return flag && organizations.some((organization) => organization.canAccessPrivilegedAccess);
   }
 
+  /**
+   * One entry per live lease. A copy is kept while its lease stays the same, through extensions
+   * too, and fetched only for `fetch`. A new lease starts without one, so its first use is audited.
+   */
   private async reconcile(
     userId: UserId,
     stored: Record<string, LeasedCipherEntry>,
-    refetch: readonly string[],
+    fetch: readonly string[],
   ): Promise<Record<string, LeasedCipherEntry>> {
     let leases: AccessLeaseView[];
     try {
@@ -235,36 +245,36 @@ export class PamLeaseRefreshService {
     }
 
     const now = Date.now();
-    const refetchIds = new Set(refetch);
+    const fetchIds = new Set(fetch);
     const entries = await Promise.all(
       leases
         .filter((lease) => lease.status === "active" && isLeaseLive(lease, now))
-        .map(async (lease): Promise<[string, LeasedCipherEntry] | null> => {
+        .map(async (lease): Promise<[string, LeasedCipherEntry]> => {
           const cipherId = uuidAsString(lease.cipherId);
           const leaseId = uuidAsString(lease.id);
           const held = stored[cipherId];
-          if (
-            !refetchIds.has(cipherId) &&
-            held?.leaseId === leaseId &&
-            held.notAfter === lease.notAfter
-          ) {
-            return [cipherId, held];
-          }
-          const cipher = await this.fetchFullCopy(cipherId);
-          return cipher && [cipherId, { leaseId, notAfter: lease.notAfter, cipher }];
+          const cipher = fetchIds.has(cipherId)
+            ? await this.fetchFullCopy(cipherId)
+            : held?.leaseId === leaseId
+              ? held.cipher
+              : undefined;
+          return [cipherId, { leaseId, notAfter: lease.notAfter, cipher }];
         }),
     );
-    return Object.fromEntries(entries.filter((entry) => entry != null));
+    return Object.fromEntries(entries);
   }
 
-  /** A still-partial response means the lease lapsed after the list read. */
-  private async fetchFullCopy(cipherId: string): Promise<CipherData | null> {
+  /**
+   * Undefined when the fetch fails, so the next use tries again. A still-partial response means
+   * the lease lapsed after the list read.
+   */
+  private async fetchFullCopy(cipherId: string): Promise<CipherData | undefined> {
     try {
       const cipher = new CipherData(await this.apiService.getFullCipherDetails(cipherId));
-      return cipher.partialData == null ? cipher : null;
+      return cipher.partialData == null ? cipher : undefined;
     } catch (error) {
       this.logService.error(`[PAM] Failed to fetch a leased cipher: ${error}`);
-      return null;
+      return undefined;
     }
   }
 
@@ -300,7 +310,7 @@ function staleCopies(
   const stale = new Map<string, string>();
   for (const [cipherId, entry] of Object.entries(leases ?? {})) {
     const row = stored[cipherId as CipherId];
-    if (row != null && isBehind(entry.cipher, row)) {
+    if (row != null && entry.cipher != null && isBehind(entry.cipher, row)) {
       stale.set(cipherId, staleKey(row));
     }
   }

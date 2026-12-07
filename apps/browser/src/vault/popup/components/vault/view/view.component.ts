@@ -27,7 +27,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -58,6 +58,8 @@ import {
   CipherViewComponent,
   CopyCipherFieldService,
   PasswordRepromptService,
+  REVEALABLE_CIPHERS,
+  RevealableCiphers,
 } from "@bitwarden/vault";
 
 import { sendExtensionMessage } from "../../../../../autofill/utils/index";
@@ -123,6 +125,8 @@ export class ViewComponent {
   private readonly configService = inject(ConfigService);
 
   private activeUserId: UserId;
+  /** The cipher the route names, known before its view loads. */
+  private openCipherId?: CipherId;
 
   headerText: string;
   /** The shown view: the revealed view of a restricted cipher while one exists, else the stored one. */
@@ -131,6 +135,9 @@ export class ViewComponent {
   private storedCipher: CipherView;
   protected readonly RestrictedCipherAction = RestrictedCipherAction;
   private readonly revealedCipherService = inject(RevealedCipherService);
+  private readonly revealableCiphers = inject<RevealableCiphers>(REVEALABLE_CIPHERS, {
+    optional: true,
+  });
   organization$: Observable<Organization>;
   canDeleteCipher$: Observable<boolean>;
   collections$: Observable<CollectionView[]>;
@@ -148,6 +155,17 @@ export class ViewComponent {
   protected userCanArchive$ = this.accountService.activeAccount$
     .pipe(getUserId)
     .pipe(switchMap((userId) => this.archiveService.userCanArchive$(userId)));
+
+  /** The ciphers being revealed now. The page shows a spinner while the open one is. */
+  private readonly revealingIds = toSignal(
+    this.accountService.activeAccount$.pipe(
+      getUserId,
+      switchMap(
+        (userId) => this.revealableCiphers?.revealing$?.(userId) ?? of(new Set<CipherId>()),
+      ),
+    ),
+    { initialValue: new Set<CipherId>() },
+  );
   constructor(
     private passwordRepromptService: PasswordRepromptService,
     private route: ActivatedRoute,
@@ -176,6 +194,7 @@ export class ViewComponent {
       .pipe(
         switchMap(async (params) => {
           this.loadAction = params.action;
+          this.openCipherId = params.cipherId;
           this.senderTabId = params.senderTabId ? parseInt(params.senderTabId, 10) : undefined;
           this.routeAfterDeletion = params.routeAfterDeletion
             ? params.routeAfterDeletion
@@ -186,9 +205,7 @@ export class ViewComponent {
           );
 
           const stored = await this.getCipherData(params.cipherId, this.activeUserId);
-          const cipher = await firstValueFrom(
-            this.revealedCipherService.displayView$(this.activeUserId, stored),
-          );
+          const cipher = await this.initialView(stored);
           this.headerText = this.setHeader(cipher.type);
 
           // Handling the load action needs to take place before setting `this.cipher`,
@@ -279,6 +296,32 @@ export class ViewComponent {
       this.cipher.permissions.restore &&
       this.allows(RestrictedCipherAction.Restore)
     );
+  }
+
+  /** True while the cipher the route names is being revealed. */
+  protected revealing(): boolean {
+    return this.openCipherId != null && this.revealingIds().has(this.openCipherId);
+  }
+
+  /**
+   * The view the page starts from. A load action runs on it, so a restricted cipher the user may
+   * reveal now is revealed first.
+   */
+  private async initialView(stored: CipherView): Promise<CipherView> {
+    if (this.loadAction != null && RestrictedCipherPolicy.isRestricted(stored)) {
+      const revealable = await firstValueFrom(
+        this.revealableCiphers?.revealable$(this.activeUserId) ?? of(new Set<CipherId>()),
+      );
+      if (revealable.has(stored.id as CipherId)) {
+        return (
+          (await this.revealedCipherService.getOrReveal(
+            this.activeUserId,
+            stored.id as CipherId,
+          )) ?? stored
+        );
+      }
+    }
+    return firstValueFrom(this.revealedCipherService.displayView$(this.activeUserId, stored));
   }
 
   /** False when the restricted-cipher rule blocks the action. */

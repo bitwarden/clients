@@ -642,6 +642,43 @@ describe("Cipher Service", () => {
 
         expect(result).toEqual([view]);
       });
+
+      describe("filterRestrictedCiphersForUrl", () => {
+        it("matches a restricted login on the URIs of its restricted copy", async () => {
+          const view = login(true);
+
+          const result = await cipherService.filterRestrictedCiphersForUrl(
+            [view],
+            url,
+            undefined,
+            UriMatchStrategy.Domain,
+          );
+
+          expect(result).toEqual([view]);
+        });
+
+        it("excludes a login that is not restricted", async () => {
+          const result = await cipherService.filterRestrictedCiphersForUrl(
+            [login(false)],
+            url,
+            undefined,
+            UriMatchStrategy.Domain,
+          );
+
+          expect(result).toEqual([]);
+        });
+
+        it("excludes a restricted login for another site", async () => {
+          const result = await cipherService.filterRestrictedCiphersForUrl(
+            [login(true)],
+            "https://other.com",
+            undefined,
+            UriMatchStrategy.Domain,
+          );
+
+          expect(result).toEqual([]);
+        });
+      });
     });
   });
 

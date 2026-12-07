@@ -28,4 +28,12 @@ export class PopupRevealedCipherService extends BrowserRevealedCipherService {
   override revealed$(userId: UserId): Observable<ReadonlyMap<CipherId, CipherView>> {
     return super.revealed$(userId).pipe(runInsideAngular(this.ngZone));
   }
+
+  override revealable$(userId: UserId): Observable<ReadonlySet<CipherId>> {
+    return super.revealable$(userId).pipe(runInsideAngular(this.ngZone));
+  }
+
+  override revealing$(userId: UserId): Observable<ReadonlySet<CipherId>> {
+    return super.revealing$(userId).pipe(runInsideAngular(this.ngZone));
+  }
 }

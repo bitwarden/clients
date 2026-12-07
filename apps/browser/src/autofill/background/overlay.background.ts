@@ -62,6 +62,7 @@ import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view"
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
+import { RestrictedCipherPolicy } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 import { CredentialGeneratorService, GenerateRequest, Type } from "@bitwarden/generator-core";
 import { GeneratorHistoryService } from "@bitwarden/generator-history";
 
@@ -1004,6 +1005,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       icon: buildCipherIcon(iconsServerUrl, cipher, showFavicons ?? false),
       accountCreationFieldType: this.focusedFieldData?.accountCreationFieldType,
     };
+    if (RestrictedCipherPolicy.isRestricted(cipher)) {
+      inlineMenuData.fetchedOnFill = true;
+    }
 
     if (cipher.type === CipherType.Login) {
       const totpResponse = cipher.login?.totp
@@ -1576,8 +1580,20 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (!inlineMenuCipherId || !pageDetailsForTab?.size) {
       return;
     }
-    const cipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
+    const listed = this.inlineMenuCiphers.get(inlineMenuCipherId);
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getOptionalUserId));
+    if (!listed || !userId) {
+      return;
+    }
+    // Read again by id, since the policy may list a cipher it only hands over once it is picked.
+    const [cipher] = await this.fillCipherPolicy.ciphersForIds(
+      userId,
+      [listed.id],
+      CipherUse.UserFill,
+    );
     if (!cipher) {
+      // The list may show a loader in place of the ciphers while it waits.
+      await this.updateInlineMenuListCiphers(tab);
       return;
     }
     if (usePasskey && cipher.login?.hasFido2Credentials) {
@@ -2817,6 +2833,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         "fillVerificationCode",
         "fillVerificationCodeAria",
         "generatedPassword",
+        "loading",
         "lowercaseAriaLabel",
         "logInWithPasskeyAriaLabel",
         "newCard",

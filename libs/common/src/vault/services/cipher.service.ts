@@ -561,6 +561,36 @@ export class CipherService implements CipherServiceAbstraction {
     defaultMatch: UriMatchStrategySetting = null,
     overrideNeverMatchStrategy?: true,
   ): Promise<C[]> {
+    return this.matchCiphersForUrl(
+      ciphers.filter((cipher) => !CipherViewLikeUtils.isRestricted(cipher)),
+      url,
+      includeOtherTypes,
+      defaultMatch,
+      overrideNeverMatchStrategy,
+    );
+  }
+
+  async filterRestrictedCiphersForUrl<C extends CipherViewLike>(
+    ciphers: C[],
+    url: string,
+    includeOtherTypes?: CipherType[],
+    defaultMatch: UriMatchStrategySetting = null,
+  ): Promise<C[]> {
+    return this.matchCiphersForUrl(
+      ciphers.filter((cipher) => CipherViewLikeUtils.isRestricted(cipher)),
+      url,
+      includeOtherTypes,
+      defaultMatch,
+    );
+  }
+
+  private async matchCiphersForUrl<C extends CipherViewLike>(
+    ciphers: C[],
+    url: string,
+    includeOtherTypes?: CipherType[],
+    defaultMatch: UriMatchStrategySetting = null,
+    overrideNeverMatchStrategy?: true,
+  ): Promise<C[]> {
     if (url == null && includeOtherTypes == null) {
       return [];
     }
@@ -573,10 +603,6 @@ export class CipherService implements CipherServiceAbstraction {
     );
 
     return ciphers.filter((cipher) => {
-      if (CipherViewLikeUtils.isRestricted(cipher)) {
-        return false;
-      }
-
       const type = CipherViewLikeUtils.getType(cipher);
       const login = CipherViewLikeUtils.getLogin(cipher);
       const cipherIsLogin = login !== null;

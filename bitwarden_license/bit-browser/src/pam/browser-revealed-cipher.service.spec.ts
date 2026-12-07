@@ -13,7 +13,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { BrowserRevealedCipherService } from "./browser-revealed-cipher.service";
 import { PAM_REFRESH_LEASES } from "./lease-messages";
-import { at, leaseEntry, NOW, seedLeases } from "./leased-cipher.state.spec-util";
+import { at, leaseEntry, NOW, seedLeases, unusedLeaseEntry } from "./leased-cipher.state.spec-util";
 
 describe("BrowserRevealedCipherService", () => {
   const userId = "user-id" as UserId;
@@ -71,6 +71,14 @@ describe("BrowserRevealedCipherService", () => {
       expect(cipherService.decrypt).toHaveBeenCalledWith(expect.any(Cipher), userId);
     });
 
+    it("leaves out a lease whose cipher the user has not used yet", async () => {
+      await seedLeases(stateProvider, userId, [leaseEntry("leased"), unusedLeaseEntry("unused")]);
+      await flush();
+
+      expect(ids(await firstValueFrom(service.revealed$(userId)))).toEqual(["leased"]);
+      expect(cipherService.decrypt).toHaveBeenCalledTimes(1);
+    });
+
     it("emits nothing for a user who is not unlocked", async () => {
       await seedLeases(stateProvider, otherUserId, [leaseEntry("theirs")]);
       await flush();
@@ -119,6 +127,20 @@ describe("BrowserRevealedCipherService", () => {
     });
   });
 
+  describe("revealable$", () => {
+    it("names every live lease, whether or not its copy is held", async () => {
+      await seedLeases(stateProvider, userId, [
+        leaseEntry("leased"),
+        unusedLeaseEntry("unused"),
+        unusedLeaseEntry("lapsed", at(-1)),
+      ]);
+
+      const revealable = await firstValueFrom(service.revealable$(userId));
+
+      expect([...revealable]).toEqual(["leased", "unused"]);
+    });
+  });
+
   describe("get", () => {
     it("returns the live view synchronously", async () => {
       await seedLeases(stateProvider, userId, [leaseEntry("leased")]);
@@ -150,6 +172,46 @@ describe("BrowserRevealedCipherService", () => {
 
       expect(emissions.map((shown) => shown.partial)).toEqual([true, false, true]);
       expect(emissions[2]).toBe(stored);
+    });
+  });
+
+  describe("displayView$ for a lease the user has not used yet", () => {
+    const open = (cipherId: string) =>
+      service.displayView$(userId, view(cipherId, true)).subscribe();
+
+    it("asks the background for the copy, since opening the item is a use", async () => {
+      await seedLeases(stateProvider, userId, [unusedLeaseEntry("unused")]);
+
+      const subscription = open("unused");
+      await flush();
+      subscription.unsubscribe();
+
+      expect(messageSender.send).toHaveBeenCalledWith(PAM_REFRESH_LEASES, {
+        userId,
+        cipherId: "unused",
+      });
+    });
+
+    it("asks once a lease starts while the item is open", async () => {
+      const subscription = open("unused");
+      await flush();
+      expect(messageSender.send).not.toHaveBeenCalled();
+
+      await seedLeases(stateProvider, userId, [unusedLeaseEntry("unused")]);
+      await flush();
+      subscription.unsubscribe();
+
+      expect(messageSender.send).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not ask for a copy already held, or for a cipher without a lease", async () => {
+      await seedLeases(stateProvider, userId, [leaseEntry("leased")]);
+
+      const subscriptions = [open("leased"), open("unleased")];
+      await flush();
+      subscriptions.forEach((subscription) => subscription.unsubscribe());
+
+      expect(messageSender.send).not.toHaveBeenCalled();
     });
   });
 
@@ -188,6 +250,63 @@ describe("BrowserRevealedCipherService", () => {
       await jest.advanceTimersByTimeAsync(10_000);
 
       expect(await revealed).toBeNull();
+    });
+  });
+
+  describe("revealing$", () => {
+    const revealing = async () => [...(await firstValueFrom(service.revealing$(userId)))];
+
+    it("names a cipher while its reveal waits on the background, and not after", async () => {
+      let during: string[] = [];
+      messageSender.send.mockImplementation(() => {
+        void revealing().then((ids) => (during = ids));
+        void seedLeases(stateProvider, userId, [leaseEntry("leased")], NOW);
+      });
+
+      const revealed = await service.getOrReveal(userId, cipherId);
+
+      expect(during).toEqual(["leased"]);
+      expect(revealed?.id).toBe("leased");
+      expect(service.isRevealed(userId, cipherId)).toBe(true);
+      expect(await revealing()).toEqual([]);
+    });
+
+    it("shares one fetch between callers that ask while it is in flight", async () => {
+      messageSender.send.mockImplementation(() => {
+        void seedLeases(stateProvider, userId, [leaseEntry("leased")], NOW);
+      });
+
+      const [first, second] = await Promise.all([
+        service.getOrReveal(userId, cipherId),
+        service.getOrReveal(userId, cipherId),
+      ]);
+
+      expect(messageSender.send).toHaveBeenCalledTimes(1);
+      expect(first?.id).toBe("leased");
+      expect(second).toBe(first);
+    });
+
+    it("fetches once when an item is opened twice while its first fetch runs", async () => {
+      await seedLeases(stateProvider, userId, [unusedLeaseEntry("leased")]);
+
+      const subscriptions = [1, 2].map(() =>
+        service.displayView$(userId, view("leased", true)).subscribe(),
+      );
+      await flush();
+      subscriptions.forEach((subscription) => subscription.unsubscribe());
+
+      expect(messageSender.send).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops naming a cipher whose reveal fails", async () => {
+      const revealed = service.getOrReveal(userId, cipherId);
+      await flush();
+      expect(await revealing()).toEqual(["leased"]);
+
+      await jest.advanceTimersByTimeAsync(10_000);
+
+      expect(await revealed).toBeNull();
+      expect(await revealing()).toEqual([]);
     });
   });
 

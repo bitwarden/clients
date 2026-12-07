@@ -29,6 +29,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import {
@@ -50,6 +51,8 @@ import {
 import { ShareLinkMenuItemDirective } from "@bitwarden/tools-share";
 import {
   PasswordRepromptService,
+  REVEALABLE_CIPHERS,
+  RevealableCiphers,
   uniqueContributedActions,
   VAULT_ROW_ACTIONS,
   Vfo1I18nPipe,
@@ -130,6 +133,9 @@ export class ItemMoreOptionsComponent {
 
   protected readonly RestrictedCipherAction = RestrictedCipherAction;
   private readonly revealedCipherService = inject(RevealedCipherService);
+  private readonly revealableCiphers = inject<RevealableCiphers>(REVEALABLE_CIPHERS, {
+    optional: true,
+  });
 
   /** Actions another feature adds (`VAULT_ROW_ACTIONS`), shown after View. */
   protected readonly contributedActions = uniqueContributedActions(
@@ -149,6 +155,23 @@ export class ItemMoreOptionsComponent {
       ),
     ),
     { initialValue: undefined },
+  );
+
+  /**
+   * True while the user may reveal this row's restricted cipher now. The menu then offers what a
+   * revealed one does, and an action that needs the full view reveals it when it runs.
+   */
+  private readonly revealable = toSignal(
+    combineLatest([this._cipher$, this.accountService.activeAccount$.pipe(getUserId)]).pipe(
+      switchMap(([cipher, userId]) =>
+        cipher?.id == null || this.revealableCiphers == null
+          ? of(false)
+          : this.revealableCiphers
+              .revealable$(userId)
+              .pipe(map((revealable) => revealable.has(cipher.id as CipherId))),
+      ),
+    ),
+    { initialValue: false },
   );
 
   /**
@@ -227,7 +250,7 @@ export class ItemMoreOptionsComponent {
    * reveal is live, the restricted-cipher policy decides each action instead.
    */
   protected get isLocked() {
-    return this.isPartial && this.revealedView() == null;
+    return this.isPartial && this.revealedView() == null && !this.revealable();
   }
 
   get canEdit() {
@@ -236,7 +259,11 @@ export class ItemMoreOptionsComponent {
 
   /** False when the restricted-cipher rule blocks the action. */
   protected allows(action: RestrictedCipherAction): boolean {
-    return RestrictedCipherPolicy.allows(this.cipher, action, this.revealedView());
+    const revealedView = this.revealedView();
+    if (revealedView == null && this.revealable()) {
+      return RestrictedCipherPolicy.allowsOnReveal(this.cipher, action);
+    }
+    return RestrictedCipherPolicy.allows(this.cipher, action, revealedView);
   }
 
   get canViewPassword() {
@@ -260,6 +287,15 @@ export class ItemMoreOptionsComponent {
     );
   }
 
+  /** The full view to fill, revealing a restricted cipher first. Null when it cannot be revealed. */
+  private async fullView(): Promise<CipherView | null> {
+    if (!this.isPartial) {
+      return this.cipherService.getFullCipherView(this.cipher);
+    }
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    return this.revealedCipherService.getOrReveal(userId, this.cipher.id as CipherId);
+  }
+
   get isLogin() {
     return CipherViewLikeUtils.getType(this.cipher) === CipherType.Login;
   }
@@ -269,12 +305,18 @@ export class ItemMoreOptionsComponent {
   }
 
   async doAutofillAndSave() {
-    const cipher = await this.cipherService.getFullCipherView(this.cipher);
+    const cipher = await this.fullView();
+    if (cipher == null) {
+      return;
+    }
     await this.vaultPopupAutofillService.doAutofillAndSave(cipher);
   }
 
   async doAutofill() {
-    const cipher = await this.cipherService.getFullCipherView(this.cipher);
+    const cipher = await this.fullView();
+    if (cipher == null) {
+      return;
+    }
 
     if (!(await this.passwordRepromptService.passwordRepromptCheck(this.cipher))) {
       return;

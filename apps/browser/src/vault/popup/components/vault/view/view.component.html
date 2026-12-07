@@ -1,4 +1,4 @@
-<popup-page>
+<popup-page [loading]="revealing()">
   <popup-header slot="header" [pageTitle]="headerText" showBackButton>
     <ng-container slot="end">
       @if (cipher?.isArchived) {

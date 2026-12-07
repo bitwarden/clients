@@ -94,6 +94,7 @@ import {
 import { ModifyLoginCipherFormData } from "./abstractions/overlay-notifications.background";
 import {
   FocusedFieldData,
+  InlineMenuCipherData,
   InlineMenuPosition,
   PageDetailsForTab,
   PasswordGenerateRequestSource,
@@ -1485,6 +1486,29 @@ describe("OverlayBackground", () => {
 
         expect(overlayBackground["focusedFieldValue"]).toBe("");
       });
+    });
+
+    it("flags a restricted cipher as fetched on fill, so the list shows a loader when it is picked", async () => {
+      const restricted = mock<CipherView>({
+        id: "id-restricted",
+        name: "restricted",
+        type: CipherType.Login,
+        partial: true,
+        login: { username: undefined },
+      });
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: tab.id });
+      cipherService.getAllDecryptedForUrl.mockResolvedValue([restricted, loginCipher1]);
+      cipherService.sortCiphersByLastUsedThenName.mockReturnValue(0);
+      getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
+
+      await overlayBackground.updateOverlayCiphers();
+      await flushPromises();
+
+      const [{ ciphers }] = (listPortSpy.postMessage as jest.Mock).mock.calls.at(-1);
+      expect(ciphers.map((c: InlineMenuCipherData) => [c.name, c.fetchedOnFill])).toEqual([
+        ["restricted", true],
+        ["name-1", undefined],
+      ]);
     });
 
     it.each([
@@ -4137,6 +4161,66 @@ describe("OverlayBackground", () => {
     describe("fillAutofillInlineMenuCipher message handler", () => {
       const pageDetails = createAutofillPageDetailsMock({
         login: { username: "username1", password: "password1" },
+      });
+
+      beforeEach(() => {
+        // The handler reads the picked cipher again by id; serve it from the listed ciphers.
+        jest
+          .spyOn(fillCipherPolicy, "ciphersForIds")
+          .mockImplementation(async (_userId, ids) =>
+            [...overlayBackground["inlineMenuCiphers"].values()].filter((c) => ids.includes(c.id)),
+          );
+      });
+
+      it("reads the picked cipher again by id and fills what the policy hands over", async () => {
+        const listed = mock<CipherView>({ id: "leased", type: CipherType.Login });
+        const handedOver = mock<CipherView>({ id: "leased", type: CipherType.Login });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-1", listed]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        jest.spyOn(fillCipherPolicy, "ciphersForIds").mockResolvedValue([handedOver]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-1",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(fillCipherPolicy.ciphersForIds).toHaveBeenCalledWith(
+          mockUserId,
+          ["leased"],
+          CipherUse.UserFill,
+        );
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: handedOver }),
+        );
+      });
+
+      it("fills nothing when the policy no longer hands the picked cipher over", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-1", mock<CipherView>({ id: "gone", type: CipherType.Login })],
+        ]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        jest.spyOn(fillCipherPolicy, "ciphersForIds").mockResolvedValue([]);
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-1",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        // Sends the list again, so a loader the list showed for the pick goes.
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ command: "updateAutofillInlineMenuListCiphers" }),
+        );
       });
 
       it("ignores the fill request if the overlay cipher id is not provided", async () => {
