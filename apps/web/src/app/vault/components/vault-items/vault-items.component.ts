@@ -1,9 +1,19 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { SelectionModel } from "@angular/cdk/collections";
-import { Component, EventEmitter, Input, Output, Signal, inject } from "@angular/core";
+import {
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  Output,
+  Signal,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { Observable, of, switchMap } from "rxjs";
+import { Observable, of, startWith, switchMap } from "rxjs";
 
 import {
   CollectionAdminView,
@@ -42,6 +52,10 @@ export const RowHeightClass = `tw-h-[76.5px]`;
 const MaxSelectionCount = 500;
 
 type ItemPermission = CollectionPermission | "NoAccess";
+
+/** A stable key matching `compareVaultItems`: cipher id or collection id. */
+const vaultItemKey = (item: VaultItem<CipherViewLike>): string =>
+  item.cipher ? `cipher:${item.cipher.id}` : `collection:${item.collection?.id}`;
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -149,6 +163,10 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
   private readonly configService = inject(ConfigService);
 
+  /** Identity keys (per `compareVaultItems`) of the items currently in the list. */
+  private readonly displayedItemKeys = signal<ReadonlySet<string>>(new Set());
+  private readonly selectionChanged = toSignal(this.selection.changed.pipe(startWith(null)));
+
   constructor(
     protected cipherAuthorizationService: CipherAuthorizationService,
     protected restrictedItemTypesService: RestrictedItemTypesService,
@@ -163,6 +181,18 @@ export class VaultItemsComponent<C extends CipherViewLike> {
       this.restrictedTypes = types;
       this.refreshItems();
     });
+
+    // The batch bar acts only on selected items still in the list. Items hidden by a search stay
+    // selected in the model, so their checkmarks return when the search is cleared.
+    const teardown = this.batchBarService.registerSelection({
+      selected: computed(() => {
+        this.selectionChanged();
+        const displayed = this.displayedItemKeys();
+        return this.selection.selected.filter((item) => displayed.has(vaultItemKey(item)));
+      }),
+      clear: () => this.selection.clear(),
+    });
+    inject(DestroyRef).onDestroy(teardown);
   }
 
   clearSelection() {
@@ -375,6 +405,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     );
 
     this.dataSource.data = items;
+    this.displayedItemKeys.set(new Set(items.map(vaultItemKey)));
   }
 
   /**

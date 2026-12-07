@@ -18,6 +18,7 @@ import {
   VaultBatchBarService,
   VaultCopyButtonsService,
   VaultItem,
+  VaultSelectionSource,
 } from "@bitwarden/vault";
 
 import { VaultItemsComponent } from "./vault-items.component";
@@ -26,6 +27,11 @@ import { VAULT_ROW_LEASE_BADGE } from "./vault-row-lease-badge.token";
 describe("VaultItemsComponent", () => {
   let component: VaultItemsComponent<CipherViewLike>;
   let mockSelection: SelectionModel<VaultItem<CipherViewLike>>;
+  let registeredSource: VaultSelectionSource<CipherViewLike> | undefined;
+
+  /** What the batch bar acts on: the registered source, else the raw CDK model (as the service does). */
+  const batchBarSelectedIds = () =>
+    (registeredSource?.selected() ?? mockSelection.selected).map((item) => item.cipher?.id);
 
   const cipher1: Partial<CipherView> = {
     id: "cipher-1",
@@ -40,6 +46,7 @@ describe("VaultItemsComponent", () => {
   };
 
   beforeEach(async () => {
+    registeredSource = undefined;
     mockSelection = new SelectionModel<VaultItem<CipherViewLike>>(
       true,
       [],
@@ -88,6 +95,10 @@ describe("VaultItemsComponent", () => {
           useValue: {
             selection: mockSelection,
             clearSelection: () => mockSelection.clear(),
+            registerSelection: jest.fn((source: VaultSelectionSource<CipherViewLike>) => {
+              registeredSource = source;
+              return () => {};
+            }),
           },
         },
       ],
@@ -154,6 +165,7 @@ describe("VaultItemsComponent", () => {
             useValue: {
               selection: mockSelection,
               clearSelection: () => mockSelection.clear(),
+              registerSelection: jest.fn(() => () => {}),
             },
           },
           {
@@ -211,6 +223,20 @@ describe("VaultItemsComponent", () => {
       component.ciphers = [mockCipher];
 
       expect(component["selection"].isSelected(component.dataSource.data[0])).toBe(true);
+    });
+
+    it("excludes a selected item from the batch bar when a search hides it", () => {
+      component.ciphers = [cipher1 as CipherView, cipher2 as CipherView];
+      component["selection"].select(...component.dataSource.data);
+
+      component.ciphers = [cipher1 as CipherView];
+
+      expect(batchBarSelectedIds()).toEqual(["cipher-1"]);
+
+      // The hidden item stays selected underneath, so clearing the search restores it (PM-40247).
+      component.ciphers = [cipher1 as CipherView, cipher2 as CipherView];
+
+      expect(batchBarSelectedIds()).toEqual(["cipher-1", "cipher-2"]);
     });
   });
 

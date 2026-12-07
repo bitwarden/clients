@@ -346,6 +346,7 @@ describe("VaultComponent", () => {
               useValue: {
                 completed$: EMPTY,
                 selection: new SelectionModel<VaultItem<any>>(true, [], true),
+                registerSelection: jest.fn(() => () => {}),
                 setConfig: jest.fn(),
                 bulkArchive: jest.fn(),
                 bulkUnarchive: jest.fn(),
