@@ -1,5 +1,13 @@
 import { inject, Injectable } from "@angular/core";
-import { combineLatest, map, Observable, of, shareReplay, switchMap } from "rxjs";
+import {
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  switchMap,
+} from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { CollectionService } from "@bitwarden/admin-console/common";
@@ -11,6 +19,7 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { getAvatarDefaultColor } from "@bitwarden/components";
 
 import { getOrgIconForTier } from "../components/org-icon.directive";
@@ -30,11 +39,12 @@ export class DefaultVaultNavService extends VaultNavService {
   private readonly avatarService = inject(AvatarService);
   private readonly collectionService = inject(CollectionService);
   private readonly i18nService = inject(I18nService);
+  private readonly cipherService = inject(CipherService);
 
   /**
    * Built once per user and shared, the way the sibling per-user vault services cache theirs: the
    * side nav, the vault page, and the route guard all read this, and each would otherwise stand up
-   * its own organization, policy, and collection subscriptions.
+   * its own organization, policy, collection, and cipher subscriptions.
    */
   private readonly viewModelCache = new Map<UserId, Observable<VaultsNavViewModel>>();
 
@@ -51,22 +61,28 @@ export class DefaultVaultNavService extends VaultNavService {
     ]).pipe(
       switchMap(([orgs, dataOwnership, avatarColor]) => {
         if (!(dataOwnership && orgs.length > 0)) {
-          return of(this.buildViewModel(userId, orgs, dataOwnership, avatarColor, new Map()));
+          return of(
+            this.buildViewModel(userId, orgs, dataOwnership, avatarColor, new Map(), false),
+          );
         }
-        return combineLatest(
-          orgs.map((org) =>
-            this.collectionService
-              .defaultUserCollection$(userId, org.id as OrganizationId)
-              .pipe(map((collection) => [org.id, collection?.id] as const)),
+        return combineLatest([
+          combineLatest(
+            orgs.map((org) =>
+              this.collectionService
+                .defaultUserCollection$(userId, org.id as OrganizationId)
+                .pipe(map((collection) => [org.id, collection?.id] as const)),
+            ),
           ),
-        ).pipe(
-          map((entries) =>
+          this.hasActivePersonalItems$(userId),
+        ]).pipe(
+          map(([entries, hasPersonalItems]) =>
             this.buildViewModel(
               userId,
               orgs,
               dataOwnership,
               avatarColor,
               new Map<string, CollectionId | undefined>(entries),
+              hasPersonalItems,
             ),
           ),
         );
@@ -78,12 +94,33 @@ export class DefaultVaultNavService extends VaultNavService {
     return viewModel$;
   }
 
+  /**
+   * Whether the user still holds active items in their personal vault — the ones the My vault scope
+   * shows. Under data ownership these await migration into an organization, and until then the
+   * personal vault stays in the nav so they remain reachable. Reads the encrypted ciphers so the nav
+   * never waits on decryption.
+   */
+  private hasActivePersonalItems$(userId: UserId): Observable<boolean> {
+    return this.cipherService.ciphers$(userId).pipe(
+      map((ciphers) =>
+        Object.values(ciphers ?? {}).some(
+          (cipher) =>
+            cipher.organizationId == null &&
+            cipher.deletedDate == null &&
+            cipher.archivedDate == null,
+        ),
+      ),
+      distinctUntilChanged(),
+    );
+  }
+
   private buildViewModel(
     userId: UserId,
     orgs: Organization[],
     dataOwnership: boolean,
     avatarColor: string | null,
     defaultUserCollectionIds: Map<string, CollectionId | undefined>,
+    hasPersonalItems: boolean,
   ): VaultsNavViewModel {
     // The account's own id seeds the default palette, so the avatar's name fallback never applies.
     const personalColor: VaultNavColor = avatarColor ?? getAvatarDefaultColor(userId);
@@ -109,7 +146,8 @@ export class DefaultVaultNavService extends VaultNavService {
       }));
 
     const ownershipApplies = dataOwnership && sortedOrgItems.length > 0;
-    const vaults = ownershipApplies ? sortedOrgItems : [personalItem, ...sortedOrgItems];
+    const vaults =
+      ownershipApplies && !hasPersonalItems ? sortedOrgItems : [personalItem, ...sortedOrgItems];
 
     return {
       vaults,
