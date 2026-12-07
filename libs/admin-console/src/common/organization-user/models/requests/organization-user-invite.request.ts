@@ -9,6 +9,8 @@ export class OrganizationUserInviteRequest {
   collections: SelectionReadOnlyRequest[] = [];
   groups: string[];
   permissions: PermissionsApi;
+  /** Language of the invitation email (e.g. "es"). Omitted to send the default email. */
+  emailCulture?: string;
 
   constructor(c: {
     emails: string[];
@@ -17,6 +19,7 @@ export class OrganizationUserInviteRequest {
     permissions: PermissionsApi;
     collections: SelectionReadOnlyRequest[];
     accessSecretsManager: boolean;
+    emailCulture?: string;
   }) {
     this.emails = c.emails;
     this.type = c.type;
@@ -24,5 +27,6 @@ export class OrganizationUserInviteRequest {
     this.permissions = c.permissions;
     this.collections = c.collections;
     this.accessSecretsManager = c.accessSecretsManager;
+    this.emailCulture = c.emailCulture;
   }
 }

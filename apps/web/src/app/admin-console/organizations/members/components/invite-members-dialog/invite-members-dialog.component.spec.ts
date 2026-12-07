@@ -6,6 +6,7 @@ import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { buildTestOrganization } from "@bitwarden/common/spec";
@@ -29,7 +30,7 @@ interface Harness {
   memberActionsService: MockProxy<MemberActionsService>;
 }
 
-async function createComponent(): Promise<Harness> {
+async function createComponent(localizedEmailsEnabled = false): Promise<Harness> {
   const organization = buildTestOrganization({
     id: ORG_ID,
     seats: 100,
@@ -49,6 +50,13 @@ async function createComponent(): Promise<Harness> {
 
   const i18nService = mock<I18nService>();
   i18nService.t.mockImplementation((key) => key);
+  i18nService.supportedTranslationLocales = ["en", "es", "ca"];
+  i18nService.localeNames = new Map([
+    ["en", "English"],
+    ["es", "español"],
+    ["ca", "català"],
+  ]);
+  i18nService.translationLocale = "es";
 
   const memberActionsService = mock<MemberActionsService>();
   memberActionsService.invite.mockResolvedValue({ success: true });
@@ -74,7 +82,10 @@ async function createComponent(): Promise<Harness> {
       { provide: MemberActionsService, useValue: memberActionsService },
       {
         provide: ConfigService,
-        useValue: { getFeatureFlag$: () => of(false) },
+        useValue: {
+          getFeatureFlag$: (flag: FeatureFlag) =>
+            of(flag === FeatureFlag.LocalizedMailerEmails ? localizedEmailsEnabled : false),
+        },
       },
     ],
   }).compileComponents();
@@ -140,6 +151,46 @@ describe("InviteMembersDialogComponent", () => {
       await component.submit();
 
       expect(memberActionsService.invite).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("invitation email language", () => {
+    it("defaults to the inviter's app language when the feature is enabled", async () => {
+      const { component, memberActionsService } = await createComponent(true);
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(memberActionsService.invite.mock.calls[0][1].emailCulture).toBe("es");
+    });
+
+    it("sends the language the inviter picked", async () => {
+      const { component, memberActionsService } = await createComponent(true);
+
+      (component as any).formGroup.controls.emailCulture.setValue("ca");
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(memberActionsService.invite.mock.calls[0][1].emailCulture).toBe("ca");
+    });
+
+    it("lists the app languages sorted by name", async () => {
+      const { component } = await createComponent(true);
+
+      expect((component as any).emailLanguageOptions).toEqual([
+        { name: "ca - català", value: "ca" },
+        { name: "en - English", value: "en" },
+        { name: "es - español", value: "es" },
+      ]);
+    });
+
+    it("does not send a language when the feature is disabled", async () => {
+      const { component, memberActionsService } = await createComponent(false);
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(memberActionsService.invite.mock.calls[0][1].emailCulture).toBeUndefined();
     });
   });
 });
