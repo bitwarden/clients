@@ -41,6 +41,8 @@ import { algorithmById } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToRawFormat } from "./guid-utils";
 
+const NoSupportedAlgorithms = "No supported key algorithms were found";
+
 /**
  * Bitwarden implementation of the Web Authentication API as described by W3C
  * https://www.w3.org/TR/webauthn-3/#sctn-api
@@ -177,7 +179,7 @@ export class Fido2ClientService<
       this.logService?.warning(
         `[Fido2Client] No compatible algorithms found, RP requested: ${requestedAlgorithms}`,
       );
-      throw new DOMException("No supported key algorithms were found", "NotSupportedError");
+      throw new DOMException(NoSupportedAlgorithms, "NotSupportedError");
     }
 
     const collectedClientData = {
@@ -229,6 +231,14 @@ export class Fido2ClientService<
       ) {
         this.logService?.warning(`[Fido2Client] Unknown error: ${error}`);
         throw new DOMException("Unknown error occured.", "InvalidStateError");
+      }
+
+      // The authenticator rejects algorithms it can't create, e.g. ES384 while p384-passkeys is off.
+      if (
+        error instanceof Fido2AuthenticatorError &&
+        error.errorCode === Fido2AuthenticatorErrorCode.NotSupported
+      ) {
+        throw new DOMException(NoSupportedAlgorithms, "NotSupportedError");
       }
 
       this.logService?.info(`[Fido2Client] Aborted by user: ${error}`);
