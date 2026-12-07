@@ -401,14 +401,14 @@ export function throttle<TypeContext, Args extends unknown[]>(
  * @param delay - The time in milliseconds to debounce the callback.
  * @param immediate - Determines whether the callback should run immediately.
  */
-export function debounce<FunctionType extends (...args: unknown[]) => unknown>(
-  callback: FunctionType,
+export function debounce<CallbackArguments extends unknown[], CallbackThis = unknown>(
+  callback: (this: CallbackThis, ...args: CallbackArguments) => unknown,
   delay: number,
   immediate?: boolean,
-): (this: ThisParameterType<FunctionType>, ...args: Parameters<FunctionType>) => void {
+): (this: CallbackThis, ...args: CallbackArguments) => void {
   let timeout: ReturnType<typeof setTimeout> | null = null;
 
-  return function (this: ThisParameterType<FunctionType>, ...args: Parameters<FunctionType>) {
+  return function (this: CallbackThis, ...args: CallbackArguments) {
     const callImmediately = !!immediate && !timeout;
 
     if (timeout) {
