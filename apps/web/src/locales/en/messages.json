@@ -7860,6 +7860,12 @@
   "learnMore": {
     "message": "Learn more"
   },
+  "webauthnCredentialNoticeTitle": {
+    "message": "About this passkey"
+  },
+  "webauthnCredentialNoticeDescription": {
+    "message": "Placeholder text. The final text will explain what to do with this passkey."
+  },
   "migrationsFailed": {
     "message": "An error occurred updating the encryption settings."
   },

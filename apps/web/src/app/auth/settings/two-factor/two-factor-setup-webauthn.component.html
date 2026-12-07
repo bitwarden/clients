@@ -23,6 +23,10 @@
           <span *ngIf="k.configured" bitTypography="body1" class="tw-font-medium">
             {{ k.name || ("unnamedKey" | i18n) }}
           </span>
+          <app-webauthn-credential-notice
+            [algorithm]="k.algorithm"
+            [credentialName]="k.name || ('unnamedKey' | i18n)"
+          ></app-webauthn-credential-notice>
           <ng-container *ngIf="k.configured && !$any(removeKeyBtn).loading">
             <ng-container *ngIf="k.migrated">
               <span>{{ "webAuthnMigrated" | i18n }}</span>

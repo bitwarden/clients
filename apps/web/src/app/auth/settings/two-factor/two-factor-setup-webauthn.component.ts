@@ -35,6 +35,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { WebauthnCredentialNoticeComponent } from "../../shared/components/webauthn-credential-notice";
+
 import { TwoFactorSetupMethodBaseComponent } from "./two-factor-setup-method-base.component";
 
 interface Key {
@@ -42,6 +44,7 @@ interface Key {
   name: string;
   configured: boolean;
   migrated?: boolean;
+  algorithm?: number | null;
   removePromise: Promise<TwoFactorWebAuthnDeleteResponse> | null;
 }
 
@@ -63,6 +66,7 @@ interface Key {
     LinkModule,
     ReactiveFormsModule,
     TypographyModule,
+    WebauthnCredentialNoticeComponent,
   ],
 })
 export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseComponent {
@@ -292,6 +296,7 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
         name: key.name,
         configured: true,
         migrated: key.migrated,
+        algorithm: key.algorithm,
         removePromise: null,
       });
     }
