@@ -1105,6 +1105,18 @@
   "resetSearch": {
     "message": "Сбросить поиск"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Чтобы очистить, нажмите здесь или клавишу Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -3094,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Введите правильный пароль файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неверный пароль файла."
+  },
+  "importPasteContent": {
+    "message": "Вставить содержимое"
+  },
+  "importFileLabel": {
+    "message": "Импорт файла"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Выберите файл экспорта из $VENDOR$ или скопируйте и вставьте его содержимое. Мы обработаем его и покажем вам предварительный просмотр перед импортом.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ознакомьтесь с подробной инструкцией по $NAME$ на нашем сайте",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "сайт помощи"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавьте текст, который вы хотите импортировать."
+  },
+  "importFileRequired": {
+    "message": "Выберите файл $TYPES$ для загрузки.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Этот тип файла не поддерживается. Выберите файл $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данные отформатированы неверно. Скопируйте и вставьте данные файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файл отформатирован неверно. Проверьте файл и повторите попытку."
+  },
+  "importFileEmpty": {
+    "message": "Импортируемый файл пуст"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключ шифрования не совпадает с ключом, используемым для экспорта."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Импорт зашифрованных файлов в настоящее время не поддерживается."
+  },
+  "importTooMuchData": {
+    "message": "В этом файле слишком много элементов для импорта. Разделите на меньшие файлы и повторите попытку."
+  },
+  "noSourcesMatch": {
+    "message": "Нет источников, совпадающих с “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многофакторная аутентификация отменена."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Сбой многофакторной аутентификации."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Данные LastPass не найдены."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неверное имя пользователя или пароль."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Загруженный файл защищен паролем. Для продолжения введите пароль."
   },
@@ -5052,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Вы обновились до Премиум."
   },
+  "upgradedToPremium": {
+    "message": "Обновлено до Премиум"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Обновите свой аккаунт до Премиум и разблокируйте дополнительные возможности."
   },
@@ -5896,6 +6008,9 @@
   },
   "addGroup": {
     "message": "Добавить группу"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Добавьте группы, чтобы использовать этот фильтр."
   },
   "addCollectionsToUseThisFilter": {
     "message": "Добавьте коллекции, чтобы использовать этот фильтр."
@@ -8300,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Чтобы закончить принятие приглашения, авторизуйтесь с вашим мастер-паролем."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Вы не сможете авторизоваться с помощью SSO, пока не примете приглашение присоединиться к $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Проверьте свою электронную почту, чтобы завершить присоединение к $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8309,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Проверьте свою электронную почту, чтобы завершить присоединение к $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Не удалось выполнить вход"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Чтобы присоединиться к $ORGANIZATION_NAME$ и получить доступ к хранилищу Bitwarden этой организации, вам необходимо получить приглашение. Обратитесь к администратору за помощью.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9227,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Добавить контакт для экстренной ситуации"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Добавить доверенный контакт в качестве резерва"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Назначьте доверенное лицо для доступа к вашему хранилищу в случае чрезвычайной ситуации, когда вы оказались заблокированы."
   },
   "designatedEmergencyContacts": {
     "message": "Назначен в качестве контакта для экстренной ситуации"
@@ -16642,6 +16766,12 @@
     "message": "Архивировать",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Упорядочьте содержимое своего хранилища с помощью архива"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скройте из результатов поиска и подсказок автозаполнения все лишнее. Эти элементы не пропадут насовсем."
+  },
   "unArchive": {
     "message": "Разархивировать"
   },
@@ -18978,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Доступ закрыт инициатором"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Доступ отозван"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Доступ отозван утверждающим"
   },
   "pamAuditLoadError": {
     "message": "Не удалось загрузить журнал аудита"
@@ -19092,6 +19222,9 @@
   },
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Срок действия разрешения истек, оно не было использовано"
+  },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Запрос отклонен"
   },
   "pamAuditKindAccessActivated": {
     "message": "Доступ активирован"
@@ -19276,6 +19409,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Правило доступа к этим учетным данным не разрешает запросы из вашей текущей сети или в данный момент."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Кто-то другой использует эти учетные данные",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Вы можете запросить доступ, но это не сохранит за вами эти учетные данные."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Вы можете начать использовать доступ после того, как они будут завершены."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Вы можете запросить доступ после того, как они будут завершены."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Готов к использованию"
@@ -22037,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Запрос на привилегированный доступ к элементу $ITEM$ был отклонен в соответствии с правилом доступа к нему.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Создано правило привилегированного доступа."
   },
@@ -22067,5 +22222,161 @@
   "cancelAnytime": {
     "message": "Отменить в любое время",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Пригласить повторно",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "Отправлено 1 приглашение"
+  },
+  "invitesSentToast": {
+    "message": "Отправлено $COUNT$ приглашений",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "Не отправлено 1 приглашение"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "Не отправлено $COUNT$ приглашений",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ не отправлено | $SENT$ отправлено",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 пользователь восстановлен"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ пользователей восстановлены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 доступ пользователя не был восстановлен"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ доступов пользователей не был восстановлен",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ не восстановлено | $RESTORED$ восстановлено",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Добавить в Менеджер секретов",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Добавить в привилегированное управление",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Удалить из организации",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Подтвердить 1 пользователя",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Подтвердить $COUNT$ пользователей",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Чтобы обеспечить целостность ваших ключей шифрования, перед продолжением верифицируйте уникальную фразу отпечатка каждого пользователя.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Подтвердить пользователей",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Открытый ключ отсутствует",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 пользователь подтвержден"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ пользователей подтверждены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 пользователь не подтвержден"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ пользователей не подтверждены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ не подтверждены | $CONFIRMED$ подтверждены",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   }
 }
