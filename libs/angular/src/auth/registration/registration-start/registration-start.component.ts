@@ -4,7 +4,7 @@ import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { Subject, takeUntil } from "rxjs";
+import { firstValueFrom, Subject, takeUntil } from "rxjs";
 
 import { RegistrationCheckEmailIcon } from "@bitwarden/assets/svg";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -189,6 +189,7 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
       sanitizedName,
       this.receiveMarketingEmails.value,
       openOrgInviteRequest,
+      await firstValueFrom(this.i18nService.locale$),
     );
 
     const result = await this.accountApiService.registerSendVerificationEmail(request);

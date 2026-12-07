@@ -12,5 +12,10 @@ export class RegisterSendVerificationEmailRequest {
      * tab-boundary.
      */
     public openOrgInvite?: RegisterStartOpenOrgInviteRequest,
+    /**
+     * The language the client is displayed in (the user's selection, or the browser/OS language),
+     * so the verification email can be sent in it. Ignored by servers that don't support it.
+     */
+    public culture?: string,
   ) {}
 }
