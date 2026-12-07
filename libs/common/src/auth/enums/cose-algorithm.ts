@@ -14,3 +14,13 @@ export const CoseAlgorithm = Object.freeze({
   RS512: -259,
 } as const);
 export type CoseAlgorithm = (typeof CoseAlgorithm)[keyof typeof CoseAlgorithm];
+
+/**
+ * Type guard that checks whether an unknown value is a known {@link CoseAlgorithm}.
+ *
+ * @param value - The value to test, for example an algorithm read from an API response.
+ * @returns `true` if `value` is one of the {@link CoseAlgorithm} values, narrowing the type accordingly.
+ */
+export function isCoseAlgorithm(value: unknown): value is CoseAlgorithm {
+  return (Object.values(CoseAlgorithm) as number[]).includes(value as number);
+}

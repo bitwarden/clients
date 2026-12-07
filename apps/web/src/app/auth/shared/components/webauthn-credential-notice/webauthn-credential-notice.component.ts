@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 
+import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LinkModule, PopoverModule } from "@bitwarden/components";
@@ -19,8 +20,8 @@ import { hasWebauthnCredentialNotice } from "./webauthn-credential-notice";
   imports: [I18nPipe, LinkModule, PopoverModule],
 })
 export class WebauthnCredentialNoticeComponent {
-  /** The COSE algorithm identifier of the credential public key. */
-  readonly algorithm = input<number | null | undefined>();
+  /** The algorithm of the credential public key. */
+  readonly algorithm = input<CoseAlgorithm | null | undefined>();
 
   /** The credential name, for the accessible label of the icon button. */
   readonly credentialName = input<string>("");

@@ -1,5 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import { CoseAlgorithm, isCoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
 import { RotateableKeySet } from "@bitwarden/common/key-management/keys/models/rotateable-key-set";
 import { BaseResponse } from "@bitwarden/common/models/response/base.response";
 // eslint-disable-next-line no-restricted-imports
@@ -14,8 +15,8 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
   id: string;
   name: string;
   prfStatus: WebauthnLoginCredentialPrfStatus;
-  /** The COSE algorithm identifier of the credential public key. */
-  algorithm?: number | null;
+  /** The algorithm of the credential public key, or `null` when the server does not send a known algorithm. */
+  algorithm: CoseAlgorithm | null;
   encryptedPublicKey?: string;
   encryptedUserKey?: string;
 
@@ -24,7 +25,8 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
     this.id = this.getResponseProperty("Id");
     this.name = this.getResponseProperty("Name");
     this.prfStatus = this.getResponseProperty("PrfStatus");
-    this.algorithm = this.getResponseProperty("Algorithm");
+    const algorithm = this.getResponseProperty("Algorithm");
+    this.algorithm = isCoseAlgorithm(algorithm) ? algorithm : null;
     this.encryptedPublicKey = this.getResponseProperty("EncryptedPublicKey");
     this.encryptedUserKey = this.getResponseProperty("EncryptedUserKey");
   }

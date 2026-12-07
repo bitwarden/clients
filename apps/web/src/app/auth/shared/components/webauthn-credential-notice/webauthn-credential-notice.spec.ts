@@ -3,7 +3,7 @@ import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
 import { hasWebauthnCredentialNotice } from "./webauthn-credential-notice";
 
 describe("hasWebauthnCredentialNotice", () => {
-  const algorithmsWithNotice: number[] = [CoseAlgorithm.ES256, CoseAlgorithm.EdDSA];
+  const algorithmsWithNotice: CoseAlgorithm[] = [CoseAlgorithm.ES256, CoseAlgorithm.EdDSA];
 
   it.each(algorithmsWithNotice)("returns true for algorithm %d", (algorithm) => {
     expect(hasWebauthnCredentialNotice(algorithm)).toBe(true);

@@ -1,3 +1,5 @@
+import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
+
 import { WebauthnLoginCredentialPrfStatus } from "../enums/webauthn-login-credential-prf-status.enum";
 
 export class WebauthnLoginCredentialView {
@@ -5,7 +7,7 @@ export class WebauthnLoginCredentialView {
     readonly id: string,
     readonly name: string,
     readonly prfStatus: WebauthnLoginCredentialPrfStatus,
-    /** The COSE algorithm identifier of the credential public key. */
-    readonly algorithm?: number | null,
+    /** The algorithm of the credential public key, or `null` when it is not known. */
+    readonly algorithm: CoseAlgorithm | null = null,
   ) {}
 }
