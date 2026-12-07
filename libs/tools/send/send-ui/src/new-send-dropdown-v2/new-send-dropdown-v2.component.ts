@@ -5,11 +5,15 @@ import { map, of, switchMap } from "rxjs";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ButtonModule, ButtonType, IconModule, MenuModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { FILE_SEND_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { SendPolicyService } from "../services/send-policy.service";
 
 // Non-browser version of NewSendDropdownComponent.
@@ -33,6 +37,8 @@ export class NewSendDropdownV2Component {
   private readonly accountService = inject(AccountService);
   private readonly sendPolicyService = inject(SendPolicyService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
+  private readonly configService = inject(ConfigService);
 
   protected readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
     initialValue: [SendType.Text, SendType.File],
@@ -57,10 +63,19 @@ export class NewSendDropdownV2Component {
   }
 
   protected async onFileSendClick(): Promise<void> {
-    if (this.hasNoPremium()) {
-      await this.premiumUpgradePromptService.promptForPremium();
-    } else {
+    if (!this.hasNoPremium()) {
       this.addSend.emit(SendType.File);
+      return;
+    }
+
+    if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+      if (
+        await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(FILE_SEND_NUDGE_OPTIONS)
+      ) {
+        this.addSend.emit(SendType.File);
+      }
+    } else {
+      await this.premiumUpgradePromptService.promptForPremium();
     }
   }
 

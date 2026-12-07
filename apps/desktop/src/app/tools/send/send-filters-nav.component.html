@@ -20,7 +20,7 @@
     <bit-nav-item
       icon="bwi-file"
       [text]="'sendTypeFile' | i18n"
-      (click)="selectTypeAndNavigate(SendType.File); $event.stopPropagation()"
+      (click)="selectFileTypeAndNavigate(); $event.stopPropagation()"
       [forceActiveStyles]="activeSendType() === SendType.File"
     >
       <ng-container slot="end">
