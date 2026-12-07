@@ -35,7 +35,7 @@ import { Utils } from "../../misc/utils";
 import { CBOR } from "./cbor";
 import { compareCredentialIds, parseCredentialId } from "./credential-id-utils";
 import { p1363ToDer } from "./ecdsa-utils";
-import { algorithmByCurve, algorithmById, EcdsaAlgorithm } from "./fido2-algorithms";
+import { algorithmByCurve, EcdsaAlgorithm, preferredAlgorithm } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToStandardFormat } from "./guid-utils";
 
@@ -88,10 +88,7 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      // Spec: use the first supported algorithm, in the RP's order of preference.
-      const algorithm = params.credTypesAndPubKeyAlgs
-        .map((p) => algorithmById(p.alg))
-        .find((a) => a !== undefined);
+      const algorithm = preferredAlgorithm(params.credTypesAndPubKeyAlgs.map((p) => p.alg));
       if (algorithm === undefined) {
         const requestedAlgorithms = params.credTypesAndPubKeyAlgs.map((p) => p.alg).join(", ");
         this.logService?.warning(
