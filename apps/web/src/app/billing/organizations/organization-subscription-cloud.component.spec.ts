@@ -1678,7 +1678,9 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         const link = fixture.nativeElement.querySelector(
           "#organization-subscription-cloud_button_privileged-controls-contact-sales-change",
         );
-        expect(link.getAttribute("href")).toBe("https://bitwarden.com/contact/");
+        expect(link.getAttribute("href")).toBe(
+          "https://bitwarden.com/contact-sales-privileged-controls/",
+        );
         expect(link.getAttribute("target")).toBe("_blank");
         expect(changeElement().textContent).toContain("privilegedControlsChangeThroughSales");
       });
@@ -1829,7 +1831,9 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         const link = fixture.nativeElement.querySelector(
           "#organization-subscription-cloud_button_privileged-controls-contact-sales-add",
         );
-        expect(link.getAttribute("href")).toBe("https://bitwarden.com/contact/");
+        expect(link.getAttribute("href")).toBe(
+          "https://bitwarden.com/contact-sales-privileged-controls/",
+        );
         expect(link.getAttribute("target")).toBe("_blank");
         expect(addElement().textContent).toContain("privilegedControlsAddThroughSales");
         expect(changeElement()).toBeNull();

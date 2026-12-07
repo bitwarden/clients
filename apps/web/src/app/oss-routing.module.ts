@@ -1,5 +1,5 @@
 import { inject, NgModule } from "@angular/core";
-import { LoadChildrenCallback, Route, Router, RouterModule, Routes } from "@angular/router";
+import { LoadChildrenCallback, Route, RouterModule, Routes } from "@angular/router";
 import { map } from "rxjs";
 
 import { organizationPolicyGuard } from "@bitwarden/angular/admin-console/guards";
@@ -733,7 +733,6 @@ const routes: Routes = [
       {
         path: "folders",
         component: MyFoldersComponent,
-        canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { titleId: "myFolders" } satisfies RouteDataProperties,
       },
       // One of the user's folders.
@@ -743,11 +742,7 @@ const routes: Routes = [
           import("./vault/individual-vault/vault-next.component").then(
             (mod) => mod.VaultNextComponent,
           ),
-        canActivate: [
-          canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
-          vaultScopeGuard,
-          vaultFilterRestoreGuard,
-        ],
+        canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
         data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
           VaultScopeRouteData,
       },
@@ -835,7 +830,6 @@ const routes: Routes = [
               import("./tools/vault-export/export-web.component").then(
                 (mod) => mod.ExportWebComponent,
               ),
-            canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation)],
             data: {
               titleId: "exportNoun",
             } satisfies RouteDataProperties,
@@ -904,17 +898,7 @@ const routes: Routes = [
               titleId: "importNoun",
             } satisfies RouteDataProperties,
           },
-          {
-            path: "export",
-            loadComponent: () =>
-              import("./tools/vault-export/export-web.component").then(
-                (mod) => mod.ExportWebComponent,
-              ),
-            canActivate: [vfo1ConditionalRedirect],
-            data: {
-              titleId: "exportNoun",
-            } satisfies RouteDataProperties,
-          },
+          { path: "export", redirectTo: "/settings/export" },
           {
             path: "generator",
             component: CredentialGeneratorComponent,
@@ -940,14 +924,6 @@ const routes: Routes = [
       import("./admin-console/organizations/organization.module").then((m) => m.OrganizationModule),
   },
 ];
-
-function vfo1ConditionalRedirect() {
-  const configService = inject(ConfigService);
-  const router = inject(Router);
-  return configService
-    .getFeatureFlag$(FeatureFlag.VFO1Foundation)
-    .pipe(map((isEnabled) => (isEnabled ? router.parseUrl("/settings/export") : true)));
-}
 
 @NgModule({
   imports: [
