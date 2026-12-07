@@ -649,52 +649,67 @@ describe("FidoAuthenticatorService", () => {
         },
       );
 
-      it("should create an ML-DSA-44 credential and sign assertions with it", async () => {
-        const params = await createParams({
-          credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" }],
-        });
+      it.each([
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA44,
+          curve: "ML-DSA-44",
+          // {1: 7, 3: -48, -1: 1312-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20],
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA65,
+          curve: "ML-DSA-65",
+          // {1: 7, 3: -49, -1: 1952-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x30, 0x20, 0x59, 0x07, 0xa0],
+        },
+      ])(
+        "should create an $curve credential and sign assertions with it",
+        async ({ alg, curve, header }) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
 
-        const created = await authenticator.makeCredential(params, windowReference);
+          const created = await authenticator.makeCredential(params, windowReference);
 
-        expect(created.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.MLDSA44);
-        expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe("ML-DSA");
-        expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("ML-DSA-44");
+          expect(created.publicKeyAlgorithm).toBe(alg);
+          expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe("ML-DSA");
+          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe(curve);
 
-        // AKP COSE key {1: 7, 3: -48, -1: pub} follows the 16 byte credential ID.
-        const coseKey = created.authData.slice(71);
-        const header = [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20];
-        const rawPublicKey = coseKey.slice(header.length);
-        expect(coseKey.slice(0, header.length)).toEqual(new Uint8Array(header));
-        expect(rawPublicKey).toEqual(created.publicKey.slice(-rawPublicKey.length));
+          // The AKP COSE key follows the 16 byte credential ID.
+          const coseKey = created.authData.slice(71);
+          const rawPublicKey = coseKey.slice(header.length);
+          expect(coseKey.slice(0, header.length)).toEqual(new Uint8Array(header));
+          expect(rawPublicKey).toEqual(created.publicKey.slice(-rawPublicKey.length));
 
-        savedCipher.id = cipherId;
-        serveCiphers([savedCipher]);
-        const clientDataHash = await createClientDataHash();
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
 
-        const assertion = await authenticator.getAssertion(
-          {
-            rpId: RpId,
-            hash: clientDataHash,
-            allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
-            requireUserVerification: false,
-            extensions: {},
-            fallbackSupported: false,
-            assumeUserPresence: true,
-          },
-          windowReference,
-        );
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
 
-        const signedData = new Uint8Array([
-          ...assertion.authenticatorData,
-          ...new Uint8Array(clientDataHash),
-        ]);
-        const publicKey = {
-          key: Buffer.from(created.publicKey),
-          format: "der",
-          type: "spki",
-        } as const;
-        expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
-      });
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        },
+      );
 
       describe("when ml-dsa-passkeys is off", () => {
         beforeEach(() => {
@@ -703,15 +718,18 @@ describe("FidoAuthenticatorService", () => {
           );
         });
 
-        it("should not create ML-DSA-44 credentials", async () => {
-          const params = await createParams({
-            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" }],
-          });
+        it.each([Fido2AlgorithmIdentifier.MLDSA44, Fido2AlgorithmIdentifier.MLDSA65])(
+          "should not create credentials with algorithm %s",
+          async (alg) => {
+            const params = await createParams({
+              credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+            });
 
-          const result = async () => await authenticator.makeCredential(params, windowReference);
+            const result = async () => await authenticator.makeCredential(params, windowReference);
 
-          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
-        });
+            await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+          },
+        );
 
         it("should fall back to the next requested algorithm", async () => {
           const params = await createParams({

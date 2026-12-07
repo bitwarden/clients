@@ -1,4 +1,4 @@
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { MlDsaParameterSet, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { Fido2CredentialView } from "../../../vault/models/view/fido2-credential.view";
 import { Fido2AlgorithmIdentifier } from "../../abstractions/fido2/fido2-authenticator.service.abstraction";
@@ -137,52 +137,59 @@ async function encodeEc2CoseKey(publicKey: CryptoKey, params: EcdsaParams) {
   ]);
 }
 
-/** ML-DSA-44 public key length. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf Table 2 */
-const MlDsa44PublicKeyLength = 1312;
+interface MlDsaParams {
+  id: Fido2AlgorithmIdentifier;
+  keyCurve: Fido2CredentialView["keyCurve"];
+  parameterSet: MlDsaParameterSet;
+  /** https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf Table 2 */
+  publicKeyLength: number;
+}
 
-/** ML-DSA-44 through the SDK, with raw signatures. */
-const MlDsa44: Fido2Algorithm = {
-  id: Fido2AlgorithmIdentifier.MLDSA44,
-  category: Fido2AlgorithmCategory.Category2,
-  keyAlgorithm: "ML-DSA",
-  keyCurve: "ML-DSA-44",
+/** ML-DSA through the SDK, with raw signatures. */
+function mlDsa(params: MlDsaParams): Fido2Algorithm {
+  return {
+    id: params.id,
+    category: Fido2AlgorithmCategory.Category2,
+    keyAlgorithm: "ML-DSA",
+    keyCurve: params.keyCurve,
 
-  async generate() {
-    await SdkLoadService.Ready;
-    const keyPair = PureCrypto.ml_dsa_generate();
-    try {
-      return {
-        privateKey: new Uint8Array(keyPair.private_key()),
-        publicKey: new Uint8Array(keyPair.public_key_spki()),
-        coseKey: encodeAkpCoseKey(new Uint8Array(keyPair.public_key())),
-      };
-    } finally {
-      keyPair.free();
-    }
-  },
+    async generate() {
+      await SdkLoadService.Ready;
+      const keyPair = PureCrypto.ml_dsa_generate(params.parameterSet);
+      try {
+        return {
+          privateKey: new Uint8Array(keyPair.private_key()),
+          publicKey: new Uint8Array(keyPair.public_key_spki()),
+          coseKey: encodeAkpCoseKey(params, new Uint8Array(keyPair.public_key())),
+        };
+      } finally {
+        keyPair.free();
+      }
+    },
 
-  async sign(privateKey, data) {
-    await SdkLoadService.Ready;
-    return new Uint8Array(PureCrypto.ml_dsa_sign(privateKey, data));
-  },
-};
+    async sign(privateKey, data) {
+      await SdkLoadService.Ready;
+      return new Uint8Array(PureCrypto.ml_dsa_sign(privateKey, data));
+    },
+  };
+}
 
 /**
- * Encodes an ML-DSA-44 public key as an AKP COSE_Key.
+ * Encodes an ML-DSA public key as an AKP COSE_Key.
  * https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/
  *
- * a3 01 07 03 38 2f 20 59 05 20 <pub>
- * {1: 7, 3: -48, -1: pub}
+ * ML-DSA-44: a3 01 07 03 38 2f 20 59 05 20 <pub>  {1: 7, 3: -48, -1: pub}
+ * ML-DSA-65: a3 01 07 03 38 30 20 59 07 a0 <pub>  {1: 7, 3: -49, -1: pub}
  */
-function encodeAkpCoseKey(publicKey: Uint8Array) {
-  if (publicKey.length !== MlDsa44PublicKeyLength) {
+function encodeAkpCoseKey(params: MlDsaParams, publicKey: Uint8Array) {
+  if (publicKey.length !== params.publicKeyLength) {
     throw new Error("Unexpected public key length");
   }
 
   return new Uint8Array([
     CborMapOf3,
     ...[0x01, CoseKeyTypeAkp],
-    ...[0x03, ...cborNegativeInt(Fido2AlgorithmIdentifier.MLDSA44)],
+    ...[0x03, ...cborNegativeInt(params.id)],
     ...[0x20, CborByteStringTwoByteLength, publicKey.length >> 8, publicKey.length & 0xff],
     ...publicKey,
   ]);
@@ -216,7 +223,18 @@ const Algorithms: Fido2Algorithm[] = [
     coordinateLength: 48,
     sigAlg: "ES384",
   }),
-  MlDsa44,
+  mlDsa({
+    id: Fido2AlgorithmIdentifier.MLDSA44,
+    keyCurve: "ML-DSA-44",
+    parameterSet: MlDsaParameterSet.MlDsa44,
+    publicKeyLength: 1312,
+  }),
+  mlDsa({
+    id: Fido2AlgorithmIdentifier.MLDSA65,
+    keyCurve: "ML-DSA-65",
+    parameterSet: MlDsaParameterSet.MlDsa65,
+    publicKeyLength: 1952,
+  }),
 ];
 
 /** Returns the algorithm for a COSE algorithm identifier, or `undefined` if unsupported. */

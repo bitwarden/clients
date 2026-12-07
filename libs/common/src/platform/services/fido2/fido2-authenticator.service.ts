@@ -47,6 +47,11 @@ import { Fido2Utils } from "./fido2-utils";
 import { guidToStandardFormat } from "./guid-utils";
 
 // AAGUID: d548826e-79b4-db40-a3d8-11116f7e8349
+const MlDsaAlgorithms: number[] = [
+  Fido2AlgorithmIdentifier.MLDSA44,
+  Fido2AlgorithmIdentifier.MLDSA65,
+];
+
 export const AAGUID = new Uint8Array([
   0xd5, 0x48, 0x82, 0x6e, 0x79, 0xb4, 0xdb, 0x40, 0xa3, 0xd8, 0x11, 0x11, 0x6f, 0x7e, 0x83, 0x49,
 ]);
@@ -85,13 +90,13 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      // ES384 and ML-DSA-44 creation are behind feature flags. Signing with existing keys is not.
+      // ES384 and ML-DSA creation are behind feature flags. Signing with existing keys is not.
       const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
       const mlDsaPasskeys = await this.configService.getFeatureFlag(FeatureFlag.MlDsaPasskeys);
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)
         .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384)
-        .filter((alg) => mlDsaPasskeys || alg !== Fido2AlgorithmIdentifier.MLDSA44);
+        .filter((alg) => mlDsaPasskeys || !MlDsaAlgorithms.includes(alg));
 
       const algorithm = preferredAlgorithm(offered);
       if (algorithm === undefined) {
