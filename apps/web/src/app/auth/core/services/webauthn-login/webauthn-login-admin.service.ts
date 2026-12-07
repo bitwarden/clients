@@ -312,7 +312,12 @@ export class WebauthnLoginAdminService {
       map((response) =>
         response.data.map(
           (credential) =>
-            new WebauthnLoginCredentialView(credential.id, credential.name, credential.prfStatus),
+            new WebauthnLoginCredentialView(
+              credential.id,
+              credential.name,
+              credential.prfStatus,
+              credential.algorithm,
+            ),
         ),
       ),
     );

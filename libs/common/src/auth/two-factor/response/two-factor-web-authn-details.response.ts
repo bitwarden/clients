@@ -20,11 +20,14 @@ export class WebAuthnKeyResponse extends BaseResponse {
   name: string;
   id: number;
   migrated: boolean;
+  /** The COSE algorithm identifier of the key's public key. */
+  algorithm?: number | null;
 
   constructor(response: any) {
     super(response);
     this.name = this.getResponseProperty("Name");
     this.id = this.getResponseProperty("Id");
     this.migrated = this.getResponseProperty("Migrated");
+    this.algorithm = this.getResponseProperty("Algorithm");
   }
 }

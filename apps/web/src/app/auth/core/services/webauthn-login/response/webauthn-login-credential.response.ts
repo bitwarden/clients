@@ -14,6 +14,8 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
   id: string;
   name: string;
   prfStatus: WebauthnLoginCredentialPrfStatus;
+  /** The COSE algorithm identifier of the credential public key. */
+  algorithm?: number | null;
   encryptedPublicKey?: string;
   encryptedUserKey?: string;
 
@@ -22,6 +24,7 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
     this.id = this.getResponseProperty("Id");
     this.name = this.getResponseProperty("Name");
     this.prfStatus = this.getResponseProperty("PrfStatus");
+    this.algorithm = this.getResponseProperty("Algorithm");
     this.encryptedPublicKey = this.getResponseProperty("EncryptedPublicKey");
     this.encryptedUserKey = this.getResponseProperty("EncryptedUserKey");
   }
