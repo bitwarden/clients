@@ -101,13 +101,19 @@ pub fn make_credential(
     // Send registration request
     let passkey_response =
         send_registration_request(ipc_client, registration_request, cancellation_token)?;
-    tracing::debug!("Registration response received: {:?}", passkey_response);
+    tracing::debug!(
+        "Registration response received - Attestation object: {} bytes",
+        passkey_response.attestation_object.len()
+    );
 
     // Create proper WebAuthn response from passkey_response
     tracing::debug!("Creating WebAuthn make credential response");
     let webauthn_response = create_make_credential_response(passkey_response.attestation_object)
         .map_err(|err| format!("Failed to create WebAuthn response: {err}"))?;
-    tracing::debug!("Successfully created WebAuthn response: {webauthn_response:?}");
+    tracing::debug!(
+        "Successfully created WebAuthn response: {} bytes",
+        webauthn_response.len()
+    );
     Ok(webauthn_response)
 }
 
@@ -117,7 +123,7 @@ fn send_registration_request(
     request: PasskeyRegistrationRequest,
     cancellation_token: Receiver<()>,
 ) -> Result<PasskeyRegistrationResponse, Box<dyn std::error::Error>> {
-    tracing::debug!("Registration request data - RP ID: {}, User ID: {} bytes, Client data hash: {} bytes, Algorithms: {:?}, Excluded credentials: {}",
+    tracing::debug!("Registration request data - RP ID: {}, User ID: {} bytes, Client data hash: {} bytes, Algorithms: {:?}, Excluded credentials count: {}",
         request.rp_id, request.user_handle.len(), request.client_data_hash.len(), request.supported_algorithms, request.excluded_credentials.len());
 
     let callback = Arc::new(TimedCallback::new());

@@ -669,6 +669,39 @@ export const AboveEnd: Story = {
   },
 };
 
+/**
+ * Near the edge of a narrow viewport the panel is pushed back on screen, and its arrow keeps
+ * pointing at the trigger. Best viewed at a small viewport.
+ */
+export const PushedByViewportEdge: Story = {
+  args: { position: "above-center" },
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <div class="tw-h-[500px] tw-mt-44">
+        <div class="tw-flex tw-justify-end tw-pe-4">
+          <button
+            type="button"
+            [bitPopoverTriggerFor]="myPopover"
+            #triggerRef="popoverTrigger"
+            [position]="'${args.position}'"
+            aria-label="Open popover"
+            title="Open popover"
+            bitLink
+            startIcon="bwi-question-circle"
+          ></button>
+        </div>
+      </div>
+      ${defaultContent}
+      `,
+  }),
+  play: async (context) => {
+    const canvasEl = context.canvasElement;
+    const button = getByRole(canvasEl, "button");
+    await userEvent.click(button);
+  },
+};
+
 export const SpotlightTour: Story = {
   render: () => ({
     props: {
