@@ -105,8 +105,6 @@ export class UpgradeBitwardenEncryptedJsonImporter
       return result;
     }
 
-    await this.sshKeyImporter.loadFeatureFlags();
-
     let groupingsMap: Map<string, number> | null = null;
     if (isOrgEncrypted(data)) {
       groupingsMap = await this.parseEncryptedCollections(account.id, data, result);
@@ -127,7 +125,7 @@ export class UpgradeBitwardenEncryptedJsonImporter
       }
 
       const view = await this.cipherService.decrypt(cipher, account.id);
-      if (!this.reencodeSshKey(view, c.id, result)) {
+      if (!(await this.reencodeSshKey(view, c.id, result))) {
         continue;
       }
 

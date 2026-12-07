@@ -28,7 +28,7 @@ import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
 export class BitwardenJsonImporter extends BaseImporter implements Importer {
-  protected readonly sshKeyImporter: SshKeyImporter;
+  private readonly sshKeyImporter: SshKeyImporter;
 
   protected constructor(configService: ConfigService, logService: LogService) {
     super(logService);
@@ -55,7 +55,6 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
     const groupingsMap = isOrgUnEncrypted(results)
       ? await this.parseCollections(results, importResult)
       : await this.parseFolders(results, importResult);
-    await this.sshKeyImporter.loadFeatureFlags();
 
     for (const c of results.items) {
       const cipher = CipherWithIdExport.toView(c);
@@ -70,7 +69,7 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
         cipher.passwordHistory = cipher.passwordHistory.slice(0, 5);
       }
 
-      if (!this.reencodeSshKey(cipher, c.id, importResult)) {
+      if (!(await this.reencodeSshKey(cipher, c.id, importResult))) {
         continue;
       }
 
@@ -100,14 +99,18 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
 
   /**
    * Replaces the SSH key of `cipher` with the SDK's re-encoding of it. Returns false, and reports
-   * `id` in `importResult`, for a key the SDK cannot import. Requires
-   * `sshKeyImporter.loadFeatureFlags`.
+   * `id` in `importResult`, for a key the SDK cannot import.
    */
-  protected reencodeSshKey(cipher: CipherView, id: string, importResult: ImportResult): boolean {
+  protected async reencodeSshKey(
+    cipher: CipherView,
+    id: string,
+    importResult: ImportResult,
+  ): Promise<boolean> {
     if (cipher.type !== CipherType.SshKey) {
       return true;
     }
 
+    await this.sshKeyImporter.loadFeatureFlags();
     try {
       cipher.sshKey = this.sshKeyImporter.import(cipher.sshKey?.privateKey);
       return true;
