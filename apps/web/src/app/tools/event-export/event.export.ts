@@ -11,8 +11,10 @@ export class EventExport {
   ip: string;
   type: string;
   installationId: string;
+  // Appended last so existing CSV imports that rely on column order keep working.
+  itemName: string | undefined;
 
-  constructor(event: EventView) {
+  constructor(event: EventView, itemName?: string) {
     this.message = event.humanReadableMessage;
     this.appIcon = event.appIcon;
     this.appName = event.appName;
@@ -23,5 +25,6 @@ export class EventExport {
     this.ip = event.ip;
     this.type = EventType[event.type];
     this.installationId = event.installationId;
+    this.itemName = itemName;
   }
 }

@@ -17,6 +17,7 @@ import { ProviderService } from "@bitwarden/common/provider";
 import { DialogService, ToastService } from "@bitwarden/components";
 
 import { EventExportService } from "../../../../tools/event-export";
+import { EventItemNameService } from "../../services/event-item-name.service";
 import {
   EventService,
   MEMBER_EVENTS_HREF_PREFIX,
@@ -58,6 +59,7 @@ describe("EventsComponent Send access linking", () => {
       mock<ConfigService>(),
       mock<ActivatedRoute>(),
       router,
+      mock<EventItemNameService>(),
     );
 
     component.organizationId = "org-1";
@@ -281,5 +283,52 @@ describe("EventsComponent Send access linking", () => {
       expect(dialogService.open).not.toHaveBeenCalled();
       expect(router.navigate).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("EventsComponent export", () => {
+  it("passes the organization's item names to the export", async () => {
+    const eventService = mock<EventService>();
+    eventService.getDefaultDateFilters.mockReturnValue(["", ""]);
+    eventService.formatDateFilters.mockReturnValue(["start", "end"]);
+    const exportService = mock<EventExportService>();
+    exportService.getEventExport.mockResolvedValue("csv");
+    const eventItemNameService = mock<EventItemNameService>();
+    const itemNames = new Map([["cipher-1", "Shared AWS root"]]);
+    eventItemNameService.getItemNames.mockResolvedValue(itemNames);
+
+    const component: any = new EventsComponent(
+      mock<ApiService>(),
+      mock<ActivatedRoute>(),
+      eventService,
+      mock<I18nService>(),
+      exportService,
+      mock<PlatformUtilsService>(),
+      mock<LogService>(),
+      mock<UserNamePipe>(),
+      mock<OrganizationService>(),
+      mock<OrganizationUserApiService>(),
+      mock<OrganizationApiServiceAbstraction>(),
+      mock<ProviderService>(),
+      mock<FileDownloadService>(),
+      mock<ToastService>(),
+      mock<AccountService>(),
+      mock<DialogService>(),
+      mock<ConfigService>(),
+      mock<ActivatedRoute>(),
+      mock<Router>(),
+      eventItemNameService,
+    );
+    const organization = { id: "org-1" };
+    const events = [{ cipherId: "cipher-1" } as EventView];
+    component.organization = organization;
+    component.events.set(events);
+    component.continuationToken = null;
+    component.dirtyDates = false;
+
+    await component.exportEvents();
+
+    expect(eventItemNameService.getItemNames).toHaveBeenCalledWith(organization, events);
+    expect(exportService.getEventExport).toHaveBeenCalledWith(events, itemNames);
   });
 });

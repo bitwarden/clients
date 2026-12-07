@@ -35,6 +35,7 @@ import {
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { SharedModule } from "../../../../shared";
 import { EventExportService } from "../../../../tools/event-export";
+import { EventItemNameService } from "../../services/event-item-name.service";
 import {
   EventService,
   MEMBER_EVENTS_HREF_PREFIX,
@@ -96,6 +97,7 @@ export class EventsComponent extends BaseEventsComponent implements OnInit, OnDe
     private configService: ConfigService,
     protected activeRoute: ActivatedRoute,
     private router: Router,
+    private eventItemNameService: EventItemNameService,
   ) {
     super(
       eventService,
@@ -254,6 +256,10 @@ export class EventsComponent extends BaseEventsComponent implements OnInit, OnDe
 
   protected override linkableMemberIds(): ReadonlySet<string> {
     return collectLinkableMemberIds(this.orgUsersUserIdMap);
+  }
+
+  protected override getItemNames(events: EventView[]) {
+    return this.eventItemNameService.getItemNames(this.organization, events);
   }
 
   protected override getOrganizationName(): string | undefined {

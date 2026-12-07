@@ -12,8 +12,19 @@ import { EventExport } from "./event.export";
   providedIn: "root",
 })
 export class EventExportService {
-  async getEventExport(events: EventView[]): Promise<string> {
-    return papa.unparse(events.map((e) => new EventExport(e)));
+  /**
+   * @param itemNames Item names keyed by cipher id. Events without a resolved name leave the
+   * item name column empty.
+   */
+  async getEventExport(
+    events: EventView[],
+    itemNames: ReadonlyMap<string, string> = new Map(),
+  ): Promise<string> {
+    // Item and member names are user-controlled, so escape values a spreadsheet would run as formulas.
+    return papa.unparse(
+      events.map((e) => new EventExport(e, itemNames.get(e.cipherId))),
+      { escapeFormulae: true },
+    );
   }
 
   getFileName(prefix: string = null, extension = "csv"): string {

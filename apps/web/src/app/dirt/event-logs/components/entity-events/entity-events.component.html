@@ -6,7 +6,7 @@
   <div bitDialogContent>
     <form [formGroup]="filterFormGroup" [bitSubmit]="refreshEvents">
       <div class="tw-flex tw-items-start tw-space-x-2">
-        <bit-form-field>
+        <bit-form-field class="tw-min-w-0 tw-flex-1">
           <bit-label>{{ "from" | i18n }}</bit-label>
           <input
             bitInput
@@ -17,7 +17,7 @@
           />
         </bit-form-field>
         <span class="tw-mx-2 tw-mt-7 tw-flex tw-h-10 tw-items-center">-</span>
-        <bit-form-field>
+        <bit-form-field class="tw-min-w-0 tw-flex-1">
           <bit-label>{{ "to" | i18n }}</bit-label>
           <input
             bitInput
@@ -36,6 +36,19 @@
           bitFormButton
         >
           {{ "refresh" | i18n }}
+        </button>
+        <button
+          id="entity-events_button_export"
+          class="tw-mt-7"
+          type="button"
+          bitButton
+          buttonType="secondary"
+          endIcon="bwi-import"
+          bitFormButton
+          [bitAction]="exportEvents"
+          [disabled]="!dataSource.data?.length"
+        >
+          {{ "exportVerb" | i18n }}
         </button>
       </div>
     </form>
