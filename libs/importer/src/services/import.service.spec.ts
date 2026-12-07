@@ -27,14 +27,17 @@ import { Folder } from "@bitwarden/common/vault/models/domain/folder";
 import { FolderWithOptionalIdRequest } from "@bitwarden/common/vault/models/request/folder-with-optional-id.request";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, KeyGenerationService } from "@bitwarden/legacy-crypto";
+import * as sdkInternal from "@bitwarden/sdk-internal";
 
 import { BitwardenPasswordProtectedImporter } from "../importers";
 import { Importer } from "../importers/importer";
 import { ImportType } from "../models/import-options";
+import { ImportRecordError, ImportRecordErrorReason } from "../models/import-record-error";
 import { ImportResult } from "../models/import-result";
 import {
   buildSdkImporterRegistry,
@@ -47,6 +50,11 @@ import { toSdkCollectionType } from "../sdk/sdk-collection-type";
 
 import { ImportApiServiceAbstraction } from "./import-api.service.abstraction";
 import { ImportService } from "./import.service";
+
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  import_ssh_key: jest.fn(),
+}));
 
 describe("ImportService", () => {
   let importService: ImportService;
@@ -654,6 +662,91 @@ describe("ImportService", () => {
       await importService.importImportResult(result, "org-1" as OrganizationId, null, true);
 
       expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login]);
+    });
+  });
+
+  describe("importImportResult SSH keys", () => {
+    const sshKeyCipher = (privateKey: string) =>
+      Object.assign(new CipherView(), {
+        type: CipherType.SshKey,
+        name: "item",
+        sshKey: Object.assign(new SshKeyView(), {
+          privateKey,
+          publicKey: "request_public_key",
+          keyFingerprint: "request_fingerprint",
+        }),
+      });
+    const loginCipher = () =>
+      Object.assign(new CipherView(), { type: CipherType.Login, name: "item" });
+
+    beforeEach(() => {
+      accountService.activeAccount$ = of({ id: "user-1" } as any);
+      i18nService.t.mockImplementation((key) => key);
+      importService["handleIndividualImport"] = jest.fn();
+      importService["handleOrganizationalImport"] = jest.fn();
+      (restrictedItemTypesService as any).restricted$ = of([]);
+
+      // "bad" keys fail to parse; any other key imports as `imported_<key>`.
+      jest.mocked(sdkInternal.import_ssh_key).mockImplementation((key: string) => {
+        if (key.startsWith("bad")) {
+          throw { variant: "Parsing" };
+        }
+        return {
+          privateKey: `imported_${key}`,
+          publicKey: "ssh-ed25519 AAAA",
+          fingerprint: "SHA256:fingerprint",
+        } as sdkInternal.SshKeyView;
+      });
+    });
+
+    it("stores each SSH key as the SDK imports it", async () => {
+      const result = new ImportResult();
+      result.success = true;
+      result.ciphers = [sshKeyCipher("key")];
+
+      await importService.importImportResult(result);
+
+      expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("key");
+      expect(result.ciphers[0].sshKey.privateKey).toBe("imported_key");
+      expect(result.ciphers[0].sshKey.publicKey).toBe("ssh-ed25519 AAAA");
+      expect(result.ciphers[0].sshKey.keyFingerprint).toBe("SHA256:fingerprint");
+    });
+
+    it("skips SSH keys the SDK cannot import and reports them by position", async () => {
+      const result = new ImportResult();
+      result.success = true;
+      result.ciphers = [loginCipher(), sshKeyCipher("bad_key"), sshKeyCipher("key")];
+
+      await importService.importImportResult(result);
+
+      expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login, CipherType.SshKey]);
+      expect(result.ciphers[1].sshKey.privateKey).toBe("imported_key");
+      expect(result.errors).toEqual([
+        new ImportRecordError("2", ImportRecordErrorReason.SshKeyParseFailed),
+      ]);
+    });
+
+    it("keeps folder and collection relationships on the remaining items", async () => {
+      const result = new ImportResult();
+      result.success = true;
+      result.ciphers = [sshKeyCipher("bad_key"), loginCipher(), sshKeyCipher("key")];
+      result.folderRelationships = [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+      ];
+      result.collectionRelationships = [
+        [0, 0],
+        [2, 1],
+      ];
+
+      await importService.importImportResult(result);
+
+      expect(result.folderRelationships).toEqual([
+        [0, 1],
+        [1, 2],
+      ]);
+      expect(result.collectionRelationships).toEqual([[1, 1]]);
     });
   });
 

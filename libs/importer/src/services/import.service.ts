@@ -30,6 +30,10 @@ import { FolderWithOptionalIdRequest } from "@bitwarden/common/vault/models/requ
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
+import {
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, KeyGenerationService } from "@bitwarden/legacy-crypto";
@@ -109,6 +113,7 @@ import {
   ImportOption,
   ImportType,
 } from "../models/import-options";
+import { ImportRecordError, ImportRecordErrorReason } from "../models/import-record-error";
 import { CollectionRelationship, FolderRelationship, ImportResult } from "../models/import-result";
 import {
   buildSdkImporterRegistry,
@@ -131,6 +136,7 @@ export class ImportService implements ImportServiceAbstraction {
   importOptions = importOptions;
 
   private readonly sdkImporters: SdkImporterRegistry = buildSdkImporterRegistry();
+  private readonly sshKeyImporter: SshKeyImporter;
 
   constructor(
     private cipherService: CipherService,
@@ -146,7 +152,9 @@ export class ImportService implements ImportServiceAbstraction {
     private configService: ConfigService,
     private sdkService: SdkService,
     protected logService: LogService,
-  ) {}
+  ) {
+    this.sshKeyImporter = new SshKeyImporter(configService);
+  }
 
   getImportOptions(): ImportOption[] {
     return [...this.importOptions];
@@ -189,6 +197,7 @@ export class ImportService implements ImportServiceAbstraction {
     canAccessImportExport: boolean = false,
   ): Promise<ImportResult> {
     this.validateImportResult(importResult);
+    await this.importSshKeys(importResult);
 
     const restrictedItemTypes = await this.restrictedTypesFor(organizationId);
 
@@ -218,6 +227,61 @@ export class ImportService implements ImportServiceAbstraction {
       throw this.handleServerError(errorResponse, importResult);
     }
     return importResult;
+  }
+
+  /**
+   * Replaces each SSH key with the SDK's re-encoding of it, the same as the UI's SSH key import.
+   * Removes the SSH keys the SDK cannot import, reporting each by its 1-based position.
+   */
+  private async importSshKeys(importResult: ImportResult): Promise<void> {
+    const failed = new Set<number>();
+    for (const [index, cipher] of importResult.ciphers.entries()) {
+      if (cipher.type !== CipherType.SshKey) {
+        continue;
+      }
+
+      try {
+        cipher.sshKey = await this.sshKeyImporter.import(cipher.sshKey?.privateKey);
+      } catch (e) {
+        if (!(e instanceof SshKeyImportError)) {
+          throw e;
+        }
+        failed.add(index);
+        importResult.errors.push(
+          new ImportRecordError(String(index + 1), ImportRecordErrorReason.SshKeyParseFailed),
+        );
+      }
+    }
+
+    if (failed.size === 0) {
+      return;
+    }
+
+    // Maps each kept cipher's index to its index after removal, e.g. dropping 0 maps 1 to 0.
+    const keptIndex = new Map<number, number>();
+    importResult.ciphers = importResult.ciphers.filter((_, index) => {
+      if (failed.has(index)) {
+        return false;
+      }
+      keptIndex.set(index, keptIndex.size);
+      return true;
+    });
+
+    importResult.folderRelationships = this.reindex(importResult.folderRelationships, keptIndex);
+    importResult.collectionRelationships = this.reindex(
+      importResult.collectionRelationships,
+      keptIndex,
+    );
+  }
+
+  /** Points `relationships` at the kept ciphers' new indices, dropping removed ciphers. */
+  private reindex<T extends FolderRelationship | CollectionRelationship>(
+    relationships: T[],
+    keptIndex: Map<number, number>,
+  ): T[] {
+    return relationships
+      .filter(([cipherIndex]) => keptIndex.has(cipherIndex))
+      .map(([cipherIndex, targetIndex]) => [keptIndex.get(cipherIndex), targetIndex] as T);
   }
 
   /**
