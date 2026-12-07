@@ -55,7 +55,7 @@ reconstituted from the decrypted payload rather than lifted from a domain field.
 - [ ] Signals follow Angular modernization patterns (`input()`, `output()`, `computed()`)
 - [ ] Tests use deterministic data (no `Math.random()`, no `new Date()`)
 - [ ] Storybook stories use fixtures (e.g. `story-fixtures.ts`)
-- [ ] Follow the Angular Architecture Patterns in [/.claude/CLAUDE.md](/.claude/CLAUDE.md#angular-architecture-patterns)
+- [ ] Follow the Angular rules in [/.claude/rules/angular.md](/.claude/rules/angular.md) and [/.claude/rules/angular-components.md](/.claude/rules/angular-components.md)
 
 ## Dependency Audit (before implementing)
 

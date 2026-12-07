@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-The DIRT team (Data, Insights, Reporting & Tooling) owns Access Intelligence, Organization
+The DIRT team (Data Insights & Reporting) owns Access Intelligence, Organization
 Integrations, External Reports, and Phishing Detection. This package holds the
 **platform-agnostic** (non-Angular) services and models that work across web, browser, and CLI.
 
