@@ -552,6 +552,19 @@ describe("FidoAuthenticatorService", () => {
         expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("P-384");
       });
 
+      it("should prefer category 2 over the RP's order", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [
+            { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+          ],
+        });
+
+        const result = await authenticator.makeCredential(params, windowReference);
+
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES384);
+      });
+
       it.each([
         {
           alg: Fido2AlgorithmIdentifier.ES256,
