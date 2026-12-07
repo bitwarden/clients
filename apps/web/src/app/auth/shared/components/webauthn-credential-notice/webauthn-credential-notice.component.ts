@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LinkModule, PopoverModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -7,7 +10,7 @@ import { hasWebauthnCredentialNotice } from "./webauthn-credential-notice";
 
 /**
  * Shows an icon with a popover next to a WebAuthn credential when the credential has a notice. Shows nothing
- * otherwise.
+ * otherwise, and shows nothing while the notice feature flag is off.
  */
 @Component({
   selector: "app-webauthn-credential-notice",
@@ -22,7 +25,14 @@ export class WebauthnCredentialNoticeComponent {
   /** The credential name, for the accessible label of the icon button. */
   readonly credentialName = input<string>("");
 
-  protected readonly showNotice = computed(() => hasWebauthnCredentialNotice(this.algorithm()));
+  private readonly noticeEnabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.PM48413_WebAuthnCredentialNotice),
+    { initialValue: false },
+  );
+
+  protected readonly showNotice = computed(
+    () => this.noticeEnabled() && hasWebauthnCredentialNotice(this.algorithm()),
+  );
 
   protected readonly helpUrl = "https://bitwarden.com/help/";
 }
