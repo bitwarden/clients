@@ -23,7 +23,8 @@ describe("PamFillCipherPolicy", () => {
   const reveal = (...views: CipherView[]) =>
     revealed$.next(new Map(views.map((v) => [v.id as CipherId, v])));
 
-  const otherUses = Object.values(CipherUse).filter((use) => use !== CipherUse.UserFill);
+  const revealedUses: CipherUse[] = [CipherUse.UserFill, CipherUse.PasskeySignIn, CipherUse.Badge];
+  const otherUses = Object.values(CipherUse).filter((use) => !revealedUses.includes(use));
 
   beforeEach(() => {
     cipherService = mock<CipherService>();
@@ -42,12 +43,12 @@ describe("PamFillCipherPolicy", () => {
 
   describe("changed$", () => {
     it("emits for decrypted stored cipher changes and revealed view changes", async () => {
-      const cipherViews$ = new Subject<CipherView[] | null>();
-      cipherService.cipherViews$.mockReturnValue(cipherViews$ as Observable<CipherView[]>);
+      const listViews$ = new Subject<CipherView[] | null>();
+      cipherService.cipherListViews$.mockReturnValue(listViews$ as Observable<CipherView[]>);
 
       const emitted = firstValueFrom(policy.changed$(userId).pipe(take(3), toArray()));
-      cipherViews$.next(null);
-      cipherViews$.next([view("stored")]);
+      listViews$.next(null);
+      listViews$.next([view("stored")]);
       reveal(view("revealed"));
 
       expect(await emitted).toEqual([undefined, undefined, undefined]);
@@ -55,13 +56,16 @@ describe("PamFillCipherPolicy", () => {
   });
 
   describe("ciphers", () => {
-    it("appends the revealed views to the stored ciphers for a user fill", async () => {
-      reveal(view("revealed"));
+    it.each(revealedUses)(
+      "appends the revealed views to the stored ciphers for %s",
+      async (use) => {
+        reveal(view("revealed"));
 
-      const ciphers = await policy.ciphers(userId, CipherUse.UserFill);
+        const ciphers = await policy.ciphers(userId, use);
 
-      expect(ciphers.map((c) => c.id)).toEqual(["stored", "revealed"]);
-    });
+        expect(ciphers.map((c) => c.id)).toEqual(["stored", "revealed"]);
+      },
+    );
 
     it("keeps the stored copy over an old revealed view of the same cipher", async () => {
       const stored = view("stored");
@@ -83,28 +87,55 @@ describe("PamFillCipherPolicy", () => {
     });
   });
 
-  describe("ciphersForUrl", () => {
-    it("appends only the revealed views that match the URL for a user fill", async () => {
-      reveal(view("revealed"), view("other-site"));
-
-      const ciphers = await policy.ciphersForUrl(url, userId, CipherUse.UserFill, {
-        includeOtherTypes: [CipherType.Card],
-      });
-
-      expect(ciphers.map((c) => c.id)).toEqual(["stored", "revealed"]);
-      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalledWith(
-        url,
-        userId,
-        [CipherType.Card],
-        undefined,
-      );
-      expect(cipherService.filterCiphersForUrl).toHaveBeenCalledWith(
-        expect.any(Array),
-        url,
-        [CipherType.Card],
-        undefined,
+  describe("ciphersForIds", () => {
+    beforeEach(() => {
+      cipherService.getAllDecryptedForIds.mockImplementation(async (_userId, ids) =>
+        [view("stored")].filter((c) => ids.includes(c.id)),
       );
     });
+
+    it.each(revealedUses)("appends the requested revealed views for %s", async (use) => {
+      reveal(view("revealed"), view("unrequested"));
+
+      const ciphers = await policy.ciphersForIds(userId, ["stored", "revealed"], use);
+
+      expect(ciphers.map((c) => c.id)).toEqual(["stored", "revealed"]);
+    });
+
+    it.each(otherUses)("returns only the stored ciphers for %s", async (use) => {
+      reveal(view("revealed"));
+
+      const ciphers = await policy.ciphersForIds(userId, ["stored", "revealed"], use);
+
+      expect(ciphers.map((c) => c.id)).toEqual(["stored"]);
+    });
+  });
+
+  describe("ciphersForUrl", () => {
+    it.each(revealedUses)(
+      "appends only the revealed views that match the URL for %s",
+      async (use) => {
+        reveal(view("revealed"), view("other-site"));
+
+        const ciphers = await policy.ciphersForUrl(url, userId, use, {
+          includeOtherTypes: [CipherType.Card],
+        });
+
+        expect(ciphers.map((c) => c.id)).toEqual(["stored", "revealed"]);
+        expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalledWith(
+          url,
+          userId,
+          [CipherType.Card],
+          undefined,
+        );
+        expect(cipherService.filterCiphersForUrl).toHaveBeenCalledWith(
+          expect.any(Array),
+          url,
+          [CipherType.Card],
+          undefined,
+        );
+      },
+    );
 
     it("returns the stored lookup as it is without revealed views", async () => {
       const ciphers = await policy.ciphersForUrl(url, userId, CipherUse.UserFill);

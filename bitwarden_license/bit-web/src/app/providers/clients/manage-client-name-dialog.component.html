@@ -8,14 +8,31 @@
       <bit-label>
         {{ "organizationName" | i18n }}
       </bit-label>
-      <input type="text" bitInput formControlName="name" />
+      <input
+        id="manage-client-name-dialog_input_name"
+        type="text"
+        bitInput
+        formControlName="name"
+      />
     </bit-form-field>
   </div>
   <ng-container bitDialogFooter>
-    <button bitButton bitFormButton buttonType="primary" type="submit">
+    <button
+      id="manage-client-name-dialog_button_save"
+      bitButton
+      bitFormButton
+      buttonType="primary"
+      type="submit"
+    >
       {{ "save" | i18n }}
     </button>
-    <button bitButton buttonType="secondary" type="button" [bitDialogClose]="ResultType.Closed">
+    <button
+      id="manage-client-name-dialog_button_cancel"
+      bitButton
+      buttonType="secondary"
+      type="button"
+      [bitDialogClose]="ResultType.Closed"
+    >
       {{ "cancel" | i18n }}
     </button>
   </ng-container>

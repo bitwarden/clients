@@ -275,6 +275,41 @@ describe("CipherAuthorizationService", () => {
     });
   });
 
+  describe("personal ciphers in the Admin Console", () => {
+    const permissions = { delete: true, restore: true } as CipherPermissionsApi;
+
+    beforeEach(() => {
+      mockOrganizationService.organizations$.mockReturnValue(
+        of([createMockOrganization()]) as Observable<Organization[]>,
+      );
+    });
+
+    it("uses the cipher's own permissions rather than the unassigned-cipher rule", async () => {
+      const cipher = createMockCipher(null, [], true, permissions) as CipherView;
+
+      expect(await firstValueFrom(cipherAuthorizationService.canEditCipher$(cipher, true))).toBe(
+        true,
+      );
+      expect(await firstValueFrom(cipherAuthorizationService.canDeleteCipher$(cipher, true))).toBe(
+        true,
+      );
+      expect(await firstValueFrom(cipherAuthorizationService.canRestoreCipher$(cipher, true))).toBe(
+        true,
+      );
+    });
+
+    it("denies what the cipher's own permissions deny", async () => {
+      const cipher = createMockCipher(null, [], false, new CipherPermissionsApi()) as CipherView;
+
+      expect(await firstValueFrom(cipherAuthorizationService.canEditCipher$(cipher, true))).toBe(
+        false,
+      );
+      expect(await firstValueFrom(cipherAuthorizationService.canDeleteCipher$(cipher, true))).toBe(
+        false,
+      );
+    });
+  });
+
   describe("canCloneCipher$", () => {
     it("should return true if cipher has no organizationId", async () => {
       const cipher = createMockCipher(null, []) as CipherView;
@@ -411,7 +446,7 @@ describe("CipherAuthorizationService", () => {
           () => ({ ...createRestrictedCipher(), id: cipherId }) as unknown as CipherView,
         ],
         ["the revealed view", (view) => view],
-      ])("allows edit but not clone, delete or restore for %s", async (_, pick) => {
+      ])("allows edit, delete and restore but not clone for %s", async (_, pick) => {
         const view = revealedView();
         revealed$.next(new Map([[cipherId, view]]));
         const cipher = pick(view);
@@ -424,10 +459,10 @@ describe("CipherAuthorizationService", () => {
         ).resolves.toBe(false);
         await expect(
           firstValueFrom(cipherAuthorizationService.canDeleteCipher$(cipher)),
-        ).resolves.toBe(false);
+        ).resolves.toBe(true);
         await expect(
           firstValueFrom(cipherAuthorizationService.canRestoreCipher$(cipher)),
-        ).resolves.toBe(false);
+        ).resolves.toBe(true);
         expect(mockRevealedCipherService.revealed$).toHaveBeenCalledWith(mockUserId);
       });
 

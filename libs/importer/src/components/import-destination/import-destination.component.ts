@@ -26,6 +26,7 @@ import { Router } from "@angular/router";
 import { catchError, map, of } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -60,7 +61,9 @@ import {
   ImportResult,
   ImportResultError,
   ImportResultErrorKey,
+  SdkImportCredentials,
 } from "../../models";
+import { isEmptySdkSummary } from "../../sdk";
 import {
   cloneImportResult,
   countAfterRemoval,
@@ -73,9 +76,15 @@ import {
 } from "../../services";
 import { ImportErrorDialogComponent } from "../dialog";
 import { errorName } from "../error-name";
+import { ImportOutcomePresenter } from "../import-confirmation/import-outcome-presenter";
 import { FinishedImportOutcome } from "../import-controls/import-outcome";
+import { KdbxFailure, kdbxFailureFor } from "../import-controls/kdbx-failure";
 import { presentImportOutcome } from "../import-controls/present-import-outcome";
+import { ImportProgressComponent } from "../import-progress";
 import { resolveImportReturnDestination } from "../import-return-destination";
+
+/** Thrown once the import has been handed back to the step that chose the file: nothing to show. */
+class ReturnedToFileStep extends Error {}
 
 /** What an import runs on: parsed items to write, or an SDK import that parses as it writes. */
 type PreparedImport =
@@ -113,6 +122,7 @@ const POLICY_HELP_URL = "https://bitwarden.com/help/policies/#manage-item-types"
     FormFieldModule,
     I18nPipe,
     IconTileComponent,
+    ImportProgressComponent,
     LinkModule,
     RadioButtonModule,
     ReactiveFormsModule,
@@ -128,6 +138,7 @@ export class ImportDestinationComponent {
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
   private readonly syncService = inject(SyncService);
+  private readonly presenter = inject(ImportOutcomePresenter);
   private readonly document = inject(DOCUMENT);
   private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly destinationService = inject(ImportDestinationServiceAbstraction);
@@ -142,6 +153,11 @@ export class ImportDestinationComponent {
    *  the collection if it is one the user can pick there. */
   readonly defaultOrganizationId = input<OrganizationId | undefined>(undefined);
   readonly defaultCollectionId = input<CollectionId | undefined>(undefined);
+
+  // Read when the user presses Import: whoever is active when the import ends may be someone else.
+  private readonly activeUserId = toSignal(
+    inject(AccountService).activeAccount$.pipe(map((account) => account?.id)),
+  );
 
   /** Fires once the import succeeds, not on button click. */
   readonly continue = output<void>();
@@ -289,6 +305,8 @@ export class ImportDestinationComponent {
       ? this.i18nService.t("importItemsSingular")
       : this.i18nService.t("importItemsCount", count.toString());
   });
+
+  protected readonly importing = signal(false);
 
   // False once the import has run, when nothing is left to import.
   private readonly hasStagedItems = toSignal(
@@ -489,35 +507,44 @@ export class ImportDestinationComponent {
       this.i18nService,
     );
 
-    let outcome: FinishedImportOutcome;
-    try {
-      outcome = await this.runImport(
-        prepared,
-        option.organizationId,
-        target,
-        option.allowsUnassignedItems ?? false,
-      );
-    } catch (error) {
-      this.reportFailure(error);
+    const userId = this.activeUserId();
+    if (userId == null) {
       return;
     }
 
-    // The items are in the vault, so a failure showing the result still moves on.
+    this.importing.set(true);
     try {
+      let outcome: FinishedImportOutcome;
+      try {
+        outcome = await this.runImport(
+          prepared,
+          option.organizationId,
+          target,
+          option.allowsUnassignedItems ?? false,
+        );
+      } catch (error) {
+        this.reportFailure(error);
+        return;
+      }
+
+      // Includes the post-import sync, so the progress stays up until the vault is current.
       await presentImportOutcome(
         outcome,
         {
           syncService: this.syncService,
           logService: this.logService,
-          dialogService: this.dialogService,
+          presenter: this.presenter,
         },
-        returnDestination,
+        {
+          userId,
+          file: staged.kind === "parsed" ? undefined : staged.importedFile,
+          returnDestination,
+        },
       );
-    } catch (error) {
-      this.logService.error("Error showing import result:", errorName(error));
     } finally {
-      this.stagingService.clear();
+      this.importing.set(false);
     }
+    this.stagingService.clear();
     this.continue.emit();
   };
 
@@ -573,17 +600,32 @@ export class ImportDestinationComponent {
   }
 
   private reportFailure(error: unknown): void {
-    // Set only by the encrypted Bitwarden JSON importer; shown as a toast, as in credential parsing.
-    if (
-      error instanceof ImportResultError &&
-      error.errorKey === ImportResultErrorKey.AccountMismatch
-    ) {
-      this.toastService.showToast({
-        variant: "error",
-        title: undefined,
-        message: this.i18nService.t("importAccountMismatchError"),
-      });
+    if (error instanceof ReturnedToFileStep) {
       return;
+    }
+    // Shown as toasts, as in credential parsing. A mismatch comes only from the encrypted Bitwarden
+    // JSON importer.
+    if (error instanceof ImportResultError) {
+      let toastKey: string | undefined;
+      switch (error.errorKey) {
+        case ImportResultErrorKey.AccountMismatch:
+          toastKey = "importEncryptionKeyMismatch";
+          break;
+        case ImportResultErrorKey.TooMuchData:
+          toastKey = "importTooMuchData";
+          break;
+        case ImportResultErrorKey.NothingImported:
+          toastKey = "importFileEmpty";
+          break;
+      }
+      if (toastKey != null) {
+        this.toastService.showToast({
+          variant: "error",
+          title: undefined,
+          message: this.i18nService.t(toastKey),
+        });
+        return;
+      }
     }
     this.logService.error("Import failed:", errorName(error));
     // The dialog reads .message; an unmapped SDK rejection may not be an Error.
@@ -649,16 +691,46 @@ export class ImportDestinationComponent {
         target,
         canAccessImportExport,
       );
+      if (isEmptySdkSummary(sdkSummary)) {
+        throw new ImportResultError(
+          this.i18nService.t("importFileEmpty"),
+          ImportResultErrorKey.NothingImported,
+        );
+      }
       return { kind: "importedWithSdk", sdkSummary };
     } catch (error) {
+      if (error instanceof ImportResultError) {
+        throw error;
+      }
       this.logService.error("SDK importer error:", errorName(error));
       const messageKey = this.importService.sdkErrorMessageKey(staged.format, error);
-      if (messageKey === "invalidFilePassword") {
-        // Only the kdbx importer maps to this key; its password is checked here, not while parsing.
-        throw new Error(this.i18nService.t("kdbxPasswordInvalid"));
+      // Only the kdbx importer maps to these keys; its file and password are only checked here.
+      const failure = kdbxFailureFor(messageKey);
+      if (failure != null && staged.credentials.kind === "passwordWithKeyFile") {
+        this.returnToFileStep(staged, staged.credentials, failure);
+        throw new ReturnedToFileStep();
       }
       throw messageKey != null ? new Error(this.i18nService.t(messageKey)) : error;
     }
+  }
+
+  // The user fixes it where the file was chosen. The bytes are copied first: leaving this step
+  // zeroes the staged ones.
+  private returnToFileStep(
+    staged: Extract<StagedImport, { kind: "sdk" }>,
+    credentials: Extract<SdkImportCredentials, { kind: "passwordWithKeyFile" }>,
+    failure: KdbxFailure,
+  ): void {
+    this.stagingService.returnToFileStep({
+      format: staged.format,
+      file: { name: staged.importedFile?.name ?? "export.kdbx", bytes: staged.file.slice() },
+      password: credentials.password,
+      keyFile: credentials.keyFile
+        ? { name: credentials.keyFileName ?? "key file", bytes: credentials.keyFile.slice() }
+        : null,
+      error: failure,
+    });
+    this.onBack();
   }
 
   // A default collection gets the user icon, as in the legacy import. In an admin console import
