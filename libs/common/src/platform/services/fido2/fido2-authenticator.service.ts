@@ -36,6 +36,12 @@ import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import { Utils } from "../../misc/utils";
 
 import { CBOR } from "./cbor";
+import {
+  CoseEc2KeyParameter,
+  CoseKeyCommonParameter,
+  CoseKeyType,
+  encodeCoseKey,
+} from "./cose-key";
 import { compareCredentialIds, parseCredentialId } from "./credential-id-utils";
 import { p1363ToDer } from "./ecdsa-utils";
 import { algorithmByCurve, algorithmById, EcdsaAlgorithm } from "./fido2-algorithms";
@@ -48,15 +54,6 @@ export const AAGUID = new Uint8Array([
 ]);
 
 const KeyUsages: KeyUsage[] = ["sign"];
-
-// CBOR encoding constants. https://www.rfc-editor.org/rfc/rfc8949#section-3
-const CborNegativeIntMajorType = 0x20;
-const CborOneByteArgument = 24;
-const CborDirectArgumentLimit = 24;
-const CborMapOf5 = 0xa5;
-const CborByteStringOneByteLength = 0x58;
-// COSE key type EC2. https://www.rfc-editor.org/rfc/rfc9053#section-7.1
-const CoseKeyTypeEc2 = 0x02;
 
 /**
  * Bitwarden implementation of the WebAuthn Authenticator Model as described by W3C
@@ -658,7 +655,7 @@ async function generateAuthData(params: AuthDataParams) {
     attestedCredentialData.push(...rawId);
 
     // credential public key - convert to array from CBOR encoded COSE key
-    const coseBytes = await encodeCoseKey(params.keyPair.publicKey, params.algorithm);
+    const coseBytes = await encodeEc2CoseKey(params.keyPair.publicKey, params.algorithm);
     attestedCredentialData.push(...coseBytes);
 
     authData.push(...attestedCredentialData);
@@ -674,7 +671,7 @@ async function generateAuthData(params: AuthDataParams) {
  * P-256 example: a5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>
  *                {1: 2, 3: -7, -1: 1, -2: x, -3: y}
  */
-async function encodeCoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
+async function encodeEc2CoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
   const jwk = await crypto.subtle.exportKey("jwk", publicKey);
   const x = Utils.fromUrlB64ToArray(jwk.x);
   const y = Utils.fromUrlB64ToArray(jwk.y);
@@ -682,26 +679,13 @@ async function encodeCoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
     throw new Error("Unexpected public key coordinate length");
   }
 
-  // `cbor-redux` can't encode CTAP2 canonical CBOR, so the map is built by hand.
-  // Keys sort by their encoded bytes: 1, 3, -1, -2, -3.
-  const coordinateHeader = [CborByteStringOneByteLength, algorithm.coordinateLength];
-  return new Uint8Array([
-    CborMapOf5,
-    ...[0x01, CoseKeyTypeEc2],
-    ...[0x03, ...cborNegativeInt(algorithm.id)],
-    ...[0x20, algorithm.coseCurve],
-    ...[0x21, ...coordinateHeader, ...x],
-    ...[0x22, ...coordinateHeader, ...y],
+  return encodeCoseKey([
+    [CoseKeyCommonParameter.KeyType, CoseKeyType.Ec2],
+    [CoseKeyCommonParameter.Algorithm, algorithm.id],
+    [CoseEc2KeyParameter.Curve, algorithm.coseCurve],
+    [CoseEc2KeyParameter.X, x],
+    [CoseEc2KeyParameter.Y, y],
   ]);
-}
-
-/** CBOR major type 1 for -1..-256. Example: -7 → [0x26], -35 → [0x38, 0x22]. */
-function cborNegativeInt(value: number): number[] {
-  const argument = -1 - value;
-  if (argument < CborDirectArgumentLimit) {
-    return [CborNegativeIntMajorType | argument];
-  }
-  return [CborNegativeIntMajorType | CborOneByteArgument, argument];
 }
 
 interface SignatureParams {
