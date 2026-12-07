@@ -121,54 +121,46 @@
     <value>Bitwarden Password Manager</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Heime, på jobb eller på farten, sikrar Bitwarden enkelt alle passorda, passnøklane og sensitive opplysningane dine.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Anerkjend som den beste passordhandsamaren av PCMag, WIRED, The Verge, CNET, G2 og fleire!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-SIKRE DITT DIGITALE LIV
-Sikre ditt digitale liv og vern mot datalekkasjar ved å generere og lagre unike, sterke passord for kvar konto. Hald alt i ein ende-til-ende-kryptert passordkvelv som berre du har tilgang til.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-FÅ TILGANG TIL DATAANE DINE, OVERALT, NÅR SOM HELST, PÅ EI KVAR EINING
-Handsam, lagre, sikre og del ubegrensa med passord på tvers av ubegrensa einingar utan restriksjonar.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-ALLE BØR HA VERKTØYA FOR Å HALDE SEG TRYGGE PÅ NETT
-Bruk Bitwarden gratis utan annonsar eller sal av data. Bitwarden meiner alle bør ha evna til å halde seg trygge på nett. Premium-planar gir tilgang til avanserte funksjonar.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-STYRK TEAMA DINE MED BITWARDEN
-Planar for Teams og Enterprise kjem med profesjonelle verksemdsfunksjonar. Nokre døme inkluderer SSO-integrering, sjølvdrift, katalogintegrering og SCIM-provisjonering, globale retningslinjer, API-tilgang, hendingsloggar og meir.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Bruk Bitwarden for å sikre arbeidsstyrken din og dele sensitive opplysningar med kollegaer.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Fleire grunnar til å velje Bitwarden:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Verdsklasse-kryptering
-Passord er verna med avansert ende-til-ende-kryptering (AES-256 bit, salta hashing og PBKDF2 SHA-256) slik at dataa dine held seg trygge og private.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Tredjepartsrevisjonar
-Bitwarden gjennomfører jamleg omfattande tredjeparts tryggingsrevisjonar med kjende tryggingsfirma. Desse årlege revisjonane inkluderer kjeldekodevurderingar og penetrasjonstesting på tvers av Bitwarden IP-ar, tenarar og nettapplikasjonar.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Avansert 2FA
-Sikre innlogginga di med ein tredjeparts autentiseringsapp, e-postkodar eller FIDO2 WebAuthn-legitimasjon som ein maskinvare tryggingsnøkkel eller passnøkkel.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-Overfør data direkte til andre medan du opprettheld ende-til-ende-kryptert tryggleik og avgrensar eksponering.
-
-Innebygd generator
-Lag lange, komplekse og særeigne passord og unike brukarnamn for kvar nettstad du besøkjer. Integrer med e-postalias-leverandørar for ekstra personvern.
-
-Globale omsetjingar
-Bitwarden-omsetjingar finst for meir enn 60 språk, omsette av det globale samfunnet gjennom Crowdin.
-
-Plattformuavhengige applikasjonar
-Sikre og del sensitive data i Bitwarden-kvelven din frå ein kvar nettlesar, mobil eining eller skrivebords-OS, og meir.
-
-Bitwarden sikrar meir enn berre passord
-Ende-til-ende-krypterte påloggingsdetaljhandsamingsløysingar frå Bitwarden gjer organisasjonar i stand til å sikre alt, inkludert utviklarlynndomar og passnøkkelopplevingar. Besøk Bitwarden.com for å lære meir om Bitwarden Secrets Manager og Bitwarden Passwordless.dev!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Heime, på jobb eller på farten, sikrar Bitwarden enkelt alle passorda, passnøklane og sensitive opplysningane dine.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Synkroniser og få tilgang til kvelven din frå fleire einingar</value>

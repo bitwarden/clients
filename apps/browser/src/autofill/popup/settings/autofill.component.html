@@ -127,6 +127,20 @@
             </a>
           </bit-hint>
         </bit-form-control>
+        @if (enableInlineMenu && filterInlineMenuByFieldValue() !== undefined) {
+          <bit-form-control class="tw-ml-5">
+            <input
+              bitCheckbox
+              id="inline-menu-filter-by-field-value"
+              type="checkbox"
+              [ngModel]="filterInlineMenuByFieldValue()"
+              (ngModelChange)="updateFilterInlineMenuByFieldValue($event)"
+            />
+            <bit-label for="inline-menu-filter-by-field-value">
+              {{ "filterInlineMenuByFieldValueLabel" | i18n }}
+            </bit-label>
+          </bit-form-control>
+        }
         <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
           <input
             bitCheckbox
