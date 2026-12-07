@@ -14,6 +14,7 @@ import { SharedUnlockPeerService } from "@bitwarden/common/key-management/shared
 import { DefaultVaultTimeoutService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService as I18nServiceAbstraction } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { ServerCultureSyncService } from "@bitwarden/common/platform/abstractions/server-culture-sync.service";
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { ContainerService } from "@bitwarden/common/platform/services/container.service";
@@ -54,6 +55,7 @@ export class InitService {
     private organizationInviteService: OrganizationInviteService,
     private logService: LogService,
     private automationDriver: AutomationDriver,
+    private serverCultureSyncService: ServerCultureSyncService,
   ) {}
 
   init() {
@@ -86,6 +88,7 @@ export class InitService {
       await this.i18nService.init();
       (this.eventUploadService as EventUploadService).init(true);
       this.twoFactorService.init();
+      this.serverCultureSyncService.startSync();
       const htmlEl = this.win.document.documentElement;
       htmlEl.classList.add("locale_" + this.i18nService.translationLocale);
       this.themingService.applyThemeChangesTo(this.document);
