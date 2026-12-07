@@ -4648,7 +4648,7 @@
     "message": "İpucu:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "$FILENAME$ faylını silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -4657,13 +4657,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Daxilə köçürmə faylınızı silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Daxilə köçürülür"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Bu proses bir neçə dəqiqə çəkə bilər."
   },
   "total": {
     "message": "Cəmi"
@@ -5459,16 +5459,16 @@
     "message": "Yararlı bir fayl parolu daxil edin."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Keçərsiz fayl parolu."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Məzmunu yapışdır"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Faylı daxilə köçür"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "$VENDOR$ mənbəsindən xaricə köçürüləcək faylı seçin və ya fayl məzmununu kopyalayıb yapışdırın. Biz faylı təhlil edəcəyik və daxilə köçürməzdən əvvəl sizə önizləməsini göstərəcəyik.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5477,7 +5477,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Ayrıntılı $NAME$ təlimatlarımıza kömək saytımızda",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5487,13 +5487,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "baxın"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Daxilə köçürmək istədiyiniz mətni əlavə edin."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Yükləmək istədiyiniz $TYPES$ faylını seçin.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5502,7 +5502,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Bu fayl növü dəstəklənmir. $TYPES$ faylını seçin.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5511,25 +5511,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Veri yanlış formatlanıb. Fayl verisini kopyalayıb yapışdırın."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Fayl yanlış formatlanıb. Faylınızı yoxlayıb yenidən sınayın."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Daxilə köçürmə faylı boşdur"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Şifrləmə açarı, xaricə köçürmək üçün istifadə edilən açarla uyuşmur."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Şifrlənmiş faylların daxilə köçürülməsi hazırda dəstəklənmir."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Bu faylda eyni anda daxilə köçürülməyəcək qədər həddən artıq element var. Onu daha kiçik fayllara bölüb yenidən sınayın."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "“$VALUE$” ilə uyuşan mənbə yoxdur",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5538,22 +5538,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Keçərli bir parol daxil edin."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Keçərli bir parol daxil edin."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Çox faktorlu kimlik doğrulama ləğv edildi."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Çox faktorlu kimlik doğrulama uğursuz oldu."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "LastPass veriləri tapılmadı."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Yanlış istifadəçi adı və ya parol."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Yüklədiyiniz fayl parolla qorunur. Davam etmək üçün parolu daxil edin."
@@ -5799,7 +5799,7 @@
     "message": "Yalnız parol ilə giriş dəstəklənir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Bu 1Password hesabı dəstəklənməyən daxil olma üsulu istifadə edir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Yararlı bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
@@ -5820,7 +5820,7 @@
     "message": "Yararlı bir giriş ünvanı daxil edin."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Bunu 1Password Fövqəladə hal dəstinizdə tapın."
   },
   "secretKeyIsRequired": {
     "message": "Gizli açar tələb olunur."
@@ -5844,7 +5844,7 @@
     "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin. Yalnız parol ilə giriş dəstəklənir."
   },
   "secretKey": {
     "message": "Gizli açar"
@@ -5856,28 +5856,28 @@
     "message": "Hesabınız Gizli açar və parol ilə qorunur. Davam etmək üçün hər ikisini daxil etməlisiniz."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "SSO ilə giriş et"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Bitwarden daxilinə köçürmə prosesini tamamlamaq üçün SSO ilə giriş səhifəsinə keçin."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Şifrləmə açarı transferi"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "1Password-ə giriş edin və bu tələbi doğrulamaq üçün \"Gözləyən Girişlər\"ə gedin."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Kod işləmədi. Yenisi üçün digər cihazınızı yoxlayın."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "Daxil olma prosesini tamamlamazdan əvvəl SSO ilə giriş səhifəsi bağlandı. Daxilə köçürməni davam etdirmək üçün yenidən sınayın."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Bu cihaz, digər cihazınızda təsdiqlənməyib. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "Həddən artıq yanlış doğrulama kodu. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "keeperEmail": {
     "message": "Keeper e-poçtu"
@@ -6451,20 +6451,20 @@
     "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Qovluğu bu qovluq altında yerləşdir"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Yoxdur",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "\"/\" qovluq adlarında olmamalıdır. \"/\" simvolunu silin."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Bir qovluğun altında yerləşdirmək üçün \"Qovluğu bu qovluq altında yerləşdir\" xanasından ana qovluğu seçin. Artıq çəpəki xətt əlavə etməyinizə ehtiyac yoxdur."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Silindi)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6478,7 +6478,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Heç bir Send-iniz yoxdur",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6489,7 +6489,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Mətn və ya faylları başqaları ilə güvənli şəkildə paylaşın. Məlumatlarınız ucdan-uca şifrlənmiş qalacaq."
   },
   "sendsBodyNoSearchResults": {
     "message": "Filtrləri təmizləyin və ya başqa bir axtarış terminini sınayın"
@@ -6582,7 +6582,7 @@
     "message": "element"
   },
   "itemUpper": {
-    "message": "Item"
+    "message": "Element"
   },
   "itemsLower": {
     "message": "elementlər"
@@ -6856,10 +6856,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Arxiv ilə seyfinizi səliqəyə salın"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Axtarış nəticələrində və ya avto-doldurma təkliflərində görmək istəmədiyiniz elementləri həmişəlik itirmədən saxlayın."
   },
   "unArchive": {
     "message": "Arxivdən çıxart"
@@ -7118,7 +7118,7 @@
     "message": "Seyfimi necə idarə edim?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Elementlərizi bura köçürün: $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7127,7 +7127,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$, artıq bütün üzv elementlərinin təşkilata məxsus olmasını tələb edir. Fərdi elementləriniz, yalnız sizin görə biləcəyiniz Elementlərim adlı qovluğa daşınacaq.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7582,7 +7582,7 @@
     "message": "Kopyasını yarat"
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "Birdən çox kolleksiyanın parçası olan elementləri \"Elementlərim\"ə köçürə bilməzsiniz"
   },
   "driversLicenseDetails": {
     "message": "Sür. vəs. məlumatları"
@@ -7948,45 +7948,45 @@
     }
   },
   "reused": {
-    "message": "Reused",
+    "message": "Təkrar ist. olunub",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "İfşa olundu",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "Parolu dəyişdir"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Parollar veri sızıntısında ifşa olunub.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Parol çox qısadır və ya çox sadədir.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Parol, müxtəlif girişlərdə təkrar istifadə olunub.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "Riskli",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Təşkilatınız sizdən bu parolu dəyişməyinizə istəyir.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
-    "message": "Item"
+    "message": "Element"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "İstənilən vaxt ləğv et",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Stripe ilə təhlükəsiz ödəniş",
     "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }
