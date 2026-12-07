@@ -682,7 +682,6 @@ const safeProviders: SafeProvider[] = [
       ToastService,
       PlatformUtilsServiceAbstraction,
       I18nServiceAbstraction,
-      ConfigService,
       LogService,
     ],
   }),

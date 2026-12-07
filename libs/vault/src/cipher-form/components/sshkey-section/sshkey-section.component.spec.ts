@@ -160,7 +160,7 @@ describe("SshKeySectionComponent", () => {
     await component.ngOnInit();
 
     expect(generate_ssh_key).toHaveBeenCalledTimes(1);
-    expect(generate_ssh_key).toHaveBeenCalledWith("Ed25519");
+    expect(generate_ssh_key).toHaveBeenCalledWith("EcdsaP384");
     expect(component.sshKeyForm.get("privateKey")?.value).toBe("genPriv");
     expect(component.sshKeyForm.get("publicKey")?.value).toBe("genPub");
     expect(component.sshKeyForm.get("keyFingerprint")?.value).toBe("genFp");

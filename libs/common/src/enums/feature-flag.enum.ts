@@ -39,7 +39,6 @@ export enum FeatureFlag {
   /* Desktop Native */
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
-  SSHecdsa = "ssh-ecdsa",
 
   /* Billing */
   PM29108_EnablePersonalDiscounts = "pm-29108-enable-personal-discounts",
@@ -133,7 +132,6 @@ export const DefaultFeatureFlagValue = {
   /* Desktop Native */
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
-  [FeatureFlag.SSHecdsa]: FALSE,
 
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
