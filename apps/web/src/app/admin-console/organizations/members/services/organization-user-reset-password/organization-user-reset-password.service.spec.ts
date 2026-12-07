@@ -19,6 +19,7 @@ import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
+import { newGuid } from "@bitwarden/guid";
 // eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
@@ -47,7 +48,7 @@ describe("OrganizationUserResetPasswordService", () => {
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
   let organizationApiService: MockProxy<OrganizationApiService>;
   let i18nService: MockProxy<I18nService>;
-  const mockUserId = Utils.newGuid() as UserId;
+  const mockUserId = newGuid() as UserId;
   let accountService: FakeAccountService;
   let masterPasswordService: FakeMasterPasswordService;
   let sdkService: MockSdkService;
@@ -111,12 +112,14 @@ describe("OrganizationUserResetPasswordService", () => {
     });
 
     it("should throw an error if the organization keys are null", async () => {
-      organizationApiService.getKeys.mockResolvedValue(null);
+      organizationApiService.getKeys.mockResolvedValue(null as unknown as OrganizationKeysResponse);
       await expect(sut.buildRecoveryKey(mockOrgId, mockUserKey, mockPublicKeys)).rejects.toThrow();
     });
 
     it("should throw an error if the user key can't be found", async () => {
-      await expect(sut.buildRecoveryKey(mockOrgId, null, mockPublicKeys)).rejects.toThrow();
+      await expect(
+        sut.buildRecoveryKey(mockOrgId, null as unknown as UserKey, mockPublicKeys),
+      ).rejects.toThrow();
     });
 
     it("should rsa encrypt the user key", async () => {
@@ -140,7 +143,7 @@ describe("OrganizationUserResetPasswordService", () => {
     const emailSalt = "email-salt" as MasterPasswordSalt;
     const orgUserId = "org-user-id";
     // The SDK takes the organization id as a UUID.
-    const orgId = Utils.newGuid() as OrganizationId;
+    const orgId = newGuid() as OrganizationId;
     const SERVER_SIDE_SALT = "server-side-salt" as MasterPasswordSalt;
     const encryptedPrivateKey = "2.encrypted-private-key";
     const resetPasswordKey = "4.reset-password-key";
@@ -324,7 +327,9 @@ describe("OrganizationUserResetPasswordService", () => {
       });
 
       it("should throw if reset password details are null", async () => {
-        organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(null);
+        organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
+          null as unknown as OrganizationUserResetPasswordDetailsResponse,
+        );
 
         await expect(recoverAccount()).rejects.toThrow();
 
