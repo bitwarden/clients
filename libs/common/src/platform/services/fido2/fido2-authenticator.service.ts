@@ -88,10 +88,12 @@ export class Fido2AuthenticatorService<
       // For additional algorithms, creation is behind a feature flag. Signing with existing keys is not.
       const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
       const p521Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P521Passkeys);
+      const mlDsaPasskeys = await this.configService.getFeatureFlag(FeatureFlag.MlDsaPasskeys);
       const supported: Partial<Record<number, boolean>> = {
         [Fido2AlgorithmIdentifier.ES256]: true,
         [Fido2AlgorithmIdentifier.ES384]: p384Passkeys,
         [Fido2AlgorithmIdentifier.ES512]: p521Passkeys,
+        [Fido2AlgorithmIdentifier.MLDSA44]: mlDsaPasskeys,
       };
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)
