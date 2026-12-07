@@ -319,6 +319,8 @@ describe("UriOptionComponent", () => {
 
   describe("desktop app URIs", () => {
     const invalidPairingUri = "desktopapp://autotype?version=1.0.0&data=invalid";
+    // A pairing URI of a later major version, whose data this client doesn't read
+    const unsupportedPairingUri = "desktopapp://autotype?version=2.0.0&data=invalid";
 
     const getUriInput = () =>
       fixture.nativeElement.querySelector("input[formControlName='uri']") as HTMLInputElement;
@@ -399,6 +401,15 @@ describe("UriOptionComponent", () => {
       TestBed.tick();
 
       expect(component["appSelect"]().selectedOption()?.label).toBe("invalidAppPairing");
+    });
+
+    it("selects an unsupported pairing in the dropdown for a saved URI of an unsupported version", () => {
+      fixture.autoDetectChanges();
+      renderUri(unsupportedPairingUri, true);
+      // bit-select reads its options in an after render effect, which needs an application tick
+      TestBed.tick();
+
+      expect(component["appSelect"]().selectedOption()?.label).toBe("unsupportedAppPairing");
     });
 
     it("hides the match detection toggle for a desktop app row", () => {
@@ -505,6 +516,16 @@ describe("UriOptionComponent", () => {
         expect(component["appOptions"]()).toEqual([{ label: "invalidAppPairing", value: uri }]);
       },
     );
+
+    it("adds an unsupported pairing to the options for a saved URI of an unsupported version", () => {
+      fixture.componentRef.setInput("desktopAppRow", DesktopAppRow.Saved);
+
+      component.writeValue({ uri: unsupportedPairingUri, matchDetection: null });
+
+      expect(component["appOptions"]()).toEqual([
+        { label: "unsupportedAppPairing", value: unsupportedPairingUri },
+      ]);
+    });
 
     it("does not add an option for a new desktop app row", () => {
       fixture.componentRef.setInput("desktopAppRow", DesktopAppRow.New);

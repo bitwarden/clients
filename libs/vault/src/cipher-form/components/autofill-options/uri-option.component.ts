@@ -108,7 +108,8 @@ export class UriOptionComponent implements ControlValueAccessor {
   /**
    * The desktop app of the row's URI, so the dropdown shows the app's name:
    * - A saved desktop app keeps its saved URI. One that isn't a valid pairing URI is labeled as an
-   *   invalid pairing.
+   *   unsupported pairing if it's of a major version this client doesn't read, or as an invalid
+   *   pairing otherwise.
    * - A new desktop app row keeps the app the user selected, even after a new list of running apps
    *   arrives.
    */
@@ -117,12 +118,20 @@ export class UriOptionComponent implements ControlValueAccessor {
     const appName = this.currentPairing()?.data.appData.name;
 
     switch (this.desktopAppRow()) {
-      case DesktopAppRow.Saved:
+      case DesktopAppRow.Saved: {
+        if (uri == null) {
+          return null;
+        }
+
+        const label =
+          appName ??
+          (DesktopAutotypePairingUri.hasUnsupportedVersion(uri)
+            ? this.i18nService.t("unsupportedAppPairing")
+            : this.i18nService.t("invalidAppPairing"));
         // The saved string is the option's value, so the selection matches it exactly and it is
         // saved unchanged
-        return uri == null
-          ? null
-          : { label: appName ?? this.i18nService.t("invalidAppPairing"), value: uri };
+        return { label, value: uri };
+      }
       case DesktopAppRow.New:
         return appName == null ? null : { label: appName, value: uri };
       default:

@@ -101,6 +101,25 @@ export function isAutotypePairingData(value: unknown): value is AutotypePairingD
   );
 }
 
+/**
+ * Returns whether the value is pairing data of a major schema version this client doesn't read,
+ * like the pre-release 0.x or a later 2.x: its `metadata.schemaVersion.major` is a non-negative
+ * integer other than 1. Nothing else is checked, because another major version can change the rest
+ * of the data.
+ */
+export function hasUnsupportedSchemaVersion(value: unknown): boolean {
+  if (!isPlainObject(value) || !isPlainObject(value.metadata)) {
+    return false;
+  }
+
+  const { schemaVersion } = value.metadata;
+  return (
+    isPlainObject(schemaVersion) &&
+    isNonNegativeInteger(schemaVersion.major) &&
+    schemaVersion.major !== AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION.major
+  );
+}
+
 // Validates `metadata`: a supported schema version and a non-negative integer timestamp.
 function isMetadata(value: unknown): boolean {
   if (!isPlainObject(value) || !hasKeys(value, ["schemaVersion", "pairingTimestamp"])) {
