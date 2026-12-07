@@ -47,6 +47,7 @@ import { Fido2Utils } from "./fido2-utils";
 import { guidToStandardFormat } from "./guid-utils";
 
 // AAGUID: d548826e-79b4-db40-a3d8-11116f7e8349
+
 export const AAGUID = new Uint8Array([
   0xd5, 0x48, 0x82, 0x6e, 0x79, 0xb4, 0xdb, 0x40, 0xa3, 0xd8, 0x11, 0x11, 0x6f, 0x7e, 0x83, 0x49,
 ]);
@@ -94,6 +95,7 @@ export class Fido2AuthenticatorService<
         [Fido2AlgorithmIdentifier.ES384]: p384Passkeys,
         [Fido2AlgorithmIdentifier.ES512]: p521Passkeys,
         [Fido2AlgorithmIdentifier.MLDSA44]: mlDsaPasskeys,
+        [Fido2AlgorithmIdentifier.MLDSA65]: mlDsaPasskeys,
       };
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)

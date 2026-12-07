@@ -18,6 +18,7 @@ export const CoseAlgorithm = Object.freeze({
   ES384: -35,
   ES512: -36,
   MLDSA44: -48,
+  MLDSA65: -49,
 } as const);
 export type CoseAlgorithm = (typeof CoseAlgorithm)[keyof typeof CoseAlgorithm];
 
