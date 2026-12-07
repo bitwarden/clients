@@ -16,6 +16,7 @@ import {
   DialogConfig,
   DialogModule,
   DialogService,
+  IconModule,
   TableModule,
   TypographyModule,
 } from "@bitwarden/components";
@@ -62,8 +63,17 @@ export type BulkStatusDialogData = {
   successfulMessage: string;
   /** Replaces the default "Bulk action status" title. */
   title?: string;
-  /** A line above the members, such as "1 didn't send | 1 sent". */
-  summary?: string;
+  /**
+   * A line above the members, such as "1 invite didn't send | 1 invite sent". Also labels the
+   * second column "Reason" rather than "Status", since only failed members are listed.
+   */
+  summary?: BulkStatusSummary;
+};
+
+/** How many members failed and succeeded, each already worded. `succeeded` is left out when none did. */
+export type BulkStatusSummary = {
+  failed: string;
+  succeeded?: string;
 };
 
 @Component({
@@ -78,6 +88,7 @@ export type BulkStatusDialogData = {
     CalloutModule,
     DialogModule,
     I18nPipe,
+    IconModule,
     TableModule,
     TypographyModule,
     UserNamePipe,
@@ -90,6 +101,7 @@ export class BulkStatusComponent {
 
   protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
   protected readonly summary = this.data.summary;
+  protected readonly statusHeader = this.data.summary ? "reason" : "status";
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
 

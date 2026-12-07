@@ -395,7 +395,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [failed],
         [{ id: failed.id, error: "Seat limit" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendTitle", succeeded: "inviteSentToast" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(selectionModel.count()).toBe(0);
@@ -415,7 +415,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [missing],
         [{ id: missing.id, error: "bulkFilteredMessage" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendTitle", succeeded: "inviteSentToast" },
       );
     });
   });
@@ -492,7 +492,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersAccessNotRestoredTitle(2)",
-        "membersNotRestoredSummary(2,0)",
+        { failed: "membersNotRestoredSummary(2)", succeeded: undefined },
       );
     });
   });
@@ -612,7 +612,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [keyless],
         [noKey(keyless)],
         "memberNotConfirmedTitle",
-        "membersNotConfirmedSummary(1,1)",
+        { failed: "memberNotConfirmedTitle", succeeded: "memberConfirmedToast" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -636,7 +636,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         members.map(noKey),
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedTitle(2)", succeeded: undefined },
       );
     });
 
@@ -659,7 +659,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedTitle(2)", succeeded: undefined },
       );
     });
 
@@ -689,7 +689,7 @@ describe("MembersBulkActionsBarComponent", () => {
       toast: "membersRevokedToast(2)",
       singularToast: "memberRevokedToast",
       failureTitle: "memberNotRevokedTitle",
-      failureSummary: "membersNotRevokedSummary(1,1)",
+      failureSummary: { failed: "memberNotRevokedTitle", succeeded: "memberRevokedToast" },
     },
     {
       action: "remove",
@@ -699,7 +699,7 @@ describe("MembersBulkActionsBarComponent", () => {
       toast: "membersRemovedFromOrgToast(2)",
       singularToast: "memberRemovedFromOrgToast",
       failureTitle: "memberNotRemovedTitle",
-      failureSummary: "membersNotRemovedSummary(1,1)",
+      failureSummary: { failed: "memberNotRemovedTitle", succeeded: "memberRemovedFromOrgToast" },
     },
     {
       action: "delete",
@@ -709,7 +709,7 @@ describe("MembersBulkActionsBarComponent", () => {
       toast: "memberAccountsDeletedToast(2)",
       singularToast: "memberAccountDeletedToast",
       failureTitle: "memberNotDeletedTitle",
-      failureSummary: "membersNotDeletedSummary(1,1)",
+      failureSummary: { failed: "memberNotDeletedTitle", succeeded: "memberAccountDeletedToast" },
     },
   ] as const)("$action", (c) => {
     const target = () => member(c.status, { claimed: c.claimed });
@@ -723,7 +723,7 @@ describe("MembersBulkActionsBarComponent", () => {
 
       await run(c.action);
 
-      expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith(expect.anything(), {
+      expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith({
         action: c.action,
         members,
         selfExcluded: false,
@@ -759,7 +759,6 @@ describe("MembersBulkActionsBarComponent", () => {
       await run(c.action);
 
       expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith(
-        expect.anything(),
         expect.objectContaining({ members: [other], selfExcluded: true }),
       );
       expect(memberActionsService[c.method]).toHaveBeenCalledWith(expect.anything(), [other]);
@@ -810,7 +809,6 @@ describe("MembersBulkActionsBarComponent", () => {
 
       const first500 = members.slice(0, MaxCheckedCount);
       expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith(
-        expect.anything(),
         expect.objectContaining({ members: first500, selfExcluded: false }),
       );
       expect(memberActionsService[c.method]).toHaveBeenCalledWith(expect.anything(), first500);

@@ -22269,20 +22269,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 member restored"
   },
@@ -22307,17 +22293,17 @@
       }
     }
   },
+  "memberNotRestoredSummary": {
+    "message": "1 member wasn't restored",
+    "description": "Summary in the dialog listing members whose access failed to restore"
+  },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "$COUNT$ members weren't restored",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
+        "example": "12"
       }
     }
   },
@@ -22380,20 +22366,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "confirmed": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22538,20 +22510,6 @@
       }
     }
   },
-  "membersNotRevokedSummary": {
-    "message": "$FAILED$ weren't revoked | $REVOKED$ revoked",
-    "description": "Summary in the dialog listing members whose access failed to be revoked",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "revoked": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRemovedFromOrgToast": {
     "message": "1 member removed from org"
   },
@@ -22573,20 +22531,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRemovedSummary": {
-    "message": "$FAILED$ weren't removed | $REMOVED$ removed",
-    "description": "Summary in the dialog listing members who failed to be removed from the organization",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "removed": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22614,18 +22558,8 @@
       }
     }
   },
-  "membersNotDeletedSummary": {
-    "message": "$FAILED$ weren't deleted | $DELETED$ deleted",
-    "description": "Summary in the dialog listing members whose accounts failed to be deleted",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "deleted": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why an action failed for a member"
   }
 }

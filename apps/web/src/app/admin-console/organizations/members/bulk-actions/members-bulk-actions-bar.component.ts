@@ -109,11 +109,13 @@ const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: Bitward
   delete: { labelKey: "delete", icon: "bwi-trash" },
 };
 
-/** The toast, and the failure dialog's title and summary, for one action's outcome. */
+/** The wording of one action's outcome, for the toast and the failure dialog. */
 type ResultCopy = {
+  /** The toast, and the succeeded half of the failure dialog's summary. */
   success: (count: number) => string;
   failureTitle: (failed: number) => string;
-  failureSummary: (failed: number, succeeded: number) => string;
+  /** The failed half of the failure dialog's summary. Defaults to {@link failureTitle}. */
+  failureSummary?: (failed: number) => string;
 };
 
 type BarAction = {
@@ -351,7 +353,7 @@ export class MembersBulkActionsBarComponent {
     // admin confirms, so cancelling leaves the selection as it was.
     const members = targets.slice(0, MaxCheckedCount);
 
-    const confirmed = await this.memberDialogManager.openMemberActionConfirm(organization, {
+    const confirmed = await this.memberDialogManager.openMemberActionConfirm({
       action,
       members,
       selfExcluded: targets.length < selected.length,
@@ -410,7 +412,11 @@ export class MembersBulkActionsBarComponent {
         members.filter((member) => failedIds.has(member.id)),
         result.failed,
         copy.failureTitle(result.failed.length),
-        copy.failureSummary(result.failed.length, result.successful.length),
+        {
+          failed: (copy.failureSummary ?? copy.failureTitle)(result.failed.length),
+          succeeded:
+            result.successful.length > 0 ? copy.success(result.successful.length) : undefined,
+        },
       );
     }
 
@@ -460,8 +466,6 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("inviteDidNotSendTitle")
         : this.i18nService.t("invitesDidNotSendTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("invitesDidNotSendSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly confirmCopy: ResultCopy = {
@@ -473,8 +477,6 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberNotConfirmedTitle")
         : this.i18nService.t("membersNotConfirmedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotConfirmedSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly restoreCopy: ResultCopy = {
@@ -486,8 +488,10 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberAccessNotRestoredTitle")
         : this.i18nService.t("membersAccessNotRestoredTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotRestoredSummary", failed.toString(), succeeded.toString()),
+    failureSummary: (failed) =>
+      failed === 1
+        ? this.i18nService.t("memberNotRestoredSummary")
+        : this.i18nService.t("membersNotRestoredSummary", failed.toString()),
   };
 
   private readonly revokeCopy: ResultCopy = {
@@ -499,8 +503,6 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberNotRevokedTitle")
         : this.i18nService.t("membersNotRevokedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotRevokedSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly removeCopy: ResultCopy = {
@@ -512,8 +514,6 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberNotRemovedTitle")
         : this.i18nService.t("membersNotRemovedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotRemovedSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly deleteCopy: ResultCopy = {
@@ -525,8 +525,6 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberNotDeletedTitle")
         : this.i18nService.t("membersNotDeletedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotDeletedSummary", failed.toString(), succeeded.toString()),
   };
 
   private readonly destructiveCopy: Record<MemberConfirmAction, ResultCopy> = {

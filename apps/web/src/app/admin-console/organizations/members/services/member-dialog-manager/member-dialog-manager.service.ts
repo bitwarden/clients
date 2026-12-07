@@ -33,7 +33,10 @@ import { BulkProgressDialogComponent } from "../../components/bulk/bulk-progress
 import { BulkReinviteFailureDialogComponent } from "../../components/bulk/bulk-reinvite-failure-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
-import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
+import {
+  BulkStatusComponent,
+  BulkStatusSummary,
+} from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import {
@@ -331,26 +334,12 @@ export class MemberDialogManagerService {
   }
 
   /**
-   * Asks the admin to confirm Revoke, Remove or Delete for one or more members. Delete first shows
-   * the "Delete is a new action!" warning until it's acknowledged; confirming Delete acknowledges it.
-   * Resolves `true` when the admin confirms.
+   * Asks the admin to confirm Revoke, Remove or Delete for one or more members. Unlike the v1 page,
+   * Delete skips the "Delete is a new action!" warning. Resolves `true` when the admin confirms.
    */
-  async openMemberActionConfirm(
-    organization: Organization,
-    params: MemberActionConfirmParams,
-  ): Promise<boolean> {
-    if (params.action === "delete" && !(await this.passDeleteManagedMemberWarning(organization))) {
-      return false;
-    }
-
+  async openMemberActionConfirm(params: MemberActionConfirmParams): Promise<boolean> {
     const dialogRef = MemberActionConfirmDialogComponent.open(this.dialogService, { data: params });
-    const confirmed = (await firstValueFrom(dialogRef.closed)) === true;
-
-    if (confirmed && params.action === "delete") {
-      await this.deleteManagedMemberWarningService.acknowledgeWarning(organization.id);
-    }
-
-    return confirmed;
+    return (await firstValueFrom(dialogRef.closed)) === true;
   }
 
   /**
@@ -407,7 +396,7 @@ export class MemberDialogManagerService {
     failedMembers: OrganizationUserView[],
     failed: BulkActionResult["failed"],
     title: string,
-    summary: string,
+    summary: BulkStatusSummary,
   ): Promise<void> {
     const dialogRef = BulkStatusComponent.open(this.dialogService, {
       data: {
