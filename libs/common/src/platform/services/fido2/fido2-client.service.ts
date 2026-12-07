@@ -37,6 +37,7 @@ import { ScheduledTaskNames } from "../../scheduling/scheduled-task-name.enum";
 import { TaskSchedulerService } from "../../scheduling/task-scheduler.service";
 
 import { isValidRpId } from "./domain-utils";
+import { algorithmById } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToRawFormat } from "./guid-utils";
 
@@ -161,7 +162,7 @@ export class Fido2ClientService<
     if (params.pubKeyCredParams?.length > 0) {
       // Filter out all unsupported algorithms
       credTypesAndPubKeyAlgs = params.pubKeyCredParams.filter(
-        (kp) => kp.alg === -7 && kp.type === "public-key",
+        (kp) => algorithmById(kp.alg) !== undefined && kp.type === "public-key",
       );
     } else {
       // Assign default algorithms
