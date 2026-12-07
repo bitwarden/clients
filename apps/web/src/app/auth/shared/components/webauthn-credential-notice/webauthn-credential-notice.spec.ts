@@ -1,11 +1,13 @@
+import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
+
 import { hasWebauthnCredentialNotice } from "./webauthn-credential-notice";
 
 describe("hasWebauthnCredentialNotice", () => {
   it("returns true for an algorithm with a notice", () => {
-    expect(hasWebauthnCredentialNotice(-7)).toBe(true);
+    expect(hasWebauthnCredentialNotice(CoseAlgorithm.ES256)).toBe(true);
   });
 
-  it.each([-8, -35, -36, -37, -38, -39, -257, -258, -259])(
+  it.each(Object.values(CoseAlgorithm).filter((algorithm) => algorithm !== CoseAlgorithm.ES256))(
     "returns false for algorithm %d",
     (algorithm) => {
       expect(hasWebauthnCredentialNotice(algorithm)).toBe(false);
