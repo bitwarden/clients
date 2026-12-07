@@ -78,6 +78,11 @@
             ></bit-icon>
           </ng-container>
           <app-premium-badge class="tw-ml-2" *ngIf="p.premium"></app-premium-badge>
+          <app-webauthn-credential-notice
+            class="tw-text-base tw-font-normal"
+            [algorithm]="p.noticeAlgorithm"
+            [credentialName]="p.name"
+          ></app-webauthn-credential-notice>
         </h3>
         <div class="tw-mt-2 tw-text-wrap">{{ p.description }}</div>
       </div>
