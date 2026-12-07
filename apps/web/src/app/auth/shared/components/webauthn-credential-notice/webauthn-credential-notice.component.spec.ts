@@ -45,14 +45,19 @@ describe("WebauthnCredentialNoticeComponent", () => {
     );
   });
 
-  it("shows the notice button for an algorithm with a notice", () => {
-    fixture.componentRef.setInput("algorithm", CoseAlgorithm.ES256);
-    fixture.componentRef.setInput("credentialName", "My key");
-    fixture.detectChanges();
+  it.each([CoseAlgorithm.ES256, CoseAlgorithm.EdDSA])(
+    "shows the notice button for algorithm %d",
+    (algorithm) => {
+      fixture.componentRef.setInput("algorithm", algorithm);
+      fixture.componentRef.setInput("credentialName", "My key");
+      fixture.detectChanges();
 
-    expect(noticeButton()).not.toBeNull();
-    expect(noticeButton()?.getAttribute("aria-label")).toBe("webauthnCredentialNoticeTitle My key");
-  });
+      expect(noticeButton()).not.toBeNull();
+      expect(noticeButton()?.getAttribute("aria-label")).toBe(
+        "webauthnCredentialNoticeTitle My key",
+      );
+    },
+  );
 
   it("shows nothing when the feature flag is off", () => {
     noticeFlag$.next(false);

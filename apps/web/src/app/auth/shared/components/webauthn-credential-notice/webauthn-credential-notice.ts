@@ -3,7 +3,10 @@ import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
 /**
  * Algorithms of the WebAuthn credentials that show a notice next to their name.
  */
-const ALGORITHMS_WITH_NOTICE: ReadonlySet<number> = new Set<number>([CoseAlgorithm.ES256]);
+const ALGORITHMS_WITH_NOTICE: ReadonlySet<number> = new Set<number>([
+  CoseAlgorithm.ES256,
+  CoseAlgorithm.EdDSA,
+]);
 
 /**
  * Returns whether a WebAuthn credential shows a notice next to its name.
