@@ -69,7 +69,10 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
         cipher.passwordHistory = cipher.passwordHistory.slice(0, 5);
       }
 
-      if (!(await this.reencodeSshKey(cipher, c.id, importResult))) {
+      if (
+        cipher.type === CipherType.SshKey &&
+        !(await this.reencodeSshKey(cipher, c.id, importResult))
+      ) {
         continue;
       }
 
@@ -106,10 +109,6 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
     id: string,
     importResult: ImportResult,
   ): Promise<boolean> {
-    if (cipher.type !== CipherType.SshKey) {
-      return true;
-    }
-
     await this.sshKeyImporter.loadFeatureFlags();
     try {
       cipher.sshKey = this.sshKeyImporter.import(cipher.sshKey?.privateKey);

@@ -14,6 +14,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrgKey, UserKey } from "@bitwarden/common/types/key";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -120,7 +121,7 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
       }
 
       const view = await this.cipherService.decrypt(cipher, account.id);
-      if (!(await this.reencodeSshKey(view, c.id, result))) {
+      if (view.type === CipherType.SshKey && !(await this.reencodeSshKey(view, c.id, result))) {
         continue;
       }
 
