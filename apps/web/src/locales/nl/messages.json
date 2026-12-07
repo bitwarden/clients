@@ -651,7 +651,7 @@
   },
   "desktopApp": {
     "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Desktop app $COUNT$",
@@ -663,6 +663,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Ongeldige app-pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Website toegevoegd"
   },
@@ -671,9 +675,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Website of app toevoegen"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Website verwijderen"
@@ -947,6 +948,29 @@
   "folderHintText": {
     "message": "Je kunt een map onderbrengen door het toevoegen van de naam van de bovenliggende map gevolgd door een \"/\". Voorbeeld: Social/Forums"
   },
+  "nestFolderUnder": {
+    "message": "Nest gedeelde map onder"
+  },
+  "nestFolderUnderNone": {
+    "message": "Geen",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is niet toegestaan in mapnamen. Verwijder de /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Om een map te netsten, kies je de bovenliggende map bij het veld Nesten onder. Je hoeft niet langer een schuine streep toe te voegen aan de naam."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (verwijderd)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "deleteFolderPermanently": {
     "message": "Weet je zeker dat je deze map definitief wilt verwijderen?"
   },
@@ -1080,6 +1104,18 @@
   },
   "resetSearch": {
     "message": "Zoekopdracht resetten"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Klik hier om te wissen of druk op Esc.",
@@ -1803,9 +1839,6 @@
   "me": {
     "message": "Ik"
   },
-  "myItems": {
-    "message": "Mijn items"
-  },
   "myItemsV2": {
     "message": "Mijn items"
   },
@@ -1879,6 +1912,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Alles wissen"
@@ -3069,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Voer een geldig bestandswachtwoord in."
   },
+  "filePasswordInvalidV2": {
+    "message": "Ongeldig bestandswachtwoord."
+  },
+  "importPasteContent": {
+    "message": "Inhoud plakken"
+  },
+  "importFileLabel": {
+    "message": "Bestand importeren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecteer het exportbestand van $VENDOR$ of kopieer en plak de bestandsinhoud. We parsen het en laten een voorbeeld zien voordat we importeren.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Zie gedetailleerde $NAME$-instructies in onze",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "helpsite"
+  },
+  "importPasteContentRequired": {
+    "message": "Voeg de tekst toe die je wilt importeren."
+  },
+  "importFileRequired": {
+    "message": "Selecteer een $TYPES$-bestand om te uploaden.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dit bestandstype wordt niet ondersteund. Selecteer een $TYPES$-bestand.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is onjuist geformatteerd. Kopieer en plak de bestandsgegevens."
+  },
+  "importFileStructureInvalid": {
+    "message": "Bestand verkeerd geformatteerd. Controleer je bestand en probeer het opnieuw."
+  },
+  "importFileEmpty": {
+    "message": "Importbestand is leeg"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryptiesleutel komt niet overeen met de sleutel die werd gebruikt om te exporteren."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Het importeren van versleutelde bestanden wordt momenteel niet ondersteund."
+  },
+  "importTooMuchData": {
+    "message": "Dit bestand heeft te veel items tegelijk te importeren. Splits het in kleinere bestanden en probeer het opnieuw."
+  },
+  "noSourcesMatch": {
+    "message": "Geen bronnen komen overeen met \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor-authenticatie geannuleerd."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor-authenticatie mislukt."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Geen LastPass-gegevens gevonden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Verkeerde gebruikersnaam of wachtwoord."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Het geüploade bestand is met een wachtwoord beveiligd. Voer het wachtwoord in om door te gaan."
   },
@@ -3488,6 +3622,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Importeren gelukt"
+  },
+  "importConfirmationBody": {
+    "message": "Je hebt $AMOUNT$ items met succes geïmporteerd in Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Je hebt 1item met succes geïmporteerd in Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Vergeet niet $FILENAME$ te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Vergeet je importbestand niet te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld."
+  },
+  "importingTitle": {
+    "message": "Importeren"
+  },
+  "importingDescription": {
+    "message": "Dit proces kan enkele minuten duren."
   },
   "dataExportSuccess": {
     "message": "Gegevens succesvol geëxporteerd"
@@ -4991,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Je bent opgewaardeerd naar Premium."
   },
+  "upgradedToPremium": {
+    "message": "Naar Premium opgewaardeerd"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade je account naar een Premium-abonnement en ontgrendel enkele geweldige extra functionaliteiten."
   },
@@ -5718,15 +5891,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Bedankt voor het aanmelden voor Bitwarden voor $PLAN$!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Bedankt voor het aanmelden voor Bitwarden Secrets Manager voor $PLAN$!",
     "placeholders": {
@@ -5735,22 +5899,6 @@
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Je gratis proefperiode van $TRIAL_LENGTH$ dagen $PLAN$ wordt na $TRIAL_LENGTH$ dagen omgezet naar een betaald abonnement.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "We hebben een bevestigingsmail gestuurd naar het factuuradres van je team op "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Je proefperiode bevat Privileged Controls."
@@ -5797,6 +5945,12 @@
   },
   "organizationReadyToGo": {
     "message": "Je nieuwe organisatie is klaar voor gebruik!"
+  },
+  "trialStarted": {
+    "message": "Proefperiode gestart"
+  },
+  "trialActive": {
+    "message": "Je gratis proefperiode is nu actief."
   },
   "organizationUpgraded": {
     "message": "Organisatie bijgewerkt"
@@ -5854,6 +6008,15 @@
   },
   "addGroup": {
     "message": "Groep toevoegen"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Groepen toevoegen om dit filter te gebruiken."
+  },
+  "addCollectionsToUseThisFilter": {
+    "message": "Collecties toevoegen om dit filter te gebruiken."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Gedeelde mappen toevoegen om dit filter te gebruiken."
   },
   "editGroup": {
     "message": "Groep bewerken"
@@ -5980,6 +6143,9 @@
   },
   "editMember": {
     "message": "Lid wijzigen"
+  },
+  "viewMember": {
+    "message": "Lid weergeven"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Een veld op het tabblad '$TAB$' vereist je aandacht.",
@@ -6724,6 +6890,15 @@
   },
   "createdCollectionId": {
     "message": "Verzameling aangemaakt $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
+  "addedSharedFolderId": {
+    "message": "Gedeelde map $ID$ toegevoegd.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -8240,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Log in met je hoofdwachtwoord om deze uitnodiging te accepteren."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Je kunt niet inloggen met SSO voordat je een uitnodiging voor $ORGANIZATION_NAME$ hebt geaccepteerd.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Controleer je e-mail voor het afronden van het samenvoegen van $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8249,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Controleer je e-mail voor het afronden van het samenvoegen van $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Inloggen kon niet worden voltooid"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Je moet worden uitgenodigd voor $ORGANIZATION_NAME$ om deel te nemen en de Bitwarden-kluis te bekijken. Neem contact op met je beheerder voor hulp.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8374,6 +8552,37 @@
   "good": {
     "message": "Goed",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Hergebruikt",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Gelekt",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Wachtwoord wijzigen"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Gelekte wachtwoord in gegevenslek.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Wachtwoord is te kort of eenvoudig.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Wachtwoord hergebruikt voor verschillende logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Risicovol",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Je organisatie heeft je gevraagd dit wachtwoord te wijzigen.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Zwak",
@@ -8964,6 +9173,10 @@
     "message": "Weet je zeker dat je deze Send permanent wil verwijderen?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Weet je zeker dat je deze Send wilt verwijderen?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Verwijderingsdatum"
   },
@@ -9132,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Noodcontact toevoegen"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Een vertrouwde contactpersoon als back-up toevoegen"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Een vertrouwde persoon aanwijzen voor toegang tot je kluis in een noodgeval waarin je bent buitengesloten."
   },
   "designatedEmergencyContacts": {
     "message": "Aangewezen als noodcontact"
@@ -9538,6 +9757,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Automatisch invullen voor desktop-app standaard inschakelen voor alle leden. Je kunt een sneltoets instellen en kiezen of leden dit moeten bevestigen voordat het invult. Deze functie is beta."
+  },
+  "keyboardShortcut": {
+    "message": "Sneltoets"
+  },
+  "appAutofillShortcut": {
+    "message": "Sneltoets automatisch invullen"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Leden kunnen deze sneltoets op elk moment wijzigen."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Gebruik de Bitwarden-standaardsneltoets: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Je eigen aangepaste sneltoetsen invoeren."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Gebruik Ctrl, Alt of Win en minstens 1 letter."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Altijd vragen voor het invullen"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Laat de leden altijd een bevestiging zien wanneer de desktopsnelkoppeling is ingevoerd."
+  },
+  "invalidShortcut": {
+    "message": "Ongeldige sneltoets"
   },
   "disableSend": {
     "message": "Send uitschakelen"
@@ -12785,6 +13037,18 @@
   "needsConfirmation": {
     "message": "Bevestiging nodig"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ leden hebben bevestiging nodig",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 lid heeft bevestiging nodig"
+  },
   "memberRole": {
     "message": "Rol van lid"
   },
@@ -13040,27 +13304,27 @@
     "message": "Advanced access rules"
   },
   "privilegedControlsFeatureRotation": {
-    "message": "Automated password rotation"
+    "message": "Geautomatiseerde wachtwoordrotatie"
   },
   "privilegedControlsFeatureAuditLog": {
-    "message": "Compliance-ready audit logs"
+    "message": "Compliance-ready auditlogboeken"
   },
   "privilegedControlsFeatureGovernanceDashboard": {
-    "message": "Governance dashboard"
+    "message": "Governance-dashboard"
   },
   "addPrivilegedControls": {
-    "message": "Add Privileged Controls",
+    "message": "Privileged Controls toevoegen",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "seatLimit": {
-    "message": "Seat limit",
+    "message": "Zetellimiet",
     "description": "Upper limit of seats to allow through autoscaling"
   },
   "whatsIncluded": {
-    "message": "What's included"
+    "message": "Wat inbegrepen is"
   },
   "pricePerMember": {
-    "message": "$COST$ per member",
+    "message": "$COST$ per gebruiker",
     "placeholders": {
       "cost": {
         "content": "$1",
@@ -13069,7 +13333,7 @@
     }
   },
   "privilegedControlsSeatsAbovePasswordManagerSeats": {
-    "message": "Seats can't be more than your Password Manager seats ($COUNT$).",
+    "message": "Zetels kunnen niet meer zijn dan de zitplaatsen van je Wachtwoordbeheerder ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13079,7 +13343,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
-    "message": "Seat limit can't be more than your Password Manager seats ($COUNT$).",
+    "message": "Zetellimiet kan niet hoger zijn dan de zitplaatsen van je Wachtwoordbeheerder ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13089,7 +13353,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
-    "message": "Seat limit can't be more than your Password Manager seat limit ($COUNT$).",
+    "message": "Zetellimiet kan niet hoger zijn dan de zetellimiet van je Wachtwoordbeheerder ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13099,14 +13363,14 @@
     }
   },
   "privilegedControlsSeatLimitDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you won't be able to give more members access to Privileged Controls.",
+    "message": "Stel een zetellimiet in voor je Privileged Controls-abonnement. Zodra deze limiet is bereikt, kun je niet leden toegang verlenen tot Privileged Controls.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsSeatLimitNotAboveSeats": {
-    "message": "Seat limit must be greater than the number of seats."
+    "message": "De zitplaatslimiet moet groter zijn dan het aantal zetels."
   },
   "privilegedControlsPurchased": {
-    "message": "Subscription updated. You now have Privileged Controls.",
+    "message": "Abonnement bijgewerkt. Je heeft nu Privileged Controls.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13656,8 +13920,33 @@
   "recoverAccount": {
     "message": "Account herstellen"
   },
+  "recover": {
+    "message": "Herstellen",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Account voor $NAME$ herstellen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Geen acties voor $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Als je het wachtwoord of tweestapsaanmelding voor dit lid opnieuw instelt, worden ze op de hoogte gebracht van de wijziging en uitgelogd."
+  },
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Het herstel van dit account verwijdert de gebruiker van hun andere organisaties, behalve die welke alleen zij bezitten."
   },
   "accountRecoveryPolicyDescV2": {
     "message": "Accounts herstellen wanneer hoofdwachtwoord, tweestapsaanmelding of vertrouwde apparaten worden vergeten of verloren."
@@ -13861,7 +14150,7 @@
     "message": "Gebruikers uitnodigen"
   },
   "secretsManagerPurchaseDesc": {
-    "message": "Enable your engineering and DevOps teams to centrally store, manage, and deploy secrets throughout the software development lifecycle."
+    "message": "Stel je ontwikkel- en DevOps-teams in staat om geheimen centraal te bewaren, beheren en uitrollen tijdens de ontwikkelcyclus van software."
   },
   "unlimitedSecrets": {
     "message": "Onbeperkte geheimen"
@@ -13897,7 +14186,7 @@
     }
   },
   "addSecretsManager": {
-    "message": "Add Secrets Manager",
+    "message": "Secrets Manager toevoegen",
     "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
@@ -14347,9 +14636,6 @@
   },
   "confirmationDetails": {
     "message": "Bevestigingsdetails"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Bedankt voor het aanmelden voor Bitwarden Secrets Manager!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "We hebben een bevestiging gestuurd naar je e-mailadres "
@@ -16438,14 +16724,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Niet-vertrouwde encryptiesleutels"
   },
-  "atRiskPassword": {
-    "message": "Risicovolle wachtwoorden"
-  },
   "vulnerablePassword": {
     "message": "Kwetsbaar wachtwoord."
-  },
-  "changeNow": {
-    "message": "Nu wijzigen"
   },
   "removeUnlockWithPinPolicyTitle": {
     "message": "Ontgrendelen met PIN verwijderen"
@@ -16485,6 +16765,12 @@
   "archiveVerb": {
     "message": "Archiveren",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Je kluis opruimen met Archief"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Verberg items die je niet in de zoekresultaten wilt zien of automatische invulsuggesties, zonder ze voor altijd te verliezen."
   },
   "unArchive": {
     "message": "Dearchiveren"
@@ -16570,9 +16856,16 @@
     "message": "Gevoelige informatie veilig versturen",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "Je hebt geen Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Deel bestanden en gegevens veilig met iedereen, op elk platform. Je informatie blijft end-to-end versleuteld terwijl en blootstelling beperkt.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Tekst of bestanden veilig delenmet anderen. Je informatie zal end-to-end versleuteld worden."
   },
   "generatorNudgeTitle": {
     "message": "Snel wachtwoorden maken"
@@ -17387,8 +17680,8 @@
   "howToManageMyVault": {
     "message": "Hoe beheer ik mijn kluis?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Items overdragen aan $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Je items overdragen aan $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17689,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ vereist dat alle items eigendom zijn van de organisatie voor veiligheid en regelgeving.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ vereist nu dat alle leden-items eigendom zijn van de organisatie. Je persoonlijke items zullen worden verplaatst naar een map met de naam Mijn items die alleen jij kunt zien.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klik op accepteren voor het overdragen van het eigendom van je items."
   },
   "openTransferItemsHelpArticle": {
     "message": "Help-artikel openen over de overdracht van items"
@@ -17913,11 +18203,11 @@
   "onePasswordCheckCredentials": {
     "message": "Er is een fout opgetreden. Controleer je inloggegevens en probeer het opnieuw."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Alleen inloggen met wachtwoord wordt ondersteund."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Alleen inloggen met wachtwoord wordt ondersteund. Probeer opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Dit 1Password-account gebruikt een aanmeldmethode die niet wordt ondersteund. Probeer het opnieuw of gebruik een andere importmethode."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Voer een geldig e-mailadres in of gebruik een andere importmethode."
@@ -17936,6 +18226,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Vul een geldig inlogadres in."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Vind dit in je 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Geheime sleutel is vereist."
@@ -17958,6 +18251,9 @@
   "onePasswordEmailHint": {
     "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password. Alleen inloggen met het wachtwoord wordt ondersteund."
+  },
   "secretKey": {
     "message": "Geheime sleutel"
   },
@@ -17966,6 +18262,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Je account is beveiligd met een geheime sleutel en wachtwoord. Je moet beide invoeren om door te gaan."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Inloggen met SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Ga naar de SSO-inlogpagina om het importeren in Bitwarden te voltooien."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Overdracht encryptiesleutel"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in bij 1Password en navigeer naar inlogverzoeken om dit verzoek te verifiëren."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Deze code werkte niet. Controleer je andere apparaat voor een nieuwe."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "De SSO-login pagina is gesloten voordat je klaar was met inloggen. Probeer het opnieuw om door te gaan met importeren."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Dit apparaat is niet goedgekeurd op je andere apparaat. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Te veel onjuiste verificatiecodes. Probeer het opnieuw of gebruik een andere importmethode."
   },
   "keeperEmail": {
     "message": "E-mailadres Keeper"
@@ -18425,7 +18745,7 @@
   "separateDomainsWithComma": {
     "message": "Separate domains with a comma"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Je kunt geen items importeren in Mijn Items die deel uitmaken van meerdere collecties"
   },
   "searchDriversLicense": {
@@ -18788,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Toegang beëindigd door aanvrager"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Toegang ingetrokken"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Toegang ingetrokken door goedkeurder"
   },
   "pamAuditLoadError": {
     "message": "Kan het audittrail niet laden"
@@ -18903,6 +19223,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Goedkeuring ongebruikt verlopen"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Verzoek geweigerd"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Toegang geactiveerd"
   },
@@ -18920,6 +19243,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Toegang tot inloggegeven geweigerd"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Gecontroleerde toegang overgeslagen"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Kluis geëxporteerd"
   },
   "pamAuditKindRuleCreated": {
     "message": "Toegangsregel aangemaakt"
@@ -19081,6 +19410,19 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Iemand anders gebruikt deze inloggegevens",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Je kunt toegang aanvragen, maar het zal deze inloggegevens niet voor je reserveren."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Je kunt de toegang starten zodra ze klaar zijn."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Je kunt de toegang vragen zodra ze klaar zijn."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
   },
@@ -19164,8 +19506,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Toegang tot $DURATION$, directe goedkeuring als je aan de voorwaarden voldoet",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Toegang tot $DURATION$. Als je aan de voorwaarden voldoet, krijg je onmiddellijk goedkeuring.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19430,6 +19772,38 @@
   },
   "pamInboxLoadFailed": {
     "message": "Kon inbox niet laden"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Kan geschiedenis niet laden"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ verzoeken",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 verzoek"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$-$END$ van $TOTAL$ verzoeken",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "Verzoekreden"
@@ -20133,47 +20507,6 @@
   },
   "resetToDefault": {
     "message": "Standaardinstellingen herstellen"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "Inlogverzoeken webbrowser automatisch invullen",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Reageren op basis van HTTP-authenticatieprompts van websites die overeenkomen met dit inlogitem."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Open helpartikel over automatisch invullen van inlogverzoeken van de webbrowser"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites kunnen deze verzoeken doen zonder dat je het door hebt, wat je inloggegevens kan blootleggen.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Om deze instelling te gebruiken, kies een andere overeenkomstdetectie dan \"Standaard\" voor elke website van dit inlogitem."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser inschakelen?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Opnieuw vragen van het hoofdwachtwoord zal uitgeschakeld worden voor dit item. Beide instellingen kunnen niet op hetzelfde moment ingeschakeld zijn."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Hoofdwachtwoord opnieuw vragen"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser zal uitgeschakeld worden voor dit item. Beide instellingen kunnen niet op hetzelfde moment ingeschakeld zijn."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Standaard overeenkomstdetectie gebruiken?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites die de standaard oveenkomstdetectie gebruiken kunnen niet worden gebruikt met inlogverzoeken van de webbrowser. Automatisch invullen van inlogverzoeken zal voor dit item worden uitgeschakeld."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser uitgeschakeld"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Dit item heeft het opnieuw vragen van het hoofdwachtwoord ingeschakeld, dus automatisch invullen voor webbrowser inlogverzoeken is uitgeschakeld. Sla het item op om deze wijziging te behouden."
   },
   "pamRotation": {
     "message": "Rotatie"
@@ -21649,8 +21982,11 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra can sign out active sessions after rotation."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "This system type can't sign out active sessions after rotation."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Beheerde inloggegevens kunnen vervolgens actieve sessies uitloggen na rotatie. Schakel dit alleen in als het script het beëindigen afhandelt."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Beheerde inloggegevens ingesteld om actieve sessies uit te loggen zullen stoppen zodra je opslaat."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Shows once you choose a system type."
@@ -21847,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Verzoek voor verhoogde toegang tot item $ITEM$ is afgewezen door de toegangsregel.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Toegangsregel voor verhoogde toegang gemaakt."
   },
@@ -21871,6 +22216,166 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "cancelAnytime": {
+    "message": "Op elk moment opzeggen",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Uitnodiging opnieuw verzenden",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 uitnodiging verzonden"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ uitnodigingen verzonden",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 uitnodiging niet verzonden"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ uitnodigingen niet verzonden",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ niet verzonden | $SENT$ verzonden",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 lid hersteld"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ leden hersteld",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "Toegang van 1 lid niet hersteld"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "Toegang van $COUNT$ leden niet hersteld",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ niet hersteld | $RESTORED$ hersteld",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Secrets Manager toevoegen",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Privileged Controls toevoegen",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Verwijder uit org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "1 lid bevestigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "$COUNT$ leden bevestigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Verzeker jezelf van de integriteit van je encryptiesleutels, controleer de vingerafdrukzin van iedere gebruiker voor je verder gaat.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Leden bevestigen",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Geen publieke sleutel beschikbaar",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 lid bevestigd"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ leden bevestigd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 lid is niet bevestigd"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ leden niet bevestigd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ niet bevestigd | $CONFIRMED$ bevestigd",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
       }
     }
   }

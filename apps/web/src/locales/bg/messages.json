@@ -651,7 +651,7 @@
   },
   "desktopApp": {
     "message": "Настолно приложение",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Настолно приложение $COUNT$",
@@ -663,6 +663,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Неправилно сдвояване на приложението",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Уеб сайтът е добавен"
   },
@@ -671,9 +675,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Добавяне на уеб сайт или приложение"
-  },
-  "app": {
-    "message": "Приложение"
   },
   "deleteWebsite": {
     "message": "Изтриване на уеб сайт"
@@ -947,6 +948,29 @@
   "folderHintText": {
     "message": "Можете да вложите една папка в друга като въведете името на горната папка, а след това „/“. Пример: Социални/Форуми"
   },
+  "nestFolderUnder": {
+    "message": "Влагане на папката под"
+  },
+  "nestFolderUnderNone": {
+    "message": "Нищо",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ не е позволен знак в име на папка. Премахнете /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "За да вложите папка, изберете в коя да се помести тя в полето за Влагане на папката. Вече няма нужда да добавяте наклонена черта към името."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (изтрита)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "deleteFolderPermanently": {
     "message": "Наистина ли искате да изтриете тази папка окончателно?"
   },
@@ -1080,6 +1104,18 @@
   },
   "resetSearch": {
     "message": "Нулиране на търсенето"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Команд",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Изчистете чрез щракване тук или натискане на клавиша Esc.",
@@ -1803,9 +1839,6 @@
   "me": {
     "message": "Аз"
   },
-  "myItems": {
-    "message": "Моите елементи"
-  },
   "myItemsV2": {
     "message": "Моите елементи"
   },
@@ -1879,6 +1912,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 елемент",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Изчистване на всичко"
@@ -3069,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Въведете правилна парола за файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неправилна парола за файла."
+  },
+  "importPasteContent": {
+    "message": "Поставяне на съдържанието"
+  },
+  "importFileLabel": {
+    "message": "Внасяне на файл"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Изберете изнесения от $VENDOR$ файл или копирайте и поставете съдържанието от файла. То ще бъде анализирано, след което ще видите предварителен преглед преди внасянето.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Вижте подробни инструкции за $NAME$ в нашия",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "помощен уеб сайт"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавете текста, който искате да внесете."
+  },
+  "importFileRequired": {
+    "message": "Изберете файл $TYPES$ за качване.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Този файлов тип не се поддържа. Изберете файл от тип $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данните са форматирани неправилно. Копирайте и поставете данните от файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файлът е форматиран неправилно. Проверете файла и опитайте отново."
+  },
+  "importFileEmpty": {
+    "message": "Файлът за внасяне е празен"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключът за шифроване не съвпада с ключа използван при изнасянето."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Внасянето на шифровани файлове в момента не се поддържа."
+  },
+  "importTooMuchData": {
+    "message": "Този файл има съдържа твърде много елементи за внасяне наведнъж. Разделете го на по-малки файлове и опитайте отново."
+  },
+  "noSourcesMatch": {
+    "message": "Няма източници отговарящи на „$VALUE$“",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многостъпковото удостоверяване е отменено."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Многостъпковото удостоверяване беше неуспешно."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Няма намерени данни от LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неправилно потребителско име или парола."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Каченият файл е защитен с парола. Въведете паролата, за да продължите."
   },
@@ -3488,6 +3622,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Внасянето е успешно"
+  },
+  "importConfirmationBody": {
+    "message": "Внесохте успешно $AMOUNT$ елемента в Битуорден.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Внесохте успешно 1 елемент в Битуорден."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Съвет:"
+  },
+  "importDeleteFileTip": {
+    "message": "Не забравяйте да изтриете $FILENAME$. Файлът съдържа чувствителни данни и може да не е шифрован.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Не забравяйте да изтриете файла за внасяне. Той съдържа чувствителни данни и може да не е шифрован."
+  },
+  "importingTitle": {
+    "message": "Внасяне"
+  },
+  "importingDescription": {
+    "message": "Този процес може да отнеме няколко минути."
   },
   "dataExportSuccess": {
     "message": "Данните са изнесени успешно"
@@ -4991,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Вече ползвате платен абонамент."
   },
+  "upgradedToPremium": {
+    "message": "Надградено до Платения план"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Платеният абонамент идва с допълнителни преимущества."
   },
@@ -5718,15 +5891,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Благодарим Ви, че се регистрирахте в Битуорден и избрахте плана $PLAN$!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Благодарим Ви, че се регистрирахте в Управителя на пароли на Битуорден и избрахте плана $PLAN$!",
     "placeholders": {
@@ -5735,22 +5899,6 @@
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "След като Вашият $TRIAL_LENGTH$-дневен безплатен пробен период на плана $PLAN$ изтече, той ще бъде превърнат в платен абонамент след $TRIAL_LENGTH$ дни.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Изпратихме Ви е-писмо за потвърждение до е-пощата на екипа Ви, на адрес: "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Вашият пробен период включва Разширеното управление."
@@ -5797,6 +5945,12 @@
   },
   "organizationReadyToGo": {
     "message": "Новата организация е готова!"
+  },
+  "trialStarted": {
+    "message": "Пробният период започна"
+  },
+  "trialActive": {
+    "message": "Вашият безплатен пробен период вече е активен."
   },
   "organizationUpgraded": {
     "message": "Организацията е обновена."
@@ -5854,6 +6008,15 @@
   },
   "addGroup": {
     "message": "Добавяне на група"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Добавете групи, за да ползвате този филтър."
+  },
+  "addCollectionsToUseThisFilter": {
+    "message": "Добавете колекции, за да ползвате този филтър."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Добавете споделени папки, за да ползвате този филтър."
   },
   "editGroup": {
     "message": "Редактиране на група"
@@ -5980,6 +6143,9 @@
   },
   "editMember": {
     "message": "Редактиране на члена"
+  },
+  "viewMember": {
+    "message": "Преглед на потребителя"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Поле в раздела „$TAB$“ има нужда от внимание.",
@@ -6724,6 +6890,15 @@
   },
   "createdCollectionId": {
     "message": "Колекция № $ID$ е създадена.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
+  "addedSharedFolderId": {
+    "message": "Добавена е споделена папка $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -8240,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "За да завършите приемането на тази покана, впишете се с главната си парола."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Не можете да се впишете чрез еднократно удостоверяване, докато не приемете поканата да се присъедините към $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Проверете е-пощата си, за да завършите присъединяването към $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8249,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Проверете е-пощата си, за да завършите присъединяването към $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Вписването не може да бъде завършено"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Трябва да получите покана за $ORGANIZATION_NAME$, за да може да се присъедините и да виждате трезора на организацията в Битуорден. Свържете се с администратора си за помощ.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8374,6 +8552,37 @@
   "good": {
     "message": "Добра",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Преизползвана",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Разобличена",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Промяна на паролата"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Паролата е открита в изтичане на данни.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Паролата е твърде кратка или проста.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Паролата се използва за няколко записа за вписване.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "В риск",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Вашата организация Ви е помолила да смените тази парола.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Слаба",
@@ -8964,6 +9173,10 @@
     "message": "Наистина ли искате да изтриете завинаги това Изпращане?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Наистина ли искате да изтриете това Изпращане?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Дата на изтриване"
   },
@@ -9132,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Добавяне на извънредни контакти"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Добавете доверен човек"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Определете доверен човек, който да може да получи достъп до трезора Ви при спешен случай, когато не можете да влезете."
   },
   "designatedEmergencyContacts": {
     "message": "Указан като извънреден контакт"
@@ -9538,6 +9757,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Включване на автоматичното попълване чрез настолното приложение по подразбиране за всички членове. Можете да зададете клавишна комбинация и да изберете дали членовете да трябва да потвърдят преди попълването. Тази функционалност е в състояние на бета-версия."
+  },
+  "keyboardShortcut": {
+    "message": "Клавишна комбинация"
+  },
+  "appAutofillShortcut": {
+    "message": "Клавишна комбинация за авт. попълване в приложение"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Членовете могат да променят тази клавишна комбинация по всяко време."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Използвайте стандартната клавишна комбинация на Битуорден: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Въведете своя собствена клавишна комбинация."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Използвайте Ctrl, Alt или Win и поне 1 буква."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Винаги да се пита преди попълване"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Когато се използва клавишната комбинация за настолното приложение, винаги да се изисква потвърждение от членовете."
+  },
+  "invalidShortcut": {
+    "message": "Неправилна комбинация"
   },
   "disableSend": {
     "message": "Без изпращане"
@@ -12785,6 +13037,18 @@
   "needsConfirmation": {
     "message": "Изисква потвърждение"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ членове имат нужда от потвърждение",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 член има нужда от потвърждение"
+  },
   "memberRole": {
     "message": "Роля на члена"
   },
@@ -13043,7 +13307,7 @@
     "message": "Автоматично подновяване на пароли"
   },
   "privilegedControlsFeatureAuditLog": {
-    "message": "Compliance-ready audit logs"
+    "message": "Журнали за одит, съобразени с изискванията за съответствие"
   },
   "privilegedControlsFeatureGovernanceDashboard": {
     "message": "Табло за управление"
@@ -13656,8 +13920,33 @@
   "recoverAccount": {
     "message": "Възстановяване на профила"
   },
+  "recover": {
+    "message": "Възстановяване",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Възстановяване на акаунта за $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Няма действия за $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Когато нулирате паролата или двустепенното удостоверяване за този член, той ще бъде известен за промяната и ще бъде отписан."
+  },
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Възстановяването на акаунта премахва потребителя от другите му организации, освен от онези, на които е единствен собственик."
   },
   "accountRecoveryPolicyDescV2": {
     "message": "Възстановявайте акаунти, когато главната парола, двустепенното удостоверяване или доверените устройства са забравени или изгубени."
@@ -14347,9 +14636,6 @@
   },
   "confirmationDetails": {
     "message": "Подробности за потвърждението"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Благодарим Ви, че се регистрирахте в Управителя на пароли на Битуорден!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Изпратихме Ви е-писмо за потвърждение до е-пощата Ви, на адрес: "
@@ -16438,14 +16724,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Недоверени шифроващи ключове"
   },
-  "atRiskPassword": {
-    "message": "Парола в риск"
-  },
   "vulnerablePassword": {
     "message": "Уязвима парола."
-  },
-  "changeNow": {
-    "message": "Промяна сега"
   },
   "removeUnlockWithPinPolicyTitle": {
     "message": "Премахване на отключването чрез ПИН"
@@ -16485,6 +16765,12 @@
   "archiveVerb": {
     "message": "Архивиране",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Изваждане от архива"
@@ -16570,9 +16856,16 @@
     "message": "Изпращайте чувствителна информация сигурно",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "Нямате никакви Изпращания",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Споделяйте сигурно файлове и данни с всекиго, през всяка система. Информацията Ви ще бъде защитена с шифроване от край до край, а видимостта ѝ ще бъде ограничена.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Споделяйте текстове или файлове сигурно с всеки. Вашата информация ще бъде шифрована от край до край."
   },
   "generatorNudgeTitle": {
     "message": "Създавайте пароли бързо"
@@ -17387,8 +17680,8 @@
   "howToManageMyVault": {
     "message": "Как да управлявам трезора си?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Прехвърляне на елементи към $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Прехвърлете елементите си към $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17689,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ изисква всички данни да бъдат притежание на организацията, с цел сигурност и съгласуваност.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ вече изисква всички елементи на членовете да бъдат притежание на организацията. Личните Ви елементи ще бъдат преместени в папка с име „Моите елементи“, която само Вие ще можете да виждате.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Натиснете бутона за приемане, за да прехвърлите собствеността на данните си."
   },
   "openTransferItemsHelpArticle": {
     "message": "Отваряне на помощната информация относно прехвърлянето на данни"
@@ -17913,11 +18203,11 @@
   "onePasswordCheckCredentials": {
     "message": "Възникна грешка. Проверете въведените данни и опитайте отново."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Поддържа се само вписване с парола."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Поддържа се само вписване с парола. Опитайте отново или използвайте друг начин за внасяне."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Този акаунт от 1Password използва метод на вписване, който не се поддържа. Опитайте отново или използвайте друг начин за внасяне."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Въведете правилен адрес на е-поща или използвайте друг начин за внасяне."
@@ -17936,6 +18226,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Въведете правилен адрес за вписване."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Може да намерите това в своя Комплект за спешни случаи в 1Password."
   },
   "secretKeyIsRequired": {
     "message": "Секретният ключ е задължителен."
@@ -17958,6 +18251,9 @@
   "onePasswordEmailHint": {
     "message": "Въведете е-пощата, която използвате за вписване в 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Въведете е-пощата, която използвате за вписване в 1Password. Поддържа се само вписване с парола."
+  },
   "secretKey": {
     "message": "Таен ключ"
   },
@@ -17966,6 +18262,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Акаунтът Ви е защитен с таен ключ и парола. Трябва да въведете и двете, за да продължите."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Вписване с еднократно удостоверяване"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Превключете към страницата за еднократно удостоверяване, за да завършите внасянето в Битуорден."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Прехвърляне на ключа за шифроване"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Впишете се в 1Password и идете в чакащите вписвания, за да одобрите тази заявка."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Кодът не сработи. Проверете другото си устройство за нов."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Страницата за еднократно удостоверяване беше затворена преди да завършите вписването си. Опитайте отново, за да продължите внасянето."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Това устройство не беше одобрено на другото Ви устройство. Опитайте отново или използвайте друг начин за внасяне."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Твърде много неуспешни кодове за потвърждение. Опитайте отново или използвайте друг начин за внасяне."
   },
   "keeperEmail": {
     "message": "Е-поща за Keeper"
@@ -18425,7 +18745,7 @@
   "separateDomainsWithComma": {
     "message": "Разделете домейните със запетая"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Не можете да внесете елементи, които са част от множество колекции, в „Моите елементи“"
   },
   "searchDriversLicense": {
@@ -18788,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Достъпът е приключил по желание на заявителя"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Достъпът е отнет"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Достъпът е отнет от одобряващия"
   },
   "pamAuditLoadError": {
     "message": "Журналът за проследяване не може да бъде зареден"
@@ -18903,6 +19223,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Одобрението е изтекло без да бъде използвано"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Заявката е отказана"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Достъпът е активиран"
   },
@@ -18920,6 +19243,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Достъпът до удостоверителните данни е отказан"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Контролираният достъп е заобиколен"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Трезорът е изнесен"
   },
   "pamAuditKindRuleCreated": {
     "message": "Правилото за достъп е създадено"
@@ -19081,6 +19410,19 @@
   "pamUnavailableBannerBody": {
     "message": "Правилото за достъп до тези удостоверителни данни не разрешава заявки от текущата Ви мрежа, или в този момент."
   },
+  "pamSlotTakenHeading": {
+    "message": "Някой друг използва тези удостоверителни данни",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Можете да помолите за достъп, но това няма да запази тези удостоверителни данни за Вас."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Може да започнете достъпа си след като текущият ползвател приключи."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Може да помолите за достъп след като текущият ползвател приключи."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Готово за ползване"
   },
@@ -19164,8 +19506,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Време на достъп до $DURATION$, моментално одобрение ако отговаряте на условията",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Достъп за до $DURATION$. Ако изпълнявате условията, ще получите одобрение веднага.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19430,6 +19772,38 @@
   },
   "pamInboxLoadFailed": {
     "message": "Входящата кутия не може да бъде заредена"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Историята не можа да се зареди"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ заявки",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 заявка"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ от $TOTAL$ заявки",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "Причина в заявката"
@@ -20133,47 +20507,6 @@
   },
   "resetToDefault": {
     "message": "Връщане на настройките по подразбиране"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "Автоматично попълване на заявки за вписване към браузъра",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Отговаряне на базови искания за удостоверяване по HTTP от уеб сайтове, които съвпадат с този елемент за вписване."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Отворете помощната статия за автоматичното попълване на заявки за вписване към браузъра"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Уеб сайтовете могат да изпратят тези заявки без Ваше знание, което може да разкрие данните Ви.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "За да използвате тази настройка, изберете начин за откриване на съвпадения, който е различен от стандартния, за всеки уеб сайт в този елемент за вписване."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Включване на автоматичното попълване за заявки към браузъра?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Повторното искане за главна парола ще бъде изключено за този елемент. Двете настройки не могат да бъдат включени едновременно."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Включване на повторното запитване за главната парола?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Автоматичното попълване на заявки за вписване към браузъра ще бъде изключено за този елемент. Двете настройки не могат да бъдат включени едновременно."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Използване на стандартното откриване на съвпадения?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Уеб сайтовете, които използват стандартното откриване на съвпадения, не могат да бъдат ползвани при заявки за вписване към браузъра. Автоматичното попълване на заявки за вписване към браузъра ще бъде изключено за този елемент."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Автоматичното попълване на заявки за вписване към браузъра е изключено"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Повторното запитване за главната парола е включено за този елемент, така че автоматичното попълване на заявки за вписване към браузъра е изключено. Запазете елемента, за да се приложи тази промяна."
   },
   "pamRotation": {
     "message": "Подновяване"
@@ -21649,8 +21982,11 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra може да отписва активните сесии след подновяване."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "Този вид система не може да отписва активните сесии след подновяване."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Управляваните удостоверителни данни могат и да отпишат активните сесии след подновяването. Включете това само ако скриптът изпълнява операцията за прекратяване."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Управляваните удостоверителни данни, които са настроени да отписват активните сесии ще спрат щом запазите."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Показва се след като изберете вида на системата."
@@ -21847,6 +22183,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Заявката за привилегирован достъп до елемента $ITEM$ беше отказана заради правилото си за достъп.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Създадено е правило за привилегирован достъп."
   },
@@ -21871,6 +22216,166 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "cancelAnytime": {
+    "message": "Можете да се откажете по всяко време",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
       }
     }
   }

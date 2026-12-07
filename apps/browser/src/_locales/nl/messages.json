@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Thuis, op werk of onderweg. Bitwarden beveiligt makkelijk al je wachtwoorden, passkeys en gevoelige informatie",
+  "extDescV2": {
+    "message": "Overal veilig opslaan, delen en automatisch invullen van wachtwoord en passkeys.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -344,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "Help anderen met beslissen of Bitwarden iets voor hen is. Bezoek de app store voor extensies en laat een beoordeling achter."
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Je kunt je hoofdwachtwoord wijzigen in de Bitwarden webapp."
-  },
   "fingerprintPhrase": {
     "message": "Vingerafdrukzin",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -438,6 +435,29 @@
   },
   "folderHintText": {
     "message": "Je kunt een map onderbrengen door het toevoegen van de naam van de bovenliggende map gevolgd door een \"/\". Voorbeeld: Social/Forums"
+  },
+  "nestFolderUnder": {
+    "message": "Nest gedeelde map onder"
+  },
+  "nestFolderUnderNone": {
+    "message": "Geen",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is niet toegestaan in mapnamen. Verwijder de /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Om een map te negeren, kies de bovenliggende map onder veld. Je hoeft niet langer een schuine streep toe te voegen aan de naam."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (verwijderd)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "noFoldersAdded": {
     "message": "Geen mappen toegevoegd"
@@ -683,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Zoekopdracht resetten"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Klik hier om te wissen of druk op Esc.",
@@ -1515,17 +1547,6 @@
   "honorDataBitwardenAutofillAttributeHint": {
     "message": "Gebruik alle span-elementen die een website met het `data-bwautofill` attribuut markeert."
   },
-  "enableBasicAuthResponseLabel": {
-    "message": "Inlogverzoeken webbrowser automatisch invullen",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "Reageer op basis HTTP-authenticatieverzoeken als een inlogitem in je kluis overeenkomt met de website."
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "Websites kunnen deze verzoeken doen zonder dat je het door hebt, wat je inloggegevens kan blootleggen.",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
-  },
   "enableContextMenuItem": {
     "message": "Contextmenu-opties weergeven"
   },
@@ -2297,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Suggesties voor automatisch invullen op formuliervelden weergeven"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggesties op ingevoerde veldwaarden"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Hoe beschermt Bitwarden je gegevens tegen phishing?"
@@ -3200,6 +3224,30 @@
     "message": "Goed",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
+  "exposed": {
+    "message": "Gelekt",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Gelekte wachtwoord in gegevenslek.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Wachtwoord is te kort of eenvoudig.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Wachtwoord hergebruikt voor verschillende logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Risicovol",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Je organisatie heeft je gevraagd dit wachtwoord te wijzigen.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
   "weak": {
     "message": "Zwak",
     "description": "ex. A weak password. Scale: Weak -> Good -> Strong"
@@ -3818,6 +3866,33 @@
   },
   "sendTypeFile": {
     "message": "Bestand"
+  },
+  "item": {
+    "message": "Item"
+  },
+  "sendsCount": {
+    "message": "$COUNT$ Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "oneSendCount": {
+    "message": "1 Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Je hebt geen Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Tekst of bestanden veilig delenmet anderen. Je informatie zal end-to-end versleuteld worden."
+  },
+  "pendingDeletion": {
+    "message": "Wordt verwijderd"
   },
   "allSends": {
     "message": "Alle Sends",
@@ -5175,6 +5250,10 @@
     "message": "Nieuw item",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Alle items tonen",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Nieuwe kluisitem toevoegen",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5236,6 +5315,77 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Importeren gelukt"
+  },
+  "importConfirmationBody": {
+    "message": "Je hebt $AMOUNT$ items met succes geïmporteerd in Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Je hebt 1item met succes geïmporteerd in Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Vergeet niet $FILENAME$ te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Vergeet je importbestand niet te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld."
+  },
+  "importingTitle": {
+    "message": "Importeren"
+  },
+  "importingDescription": {
+    "message": "Dit proces kan enkele minuten duren."
+  },
+  "importingItemsTitle": {
+    "message": "$COUNT$ items importeren!",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importingItemsTitleSingular": {
+    "message": "1 item importeren!"
+  },
+  "openingExtensionSubtitle": {
+    "message": "Browserextensie openen"
+  },
+  "openedExtensionTitle": {
+    "message": "Browserextensie geopend"
+  },
+  "somethingWentWrong": {
+    "message": "Er ging iets mis..."
+  },
+  "openingExtensionError": {
+    "message": "We konden de Bitwarden-browserextensie niet openen. Klik op de knop om deze nu te openen."
+  },
+  "openExtension": {
+    "message": "Extensie openen"
+  },
+  "openingExtensionToolbarErrorPart1": {
+    "message": "We konden de Bitwarden-browserextensie niet openen. Open het Bitwarden-pictogram ",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
+  },
+  "openingExtensionToolbarErrorPart2": {
+    "message": "vanaf de werkbalk.",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
     "message": "Opnieuw proberen"
@@ -5862,6 +6012,103 @@
   "filePasswordInvalid": {
     "message": "Voer een geldig bestandswachtwoord in."
   },
+  "filePasswordInvalidV2": {
+    "message": "Ongeldig bestandswachtwoord."
+  },
+  "importPasteContent": {
+    "message": "Inhoud plakken"
+  },
+  "importFileLabel": {
+    "message": "Bestand importeren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecteer het exportbestand van $VENDOR$ of kopieer en plak de bestandsinhoud. We parsen het en laten een voorbeeld zien voordat we importeren.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Zie gedetailleerde $NAME$-instructies in onze",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "helpsite"
+  },
+  "importPasteContentRequired": {
+    "message": "Voeg de tekst toe die je wilt importeren."
+  },
+  "importFileRequired": {
+    "message": "Selecteer een $TYPES$-bestand om te uploaden.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dit bestandstype wordt niet ondersteund. Selecteer een $TYPES$-bestand.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is onjuist geformatteerd. Kopieer en plak de bestandsgegevens."
+  },
+  "importFileStructureInvalid": {
+    "message": "Bestand verkeerd geformatteerd. Controleer je bestand en probeer het opnieuw."
+  },
+  "importFileEmpty": {
+    "message": "Importbestand is leeg"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryptiesleutel komt niet overeen met de sleutel die werd gebruikt om te exporteren."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Het importeren van versleutelde bestanden wordt momenteel niet ondersteund."
+  },
+  "importTooMuchData": {
+    "message": "Dit bestand heeft te veel items tegelijk te importeren. Splits het in kleinere bestanden en probeer het opnieuw."
+  },
+  "noSourcesMatch": {
+    "message": "Geen bronnen komen overeen met \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor-authenticatie geannuleerd."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor-authenticatie mislukt."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Geen LastPass-gegevens gevonden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Verkeerde gebruikersnaam of wachtwoord."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Het geüploade bestand is met een wachtwoord beveiligd. Voer het wachtwoord in om door te gaan."
   },
@@ -6159,11 +6406,11 @@
   "onePasswordCheckCredentials": {
     "message": "Er is een fout opgetreden. Controleer je inloggegevens en probeer het opnieuw."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Alleen inloggen met wachtwoord wordt ondersteund."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Alleen inloggen met wachtwoord wordt ondersteund. Probeer opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Dit 1Password-account gebruikt een aanmeldmethode die niet wordt ondersteund. Probeer het opnieuw of gebruik een andere importmethode."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Voer een geldig e-mailadres in of gebruik een andere importmethode."
@@ -6182,6 +6429,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Vul een geldig inlogadres in."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Vind dit in je 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Geheime sleutel is vereist."
@@ -6204,6 +6454,9 @@
   "onePasswordEmailHint": {
     "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password. Alleen inloggen met het wachtwoord wordt ondersteund."
+  },
   "secretKey": {
     "message": "Geheime sleutel"
   },
@@ -6212,6 +6465,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Je account is beveiligd met een geheime sleutel en wachtwoord. Je moet beide invoeren om door te gaan."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Inloggen met SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Ga naar de SSO-inlogpagina om het importeren in Bitwarden te voltooien."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Overdracht encryptiesleutel"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in bij 1Password en navigeer naar inlogverzoeken om dit verzoek te verifiëren."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Deze code werkte niet. Controleer je andere apparaat voor een nieuwe."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "De SSO-login pagina is gesloten voordat je klaar was met inloggen. Probeer het opnieuw om door te gaan met importeren."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Dit apparaat is niet goedgekeurd op je andere apparaat. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Te veel onjuiste verificatiecodes. Probeer het opnieuw of gebruik een andere importmethode."
   },
   "keeperEmail": {
     "message": "E-mailadres Keeper"
@@ -6731,9 +7008,6 @@
   "copyAddress": {
     "message": "Adres kopiëren"
   },
-  "myItems": {
-    "message": "Mijn items"
-  },
   "myItemsV2": {
     "message": "Mijn items"
   },
@@ -7080,7 +7354,7 @@
   },
   "desktopApp": {
     "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Desktop app $COUNT$",
@@ -7092,6 +7366,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Ongeldige app-pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Website toegevoegd"
   },
@@ -7100,9 +7378,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Add website or app"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Website verwijderen"
@@ -7783,9 +8058,6 @@
   "vulnerablePassword": {
     "message": "Kwetsbaar wachtwoord."
   },
-  "changeNow": {
-    "message": "Nu wijzigen"
-  },
   "settingsVaultOptions": {
     "message": "Kluis-instellingen"
   },
@@ -8190,8 +8462,8 @@
   "howToManageMyVault": {
     "message": "Hoe beheer ik mijn kluis?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Items overdragen aan $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Je items overdragen aan $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8199,17 +8471,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ vereist dat alle items eigendom zijn van de organisatie voor veiligheid en regelgeving.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ vereist nu dat alle leden-items eigendom zijn van de organisatie. Je persoonlijke items zullen worden verplaatst naar een map met de naam Mijn items die alleen jij kunt zien.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klik op accepteren voor het overdragen van het eigendom van je items."
   },
   "openTransferItemsHelpArticle": {
     "message": "Help-artikel openen over de overdracht van items"
@@ -8470,7 +8739,7 @@
     "message": "Deze Send vervalt automatisch op de ingestelde verwijderingsdatum",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Je kunt geen items importeren in Mijn Items die deel uitmaken van meerdere collecties"
   },
   "cannotSaveItemNoConfirmedOrgs": {
@@ -8852,46 +9121,48 @@
   "resetToDefault": {
     "message": "Standaardinstellingen herstellen"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Inlogverzoeken webbrowser automatisch invullen",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "fillLoginPopUpPromptsLabel": {
+    "message": "Browser pop-upverzoeken voor inloggen invullen",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Reageren op basis van HTTP-authenticatieprompts van websites die overeenkomen met dit inlogitem."
+  "fillLoginPopUpPromptsTitle": {
+    "message": "Pop-upverzoeken invullen",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Open helpartikel over automatisch invullen van inlogverzoeken van de webbrowser"
+  "fillLoginPopUpPromptsWarning": {
+    "message": "Wanneer deze instelling is ingeschakeld, kan de browser na de eerste invulling je inloggegevens zonder te vragen opnieuw gebruiken.",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites kunnen deze verzoeken doen zonder dat je het door hebt, wat je inloggegevens kan blootleggen.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "Leer meer over het invullen van pop-upverzoeken (opent in een nieuw tabblad)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Om deze instelling te gebruiken, kies een andere overeenkomstdetectie dan \"Standaard\" voor elke website van dit inlogitem."
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "Inloggen op $ORIGIN$",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser inschakelen?"
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "Kies een login voor $ORIGIN$",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Opnieuw vragen van het hoofdwachtwoord zal uitgeschakeld worden voor dit item. Beide instellingen kunnen niet op hetzelfde moment ingeschakeld zijn."
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "Webbrowser gebruiken",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Hoofdwachtwoord opnieuw vragen"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser zal uitgeschakeld worden voor dit item. Beide instellingen kunnen niet op hetzelfde moment ingeschakeld zijn."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Standaard overeenkomstdetectie gebruiken?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites die de standaard oveenkomstdetectie gebruiken kunnen niet worden gebruikt met inlogverzoeken van de webbrowser. Automatisch invullen van inlogverzoeken zal voor dit item worden uitgeschakeld."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Automatisch invullen voor inlogverzoeken webbrowser uitgeschakeld"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Dit item heeft het opnieuw vragen van het hoofdwachtwoord ingeschakeld, dus automatisch invullen voor webbrowser inlogverzoeken is uitgeschakeld. Sla het item op om deze wijziging te behouden."
+  "vaultItem": {
+    "message": "Kluis-items"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "The approved access window has not started yet."
@@ -8903,25 +9174,25 @@
     "message": "This request has not been approved yet."
   },
   "pamStartLeaseErrorNoLongerActivatable": {
-    "message": "This request can no longer be activated."
+    "message": "Dit verzoek kan niet langer worden geactiveerd."
   },
   "pamStartLeaseErrorAlreadyUsed": {
-    "message": "This request's access has already been used and is no longer active."
+    "message": "De toegang van deze aanvraag is al gebruikt en is niet langer actief."
   },
   "pamStartLeaseErrorSingleActiveAccess": {
     "message": "Only 1 user can have active access to this item at a time. Try again once the current access ends."
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
-    "message": "Access to this item is not permitted from your current network."
+    "message": "Toegang tot dit item is niet toegestaan vanuit je huidige netwerk."
   },
   "pamStartLeaseErrorTimeNotPermitted": {
-    "message": "Access to this item is not permitted at this time."
+    "message": "Toegang tot dit item is op dit moment niet toegestaan."
   },
   "pamStartLeaseErrorNotPermitted": {
-    "message": "Access to this item is not permitted right now."
+    "message": "Toegang tot dit item is nu niet toegestaan."
   },
   "requestAccessModalAlreadyApproved": {
-    "message": "You already have an approved request for this item."
+    "message": "Je hebt al een goedgekeurd verzoek voor dit item."
   },
   "requestAccessModalAlreadyPending": {
     "message": "You already have a pending request for this item."
@@ -8991,7 +9262,7 @@
     "message": "Your access ended before it could be extended. The request is in your history."
   },
   "pamAccessBadgePrivileged": {
-    "message": "Privileged"
+    "message": "Geprivilegieerd"
   },
   "pamAccessBadgePending": {
     "message": "Pending approval"
@@ -9003,7 +9274,7 @@
     "message": "Ready to use"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "$DURATION$ over",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9012,7 +9283,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Eindigt binnenkort • $DURATION$ over",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9021,7 +9292,7 @@
     }
   },
   "pamAccessBadgeEnded": {
-    "message": "Session ended"
+    "message": "Sessie beëindigd"
   },
   "pamActiveLeaseBannerTitleV2": {
     "message": "Access active • $DURATION$ left",
@@ -9067,15 +9338,15 @@
     "message": "Request to use"
   },
   "pamUnavailableToRequest": {
-    "message": "Unavailable to request",
+    "message": "Niet beschikbaar voor aanvraag",
     "description": "Subtitle of a vault row for a privileged item that cannot be requested right now, for example because another member holds it."
   },
   "pamExtendAccessMenuItem": {
-    "message": "Extend access",
+    "message": "Toegang verlengen",
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1m left",
+    "message": "< 1 m resterend",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
@@ -9098,6 +9369,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Iemand anders gebruikt deze inloggegevens",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Je kunt toegang aanvragen, maar het zal deze inloggegevens niet voor je reserveren."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Je kunt de toegang starten zodra ze klaar zijn."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Je kunt de toegang vragen zodra ze klaar zijn."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
@@ -9155,8 +9439,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Access up to $DURATION$, instant approval if you meet the conditions",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Toegang tot $DURATION$. Als je aan de voorwaarden voldoet, krijg je onmiddellijk goedkeuring.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9183,22 +9467,22 @@
     "message": "Cancel request"
   },
   "pamKeepRequest": {
-    "message": "Keep request"
+    "message": "Aanvraag bewaren"
   },
   "pamCancelRequestTitle": {
-    "message": "Cancel access request"
+    "message": "Toegangsverzoek annuleren"
   },
   "pamCancelRequestPendingConfirm": {
-    "message": "This withdraws your request before an approver has decided on it. You can submit a new request at any time."
+    "message": "Dit trekt je aanvraag in voordat een goedkeurder er een besluit over heeft genomen. Je kunt op elk gewenst moment een nieuwe aanvraag indienen."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "This gives up access that has already been approved. You can submit a new request, but it will need to be approved again."
+    "message": "Dit geeft reeds goedgekeurde toegang op. Je kunt een nieuw verzoek indienen, maar het zal opnieuw moeten worden goedgekeurd."
   },
   "pamCancelRequestCanceledToast": {
     "message": "Request canceled"
   },
   "pendingStateCancelError": {
-    "message": "Couldn't cancel the request."
+    "message": "Kon aanvraag niet annuleren."
   },
   "requestAccessModalSubmitV2": {
     "message": "Send request"
@@ -9309,12 +9593,27 @@
     "message": "Could not request access. Try again."
   },
   "requestAccessModalAlreadyActive": {
-    "message": "You already have active access to this item."
+    "message": "Je hebt al actieve toegang tot dit item."
   },
   "requestAccessModalApprovedSuccessV2": {
     "message": "Access approved. Select Start access to begin."
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
+  },
+  "cancelAnytime": {
+    "message": "Op elk moment opzeggen",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Veilig afrekenen via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "Niet nu",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "maand"
   }
 }

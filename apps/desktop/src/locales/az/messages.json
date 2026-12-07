@@ -94,10 +94,10 @@
     "message": "Səyahət sənədi"
   },
   "folderSubtitle": {
-    "message": "Elementlərinizi təşkil edin"
+    "message": "Elementlərinizi düzənləyin"
   },
   "collectionSubtitle": {
-    "message": "Paylaşılan elementləri təşkil edin"
+    "message": "Paylaşılan elementləri düzənlə"
   },
   "typeDriversLicense": {
     "message": "Sür. vəsiqəsi"
@@ -122,6 +122,18 @@
   },
   "resetSearch": {
     "message": "Axtarışı sıfırla"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Bura klikləyərək və ya Esc-ə basaraq təmizlə.",
@@ -972,11 +984,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "message": "Masaüstü tətbiqi",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Masaüstü tətbiqi $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -984,6 +996,10 @@
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Keçərsiz tətbiq cütləşdirməsi",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
     "message": "Veb-sayt əlavə edildi"
@@ -993,9 +1009,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Veb-sayt və ya tətbiq əlavə et"
-  },
-  "app": {
-    "message": "Tətbiq"
   },
   "deleteWebsite": {
     "message": "Veb-saytı sil"
@@ -1821,7 +1834,7 @@
     "message": "İki addımlı giriş üsulunu seçin"
   },
   "selfHostedEnvironment": {
-    "message": "Self-hosted mühit"
+    "message": "Self-hosted ortam"
   },
   "selfHostedBaseUrlHint": {
     "message": "Öz-özünə sahiblik edən Bitwarden quraşdırmasının təməl URL-sini müəyyənləşdirin. Nümunə: https://bitwarden.company.com"
@@ -1830,13 +1843,13 @@
     "message": "Qabaqcıl konfiqurasiya üçün hər xidmətin təməl URL-sini müstəqil olaraq qeyd edə bilərsiniz."
   },
   "selfHostedEnvFormInvalid": {
-    "message": "Təməl server URL-sini və ya ən azı bir özəl mühiti əlavə etməlisiniz."
+    "message": "Təməl server URL-sini və ya ən azı bir özəl ortamı əlavə etməlisiniz."
   },
   "selfHostedEnvMustUseHttps": {
     "message": "URL-lər, HTTPS istifadə etməlidir."
   },
   "customEnvironment": {
-    "message": "Özəl mühit"
+    "message": "Özəl ortam"
   },
   "baseUrl": {
     "message": "Server URL-si"
@@ -1870,7 +1883,7 @@
     "message": "Send server URL-si"
   },
   "environmentSaved": {
-    "message": "Mühit URL-ləri saxlanıldı."
+    "message": "Ortam URL-ləri saxlanıldı"
   },
   "ok": {
     "message": "Oldu"
@@ -2001,17 +2014,8 @@
   "syncNow": {
     "message": "İndi sinxr."
   },
-  "changeMasterPass": {
-    "message": "Ana parolu dəyişdir"
-  },
   "changeMasterPassword": {
     "message": "Ana parolu dəyişdir"
-  },
-  "continueToWebApp": {
-    "message": "Veb tətbiqlə davam edilsin?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Ana parolunuzu Bitwarden veb tətbiqində dəyişdirə bilərsiniz."
   },
   "fingerprintPhrase": {
     "message": "Barmaq izi ifadəsi",
@@ -2436,7 +2440,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 element",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -3379,6 +3383,10 @@
   },
   "custom": {
     "message": "Özəl"
+  },
+  "deleteSend": {
+    "message": "\"Send\"i sil",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
     "message": "Bu \"Send\"i silmək istədiyinizə əminsiniz?",
@@ -4621,6 +4629,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Daxilə köçürmə uğurludur"
+  },
+  "importConfirmationBody": {
+    "message": "$AMOUNT$ elementi uğurla Bitwarden-ə köçürdünüz.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "1 elementi uğurla Bitwarden-ə köçürdünüz."
+  },
+  "importConfirmationTipLabel": {
+    "message": "İpucu:"
+  },
+  "importDeleteFileTip": {
+    "message": "$FILENAME$ faylını silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Daxilə köçürmə faylınızı silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər."
+  },
+  "importingTitle": {
+    "message": "Daxilə köçürülür"
+  },
+  "importingDescription": {
+    "message": "Bu proses bir neçə dəqiqə çəkə bilər."
+  },
   "total": {
     "message": "Cəmi"
   },
@@ -5414,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Yararlı bir fayl parolu daxil edin."
   },
+  "filePasswordInvalidV2": {
+    "message": "Keçərsiz fayl parolu."
+  },
+  "importPasteContent": {
+    "message": "Məzmunu yapışdır"
+  },
+  "importFileLabel": {
+    "message": "Faylı daxilə köçür"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "$VENDOR$ mənbəsindən xaricə köçürüləcək faylı seçin və ya fayl məzmununu kopyalayıb yapışdırın. Biz faylı təhlil edəcəyik və daxilə köçürməzdən əvvəl sizə önizləməsini göstərəcəyik.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ayrıntılı $NAME$ təlimatlarımıza kömək saytımızda",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "baxın"
+  },
+  "importPasteContentRequired": {
+    "message": "Daxilə köçürmək istədiyiniz mətni əlavə edin."
+  },
+  "importFileRequired": {
+    "message": "Yükləmək istədiyiniz $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Bu fayl növü dəstəklənmir. $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Veri yanlış formatlanıb. Fayl verisini kopyalayıb yapışdırın."
+  },
+  "importFileStructureInvalid": {
+    "message": "Fayl yanlış formatlanıb. Faylınızı yoxlayıb yenidən sınayın."
+  },
+  "importFileEmpty": {
+    "message": "Daxilə köçürmə faylı boşdur"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Şifrləmə açarı, xaricə köçürmək üçün istifadə edilən açarla uyuşmur."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Şifrlənmiş faylların daxilə köçürülməsi hazırda dəstəklənmir."
+  },
+  "importTooMuchData": {
+    "message": "Bu faylda eyni anda daxilə köçürülməyəcək qədər həddən artıq element var. Onu daha kiçik fayllara bölüb yenidən sınayın."
+  },
+  "noSourcesMatch": {
+    "message": "“$VALUE$” ilə uyuşan mənbə yoxdur",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Çox faktorlu kimlik doğrulama ləğv edildi."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Çox faktorlu kimlik doğrulama uğursuz oldu."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "LastPass veriləri tapılmadı."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Yanlış istifadəçi adı və ya parol."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Yüklədiyiniz fayl parolla qorunur. Davam etmək üçün parolu daxil edin."
   },
@@ -5654,11 +5795,11 @@
   "onePasswordCheckCredentials": {
     "message": "Bir xəta baş verdi. Kimlik məlumatlarınızı yoxlayıb yenidən sınayın."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Yalnız parol ilə giriş dəstəklənir."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Yalnız parol ilə giriş dəstəklənir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Bu 1Password hesabı dəstəklənməyən daxil olma üsulu istifadə edir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Yararlı bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
@@ -5677,6 +5818,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Yararlı bir giriş ünvanı daxil edin."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Bunu 1Password Fövqəladə hal dəstinizdə tapın."
   },
   "secretKeyIsRequired": {
     "message": "Gizli açar tələb olunur."
@@ -5699,6 +5843,9 @@
   "onePasswordEmailHint": {
     "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin. Yalnız parol ilə giriş dəstəklənir."
+  },
   "secretKey": {
     "message": "Gizli açar"
   },
@@ -5707,6 +5854,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Hesabınız Gizli açar və parol ilə qorunur. Davam etmək üçün hər ikisini daxil etməlisiniz."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "SSO ilə giriş et"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Bitwarden daxilinə köçürmə prosesini tamamlamaq üçün SSO ilə giriş səhifəsinə keçin."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Şifrləmə açarı transferi"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "1Password-ə giriş edin və bu tələbi doğrulamaq üçün \"Gözləyən Girişlər\"ə gedin."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Kod işləmədi. Yenisi üçün digər cihazınızı yoxlayın."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Daxil olma prosesini tamamlamazdan əvvəl SSO ilə giriş səhifəsi bağlandı. Daxilə köçürməni davam etdirmək üçün yenidən sınayın."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Bu cihaz, digər cihazınızda təsdiqlənməyib. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Həddən artıq yanlış doğrulama kodu. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "keeperEmail": {
     "message": "Keeper e-poçtu"
@@ -6246,9 +6417,6 @@
   "vulnerablePassword": {
     "message": "Zəifliyi olan parol."
   },
-  "changeNow": {
-    "message": "İndi dəyişdir"
-  },
   "missingPermissions": {
     "message": "Bu əməliyyatı icra etmək üçün gərəkli izinləri əldə etməmisiniz."
   },
@@ -6282,8 +6450,35 @@
   "folderHintText": {
     "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
   },
+  "nestFolderUnder": {
+    "message": "Qovluğu bu qovluq altında yerləşdir"
+  },
+  "nestFolderUnderNone": {
+    "message": "Yoxdur",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "\"/\" qovluq adlarında olmamalıdır. \"/\" simvolunu silin."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Bir qovluğun altında yerləşdirmək üçün \"Qovluğu bu qovluq altında yerləşdir\" xanasından ana qovluğu seçin. Artıq çəpəki xətt əlavə etməyinizə ehtiyac yoxdur."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Silindi)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "sendsTitleNoItems": {
     "message": "Send ilə həssas məlumatlar əmniyyətdədir",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Heç bir Send-iniz yoxdur",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6292,6 +6487,9 @@
   "sendsBodyNoItems": {
     "message": "İstənilən platformada faylları və veriləri hər kəslə güvənli şəkildə paylaşın. Məlumatlarınız, ifşa olunmamaq üçün ucdan-uca şifrlənmiş qalacaq.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Mətn və ya faylları başqaları ilə güvənli şəkildə paylaşın. Məlumatlarınız ucdan-uca şifrlənmiş qalacaq."
   },
   "sendsBodyNoSearchResults": {
     "message": "Filtrləri təmizləyin və ya başqa bir axtarış terminini sınayın"
@@ -6382,6 +6580,9 @@
   },
   "itemLower": {
     "message": "element"
+  },
+  "itemUpper": {
+    "message": "Element"
   },
   "itemsLower": {
     "message": "elementlər"
@@ -6654,6 +6855,12 @@
     "message": "Arxivlə",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Arxiv ilə seyfinizi səliqəyə salın"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Axtarış nəticələrində və ya avto-doldurma təkliflərində görmək istəmədiyiniz elementləri həmişəlik itirmədən saxlayın."
+  },
   "unArchive": {
     "message": "Arxivdən çıxart"
   },
@@ -6910,8 +7117,8 @@
   "howToManageMyVault": {
     "message": "Seyfimi necə idarə edim?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Elementləri bura köçür: $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Elementlərizi bura köçürün: $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6919,17 +7126,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$, təhlükəsizlik və riayətlilik üçün bütün elementlərin təşkilata məxsus olmasını tələb edir.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$, artıq bütün üzv elementlərinin təşkilata məxsus olmasını tələb edir. Fərdi elementləriniz, yalnız sizin görə biləcəyiniz Elementlərim adlı qovluğa daşınacaq.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Elementlərinizin sahibliyini transfer etmək üçün \"Qəbul et\"ə klikləyin."
   },
   "openTransferItemsHelpArticle": {
     "message": "Elementlərin köçürülməsi üzrə kömək məqaləsini aç"
@@ -7378,7 +7582,7 @@
     "message": "Kopyasını yarat"
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "Birdən çox kolleksiyanın parçası olan elementləri \"Elementlərim\"ə köçürə bilməzsiniz"
   },
   "driversLicenseDetails": {
     "message": "Sür. vəs. məlumatları"
@@ -7743,45 +7947,46 @@
       }
     }
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Brauzerin giriş istəklərini avto-doldur",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "reused": {
+    "message": "Təkrar ist. olunub",
+    "description": "ex. A password that is reused across multiple logins."
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Bu giriş elementi ilə uyuşan veb-saytlardan gələn təməl HTTP kimlik doğrulama istəklərinə cavab ver."
+  "exposed": {
+    "message": "İfşa olundu",
+    "description": "ex. A password that has been exposed in a data breach."
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Brauzer giriş istəklərini avto-doldurma barədə yardım məqaləsini aç"
+  "changePassword": {
+    "message": "Parolu dəyişdir"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Veb-saytlar sizin məlumatınız olmadan bu istəkləri tətikləyə bilər, bu da kimlik məlumatlarınızı üzə çıxara bilər.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "passwordExposedInDataBreach": {
+    "message": "Parollar veri sızıntısında ifşa olunub.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "To use this setting, choose a match detection option other than \"Default\" for each website of this login item."
+  "passwordTooShortOrSimple": {
+    "message": "Parol çox qısadır və ya çox sadədir.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Brauzer giriş istəkləri üçün avto-doldurma işə salınsın?"
+  "passwordReusedForSeveralLogins": {
+    "message": "Parol, müxtəlif girişlərdə təkrar istifadə olunub.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Bu element üçün ana parolu təkrar soruşma söndürüləcək. Hər iki ayar eyni anda işlək ola bilməz."
+  "passwordAtRisk": {
+    "message": "Riskli",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Ana parolu təkrar soruşma işə salınsın?"
+  "passwordFlaggedByOrganization": {
+    "message": "Təşkilatınız sizdən bu parolu dəyişməyinizə istəyir.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Bu element üçün brauzer giriş istəklərini avto-doldurma söndürüləcək. Hər iki ayar eyni anda işlək ola bilməz."
+  "item": {
+    "message": "Element"
   },
-  "useDefaultMatchDetectionTitle": {
-    "message": "İlkin uyuşma aşkarlaması istifadə edilsin?"
+  "cancelAnytime": {
+    "message": "İstənilən vaxt ləğv et",
+    "description": "Reassurance under the Premium upgrade button"
   },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "İlkin uyuşma aşkarlamasını istifadə edən veb-saytlar, brauzer giriş istəkləri ilə istifadə edilə bilməz. Bu element üçün brauzer giriş istəklərini avto-doldurma söndürüləcək."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Brauzer giriş istəklərini avto-doldurma söndürüldü"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Bu element üçün ana parolu təkrar soruşma işlək olduğuna görə, brauzer giriş istəklərini avto-doldurma söndürüldü. Bu dəyişikliyi qorumaq üçün elementi saxla."
+  "secureCheckoutViaStripe": {
+    "message": "Stripe ilə təhlükəsiz ödəniş",
+    "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }

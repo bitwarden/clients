@@ -5,7 +5,6 @@ import {
   inject,
   signal,
   viewChild,
-  viewChildren,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Params, Router } from "@angular/router";
@@ -27,7 +26,12 @@ import { RegistrationUserAddIcon, SearchFolder } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
+import {
+  OrganizationUserType,
+  PolicyType,
+  RevocationReasonMessageMap,
+  RevocationReasonType,
+} from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -41,6 +45,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import {
+  BerryComponent,
   BitCellComponent,
   BitCellDefDirective,
   BitColumnComponent,
@@ -52,7 +57,6 @@ import {
   ChipGroupComponent,
   type ChipGroupItem,
   defineTable,
-  FilterMenuComponent,
   FilterMenuModule,
   IconModule,
   type SelectionConfig,
@@ -71,22 +75,25 @@ import {
 } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import { HeaderModule } from "../../../../layouts/header/header.module";
-import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { SharedOrganizationModule } from "../../shared";
+import { MembersBulkActionsBarComponent } from "../bulk-actions/members-bulk-actions-bar.component";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
 import { AvatarIdPipe } from "../pipes";
 import {
   MemberDialogManagerService,
   MemberExportService,
+  NeedsConfirmationCountService,
   OrganizationMembersService,
 } from "../services";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { MemberActionResult } from "../services/member-actions/member-actions.types";
 
+import { MemberStatusBadgeComponent } from "./member-status-badge.component";
 import {
   AccountRecoveryFilter,
+  isDefaultView,
   matchesAccess,
   matchesPolicies,
   matchesProduct,
@@ -118,6 +125,7 @@ type StatusBadge = (typeof STATUS_BADGES)[number];
   templateUrl: "members-v2.component.html",
   imports: [
     AvatarIdPipe,
+    BerryComponent,
     BitCellComponent,
     BitCellDefDirective,
     BitColumnComponent,
@@ -129,6 +137,8 @@ type StatusBadge = (typeof STATUS_BADGES)[number];
     FilterMenuModule,
     HeaderModule,
     IconModule,
+    MembersBulkActionsBarComponent,
+    MemberStatusBadgeComponent,
     SharedOrganizationModule,
     StatusLockupComponent,
     SvgComponent,
@@ -157,6 +167,7 @@ export class MembersV2Component {
   private readonly memberExportService = inject(MemberExportService);
   private readonly userNamePipe = inject(UserNamePipe);
   private readonly configService = inject(ConfigService);
+  private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
 
   private readonly userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -189,7 +200,28 @@ export class MembersV2Component {
   private readonly accessNames = signal<Map<string, string>>(new Map());
   protected readonly firstLoaded = signal(false);
   protected readonly isProcessing = this.memberActionsService.isProcessing;
-  protected readonly table = defineTable<OrganizationUserView, "options">(this.members);
+
+  private readonly membersTable = viewChild(BitTableV2Component);
+
+  /** Only in the default view do Accepted members come first. */
+  private readonly defaultView = computed(() => {
+    const table = this.membersTable();
+    return !table || isDefaultView(table.sort(), table.filterValues() as MemberFilters);
+  });
+
+  /**
+   * In the default view, Accepted members come first, then everyone else, each by name, so admins
+   * see who needs confirming on page 1. `members` is already by name, and the sort is stable.
+   */
+  private readonly tableRows = computed(() =>
+    this.defaultView()
+      ? [...this.members()].sort(
+          (a, b) => Number(this.needsConfirmation(b)) - Number(this.needsConfirmation(a)),
+        )
+      : this.members(),
+  );
+
+  protected readonly table = defineTable<OrganizationUserView, "options">(this.tableRows);
 
   /**
    * Whether an empty table means the search or filters hide every member, rather than the
@@ -201,20 +233,39 @@ export class MembersV2Component {
     () => this.organization()?.canManageUsers ?? false,
   );
 
-  /** Custom users with only "Manage account recovery" still need the menu for Recover account. */
-  protected readonly showOptionsColumn = computed(
-    () =>
-      this.showUserManagementControls() || (this.organization()?.canManageUsersPassword ?? false),
-  );
+  /**
+   * Admins who can manage users always have actions. Custom users with only "Manage account
+   * recovery" have just Recover account, so the column only shows when a member can be recovered,
+   * rather than holding nothing but em dashes. It's based on every member, not the filtered rows,
+   * so it doesn't come and go as the admin filters.
+   */
+  protected readonly showOptionsColumn = computed(() => {
+    const organization = this.organization();
+    if (!organization) {
+      return false;
+    }
+    if (this.showUserManagementControls()) {
+      return true;
+    }
+    return (
+      organization.canManageUsersPassword &&
+      this.members().some((member) => this.allowResetPassword(member, organization))
+    );
+  });
 
-  /** Select all stops at {@link MaxCheckedCount}, the most members a bulk action accepts. */
+  /**
+   * NOTE: selection is deliberately uncapped, on cloud and self-hosted alike. v1 caps self-hosted at
+   * 500 when members are checked, but the server's bulk endpoints accept any number of IDs, so each
+   * bulk action applies its own limit instead: Resend invite sends every selected member in batches
+   * of 500, and the other actions keep the first 500 in table order and unselect the rest.
+   */
   protected readonly selection = computed<SelectionConfig<OrganizationUserView> | undefined>(() =>
-    this.showUserManagementControls() ? { multiple: true, max: MaxCheckedCount } : undefined,
+    this.showUserManagementControls() ? { multiple: true } : undefined,
   );
 
   /**
-   * Groups for organizations that use them, otherwise collections, as in v1. Options only for
-   * admins who can manage users or recover accounts.
+   * Groups for organizations that use them, otherwise collections, as in v1. Options only when
+   * the admin has an action for some member; see {@link showOptionsColumn}.
    */
   protected readonly displayedColumns = computed(() => [
     "name" as const,
@@ -274,6 +325,15 @@ export class MembersV2Component {
   );
 
   /**
+   * The Groups or Collections filter has nothing to offer when the organization has none, so the
+   * chip is disabled rather than opening onto an empty menu. Waits for the first load, so the chip
+   * doesn't read as empty while options are still loading.
+   */
+  protected readonly hasNoAccessOptions = computed(
+    () => this.firstLoaded() && this.accessOptions().length === 0,
+  );
+
+  /**
    * Each member's groups, or collections without groups, as action chips sorted by name. Built
    * once per load, so chip groups don't remeasure.
    */
@@ -311,9 +371,6 @@ export class MembersV2Component {
   protected readonly hasStagedMembers = computed(() =>
     this.members().some((member) => member.status === OrganizationUserStatusType.Staged),
   );
-
-  private readonly membersTable = viewChild(BitTableV2Component);
-  private readonly filterMenus = viewChildren(FilterMenuComponent);
 
   /**
    * The plain `?search=` and `?viewEvents=` keys that Event Logs links here with. Read once, since
@@ -355,13 +412,22 @@ export class MembersV2Component {
 
   /**
    * Orders members by name before they reach the table, so the page opens alphabetized without
-   * an active column sort. This keeps the sort out of the URL until the user picks one.
+   * an active column sort. This keeps the sort out of the URL until the user picks one. Reports
+   * how many need confirmation, so the Members nav item's count follows confirms and invites.
+   *
+   * Clears the selection, as v1 does: it holds the previous load's member objects, which are no
+   * longer table rows, so the bulk actions bar would keep counting (and acting on) stale members.
    */
   async load(organization: Organization) {
     const { users, accessNames } = await this.memberService.loadMembers(organization);
     this.accessNames.set(accessNames);
     this.members.set([...users].sort(this.sortByName));
+    this.membersTable()?.selectionModel()?.clear();
     this.firstLoaded.set(true);
+    this.needsConfirmationCountService.update(
+      organization.id,
+      users.filter((member) => this.needsConfirmation(member)).length,
+    );
   }
 
   /**
@@ -580,13 +646,6 @@ export class MembersV2Component {
     return await this.billingConstraint.seatLimitReached(seatLimitResult, organization, action);
   }
 
-  /** Narrows the table to members of the chip's group or collection, replacing any prior choice. */
-  protected filterByAccess(id: string) {
-    this.filterMenus()
-      .find((menu) => menu.key() === "access")
-      ?.setValue([id]);
-  }
-
   /** Resets the search and every filter, so Status returns to its default. */
   protected clearAllFilters() {
     this.membersTable()
@@ -598,8 +657,35 @@ export class MembersV2Component {
     return STATUS_BADGES.find((badge) => badge.status === status);
   }
 
+  /** Revoked members' badges explain why they were revoked, matching the v1 table. */
+  protected statusTooltip(member: OrganizationUserView): string {
+    if (member.status !== OrganizationUserStatusType.Revoked) {
+      return "";
+    }
+    return this.i18nService.t(
+      RevocationReasonMessageMap[member.revocationReason ?? RevocationReasonType.Unknown],
+    );
+  }
+
   protected readonly sortByName = (a: OrganizationUserView, b: OrganizationUserView) =>
     this.compareText(a.name ?? a.email, b.name ?? b.email);
+
+  /**
+   * The Name column's comparator: in the default view (Name ascending after a header click),
+   * Accepted members first, then by name. Otherwise the plain name sort.
+   */
+  protected readonly nameSortFn = computed(() =>
+    this.defaultView()
+      ? (a: OrganizationUserView, b: OrganizationUserView) =>
+          Number(this.needsConfirmation(b)) - Number(this.needsConfirmation(a)) ||
+          this.sortByName(a, b)
+      : this.sortByName,
+  );
+
+  /** Accepted members are waiting for an admin to confirm them. */
+  protected needsConfirmation(member: OrganizationUserView): boolean {
+    return member.status === OrganizationUserStatusType.Accepted;
+  }
 
   protected readonly sortByStatus = (a: OrganizationUserView, b: OrganizationUserView) =>
     statusOrder(a.status) - statusOrder(b.status);

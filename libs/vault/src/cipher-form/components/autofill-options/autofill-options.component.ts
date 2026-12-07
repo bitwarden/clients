@@ -44,13 +44,23 @@ import {
 } from "@bitwarden/components";
 
 import { CipherFormContainer } from "../../cipher-form-container";
-import { CipherFormHTTPAuthenticationService } from "../../services/cipher-form-http-authentication.service";
 
 import { DesktopAppRow, UriOptionComponent } from "./uri-option.component";
 
 interface UriField {
   uri: string;
   matchDetection: UriMatchStrategySetting;
+}
+
+/**
+ * The match strategy desktop app URIs are saved with. A website's URL is never a desktop app URI,
+ * so Exact has no applied meaning.
+ */
+const DESKTOP_APP_URI_MATCH_STRATEGY: UriMatchStrategySetting = UriMatchStrategy.Exact;
+
+// A desktop app URI with no desktop app selected yet is not saved on the cipher
+function isSavedUri(uri: UriField): boolean {
+  return uri?.uri !== DESKTOP_APP_URI_PREFIX;
 }
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -145,7 +155,6 @@ export class AutofillOptionsComponent implements OnInit {
    */
   protected readonly desktopAppRows = new WeakMap<AbstractControl, DesktopAppRow>();
 
-  private httpAuthenticationService = inject(CipherFormHTTPAuthenticationService);
   private destroyRef = inject(DestroyRef);
 
   constructor(
@@ -161,9 +170,8 @@ export class AutofillOptionsComponent implements OnInit {
     this.cipherFormContainer.registerChildForm("autoFillOptions", this.autofillOptionsForm);
 
     this.autofillOptionsForm.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.publishUriMatchStrategies();
       this.cipherFormContainer.patchCipher((cipher) => {
-        cipher.login.uris = value.uris?.map((uri: UriField) =>
+        cipher.login.uris = value.uris?.filter(isSavedUri).map((uri: UriField) =>
           Object.assign(new LoginUriView(), {
             uri: uri.uri,
             match: this.savedMatchDetection(uri),
@@ -206,51 +214,23 @@ export class AutofillOptionsComponent implements OnInit {
       this.initNewCipher();
     }
 
-    // URIs from an existing cipher are added without emitting value changes
-    this.publishUriMatchStrategies();
-
     this.autotypeGaEnabled$
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.saveDesktopAppUrisWithNeverMatch());
+      .subscribe(() => this.saveDesktopAppUriMatchDetection());
 
     if (this.isPartialEdit) {
       this.autofillOptionsForm.disable();
     }
   }
 
-  /** Shares the current URI match strategies with the HTTP authentication setting */
-  private publishUriMatchStrategies() {
-    this.httpAuthenticationService.updateUriMatchStrategies(
-      this.uriControls.map((control) => control.value?.matchDetection ?? null),
-    );
-  }
-
   /**
-   * Adds a new URI input requested by the user. When the new URI uses the default match strategy,
-   * the user is asked to confirm when that would turn HTTP authentication off.
-   * @param uriFieldValue The initial value for the new URI input.
-   */
-  async addUriFromUser(uriFieldValue: UriField) {
-    if (
-      uriFieldValue.matchDetection == null &&
-      !(await this.httpAuthenticationService.confirmDefaultMatchStrategy())
-    ) {
-      return;
-    }
-
-    this.addUri(uriFieldValue, true);
-  }
-
-  /**
-   * Adds a new desktop app URI requested by the user. Desktop app URIs are never matched against
-   * websites, so they use the Never match strategy. That keeps them out of website autofill and
-   * HTTP authentication matching, and counts as an explicit strategy for HTTP authentication.
+   * Adds a new desktop app URI requested by the user, with {@link DESKTOP_APP_URI_MATCH_STRATEGY}.
    */
   addDesktopAppUriFromUser() {
     this.addUri(
       {
         uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: UriMatchStrategy.Never,
+        matchDetection: DESKTOP_APP_URI_MATCH_STRATEGY,
       },
       true,
       true,
@@ -360,33 +340,35 @@ export class AutofillOptionsComponent implements OnInit {
   /** Create a new list of LoginUriViews from the form objects and update the cipher */
   private updateUriFields() {
     this.cipherFormContainer.patchCipher((cipher) => {
-      cipher.login.uris = this.uriControls.map(
-        (control) =>
-          Object.assign(new LoginUriView(), {
-            uri: control.value.uri,
-            match: this.savedMatchDetection(control.value) ?? null,
-          }) as LoginUriView,
-      );
+      cipher.login.uris = this.uriControls
+        .filter((control) => isSavedUri(control.value))
+        .map(
+          (control) =>
+            Object.assign(new LoginUriView(), {
+              uri: control.value.uri,
+              match: this.savedMatchDetection(control.value) ?? null,
+            }) as LoginUriView,
+        );
       return cipher;
     });
   }
 
   /**
    * Returns the match strategy a URI is saved with. While desktop apps are recognized, desktop app
-   * URIs are saved with the Never match strategy, including ones typed into a website row, because
-   * they load as desktop apps.
+   * URIs are saved with {@link DESKTOP_APP_URI_MATCH_STRATEGY}, including ones typed into a
+   * website row, because they load as desktop apps.
    */
   private savedMatchDetection(uri: UriField): UriMatchStrategySetting {
     return this.recognizeDesktopApps() && uri?.uri?.startsWith(DESKTOP_APP_URI_PREFIX)
-      ? UriMatchStrategy.Never
+      ? DESKTOP_APP_URI_MATCH_STRATEGY
       : uri?.matchDetection;
   }
 
   /**
-   * Saves the desktop app URIs already on the cipher with the Never match strategy, even when the
-   * user doesn't change the URIs.
+   * Saves the desktop app URIs already on the cipher with the match strategy from
+   * {@link savedMatchDetection}, even when the user doesn't change the URIs.
    */
-  private saveDesktopAppUrisWithNeverMatch() {
+  private saveDesktopAppUriMatchDetection() {
     const matchChanged = this.uriControls.some(
       (control) =>
         (this.savedMatchDetection(control.value) ?? null) !==
