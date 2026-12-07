@@ -31,6 +31,11 @@ export type MemberActionConfirmParams = {
   /** Whether the admin selected their own account, which the action leaves out. */
   selfExcluded: boolean;
   organizationName: string;
+  /**
+   * Opened from one member's row menu: uses the single-member copy, and keeps the simple dialog
+   * with the no-master-password warning inline rather than listing the member in a table.
+   */
+  single?: boolean;
 };
 
 /** An i18n key and its placeholder values. */
@@ -41,6 +46,8 @@ type ActionCopy = {
   title: [singular: string, plural: string];
   body: (count: number, organizationName: string) => Message;
   noMasterPasswordWarning?: [singular: string, plural: string];
+  /** Keys for the row menu's single-member dialog. Its body is the singular body above. */
+  single: { title: string; noMasterPasswordWarning?: string };
   selfExcluded: string;
   button: string;
   icon: { name: BitwardenIcon; className: string };
@@ -57,6 +64,10 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
       "revokeMemberNoMasterPasswordWarning",
       "revokeMembersNoMasterPasswordWarning",
     ],
+    single: {
+      title: "revokeThisMembersAccessTitle",
+      noMasterPasswordWarning: "revokeThisMemberNoMasterPasswordWarning",
+    },
     selfExcluded: "excludedCantRevokeSelf",
     button: "revoke",
     icon: { name: "bwi-warning", className: "tw-text-warning" },
@@ -71,6 +82,10 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
       "removeMemberNoMasterPasswordWarning",
       "removeMembersNoMasterPasswordWarning",
     ],
+    single: {
+      title: "removeMember",
+      noMasterPasswordWarning: "removeThisMemberNoMasterPasswordWarning",
+    },
     selfExcluded: "excludedCantRemoveSelf",
     button: "remove",
     icon: { name: "bwi-error", className: "tw-text-danger" },
@@ -81,6 +96,7 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
       count === 1
         ? ["deleteMemberAccountConfirmBody"]
         : ["deleteMemberAccountsConfirmBody", count.toString()],
+    single: { title: "deleteMemberAccountTitle" },
     selfExcluded: "excludedCantDeleteSelf",
     button: "delete",
     icon: { name: "bwi-error", className: "tw-text-danger" },
@@ -90,7 +106,8 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
 /**
  * Asks the admin to confirm Revoke, Remove or Delete. Shows the simple dialog unless some members
  * would be locked out for lack of a master password, in which case it lists them in the full
- * dialog. Closes with `true` when the admin confirms.
+ * dialog. From a row menu ({@link MemberActionConfirmParams.single}) it always shows the simple
+ * dialog, with that warning inline. Closes with `true` when the admin confirms.
  */
 @Component({
   selector: "app-member-action-confirm-dialog",
@@ -127,17 +144,17 @@ export class MemberActionConfirmDialogComponent {
             ) && member.hasMasterPassword === false,
         );
 
-  /** Simple layout unless there's a table to show. */
+  /** Simple layout unless there's a table to show. A single member's warning goes inline. */
   protected readonly layout: "simple" | "full" =
-    this.withoutMasterPassword.length > 0 ? "full" : "simple";
+    !this.params.single && this.withoutMasterPassword.length > 0 ? "full" : "simple";
 
-  protected readonly title = this.counted(this.copy.title, this.params.members.length);
+  protected readonly title = this.params.single
+    ? this.i18nService.t(this.copy.single.title)
+    : this.counted(this.copy.title, this.params.members.length);
   protected readonly body = this.i18nService.t(
     ...this.copy.body(this.params.members.length, this.params.organizationName),
   );
-  protected readonly noMasterPasswordWarning = this.copy.noMasterPasswordWarning
-    ? this.counted(this.copy.noMasterPasswordWarning, this.withoutMasterPassword.length)
-    : undefined;
+  protected readonly noMasterPasswordWarning = this.noMasterPasswordWarningText();
   protected readonly selfExcludedMessage = this.copy.selfExcluded;
   protected readonly buttonLabel = this.copy.button;
   protected readonly icon = this.copy.icon;
@@ -148,6 +165,20 @@ export class MemberActionConfirmDialogComponent {
 
   protected cancel(): void {
     void this.dialogRef.close(false);
+  }
+
+  /** The lock-out warning, or `undefined` when no member would be locked out. */
+  private noMasterPasswordWarningText(): string | undefined {
+    if (this.withoutMasterPassword.length === 0) {
+      return undefined;
+    }
+    if (this.params.single) {
+      const key = this.copy.single.noMasterPasswordWarning;
+      return key == null ? undefined : this.i18nService.t(key);
+    }
+    return this.copy.noMasterPasswordWarning
+      ? this.counted(this.copy.noMasterPasswordWarning, this.withoutMasterPassword.length)
+      : undefined;
   }
 
   /** Picks the singular key, which takes no count, or the plural key, which takes `count`. */

@@ -177,6 +177,55 @@ describe("MemberActionConfirmDialogComponent", () => {
     expect(component["withoutMasterPassword"]).toEqual([]);
   });
 
+  describe("single member, from a row menu", () => {
+    it.each([
+      ["revoke", "revokeThisMembersAccessTitle", "revokeMemberConfirmBody(Acme)"],
+      ["remove", "removeMember", "removeMemberConfirmBody(Acme)"],
+      ["delete", "deleteMemberAccountTitle", "deleteMemberAccountConfirmBody"],
+    ] as const)("uses the single-member copy for %s", async (action, title, body) => {
+      await setup({
+        action,
+        members: [member(OrganizationUserStatusType.Confirmed)],
+        single: true,
+      });
+
+      expect(component["layout"]).toBe("simple");
+      expect(component["title"]).toBe(title);
+      expect(component["body"]).toBe(body);
+      expect(query("[data-testid=member-action-confirm-no-master-password-warning]")).toBeNull();
+    });
+
+    it.each([
+      ["revoke", "revokeThisMemberNoMasterPasswordWarning"],
+      ["remove", "removeThisMemberNoMasterPasswordWarning"],
+    ] as const)(
+      "keeps the simple dialog with the warning inline for %s without a master password",
+      async (action, warning) => {
+        await setup({
+          action,
+          members: [member(OrganizationUserStatusType.Confirmed, false)],
+          single: true,
+        });
+
+        expect(component["layout"]).toBe("simple");
+        expect(query("bit-simple-dialog")).not.toBeNull();
+        expect(
+          query("[data-testid=member-action-confirm-no-master-password-warning]")?.textContent,
+        ).toContain(warning);
+      },
+    );
+
+    it("has no warning for Delete without a master password", async () => {
+      await setup({
+        action: "delete",
+        members: [member(OrganizationUserStatusType.Confirmed, false)],
+        single: true,
+      });
+
+      expect(component["noMasterPasswordWarning"]).toBeUndefined();
+    });
+  });
+
   it("closes with true on confirm and false on cancel", async () => {
     await setup({ action: "remove", members: [member(OrganizationUserStatusType.Confirmed)] });
 

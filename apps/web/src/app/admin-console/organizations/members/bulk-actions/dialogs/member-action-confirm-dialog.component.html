@@ -3,7 +3,20 @@
     <bit-icon bitDialogIcon [name]="icon.name" class="tw-text-3xl" [class]="icon.className" />
     <span bitDialogTitle>{{ title }}</span>
     <div bitDialogContent>
-      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded">{{ body }}</p>
+      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded && !noMasterPasswordWarning">
+        {{ body }}
+      </p>
+      <!-- Only a single member's warning reaches the simple dialog; bulk lists them in the full one. -->
+      @if (noMasterPasswordWarning) {
+        <bit-callout
+          type="warning"
+          [title]="null"
+          class="tw-text-start"
+          data-testid="member-action-confirm-no-master-password-warning"
+        >
+          {{ noMasterPasswordWarning }}
+        </bit-callout>
+      }
       @if (params.selfExcluded) {
         <p
           bitTypography="helper"

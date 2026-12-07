@@ -77,6 +77,7 @@ import {
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { SharedOrganizationModule } from "../../shared";
+import { MemberConfirmAction } from "../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { MembersBulkActionsBarComponent } from "../bulk-actions/members-bulk-actions-bar.component";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
@@ -120,6 +121,27 @@ const STATUS_BADGES = [
 ] as const;
 
 type StatusBadge = (typeof STATUS_BADGES)[number];
+
+/** The items a member's Options menu can hold. */
+type MemberRowAction =
+  | "invite"
+  | "confirm"
+  | "resendInvite"
+  | "restore"
+  | "edit"
+  | "eventLogs"
+  | "recoverAccount"
+  | "revoke"
+  | "remove"
+  | "delete";
+
+/** The Options menu's groups, in order, with a divider between each pair that shows. */
+const ROW_ACTION_GROUPS: readonly (readonly MemberRowAction[])[] = [
+  ["invite", "confirm", "resendInvite", "restore"],
+  ["edit"],
+  ["eventLogs", "recoverAccount"],
+  ["revoke", "remove", "delete"],
+];
 
 @Component({
   templateUrl: "members-v2.component.html",
@@ -354,6 +376,27 @@ export class MembersV2Component {
     );
   });
 
+  /**
+   * Each member's Options menu: {@link rowActions} split into the menu's groups, dropping any group
+   * with nothing to show. Built once per load, like {@link accessChips}.
+   */
+  protected readonly rowMenus = computed(() => {
+    const organization = this.organization();
+    return new Map<OrganizationUserView, MemberRowAction[][]>(
+      organization == null
+        ? []
+        : this.members().map((member) => {
+            const actions = new Set(this.rowActions(member, organization));
+            return [
+              member,
+              ROW_ACTION_GROUPS.map((group) =>
+                group.filter((action) => actions.has(action)),
+              ).filter((group) => group.length > 0),
+            ];
+          }),
+    );
+  });
+
   private readonly privilegedControlsFlag = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.Pam),
     { initialValue: false },
@@ -545,6 +588,38 @@ export class MembersV2Component {
     this.memberDialogManager.openEventsDialog(user, organization);
   }
 
+  /**
+   * The member's Options menu items, in menu order, leaving out any the admin can't take. Revoke,
+   * Remove and Delete never show on the admin's own row.
+   */
+  private rowActions(member: OrganizationUserView, organization: Organization): MemberRowAction[] {
+    const notSelf = !member.isSelf(organization);
+    const actions: [show: boolean, action: MemberRowAction][] = [
+      [member.canSendInvite, "invite"],
+      [member.canConfirm, "confirm"],
+      [member.canReinvite, "resendInvite"],
+      [member.canRestoreAccess(organization), "restore"],
+      [this.canManageMember(), "edit"],
+      [
+        organization.useEvents && member.status === OrganizationUserStatusType.Confirmed,
+        "eventLogs",
+      ],
+      [this.allowResetPassword(member, organization), "recoverAccount"],
+      [notSelf && member.canRevokeAccess(organization), "revoke"],
+      [notSelf && member.canRemoveFromOrg(organization), "remove"],
+      [notSelf && member.canDeleteAccount(organization), "delete"],
+    ];
+    return actions.filter(([show]) => show).map(([, action]) => action);
+  }
+
+  /**
+   * Whether Edit member shows: the same gate as the rest of the row menu, Manage users. The member
+   * dialog itself limits what the admin can change.
+   */
+  private canManageMember(): boolean {
+    return this.showUserManagementControls();
+  }
+
   /** Whether the key icon follows a member's name, as in the v1 page's Policies column. */
   protected showEnrolledStatus(user: OrganizationUserView): boolean {
     return this.showAccountRecoverySection() && user.resetPasswordEnrolled;
@@ -585,7 +660,7 @@ export class MembersV2Component {
   }
 
   async revoke(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openRevokeUserConfirmationDialog(user))) {
+    if (!(await this.confirmRowAction("revoke", user, organization))) {
       return;
     }
 
@@ -594,7 +669,7 @@ export class MembersV2Component {
   }
 
   async remove(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openRemoveUserConfirmationDialog(user))) {
+    if (!(await this.confirmRowAction("remove", user, organization))) {
       return;
     }
 
@@ -603,12 +678,30 @@ export class MembersV2Component {
   }
 
   async deleteUser(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openDeleteUserConfirmationDialog(user, organization))) {
+    if (!(await this.confirmRowAction("delete", user, organization))) {
       return;
     }
 
     const result = await this.memberActionsService.deleteUser(organization, user.id);
     await this.handleMemberActionResult(result, "organizationUserDeleted", user, organization);
+  }
+
+  /**
+   * Opens the single-member Revoke, Remove or Delete dialog, with any no-master-password warning
+   * inline. Like the bulk actions, Delete skips the v1 page's "Delete is a new action!" warning.
+   */
+  private confirmRowAction(
+    action: MemberConfirmAction,
+    user: OrganizationUserView,
+    organization: Organization,
+  ): Promise<boolean> {
+    return this.memberDialogManager.openMemberActionConfirm({
+      action,
+      members: [user],
+      selfExcluded: false,
+      organizationName: organization.name,
+      single: true,
+    });
   }
 
   /** Toasts the outcome of a row action and, when it succeeded, reloads the members. */
