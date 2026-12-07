@@ -15,6 +15,7 @@ export enum FeatureFlag {
   GroupsComponentRefactor = "pm-43419-groups-table-v2",
   MembersTableV2 = "pm-37463-members-table-v2",
   OrganizationMembershipSdk = "pm-41568-org-memberships-v2",
+  AccountRecoverySdk = "pm-46381-org-memberships-v2-account-recovery",
 
   /* Auth */
   // TODO: PM-40137 - Remove this flag
@@ -30,15 +31,14 @@ export enum FeatureFlag {
   FillAssistRuleFallback = "fill-assist-rule-fallback",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
+  EnableInlineMenuFiltering = "enable-inline-menu-filtering",
   // Note: This flag gates security risks and should not be turned on without
   // changes to the underlying experience
   EnableBasicAuthResponse = "enable-basic-auth-response",
 
   /* Desktop Native */
-  MacOsNativeCredentialSync = "macos-native-credential-sync",
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
-  WindowsNativeCredentialSync = "windows-native-credential-sync",
   SSHecdsa = "ssh-ecdsa",
 
   /* Billing */
@@ -86,6 +86,7 @@ export enum FeatureFlag {
 
   /* Platform */
   FedRampGovRegion = "fedramp-gov-region",
+  ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
   ManagedDeviceFramework = "pm-27719-managed-device-framework",
   PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
 
@@ -120,18 +121,18 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.GroupsComponentRefactor]: FALSE,
   [FeatureFlag.MembersTableV2]: FALSE,
   [FeatureFlag.OrganizationMembershipSdk]: FALSE,
+  [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
+  [FeatureFlag.EnableInlineMenuFiltering]: FALSE,
   [FeatureFlag.EnableBasicAuthResponse]: FALSE,
 
   /* Desktop Native */
-  [FeatureFlag.MacOsNativeCredentialSync]: FALSE,
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
-  [FeatureFlag.WindowsNativeCredentialSync]: FALSE,
   [FeatureFlag.SSHecdsa]: FALSE,
 
   /* Tools */
@@ -187,6 +188,7 @@ export const DefaultFeatureFlagValue = {
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
+  [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
   [FeatureFlag.ManagedDeviceFramework]: FALSE,
   [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
 

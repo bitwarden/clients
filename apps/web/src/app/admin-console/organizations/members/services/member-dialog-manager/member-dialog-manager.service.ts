@@ -18,6 +18,10 @@ import {
   AccountRecoveryDialogResultType,
 } from "../../components/account-recovery";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import {
+  BulkConfirmFingerprintDialogComponent,
+  BulkConfirmFingerprintRow,
+} from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
@@ -25,6 +29,7 @@ import { BulkProgressDialogComponent } from "../../components/bulk/bulk-progress
 import { BulkReinviteFailureDialogComponent } from "../../components/bulk/bulk-reinvite-failure-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
+import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import {
@@ -118,6 +123,18 @@ export class MemberDialogManagerService {
     });
 
     await lastValueFrom(dialogRef.closed);
+  }
+
+  /**
+   * Shows each member's fingerprint phrase for the admin to verify. Resolves `true` when they choose
+   * Confirm members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkConfirmFingerprintDialog(rows: BulkConfirmFingerprintRow[]): Promise<boolean> {
+    const dialogRef = BulkConfirmFingerprintDialogComponent.open(this.dialogService, {
+      data: { rows },
+    });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
   }
 
   async openBulkRemoveDialog(
@@ -355,6 +372,30 @@ export class MemberDialogManagerService {
         allCount,
       },
     });
+  }
+
+  /**
+   * Lists the members a bulk action failed for, each with the server's reason, under the action's
+   * title and summary. Resolves once the admin closes it.
+   */
+  async openBulkActionFailureDialog(
+    failedMembers: OrganizationUserView[],
+    failed: BulkActionResult["failed"],
+    title: string,
+    summary: string,
+  ): Promise<void> {
+    const dialogRef = BulkStatusComponent.open(this.dialogService, {
+      data: {
+        users: failedMembers,
+        filteredUsers: failedMembers,
+        request: Promise.resolve(failed),
+        successfulMessage: "",
+        title,
+        summary,
+      },
+    });
+
+    await firstValueFrom(dialogRef.closed);
   }
 
   openBulkReinviteFailureDialog(
