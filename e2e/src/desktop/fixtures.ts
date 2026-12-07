@@ -71,8 +71,10 @@ async function launch(
 }
 
 /**
- * The DevTools connection to the current renderer. A reload leaves the previous connection with a
- * context whose page is gone, which breaks the test's teardown, so each reload replaces it.
+ * The DevTools connection that `reloadedWindow` opened last.
+ *
+ * After the next reload, that connection points at a page that no longer exists. If it is left
+ * open, the test's teardown fails, so `reloadedWindow` closes it before it opens a new one.
  */
 let devToolsConnection: Browser | undefined;
 
