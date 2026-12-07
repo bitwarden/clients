@@ -44,6 +44,27 @@ const RpId = "bitwarden.com";
 /** COSE algorithm identifier that is not registered. */
 const UnsupportedAlgorithm = 9001;
 
+/**
+ * A fixed P-384 private key and its COSE_Key encoding
+ * {1: 2 (EC2), 3: -35 (ES384), -1: 2 (P-384), -2: x, -3: y, -4: d} in CTAP2 canonical CBOR.
+ */
+const P384TestVector = {
+  jwk: {
+    kty: "EC",
+    crv: "P-384",
+    x: "Hi375a8zwwRAH81AUIJ_66S-P4WV9p7Uu_obKRqxmJ_9pcENf1XUi4-8-BGk7wq4",
+    y: "JCvZAbFJWwc05veOgOcZMYe5_4F1heGhNmreW_aNMKdbjIRj3kyJFf1iEhj-BpD3",
+    d: "enyVZuCu8HHcbndvRqgCyULmKwC8O3jAB9Qu0KdE8NotEziGjoqGmECYyH21wFGA",
+  },
+  coseComponents: {
+    x: "1e2dfbe5af33c304401fcd4050827feba4be3f8595f69ed4bbfa1b291ab1989ffda5c10d7f55d48b8fbcf811a4ef0ab8",
+    y: "242bd901b1495b0734e6f78e80e7193187b9ff817585e1a1366ade5bf68d30a75b8c8463de4c8915fd621218fe0690f7",
+    d: "7a7c9566e0aef071dc6e776f46a802c942e62b00bc3b78c007d42ed0a744f0da2d1338868e8a86984098c87db5c05180",
+  },
+  coseKey:
+    "a6010203382220022158301e2dfbe5af33c304401fcd4050827feba4be3f8595f69ed4bbfa1b291ab1989ffda5c10d7f55d48b8fbcf811a4ef0ab8225830242bd901b1495b0734e6f78e80e7193187b9ff817585e1a1366ade5bf68d30a75b8c8463de4c8915fd621218fe0690f72358307a7c9566e0aef071dc6e776f46a802c942e62b00bc3b78c007d42ed0a744f0da2d1338868e8a86984098c87db5c05180",
+};
+
 describe("FidoAuthenticatorService", () => {
   const userId = "testId" as UserId;
   const activeAccountSubject = new BehaviorSubject<Account | null>({
@@ -633,6 +654,202 @@ describe("FidoAuthenticatorService", () => {
           expect(valid).toBe(true);
         },
       );
+
+      describe("stored private key format", () => {
+        /** Signs `clientDataHash` with a single stored credential that has the given key fields. */
+        async function assertWithStoredKey(
+          storedKey: Pick<Fido2CredentialView, "keyAlgorithm" | "keyCurve" | "keyValue">,
+          clientDataHash: ArrayBuffer,
+        ) {
+          const credentialId = Utils.newGuid();
+          serveCiphers([
+            createCipherView({ type: CipherType.Login }, { credentialId, ...storedKey }),
+          ]);
+          return await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [
+                { id: parseCredentialId(credentialId), type: "public-key" },
+              ],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+        }
+
+        async function verifyAssertion(
+          assertion: { authenticatorData: Uint8Array; signature: Uint8Array },
+          clientDataHash: ArrayBuffer,
+          publicKey: CryptoKey,
+          hash: string,
+          coordinateLength: number,
+        ) {
+          return await crypto.subtle.verify(
+            { name: "ECDSA", hash },
+            publicKey,
+            derToP1363(assertion.signature, coordinateLength),
+            new Uint8Array([...assertion.authenticatorData, ...new Uint8Array(clientDataHash)]),
+          );
+        }
+
+        it("should store an ES256 key as PKCS#8 with keyAlgorithm ECDSA", async () => {
+          const keyPair = await createKeyPair();
+          jest.spyOn(crypto.subtle, "generateKey").mockResolvedValueOnce(keyPair);
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" }],
+          });
+
+          await authenticator.makeCredential(params, windowReference);
+
+          const stored = savedCipher.login.fido2Credentials[0];
+          expect(stored.keyAlgorithm).toBe("ECDSA");
+          expect(stored.keyCurve).toBe("P-256");
+          expect(stored.keyValue).toBe(
+            Fido2Utils.arrayToString(
+              new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)),
+            ),
+          );
+        });
+
+        it("should store an ES384 key as a COSE_Key with keyAlgorithm COSE", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" }],
+          });
+
+          const created = await authenticator.makeCredential(params, windowReference);
+
+          const stored = savedCipher.login.fido2Credentials[0];
+          expect(stored.keyAlgorithm).toBe("COSE");
+          expect(stored.keyCurve).toBe("P-384");
+          const privateCoseKey = hex(Fido2Utils.stringToArray(stored.keyValue));
+          const privateLayout = privateCoseKey.match(
+            /^a601020338222002215830([0-9a-f]{96})225830([0-9a-f]{96})235830[0-9a-f]{96}$/,
+          );
+          expect(privateLayout).not.toBeNull();
+          // The public COSE_Key in authData follows rpIdHash, flags, counter, AAGUID and the
+          // 16 byte credential ID.
+          const publicCoseKey = hex(created.authData.slice(71));
+          const publicLayout = publicCoseKey.match(
+            /^a501020338222002215830([0-9a-f]{96})225830([0-9a-f]{96})$/,
+          );
+          expect(publicLayout).not.toBeNull();
+          expect(privateLayout?.slice(1)).toEqual(publicLayout?.slice(1));
+        });
+
+        it("should store the COSE_Key of a fixed P-384 key as the expected bytes", async () => {
+          jest
+            .spyOn(crypto.subtle, "generateKey")
+            .mockResolvedValueOnce(await importP384TestVectorKeyPair());
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" }],
+          });
+
+          await authenticator.makeCredential(params, windowReference);
+
+          const stored = savedCipher.login.fido2Credentials[0];
+          expect(hex(Fido2Utils.stringToArray(stored.keyValue))).toBe(P384TestVector.coseKey);
+        });
+
+        it("should sign with a stored COSE_Key", async () => {
+          const keyPair = await importP384TestVectorKeyPair();
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await assertWithStoredKey(
+            {
+              keyAlgorithm: "COSE",
+              keyCurve: "P-384",
+              keyValue: hexToBase64Url(P384TestVector.coseKey),
+            },
+            clientDataHash,
+          );
+
+          expect(
+            await verifyAssertion(assertion, clientDataHash, keyPair.publicKey, "SHA-384", 48),
+          ).toBe(true);
+        });
+
+        it("should sign with a P-384 key stored as PKCS#8 with keyAlgorithm ECDSA", async () => {
+          const keyPair = await importP384TestVectorKeyPair();
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await assertWithStoredKey(
+            {
+              keyAlgorithm: "ECDSA",
+              keyCurve: "P-384",
+              keyValue: Fido2Utils.arrayToString(
+                new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)),
+              ),
+            },
+            clientDataHash,
+          );
+
+          expect(
+            await verifyAssertion(assertion, clientDataHash, keyPair.publicKey, "SHA-384", 48),
+          ).toBe(true);
+        });
+
+        const { x, y, d } = P384TestVector.coseComponents;
+        const validEntries = {
+          kty: "0102",
+          alg: "033822",
+          crv: "2002",
+          x: `215830${x}`,
+          y: `225830${y}`,
+          d: `235830${d}`,
+        };
+        /** Hex of a CBOR map with the valid P-384 entries, with some entries replaced or removed. */
+        function coseKeyWith(changes: Partial<Record<keyof typeof validEntries, string | null>>) {
+          const entries = Object.entries({ ...validEntries, ...changes })
+            .map(([, entry]) => entry)
+            .filter((entry): entry is string => entry !== null);
+          return (0xa0 + entries.length).toString(16) + entries.join("");
+        }
+
+        it.each([
+          ["an unknown keyAlgorithm", "EdDSA", "P-384", P384TestVector.coseKey],
+          ["a COSE_Key labeled as PKCS#8", "ECDSA", "P-384", P384TestVector.coseKey],
+          ["a keyCurve that does not match the COSE alg", "COSE", "P-256", P384TestVector.coseKey],
+          ["key type OKP", "COSE", "P-384", coseKeyWith({ kty: "0101" })],
+          ["a missing key type", "COSE", "P-384", coseKeyWith({ kty: null })],
+          ["unsupported alg RS256", "COSE", "P-384", coseKeyWith({ alg: "03390100" })],
+          ["a missing alg", "COSE", "P-384", coseKeyWith({ alg: null })],
+          ["a text alg", "COSE", "P-384", coseKeyWith({ alg: "03654553333834" })],
+          ["curve P-256 with alg ES384", "COSE", "P-384", coseKeyWith({ crv: "2001" })],
+          ["a missing curve", "COSE", "P-384", coseKeyWith({ crv: null })],
+          ["a missing d", "COSE", "P-384", coseKeyWith({ d: null })],
+          ["a missing x", "COSE", "P-384", coseKeyWith({ x: null })],
+          ["a missing y", "COSE", "P-384", coseKeyWith({ y: null })],
+          ["a 47 byte d", "COSE", "P-384", coseKeyWith({ d: `23582f${d.slice(2)}` })],
+          ["a 49 byte x", "COSE", "P-384", coseKeyWith({ x: `21583100${x}` })],
+          ["a 47 byte y", "COSE", "P-384", coseKeyWith({ y: `22582f${y.slice(2)}` })],
+          ["an integer d", "COSE", "P-384", coseKeyWith({ d: "2301" })],
+          ["a text label for d", "COSE", "P-384", coseKeyWith({ d: `6164${"5830"}${d}` })],
+          ["a CBOR array", "COSE", "P-384", "820102"],
+          ["a CBOR integer", "COSE", "P-384", "02"],
+          ["truncated bytes", "COSE", "P-384", P384TestVector.coseKey.slice(0, -2)],
+          ["trailing bytes", "COSE", "P-384", `${P384TestVector.coseKey}00`],
+          ["garbage bytes", "COSE", "P-384", "ffffffff"],
+          ["empty bytes", "COSE", "P-384", ""],
+        ])(
+          "should fail with an unknown error for %s",
+          async (_, keyAlgorithm, keyCurve, coseKeyHex) => {
+            const result = assertWithStoredKey(
+              {
+                keyAlgorithm: keyAlgorithm as Fido2CredentialView["keyAlgorithm"],
+                keyCurve: keyCurve as Fido2CredentialView["keyCurve"],
+                keyValue: hexToBase64Url(coseKeyHex),
+              },
+              await createClientDataHash(),
+            );
+
+            await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          },
+        );
+      });
     });
 
     async function createParams(
@@ -1236,4 +1453,23 @@ function derToP1363(der: Uint8Array, length: number): Uint8Array<ArrayBuffer> {
   }
 
   return result;
+}
+
+async function importP384TestVectorKeyPair(): Promise<CryptoKeyPair> {
+  const { d, ...publicJwk } = P384TestVector.jwk;
+  const algorithm = { name: "ECDSA", namedCurve: "P-384" };
+  return {
+    privateKey: await crypto.subtle.importKey("jwk", { ...publicJwk, d }, algorithm, true, [
+      "sign",
+    ]),
+    publicKey: await crypto.subtle.importKey("jwk", publicJwk, algorithm, true, ["verify"]),
+  };
+}
+
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBase64Url(hexString: string): string {
+  return Fido2Utils.arrayToString(new Uint8Array(Buffer.from(hexString, "hex")));
 }

@@ -54,6 +54,7 @@ const CborNegativeIntMajorType = 0x20;
 const CborOneByteArgument = 24;
 const CborDirectArgumentLimit = 24;
 const CborMapOf5 = 0xa5;
+const CborMapOf6 = 0xa6;
 const CborByteStringOneByteLength = 0x58;
 // COSE key type EC2. https://www.rfc-editor.org/rfc/rfc9053#section-7.1
 const CoseKeyTypeEc2 = 0x02;
@@ -385,15 +386,13 @@ export class Fido2AuthenticatorService<
           userVerification: userVerified,
         });
 
-        const algorithm = algorithmByCurve(selectedFido2Credential.keyCurve);
-        if (algorithm === undefined) {
-          throw new Error(`Unsupported key curve: ${selectedFido2Credential.keyCurve}`);
-        }
+        const { privateKey, algorithm } =
+          await getPrivateKeyFromFido2Credential(selectedFido2Credential);
 
         const signature = await generateSignature({
           authData: authenticatorData,
           clientDataHash: params.hash,
-          privateKey: await getPrivateKeyFromFido2Credential(selectedFido2Credential),
+          privateKey,
           algorithm,
         });
 
@@ -569,13 +568,26 @@ async function createKeyView(
 
   await SdkLoadService.Ready; // Required for SdkRandomNumberClient
 
-  const pkcs8Key = new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyValue));
+  // ES256 keys are stored as PKCS#8 with keyAlgorithm "ECDSA", the format every client supports.
+  // Keys of any other algorithm are stored as a COSE_Key with keyAlgorithm "COSE", so that clients
+  // without support for the algorithm fail instead of misusing the key: they pass keyAlgorithm to
+  // WebCrypto as the algorithm name, or parse keyValue as a P-256 PKCS#8 key, and both fail.
+  let keyAlgorithm: Fido2CredentialView["keyAlgorithm"];
+  let storedKey: Uint8Array<ArrayBuffer>;
+  if (algorithm.id === Fido2AlgorithmIdentifier.ES256) {
+    keyAlgorithm = "ECDSA";
+    storedKey = new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyValue));
+  } else {
+    keyAlgorithm = "COSE";
+    storedKey = await encodeCoseKey(keyValue, algorithm);
+  }
+
   const fido2Credential = new Fido2CredentialView();
   fido2Credential.credentialId = new SdkRandomNumberClient().gen_uuid();
   fido2Credential.keyType = "public-key";
-  fido2Credential.keyAlgorithm = "ECDSA";
+  fido2Credential.keyAlgorithm = keyAlgorithm;
   fido2Credential.keyCurve = algorithm.curve;
-  fido2Credential.keyValue = Fido2Utils.arrayToString(pkcs8Key);
+  fido2Credential.keyValue = Fido2Utils.arrayToString(storedKey);
   fido2Credential.rpId = params.rpEntity.id;
   fido2Credential.userHandle = Fido2Utils.arrayToString(params.userEntity.id);
   fido2Credential.userName = params.userEntity.name;
@@ -588,20 +600,109 @@ async function createKeyView(
   return fido2Credential;
 }
 
+/**
+ * Imports the stored private key of a credential. Throws if the stored key is in an unknown
+ * format, uses an unsupported algorithm, or is malformed.
+ */
 async function getPrivateKeyFromFido2Credential(
   fido2Credential: Fido2CredentialView,
-): Promise<CryptoKey> {
-  const keyBuffer = Fido2Utils.stringToArray(fido2Credential.keyValue);
-  return await crypto.subtle.importKey(
+): Promise<{ privateKey: CryptoKey; algorithm: EcdsaAlgorithm }> {
+  const keyBytes = Fido2Utils.stringToArray(fido2Credential.keyValue);
+  // Stored credentials can hold values outside the declared type, e.g. formats from newer clients.
+  const keyAlgorithm: string = fido2Credential.keyAlgorithm;
+  switch (keyAlgorithm) {
+    case "ECDSA":
+      return await importPkcs8PrivateKey(keyBytes, fido2Credential.keyCurve);
+    case "COSE":
+      return await importCosePrivateKey(keyBytes, fido2Credential.keyCurve);
+    default:
+      throw new Error(`Unsupported key algorithm: ${keyAlgorithm}`);
+  }
+}
+
+/** Imports an ECDSA private key stored as PKCS#8, whose curve is given by `keyCurve`. */
+async function importPkcs8PrivateKey(keyBytes: Uint8Array<ArrayBuffer>, keyCurve: string) {
+  const algorithm = algorithmByCurve(keyCurve);
+  if (algorithm === undefined) {
+    throw new Error(`Unsupported key curve: ${keyCurve}`);
+  }
+  const privateKey = await crypto.subtle.importKey(
     "pkcs8",
-    new Uint8Array(keyBuffer),
-    {
-      name: fido2Credential.keyAlgorithm,
-      namedCurve: fido2Credential.keyCurve,
-    } as EcKeyImportParams,
+    keyBytes,
+    { name: "ECDSA", namedCurve: algorithm.curve } as EcKeyImportParams,
     true,
     KeyUsages,
   );
+  return { privateKey, algorithm };
+}
+
+/**
+ * Imports an EC2 private key stored as a COSE_Key. The algorithm comes from the key's alg
+ * parameter, and `keyCurve` must name the curve of that algorithm.
+ * https://www.rfc-editor.org/rfc/rfc9053#section-7.1.1
+ */
+async function importCosePrivateKey(keyBytes: Uint8Array<ArrayBuffer>, keyCurve: string) {
+  let coseKey: unknown;
+  try {
+    coseKey = CBOR.decode(
+      keyBytes.buffer.slice(keyBytes.byteOffset, keyBytes.byteOffset + keyBytes.byteLength),
+    );
+  } catch (error) {
+    throw new Error(`Cannot decode COSE private key: ${error}`);
+  }
+  if (typeof coseKey !== "object" || coseKey === null || Array.isArray(coseKey)) {
+    throw new Error("COSE private key is not a CBOR map");
+  }
+
+  // The decoder turns integer map keys into property names, so label -1 is the property "-1".
+  // Only own properties count, so a map entry named "__proto__" cannot supply a parameter.
+  const parameter = (label: number): unknown =>
+    Object.prototype.hasOwnProperty.call(coseKey, label)
+      ? (coseKey as Record<number, unknown>)[label]
+      : undefined;
+
+  const keyType = parameter(1);
+  if (keyType !== CoseKeyTypeEc2) {
+    throw new Error(`Unsupported COSE key type: ${keyType}`);
+  }
+  const algorithmId = parameter(3);
+  const algorithm = typeof algorithmId === "number" ? algorithmById(algorithmId) : undefined;
+  if (algorithm === undefined) {
+    throw new Error(`Unsupported COSE key algorithm: ${algorithmId}`);
+  }
+  const curve = parameter(-1);
+  if (curve !== algorithm.coseCurve) {
+    throw new Error(`COSE key curve ${curve} does not match algorithm ${algorithm.id}`);
+  }
+  if (keyCurve !== algorithm.curve) {
+    throw new Error(`Key curve ${keyCurve} does not match COSE key algorithm ${algorithm.id}`);
+  }
+
+  const keyComponent = (label: number, name: string): string => {
+    const value = parameter(label);
+    if (!(value instanceof Uint8Array) || value.length !== algorithm.coordinateLength) {
+      throw new Error(
+        `COSE key parameter ${name} is not a byte string of ${algorithm.coordinateLength} bytes`,
+      );
+    }
+    return Fido2Utils.arrayToString(new Uint8Array(value));
+  };
+  const jwk: JsonWebKey = {
+    kty: "EC",
+    crv: algorithm.curve,
+    x: keyComponent(-2, "x"),
+    y: keyComponent(-3, "y"),
+    d: keyComponent(-4, "d"),
+  };
+
+  const privateKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "ECDSA", namedCurve: algorithm.curve } as EcKeyImportParams,
+    true,
+    KeyUsages,
+  );
+  return { privateKey, algorithm };
 }
 
 interface AuthDataParams {
@@ -668,31 +769,42 @@ async function generateAuthData(params: AuthDataParams) {
 }
 
 /**
- * Encodes an EC2 public key as a COSE_Key in CTAP2 canonical CBOR.
+ * Encodes an EC2 key as a COSE_Key in CTAP2 canonical CBOR. For a private key, the COSE_Key also
+ * holds the private scalar d (label -4).
  * https://www.rfc-editor.org/rfc/rfc9053#section-7.1.1
  *
- * P-256 example: a5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>
- *                {1: 2, 3: -7, -1: 1, -2: x, -3: y}
+ * P-256 public key: a5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>
+ *                   {1: 2, 3: -7, -1: 1, -2: x, -3: y}
+ * P-384 private key: a6 01 02 03 38 22 20 02 21 58 30 <x> 22 58 30 <y> 23 58 30 <d>
+ *                    {1: 2, 3: -35, -1: 2, -2: x, -3: y, -4: d}
  */
-async function encodeCoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
-  const jwk = await crypto.subtle.exportKey("jwk", publicKey);
+async function encodeCoseKey(key: CryptoKey, algorithm: EcdsaAlgorithm) {
+  const jwk = await crypto.subtle.exportKey("jwk", key);
   const x = Utils.fromUrlB64ToArray(jwk.x);
   const y = Utils.fromUrlB64ToArray(jwk.y);
   if (x.length !== algorithm.coordinateLength || y.length !== algorithm.coordinateLength) {
     throw new Error("Unexpected public key coordinate length");
   }
+  const d = key.type === "private" ? Utils.fromUrlB64ToArray(jwk.d) : undefined;
+  if (d !== undefined && d.length !== algorithm.coordinateLength) {
+    throw new Error("Unexpected private key length");
+  }
 
   // `cbor-redux` can't encode CTAP2 canonical CBOR, so the map is built by hand.
-  // Keys sort by their encoded bytes: 1, 3, -1, -2, -3.
-  const coordinateHeader = [CborByteStringOneByteLength, algorithm.coordinateLength];
-  return new Uint8Array([
-    CborMapOf5,
+  // Keys sort by their encoded bytes: 1, 3, -1, -2, -3, -4.
+  // For the supported curves, x, y and d all have the same length.
+  const byteStringHeader = [CborByteStringOneByteLength, algorithm.coordinateLength];
+  const publicKeyEntries = [
     ...[0x01, CoseKeyTypeEc2],
     ...[0x03, ...cborNegativeInt(algorithm.id)],
     ...[0x20, algorithm.coseCurve],
-    ...[0x21, ...coordinateHeader, ...x],
-    ...[0x22, ...coordinateHeader, ...y],
-  ]);
+    ...[0x21, ...byteStringHeader, ...x],
+    ...[0x22, ...byteStringHeader, ...y],
+  ];
+  if (d === undefined) {
+    return new Uint8Array([CborMapOf5, ...publicKeyEntries]);
+  }
+  return new Uint8Array([CborMapOf6, ...publicKeyEntries, ...[0x23, ...byteStringHeader, ...d]]);
 }
 
 /** CBOR major type 1 for -1..-256. Example: -7 → [0x26], -35 → [0x38, 0x22]. */
