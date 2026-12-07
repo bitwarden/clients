@@ -6,16 +6,19 @@ import { SdkRandomNumberClient } from "@bitwarden/sdk-internal";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
 import { getUserId } from "../../../auth/services/account.service";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { CipherId, UserId } from "../../../types/guid";
 import { CipherService } from "../../../vault/abstractions/cipher.service";
+import { RevealedCipherService } from "../../../vault/abstractions/revealed-cipher.service";
 import { SyncService } from "../../../vault/abstractions/sync/sync.service.abstraction";
 import { CipherRepromptType } from "../../../vault/enums/cipher-reprompt-type";
 import { CipherType } from "../../../vault/enums/cipher-type";
 import { Cipher } from "../../../vault/models/domain/cipher";
 import { CipherView } from "../../../vault/models/view/cipher.view";
 import { Fido2CredentialView } from "../../../vault/models/view/fido2-credential.view";
-import { CipherViewLikeUtils } from "../../../vault/utils/cipher-view-like-utils";
+import { CipherViewLike, CipherViewLikeUtils } from "../../../vault/utils/cipher-view-like-utils";
 import { filterOutNullish } from "../../../vault/utils/observable-utilities";
+import { ConfigService } from "../../abstractions/config/config.service";
 import {
   Fido2AlgorithmIdentifier,
   Fido2AuthenticatorError,
@@ -35,6 +38,7 @@ import { Utils } from "../../misc/utils";
 import { CBOR } from "./cbor";
 import { compareCredentialIds, parseCredentialId } from "./credential-id-utils";
 import { p1363ToDer } from "./ecdsa-utils";
+import { algorithmByCurve, algorithmById, EcdsaAlgorithm } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToStandardFormat } from "./guid-utils";
 
@@ -45,6 +49,15 @@ export const AAGUID = new Uint8Array([
 
 const KeyUsages: KeyUsage[] = ["sign"];
 
+// CBOR encoding constants. https://www.rfc-editor.org/rfc/rfc8949#section-3
+const CborNegativeIntMajorType = 0x20;
+const CborOneByteArgument = 24;
+const CborDirectArgumentLimit = 24;
+const CborMapOf5 = 0xa5;
+const CborByteStringOneByteLength = 0x58;
+// COSE key type EC2. https://www.rfc-editor.org/rfc/rfc9053#section-7.1
+const CoseKeyTypeEc2 = 0x02;
+
 /**
  * Bitwarden implementation of the WebAuthn Authenticator Model as described by W3C
  * https://www.w3.org/TR/webauthn-3/#sctn-authenticator-model
@@ -54,11 +67,16 @@ const KeyUsages: KeyUsage[] = ["sign"];
 export class Fido2AuthenticatorService<
   ParentWindowReference,
 > implements Fido2AuthenticatorServiceAbstraction<ParentWindowReference> {
+  /** The leased views that {@link passkeyCiphers} returned, so a sign-in knows its cipher is leased. */
+  private readonly leasedViews = new WeakSet<CipherView>();
+
   constructor(
     private cipherService: CipherService,
     private userInterface: Fido2UserInterfaceService<ParentWindowReference>,
     private syncService: SyncService,
     private accountService: AccountService,
+    private revealedCipherService: RevealedCipherService,
+    private configService: ConfigService,
     private logService?: LogService,
   ) {}
 
@@ -74,7 +92,15 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      if (params.credTypesAndPubKeyAlgs.every((p) => p.alg !== Fido2AlgorithmIdentifier.ES256)) {
+      // ES384 creation is behind a feature flag. Signing with existing P-384 keys is not.
+      const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
+      const offered = params.credTypesAndPubKeyAlgs
+        .map((p) => p.alg)
+        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384);
+
+      // Spec: use the first supported algorithm, in the RP's order of preference.
+      const algorithm = offered.map((alg) => algorithmById(alg)).find((a) => a !== undefined);
+      if (algorithm === undefined) {
         const requestedAlgorithms = params.credTypesAndPubKeyAlgs.map((p) => p.alg).join(", ");
         this.logService?.warning(
           `[Fido2Authenticator] No compatible algorithms found, RP requested: ${requestedAlgorithms}`,
@@ -151,7 +177,7 @@ export class Fido2AuthenticatorService<
       }
 
       try {
-        keyPair = await createKeyPair();
+        keyPair = await createKeyPair(algorithm);
         pubKeyDer = new Uint8Array(await crypto.subtle.exportKey("spki", keyPair.publicKey));
         const activeUserId = await firstValueFrom(
           this.accountService.activeAccount$.pipe(getUserId),
@@ -186,7 +212,7 @@ export class Fido2AuthenticatorService<
           throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
         }
 
-        fido2Credential = await createKeyView(params, keyPair.privateKey);
+        fido2Credential = await createKeyView(params, algorithm, keyPair.privateKey);
         cipher.login.fido2Credentials = [fido2Credential];
         // update username if username is missing
         if (Utils.isNullOrEmpty(cipher.login.username)) {
@@ -208,6 +234,7 @@ export class Fido2AuthenticatorService<
         userPresence: true,
         userVerification: userVerified,
         keyPair,
+        algorithm,
       });
       const attestationObject = new Uint8Array(
         CBOR.encode({
@@ -222,7 +249,7 @@ export class Fido2AuthenticatorService<
         attestationObject,
         authData,
         publicKey: pubKeyDer,
-        publicKeyAlgorithm: -7,
+        publicKeyAlgorithm: algorithm.id,
       };
     } finally {
       userInterfaceSession.close();
@@ -295,7 +322,7 @@ export class Fido2AuthenticatorService<
 
       const selectedCipherId = response.cipherId;
       const userVerified = response.userVerified;
-      const selectedCipher = cipherOptions.find((c) => c.id === selectedCipherId);
+      let selectedCipher = cipherOptions.find((c) => c.id === selectedCipherId);
 
       if (selectedCipher === undefined) {
         this.logService?.error(
@@ -312,6 +339,19 @@ export class Fido2AuthenticatorService<
           `[Fido2Authenticator] Aborting because user verification was unsuccessful.`,
         );
         throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
+      }
+
+      // A leased view can change or end while the user picks, so read it again. The sign-in
+      // changes a copy; the leased view stays the original of a save.
+      let leasedOriginal: CipherView | undefined;
+      if (this.leasedViews.has(selectedCipher)) {
+        const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+        leasedOriginal = this.revealedCipherService.get(userId, selectedCipherId as CipherId);
+        if (leasedOriginal == null) {
+          this.logService?.warning(`[Fido2Authenticator] Aborting because the lease ended.`);
+          throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
+        }
+        selectedCipher = CipherView.fromJSON(JSON.parse(JSON.stringify(leasedOriginal)));
       }
 
       try {
@@ -331,7 +371,10 @@ export class Fido2AuthenticatorService<
           const activeUserId = await firstValueFrom(
             this.accountService.activeAccount$.pipe(getUserId),
           );
-          await this.cipherService.updateWithServer(selectedCipher, activeUserId);
+          await this.cipherService.updateWithServer(selectedCipher, activeUserId, leasedOriginal);
+          if (leasedOriginal != null) {
+            void this.revealedCipherService.refresh(activeUserId, selectedCipherId as CipherId);
+          }
         }
 
         const authenticatorData = await generateAuthData({
@@ -342,10 +385,16 @@ export class Fido2AuthenticatorService<
           userVerification: userVerified,
         });
 
+        const algorithm = algorithmByCurve(selectedFido2Credential.keyCurve);
+        if (algorithm === undefined) {
+          throw new Error(`Unsupported key curve: ${selectedFido2Credential.keyCurve}`);
+        }
+
         const signature = await generateSignature({
           authData: authenticatorData,
           clientDataHash: params.hash,
           privateKey: await getPrivateKeyFromFido2Credential(selectedFido2Credential),
+          algorithm,
         });
 
         return {
@@ -452,24 +501,29 @@ export class Fido2AuthenticatorService<
   }
 
   /**
-   * Non-deleted login ciphers holding a passkey, fully decrypted. Picked on list views first,
-   * so a passkey lookup never decrypts the whole vault.
+   * Login ciphers holding a passkey, fully decrypted: the stored ciphers, then the leased views of
+   * restricted ones. A stored copy of the same ID wins. Picked on list views first, so a passkey
+   * lookup never decrypts the whole vault.
    */
   private async passkeyCiphers(userId: UserId): Promise<CipherView[]> {
     const listViews = await firstValueFrom(
       this.cipherService.cipherListViews$(userId).pipe(filterOutNullish()),
     );
     const ids = listViews
-      .filter(
-        (cipher) =>
-          CipherViewLikeUtils.getType(cipher) === CipherType.Login &&
-          CipherViewLikeUtils.hasFido2Credentials(cipher) &&
-          !CipherViewLikeUtils.isDeleted(cipher),
-      )
+      .filter(isPasskeyLogin)
       .map((cipher) => CipherViewLikeUtils.getId(cipher))
       .filter((id) => id != null);
 
-    return this.cipherService.getAllDecryptedForIds(userId, ids);
+    const [stored, revealed] = await Promise.all([
+      this.cipherService.getAllDecryptedForIds(userId, ids),
+      firstValueFrom(this.revealedCipherService.revealed$(userId)),
+    ]);
+    const storedIds = new Set(stored.map((cipher) => cipher.id));
+    const leased = [...revealed.values()].filter(
+      (cipher) => isPasskeyLogin(cipher) && !storedIds.has(cipher.id),
+    );
+    leased.forEach((cipher) => this.leasedViews.add(cipher));
+    return stored.concat(leased);
   }
 
   private async findCredentialsByRp(rpId: string): Promise<CipherView[]> {
@@ -483,11 +537,20 @@ export class Fido2AuthenticatorService<
   }
 }
 
-async function createKeyPair() {
+/** A login that holds a passkey and is not deleted. */
+function isPasskeyLogin(cipher: CipherViewLike): boolean {
+  return (
+    CipherViewLikeUtils.getType(cipher) === CipherType.Login &&
+    CipherViewLikeUtils.hasFido2Credentials(cipher) &&
+    !CipherViewLikeUtils.isDeleted(cipher)
+  );
+}
+
+async function createKeyPair(algorithm: EcdsaAlgorithm) {
   return await crypto.subtle.generateKey(
     {
       name: "ECDSA",
-      namedCurve: "P-256",
+      namedCurve: algorithm.curve,
     },
     true,
     KeyUsages,
@@ -496,9 +559,11 @@ async function createKeyPair() {
 
 async function createKeyView(
   params: Fido2AuthenticatorMakeCredentialsParams,
+  algorithm: EcdsaAlgorithm,
   keyValue: CryptoKey,
 ): Promise<Fido2CredentialView> {
-  if (keyValue.algorithm.name !== "ECDSA" && (keyValue.algorithm as any).namedCurve !== "P-256") {
+  const keyParams = keyValue.algorithm as EcKeyAlgorithm;
+  if (keyParams.name !== "ECDSA" || keyParams.namedCurve !== algorithm.curve) {
     throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
   }
 
@@ -509,7 +574,7 @@ async function createKeyView(
   fido2Credential.credentialId = new SdkRandomNumberClient().gen_uuid();
   fido2Credential.keyType = "public-key";
   fido2Credential.keyAlgorithm = "ECDSA";
-  fido2Credential.keyCurve = "P-256";
+  fido2Credential.keyCurve = algorithm.curve;
   fido2Credential.keyValue = Fido2Utils.arrayToString(pkcs8Key);
   fido2Credential.rpId = params.rpEntity.id;
   fido2Credential.userHandle = Fido2Utils.arrayToString(params.userEntity.id);
@@ -546,6 +611,7 @@ interface AuthDataParams {
   userVerification: boolean;
   counter: number;
   keyPair?: CryptoKeyPair;
+  algorithm?: EcdsaAlgorithm;
 }
 
 async function generateAuthData(params: AuthDataParams) {
@@ -591,19 +657,8 @@ async function generateAuthData(params: AuthDataParams) {
     attestedCredentialData.push(...credentialIdLength);
     attestedCredentialData.push(...rawId);
 
-    const publicKeyJwk = await crypto.subtle.exportKey("jwk", params.keyPair.publicKey);
-    // COSE format of the EC256 key
-    const keyX = Utils.fromUrlB64ToArray(publicKeyJwk.x);
-    const keyY = Utils.fromUrlB64ToArray(publicKeyJwk.y);
-
-    // Can't get `cbor-redux` to encode in CTAP2 canonical CBOR. So we do it manually:
-    const coseBytes = new Uint8Array(77);
-    coseBytes.set([0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21, 0x58, 0x20], 0);
-    coseBytes.set(keyX, 10);
-    coseBytes.set([0x22, 0x58, 0x20], 10 + 32);
-    coseBytes.set(keyY, 10 + 32 + 3);
-
     // credential public key - convert to array from CBOR encoded COSE key
+    const coseBytes = await encodeCoseKey(params.keyPair.publicKey, params.algorithm);
     attestedCredentialData.push(...coseBytes);
 
     authData.push(...attestedCredentialData);
@@ -612,10 +667,48 @@ async function generateAuthData(params: AuthDataParams) {
   return new Uint8Array(authData);
 }
 
+/**
+ * Encodes an EC2 public key as a COSE_Key in CTAP2 canonical CBOR.
+ * https://www.rfc-editor.org/rfc/rfc9053#section-7.1.1
+ *
+ * P-256 example: a5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>
+ *                {1: 2, 3: -7, -1: 1, -2: x, -3: y}
+ */
+async function encodeCoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
+  const jwk = await crypto.subtle.exportKey("jwk", publicKey);
+  const x = Utils.fromUrlB64ToArray(jwk.x);
+  const y = Utils.fromUrlB64ToArray(jwk.y);
+  if (x.length !== algorithm.coordinateLength || y.length !== algorithm.coordinateLength) {
+    throw new Error("Unexpected public key coordinate length");
+  }
+
+  // `cbor-redux` can't encode CTAP2 canonical CBOR, so the map is built by hand.
+  // Keys sort by their encoded bytes: 1, 3, -1, -2, -3.
+  const coordinateHeader = [CborByteStringOneByteLength, algorithm.coordinateLength];
+  return new Uint8Array([
+    CborMapOf5,
+    ...[0x01, CoseKeyTypeEc2],
+    ...[0x03, ...cborNegativeInt(algorithm.id)],
+    ...[0x20, algorithm.coseCurve],
+    ...[0x21, ...coordinateHeader, ...x],
+    ...[0x22, ...coordinateHeader, ...y],
+  ]);
+}
+
+/** CBOR major type 1 for -1..-256. Example: -7 → [0x26], -35 → [0x38, 0x22]. */
+function cborNegativeInt(value: number): number[] {
+  const argument = -1 - value;
+  if (argument < CborDirectArgumentLimit) {
+    return [CborNegativeIntMajorType | argument];
+  }
+  return [CborNegativeIntMajorType | CborOneByteArgument, argument];
+}
+
 interface SignatureParams {
   authData: Uint8Array;
   clientDataHash: BufferSource;
   privateKey: CryptoKey;
+  algorithm: EcdsaAlgorithm;
 }
 
 async function generateSignature(params: SignatureParams) {
@@ -627,14 +720,14 @@ async function generateSignature(params: SignatureParams) {
     await crypto.subtle.sign(
       {
         name: "ECDSA",
-        hash: { name: "SHA-256" },
+        hash: { name: params.algorithm.hash },
       },
       params.privateKey,
       sigBase,
     ),
   );
 
-  const asn1Der_signature = p1363ToDer(p1363_signature);
+  const asn1Der_signature = p1363ToDer(p1363_signature, params.algorithm.sigAlg);
 
   return asn1Der_signature;
 }

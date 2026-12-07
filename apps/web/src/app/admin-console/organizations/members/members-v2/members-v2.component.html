@@ -12,6 +12,14 @@
   [filters]="initialFilters"
   queryParam="members"
 >
+  @if (organization && canManage) {
+    <app-members-bulk-actions-bar
+      ngProjectAs="bit-bulk-actions-bar"
+      [organization]="organization"
+      (actionCompleted)="load(organization)"
+    ></app-members-bulk-actions-bar>
+  }
+
   <bit-table-toolbar [rangeLabel]="rangeLabel">
     <bit-search class="tw-flex-1" [placeholder]="'searchMembers' | i18n"></bit-search>
 
@@ -71,7 +79,13 @@
     <!-- Options are IDs, so groups or collections sharing a name stay separate. The menu adds its
          own search past 10 options. -->
     @if (organization?.useGroups) {
-      <bit-filter-menu key="access" [placeholderText]="'groups' | i18n" multiple>
+      <bit-filter-menu
+        key="access"
+        [placeholderText]="'groups' | i18n"
+        multiple
+        [disabled]="hasNoAccessOptions()"
+        [disabledTooltip]="'addGroupsToUseThisFilter' | i18n"
+      >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
         }
@@ -81,6 +95,10 @@
         key="access"
         [placeholderText]="'collections' | vfo1I18n: 'sharedFolders'"
         multiple
+        [disabled]="hasNoAccessOptions()"
+        [disabledTooltip]="
+          'addCollectionsToUseThisFilter' | vfo1I18n: 'addSharedFoldersToUseThisFilter'
+        "
       >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
@@ -147,7 +165,7 @@
   </bit-status-lockup>
 
   <!-- Name -->
-  <bit-column sortable [sortFn]="sortByName" width="minmax(240px, 2fr)">
+  <bit-column sortable [sortFn]="nameSortFn()" width="minmax(240px, 2fr)">
     <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.name; let row">
       <bit-avatar
@@ -156,9 +174,15 @@
         [text]="row | userName"
         [id]="row | avatarId"
         [color]="row.avatarColor"
-      ></bit-avatar>
+      >
+        <!-- Decorative: the Status column already says "Needs confirmation". -->
+        @if (needsConfirmation(row)) {
+          <bit-berry slot="status" type="status" aria-hidden="true" />
+        }
+      </bit-avatar>
       <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
-        @if (canManage && organization) {
+        <!-- Admins who can't manage users open the member dialog read-only. -->
+        @if (organization) {
           <button
             type="button"
             bitLink
@@ -221,7 +245,11 @@
       [class.tw-cursor-pointer]="canManage && organization"
       (click)="canManage && organization && edit(row, organization, memberTab.Details)"
     >
-      {{ row.type | userType }}
+      <span
+        class="tw-rounded focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-border-focus"
+        tabindex="0"
+        >{{ row.type | userType }}</span
+      >
     </bit-cell>
   </bit-column>
 
@@ -232,7 +260,7 @@
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Groups)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
@@ -244,12 +272,12 @@
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Collections)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
 
-  <!-- Options: only displayed for admins who can manage users or recover accounts -->
+  <!-- Options: only displayed when the admin has an action for some member -->
   <bit-column width="minmax(80px, 1fr)">
     <bit-header-cell>
       <span class="tw-w-full tw-text-end">{{ "options" | i18n }}</span>
