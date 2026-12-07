@@ -85,11 +85,13 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      // ES384 creation is behind a feature flag. Signing with existing P-384 keys is not.
+      // ES384 and ML-DSA-44 creation are behind feature flags. Signing with existing keys is not.
       const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
+      const mlDsaPasskeys = await this.configService.getFeatureFlag(FeatureFlag.MlDsaPasskeys);
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)
-        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384);
+        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384)
+        .filter((alg) => mlDsaPasskeys || alg !== Fido2AlgorithmIdentifier.MLDSA44);
 
       const algorithm = preferredAlgorithm(offered);
       if (algorithm === undefined) {

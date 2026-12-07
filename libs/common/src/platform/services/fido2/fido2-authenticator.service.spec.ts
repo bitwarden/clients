@@ -8,6 +8,7 @@ import { SdkRandomNumberClient } from "@bitwarden/sdk-internal";
 
 import { mockAccountServiceWith, mockAccountInfoWith } from "../../../../spec";
 import { Account } from "../../../auth/abstractions/account.service";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { CipherId, UserId } from "../../../types/guid";
 import { CipherService, EncryptionContext } from "../../../vault/abstractions/cipher.service";
 import { RevealedCipherService } from "../../../vault/abstractions/revealed-cipher.service";
@@ -693,6 +694,79 @@ describe("FidoAuthenticatorService", () => {
           type: "spki",
         } as const;
         expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+      });
+
+      describe("when ml-dsa-passkeys is off", () => {
+        beforeEach(() => {
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+        });
+
+        it("should not create ML-DSA-44 credentials", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" }],
+          });
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+        });
+
+        it("should fall back to the next requested algorithm", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [
+              { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
+              { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            ],
+          });
+
+          const result = await authenticator.makeCredential(params, windowReference);
+
+          expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES256);
+        });
+
+        it("should sign with an existing ML-DSA-44 credential", async () => {
+          configService.getFeatureFlag.mockResolvedValue(true);
+          const created = await authenticator.makeCredential(
+            await createParams({
+              credTypesAndPubKeyAlgs: [
+                { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
+              ],
+            }),
+            windowReference,
+          );
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        });
       });
     });
 

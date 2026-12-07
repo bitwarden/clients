@@ -24,14 +24,14 @@ const test = base.extend<{ relyingParty: RelyingParty; site: Page }>({
   },
 
   /**
-   * The relying party's page, with the extension logged in, ES384 creation on, and no passkeys
-   * for the site.
+   * The relying party's page, with the extension logged in, ES384 and ML-DSA-44 creation on, and
+   * no passkeys for the site.
    */
   site: async ({ context, popup, relyingParty }, use) => {
     const login = new LoginPage(popup);
     await login.logIn();
     await login.waitForVault(VAULT_URL);
-    await enableFlags(popup, [FeatureFlag.P384Passkeys]);
+    await enableFlags(popup, [FeatureFlag.P384Passkeys, FeatureFlag.MlDsaPasskeys]);
     await deletePasskeyItems(context, RP_ID);
 
     const site = await context.newPage();
@@ -101,22 +101,29 @@ for (const { title, offered, expected } of cases) {
   });
 }
 
-test("falls back to ES256 when p384-passkeys is off", async ({
-  context,
-  popup,
-  relyingParty,
-  site,
-}) => {
-  // Given ES384 creation is off, and a relying party that prefers ES384
-  await disableFlags(popup, [FeatureFlag.P384Passkeys]);
-  relyingParty.algorithms = [CoseAlgorithm.ES384, CoseAlgorithm.ES256];
+const fallbacks = [
+  { flag: FeatureFlag.P384Passkeys, offered: CoseAlgorithm.ES384 },
+  { flag: FeatureFlag.MlDsaPasskeys, offered: CoseAlgorithm.MLDSA44 },
+];
 
-  // When the user saves a new passkey for the site
-  const savePopout = await openPasskeyPopout(context, () =>
-    site.click(`#${RelyingPartyPage.Register}`),
-  );
-  await savePasskeyAsNewLogin(savePopout);
+for (const { flag, offered } of fallbacks) {
+  test(`falls back to ES256 when ${flag} is off`, async ({
+    context,
+    popup,
+    relyingParty,
+    site,
+  }) => {
+    // Given the flag is off, and a relying party that prefers the algorithm it gates
+    await disableFlags(popup, [flag]);
+    relyingParty.algorithms = [offered, CoseAlgorithm.ES256];
 
-  // Then the passkey uses ES256
-  expect(await verdict(site)).toEqual({ verified: true, alg: CoseAlgorithm.ES256 });
-});
+    // When the user saves a new passkey for the site
+    const savePopout = await openPasskeyPopout(context, () =>
+      site.click(`#${RelyingPartyPage.Register}`),
+    );
+    await savePasskeyAsNewLogin(savePopout);
+
+    // Then the passkey uses ES256
+    expect(await verdict(site)).toEqual({ verified: true, alg: CoseAlgorithm.ES256 });
+  });
+}
