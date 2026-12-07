@@ -68,7 +68,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import {
   BillingConstraintService,
   SeatLimitAction,
@@ -143,8 +142,6 @@ type StatusBadge = (typeof STATUS_BADGES)[number];
     StatusLockupComponent,
     SvgComponent,
     TooltipDirective,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

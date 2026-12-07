@@ -5,6 +5,7 @@
 
 import { matches, mock } from "jest-mock-extended";
 import { BehaviorSubject, Subject, bufferCount, firstValueFrom, of } from "rxjs";
+import { SemVer } from "semver";
 
 import {
   FakeGlobalState,
@@ -295,6 +296,85 @@ describe("ConfigService", () => {
               const result = await firstValueFrom(sut.serverCommunicationConfig$);
 
               expect(result).toEqual({ bootstrap: { type: "direct" } });
+            });
+
+            it.each([
+              ["cookieName", { cookieDomain: ".example.com" }],
+              ["cookieDomain", { cookieName: "auth_token" }],
+            ])(
+              "emits direct bootstrap config when ssoCookieVendor bootstrap is missing %s",
+              async (_missingField, presentFields) => {
+                const ssoResponse = serverConfigResponseFactory("hash", {
+                  type: "ssoCookieVendor",
+                  idpLoginUrl: "https://idp.example.com",
+                  ...presentFields,
+                });
+                configApiService.get.mockResolvedValue(ssoResponse);
+
+                await firstValueFrom(sut.serverConfig$);
+
+                const result = await firstValueFrom(sut.serverCommunicationConfig$);
+
+                expect(result).toEqual({ bootstrap: { type: "direct" } });
+                expect(logService.warning).toHaveBeenCalledWith(
+                  "ssoCookieVendor bootstrap is missing required fields; falling back to direct",
+                );
+              },
+            );
+
+            it("emits ssoCookieVendor config when ssoCookieVendor bootstrap has no idpLoginUrl", async () => {
+              const ssoResponse = serverConfigResponseFactory("hash", {
+                type: "ssoCookieVendor",
+                cookieName: "auth_token",
+                cookieDomain: ".example.com",
+              });
+              configApiService.get.mockResolvedValue(ssoResponse);
+
+              await firstValueFrom(sut.serverConfig$);
+
+              const result = await firstValueFrom(sut.serverCommunicationConfig$);
+
+              expect(result).toEqual({
+                bootstrap: {
+                  type: "ssoCookieVendor",
+                  idpLoginUrl: undefined,
+                  cookieName: "auth_token",
+                  cookieDomain: ".example.com",
+                  vaultUrl: "vault.example.com",
+                  cookieValue: undefined,
+                },
+              });
+              expect(logService.warning).not.toHaveBeenCalled();
+            });
+          });
+
+          describe("checkServerMeetsVersionRequirement$", () => {
+            it("returns true when the server version meets the requirement", async () => {
+              const response = serverConfigResponseFactory("hash");
+              response.version = "2024.2.0";
+              configApiService.get.mockResolvedValue(response);
+
+              await firstValueFrom(sut.serverConfig$);
+
+              const result = await firstValueFrom(
+                sut.checkServerMeetsVersionRequirement$(new SemVer("2024.1.0")),
+              );
+
+              expect(result).toBe(true);
+            });
+
+            it("returns false when the server config has no version", async () => {
+              const response = serverConfigResponseFactory("hash");
+              response.version = undefined;
+              configApiService.get.mockResolvedValue(response);
+
+              await firstValueFrom(sut.serverConfig$);
+
+              const result = await firstValueFrom(
+                sut.checkServerMeetsVersionRequirement$(new SemVer("2024.1.0")),
+              );
+
+              expect(result).toBe(false);
             });
           });
         });

@@ -9,7 +9,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CenterPositionStrategy, DialogService, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -46,7 +45,6 @@ export class MemberDialogManagerService {
   private toastService = inject(ToastService);
   private userNamePipe = inject(UserNamePipe);
   private deleteManagedMemberWarningService = inject(DeleteManagedMemberWarningService);
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   // TODO(guided-tour removal): drop the `showCoachMarks` parameter (and the `showCoachMarks,`
   // line in the `data` object below) along with the rest of the guided tour. See the header
@@ -331,9 +329,7 @@ export class MemberDialogManagerService {
         placeholders: [this.userNamePipe.transform(user)],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
+        key: "deleteOrganizationUserWarningDescSharedFolders",
         placeholders: [this.userNamePipe.transform(user)],
       },
       type: "warning",
