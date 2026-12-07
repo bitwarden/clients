@@ -9,6 +9,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
@@ -38,16 +39,14 @@ describe("OpenAttachmentsComponent", () => {
     },
   } as CipherView;
 
-  const cipherDomain = {
-    decrypt: () => cipherView,
-  };
-
   const org = {
     name: "Test Org",
     productTierType: ProductTierType.Enterprise,
   } as Organization;
 
-  const getCipher = jest.fn().mockResolvedValue(cipherDomain);
+  const mockCipherService = {
+    cipherView$: jest.fn().mockReturnValue(of(cipherView)),
+  };
   const organizations$ = jest.fn().mockReturnValue(of([org]));
 
   const mockUserId = Utils.newGuid() as UserId;
@@ -63,7 +62,7 @@ describe("OpenAttachmentsComponent", () => {
   const formStatusChange$ = new BehaviorSubject<"enabled" | "disabled">("enabled");
 
   beforeEach(async () => {
-    getCipher.mockClear();
+    mockCipherService.cipherView$.mockClear();
     showToast.mockClear();
     organizations$.mockClear();
     hasPremiumFromAnySource$.next(true);
@@ -73,14 +72,11 @@ describe("OpenAttachmentsComponent", () => {
       imports: [OpenAttachmentsComponent, RouterTestingModule],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         { provide: BillingAccountProfileStateService, useValue: { hasPremiumFromAnySource$ } },
         {
           provide: CipherService,
-          useValue: {
-            get: getCipher,
-            getKeyForCipherKeyDecryption: () => Promise.resolve(null),
-            decrypt: jest.fn().mockResolvedValue(cipherView),
-          },
+          useValue: mockCipherService,
         },
         {
           provide: CipherFormContainer,

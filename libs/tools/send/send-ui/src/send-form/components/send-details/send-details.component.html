@@ -4,10 +4,12 @@
   </bit-section-header>
 
   <bit-card>
-    <bit-form-field>
-      <bit-label>Send {{ "name" | i18n | lowercase }}</bit-label>
-      <input bitInput type="text" formControlName="name" [readonly]="!editing()" />
-    </bit-form-field>
+    @if (sendFormService.sendFormConfig.sendType !== SendType.Item) {
+      <bit-form-field>
+        <bit-label>Send {{ "name" | i18n | lowercase }}</bit-label>
+        <input bitInput type="text" formControlName="name" [readonly]="!editing()" />
+      </bit-form-field>
+    }
 
     @if (sendFormService.sendFormConfig.sendType === SendType.Text) {
       <tools-send-text-details [editing]="editing()"></tools-send-text-details>
@@ -23,6 +25,7 @@
           bitInput
           type="text"
           [value]="sendFormService.originalSendView()?.deletionDate | date: 'short'"
+          required
           readonly
         />
       } @else {
@@ -31,18 +34,24 @@
           name="SelectedDeletionDatePreset"
           formControlName="selectedDeletionDatePreset"
         >
-          @for (o of datePresetOptions; track o.name) {
-            <bit-option [value]="o.value" [label]="o.name"></bit-option>
+          @for (o of datePresetOptions; track o.label) {
+            <bit-option [value]="o.value" [label]="o.label"></bit-option>
           }
         </bit-select>
       }
       <!-- To be projected correctly into the bit-hint slot <bit-hint> must be the only element in its block -->
-      @if (editing()) {
+      @if (editing() && !policyDeletionHoursOrgName) {
         <bit-hint>{{ "deletionDateDescV2" | i18n }}</bit-hint>
+      }
+      @if (editing() && policyDeletionHoursOrgName) {
+        <bit-hint>{{ "sendDeletionDateSetByOrg" | i18n: policyDeletionHoursOrgName }}</bit-hint>
       }
     </bit-form-field>
 
-    <bit-form-field [disableMargin]="sendDetailsForm.get('authType').value === AuthType.None">
+    <bit-form-field
+      [disableMargin]="sendDetailsForm.get('authType').value === AuthType.None"
+      [hidden]="(availableAuthTypes$ | async).length === 1"
+    >
       <bit-label>{{ "whoCanView" | i18n }}</bit-label>
       @if (!editing()) {
         <input
@@ -106,15 +115,15 @@
               showToast
             ></button>
           } @else {
-            @if (editing()) {
+            @if (editing() && canRemoveAuth()) {
               <button
                 class="tw-border-l-0 last:tw-rounded-r focus-visible:tw-border-l focus-visible:tw-ml-[-1px]"
                 type="button"
                 buttonType="dangerGhost"
                 bitIconButton="bwi-minus-circle"
                 size="small"
-                [label]="'removePassword' | i18n"
-                [bitAction]="removePassword"
+                [label]="removeAuthLabelKey() | i18n"
+                [bitAction]="removeAuth"
                 showToast
                 [disabled]="!sendFormService.sendFormConfig.areSendsAllowed"
               ></button>
@@ -130,7 +139,8 @@
         <textarea
           bitInput
           formControlName="emails"
-          rows="3"
+          rows="1"
+          maxlength="2500"
           [placeholder]="'emailPlaceholderMultiple' | i18n"
           [readonly]="!editing()"
         ></textarea>

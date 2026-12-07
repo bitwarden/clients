@@ -7,13 +7,21 @@
         [selectedIndex]="selectedTabIndex()"
         (selectedIndexChange)="selectedTabIndex.set($event)"
       >
-        <bit-tab [label]="'byEmail' | i18n">
+        <bit-tab [label]="'byEmail' | i18n" [disabled]="params.showCoachMarks">
           <ng-container
             *ngTemplateOutlet="byEmailForm; context: { organization: organization }"
           ></ng-container>
         </bit-tab>
         <bit-tab [label]="'byLink' | i18n">
-          <app-by-link-tab [organizationId]="params.organizationId" />
+          <!-- TODO(guided-tour removal): collapse this back to a single, unconditional
+          <app-by-link-tab [organizationId]="params.organizationId" />, dropping the @if/@else and
+          the <app-by-link-tab-tour> branch. See the header comment in
+          by-link-tab-tour.component.ts for the full removal checklist. -->
+          @if (params.showCoachMarks) {
+            <app-by-link-tab-tour (tourFinished)="finishTour()" />
+          } @else {
+            <app-by-link-tab [organizationId]="params.organizationId" />
+          }
         </bit-tab>
       </bit-tab-group>
     } @else {
@@ -36,7 +44,10 @@
       <button type="button" bitButton buttonType="secondary" (click)="cancel()">
         {{ "cancel" | i18n }}
       </button>
-    } @else {
+      <!-- TODO(guided-tour removal): change the condition above back to a plain @else and drop
+      `!params.showCoachMarks` from it. See the header comment in by-link-tab-tour.component.ts
+      for the full removal checklist. -->
+    } @else if (!params.showCoachMarks) {
       <button
         type="button"
         bitButton
@@ -61,7 +72,7 @@
   </ng-container>
 
   <ng-template #byEmailForm let-organization="organization">
-    <p bitTypography="body1">{{ "inviteUserDesc" | i18n }}</p>
+    <p bitTypography="body1">{{ "inviteUserDescSharedFolders" | i18n }}</p>
     @if (
       {
         remainingSeats: remainingSeats$ | async,
@@ -104,11 +115,24 @@
         ></a>
       </bit-label>
       <bit-select formControlName="type" data-testid="role">
-        <bit-option [value]="organizationUserType.User" [label]="'user' | i18n"></bit-option>
-        <bit-option [value]="organizationUserType.Admin" [label]="'admin' | i18n"></bit-option>
-        <bit-option [value]="organizationUserType.Owner" [label]="'owner' | i18n"></bit-option>
+        <bit-option
+          [value]="organizationUserType.User"
+          [description]="'userDescSharedFolders' | i18n"
+          [label]="'user' | i18n"
+        ></bit-option>
+        <bit-option
+          [value]="organizationUserType.Admin"
+          [description]="'adminRoleDescSharedFolders' | i18n"
+          [label]="'admin' | i18n"
+        ></bit-option>
+        <bit-option
+          [value]="organizationUserType.Owner"
+          [description]="'ownerDesc' | i18n"
+          [label]="'owner' | i18n"
+        ></bit-option>
         <bit-option
           [value]="organizationUserType.Custom"
+          [description]="'customDesc' | i18n"
           [label]="'custom' | i18n"
           [disabled]="!organization.useCustomPermissions"
         ></bit-option>
@@ -132,6 +156,12 @@
           </bit-form-control>
         </div>
         <div class="tw-col-span-4">
+          <app-nested-checkbox
+            parentId="manageAllCollections"
+            [checkboxes]="permissionsGroup.controls.manageAllCollectionsGroup"
+          ></app-nested-checkbox>
+        </div>
+        <div class="tw-col-span-4">
           <div class="tw-mb-3">
             <bit-form-control>
               <input type="checkbox" bitCheckbox formControlName="manageGroups" />
@@ -153,6 +183,28 @@
               <input type="checkbox" bitCheckbox formControlName="manageResetPassword" />
               <bit-label>{{ "manageAccountRecovery" | i18n }}</bit-label>
             </bit-form-control>
+            @if (organization.usePam && privilegedControlsEnabled()) {
+              <bit-form-control>
+                <input
+                  id="invite-members_checkbox_manage-access-rules"
+                  type="checkbox"
+                  bitCheckbox
+                  formControlName="manageAccessRules"
+                />
+                <bit-label>{{ "manageAccessRules" | i18n }}</bit-label>
+              </bit-form-control>
+              @if (rotationEnabled()) {
+                <bit-form-control>
+                  <input
+                    id="invite-members_checkbox_manage-rotation"
+                    type="checkbox"
+                    bitCheckbox
+                    formControlName="manageRotation"
+                  />
+                  <bit-label>{{ "manageRotation" | i18n }}</bit-label>
+                </bit-form-control>
+              }
+            }
           </div>
         </div>
       </div>
@@ -207,9 +259,9 @@
         formControlName="access"
         [showGroupColumn]="organization.useGroups"
         [items]="(collectionAccessItems$ | async) ?? []"
-        [columnHeader]="'collection' | i18n"
-        [selectorLabelText]="'collections' | i18n"
-        [emptySelectionText]="'noCollectionsAdded' | i18n"
+        [columnHeader]="'sharedFolder' | i18n"
+        [selectorLabelText]="'sharedFolders' | i18n"
+        [emptySelectionText]="'noSharedFoldersAdded' | i18n"
         multiSelectTestId="collections"
       ></bit-access-selector>
     </bit-disclosure>

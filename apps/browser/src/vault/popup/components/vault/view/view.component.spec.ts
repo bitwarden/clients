@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from "@angular/core
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -31,6 +31,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { CipherRiskService } from "@bitwarden/common/vault/abstractions/cipher-risk.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
@@ -38,7 +39,9 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { TaskService } from "@bitwarden/common/vault/tasks";
+import { RestrictedCipherAction } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   ArchiveCipherUtilitiesService,
   CopyCipherFieldService,
@@ -76,8 +79,6 @@ describe("ViewComponent", () => {
   const navigateAfterDeletion = jest.fn().mockResolvedValue(undefined);
   const showToast = jest.fn();
   const showPasswordPrompt = jest.fn().mockResolvedValue(true);
-  const getFeatureFlag$ = jest.fn().mockReturnValue(of(true));
-  const getFeatureFlag = jest.fn().mockResolvedValue(true);
   const currentAutofillTab$ = of({ url: "https://example.com", id: 1 });
 
   const mockCipher = {
@@ -115,14 +116,22 @@ describe("ViewComponent", () => {
 
   const mockCipherService = {
     cipherViews$: jest.fn().mockImplementation((userId) => of([mockCipher])),
-    getKeyForCipherKeyDecryption: jest.fn().mockResolvedValue({}),
+    // Reads through `cipherViews$`, so each test's `cipherViews$` override still applies.
+    getAllDecryptedForIdsIncludingRestricted: jest
+      .fn()
+      .mockImplementation(async (userId: UserId, ids: string[]) => {
+        const ciphers: CipherView[] = await firstValueFrom(mockCipherService.cipherViews$(userId));
+        return ciphers.filter((c) => ids.includes(c.id));
+      }),
     deleteWithServer: jest.fn().mockResolvedValue(undefined),
     softDeleteWithServer: jest.fn().mockResolvedValue(undefined),
   };
 
   const cipherArchiveService = mock<CipherArchiveService>();
+  const revealedCipherService = mock<RevealedCipherService>();
 
   beforeEach(async () => {
+    revealedCipherService.displayView$.mockImplementation((_userId, stored) => of(stored));
     mockCipherService.cipherViews$.mockClear();
     mockCipherService.deleteWithServer.mockClear();
     mockCipherService.softDeleteWithServer.mockClear();
@@ -136,7 +145,6 @@ describe("ViewComponent", () => {
     back.mockClear();
     showToast.mockClear();
     showPasswordPrompt.mockClear();
-    getFeatureFlag.mockClear();
     autofillAllowed$.next(true);
     cipherArchiveService.userCanArchive$.mockReturnValue(of(false));
     cipherArchiveService.archiveWithServer.mockResolvedValue({ id: "122-333-444" } as CipherData);
@@ -146,6 +154,7 @@ describe("ViewComponent", () => {
       imports: [ViewComponent],
       providers: [
         { provide: Router, useValue: { navigate: mockNavigate } },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
         { provide: CipherService, useValue: mockCipherService },
         { provide: LogService, useValue: mock<LogService>() },
         {
@@ -155,7 +164,12 @@ describe("ViewComponent", () => {
           }),
         },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
-        { provide: ConfigService, useValue: mock<ConfigService>() },
+        {
+          provide: ConfigService,
+          useValue: mock<ConfigService>({
+            getFeatureFlag$: jest.fn().mockReturnValue(of(false)),
+          }),
+        },
         { provide: PopupRouterCacheService, useValue: mock<PopupRouterCacheService>({ back }) },
         { provide: ActivatedRoute, useValue: { queryParams: params$ } },
         { provide: EventCollectionService, useValue: { collect } },
@@ -165,7 +179,6 @@ describe("ViewComponent", () => {
         },
         { provide: VaultPopupAutofillService, useValue: mockVaultPopupAutofillService },
         { provide: ToastService, useValue: { showToast } },
-        { provide: ConfigService, useValue: { getFeatureFlag$, getFeatureFlag } },
         {
           provide: I18nService,
           useValue: {
@@ -256,6 +269,10 @@ describe("ViewComponent", () => {
           provide: ChangeLoginPasswordService,
           useValue: mock<ChangeLoginPasswordService>(),
         },
+        {
+          provide: ShareLinkService,
+          useValue: { cipherCanBeShared$: () => of(false) },
+        },
       ],
     })
       .overrideProvider(DialogService, {
@@ -287,28 +304,28 @@ describe("ViewComponent", () => {
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderLogin");
+      expect(component.headerText).toEqual("viewItemHeaderLoginSentenceCase");
 
       // Set header text for a card
       mockCipher.type = CipherType.Card;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderCard");
+      expect(component.headerText).toEqual("viewItemHeaderCardSentenceCase");
 
       // Set header text for an identity
       mockCipher.type = CipherType.Identity;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderIdentity");
+      expect(component.headerText).toEqual("viewItemHeaderIdentitySentenceCase");
 
       // Set header text for a secure note
       mockCipher.type = CipherType.SecureNote;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderNote");
+      expect(component.headerText).toEqual("viewItemHeaderNoteSentenceCase");
 
       // Set header text for a passport
       mockCipher.type = CipherType.Passport;
@@ -471,6 +488,72 @@ describe("ViewComponent", () => {
       expect(doAutofill).toHaveBeenCalledTimes(1);
       expect(focusSpy).toHaveBeenCalledWith(99);
       expect(closeSpy).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe("restricted ciphers", () => {
+    const stored = { ...mockCipher, partial: true } as CipherView;
+    const revealed = { ...mockCipher, partial: false, edit: true } as CipherView;
+    let display$: BehaviorSubject<CipherView>;
+
+    beforeEach(() => {
+      display$ = new BehaviorSubject<CipherView>(revealed);
+      mockCipherService.cipherViews$.mockImplementation(() => of([stored]));
+    });
+
+    afterEach(() => {
+      mockCipherService.cipherViews$.mockImplementation(() => of([mockCipher]));
+    });
+
+    it("shows the revealed view and allows edit and delete, but not share or clone", fakeAsync(() => {
+      revealedCipherService.displayView$.mockReturnValue(display$);
+
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      expect(component.cipher).toBe(revealed);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(true);
+      expect(component["allows"](RestrictedCipherAction.Share)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.Clone)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.Delete)).toBe(true);
+      expect(component.showAutofillButton()).toBe(true);
+    }));
+
+    it("shows a restricted cipher without a revealed view read-only, with nothing to fill", fakeAsync(() => {
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      expect(component.cipher).toEqual(stored);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.UserFields)).toBe(true);
+      expect(component.showAutofillButton()).toBe(false);
+    }));
+
+    it("shows the Edit button disabled while the restricted cipher is not revealed", fakeAsync(() => {
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+      fixture.detectChanges();
+
+      const edit = fixture.debugElement
+        .queryAll(By.css("popup-footer button[bitbutton]"))
+        .find((button) => button.nativeElement.textContent.trim() === "edit");
+      expect(edit).toBeTruthy();
+      expect(
+        edit!.nativeElement.disabled || edit!.nativeElement.getAttribute("aria-disabled"),
+      ).toBeTruthy();
+    }));
+
+    it("falls back to the stored view in place when the reveal ends", fakeAsync(() => {
+      revealedCipherService.displayView$.mockReturnValue(display$);
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      display$.next(stored);
+      flush();
+
+      expect(component.cipher).toEqual(stored);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(false);
+      expect(collect).toHaveBeenCalledTimes(1);
     }));
   });
 
@@ -709,7 +792,7 @@ describe("ViewComponent", () => {
 
       fixture.detectChanges();
 
-      const badge = fixture.nativeElement.querySelector("span[bitBadge]");
+      const badge = fixture.nativeElement.querySelector("button[bit-chip-action]");
       expect(badge).toBeTruthy();
     }));
 
@@ -726,7 +809,7 @@ describe("ViewComponent", () => {
 
       fixture.detectChanges();
 
-      const badge = fixture.nativeElement.querySelector("span[bitBadge]");
+      const badge = fixture.nativeElement.querySelector("button[bit-chip-action]");
       expect(badge).toBeFalsy();
     });
   });
@@ -736,8 +819,7 @@ describe("ViewComponent", () => {
       component.cipher = { ...mockCipher, type: CipherType.Login } as CipherView;
     });
 
-    it("returns true when feature flag is enabled, cipher is a login, and not archived/deleted", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
+    it("returns true when cipher is a login, and not archived/deleted", fakeAsync(() => {
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -760,7 +842,6 @@ describe("ViewComponent", () => {
     }));
 
     it("returns true for Card type when conditions are met", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -783,7 +864,6 @@ describe("ViewComponent", () => {
     }));
 
     it("returns true for Identity type when conditions are met", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -805,30 +885,7 @@ describe("ViewComponent", () => {
       expect(result).toBe(true);
     }));
 
-    it("returns false when feature flag is disabled", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(false));
-
-      // Recreate component to pick up the new feature flag value
-      fixture = TestBed.createComponent(ViewComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.cipher = {
-        ...mockCipher,
-        type: CipherType.Login,
-        isArchived: false,
-        isDeleted: false,
-      } as CipherView;
-
-      flush();
-
-      const result = component.showAutofillButton();
-
-      expect(result).toBe(false);
-    }));
-
     it("returns false when autofill is not allowed", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(false);
 
       // Recreate component to pick up the new autofillAllowed value
@@ -851,7 +908,6 @@ describe("ViewComponent", () => {
     }));
 
     it("returns false for SecureNote type", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -873,8 +929,7 @@ describe("ViewComponent", () => {
       expect(result).toBe(false);
     }));
 
-    it("returns false for SshKey type", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
+    it("returns true for SshKey type", fakeAsync(() => {
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -893,11 +948,10 @@ describe("ViewComponent", () => {
 
       const result = component.showAutofillButton();
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
     }));
 
     it("returns false when cipher is archived", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -920,7 +974,6 @@ describe("ViewComponent", () => {
     }));
 
     it("returns false when cipher is deleted", fakeAsync(() => {
-      getFeatureFlag$.mockReturnValue(of(true));
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -972,17 +1025,7 @@ describe("ViewComponent", () => {
       mockVaultPopupAutofillService.currentAutofillTab$ = originalCurrentAutofillTab$;
     });
 
-    it("returns early when feature flag is disabled", async () => {
-      getFeatureFlag.mockResolvedValue(false);
-
-      await component.doAutofill();
-
-      expect(doAutofill).not.toHaveBeenCalled();
-      expect(openSimpleDialog).not.toHaveBeenCalled();
-    });
-
     it("shows confirmation dialog (not exact match block) when no URIs and default strategy is Exact", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       component.cipher.login.uris = [];
       (component as any).uriMatchStrategy$ = of(UriMatchStrategy.Exact);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
@@ -995,7 +1038,6 @@ describe("ViewComponent", () => {
     });
 
     it("shows confirmation dialog (not exact match block) when all URIs have exact match strategy", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       component.cipher.login.uris = [
         { uri: "https://example.com", match: UriMatchStrategy.Exact } as LoginUriView,
         { uri: "https://example2.com", match: UriMatchStrategy.Exact } as LoginUriView,
@@ -1010,7 +1052,6 @@ describe("ViewComponent", () => {
     });
 
     it("shows error dialog when current tab URL is unavailable", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       mockVaultPopupAutofillService.currentAutofillTab$ = of({ url: null, id: 1 });
 
       await component.doAutofill();
@@ -1024,7 +1065,6 @@ describe("ViewComponent", () => {
     });
 
     it("autofills directly when domain matches", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(true);
 
       await component.doAutofill();
@@ -1033,7 +1073,6 @@ describe("ViewComponent", () => {
     });
 
     it("shows confirmation dialog when domain does not match", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
 
       const mockDialogRef = {
@@ -1053,7 +1092,6 @@ describe("ViewComponent", () => {
     });
 
     it("does not autofill when user cancels confirmation dialog", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
 
       const mockDialogRef = {
@@ -1068,7 +1106,6 @@ describe("ViewComponent", () => {
     });
 
     it("autofills only when user selects AutofilledOnly", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
 
       const mockDialogRef = {
@@ -1083,7 +1120,6 @@ describe("ViewComponent", () => {
     });
 
     it("autofills and saves URL when user selects AutofillAndUrlAdded", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
 
       const mockDialogRef = {
@@ -1098,7 +1134,6 @@ describe("ViewComponent", () => {
     });
 
     it("passes viewOnly as true when cipher is not editable", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
       component.cipher.edit = false;
 
@@ -1121,7 +1156,6 @@ describe("ViewComponent", () => {
     });
 
     it("filters out URIs without uri property", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
       component.cipher.login.uris = [
         { uri: "https://example.com" } as LoginUriView,
@@ -1148,7 +1182,6 @@ describe("ViewComponent", () => {
     });
 
     it("handles cipher with no login uris gracefully", async () => {
-      getFeatureFlag.mockResolvedValue(true);
       jest.spyOn(component as any, "_domainMatched").mockResolvedValue(false);
       component.cipher.login.uris = null;
 

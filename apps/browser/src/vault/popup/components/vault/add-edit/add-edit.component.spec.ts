@@ -17,6 +17,7 @@ import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -38,6 +39,7 @@ import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-uti
 import { PopupRouterCacheService } from "../../../../../platform/popup/view-cache/popup-router-cache.service";
 import { PopupCloseWarningService } from "../../../../../popup/services/popup-close-warning.service";
 import { VaultPopupAfterDeletionNavigationService } from "../../../services/vault-popup-after-deletion-navigation.service";
+import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 
 import { AddEditComponent } from "./add-edit.component";
 
@@ -51,8 +53,10 @@ describe("AddEditComponent", () => {
   let fixture: ComponentFixture<AddEditComponent>;
   let addEditCipherInfo$: BehaviorSubject<AddEditCipherInfo | null>;
   let cipherServiceMock: MockProxy<CipherService>;
+  let vaultPopupAutofillService: MockProxy<VaultPopupAutofillService>;
 
   const buildConfigResponse = { originalCipher: {} } as CipherFormConfig;
+  const revealedCipherService = mock<RevealedCipherService>();
   const buildConfig = jest.fn((mode) => Promise.resolve({ ...buildConfigResponse, mode }));
   const queryParams$ = new BehaviorSubject({});
   const disable = jest.fn();
@@ -66,6 +70,7 @@ describe("AddEditComponent", () => {
 
   beforeEach(async () => {
     buildConfig.mockClear();
+    revealedCipherService.refresh.mockClear();
     disable.mockClear();
     navigate.mockClear();
     back.mockClear();
@@ -79,18 +84,28 @@ describe("AddEditComponent", () => {
     cipherServiceMock = mock<CipherService>({
       addEditCipherInfo$: jest.fn().mockReturnValue(addEditCipherInfo$),
     });
+    vaultPopupAutofillService = {
+      currentAutofillTab$: of({ id: 1 } as chrome.tabs.Tab),
+      doAutofill: jest.fn().mockResolvedValue(undefined),
+    } as unknown as MockProxy<VaultPopupAutofillService>;
 
     await TestBed.configureTestingModule({
       imports: [AddEditComponent],
       providers: [
         provideNoopAnimations(),
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
-        { provide: ConfigService, useValue: mock<ConfigService>() },
+        {
+          provide: ConfigService,
+          useValue: mock<ConfigService>({
+            getFeatureFlag$: jest.fn().mockReturnValue(of(false)),
+          }),
+        },
         { provide: PopupRouterCacheService, useValue: { back, setHistory } },
         { provide: PopupCloseWarningService, useValue: { disable } },
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { queryParams: queryParams$ } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
         { provide: CipherService, useValue: cipherServiceMock },
         { provide: EventCollectionService, useValue: { collect } },
         { provide: LogService, useValue: mock<LogService>() },
@@ -127,6 +142,10 @@ describe("AddEditComponent", () => {
         {
           provide: VaultPopupAfterDeletionNavigationService,
           useValue: { navigateAfterDeletion },
+        },
+        {
+          provide: VaultPopupAutofillService,
+          useValue: vaultPopupAutofillService,
         },
       ],
     })
@@ -198,7 +217,7 @@ describe("AddEditComponent", () => {
       expect(collect).not.toHaveBeenCalled();
     }));
 
-    it("does not log viewed event whe mode is clone", fakeAsync(() => {
+    it("does not log viewed event when mode is clone", fakeAsync(() => {
       queryParams$.next({ cipherId: "222-333-444-5555", clone: "true" });
       buildConfigResponse.originalCipher = {} as Cipher;
 
@@ -225,7 +244,7 @@ describe("AddEditComponent", () => {
       );
     }));
 
-    it("logs viewed event whe mode is partial-edit", fakeAsync(() => {
+    it("logs viewed event when mode is partial-edit", fakeAsync(() => {
       buildConfigResponse.originalCipher = { edit: false } as Cipher;
       queryParams$.next({ cipherId: "222-333-444-5555", orgId: "444-555-666" });
 
@@ -326,14 +345,48 @@ describe("AddEditComponent", () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
-    it("closes single action popout", async () => {
+    it("closes single action popout without notification when save and fill is disabled", async () => {
       jest.spyOn(BrowserPopupUtils, "inSingleActionPopout").mockReturnValueOnce(true);
       jest.spyOn(BrowserPopupUtils, "closeSingleActionPopout").mockResolvedValue();
+      const sendMessageSpy = jest.spyOn(BrowserApi, "sendMessage").mockResolvedValue(undefined);
+      (component as any).saveAndFillEnabled = false;
 
-      await component.onCipherSaved({ id: "123-456-789" } as CipherView);
+      await component.onCipherSaved({ id: "123-456-789", name: "Test Cipher" } as CipherView);
 
-      expect(BrowserPopupUtils.closeSingleActionPopout).toHaveBeenCalled();
+      expect(sendMessageSpy).not.toHaveBeenCalledWith(
+        "showLoginSavedNotification",
+        expect.anything(),
+      );
+      expect(BrowserPopupUtils.closeSingleActionPopout).toHaveBeenCalledWith(
+        "vault_AddEditVaultItem",
+        1000,
+      );
       expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("shows the saved notification after successful save and fill", async () => {
+      jest.spyOn(BrowserPopupUtils, "inSingleActionPopout").mockReturnValueOnce(true);
+      jest.spyOn(BrowserPopupUtils, "closeSingleActionPopout").mockResolvedValue();
+      const sendMessageSpy = jest.spyOn(BrowserApi, "sendMessage").mockResolvedValue(undefined);
+      vaultPopupAutofillService.doAutofill.mockResolvedValue(true);
+      (component as any).fillOnSuccessfulSave = true;
+      (component as any).saveAndFillEnabled = true;
+
+      await component.onCipherSaved({ id: "123-456-789", name: "Test Cipher" } as CipherView);
+
+      expect(vaultPopupAutofillService.doAutofill).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "123-456-789" }),
+        false,
+        true,
+      );
+      expect(sendMessageSpy).toHaveBeenCalledWith("showLoginSavedNotification", {
+        cipherId: "123-456-789",
+        itemName: "Test Cipher",
+        senderTabId: 1,
+      });
+      expect(BrowserPopupUtils.closeSingleActionPopout).toHaveBeenCalledWith(
+        "vault_AddEditVaultItem",
+      );
     });
 
     it("navigates to view-cipher for new ciphers", async () => {
@@ -357,6 +410,25 @@ describe("AddEditComponent", () => {
       expect(back).toHaveBeenCalled();
     });
 
+    it("reads the revealed view again after saving a restricted cipher", async () => {
+      component.config.mode = "edit";
+      component.config.originalCipher = Object.assign(new Cipher(), { partialData: {} });
+
+      await component.onCipherSaved({ id: "123-456-789" } as CipherView);
+
+      expect(revealedCipherService.refresh).toHaveBeenCalledWith(expect.anything(), "123-456-789");
+      expect(back).toHaveBeenCalled();
+    });
+
+    it("does not read a revealed view after saving a cipher that is not restricted", async () => {
+      component.config.mode = "edit";
+      component.config.originalCipher = new Cipher();
+
+      await component.onCipherSaved({ id: "123-456-789" } as CipherView);
+
+      expect(revealedCipherService.refresh).not.toHaveBeenCalled();
+    });
+
     it.each<CipherFormMode>(["add", "edit", "partial-edit"])(
       "sends the addEditCipherSubmitted message when a cipher is edited, added or partially edited",
       async (mode) => {
@@ -369,6 +441,18 @@ describe("AddEditComponent", () => {
         expect(sendMessageSpy).toHaveBeenCalledWith("addEditCipherSubmitted");
       },
     );
+  });
+
+  describe("submitAndFill", () => {
+    it("resets the fill intent when the form does not save", async () => {
+      const submit = jest.fn().mockResolvedValue(undefined);
+      (component as any).cipherFormComponent = jest.fn(() => ({ submit }));
+
+      await component.submitAndFill();
+
+      expect(submit).toHaveBeenCalled();
+      expect((component as any).fillOnSuccessfulSave).toBe(false);
+    });
   });
 
   describe("handleBackButton", () => {
@@ -566,7 +650,7 @@ describe("AddEditComponent", () => {
     }));
 
     it("does not reload data if config is not set", fakeAsync(() => {
-      component.config = null;
+      component.config = null as any;
 
       const messageListener = component["messageListener"];
       messageListener({ command: "reloadAddEditCipherData" });

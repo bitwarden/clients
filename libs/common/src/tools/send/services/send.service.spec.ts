@@ -4,23 +4,24 @@ import { firstValueFrom, of } from "rxjs";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import {
+  EncryptService,
+  KeyGenerationService,
+  LegacyCompatKeyService,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
 
 import {
   FakeAccountService,
   FakeActiveUserState,
   FakeStateProvider,
-  awaitAsync,
   mockAccountServiceWith,
   mockAccountInfoWith,
 } from "../../../../spec";
-import { KeyGenerationService } from "../../../key-management/crypto";
-import { EncryptService } from "../../../key-management/crypto/abstractions/encrypt.service";
-import { EncString } from "../../../key-management/crypto/models/enc-string";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { EnvironmentService } from "../../../platform/abstractions/environment.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { Utils } from "../../../platform/misc/utils";
-import { SymmetricCryptoKey } from "../../../platform/models/domain/symmetric-crypto-key";
 import { ContainerService } from "../../../platform/services/container.service";
 import { SelfHostedEnvironment } from "../../../platform/services/default-environment.service";
 import { UserId } from "../../../types/guid";
@@ -35,6 +36,7 @@ import { SendView } from "../models/view/send.view";
 import { SendType } from "../types/send-type";
 
 import { SEND_USER_DECRYPTED, SEND_USER_ENCRYPTED } from "./key-definitions";
+import { SendDecryptionService } from "./send-decryption.service";
 import { SendStateProvider } from "./send-state.provider";
 import { SendService } from "./send.service";
 import {
@@ -46,11 +48,12 @@ import {
 
 describe("SendService", () => {
   const keyService = mock<KeyService>();
+  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
   const i18nService = mock<I18nService>();
   const keyGenerationService = mock<KeyGenerationService>();
   const encryptService = mock<EncryptService>();
   const environmentService = mock<EnvironmentService>();
-  const configService = mock<ConfigService>();
+  const sendDecryptionService = mock<SendDecryptionService>();
   let sendStateProvider: SendStateProvider;
   let sendService: SendService;
 
@@ -70,7 +73,11 @@ describe("SendService", () => {
       get: () => of(new SelfHostedEnvironment({ webVault: "https://example.com" })),
     });
 
-    (window as any).bitwardenContainerService = new ContainerService(keyService, encryptService);
+    (window as any).bitwardenContainerService = new ContainerService(
+      keyService,
+      encryptService,
+      legacyCompatKeyService,
+    );
 
     accountService.activeAccountSubject.next({
       id: mockUserId,
@@ -96,7 +103,7 @@ describe("SendService", () => {
       keyGenerationService,
       sendStateProvider,
       encryptService,
-      configService,
+      sendDecryptionService,
     );
   });
 
@@ -490,47 +497,6 @@ describe("SendService", () => {
     });
   });
 
-  describe("getRotatedData", () => {
-    const originalUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    const newUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    let encryptedKey: EncString;
-
-    beforeEach(() => {
-      encryptService.decryptBytes.mockResolvedValue(new Uint8Array(16));
-      encryptedKey = new EncString("Re-encrypted Send Key");
-      encryptService.encryptBytes.mockResolvedValue(encryptedKey);
-    });
-
-    it("returns re-encrypted user sends", async () => {
-      const result = await sendService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result).toMatchObject([{ id: "1", key: "Re-encrypted Send Key" }]);
-    });
-
-    it("returns empty array if there are no sends", async () => {
-      await sendService.replace(null, mockUserId);
-
-      await awaitAsync();
-
-      const newUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-      const result = await sendService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result).toEqual([]);
-    });
-
-    it("throws if the original user key is null", async () => {
-      await expect(sendService.getRotatedData(null, newUserKey, mockUserId)).rejects.toThrow(
-        "Original user key is required for rotation.",
-      );
-    });
-
-    it("throws if the new user key is null", async () => {
-      await expect(sendService.getRotatedData(originalUserKey, null, mockUserId)).rejects.toThrow(
-        "New user key is required for rotation.",
-      );
-    });
-  });
-
   // InternalSendService
 
   it("upsert", async () => {
@@ -601,7 +567,7 @@ describe("SendService", () => {
       sendView.expirationDate = null;
 
       keyService.userKey$.mockReturnValue(of(userKey));
-      keyService.makeSendKey.mockResolvedValue(mockCryptoKey);
+      legacyCompatKeyService.makeSendKey.mockResolvedValue(mockCryptoKey);
       encryptService.encryptBytes.mockResolvedValue({ encryptedString: "encryptedKey" } as any);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "encrypted" } as any);
     });

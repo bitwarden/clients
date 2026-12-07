@@ -9,21 +9,28 @@ publish = { workspace = true }
 anyhow = { workspace = true }
 async-trait = { workspace = true }
 base64 = { workspace = true }
-desktop_core = { path = "../core" }
 mockall = { workspace = true }
-rkyv = "=0.8.16"
-rsa = "0.9"
-sha2 = "0.10"
-signature = "=2.2.0"
-ssh-key = { version = "=0.6.7", features = [
+rkyv = "=0.8.17"
+# rsa, sha2 and signature track the majors that ssh-key 0.7 builds on; mixing majors makes the
+# `RsaKeypair` -> `SigningKey` conversions and the `Signer`/`Verifier` traits unavailable.
+rsa = "=0.10.0"
+secure_memory = { path = "../secure_memory" }
+sha2 = "=0.11.0"
+signature = "=3.0.0"
+ssh-key = { version = "=0.7.0-rc.13", features = [
     "encryption",
     "ed25519",
+    "mldsa44-ed25519",
+    "mldsa87-p384",
+    "p256",
+    "p384",
+    "p521",
     "rsa",
     "rand_core",
 ] }
 sysinfo = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync"] }
 tokio-util = { workspace = true }
 tracing = { workspace = true }
 
@@ -36,6 +43,9 @@ windows = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_System_Pipes",
 ] }
+
+[dev-dependencies]
+bitwarden-random = { workspace = true }
 
 [target.'cfg(unix)'.dev-dependencies]
 mockall = { workspace = true }

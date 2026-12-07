@@ -1,6 +1,13 @@
 {
+  "appLogoLabel": {
+    "message": "Bitwarden logo"
+  },
   "bitwarden": {
     "message": "Bitwarden"
+  },
+  "bitwardenBeta": {
+    "message": "Bitwarden Beta",
+    "description": "Product name for the beta channel; shown in the tray tooltip and About dialog"
   },
   "filters": {
     "message": "Filters"
@@ -8,8 +15,26 @@
   "allItems": {
     "message": "Alle items"
   },
+  "allVaultItems": {
+    "message": "Alle kluisitems"
+  },
+  "myItemsV2": {
+    "message": "Mijn items"
+  },
+  "vaults": {
+    "message": "Kluizen"
+  },
+  "tools": {
+    "message": "Hulpmiddelen"
+  },
+  "manage": {
+    "message": "Beheer"
+  },
   "favorites": {
     "message": "Favorieten"
+  },
+  "favoritesFilterTooltip": {
+    "message": "Markeer items als favorieten om ze hier te filteren."
   },
   "unfavorite": {
     "message": "Verwijderen uit favorieten"
@@ -98,11 +123,177 @@
   "resetSearch": {
     "message": "Zoekopdracht resetten"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
+  "clearSearchTooltip": {
+    "message": "Klik hier om te wissen of druk op Esc.",
+    "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
+  },
   "addItem": {
     "message": "Item toevoegen"
   },
   "shared": {
     "message": "Gedeeld"
+  },
+  "sharedFolder": {
+    "message": "Gedeelde map"
+  },
+  "sharedFolders": {
+    "message": "Gedeelde mappen"
+  },
+  "sharedFoldersInParent": {
+    "message": "Gedeelde mappen in $NAME$",
+    "description": "Titles the grid of shared folders nested directly inside the shared folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "sharedFolderCount": {
+    "message": "$COUNT$ gedeelde mappen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "sharedFolderSingular": {
+    "message": "$COUNT$ gedeelde map",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "foldersInParent": {
+    "message": "Mappen in $NAME$",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "folderCount": {
+    "message": "$COUNT$ mappen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ map",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "nestedSharedFolderCount": {
+    "message": "$COUNT$ geneste gedeelde mappen",
+    "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedSharedFolderSingular": {
+    "message": "1 geneste gedeelde map",
+    "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ geneste mappen",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 geneste map",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
+  },
+  "myFolder": {
+    "message": "Mijn map"
+  },
+  "myFolders": {
+    "message": "Mijn mappen"
+  },
+  "foldersFilterTooltip": {
+    "message": "Voeg mappen toe aan items om ze hier te filteren."
+  },
+  "myItemsFilterTooltip": {
+    "message": "Items toevoegen aan Mijn items om ze hier te filteren."
+  },
+  "sharedFolderFilterTooltip": {
+    "message": "Items aan een gedeelde map toevoegen om hier te filteren."
+  },
+  "addSharedFolder": {
+    "message": "Gedeelde map toevoegen"
+  },
+  "searchSharedFolder": {
+    "message": "Door gedeelde map zoeken"
+  },
+  "searchMyFolder": {
+    "message": "Door mijn mappen zoeken"
+  },
+  "viewSharedFolderWithName": {
+    "message": "Gedeelde map $NAME$ weergeven",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Shared folder 1"
+      }
+    }
+  },
+  "deleteSharedFolder": {
+    "message": "Verwijder gedeelde map"
+  },
+  "deleteSharedFoldersCount": {
+    "message": "Verwijder $COUNT$ gedeelde mappen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteSharedFolderKeepItemsDesc": {
+    "message": "This shared folder will be permanently deleted. The items in the folder won't be deleted."
+  },
+  "deleteSharedFoldersKeepItemsDesc": {
+    "message": "These shared folders will be permanently deleted. The items in the folders won't be deleted."
+  },
+  "deleteItemsAndSharedFoldersDesc": {
+    "message": "The selected items and shared folders will be permanently deleted."
+  },
+  "sharedFolderDeleted": {
+    "message": "Shared folder deleted"
+  },
+  "sharedFoldersDeleted": {
+    "message": "Shared folders deleted"
   },
   "share": {
     "message": "Delen"
@@ -126,7 +317,7 @@
   "noEditPermissions": {
     "message": "Je hebt geen toestemming om dit item te bewerken"
   },
-  "welcomeBack": {
+  "loginPageMasterPasswordEntryScreenTitle": {
     "message": "Welkom terug"
   },
   "moveToOrgDesc": {
@@ -135,8 +326,20 @@
   "attachments": {
     "message": "Bijlagen"
   },
+  "attachmentsNeedFix": {
+    "message": "Dit item heeft oude bestandsbijlagen die aangepast moeten worden."
+  },
   "viewItem": {
     "message": "Item weergeven"
+  },
+  "viewCollectionWithName": {
+    "message": "Collectie weergeven - $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Collection1"
+      }
+    }
   },
   "viewItemHeaderLogin": {
     "message": "Login weergeven",
@@ -154,6 +357,10 @@
     "message": "Notitie weergeven",
     "description": "Header for view note item type"
   },
+  "viewItemHeaderSecureNote": {
+    "message": "Veilige notitie weergeven",
+    "description": "Header for view secure note item type"
+  },
   "viewItemHeaderSshKey": {
     "message": "SSH-sleutel weergeven",
     "description": "Header for view SSH key item type"
@@ -170,51 +377,59 @@
     "message": "Paspoort weergeven",
     "description": "Header for view passport item type"
   },
-  "newItemHeaderLogin": {
-    "message": "Nieuwe login",
+  "addItemHeaderLogin": {
+    "message": "Login toevoegen",
     "description": "Header for new login item type"
   },
-  "newItemHeaderCard": {
-    "message": "Nieuwe kaart",
+  "addItemHeaderCard": {
+    "message": "Kaart toevoegen",
     "description": "Header for new card item type"
   },
-  "newItemHeaderIdentity": {
-    "message": "Nieuwe identiteit",
+  "addItemHeaderIdentity": {
+    "message": "Identiteit toevoegen",
     "description": "Header for new identity item type"
   },
-  "newItemHeaderNote": {
-    "message": "Nieuwe notitie",
+  "addItemHeaderNote": {
+    "message": "Notitie toevoegen",
     "description": "Header for new note item type"
   },
-  "newItemHeaderSshKey": {
-    "message": "Nieuwe SSH-sleutel",
+  "addItemHeaderSecureNote": {
+    "message": "Veilige notitie toevoegen",
+    "description": "Header for new secure note item type"
+  },
+  "addItemHeaderSshKey": {
+    "message": "SSH-sleutel toevoegen",
     "description": "Header for new SSH key item type"
   },
-  "newItemHeaderBankAccount": {
-    "message": "Nieuwe bankrekening",
+  "addItemHeaderBankAccount": {
+    "message": "Bankrekening toevoegen",
     "description": "Header for new bank account item type"
   },
-  "newItemHeaderDriversLicense": {
-    "message": "Nieuw rijbewijs",
+  "addItemHeaderDriversLicense": {
+    "message": "Rijbewijs toevoegen",
     "description": "Header for new license item type"
   },
-  "newItemHeaderPassport": {
-    "message": "Nieuw paspoort",
+  "addItemHeaderPassport": {
+    "message": "Paspoort toevoegen",
     "description": "Header for new passport item type"
   },
-  "editItemHeaderLogin": {
+  "editItemHeaderSecureNote": {
+    "message": "Veilige notitie bewerken",
+    "description": "Header for edit secure note item type"
+  },
+  "editItemHeaderLoginSentenceCase": {
     "message": "Login bewerken",
     "description": "Header for edit login item type"
   },
-  "editItemHeaderCard": {
+  "editItemHeaderCardSentenceCase": {
     "message": "Kaart bewerken",
     "description": "Header for edit card item type"
   },
-  "editItemHeaderIdentity": {
+  "editItemHeaderIdentitySentenceCase": {
     "message": "Identiteit bewerken",
     "description": "Header for edit identity item type"
   },
-  "editItemHeaderNote": {
+  "editItemHeaderNoteSentenceCase": {
     "message": "Notitie bewerken",
     "description": "Header for edit note item type"
   },
@@ -310,6 +525,29 @@
     "message": "Weet je zeker dat je deze Send permanent wil verwijderen?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "viewItemHeaderLoginSentenceCase": {
+    "message": "Login weergeven",
+    "description": "Header for view login item type"
+  },
+  "viewItemHeaderCardSentenceCase": {
+    "message": "Kaart weergeven",
+    "description": "Header for view card item type"
+  },
+  "viewItemHeaderIdentitySentenceCase": {
+    "message": "Identiteit weergeven",
+    "description": "Header for view identity item type"
+  },
+  "viewItemHeaderNoteSentenceCase": {
+    "message": "Notitie weergeven",
+    "description": "Header for view note item type"
+  },
+  "create": {
+    "message": "Aanmaken",
+    "description": "for adding new items"
+  },
+  "addCollection": {
+    "message": "Verzameling toevoegen"
+  },
   "new": {
     "message": "Nieuw",
     "description": "for adding new items"
@@ -326,8 +564,21 @@
   "passphrase": {
     "message": "Wachtwoordzin"
   },
+  "passwordAnnounceSpace": {
+    "message": "spatie",
+    "description": "Screen-reader-only token substituted for a literal space character when announcing a password character-by-character. Screen readers collapse bare whitespace, so this word is read in place of the space."
+  },
   "editItem": {
     "message": "Item bewerken"
+  },
+  "editItemWithName": {
+    "message": "Item bewerken - $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Google Login"
+      }
+    }
   },
   "emailAddress": {
     "message": "E-mailadres"
@@ -347,9 +598,24 @@
   "launch": {
     "message": "Starten"
   },
+  "launchWebsite": {
+    "message": "Website openen"
+  },
   "copyValue": {
     "message": "Kopieer waarde",
     "description": "Copy value to clipboard"
+  },
+  "copyWebsite": {
+    "message": "Website kopiëren"
+  },
+  "copyCustomField": {
+    "message": "$FIELD$ kopiëren",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Custom field label"
+      }
+    }
   },
   "minimizeOnCopyToClipboard": {
     "message": "Minimaliseren bij kopiëren naar klembord"
@@ -545,16 +811,25 @@
   "decryptionError": {
     "message": "Ontsleutelingsfout"
   },
-  "couldNotDecryptVaultItemsBelow": {
-    "message": "Bitwarden kon de onderstaande kluisitem(s) niet ontsleutelen."
+  "couldNotDecryptVaultItem": {
+    "message": "Bitwarden kon het onderstaande kluisitem niet ontsleutelen. Neem contact op met Bitwarden Customer Support en geef het item ID hieronder om te zien of het kan worden hersteld."
   },
-  "contactCSToAvoidDataLossPart1": {
-    "message": "Neem contact op met de klantenservice",
-    "description": "This is part of a larger sentence. The full sentence will read 'Contact customer success to avoid additional data loss.'"
+  "couldNotDecryptVaultItems": {
+    "message": "Bitwarden kon de onderstaande kluisitems niet ontsleutelen. Neem contact op met Bitwarden Customer Support en geef het item ID hieronder om te zien of het kan worden hersteld."
   },
-  "contactCSToAvoidDataLossPart2": {
-    "message": "om extra dataverlies te voorkomen.",
-    "description": "This is part of a larger sentence. The full sentence will read 'Contact customer success to avoid additional data loss.'"
+  "itemId": {
+    "message": "Item ID",
+    "description": "Label for a field listing the unique identifier of a single vault item."
+  },
+  "itemIds": {
+    "message": "Item IDs",
+    "description": "Label for a field listing the unique identifiers of multiple vault items."
+  },
+  "copyId": {
+    "message": "ID kopiëren"
+  },
+  "copyAllIds": {
+    "message": "Alle ID's kopiëren"
   },
   "january": {
     "message": "januari"
@@ -629,6 +904,9 @@
   "type": {
     "message": "Categorie"
   },
+  "items": {
+    "message": "Items"
+  },
   "firstName": {
     "message": "Voornaam"
   },
@@ -677,6 +955,12 @@
   "edit": {
     "message": "Bewerken"
   },
+  "editInfo": {
+    "message": "Info bewerken"
+  },
+  "editAccess": {
+    "message": "Toegang bewerken"
+  },
   "authenticatorKeyTotp": {
     "message": "Authenticatiesleutel (TOTP)"
   },
@@ -699,23 +983,116 @@
       }
     }
   },
+  "desktopApp": {
+    "message": "Desktop app",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
+  },
+  "desktopAppCount": {
+    "message": "Desktop app $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "invalidAppPairing": {
+    "message": "Ongeldige app-pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Website toegevoegd"
   },
   "addWebsite": {
     "message": "Website toevoegen"
   },
+  "addWebsiteOrApp": {
+    "message": "Website of app toevoegen"
+  },
   "deleteWebsite": {
     "message": "Website verwijderen"
   },
+  "deleteCustomField": {
+    "message": "$LABEL$ verwijderen",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Custom field"
+      }
+    }
+  },
   "owner": {
     "message": "Eigenaar"
+  },
+  "sharedFolderAriaLabel": {
+    "message": "Gedeelde map $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "marketing"
+      }
+    }
+  },
+  "collectionAriaLabel": {
+    "message": "Collectie $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "marketing"
+      }
+    }
+  },
+  "myFolderAriaLabel": {
+    "message": "Mijn map $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "banking"
+      }
+    }
+  },
+  "folderAriaLabel": {
+    "message": "Map $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "networking"
+      }
+    }
+  },
+  "ownerAriaLabel": {
+    "message": "Eigenaar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My Org Name"
+      }
+    }
+  },
+  "vaultAriaLabel": {
+    "message": "Kluis $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My Org Name"
+      }
+    }
   },
   "addField": {
     "message": "Veld toevoegen"
   },
   "editField": {
     "message": "Veld bewerken"
+  },
+  "editFieldLabel": {
+    "message": "$LABEL$ bewerken",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Custom field"
+      }
+    }
   },
   "permanentlyDeleteAttachmentConfirmation": {
     "message": "Weet je zeker dat je deze bijlage definitief wilt verwijderen?"
@@ -741,7 +1118,7 @@
   "linkedHelpText": {
     "message": "Gebruik een gekoppeld veld als je problemen ervaart met het automatisch invullen voor een specifieke website."
   },
-  "linkedLabelHelpText": {
+  "linkedFieldLabelHelpText": {
     "message": "Html-id, naam, aria-label of placeholder van het veld invullen."
   },
   "folder": {
@@ -797,6 +1174,45 @@
   "deleteItem": {
     "message": "Verwijder item"
   },
+  "deleteItemsCount": {
+    "message": "$COUNT$ items verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteItemDesc": {
+    "message": "Dit item wordt naar je prullenbak verzonden. Na 30 dagen wordt het definitief verwijderd."
+  },
+  "deleteItemsDesc": {
+    "message": "Deze items worden naar je prullenbak verzonden. Na 30 dagen worden ze definitief verwijderd."
+  },
+  "deleteItemPermanently": {
+    "message": "Item definitief verwijderen"
+  },
+  "deleteItemsPermanentlyCount": {
+    "message": "$COUNT$ items definitief verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteItemPermanentlyDesc": {
+    "message": "Je kunt dit item niet herstellen."
+  },
+  "deleteItemsPermanentlyDesc": {
+    "message": "Je kunt deze items niet herstellen."
+  },
+  "deleteSelection": {
+    "message": "Selectie verwijderen"
+  },
+  "deleteItemsAndCollectionsDesc": {
+    "message": "De geselecteerde items en verzamelingen worden definitief verwijderd."
+  },
   "deleteFolder": {
     "message": "Verwijder folder"
   },
@@ -827,6 +1243,15 @@
   "deletedItem": {
     "message": "Item verwijderd"
   },
+  "deleteItemError": {
+    "message": "Kon het item niet verwijderen."
+  },
+  "restrictedItemChangeRefused": {
+    "message": "Dit item is beveiligd. Je wijziging is niet opgeslagen."
+  },
+  "controlledAccess": {
+    "message": "Gecontroleerde toegang"
+  },
   "overwritePasswordConfirmation": {
     "message": "Weet je zeker dat je het huidige wachtwoord wilt overschrijven?"
   },
@@ -845,6 +1270,24 @@
   },
   "editFolder": {
     "message": "Wijzig map"
+  },
+  "editFolderNamed": {
+    "message": "$NAME$ bewerken",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Social"
+      }
+    }
+  },
+  "deleteFolderNamed": {
+    "message": "$NAME$ verwijderen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Social"
+      }
+    }
   },
   "regeneratePassword": {
     "message": "Genereer wachtwoord"
@@ -868,19 +1311,14 @@
   "copyVerificationCodeTotp": {
     "message": "Verificatiecode kopiëren (TOTP)"
   },
-  "copyFieldCipherName": {
-    "message": "$FIELD$, $CIPHERNAME$ kopiëren",
-    "description": "Title for a button that copies a field value to the clipboard.",
-    "placeholders": {
-      "field": {
-        "content": "$1",
-        "example": "Username"
-      },
-      "ciphername": {
-        "content": "$2",
-        "example": "Login Item"
-      }
-    }
+  "copyPrivateKey": {
+    "message": "Privésleutel kopiëren"
+  },
+  "copyPublicKey": {
+    "message": "Publieke sleutel kopiëren"
+  },
+  "copyFingerprint": {
+    "message": "Vingerafdruk kopiëren"
   },
   "length": {
     "message": "Lengte"
@@ -1016,8 +1454,32 @@
   "file": {
     "message": "Bestand"
   },
+  "photo": {
+    "message": "Foto"
+  },
   "selectFile": {
     "message": "Selecteer een bestand"
+  },
+  "selectFileUnsupportedType": {
+    "message": "Dat bestandstype is niet geaccepteerd voor deze bron. Kies een ander bestand"
+  },
+  "pasteContentRequired": {
+    "message": "Plak de geëxporteerde inhoud"
+  },
+  "fileTypeNotSupported": {
+    "message": "Dit bestandstype wordt niet ondersteund. Selecteer een $TYPES$-bestand",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "pasteContentFormatMismatch": {
+    "message": "De geplakte inhoud komt niet overeen met het geselecteerde formaat"
+  },
+  "errorReadingFile": {
+    "message": "Het geselecteerde bestand kon niet worden gelezen"
   },
   "maxFileSize": {
     "message": "Maximale bestandsgrootte is 500 MB."
@@ -1031,11 +1493,41 @@
   "addedFolder": {
     "message": "Map is toegevoegd"
   },
+  "folderEdited": {
+    "message": "Map is bewerkt"
+  },
+  "enterAName": {
+    "message": "Vul een naam in."
+  },
   "deleteFolderConfirmation": {
     "message": "Weet je zeker dat je deze map wilt verwijderen?"
   },
   "deletedFolder": {
     "message": "Map verwijderd"
+  },
+  "foldersDeleted": {
+    "message": "Mappen zijn verwijderd"
+  },
+  "deleteFoldersCount": {
+    "message": "$COUNT$ mappen verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteFolderDescription": {
+    "message": "Wanneer je de map $NAME$ verwijdert, zal het van elk item dat het is toegepast worden verwijderd. De items zelf zullen niet worden verwijderd.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "deleteFoldersDescription": {
+    "message": "Wanneer je deze mappen verwijdert, zullen ze van elk item waarop ze zijn toegepast worden verwijderd. De items zelf zullen niet worden verwijderd."
   },
   "loginOrCreateNewAccount": {
     "message": "Log in of maak een nieuw account aan om toegang te krijgen tot je beveiligde kluis."
@@ -1055,7 +1547,7 @@
   "logIn": {
     "message": "Log in"
   },
-  "logInToBitwarden": {
+  "loginPageEmailEntryScreenTitle": {
     "message": "Inloggen op Bitwarden"
   },
   "enterTheCodeSentToYourEmail": {
@@ -1163,9 +1655,6 @@
   },
   "enterYourAccountEmailAddressAndYourPasswordHintWillBeSentToYou": {
     "message": "Als je het e-mailadres van je account invult, versturen we je je wachtwoordhint"
-  },
-  "getMasterPasswordHint": {
-    "message": "Hoofdwachtwoordhint opvragen"
   },
   "emailRequired": {
     "message": "E-mailadres vereist."
@@ -1390,6 +1879,9 @@
   "iconsUrl": {
     "message": "Pictogrammenserver-URL"
   },
+  "sendUrl": {
+    "message": "Server-URL Send"
+  },
   "environmentSaved": {
     "message": "Omgevings-URL's opgeslagen"
   },
@@ -1522,17 +2014,8 @@
   "syncNow": {
     "message": "Nu synchroniseren"
   },
-  "changeMasterPass": {
-    "message": "Hoofdwachtwoord wijzigen"
-  },
   "changeMasterPassword": {
     "message": "Hoofdwachtwoord wijzigen"
-  },
-  "continueToWebApp": {
-    "message": "Doorgaan naar web-app?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Je kunt je hoofdwachtwoord wijzigen in de Bitwarden-webapp."
   },
   "fingerprintPhrase": {
     "message": "Vingerafdrukzin",
@@ -1677,35 +2160,20 @@
   "showIconsChangePasswordUrls": {
     "message": "Websitepictogrammen weergeven en URL's voor wachtwoordwijzigingen ophalen"
   },
-  "enableMinToTray": {
-    "message": "Minimaliseren naar systeemvak"
+  "showQuickCopyActionsInVault": {
+    "message": "Show quick copy actions in vault"
   },
-  "enableMinToTrayDesc": {
-    "message": "Wanneer het venster wordt geminimaliseerd, een pictogram in het systeemvak weergeven."
+  "noDetailsToCopy": {
+    "message": "Geen details om te kopiëren"
   },
-  "enableMinToMenuBar": {
-    "message": "Minimaliseren naar menubalk"
+  "runInBackground": {
+    "message": "Bitwarden actief op de achtergrond houden"
   },
-  "enableMinToMenuBarDesc": {
-    "message": "Bij het minimaliseren van het venster, een pictogram in de menubalk weergeven."
+  "runInBackgroundDesc": {
+    "message": "Wanneer je het venster sluit, is Bitwarden toegankelijk vanuit de tray. Aanbevolen bij het gebruik van de SSH-agent of browserintegratie."
   },
-  "enableCloseToTray": {
-    "message": "Sluiten naar systeemvak"
-  },
-  "enableCloseToTrayDesc": {
-    "message": "Bij het sluiten van het venster, een pictogram in het systeemvak weergeven."
-  },
-  "enableCloseToMenuBar": {
-    "message": "Menubalk sluiten"
-  },
-  "enableCloseToMenuBarDesc": {
-    "message": "Bij het sluiten van het venster, een pictogram in de menubalk weergeven."
-  },
-  "enableTray": {
-    "message": "Systeemvakpictogram inschakelen"
-  },
-  "enableTrayDesc": {
-    "message": "Altijd een pictogram in het systeemvak weergeven."
+  "runInBackgroundDescMac": {
+    "message": "Wanneer je het venster sluit, is Bitwarden toegankelijk vanuit de tray. Aanbevolen bij het gebruik van de SSH-agent of browserintegratie."
   },
   "openAtLogin": {
     "message": "Automatisch starten bij inloggen"
@@ -1713,23 +2181,30 @@
   "openAtLoginDesc": {
     "message": "Bitwarden-desktopapplicatie automatisch starten bij inloggen."
   },
-  "alwaysShowDock": {
-    "message": "Altijd laten zien in het dock"
-  },
-  "alwaysShowDockDesc": {
-    "message": "Toon het Bitwarden-pictogram in het dock, zelfs wanneer geminimaliseerd in de menubalk."
-  },
-  "confirmTrayTitle": {
-    "message": "Uitschakelen van het systeemvakpictogram bevestigen"
-  },
-  "confirmTrayDesc": {
-    "message": "Het uitschakelen van deze instelling zal ook alle andere instellingen van het systeemvakpictogram uitschakelen."
-  },
   "language": {
     "message": "Taal"
   },
   "languageDesc": {
     "message": "De taal van de applicatie wijzigen. Werkt pas na herstarten."
+  },
+  "passkeyProvider": {
+    "message": "Passkey-provider"
+  },
+  "passkeyProviderDesc": {
+    "message": "Gebruik Bitwarden voor het opslaan van en inloggen met passkeys in andere apps."
+  },
+  "turnedOn": {
+    "message": "Aan"
+  },
+  "turnedOff": {
+    "message": "Uit"
+  },
+  "manageInSystemSettings": {
+    "message": "Beheren in systeeminstellingen"
+  },
+  "mayOpenSystemSettings": {
+    "message": "Kan de app systeeminstellingen openen.",
+    "description": "Screen reader hint for the 'Manage in system settings' link, which shows an inline prompt when possible and otherwise opens the operating system's settings app."
   },
   "theme": {
     "message": "Thema"
@@ -1806,6 +2281,21 @@
   "copyVerificationCode": {
     "message": "Verificatiecode kopiëren"
   },
+  "noUsername": {
+    "message": "Geen gebruikersnaam"
+  },
+  "noPassword": {
+    "message": "Geen wachtwoord"
+  },
+  "noVerificationCode": {
+    "message": "Geen verificatiecode"
+  },
+  "noNumber": {
+    "message": "Geen nummer"
+  },
+  "noSecurityCode": {
+    "message": "No security code"
+  },
   "copyUsername": {
     "message": "Gebruikersnaam kopiëren"
   },
@@ -1824,9 +2314,6 @@
     "message": "Beveiligingscode kopiëren",
     "description": "Copy credit card security code (CVV)"
   },
-  "cardNumber": {
-    "message": "kaartnummer"
-  },
   "premiumMembership": {
     "message": "Premium-abonnement"
   },
@@ -1836,62 +2323,14 @@
   "premiumManageAlert": {
     "message": "Je kunt je abonnement aanpassen in de webkluis op bitwarden.com. Wil je de website nu bezoeken?"
   },
-  "premiumRefresh": {
-    "message": "Abonnement vernieuwen"
-  },
-  "premiumNotCurrentMember": {
-    "message": "Je bent momenteel geen Premium-lid."
-  },
-  "premiumSignUpAndGet": {
-    "message": "Meld je aan voor een Premium-abonnement en krijg:"
-  },
   "premiumSignUpStorage": {
     "message": "1 GB versleutelde opslag voor bijlagen."
-  },
-  "premiumSignUpStorageV2": {
-    "message": "$SIZE$ versleutelde opslag voor bijlagen.",
-    "placeholders": {
-      "size": {
-        "content": "$1",
-        "example": "1 GB"
-      }
-    }
-  },
-  "premiumSignUpTwoStepOptions": {
-    "message": "Eigen opties voor tweestapsaanmelding zoals YubiKey en Duo."
-  },
-  "premiumSignUpReports": {
-    "message": "Rapportage op wachtwoordhygiëne, gezondheid van je account en gegevensinbreuk om je kluis veilig te houden."
-  },
-  "premiumSignUpTotp": {
-    "message": "TOTP-verificatiecodegenerator (2FA) voor logins in je kluis."
-  },
-  "premiumSignUpSupport": {
-    "message": "Klantondersteuning met hoge prioriteit."
-  },
-  "premiumSignUpFuture": {
-    "message": "Alle toekomstige Premium-functionaliteiten. Binnenkort meer!"
   },
   "premiumPurchase": {
     "message": "Premium aanschaffen"
   },
   "premiumPurchaseAlertV2": {
     "message": "Je kunt Premium via je accountinstellingen in de Bitwarden-webapp kopen."
-  },
-  "premiumCurrentMember": {
-    "message": "Je bent Premium-lid!"
-  },
-  "premiumCurrentMemberThanks": {
-    "message": "Bedankt voor het ondersteunen van Bitwarden."
-  },
-  "premiumPrice": {
-    "message": "Dit alles voor slechts $PRICE$ per jaar!",
-    "placeholders": {
-      "price": {
-        "content": "$1",
-        "example": "$10"
-      }
-    }
   },
   "month": {
     "message": "maand"
@@ -1920,7 +2359,7 @@
   "clearGeneratorHistoryTitle": {
     "message": "Generatorgeschiedenis wissen"
   },
-  "cleargGeneratorHistoryDescription": {
+  "clearGeneratorHistoryDescription": {
     "message": "Als je doorgaat, wis je definitief de geschiedenis van de generator. Weet je zeker dat je wilt doorgaan?"
   },
   "clear": {
@@ -1956,8 +2395,138 @@
   "selectAll": {
     "message": "Alles selecteren"
   },
+  "selectAllRows": {
+    "message": "Alle rijen selecteren"
+  },
+  "selectRow": {
+    "message": "Rij selecteren"
+  },
+  "showingItemRange": {
+    "message": "Toont $START$ - $END$ van $TOTAL$",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "50"
+      }
+    }
+  },
+  "rowsPerPage": {
+    "message": "Rijen per pagina"
+  },
+  "rowsPerPageOption": {
+    "message": "$COUNT$ rijen per pagina",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "itemCount": {
+    "message": "$COUNT$ items",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
+  "all": {
+    "message": "Alles"
+  },
+  "clearAll": {
+    "message": "Alles wissen"
+  },
+  "done": {
+    "message": "Klaar"
+  },
+  "filter": {
+    "message": "Filter"
+  },
+  "filtersSelected": {
+    "message": "$COUNT$ geselecteerd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "previousPage": {
+    "message": "Vorige pagina"
+  },
+  "nextPage": {
+    "message": "Volgende pagina"
+  },
+  "goToPage": {
+    "message": "Ga naar pagina"
+  },
+  "ofPageCount": {
+    "message": "van $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "15"
+      }
+    }
+  },
+  "noMatchingItems": {
+    "message": "Geen overeenkomende items"
+  },
+  "noFiltersMatch": {
+    "message": "Geen filters komen overeen met \"$SEARCH$\"",
+    "placeholders": {
+      "search": {
+        "content": "$1",
+        "example": "eng"
+      }
+    }
+  },
+  "oneFilterResult": {
+    "message": "1 resultaat",
+    "description": "Shown above a filter menu's option list when a search matches exactly one option."
+  },
+  "filterResults": {
+    "message": "$COUNT$ resultaten",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
+  },
+  "noFiltersMatchTerm": {
+    "message": "Geen filters komen overeen met \"$SEARCH$\"",
+    "placeholders": {
+      "search": {
+        "content": "$1",
+        "example": "eng"
+      }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+  },
+  "clearSearch": {
+    "message": "Zoekopdracht wissen"
+  },
   "selected": {
     "message": "Geselecteerd"
+  },
+  "selectedLowercase": {
+    "message": "geselecteerd",
+    "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "bulkActionsBar": {
     "message": "Bulkacties"
@@ -2117,9 +2686,9 @@
   "exit": {
     "message": "Afsluiten"
   },
-  "showHide": {
-    "message": "Weergeven/verbergen",
-    "description": "Text for a button that toggles the visibility of the window. Shows the window when it is hidden or hides the window if it is currently open."
+  "show": {
+    "message": "Weergeven",
+    "description": "Tray menu item that brings the Bitwarden window to the foreground."
   },
   "hideToTray": {
     "message": "Verbergen naar het systeemvak"
@@ -2192,11 +2761,8 @@
   "restrictCardTypeImportDesc": {
     "message": "Een beleid ingesteld door 1 of meer organisaties voorkomt dat je kaarten naar je kluizen kunt importeren."
   },
-  "filePasswordAndConfirmFilePasswordDoNotMatch": {
+  "filePasswordConfirmationMismatch": {
     "message": "\"Bestandswachtwoord\" en \"Bestandswachtwoord bevestigen\" komen niet overeen."
-  },
-  "done": {
-    "message": "Klaar"
   },
   "warning": {
     "message": "WAARSCHUWING",
@@ -2205,7 +2771,7 @@
   "confirmVaultExport": {
     "message": "Kluisexport bevestigen"
   },
-  "exportWarningDesc": {
+  "exportUnencryptedWarningDesc": {
     "message": "Deze export bevat jouw kluisgegevens in een niet-versleutelde opmaak. Je moet het geëxporteerde bestand niet opslaan of verzenden over onbeveiligde kanalen (zoals e-mail). Verwijder het exportbestand direct na gebruik."
   },
   "encExportKeyWarningDesc": {
@@ -2293,6 +2859,12 @@
   "requireMasterPasswordOnAppRestart": {
     "message": "Hoofdwachtwoord vereisen bij herstart van de app"
   },
+  "requireMasterPasswordOnAppRestartDesc": {
+    "message": "Deze instelling biedt een extra laag van bescherming door te voorkomen dat andere applicaties op je computer Bitwarden ontgrendelen."
+  },
+  "requireMasterPasswordOnAppRestartWarning": {
+    "message": "Als je dit uitschakelt, kan elke toepassing op je computer Bitwarden ontgrendelen en al je opgeslagen wachtwoorden gebruiken."
+  },
   "deleteAccount": {
     "message": "Account verwijderen"
   },
@@ -2322,12 +2894,6 @@
   },
   "preferences": {
     "message": "Voorkeuren"
-  },
-  "enableMenuBar": {
-    "message": "Pictogram in de taakbalk"
-  },
-  "enableMenuBarDesc": {
-    "message": "Altijd een pictogram in de taakbalk weergeven."
   },
   "hideToMenuBar": {
     "message": "Verbergen naar de taakbalk"
@@ -2425,11 +2991,38 @@
   "archivedItemRestored": {
     "message": "Gearchiveerd item hersteld"
   },
+  "archivedItemsRestored": {
+    "message": "Gearchiveerde items hersteld"
+  },
   "restoredItem": {
     "message": "Hersteld item"
   },
+  "restoredItems": {
+    "message": "Items hersteld"
+  },
   "permanentlyDelete": {
     "message": "Definitief verwijderen"
+  },
+  "permanentlyDeletedItems": {
+    "message": "Items definitief verwijderd"
+  },
+  "deletedItems": {
+    "message": "Items naar de prullenbak verstuurd"
+  },
+  "deletedCollections": {
+    "message": "Verwijderde collecties"
+  },
+  "collectionDeleted": {
+    "message": "Collectie verwijderd"
+  },
+  "collectionsDeleted": {
+    "message": "Collecties verwijderd"
+  },
+  "movedItem": {
+    "message": "Item verplaatst"
+  },
+  "movedItems": {
+    "message": "Items verplaatst"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Uitloggen ontneemt je de toegang tot je kluis en vereist online authenticatie na een periode van time-out. Weet je zeker dat je deze instelling wilt gebruiken?"
@@ -2573,8 +3166,8 @@
   "changePasswordDelegationMasterPasswordPolicyInEffect": {
     "message": "Een of meer organisatiebeleidseisen stelt de volgende eisen aan je hoofdwachtwoord:"
   },
-  "receiveMarketingEmailsV2": {
-    "message": "Krijg advies, aankondigingen en onderzoeksmogelijkheden van Bitwarden in je inbox."
+  "receiveMarketingEmails": {
+    "message": "Updates van Bitwarden in je inbox ontvangen."
   },
   "unsubscribe": {
     "message": "Afmelden"
@@ -2594,29 +3187,11 @@
   "acceptPoliciesRequired": {
     "message": "Je hebt de algemene voorwaarden en het privacybeleid nog niet erkend."
   },
-  "enableBrowserIntegration": {
-    "message": "Browserintegratie inschakelen"
-  },
-  "enableBrowserIntegrationDesc1": {
-    "message": "Wordt gebruikt voor het toestaan van biometrische ontgrendelen in andere browsers dan Safari."
-  },
   "enableDuckDuckGoBrowserIntegration": {
     "message": "DuckDuckGo browserintegratie toestaan"
   },
   "enableDuckDuckGoBrowserIntegrationDesc": {
     "message": "Gebruik je Bitwardenkluis tijdens het browsen met DuckDuckGo."
-  },
-  "browserIntegrationUnsupportedTitle": {
-    "message": "Browserintegratie niet ondersteund"
-  },
-  "browserIntegrationErrorTitle": {
-    "message": "Fout bij inschakelen van de browserintegratie"
-  },
-  "browserIntegrationErrorDesc": {
-    "message": "Er is iets misgegaan bij het tijdens het inschakelen van de browserintegratie."
-  },
-  "browserIntegrationWindowsStoreDesc": {
-    "message": "Helaas wordt browserintegratie momenteel niet ondersteund in de Windows Store-versie."
   },
   "enableHardwareAcceleration": {
     "message": "Gebruik hardware acceleratie"
@@ -2659,6 +3234,9 @@
   },
   "yourNewPasswordCannotBeTheSameAsYourCurrentPassword": {
     "message": "Je nieuwe wachtwoord moet anders zijn dan je huidige wachtwoord."
+  },
+  "hint": {
+    "message": "Hint"
   },
   "hintEqualsPassword": {
     "message": "Je wachtwoordhint moet anders zijn dan je wachtwoord."
@@ -2781,6 +3359,10 @@
     "message": "Send aanmaken",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "createSendV2": {
+    "message": "Send aanmaken",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendTextDesc": {
     "message": "De tekst die je wilt versturen."
   },
@@ -2801,6 +3383,10 @@
   },
   "custom": {
     "message": "Aangepast"
+  },
+  "deleteSend": {
+    "message": "Send verwijderen",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
     "message": "Weet je zeker dat je deze Send wilt verwijderen?",
@@ -2831,14 +3417,34 @@
   "disabled": {
     "message": "Uitgeschakeld"
   },
+  "removeAuth": {
+    "message": "Wachtwoord of e-mailverificatie verwijderen"
+  },
+  "removedAuth": {
+    "message": "Wachtwoord of e-mailverificatie verwijderd"
+  },
+  "removeAuthConfirmation": {
+    "message": "Weet je zeker dat je het wachtwoord of de e-mailverificatie van deze Send wilt verwijderen?"
+  },
   "removePassword": {
     "message": "Wachtwoord verwijderen"
+  },
+  "removeEmailVerification": {
+    "message": "E-mailverificatie verwijderen"
   },
   "removedPassword": {
     "message": "Wachtwoord verwijderd"
   },
-  "removePasswordConfirmation": {
-    "message": "Weet je zeker dat je het wachtwoord wilt verwijderen?"
+  "removedEmailVerification": {
+    "message": "E-mailverificatie verwijderd"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Weet je zeker dat je de wachtwoordvereiste van deze Send wilt verwijderen?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Weet je zeker dat je de e-mailverificatie-vereiste van deze Send wilt verwijderen?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "Maximum aantal keren benaderd"
@@ -3097,6 +3703,30 @@
   "options": {
     "message": "Opties"
   },
+  "moreOptions": {
+    "message": "Meer opties"
+  },
+  "optionsForItem": {
+    "message": "Opties voor $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Google Login"
+      }
+    }
+  },
+  "noSharedFolder": {
+    "message": "Geen gedeelde map"
+  },
+  "filterByName": {
+    "message": "Filteren op $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
   "sessionTimeout": {
     "message": "Je sessie is verlopen. Ga terug en probeer opnieuw in te loggen."
   },
@@ -3310,8 +3940,8 @@
       }
     }
   },
-  "forwaderInvalidToken": {
-    "message": "Ongeldige $SERVICENAME$ API token",
+  "forwarderInvalidToken": {
+    "message": "Ongeldig $SERVICENAME$ API token",
     "description": "Displayed when the user's API token is empty or rejected by the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -3320,7 +3950,7 @@
       }
     }
   },
-  "forwaderInvalidTokenWithMessage": {
+  "forwarderInvalidTokenWithMessage": {
     "message": "Ongeldige $SERVICENAME$ API token: $ERRORMESSAGE$",
     "description": "Displayed when the user's API token is rejected by the forwarding service with an error message.",
     "placeholders": {
@@ -3334,7 +3964,7 @@
       }
     }
   },
-  "forwaderInvalidOperation": {
+  "forwarderInvalidOperation": {
     "message": "$SERVICENAME$ heeft je aanvraag geweigerd. Neem contact op met je serviceprovider voor hulp.",
     "description": "Displayed when the user is forbidden from using the API by the forwarding service.",
     "placeholders": {
@@ -3344,7 +3974,7 @@
       }
     }
   },
-  "forwaderInvalidOperationWithMessage": {
+  "forwarderInvalidOperationWithMessage": {
     "message": "$SERVICENAME$ heeft je aanvraag geweigerd: $ERRORMESSAGE$",
     "description": "Displayed when the user is forbidden from using the API by the forwarding service with an error message.",
     "placeholders": {
@@ -3388,6 +4018,30 @@
       }
     }
   },
+  "forwarderUnsafeUrl": {
+    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
+  },
+  "forwarderMalformedUrl": {
+    "message": "Enter a valid URL",
+    "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
+  },
+  "forwarderUnsafeUrlDialogTitle": {
+    "message": "Unsafe URL detected",
+    "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderUnsafeUrlDialogContent": {
+    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderTrustUrl": {
+    "message": "Trust URL",
+    "description": "Accept button on the forwarder unsafe url confirmation dialog."
+  },
+  "forwarderUrlTrustedHint": {
+    "message": "This URL has been marked as trusted. You can edit at any time.",
+    "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
+  },
   "forwarderUnknownError": {
     "message": "Onbekende $SERVICENAME$ fout opgetreden.",
     "description": "Displayed when the forwarding service failed due to an unknown error.",
@@ -3408,6 +4062,14 @@
       }
     }
   },
+  "forwarderWebsitePrefix": {
+    "message": "Website-prefix toevoegen",
+    "description": "Labels the option to use the current website as a prefix for Fastmail masked email addresses"
+  },
+  "forwarderWebsitePrefixHint": {
+    "message": "Wanneer ingeschakeld, zal het huidige domein van de website worden gebruikt als prefix voor het gegenereerde e-mailadres",
+    "description": "Hint text for the website prefix option in Fastmail forwarder settings"
+  },
   "hostname": {
     "message": "Hostnaam",
     "description": "Part of a URL."
@@ -3418,7 +4080,7 @@
   "apiKey": {
     "message": "API-sleutel"
   },
-  "premiumSubcriptionRequired": {
+  "premiumSubscriptionRequired": {
     "message": "Premium-abonnement vereist"
   },
   "organizationIsDisabled": {
@@ -3433,9 +4095,6 @@
   "vault": {
     "message": "Kluis",
     "description": "'Vault' is a noun and refers to the Bitwarden Vault feature."
-  },
-  "loginWithMasterPassword": {
-    "message": "Inloggen met je hoofdwachtwoord"
   },
   "rememberEmail": {
     "message": "E-mailadres onthouden"
@@ -3882,6 +4541,9 @@
   "multipleInputEmails": {
     "message": "Eén of meer e-mailadressen zijn ongeldig"
   },
+  "sendEmailsCharacterLimitReached": {
+    "message": "De e-mailadressenlijst mag niet meer dan 2.500 tekens bevatten. Verwijder één of meer ontvangers om door te gaan."
+  },
   "inputTrimValidator": {
     "message": "Invoer mag niet alleen witruimte bevatten.",
     "description": "Notification to inform the user that a form's input can't contain only whitespace."
@@ -3967,6 +4629,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Importeren gelukt"
+  },
+  "importConfirmationBody": {
+    "message": "Je hebt $AMOUNT$ items met succes geïmporteerd in Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Je hebt 1item met succes geïmporteerd in Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Vergeet niet $FILENAME$ te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Vergeet je importbestand niet te verwijderen. Het bevat gevoelige gegevens en is mogelijk niet versleuteld."
+  },
+  "importingTitle": {
+    "message": "Importeren"
+  },
+  "importingDescription": {
+    "message": "Dit proces kan enkele minuten duren."
+  },
   "total": {
     "message": "Totaal"
   },
@@ -4000,8 +4698,80 @@
   "importFormatError": {
     "message": "De gegevens zijn niet correct opgemaakt. Controleer je importbestand en probeer het opnieuw."
   },
+  "importUnsupportedKdfSettings": {
+    "message": "Dit bestand gebruikt niet-ondersteunde versleutelingsinstellingen en kan niet worden geïmporteerd."
+  },
   "importNothingError": {
     "message": "Er is niets geïmporteerd."
+  },
+  "importPartialErrorTitle": {
+    "message": "$COUNT$ items worden overgeslagen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "importPartialErrorTitleSingular": {
+    "message": "$COUNT$ item wordt overgeslagen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "importPartialErrorDescription": {
+    "message": "De volgende items konden niet worden gelezen en zullen niet worden meegenomen met je import:"
+  },
+  "importSkipReasonSshKeyParse": {
+    "message": "Kon deze SSH-sleutel niet importeren"
+  },
+  "importSkipReasonUnsupportedType": {
+    "message": "Niet-ondersteund itemtype"
+  },
+  "importSkipReasonGeneric": {
+    "message": "Kon dit item niet importeren"
+  },
+  "identifier": {
+    "message": "Identifier"
+  },
+  "contact": {
+    "message": "Contact"
+  },
+  "membership": {
+    "message": "Lidmaatschap"
+  },
+  "passport": {
+    "message": "Paspoort"
+  },
+  "driverLicense": {
+    "message": "Rijbewijs"
+  },
+  "ssnCard": {
+    "message": "Identiteitsbewijs"
+  },
+  "birthCertificate": {
+    "message": "Geboorteakte"
+  },
+  "databaseCredentials": {
+    "message": "Database-inloggegevens"
+  },
+  "serverCredentials": {
+    "message": "Server-inloggegevens"
+  },
+  "softwareLicense": {
+    "message": "Softwarelicentie"
+  },
+  "healthInsurance": {
+    "message": "Zorgverzekering"
+  },
+  "wifiCredentials": {
+    "message": "WiFi-inloggegevens"
+  },
+  "general": {
+    "message": "Algemeen"
   },
   "importEncKeyError": {
     "message": "Fout bij het decoderen van het geëxporteerde bestand. Je encryptiesleutel komt niet overeen met de gebruikte sleutel waarmee de gegevens zijn geëxporteerd."
@@ -4015,17 +4785,14 @@
   "learnAboutImportOptions": {
     "message": "Leer meer over je importopties"
   },
-  "selectImportFolder": {
-    "message": "Map selecteren"
-  },
-  "selectImportCollection": {
-    "message": "Collectie selecteren"
-  },
   "importTargetHintCollection": {
     "message": "Kies deze optie als je de geïmporteerde bestandsinhoud naar een collectie wilt verplaatsen"
   },
   "importTargetHintFolder": {
     "message": "Kies deze optie als je de geïmporteerde bestandsinhoud naar een map wilt verplaatsen"
+  },
+  "importTargetHintSharedFolder": {
+    "message": "Select this option if you want the imported file contents moved to a shared folder"
   },
   "importUnassignedItemsError": {
     "message": "Bestand bevat niet-toegewezen items."
@@ -4036,6 +4803,204 @@
   "selectImportFile": {
     "message": "Importbestand kiezen"
   },
+  "importSourceBreadcrumb": {
+    "message": "Bron selecteren"
+  },
+  "importData": {
+    "message": "Gegevens importeren"
+  },
+  "importSourceSelectTitle": {
+    "message": "Selecteer je bron"
+  },
+  "importSourceSelectDescription": {
+    "message": "Kies de wachtwoordbeheerder of browser waarvan je importeert."
+  },
+  "importSourceBrowsers": {
+    "message": "Browsers"
+  },
+  "importSourcePasswordManagers": {
+    "message": "Wachtwoordbeheerders"
+  },
+  "importSourceShowAll": {
+    "message": "Alles weergeven"
+  },
+  "importSourceShowLess": {
+    "message": "Minder weergeven"
+  },
+  "importSourceStepCount": {
+    "message": "Stap $CURRENT$ van $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "selectVault": {
+    "message": "Kluis selecteren",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "Locatie selecteren",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "Selecteer een kluis"
+  },
+  "selectALocationTitle": {
+    "message": "Selecteer een locatie"
+  },
+  "importDestinationDescription": {
+    "message": "Kies waar deze items te importeren."
+  },
+  "importMyItemsOption": {
+    "message": "Mijn items",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Alleen zichtbaar voor jou"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Eigendom van $ORGANIZATION$, maar alleen zichtbaar voor jou",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "Organisatiekluis"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Gedeeld met één persoon"
+  },
+  "importFamilyVault": {
+    "message": "Familiekluis"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "Alle items naar een $ORGANIZATION$ gedeelde map verplaatsen",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "Alle items naar een $ORGANIZATION$ gedeelde map verplaatsen",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "Alles naar een bovenliggende map verplaatsen, de geneste mappenstructuur zal worden behouden."
+  },
+  "importSharedFolderRequired": {
+    "message": "Een gedeelde map is vereist."
+  },
+  "importIntoOrganization": {
+    "message": "Items worden geïmporteerd in $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Alle items naar een gedeelde map verplaatsen"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Items kunnen niet geïmporteerd worden in $ORGANIZATION$ zonder gedeelde map, en je beheert en geen. Kies een andere locatie.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "$COUNT$ items importeren",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "1 item importeren"
+  },
+  "importToOrganization": {
+    "message": "Importeren naar $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Je gegevens kunnen worden gedeeld met leden van deze organisatie."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ staat niet toe om $ITEM_TYPES$ te importeren. Als ze in je import staan, worden ze overgeslagen.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "logins",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "veilige notities",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "kaarten",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "identiteiten",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "SSH-sleutels",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "bankrekeningen",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "rijbewijzen",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "paspoorten",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "Ga naar Toegangintelligentie"
+  },
   "chooseFile": {
     "message": "Bestand kiezen"
   },
@@ -4044,6 +5009,79 @@
   },
   "noFileChosen": {
     "message": "Geen bestand gekozen"
+  },
+  "noFileSelected": {
+    "message": "Geen bestand gekozen"
+  },
+  "fileChosen": {
+    "message": "Bestand gekozen: $FILE_NAME$",
+    "placeholders": {
+      "file_name": {
+        "content": "$1",
+        "example": "image.png"
+      }
+    }
+  },
+  "fileAdded": {
+    "message": "Bestand toegevoegd: $FILE_NAME$",
+    "placeholders": {
+      "file_name": {
+        "content": "$1",
+        "example": "image.png"
+      }
+    }
+  },
+  "filesAdded": {
+    "message": "$COUNT$ bestanden toegevoegd: $FILE_NAMES$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "file_names": {
+        "content": "$2",
+        "example": "a.txt, b.txt, c.txt"
+      }
+    }
+  },
+  "fileRemoved": {
+    "message": "Bestand verwijderd: $FILE_NAME$",
+    "placeholders": {
+      "file_name": {
+        "content": "$1",
+        "example": "image.png"
+      }
+    }
+  },
+  "oneFileUploaded": {
+    "message": "1 bestand geüpload"
+  },
+  "filesUploaded": {
+    "message": "$COUNT$ bestanden geüpload",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "uploadedFiles": {
+    "message": "Geüploade bestanden"
+  },
+  "clickToUploadOrDragAndDrop": {
+    "message": "Klik om te uploaden of sleep en zet neer"
+  },
+  "chooseFiles": {
+    "message": "Bestanden kiezen"
+  },
+  "maxFileSizeParam": {
+    "message": "Max. bestandsgrootte: $SIZE$ MB",
+    "placeholders": {
+      "size": {
+        "content": "$1",
+        "example": "500"
+      }
+    }
   },
   "orCopyPasteFileContents": {
     "message": "of kopieer en plak de inhoud van het importbestand"
@@ -4058,6 +5096,338 @@
       }
     }
   },
+  "importHelpCenterInstructions": {
+    "message": "Zie gedetailleerde $NAME$-instructies in ons",
+    "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpCenterLinkText": {
+    "message": "Helpcentrum"
+  },
+  "uploadFile": {
+    "message": "Bestand uploaden"
+  },
+  "pasteAsPlainText": {
+    "message": "Plakken als platte tekst"
+  },
+  "plainText": {
+    "message": "Platte tekst"
+  },
+  "profile": {
+    "message": "Profiel"
+  },
+  "importManuallyInstead": {
+    "message": "Handmatig importeren"
+  },
+  "directlyImportInstead": {
+    "message": "Rechtstreeks importeren"
+  },
+  "fastest": {
+    "message": "Snelste"
+  },
+  "importDataTitle": {
+    "message": "Je gegevens importeren"
+  },
+  "importDataDirectTitle": {
+    "message": "Importeer je gegevens in minuten"
+  },
+  "importDataDirectSubtitlePrefix": {
+    "message": "Importeer je items rechtstreeks van",
+    "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
+  },
+  "importDataDirectSubtitleSuffix": {
+    "message": "om al je gegevens te krijgen.",
+    "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
+  },
+  "importDataManualSubtitle": {
+    "message": "Importeer van $VENDOR$ of kopieer en plak de inhoud van de export.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataChromiumSubtitle": {
+    "message": "Selecteer het profiel waarvan je wachtwoorden wilt importeren."
+  },
+  "importDataLoginTitle": {
+    "message": "Log in bij $VENDOR$",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "Keeper"
+      }
+    }
+  },
+  "importDataLoginSubtitle": {
+    "message": "Je inloggegevens zijn versleuteld tijdens het verzenden en worden nooit opgeslagen."
+  },
+  "importDataSecureByDesignTitle": {
+    "message": "Veilig ontworpen"
+  },
+  "importDataSecureByDesignBody": {
+    "message": "End-to-end versleutelde overdracht. Bitwarden ziet je $VENDOR$-aanmeldgegevens niet.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataLoginInfoTitle": {
+    "message": "We vragen om je logininformatie"
+  },
+  "importDataLoginInfoBody": {
+    "message": "Lon in de volgende in op je $VENDOR$-account.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataEverythingTransfersTitle": {
+    "message": "Alles wordt overgezet"
+  },
+  "importDataEverythingTransfersBody": {
+    "message": "Logins, kaarten, identiteiten, beveiligde notities en TOTPs, met behoud van mapstructuur."
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "Snel en veilig"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "Dit proces is end-to-end versleuteld. Geen exportbestand nodig."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "Alles wat je nodig hebt is je login"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "In de volgende stap vul je je inloggegevens voor $VENDOR$ in.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "Wat overdragen wordt"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "Je logins, andere items en mappen worden overgedragen. Toegangs- en bijlagen kunnen worden uitgesloten."
+  },
+  "importAcceptedFormats": {
+    "message": "Geaccepteerd: $FORMATS$",
+    "placeholders": {
+      "formats": {
+        "content": "$1",
+        "example": ".json, .csv, .1pux"
+      }
+    }
+  },
+  "importVendorFileType": {
+    "message": "$VENDOR$-bestandstype",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
+  },
+  "importChromiumAliasPreamble": {
+    "message": "Het proces is precies hetzelfde als importeren uit Google Chrome.",
+    "description": "Shown for Chromium-based browsers other than Chrome, immediately before importHelpCenterInstructions."
+  },
+  "importKeepassxInstructions": {
+    "message": "In de KeePassX desktop-applicatie, navigeer naar \"Database\" → \"Exporteren naar CSV-bestand\" en sla het CSV-bestand op."
+  },
+  "importAviraInstructions": {
+    "message": "In de Avira-webkluis, ga naar \"Instellingen\" → \"Mijn gegevens\" → \"Gegevens exporteren\" en sla het CSV-bestand op."
+  },
+  "importBlurInstructions": {
+    "message": "In de Blur-webkluis, klik op je gebruikersnaam bovenaan en ga naar \"Instellingen\" → \"Gegevens exporteren\", en klik vervolgens op \"CSV exporteren\" voor je \"Accounts\"."
+  },
+  "importSafeincloudInstructions": {
+    "message": "In de SafeInCloud desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" → \"Als XML\" en sla het XML-bestand op."
+  },
+  "importPadlockInstructions": {
+    "message": "In de Padlock desktop-applicatie, klik op het hamburgen-pictogram in de linkerbovenhoek en navigeer naar \"Instellingen\" → \"Exporteren\"-knop en sla het bestand \"Als CSV\" op."
+  },
+  "importKeepass2Instructions": {
+    "message": "In de KeePass 2 desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" en selecteer de optie \"KeePass XML (2.x)\"."
+  },
+  "importUpmInstructions": {
+    "message": "In de Universal Password Manager desktop-applicatie, navigeer naar \"Database\" → \"Exporteren\" en sla het CSV-bestand op."
+  },
+  "importSaferpassInstructions": {
+    "message": "In de SaferPass browser-extensie, klik het hamburger-pictogram linksbovenaan en navigeer naar \"Instellingen\". Klik op de knop \"Accounts exporteren\" en sla het CSV-bestand op."
+  },
+  "importMeldiumInstructions": {
+    "message": "In de Meldium-webkluis, navigeer naar \"Instellingen\". Vind de \"Gegevens exporteren-functie en klik op \"Mijn gegevens weergeven\" voor het opslaan van het CSV-bestand."
+  },
+  "importPassworddragonInstructions": {
+    "message": "In de Password Dragon desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" → \"Naar XML\". Kies in het dialoogvenster dat verschijnt \"Alle rijen\" en vink alle velden aan. Klik op de knop \"Exporteren\" en sla het XML-bestand op."
+  },
+  "importEnpassCsvInstructions": {
+    "message": "In de Enpass desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" → \"Als CSV\". Klik \"OK\" op de waarschuwing en sla het CSV-bestand op. Let op dat het importeren alleen werkt als je Enpass op Engelstalig hebt ingesteld, dus stel je taalinstelling zo in."
+  },
+  "importEnpassJsonInstructions": {
+    "message": "In de Enpass 6 desktop-applicatie, klik op de menuknop en navigeer naar \"Bestand\" → \"Exporteren\". Kies het \".json\"-bestandsformaat en sla het JSON-bestand op."
+  },
+  "importPwsafeInstructions": {
+    "message": "In de Password Safe desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren naar\" → \"XML-formaat...\" en sla het XML-bestand op."
+  },
+  "importDashlaneCsvInstructions": {
+    "message": "Log in op Dashlane, klik op \"Mijn account\" → \"Instellingen\" → \"Bestand exporteren\" en kies \"Exporteren als CSV-bestand\". Dit resulteert in een zip-bestand met verschillende CSV-bestanden. Pak het archief uit en importeer ieder individueel CSV-bestand."
+  },
+  "importDashlaneJsonInstructions": {
+    "message": "Dashlane ondersteunt het JSON-formaat niet langer. Gebruik dit alleen als je een bestaand JSON-bestand hebt om te importeren. Gebruik de CSV-importer bij het maken van nieuwe exports."
+  },
+  "importMsecureInstructions": {
+    "message": "In de mSecure desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" → \"CSV-bestand...\" en sla het CSV-bestand op."
+  },
+  "importStickypasswordInstructions": {
+    "message": "In de Sticky Password desktop-applicatie, navigeer naar \"Menu\" (rechtsboven) → \"Exporteren\" → \"Alles exporteren\". Kies voor de optie van het niet-versleutelde XML-formaat en sla het XML-bestand op."
+  },
+  "importTruekeyInstructions": {
+    "message": "In de true Key desktop-applicatie, klik het tandwiel-pictogram (rechtsboven) en navigeer naar \"Applicatieinstellingen\". Klik op de knop \"Exporteren\", voer je wachtwoord in en sla het CSV-bestand op."
+  },
+  "importClipperzInstructions": {
+    "message": "Log in op de Clipperz web-applicatie (clipperz.is/app). Klik op het hamburger-pictogram rechtsboven om de navigatiebalk te openen. Navigeer naar \"Data\" → \"Exporteren\". Klik op de knop \"download HTML+JSON\" om het HTML-bestand op te slaan."
+  },
+  "importRoboformInstructions": {
+    "message": "In de RoboForm Editor desktop-applicatie, navigeer naar \"RoboForm\" (linksboven) → \"Opties\" → \"Account & Gegevens\" en klik op de knop \"Exporteren\". Selecteer al je gegevens, verander het \"formaat\" naar \"CSV-bestand\" en klik op de knop \"Exporteren\" om het CSV-bestand op te slaan. Let op: RoboForm laat je alleen logingegevens exporteren. Andere gegevens worden niet geëxporteerd."
+  },
+  "importPassboltInstructions": {
+    "message": "Log in op de Passbolt-webkluis en navigeer naar \"Wachtwoorden\". Selecteer alle wachtwoorden die je wilt exporteren en klik op de knop \"Exporteren\" bovenaan de lijst. Kies het exportformaat \"csv (lastpass)\" en klik op de knop \"Exporteren\"."
+  },
+  "importAscendoInstructions": {
+    "message": "In de Ascendo DataKluis desktop-applicatie, navigeer naar \"Gereedschap\" → \"Exporteren\". Kies in het dialoogvenster dat verschijnt de optie \"Alle items (DVX, CSV)\". Klik op de knop \"OK\" om het CSV-bestand op te slaan."
+  },
+  "importPasswordbossInstructions": {
+    "message": "In de Password Boss desktop-applicatie, navigeer naar \"Bestand\" → \"Gegevens exporteren\" → \"Password Boss JSON - niet versleuteld\" en sla het JSON-bestand op."
+  },
+  "importZohoInstructions": {
+    "message": "Log in op de Zoho-webkluis (vault.zoho.com). Navigeer naar \"Gereedschappen\" → \"Geheimen exporteren\". Selecteer \"Alle geheimen\" en klik op de knop \"Zoho-kluisformaat CSV\". Selecteer alle gegevens en kopieer deze. Open in een tekstverwerker zoals Kladblok en plak de gegevens. Bewaar het bestand van de tekstverwerker als",
+    "description": "Followed by a literal filename (zoho_export.csv) rendered as code, then a period."
+  },
+  "importSplashidInstructions": {
+    "message": "In de SplashID Safe desktop-applicatie, klik op het SplashID blauwe slot-pictogram rechtsboven. Navigeer naar \"Exporteren → \"Als CSV-bestand expoteren\" en sla het CSV-bestand op."
+  },
+  "importPasskeepInstructions": {
+    "message": "In de PassKeep mobiele applicatie, navigeer naar Backup/Restore\". Vind de sectie \"CSV Backup/Restore\" en klik op \"Backup naar CSV\" om het CSV-bestand op te slaan."
+  },
+  "importGnomeInstructionsIntro": {
+    "message": "Zorg ervoor dat je python-keyring en python-gnomekeyring hebt geïnstalleerd. Bewaar het",
+    "description": "Followed by a hyperlink whose text is importGnomeInstructionsLinkText."
+  },
+  "importGnomeInstructionsLinkText": {
+    "message": "GNOME Keyring Import/Export"
+  },
+  "importGnomeInstructionsScriptLabel": {
+    "message": "pythonscript op je bureaublad als",
+    "description": "Followed by a literal filename (pw_helper.py) rendered as code."
+  },
+  "importGnomeInstructionsRunTerminal": {
+    "message": ". Open de terminal en start",
+    "description": "Follows the pw_helper.py filename; followed by a terminal command rendered as code."
+  },
+  "importGnomeInstructionsAndThen": {
+    "message": "en dan",
+    "description": "Between two terminal commands rendered as code."
+  },
+  "importGnomeInstructionsUploadResult": {
+    "message": ". Upload daarna het resulterende",
+    "description": "Followed by a literal filename (my_passwords.json) rendered as code."
+  },
+  "importGnomeInstructionsFileHere": {
+    "message": "bestand hier naar Bitwarden.",
+    "description": "Follows the my_passwords.json filename."
+  },
+  "importPasswordagentInstructions": {
+    "message": "In de Password Agent desktop-applicatie, navigeer naar \"Bestand\" → \"Expoteren\", klik op de knop \"Te exporteren velden\", vink alle velden aan, verander het \"Output-formaat\" naar \"CSV\" en klik op de knop \"Start\" om het CSV-bestand op te slaan."
+  },
+  "importPasspackInstructions": {
+    "message": "Log in op de Passpack-webkluis en navigeer naar \"Instellingen\" → \"Exporteren\", klik op de knop \"Download\" voor het opslaan van het CSV-bestand."
+  },
+  "importPassmanInstructions": {
+    "message": "Log in op de Passman-kluis en klik op \"Instellingen\" in de linderonderhoek. In het venster \"Instellingen\" omschakelen naar de tab \"Inloggegevens exporteren\" en kies voor \"JSON\" als exporttype. Voer de wachtwoordzin van je kluis en in klik op de knop \"Exporteren\" voor het opslaan van het JSON-bestand."
+  },
+  "importAvastCsvInstructions": {
+    "message": "In de Avast desktop-applicatie, navigeer naar \"Instellingen\" → \"Gegevens importeren/exporteren\". Klik op de knop \"Exporteren\" voor de optie \"Exporteren naar CSV-bestand\" voor het opslaan van het CSV-bestand."
+  },
+  "importAvastJsonInstructions": {
+    "message": "In de Avast desktop-applicatie, navigeer naar \"Instellingen\" → \"Gegevens importeren/exporteren\". Klik op de knop \"Exporteren\" voor de optie \"Exporteren naar JSON-bestand\" voor het opslaan van het JSON-bestand."
+  },
+  "importFsecureInstructions": {
+    "message": "In de F-Secure Key desktop-applicatie, navigeer naar \"Instellingen\" → \"Wachtwoorden exporteren\". Klik op de knop \"Exporteren\", voer je hoofdwachtwoord in en bewaar het FSK-bestand."
+  },
+  "importKasperskyInstructions": {
+    "message": "In de Kaspersky Password Manager desktop-applicatie, navigeer naar \"Instellingen\" → \"Importer/Exporter\". Vind de sectie \"Naar tekstbestand exporteren\" en klik op de knop \"Exporteren\" voor het opslaan van het TXT-bestand."
+  },
+  "importRemembearInstructions": {
+    "message": "In de RememBear desktop-applicatie, navigeer naar \"Instellingen\" → \"Account\" → \"Exporteren\". Voer je hoofdwachtwoord in en klik op de knop \"Toch exporteren\" voor het opslaan van het CSV-bestand."
+  },
+  "importPasswordwalletInstructions": {
+    "message": "In de PasswordWallet desktop-applicatie, navigeer naar \"Bestand\" → \"Exporteren\" → \"Zichtbare items naar tekstbestand\". Voer je wachtwoord in en klik op de knop \"OK\" voor het opslaan van het TXT-bestand."
+  },
+  "importMykiInstructions": {
+    "message": "In de Myki desktop browser-extensie, navigeer naar \"Geavanceerd\" → \"Accounts exporteren\" en scan de QR-code met je mobiele apparaat. Verschillende CSV-bestanden worden opgeslagen in de download-map op je computer."
+  },
+  "importSecuresafeInstructions": {
+    "message": "Exporteer je SecureSafe-wachtwoordkluis naar een kommagescheiden CSV-bestand."
+  },
+  "importLogmeonceInstructions": {
+    "message": "In de LogMeOnce browser-extensie, navigeer naar \"Menu openen\" → \"Exporteren naar\" en kies \"CSV-bestand\" voor het opslaan van het CSV-bestand."
+  },
+  "importBlackberryInstructions": {
+    "message": "In de BlackBerry Password Keeper desktop-applicatie, navigeer naar \"Instellingen\" → \"import/Exporter\". Selecteer \"Wachtwoorden exporteren\" en volg de instructies op het scherm voor het opslaan van het niet-versleutelde CSV-bestand."
+  },
+  "importButtercupInstructions": {
+    "message": "In de Buttercup desktop-applicatie en ontgrendel je kluis. Klik met de rechtermuisknop op het pictogram van je kluis en kies \"Exporteren\" voor het opslaan van het CSV-bestand."
+  },
+  "importCodebookInstructions": {
+    "message": "Open de Codebook desktop-applicatie en login. Navigeer naar \"Bestand\" → \"Alles exporteren\", kies \"Ja\" in het dialoogvenster en sla het CSV-bestand op."
+  },
+  "importEncryptrInstructions": {
+    "message": "Open de nieuwste versie van de Encryptr desktop-applicatie en laat al je gegevens synchroniseren. Zodra de synchronisatie van je gegevens is afgerond, zal het download-pictogram rechtsboven roze worden. Klik op het download-pictogram en sla het CSV-bestand op."
+  },
+  "importYotiInstructions": {
+    "message": "In de Yoti browser-extensie, klik op \"Instellingen\", dan \"Opgeslagen inloggegevens exporteren\" en sla het CSV-bestand op."
+  },
+  "importPsonoInstructions": {
+    "message": "Log in op de Psono-webkluis, klik op de dropdown \"Aangemeld als\", kies \"Anderen\". Ga naar het tabblad \"Exporteren\", kies het json exporttype en klik op Exporteren."
+  },
+  "importPasskyInstructions": {
+    "message": "Log in op \"https://vault.passky.org\" → \"Importeren & Exporteren\" → \"Exporteren\" in de Passky-sectie. (\"Backup\" wordt niet ondersteund omdat deze is versleuteld)."
+  },
+  "importProtonpassInstructions": {
+    "message": "Ga in de ProtonPass browser-extensie naar Instellingen > Exporteren. Exporteer zonder PGP-versleuteling en sla het zip-bestand op."
+  },
+  "importPasswordxpInstructions": {
+    "message": "Selecteer Database → Exporteer naar bestand...-menu. → Controleer binnen de exportopties of mapnamen en kolomtitels zijn aangevinkt. → Druk op Bladeren..- knop, kies het doelbestand en stel het type in op CSV-bestand."
+  },
+  "importNetwrixInstructions": {
+    "message": "Open de FullClient, ga naar het hoofdmenu en selecteer Exporteren. Start de wizard voor het exporteren van wachtwoorden en volg de instructies om een CSV-bestand te exporteren."
+  },
+  "importNordpassInstructions": {
+    "message": "Log in bij NordPass en open instellingen → Scroll naar beneden in de sectie Importeren en Exporteren en kies Gegevens exporteren → Voer je hoofdwachtwoord in en kies Doorgaan. → Bewaar het CSV-bestand op je apparaat."
+  },
+  "importPassworddepot17Instructions": {
+    "message": "In de desktop-applicatie, ga naar Gereedschappen → Exporteren → Voer je hoofdwachtwoord in → Selecteer XML-formaat (*.xml) als Exportformaat → Klik op volgende → Kies welke items in de export opgenomen moeten worden → Klik op volgende om te exporteren naar de eerder gekozen locatie."
+  },
+  "importDelineaInstructions": {
+    "message": "Log in op Delinea, Zoek naar \"Importeren/exporteren\" -> selecteer \"Exporteren\" -> Selecteer \"XML\" als exportformaat -> Selecteer \"QuantumLock\" als authenticatortype -> voer je wachtwoord in en selecteer \"Exporteren\" om het XML-bestand op te slaan."
+  },
+  "importDelineaCsvInstructions": {
+    "message": "Log in op Delinea, Zoek naar \"Importeren/exporteren\" -> selecteer \"Exporteren\" -> Selecteer \"CSV\" als exportformaat -> Selecteer \"QuantumLock\" als authenticatortype -> voer je wachtwoord in en selecteer \"Exporteren\" om het CSV-bestand op te slaan."
+  },
   "confirmVaultImport": {
     "message": "Kluisimport bevestigen"
   },
@@ -4067,6 +5437,160 @@
   "confirmFilePassword": {
     "message": "Bestandswachtwoord bevestigen"
   },
+  "keePassMasterPassword": {
+    "message": "KeePass-hoofdwachtwoord"
+  },
+  "keePassMasterPasswordV2": {
+    "message": "$VENDOR$-wachtwoord",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
+  },
+  "kdbxPasswordRequired": {
+    "message": "Wachtwoord is vereist."
+  },
+  "filePasswordRequired": {
+    "message": "Bestandswachtwoord vereist"
+  },
+  "filePasswordInvalid": {
+    "message": "Voer een geldig bestandswachtwoord in."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Ongeldig bestandswachtwoord."
+  },
+  "importPasteContent": {
+    "message": "Inhoud plakken"
+  },
+  "importFileLabel": {
+    "message": "Bestand importeren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecteer het exportbestand van $VENDOR$ of kopieer en plak de bestandsinhoud. We parsen het en laten een voorbeeld zien voordat we importeren.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Zie gedetailleerde $NAME$-instructies in onze",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "helpsite"
+  },
+  "importPasteContentRequired": {
+    "message": "Voeg de tekst toe die je wilt importeren."
+  },
+  "importFileRequired": {
+    "message": "Selecteer een $TYPES$-bestand om te uploaden.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dit bestandstype wordt niet ondersteund. Selecteer een $TYPES$-bestand.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is onjuist geformatteerd. Kopieer en plak de bestandsgegevens."
+  },
+  "importFileStructureInvalid": {
+    "message": "Bestand verkeerd geformatteerd. Controleer je bestand en probeer het opnieuw."
+  },
+  "importFileEmpty": {
+    "message": "Importbestand is leeg"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryptiesleutel komt niet overeen met de sleutel die werd gebruikt om te exporteren."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Het importeren van versleutelde bestanden wordt momenteel niet ondersteund."
+  },
+  "importTooMuchData": {
+    "message": "Dit bestand heeft te veel items tegelijk te importeren. Splits het in kleinere bestanden en probeer het opnieuw."
+  },
+  "noSourcesMatch": {
+    "message": "Geen bronnen komen overeen met \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Vul een geldig wachtwoord in."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor-authenticatie geannuleerd."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor-authenticatie mislukt."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Geen LastPass-gegevens gevonden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Verkeerde gebruikersnaam of wachtwoord."
+  },
+  "filePasswordProtectedSubtitle": {
+    "message": "Het geüploade bestand is met een wachtwoord beveiligd. Voer het wachtwoord in om door te gaan."
+  },
+  "selectProfile": {
+    "message": "Profiel kiezen"
+  },
+  "kdbxPasswordInvalid": {
+    "message": "Vul een geldig wachtwoord in"
+  },
+  "importAccountMismatchError": {
+    "message": "Dit bestand kan alleen worden geïmporteerd op het account waarvan het is geëxporteerd."
+  },
+  "addKeyFile": {
+    "message": "Sleutelbestand toevoegen"
+  },
+  "keyFileUpload": {
+    "message": "Sleutelbestand uploaden"
+  },
+  "keyFileUploadV2": {
+    "message": "Sleutelbestand"
+  },
+  "kdbxFileUpload": {
+    "message": "KDBX-bestand uploaden"
+  },
+  "acceptedFormatsKdbx": {
+    "message": "Toegestane formaten: kdbx"
+  },
+  "kdbxCorruptOrOutdated": {
+    "message": "De gegevens zijn niet correct opgemaakt. Gelieve uw importbestand te controleren en probeer het opnieuw."
+  },
+  "kdbxWrongFileType": {
+    "message": "Dit bestand is geen geldige KeePass-database (.kdbx). Selecteer een .kdbx-bestand en probeer het opnieuw."
+  },
+  "kdbxFileTooLarge": {
+    "message": "Deze KeePass-database is te groot om te importeren."
+  },
   "exportSuccess": {
     "message": "Kluisgegevens geëxporteerd"
   },
@@ -4075,6 +5599,18 @@
   },
   "exportSuccessSkippedAttachment": {
     "message": "1 beschadigde bijlage is overgeslagen met exporteren. Alle andere gegevens en bijlagen zijn met succes geëxporteerd."
+  },
+  "exportExcludedGatedItem": {
+    "message": "1 item is niet opgenomen in deze export. Het is beschermd door een verhoogde toegangsregel, dus de inloggegevens zijn niet beschikbaar op dit apparaat."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ items zijn niet opgenomen in deze export. Ze zijn beschermd door een verhoogde toegangsregel, dus de inloggegevens zijn niet beschikbaar op dit apparaat.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
   },
   "exportSuccessSkippedAttachments": {
     "message": "$COUNT$ beschadigde bijlagen zijn overgeslagen met exporteren. Alle andere gegevens en bijlagen zijn met succes geëxporteerd.",
@@ -4106,14 +5642,101 @@
   "multifactorAuthenticationFailed": {
     "message": "Multifactor-authenticatie mislukt"
   },
+  "keeperConnectionError": {
+    "message": "Er was een probleem met het communiceren met Keeper. Probeer de import opnieuw."
+  },
   "includeSharedFolders": {
     "message": "Gedeelde mappen insluiten"
   },
   "lastPassEmail": {
     "message": "LastPass Email"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "E-mailadres is vereist."
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "Vul een geldig e-mailadres in."
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "Wachtwoord is vereist."
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "Vul een geldig wachtwoord in"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "Voer een geldige verificatiecode in."
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "Voer je hoofdwachtwoord van LastPass in."
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Voer hieronder de verificatiecode in."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "Wachten op SSO-authenticatie"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "Eenmaal ingelogd, zullen we je import automatisch voortzetten."
+  },
   "importingYourAccount": {
-    "message": "Account impoteren…"
+    "message": "Account importeren..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "Server"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "E-mailadres is vereist."
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "Vul een geldig e-mailadres in."
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "Niet-ondersteunde tweestapsmethode. Verander van methode of importeer handmatig."
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "Apparaatgoedkeuringsmethode"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "Voer een geldige verificatiecode in."
+  },
+  "keeperLoginCodeResent": {
+    "message": "Verificatiecode opnieuw verzenden"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Keeper Push-melding verzonden naar goedgekeurd apparaat."
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "Keur dit apparaat goed door hieronder een methode te selecteren."
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Controleer je e-mail en voer hieronder de verificatiecode in."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Voer de code van uw Authenticator App in."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Voer de per sms verzonden code in."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Voer je hoofdwachtwoord van Keeper in."
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA verzonden"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "Keeper DNA-melding op je apparaat goedkeuren."
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "Je goedkeuringsaanvraag zal worden geannuleerd. Weet je zeker dat je wilt doorgaan?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "We hebben een goedkeuringsverzoek naar je beheerder gestuurd."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "Wachtwoord is vereist."
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "Vul een geldig wachtwoord in."
   },
   "lastPassMFARequired": {
     "message": "LastPass multifactor-authenticatie vereist"
@@ -4145,10 +5768,6 @@
   "browserProfile": {
     "message": "Browser profiel"
   },
-  "seeDetailedInstructions": {
-    "message": "Zie gedetailleerde instructies op onze helpsite op",
-    "description": "This is followed a by a hyperlink to the help website."
-  },
   "importDirectlyFromLastPass": {
     "message": "Rechtstreeks vanuit LastPass importeren"
   },
@@ -4163,6 +5782,291 @@
   },
   "lastPassYubikeyDesc": {
     "message": "Plaats de YubiKey die gekoppeld is aan je LastPass-account in de USB-poort van je computer en druk vervolgens op de knop."
+  },
+  "onePasswordPartialImport": {
+    "message": "$COUNT$ 1Password-items of kluizen konden niet worden geïmporteerd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "onePasswordCheckCredentials": {
+    "message": "Er is een fout opgetreden. Controleer je inloggegevens en probeer het opnieuw."
+  },
+  "onePasswordOnlyPasswordLoginTryAgain": {
+    "message": "Alleen inloggen met wachtwoord wordt ondersteund. Probeer opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Dit 1Password-account gebruikt een aanmeldmethode die niet wordt ondersteund. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "enterValidEmailOrUseDifferentImportMethod": {
+    "message": "Voer een geldig e-mailadres in of gebruik een andere importmethode."
+  },
+  "onePasswordImportError": {
+    "message": "Er is een fout opgetreden. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "emailIsRequired": {
+    "message": "E-mailadres is vereist."
+  },
+  "enterValidEmailAddress": {
+    "message": "Vul een geldig e-mailadres in."
+  },
+  "signInAddressIsRequired": {
+    "message": "Inlogadres is vereist."
+  },
+  "enterValidSignInAddress": {
+    "message": "Vul een geldig inlogadres in."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Vind dit in je 1Password Emergency Kit."
+  },
+  "secretKeyIsRequired": {
+    "message": "Geheime sleutel is vereist."
+  },
+  "enterValidSecretKey": {
+    "message": "Voer een geldige geheime sleutel in."
+  },
+  "passwordIsRequired": {
+    "message": "Wachtwoord is vereist."
+  },
+  "enterValidVerificationCode": {
+    "message": "Voer een geldige verificatiecode in."
+  },
+  "signInAddress": {
+    "message": "Inlogadres"
+  },
+  "onePasswordEmail": {
+    "message": "1Password-e-mail"
+  },
+  "onePasswordEmailHint": {
+    "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password"
+  },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op 1Password. Alleen inloggen met het wachtwoord wordt ondersteund."
+  },
+  "secretKey": {
+    "message": "Geheime sleutel"
+  },
+  "secretKeyAndPassword": {
+    "message": "Geheime sleutel en wachtwoord"
+  },
+  "secretKeyAndPasswordDesc": {
+    "message": "Je account is beveiligd met een geheime sleutel en wachtwoord. Je moet beide invoeren om door te gaan."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Inloggen met SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Ga naar de SSO-inlogpagina om het importeren in Bitwarden te voltooien."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Overdracht encryptiesleutel"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in bij 1Password en navigeer naar inlogverzoeken om dit verzoek te verifiëren."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Deze code werkte niet. Controleer je andere apparaat voor een nieuwe."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "De SSO-login pagina is gesloten voordat je klaar was met inloggen. Probeer het opnieuw om door te gaan met importeren."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Dit apparaat is niet goedgekeurd op je andere apparaat. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Te veel onjuiste verificatiecodes. Probeer het opnieuw of gebruik een andere importmethode."
+  },
+  "keeperEmail": {
+    "message": "E-mailadres Keeper"
+  },
+  "keeperEmailHint": {
+    "message": "Voer het e-mailadres in dat je gebruikt om in te loggen op Keeper"
+  },
+  "dataCenterLocation": {
+    "message": "Locatie datacenter"
+  },
+  "keeperMasterPassword": {
+    "message": "Hoofdwachtwoord Keeper"
+  },
+  "keeperMasterPasswordPrompt": {
+    "message": "Voer je hoofdwachtwoord van Keeper in"
+  },
+  "twoFactorCodePrompt": {
+    "message": "Vul de code van je tweestapsaanmelding in"
+  },
+  "totpCodePrompt": {
+    "message": "Voer de code van je authenticator-app in"
+  },
+  "smsCodePrompt": {
+    "message": "Voer de per sms verzonden code in"
+  },
+  "keeperDnaCodePrompt": {
+    "message": "Voer de code van je Keeper DNA-app in"
+  },
+  "adminApproval": {
+    "message": "Goedkeuring door beheerder"
+  },
+  "adminDeviceApprovalPushDesc": {
+    "message": "We hebben een goedkeuringsverzoek gestuurd naar je beheerder"
+  },
+  "method": {
+    "message": "Methode"
+  },
+  "directImporter": {
+    "message": "Rechtstreekse import"
+  },
+  "csv": {
+    "message": "CSV"
+  },
+  "json": {
+    "message": "Json"
+  },
+  "ssoAuthRequired": {
+    "message": "SSO-inloggen vereist"
+  },
+  "keeperSsoDesc": {
+    "message": "Je Keeper-account vereist SSO-verificatie. Voltooi de aanmelding in het browservenster dat werd geopend en plak vervolgens de token die op de pagina wordt weergegeven."
+  },
+  "keeperSsoAutoCaptureDesc": {
+    "message": "Voltooi de aanmelding op het tabblad van de browser dat werd geopend. Het token zal automatisch worden vastgelegd."
+  },
+  "ssoToken": {
+    "message": "SSO-token"
+  },
+  "keeperAuthRequired": {
+    "message": "Keeper-inloggegevens vereist"
+  },
+  "keeperDeviceApprovalRequired": {
+    "message": "Keeper-apparaatgoedkeuring vereist"
+  },
+  "selectApprovalMethod": {
+    "message": "Methode van goedkeuring"
+  },
+  "deviceApprovalNeeded": {
+    "message": "Apparaatgoedkeuring vereist"
+  },
+  "selectApprovalMethodDesc": {
+    "message": "Keur dit apparaat goed door hieronder een methode te selecteren"
+  },
+  "keeperPush": {
+    "message": "Keeper Push"
+  },
+  "twoFactorMethod": {
+    "message": "Methoden voor tweestapsaanmelding"
+  },
+  "emailVerification": {
+    "message": "E-mailverificatie"
+  },
+  "approvalEmailDesc": {
+    "message": "Controleer je e-mail en voer hieronder de verificatiecode in"
+  },
+  "otherDeviceApprovalPushDesc": {
+    "message": "Keeper Push-melding verzonden naar goedgekeurd apparaat"
+  },
+  "keeperPushSent": {
+    "message": "Keeper Push verzonden"
+  },
+  "approvalRequestWillBeCanceled": {
+    "message": "Goedkeuringsverzoek zal worden geannuleerd"
+  },
+  "pendingApprovalCancelConfirmation": {
+    "message": "Weet je zeker dat je wilt vertrekken? Je aanvraag voor goedkeuring van de admin zal worden geannuleerd."
+  },
+  "cancelRequest": {
+    "message": "Aanvraag annuleren"
+  },
+  "keeperMFARequired": {
+    "message": "Keeper-tweestapsaanmelding vereist"
+  },
+  "mfaPushDesc": {
+    "message": "Keur de aanmeldingsaanvraag goed in je verificatie-app. Deze dialoog wordt automatisch afgesloten."
+  },
+  "selectTwoFactorMethod": {
+    "message": "Tweestapsaanmeldingsmethode selecteren"
+  },
+  "selectTwoFactorMethodDesc": {
+    "message": "Kies hoe je je identiteit wilt verifiëren."
+  },
+  "authenticatorAppTotp": {
+    "message": "Authenticatie-app (TOTP)"
+  },
+  "textMessageSms": {
+    "message": "Tekstbericht (SMS)"
+  },
+  "duoSecurity": {
+    "message": "Duo Security"
+  },
+  "rsaSecurId": {
+    "message": "RSA SecurID"
+  },
+  "backupCodes": {
+    "message": "Herstelcodes"
+  },
+  "securityKeyU2f": {
+    "message": "Beveiligingssleutel (U2F)"
+  },
+  "securityKeyWebAuthn": {
+    "message": "Beveiligingssleutel (WebAuthn)"
+  },
+  "keeperDna": {
+    "message": "Keeper DNA"
+  },
+  "keeperDnaVerification": {
+    "message": "Keeper DNA-verificatie"
+  },
+  "keeperDnaPushWaiting": {
+    "message": "Keeper DNA-melding op je apparaat goedkeuren "
+  },
+  "selectKeeperDnaMethod": {
+    "message": "Keeper DNA-methode selecteren"
+  },
+  "selectKeeperDnaMethodDesc": {
+    "message": "Kies hoe je je identiteit wilt verifiëren met Keeper DNA."
+  },
+  "pushNotification": {
+    "message": "Pushbericht"
+  },
+  "enterCodeManually": {
+    "message": "Code handmatig invoeren"
+  },
+  "twoFactorAuthentication": {
+    "message": "Tweestapsaanmelding"
+  },
+  "unknownMethod": {
+    "message": "Onbekende methode"
+  },
+  "selectDuoMethod": {
+    "message": "Duo-methode selecteren"
+  },
+  "selectDuoMethodDesc": {
+    "message": "Kies hoe je je identiteit wilt verifiëren met Duo Security."
+  },
+  "duoPush": {
+    "message": "Duo Push"
+  },
+  "phoneCall": {
+    "message": "Telefoongesprek"
+  },
+  "duoVerification": {
+    "message": "Duo-verificatie"
+  },
+  "duoPushWaiting": {
+    "message": "Duo pushmelding op je apparaat goedkeuren."
+  },
+  "duoSmsWaiting": {
+    "message": "Er is een tekstbericht naar je telefoon verstuurd. Voer de code in de Duo-app in om door te gaan."
+  },
+  "duoVoiceWaiting": {
+    "message": "Beantwoord het telefoongesprek van Duo en volg de instructies."
+  },
+  "tryAnotherMethod": {
+    "message": "Andere methode proberen"
+  },
+  "keeperUnsupported2faMethod": {
+    "message": "Je Keeper account vereist een tweestapsaanmeldingsmethode die momenteel niet wordt ondersteund door rechtstreeks importeren."
   },
   "commonImportFormats": {
     "message": "Veelvoorkomende formaten",
@@ -4222,6 +6126,12 @@
   },
   "removePasskey": {
     "message": "Passkey verwijderen"
+  },
+  "deletePasskey": {
+    "message": "Passkey verwijderen"
+  },
+  "deletePasskeyConfirmation": {
+    "message": "Deze passkey zal permanent worden verwijderd uit je inlogitem. Je kunt dit niet ongedaan maken."
   },
   "passkeyRemoved": {
     "message": "Passkey verwijderd"
@@ -4288,6 +6198,9 @@
   "useGeneratorHelpTextPartTwo": {
     "message": "om een sterk uniek wachtwoord te maken",
     "description": "This will be used as part of a larger sentence, broken up to include the generator icon. The full sentence will read 'Use the generator [GENERATOR_ICON] to create a strong unique password'"
+  },
+  "biometricUnlockOnRestartTurnedOff": {
+    "message": "Biometrische ontgrendelen bij het herstarten van de app is uitgeschakeld. Zet deze weer aan in de instellingen."
   },
   "biometricsStatusHelptextUnlockNeeded": {
     "message": "Biometrisch ontgrendelen is niet beschikbaar omdat pincode of wachtwoordontgrendeling eerst vereist is."
@@ -4419,10 +6332,23 @@
     "message": "E-mailadres van het account veranderen"
   },
   "passkeyLogin": {
-    "message": "Inloggen met passkey?"
+    "message": "Inloggen met passkey?",
+    "description": "Deprecated; we shouldn't use a question mark. Use passkeyLogin2 instead."
+  },
+  "passkeyLogin2": {
+    "message": "Inloggen met passkey"
   },
   "savePasskeyQuestion": {
     "message": "Passkey opslaan?"
+  },
+  "savePasskey": {
+    "message": "Passkey opslaan"
+  },
+  "chooseCipherForPasskeySave": {
+    "message": "Kies een login om deze passkey bij op te slaan"
+  },
+  "chooseCipherForPasskeyAuth": {
+    "message": "Kies een passkey om mee in te loggen"
   },
   "saveNewPasskey": {
     "message": "Opslaan als nieuwe login"
@@ -4434,7 +6360,11 @@
     "message": "Geen overeenkomende logins voor deze site"
   },
   "overwritePasskey": {
-    "message": "Passkey overschrijven?"
+    "message": "Passkey overschrijven?",
+    "description": "Deprecated; we shouldn't use a question mark. Use overwritePasskey2 instead."
+  },
+  "overwritePasskey2": {
+    "message": "Passkey overschrijven"
   },
   "unableToSavePasskey": {
     "message": "Kon passkey niet opslaan"
@@ -4447,6 +6377,21 @@
   },
   "applicationDoesNotSupportDuplicates": {
     "message": "Deze applicatie ondersteunt geen duplicaten."
+  },
+  "noPasskeysFoundForThisApplication": {
+    "message": "Geen passkeys gevonden voor deze applicatie."
+  },
+  "passkeyNotAllowedForBitwardenVault": {
+    "message": "Passkeys voor $DOMAIN$ kunnen niet worden opgeslagen of gebruikt in Bitwarden.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "bitwarden.com"
+      }
+    }
+  },
+  "passkeyNotAllowedForBitwardenVaultDesc": {
+    "message": "Het opslaan van de passkey voor je Bitwarden-account in je kluis kan je buitensluiten van je account."
   },
   "closeThisWindow": {
     "message": "Sluit dit venster"
@@ -4469,20 +6414,8 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "De browserextensie die je gebruikt is verouderd. Werk deze bij of schakel de browserintegratie vingerafdrukvalidatie uit in de desktop-app-instellingen."
   },
-  "changeAtRiskPassword": {
-    "message": "Risicovol wachtwoord wijzigen"
-  },
-  "changeAtRiskPasswordAndAddWebsite": {
-    "message": "Deze login is in gevaar en mist een website. Voeg een website toe en verander het wachtwoord voor een sterkere beveiliging."
-  },
   "vulnerablePassword": {
     "message": "Kwetsbaar wachtwoord."
-  },
-  "changeNow": {
-    "message": "Nu wijzigen"
-  },
-  "missingWebsite": {
-    "message": "Ontbrekende website"
   },
   "missingPermissions": {
     "message": "Je hebt geen rechten om deze actie uit te voeren."
@@ -4491,6 +6424,15 @@
     "message": "Je kunt verzamelingen niet verwijderen met alleen rechten voor weergeven: $COLLECTIONS$",
     "placeholders": {
       "collections": {
+        "content": "$1",
+        "example": "Work, Personal"
+      }
+    }
+  },
+  "cannotRemoveViewOnlySharedFolders": {
+    "message": "Je kunt gedeelde mappen niet verwijderen met alleen rechten voor weergeven: $SHAREDFOLDERS$",
+    "placeholders": {
+      "sharedfolders": {
         "content": "$1",
         "example": "Work, Personal"
       }
@@ -4508,8 +6450,35 @@
   "folderHintText": {
     "message": "Je kunt een map onderbrengen door het toevoegen van de naam van de bovenliggende map gevolgd door een \"/\". Voorbeeld: Social/Forums"
   },
+  "nestFolderUnder": {
+    "message": "Nest gedeelde map onder"
+  },
+  "nestFolderUnderNone": {
+    "message": "Geen",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is niet toegestaan in mapnamen. Verwijder de /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Om een map te negeren, kies de bovenliggende map onder veld. Je hoeft niet langer een schuine streep toe te voegen aan de naam."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (verwijderd)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "sendsTitleNoItems": {
     "message": "Gevoelige informatie veilig versturen",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Je hebt geen Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -4518,6 +6487,9 @@
   "sendsBodyNoItems": {
     "message": "Deel bestanden en gegevens veilig met iedereen, op elk platform. Je informatie blijft end-to-end versleuteld terwijl en blootstelling beperkt.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Tekst of bestanden veilig delenmet anderen. Je informatie zal end-to-end versleuteld worden."
   },
   "sendsBodyNoSearchResults": {
     "message": "Wis filters of probeer een andere zoekterm"
@@ -4594,8 +6566,26 @@
   "permitCipherDetailsDescription": {
     "message": "Bitwarden gebruikt opgeslagen login-URI's om te bepalen welk pictogram of URL voor het wijzigen van het wachtwoord moet worden gebruikt om je ervaring te verbeteren. Er wordt geen informatie verzameld of opgeslagen wanneer je deze service gebruikt."
   },
+  "showQuickCopyActionsDetailsDescription": {
+    "message": "Add 3 quick copy buttons next to items to copy your username, password, or verification code to the clipboard."
+  },
   "assignToCollections": {
     "message": "Aan collecties toewijzen"
+  },
+  "addToSharedFolder": {
+    "message": "Aan gedeelde map toevoegen"
+  },
+  "transferAndAdd": {
+    "message": "Overdragen en toevoegen"
+  },
+  "itemLower": {
+    "message": "item"
+  },
+  "itemUpper": {
+    "message": "Item"
+  },
+  "itemsLower": {
+    "message": "Items"
   },
   "assignToTheseCollections": {
     "message": "Aan deze collecties toewijzen"
@@ -4603,8 +6593,14 @@
   "bulkCollectionAssignmentDialogDescriptionSingular": {
     "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
   },
+  "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
+    "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen het item zien."
+  },
   "bulkCollectionAssignmentDialogDescriptionPlural": {
     "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
+  },
+  "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
+    "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen de items zien."
   },
   "noCollectionsAssigned": {
     "message": "Er zijn geen collecties toegewezen"
@@ -4652,9 +6648,6 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item wordt permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van dit item."
-  },
   "personalItemWithOrgTransferWarningSingular": {
     "message": "1 item wordt permanent overgedragen aan $ORG$. Je bent niet langer de eigenaar van dit item.",
     "placeholders": {
@@ -4664,8 +6657,78 @@
       }
     }
   },
+  "personalItemTransferWarningSingular": {
+    "message": "1 item wordt permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van dit item."
+  },
+  "personalItemVaultTransferWarningSingular": {
+    "message": "1 item wordt permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van dit item."
+  },
+  "personalItemsTransferWarningPlural": {
+    "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van deze items.",
+    "placeholders": {
+      "personal_items_count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "personalItemsVaultTransferWarningPlural": {
+    "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van deze items.",
+    "placeholders": {
+      "personal_items_count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "personalItemsWithOrgTransferWarningPlural": {
+    "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan $ORG$. Je bent niet langer de eigenaar van deze items.",
+    "placeholders": {
+      "personal_items_count": {
+        "content": "$1",
+        "example": "2"
+      },
+      "org": {
+        "content": "$2",
+        "example": "Organization name"
+      }
+    }
+  },
   "successfullyAssignedCollections": {
     "message": "Succesvol toegewezen collecties"
+  },
+  "successfullyAddedSharedFolders": {
+    "message": "Succesvol gedeelde mappen toegevoegd"
+  },
+  "itemMovedToCollection": {
+    "message": "Item naar collectie verplaatst"
+  },
+  "itemAddedToSharedFolder": {
+    "message": "Item aan gedeelde map toegevoegd"
+  },
+  "itemMovedToCollections": {
+    "message": "Item naar collecties verplaatst"
+  },
+  "itemAddedToSharedFolders": {
+    "message": "Item aan gedeelde mappen toegevoegd"
+  },
+  "itemsMovedToCollection": {
+    "message": "Items naar collectie verplaatst"
+  },
+  "itemsAddedToSharedFolder": {
+    "message": "Items aan gedeelde map toegevoegd"
+  },
+  "itemsMovedToCollections": {
+    "message": "Items naar collecties verplaatst"
+  },
+  "itemsAddedToSharedFolders": {
+    "message": "Items aan gedeelde mappen toegevoegd"
+  },
+  "itemAssignedToCollections": {
+    "message": "Item aan collecties toegewezen"
+  },
+  "itemsAssignedToCollections": {
+    "message": "Items assigned to collections"
   },
   "nothingSelected": {
     "message": "Je hebt niets geselecteerd."
@@ -4731,6 +6794,15 @@
   "showMore": {
     "message": "Meer weergeven"
   },
+  "showMoreCount": {
+    "message": "$COUNT$ meer weergeven",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
   "showLess": {
     "message": "Minder weergeven"
   },
@@ -4747,7 +6819,7 @@
     "message": "Ongeldige sneltoets"
   },
   "breadcrumbs": {
-    "message": "Breadcrumbs",
+    "message": "Broodkruimels",
     "description": "Accessible label for the breadcrumb navigation landmark."
   },
   "moreBreadcrumbs": {
@@ -4766,6 +6838,9 @@
   "enableAutotypeShortcutPreview": {
     "message": "Autotype sneltoets inschakelen (Feature Preview)"
   },
+  "enableAutotypeGaShortcut": {
+    "message": "Snelkoppeling autotype inschakelen"
+  },
   "enableAutotypeShortcutDescription": {
     "message": "Zorg ervoor dat je je in het juiste veld staat voordat je de snelkoppeling gebruikt om te voorkomen dat je de gegevens op de verkeerde plaats invult."
   },
@@ -4779,6 +6854,12 @@
   "archiveVerb": {
     "message": "Archiveren",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Je kluis opruimen met Archief"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Verberg items die je niet in de zoekresultaten wilt zien of automatische invulsuggesties, zonder ze voor altijd te verliezen."
   },
   "unArchive": {
     "message": "Dearchiveren"
@@ -4809,6 +6890,41 @@
   },
   "unArchiveAndSave": {
     "message": "Dearchiveren en opslaan"
+  },
+  "archiveItemsPlural": {
+    "message": "$NUM$ items archiveren",
+    "description": "Title of the archive items dialog when multiple items are selected",
+    "placeholders": {
+      "num": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "archiveItemTitle": {
+    "message": "Item archiveren",
+    "description": "Title of the archive items dialog when a single item is selected"
+  },
+  "archiveItemsPluralDescription": {
+    "message": "Eenmaal gearchiveerd worden deze items uitgesloten van zoekresultaten en suggesties voor automatisch invullen."
+  },
+  "bulkArchiveItems": {
+    "message": "Items gearchiveerd"
+  },
+  "bulkUnarchiveItems": {
+    "message": "Items gedearchiveerd"
+  },
+  "moveSelectedItemsDesc": {
+    "message": "Kies een map waaraan je de $COUNT$ geselecteerde item(s) wilt toevoegen.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "150"
+      }
+    }
+  },
+  "selectFolder": {
+    "message": "Map selecteren"
   },
   "restartPremium": {
     "message": "Premium herstarten"
@@ -4947,6 +7063,9 @@
   "sessionTimeoutSettingsSetUnlockMethodToChangeTimeoutAction": {
     "message": "Stel een ontgrendelingsmethode in om je kluis time-out actie te wijzigen"
   },
+  "sessionTimeoutSuppressedByConnectedDevice": {
+    "message": "Sessie-timeout wordt beheerd door de desktopapp"
+  },
   "chromiumImporterBrowserNotInstalled": {
     "message": "$BROWSER$ is niet geïnstalleerd. Installeer $BROWSER$ voordat je wachtwoorden importeert.",
     "placeholders": {
@@ -4970,6 +7089,9 @@
   },
   "chromiumImporterPickerPrompt": {
     "message": "Toegang verlenen"
+  },
+  "noBrowserProfilesFound": {
+    "message": "Geen browserprofielen gevonden"
   },
   "upgrade": {
     "message": "Upgrade"
@@ -4995,8 +7117,8 @@
   "howToManageMyVault": {
     "message": "Hoe beheer ik mijn kluis?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Items overdragen aan $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Je items overdragen aan $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -5004,17 +7126,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ vereist dat alle items eigendom zijn van de organisatie voor veiligheid en regelgeving.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ vereist nu dat alle leden-items eigendom zijn van de organisatie. Je persoonlijke items zullen worden verplaatst naar een map met de naam Mijn items die alleen jij kunt zien.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klik op accepteren voor het overdragen van het eigendom van je items."
   },
   "openTransferItemsHelpArticle": {
     "message": "Help-artikel openen over de overdracht van items"
@@ -5046,11 +7165,94 @@
   "noItemsInTrashDesc": {
     "message": "Items die je verwijdert verschijnen hier en worden na 30 dagen definitief verwijderd"
   },
+  "noItemsInTrashDescription": {
+    "message": "Items die je verwijdert verschijnen hier en worden na 30 dagen definitief verwijderd."
+  },
   "noItemsInVault": {
     "message": "Geen items in de kluis"
   },
+  "noItemsInMyVault": {
+    "message": "Geen items in Mijn kluis"
+  },
+  "noItemsInOrganizationVault": {
+    "message": "Geen items in $VAULT_NAME$",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "noItemsInSharedFolder": {
+    "message": "Geen items in $VAULT_NAME$",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "noItemsInFolder": {
+    "message": "Geen items in $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Items aan deze map toevoegen. Je kunt deze snel openen met behulp van de kluisfilters.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
+  },
+  "emptyMyItems": {
+    "message": "Geen items in Mijn items"
+  },
+  "noItemsInVaults": {
+    "message": "Je kluizen zijn leeg"
+  },
+  "noItemsMatchSelectedFilters": {
+    "message": "Geen items gevonden met de geselecteerde filters"
+  },
+  "noItemsMatchSearchTerm": {
+    "message": "Geen items komen overeen met \"$SEARCH_TERM$\"",
+    "placeholders": {
+      "search_term": {
+        "content": "$1",
+        "example": "example search"
+      }
+    }
+  },
   "emptyVaultDescription": {
     "message": "De kluis beschermt meer dan alleen je wachtwoorden. Sla hier beveiligde inloggegevens, ID's, kaarten en notities op."
+  },
+  "emptySharedFolderDescription": {
+    "message": "Voeg items toe aan deze gedeelde map en geef vervolgens toegang tot andere $VAULT_NAME$-leden.",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "emptyMyItemsDescription": {
+    "message": "Mijn items is jouw persoonlijke ruimte voor het opslaan van items die eigendom blijven van $VAULT_NAME$ maar niet zichtbaar zijn voor andere leden.",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "youHaveNoFoldersV2": {
+    "message": "Je hebt geen mappen."
+  },
+  "emptyFoldersDescriptionV2": {
+    "message": "Gebruik mappen om kluis-items te organiseren. Ze zijn alleen voor jou - niemand anders zal ze zien of gebruiken."
+  },
+  "emptyVaultsDescription": {
+    "message": "Voeg logins, IDs, kaarten en andere items toe om aan de slag te gaan."
   },
   "emptyFavorites": {
     "message": "Je hebt geen favoriete items"
@@ -5063,6 +7265,55 @@
   },
   "clearFiltersOrTryAnother": {
     "message": "Wis filters of probeer een andere zoekterm"
+  },
+  "noSharedFoldersAdded": {
+    "message": "Geen gedeelde mappen toegevoegd"
+  },
+  "noSharedFoldersAddedDescription": {
+    "message": "Gedeelde map toevoegen voor het veilig delen van kluisitems met andere leden."
+  },
+  "pinned": {
+    "message": "Vastgemaakt",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "Aan zijbalk vastmaken",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "Van zijbalk losmaken",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ aan zijbalk vastgemaakt",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ van zijbalk losgemaakt",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "Zoek een gedeelde map in deze kluis en selecteer",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "van het menu Opties.",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "Gedeelde mappen aan de zijbalk vastmaken om ze hier te filteren."
   },
   "sendPasswordHelperText": {
     "message": "Individuen moeten het wachtwoord invoeren om deze Send te bekijken",
@@ -5110,6 +7361,14 @@
   "userVerificationFailed": {
     "message": "Gebruikersverificatie is mislukt."
   },
+  "domainNotAllowed": {
+    "message": "Alleen de volgende domeinen insluiten: $DOMAINS$. Controleer en probeer het opnieuw",
+    "placeholders": {
+      "domains": {
+        "content": "$1"
+      }
+    }
+  },
   "more": {
     "message": "Meer"
   },
@@ -5122,6 +7381,13 @@
   "enterYear": {
     "message": "Voer jaar in."
   },
+  "sendTypes": {
+    "message": "Send-types",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "any": {
+    "message": "Elke"
+  },
   "invalidDay": {
     "message": "Voer een geldige dag in."
   },
@@ -5133,6 +7399,9 @@
   },
   "bankAccount": {
     "message": "Bankrekening"
+  },
+  "bankAccountDetails": {
+    "message": "Bankrekeninggegevens"
   },
   "bankName": {
     "message": "Banknaam"
@@ -5237,21 +7506,23 @@
   "newBankAccountNudgeBody": {
     "message": "Sla je bankgegevens op om deze gemakkelijk en veilig op al je apparaten te benaderen."
   },
+  "sendDeletionDate": {
+    "message": "Verwijderingsdatum"
+  },
+  "discardEditsTitle": {
+    "message": "Bewerkingen verwerpen"
+  },
+  "discardEditsConfirmation": {
+    "message": "Als je deze weergave sluit, worden je niet-opgeslagen bewerkingen ongedaan gemaakt."
+  },
   "discardEdits": {
     "message": "Bewerkingen verwerpen"
   },
-  "discardEditsMessage": {
-    "message": "Als je deze weergave sluit, worden je niet-opgeslagen bewerkingen ongedaan gemaakt"
-  },
-  "backToEditing": {
-    "message": "Terug naar bewerken"
+  "keepEditing": {
+    "message": "Doorgaan met bewerken"
   },
   "sendHasUnsavedEdits": {
     "message": "Deze Send heet niet-opgeslagen bewerkingen. Weet je zeker dat je weg wilt?",
-    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-  },
-  "saveSendEditsFailed": {
-    "message": "Bewerkingen Send opslaan mislukt",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "viewTextSendHeader": {
@@ -5287,7 +7558,30 @@
     "message": "Voortgangsbalk",
     "description": "This is the name of a page component that displays progress to the user. This string will be used to label the progress bar for a screenreader when multiple progress bars are on a page, like 'Progress bar 1' and 'Progress bar 2'."
   },
-  "errorImportingMyItemsMultiCollection": {
+  "sendNotCompliantWithYourOrgsPolicy": {
+    "message": "Niet in overeenstemming met het Send-beleid van je organisatie",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendDisabledNonCompliantBannerMessage": {
+    "message": "Maak een kopie om deze Send te bewerken. Als deze Send kan verlopen op de verwijderingsdatum is geen actie nodig",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "orgDoesNotAllowTextSends": {
+    "message": "Tekst-Sends zijn niet toegestaan voor jouw organisatie",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "orgDoesNotAllowFileSends": {
+    "message": "Bestand-Sends zijn niet toegestaan voor jouw organisatie",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendWillAutomaticallyExpire": {
+    "message": "Deze Send vervalt automatisch op de ingestelde verwijderingsdatum",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "makeACopy": {
+    "message": "Een kopie maken"
+  },
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Je kunt geen items importeren in Mijn Items die deel uitmaken van meerdere collecties"
   },
   "driversLicenseDetails": {
@@ -5331,5 +7625,368 @@
   },
   "licenseClass": {
     "message": "Rijbewijsklasse"
+  },
+  "cannotSaveItemNoConfirmedOrgs": {
+    "message": "Kan het item niet opslaan. Voor het opslaan van items moet het bevestigd zijn dat je bij de organisatie hoort."
+  },
+  "sendDeletionDateSetByOrg": {
+    "message": "$ORGNAME$ heeft deze verwijderingsdatum ingesteld",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Unknown organization"
+      }
+    }
+  },
+  "addToFolder": {
+    "message": "Aan map toevoegen"
+  },
+  "deleteCollection": {
+    "message": "Collectie verwijderen"
+  },
+  "deleteCollectionsCount": {
+    "message": "$COUNT$ colecties verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteCollectionDesc": {
+    "message": "Deze collectie(s) wordt definitief verwijderd."
+  },
+  "deleteCollectionsDesc": {
+    "message": "Deze collectie(s) worden definitief verwijderd."
+  },
+  "duplicateAttachmentNameError": {
+    "message": "Items kunnen niet meerdere bijlagen met dezelfde bestandsnaam hebben"
+  },
+  "labelWithNotification": {
+    "message": "$LABEL$: New notification",
+    "description": "Label for the notification with a new login suggestion.",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Login"
+      }
+    }
+  },
+  "confirmPasskeyRegistrationMfaMacOS": {
+    "message": "create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "confirmPasskeyOverwriteMfaMacOS": {
+    "message": "overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "confirmPasskeyAssertionMfaMacOS": {
+    "message": "sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "confirmPasskeyRegistrationMfaWindows": {
+    "message": "Verify it's you to create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
+    "description": "Prompt in Windows Hello to register a new passkey.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "confirmPasskeyOverwriteMfaWindows": {
+    "message": "Verify it's you to overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
+    "description": "Prompt in Windows Hello to overwrite an existing passkey.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "confirmPasskeyAssertionMfaWindows": {
+    "message": "Verify it's you to sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA.",
+    "description": "Prompt in Windows Hello to use an existing passkey.",
+    "placeholders": {
+      "rpId": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "username": {
+        "content": "$2",
+        "example": "user@acme.com"
+      }
+    }
+  },
+  "permissions": {
+    "message": "Machtigingen"
+  },
+  "viewItems": {
+    "message": "Items weergeven"
+  },
+  "viewItemsHidePass": {
+    "message": "Items weergeven, verborgen wachtwoorden"
+  },
+  "editItems": {
+    "message": "Items bewerken"
+  },
+  "editItemsHidePass": {
+    "message": "Items bewerken, verborgen wachtwoorden"
+  },
+  "shareVerb": {
+    "message": "Delen"
+  },
+  "peopleWhoCanView": {
+    "message": "Mensen die kunnen bekijken",
+    "description": "Heading for the section listing who has access to view a shared vault item"
+  },
+  "shareEmailVerificationDescription": {
+    "message": "Na het delen van deze link moeten individuen hun e-mailadres met een code verifiëren om het item te kunnen bekijken.",
+    "description": "Description explaining that recipients must verify their email before viewing a shared vault item"
+  },
+  "shareLinkExpiryHint": {
+    "message": "Deze link verloopt na deze datum, maar ontvangers kunnen eerder gedeelde informatie bewaren. Hergenereer het inloggegevens voor het intrekken van toegang.",
+    "description": "Hint text explaining share link expiry behavior and how to revoke access"
+  },
+  "linkExpiresAfter": {
+    "message": "Link verloopt na",
+    "description": "Label for the expiry duration select field when creating a share link"
+  },
+  "oneTimeShare": {
+    "message": "Eenmalig delen",
+    "description": "Checkbox label indicating the share link can only be viewed once by the recipient"
+  },
+  "activeLinks": {
+    "message": "Actieve links",
+    "description": "Heading for the list of currently active share links for a vault item"
+  },
+  "linkCopiedToClipboard": {
+    "message": "Link gekopieerd naar klembord",
+    "description": "Toast message shown when a share link URL is successfully copied to the clipboard"
+  },
+  "linkSaveFailed": {
+    "message": "Kan deel-link niet aanmaken",
+    "description": "Toast message shown after a new share link fails to create"
+  },
+  "linkSavedAndCopied": {
+    "message": "Link opgeslagen en gekopieerd naar klembord",
+    "description": "Toast message shown after a new share link is created and its URL is copied to the clipboard"
+  },
+  "linkSavedCopyFailed": {
+    "message": "Kan deel-link niet naar klembord kopiëren",
+    "description": "Toas message shown after a new share link is created but we were unable to copy it to the clipboard"
+  },
+  "shareLinkDeleted": {
+    "message": "Deel-link verwijderd",
+    "description": "Toast message shown when an active share link is successfully deleted"
+  },
+  "shareLinkDeleteFailed": {
+    "message": "Kan deel-link niet verwijderen",
+    "description": "Toast message shown when an active share link deletion is unsuccessful"
+  },
+  "shareViaLink": {
+    "message": "Deel via link",
+    "description": "Menu option to share a vault item via a shareable link"
+  },
+  "itemSendTitle": {
+    "message": "Delen voor kluisitem $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "Test Login"
+      }
+    }
+  },
+  "shareLinkExpires": {
+    "message": "Verloopt",
+    "description": "Label preceding the expiration date of an active share link."
+  },
+  "expires": {
+    "message": "Verloopt",
+    "description": "Label for the expiration date of an access token."
+  },
+  "unknownCipher": {
+    "message": "Onbekend item, je moet misschien inloggen met een andere account om dit item te kunnen opvragen."
+  },
+  "viewSharedItem": {
+    "message": "Gedeeld item weergeven"
+  },
+  "copyShareLink": {
+    "message": "Deellink kopiëren"
+  },
+  "unableToDetermineItemId": {
+    "message": "Kan item-ID niet bepalen"
+  },
+  "newExperienceDialogTitle": {
+    "message": "Bitwarden heeft een nieuw uiterlijk",
+    "description": "Title of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogDesc": {
+    "message": "Betere ervaring, dezelfde vertrouwde veiligheid. De Bitwarden-kluis is opnieuw ontworpen op basis van jullie feedback, het is dus makkelijker om te vinden en te werken zoals je zou verwachten.",
+    "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogImgAlt": {
+    "message": "Een voorbeeld van de herontworpen Bitwarden-kluis.",
+    "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
+  },
+  "exploreTheNewVault": {
+    "message": "De nieuwe kluis verkennen",
+    "description": "Button that closes the dialog introducing the redesigned vault."
+  },
+  "customize": {
+    "message": "Personaliseren"
+  },
+  "customizeYourView": {
+    "message": "Je weergave aanpassen"
+  },
+  "showColumns": {
+    "message": "Kolommen weergeven"
+  },
+  "resetToDefault": {
+    "message": "Standaardinstellingen herstellen"
+  },
+  "coachmarkImportTitle": {
+    "message": "Quickly import your passwords"
+  },
+  "coachmarkImportDescription": {
+    "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
+  },
+  "coachmarkAddItemTitle": {
+    "message": "Add an item"
+  },
+  "coachmarkAddItemDescription": {
+    "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
+  },
+  "coachmarkShareWithCollectionsTitle": {
+    "message": "Safely share items with others"
+  },
+  "coachmarkShareWithCollectionsDescription": {
+    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
+  },
+  "coachmarkShareWithSharedFoldersDescription": {
+    "message": "By moving an item into a shared folder, you can securely share it with other vault members."
+  },
+  "coachmarkMonitorSecurityTitle": {
+    "message": "Monitor your password security"
+  },
+  "coachmarkMonitorSecurityDescription": {
+    "message": "Keep the security of your vault items strong by checking reports for vulnerabilities."
+  },
+  "whatsNew": {
+    "message": "Wat is er nieuw"
+  },
+  "tourTheNewVaultDescription": {
+    "message": "Met bijgewerkte navigatie en ontwerp is het makkelijker dan ooit om te vinden wat je nodig hebt."
+  },
+  "coachmarkVaultListTitle": {
+    "message": "Al je kluizen op één plaats"
+  },
+  "coachmarkVaultListDescriptionV2": {
+    "message": "Bekijk snel persoonlijke items of items in een kluis die je met anderen deelt."
+  },
+  "coachmarkSharedFoldersTitle": {
+    "message": "Collecties en mappen hebben nieuwe namen"
+  },
+  "coachmarkSharedFoldersDescription": {
+    "message": "Dezelfde functionaliteit, duidelijkere namen. Verzamelingen heten nu gedeelde mappen. Mappen zijn nu Mijn mappen."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Mix- en matchfilters"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Selecteer meerdere filters tegelijk om te verfijnen tot precies de resultaten die je wilt. Ze blijven ook toegepast wanneer je wegnavigeert."
+  },
+  "coachmarkStepsIndicator": {
+    "message": "$CURRENT$ of $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "4"
+      }
+    }
+  },
+  "reused": {
+    "message": "Hergebruikt",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Gelekt",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Wachtwoord wijzigen"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Gelekte wachtwoord in gegevenslek.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Wachtwoord is te kort of eenvoudig.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Wachtwoord hergebruikt voor verschillende logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Risicovol",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Je organisatie heeft je gevraagd dit wachtwoord te wijzigen.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "Item"
+  },
+  "cancelAnytime": {
+    "message": "Op elk moment opzeggen",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Veilig afrekenen via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }

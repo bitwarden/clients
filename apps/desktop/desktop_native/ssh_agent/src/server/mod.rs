@@ -8,13 +8,14 @@ mod connection;
 mod listener;
 mod peer_info;
 mod protocol;
+mod session_bind;
 
 use std::sync::Arc;
 
 use anyhow::Result;
 pub(crate) use auth_policy::AuthPolicy;
 // external exports for napi
-pub use auth_policy::{AuthRequest, SignRequest};
+pub use auth_policy::{AuthRequest, ConnectionContext, SessionBindContext, SignRequest};
 use connection::{Connection, ConnectionHandler};
 pub(crate) use listener::Listener;
 pub use protocol::{SIGNamespace, SignFlags};
@@ -165,6 +166,194 @@ where
     }
 }
 
+// The `test_common` module contains helper functions / common testing infra that child modules
+// within `server` utilize.
+#[cfg(test)]
+pub(crate) mod test_common {
+    use signature::{SignatureEncoding as _, Signer as _};
+    use ssh_key::private::{EcdsaKeypair, Ed25519Keypair, KeypairData, RsaKeypair};
+
+    use super::{
+        protocol::{RSA_SHA2_256, RSA_SHA2_512},
+        AuthPolicy, AuthRequest,
+    };
+    use crate::authorization::AuthError;
+
+    pub(crate) struct AlwaysAllowPolicy;
+
+    #[async_trait::async_trait]
+    impl AuthPolicy for AlwaysAllowPolicy {
+        async fn authorize(&self, _: &AuthRequest) -> Result<bool, AuthError> {
+            Ok(true)
+        }
+    }
+
+    pub(crate) fn make_sign_request_msg(blob: &[u8], data: &[u8], flags: u32) -> Vec<u8> {
+        let mut msg = vec![13u8]; // SSH2_AGENTC_SIGN_REQUEST
+        msg.extend_from_slice(&(blob.len() as u32).to_be_bytes());
+        msg.extend_from_slice(blob);
+        msg.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        msg.extend_from_slice(data);
+        msg.extend_from_slice(&flags.to_be_bytes());
+        msg
+    }
+
+    pub(crate) fn make_minimal_ed25519_blob() -> Vec<u8> {
+        let alg = b"ssh-ed25519";
+        let key_bytes = [0u8; 32];
+        let mut blob = Vec::new();
+        blob.extend_from_slice(&(alg.len() as u32).to_be_bytes());
+        blob.extend_from_slice(alg);
+        blob.extend_from_slice(&(key_bytes.len() as u32).to_be_bytes());
+        blob.extend_from_slice(&key_bytes);
+        blob
+    }
+
+    pub(crate) fn write_ssh_string(buf: &mut Vec<u8>, data: &[u8]) {
+        buf.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        buf.extend_from_slice(data);
+    }
+
+    pub(crate) fn make_session_bind_payload_ed25519(
+        keypair: &Ed25519Keypair,
+        session_id: &[u8],
+        is_forwarding: bool,
+    ) -> Vec<u8> {
+        let private_key =
+            ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
+        let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
+        let sig: ssh_key::Signature = keypair.sign(session_id);
+
+        let mut sig_outer = Vec::new();
+        write_ssh_string(&mut sig_outer, sig.algorithm().to_string().as_bytes());
+        write_ssh_string(&mut sig_outer, sig.as_bytes());
+
+        let mut payload = Vec::new();
+        write_ssh_string(&mut payload, &hostkey_bytes);
+        write_ssh_string(&mut payload, session_id);
+        write_ssh_string(&mut payload, &sig_outer);
+        payload.push(u8::from(is_forwarding));
+        payload
+    }
+
+    pub(crate) fn make_session_bind_payload_ecdsa(
+        keypair: &EcdsaKeypair,
+        session_id: &[u8],
+        is_forwarding: bool,
+    ) -> Vec<u8> {
+        let private_key =
+            ssh_key::PrivateKey::new(KeypairData::Ecdsa(keypair.clone()), "").unwrap();
+        let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
+        let sig: ssh_key::Signature = keypair.sign(session_id);
+
+        let mut sig_outer = Vec::new();
+        write_ssh_string(&mut sig_outer, sig.algorithm().as_str().as_bytes());
+        write_ssh_string(&mut sig_outer, sig.as_bytes());
+
+        let mut payload = Vec::new();
+        write_ssh_string(&mut payload, &hostkey_bytes);
+        write_ssh_string(&mut payload, session_id);
+        write_ssh_string(&mut payload, &sig_outer);
+        payload.push(u8::from(is_forwarding));
+        payload
+    }
+
+    /// A session-bind payload whose host key is an OpenSSH host certificate
+    /// (`ssh-ed25519-cert-v01@openssh.com`) issued by a random CA, with the session signature made
+    /// by the certified host key. Host certificates are not supported for session-bind.
+    pub(crate) fn make_session_bind_payload_host_certificate(is_forwarding: bool) -> Vec<u8> {
+        use bitwarden_random::rng;
+        use ssh_key::{certificate, Algorithm, PrivateKey};
+
+        let ca = PrivateKey::random(&mut rng(), Algorithm::Ed25519).unwrap();
+        // Validity is irrelevant to session-bind handling; the end bound only needs to be a
+        // timestamp every platform's `SystemTime` can represent (2100-01-01T00:00:00Z).
+        const VALID_BEFORE: u64 = 4_102_444_800;
+
+        let host = PrivateKey::random(&mut rng(), Algorithm::Ed25519).unwrap();
+        let mut builder = certificate::Builder::new(
+            [0x11u8; 16],
+            host.public_key().key_data().clone(),
+            0,
+            VALID_BEFORE,
+        )
+        .unwrap();
+        builder.cert_type(certificate::CertType::Host).unwrap();
+        builder.all_principals_valid().unwrap();
+        let cert = builder.sign(&ca).unwrap();
+
+        let session_id = [0x42u8; 32];
+        let sig: ssh_key::Signature = host.key_data().sign(&session_id);
+
+        let mut sig_outer = Vec::new();
+        write_ssh_string(&mut sig_outer, sig.algorithm().as_str().as_bytes());
+        write_ssh_string(&mut sig_outer, sig.as_bytes());
+
+        let mut payload = Vec::new();
+        write_ssh_string(&mut payload, &cert.to_bytes().unwrap());
+        write_ssh_string(&mut payload, &session_id);
+        write_ssh_string(&mut payload, &sig_outer);
+        payload.push(u8::from(is_forwarding));
+        payload
+    }
+
+    /// A well-formed session-bind payload whose host key (`sk-ssh-ed25519@openssh.com`) parses
+    /// but is not a supported session-bind host key type.
+    pub(crate) fn make_session_bind_payload_unsupported_host_key(is_forwarding: bool) -> Vec<u8> {
+        const SK_ED25519: &[u8] = b"sk-ssh-ed25519@openssh.com";
+        let mut hostkey_bytes = Vec::new();
+        write_ssh_string(&mut hostkey_bytes, SK_ED25519);
+        write_ssh_string(&mut hostkey_bytes, &[0x01u8; 32]);
+        write_ssh_string(&mut hostkey_bytes, b"ssh:");
+
+        let mut sig_outer = Vec::new();
+        write_ssh_string(&mut sig_outer, SK_ED25519);
+        write_ssh_string(&mut sig_outer, &[0u8; 64]);
+
+        let mut payload = Vec::new();
+        write_ssh_string(&mut payload, &hostkey_bytes);
+        write_ssh_string(&mut payload, &[0x42u8; 32]);
+        write_ssh_string(&mut payload, &sig_outer);
+        payload.push(u8::from(is_forwarding));
+        payload
+    }
+
+    pub(crate) fn make_session_bind_payload_rsa(
+        keypair: &RsaKeypair,
+        alg: &str,
+        session_id: &[u8],
+        is_forwarding: bool,
+    ) -> Vec<u8> {
+        let private_key = ssh_key::PrivateKey::new(KeypairData::Rsa(keypair.clone()), "").unwrap();
+        let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
+
+        let sig_bytes = match alg {
+            RSA_SHA2_256 => {
+                let signing_key =
+                    rsa::pkcs1v15::SigningKey::<sha2::Sha256>::try_from(keypair).unwrap();
+                signing_key.sign(session_id).to_vec()
+            }
+            RSA_SHA2_512 => {
+                let signing_key =
+                    rsa::pkcs1v15::SigningKey::<sha2::Sha512>::try_from(keypair).unwrap();
+                signing_key.sign(session_id).to_vec()
+            }
+            _ => vec![0u8; 16],
+        };
+
+        let mut sig_outer = Vec::new();
+        write_ssh_string(&mut sig_outer, alg.as_bytes());
+        write_ssh_string(&mut sig_outer, &sig_bytes);
+
+        let mut payload = Vec::new();
+        write_ssh_string(&mut payload, &hostkey_bytes);
+        write_ssh_string(&mut payload, session_id);
+        write_ssh_string(&mut payload, &sig_outer);
+        payload.push(u8::from(is_forwarding));
+        payload
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -172,17 +361,8 @@ mod tests {
     use anyhow::anyhow;
     use tokio::io::DuplexStream;
 
-    use super::{connection::Connection, AuthPolicy, AuthRequest, Listener, SSHAgentServer};
-    use crate::{authorization::AuthError, storage::keystore::MockKeyStore};
-
-    struct AlwaysAllowPolicy;
-
-    #[async_trait::async_trait]
-    impl AuthPolicy for AlwaysAllowPolicy {
-        async fn authorize(&self, _request: &AuthRequest) -> Result<bool, AuthError> {
-            Ok(true)
-        }
-    }
+    use super::{connection::Connection, test_common::AlwaysAllowPolicy, Listener, SSHAgentServer};
+    use crate::storage::keystore::MockKeyStore;
 
     struct StubListener {
         rx: tokio::sync::mpsc::Receiver<Connection<DuplexStream>>,

@@ -7,6 +7,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
@@ -42,6 +43,7 @@ import {
   CollectionPermission,
   getPermissionList,
   Permission,
+  permissionLabelId,
 } from "./access-selector.models";
 import { UserTypePipe } from "./user-type.pipe";
 
@@ -250,11 +252,13 @@ export class AccessSelectorComponent implements ControlValueAccessor {
 
     effect(() => {
       const val = this.items();
-      const selected = (
-        this.pendingValue() ??
-        this.selectionList.formArray.getRawValue() ??
-        []
-      ).concat(val.filter((m) => m.readonly));
+      const pending = this.pendingValue();
+      const selected = (pending ?? this.selectionList.formArray.getRawValue() ?? []).concat(
+        val.filter((m) => m.readonly),
+      );
+      if (pending != null) {
+        untracked(() => this.pendingValue.set(null));
+      }
       this.selectionList.populateItems(
         val.map((m) => {
           m.icon = m.icon ?? this.itemIcon(m); // Ensure an icon is set
@@ -395,7 +399,7 @@ export class AccessSelectorComponent implements ControlValueAccessor {
   protected itemIcon(item: AccessItemView) {
     switch (item.type) {
       case AccessItemType.Collection:
-        return "bwi-collection-shared";
+        return "bwi-shared-folder";
       case AccessItemType.Group:
         return "bwi-users";
       case AccessItemType.Member:
@@ -403,8 +407,10 @@ export class AccessSelectorComponent implements ControlValueAccessor {
     }
   }
 
-  protected permissionLabelId(perm: CollectionPermission) {
-    return this.permissionList.find((p) => p.perm == perm)?.labelId;
+  protected readonlyPermissionLabel(perm: CollectionPermission): string {
+    const permission = this.permissionList.find((p) => p.perm == perm);
+    const labelId = permissionLabelId(permission, true);
+    return labelId == null ? "" : this.i18nService.t(labelId);
   }
 
   protected canEditItemPermission(item: AccessItemView) {

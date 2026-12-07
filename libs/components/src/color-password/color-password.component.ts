@@ -1,13 +1,13 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
-  HostBinding,
-  HostListener,
   inject,
   input,
 } from "@angular/core";
 
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 
@@ -18,18 +18,33 @@ type CharacterType = "letter" | "emoji" | "special" | "number";
  * the logic for displaying letters as `text-main`, numbers as `primary`, and special symbols as
  * `danger`.
  */
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "bit-color-password",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: "tw-min-w-0 tw-whitespace-pre-wrap tw-break-words",
+    "(copy)": "onCopy($event)",
+  },
   template: `@for (character of passwordCharArray(); track $index; let i = $index) {
-    <span [class]="getCharacterClass(character)" class="tw-font-mono" data-password-character>
-      <span>{{ character }}</span>
-      @if (showCount()) {
-        <span class="tw-whitespace-nowrap tw-text-xs tw-leading-5 tw-text-main">{{ i + 1 }}</span>
-      }
-    </span>
-  }`,
+      <span
+        [class]="getCharacterClass(character)"
+        class="tw-font-mono"
+        data-password-character
+        [attr.aria-hidden]="showCount() ? null : 'true'"
+      >
+        <span>{{ character }}</span>
+        @if (showCount()) {
+          <span class="tw-whitespace-nowrap tw-text-xs tw-leading-5 tw-text-main">{{ i + 1 }}</span>
+        }
+      </span>
+    }
+    @if (!showCount()) {
+      <span class="tw-sr-only" data-password-accessible>
+        @for (char of accessiblePassword(); track $index) {
+          <code>{{ char }}</code>
+        }
+      </span>
+    }`,
 })
 export class ColorPasswordComponent {
   readonly password = input<string>("");
@@ -40,20 +55,26 @@ export class ColorPasswordComponent {
     return Array.from(this.password() ?? "");
   });
 
-  private platformUtilsService = inject(PlatformUtilsService);
-  private elementRef = inject(ElementRef);
+  // Comma-separate the characters so screen readers announce each one individually
+  // instead of grouping adjacent letters into words. Literal spaces are swapped for
+  // a localized "space" token because screen readers collapse bare whitespace and
+  // would otherwise drop the character entirely from the announcement.
+  readonly accessiblePassword = computed(() =>
+    this.passwordCharArray().map((char) =>
+      char === " " ? this.i18nService.t("passwordAnnounceSpace") : char,
+    ),
+  );
 
-  characterStyles: Record<CharacterType, string[]> = {
+  private readonly platformUtilsService = inject(PlatformUtilsService);
+  private readonly elementRef = inject(ElementRef);
+  private readonly i18nService = inject(I18nService);
+
+  private readonly characterStyles: Record<CharacterType, string[]> = {
     emoji: [],
     letter: ["tw-text-main"],
     special: ["tw-text-danger"],
     number: ["tw-text-primary-600"],
   };
-
-  @HostBinding("class")
-  get classList() {
-    return ["tw-min-w-0", "tw-whitespace-pre-wrap", "tw-break-words"];
-  }
 
   getCharacterClass(character: string) {
     const charType = this.getCharacterType(character);
@@ -91,7 +112,6 @@ export class ColorPasswordComponent {
     return "letter";
   }
 
-  @HostListener("copy", ["$event"])
   onCopy(event: ClipboardEvent) {
     event.preventDefault();
     const selection = window.getSelection();

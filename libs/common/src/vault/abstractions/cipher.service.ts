@@ -1,36 +1,67 @@
 import { Observable } from "rxjs";
 
-import { UploadOptions } from "@bitwarden/common/platform/abstractions/file-upload/file-upload.service";
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { UserKeyRotationDataProvider } from "@bitwarden/key-management";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { UriMatchStrategySetting } from "../../models/domain/domain-service";
-import { SymmetricCryptoKey } from "../../platform/models/domain/symmetric-crypto-key";
+import { UploadOptions } from "../../platform/abstractions/file-upload/file-upload.service";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
-import { UserKey } from "../../types/key";
 import { CipherType } from "../enums/cipher-type";
 import { CipherData } from "../models/data/cipher.data";
 import { LocalData } from "../models/data/local.data";
 import { Cipher } from "../models/domain/cipher";
-import { Field } from "../models/domain/field";
-import { CipherWithIdRequest } from "../models/request/cipher-with-id.request";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
-import { FieldView } from "../models/view/field.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
 import { CipherViewLike } from "../utils/cipher-view-like-utils";
+
+import { DecryptAllCiphersResult } from "./cipher-sdk.service";
 
 export type EncryptionContext = {
   cipher: Cipher;
   /** The Id of the user that encrypted the cipher. It should always represent a UserId, even for Organization-owned ciphers */
   encryptedFor: UserId;
+  /**
+   * Hex-encoded id of the key the cipher's fields, or the cipher-key (if present) are wrapped under
+   * - the organization key for Organization-owned ciphers, otherwise the user key - captured at the
+   * time the cipher was encrypted. The server uses it to reject writes made under a wrong key.
+   */
+  encryptedByKeyId?: string;
 };
 
-export abstract class CipherService implements UserKeyRotationDataProvider<CipherWithIdRequest> {
+/**
+ * A write to a restricted cipher was refused, before or by the server.
+ * Server ask: return 403 with an error code for a refused write to a restricted cipher (today a bare 404).
+ */
+export class RestrictedCipherWriteError extends Error {
+  constructor() {
+    super("The change to a restricted item was refused.");
+    this.name = "RestrictedCipherWriteError";
+  }
+}
+
+export abstract class CipherService {
   abstract cipherViews$(userId: UserId): Observable<CipherView[]>;
+  /**
+   * Observable that emits the decrypted {@link CipherView} for a single cipher, or `undefined`
+   * when no cipher with the given id exists in the user's vault.
+   *
+   * Encapsulates the common pattern of subscribing to {@link cipherViews$} and finding a single
+   * cipher by id. The observable re-emits whenever the user's ciphers change.
+   *
+   * @param userId The id of the user whose vault should be searched.
+   * @param cipherId The id of the cipher to retrieve.
+   */
+  abstract cipherView$(userId: UserId, cipherId: CipherId): Observable<CipherView | undefined>;
   abstract cipherListViews$(userId: UserId): Observable<CipherListView[] | CipherView[]>;
+  /**
+   * Like {@link cipherListViews$}, but includes restricted ciphers. Opt-in: only the
+   * vault list should consume it, so restricted ciphers never reach autofill, export, key rotation,
+   * and similar flows.
+   */
+  abstract cipherListViewsIncludingRestricted$(
+    userId: UserId,
+  ): Observable<CipherListView[] | CipherView[]>;
+  /** Not filtered: includes restricted ciphers, as do {@link get} and {@link getAll}. */
   abstract ciphers$(userId: UserId): Observable<Record<CipherId, CipherData>>;
   abstract localData$(userId: UserId): Observable<Record<CipherId, LocalData>>;
   /**
@@ -58,8 +89,6 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
    * @returns A promise that resolves to an array of encryption contexts
    */
   abstract encryptMany(models: CipherView[], userId: UserId): Promise<EncryptionContext[]>;
-  abstract encryptFields(fieldsModel: FieldView[], key: SymmetricCryptoKey): Promise<Field[]>;
-  abstract encryptField(fieldModel: FieldView, key: SymmetricCryptoKey): Promise<Field>;
   abstract get(id: string, userId: UserId): Promise<Cipher>;
   abstract getAll(userId: UserId): Promise<Cipher[]>;
   abstract getAllDecrypted(userId: UserId): Promise<CipherView[]>;
@@ -76,7 +105,28 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
     /** When true, will override the match strategy for the cipher if it is Never. */
     overrideNeverMatchStrategy?: true,
   ): Promise<CipherView[]>;
+  /**
+   * @deprecated Use {@link decryptByIds}. It keeps restricted ciphers, so filter them with
+   * `CipherViewLikeUtils.isRestricted`, and it doesn't wait for the vault to load first.
+   */
   abstract getAllDecryptedForIds(userId: UserId, ids: string[]): Promise<CipherView[]>;
+  /**
+   * Decrypts only the requested ciphers into full cipher views, without decrypting the
+   * rest of the vault.
+   *
+   * @param userId The user whose ciphers to decrypt
+   * @param ids The ids of the ciphers to decrypt
+   */
+  abstract decryptByIds(userId: UserId, ids: string[]): Promise<CipherView[]>;
+  /**
+   * Like {@link getAllDecryptedForIds}, but keeps restricted ciphers, which carry only the
+   * name and, for logins, the URIs. Only for surfaces that must name a restricted cipher.
+   */
+  abstract getAllDecryptedForIdsIncludingRestricted(
+    userId: UserId,
+    ids: string[],
+  ): Promise<CipherView[]>;
+  /** Excludes restricted ciphers; a revealed view (`partial` false) can match. */
   abstract filterCiphersForUrl<C extends CipherViewLike = CipherView>(
     ciphers: C[],
     url: string,
@@ -90,10 +140,30 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
     includeMemberItems?: boolean,
   ): Promise<CipherView[]>;
   /**
+   * Same as {@link getAllFromApiForOrganization}, but ciphers that fail to decrypt are returned
+   * separately in `failures`.
+   */
+  abstract getAllFromApiForOrganizationWithFailures(
+    organizationId: string,
+    includeMemberItems?: boolean,
+  ): Promise<DecryptAllCiphersResult>;
+  /**
    * Gets ciphers belonging to the specified organization that the user has explicit collection level access to.
    * Ciphers that are not assigned to any collections are only included for users with admin access.
    */
   abstract getManyFromApiForOrganization(organizationId: string): Promise<CipherView[]>;
+  /**
+   * Same as {@link getManyFromApiForOrganization}, but ciphers that fail to decrypt are returned
+   * separately in `failures`.
+   */
+  abstract getManyFromApiForOrganizationWithFailures(
+    organizationId: string,
+  ): Promise<DecryptAllCiphersResult>;
+  /**
+   * Gets all Login ciphers belonging to the specified organization, including those in default
+   * user collections. Ciphers that fail to decrypt are returned separately in `failures`.
+   */
+  abstract getCiphersOrganizationLogins(organizationId: string): Promise<DecryptAllCiphersResult>;
   abstract getLastUsedForUrl(
     url: string,
     userId: UserId,
@@ -126,10 +196,12 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   /**
    * Update a cipher with the server
    * @param cipher The cipher to update
+   * @param originalCipherView The original to edit against when local state has no usable copy:
+   *   an admin edit, or a restricted cipher (the revealed view).
    * @param orgAdmin If true, the request is submitted as an organization admin request
-   * @param isNotClone If true, the cipher is not a clone and should be treated as a new cipher
    *
-   * @returns A promise that resolves to the updated cipher
+   * @returns A promise that resolves to the updated cipher. Restricted when the cipher is.
+   * @throws {RestrictedCipherWriteError} When a change to a restricted cipher is refused.
    */
   abstract updateWithServer(
     cipherView: CipherView,
@@ -218,6 +290,7 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   ): Promise<void>;
   /**
    * Update the local store of CipherData with the provided data. Values are upserted into the existing store.
+   * Never replaces a stored restricted cipher with an unrestricted copy; {@link replace} stays authoritative.
    *
    * @param cipher The cipher data to upsert. Can be a single CipherData object or an array of CipherData objects.
    * @param userId Optional user ID for whom the cipher data is being upserted.
@@ -238,12 +311,6 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
     asAdmin?: boolean,
     orgId?: OrganizationId,
   ): Promise<void>;
-  abstract deleteAttachment(
-    id: string,
-    revisionDate: string,
-    attachmentId: string,
-    userId: UserId,
-  ): Promise<CipherData>;
   abstract deleteAttachmentWithServer(
     id: string,
     attachmentId: string,
@@ -267,21 +334,7 @@ export abstract class CipherService implements UserKeyRotationDataProvider<Ciphe
   ): Promise<void>;
   abstract restoreWithServer(id: string, userId: UserId, asAdmin?: boolean): Promise<void>;
   abstract restoreManyWithServer(ids: string[], userId: UserId, orgId?: string): Promise<void>;
-  abstract getKeyForCipherKeyDecryption(cipher: Cipher, userId: UserId): Promise<any>;
   abstract setAddEditCipherInfo(value: AddEditCipherInfo, userId: UserId): Promise<void>;
-  /**
-   * Returns user ciphers re-encrypted with the new user key.
-   * @param originalUserKey the original user key
-   * @param newUserKey the new user key
-   * @param userId the user id
-   * @throws Error if new user key is null
-   * @returns a list of user ciphers that have been re-encrypted with the new user key
-   */
-  abstract getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<CipherWithIdRequest[]>;
   abstract getNextCardCipher(userId: UserId): Promise<CipherView>;
   abstract getNextIdentityCipher(userId: UserId): Promise<CipherView>;
 

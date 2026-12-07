@@ -1,10 +1,12 @@
+// Polyfill for Symbol.dispose required by the service's use of `using`
+import "core-js/proposals/explicit-resource-management";
+
 import { TestBed } from "@angular/core/testing";
 import { MockProxy, mock } from "jest-mock-extended";
-import { of, throwError } from "rxjs";
+import { firstValueFrom, of, throwError } from "rxjs";
 
 import {
   OrganizationUserApiService,
-  OrganizationUserBulkResponse,
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
@@ -16,20 +18,27 @@ import {
   OrganizationUserStatusType,
 } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { OrganizationId } from "@bitwarden/common/types/guid";
+import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
 
 import { MemberActionsService } from "./member-actions.service";
-import { REQUESTS_PER_BATCH } from "./member-actions.types";
+import { BulkActionResult, ConfirmKey, REQUESTS_PER_BATCH } from "./member-actions.types";
 
 describe("MemberActionsService", () => {
   let service: MemberActionsService;
@@ -37,7 +46,19 @@ describe("MemberActionsService", () => {
   let organizationUserService: MockProxy<OrganizationUserService>;
   let organizationMetadataService: MockProxy<OrganizationMetadataServiceAbstraction>;
   let memberDialogManager: MockProxy<MemberDialogManagerService>;
+  let sdkService: MockProxy<SdkService>;
+  let i18nService: MockProxy<I18nService>;
+  let keyService: MockProxy<KeyService>;
+  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
+  let encryptService: MockProxy<EncryptService>;
+  let membersClient: {
+    send_staged_invites: jest.Mock;
+    bulk_reinvite: jest.Mock;
+    reinvite: jest.Mock;
+  };
+  let disposeClient: jest.Mock;
 
+  const activeUserId = newGuid();
   const organizationId = newGuid() as OrganizationId;
   const userIdToManage = newGuid();
 
@@ -49,6 +70,24 @@ describe("MemberActionsService", () => {
     organizationUserService = mock<OrganizationUserService>();
     organizationMetadataService = mock<OrganizationMetadataServiceAbstraction>();
     memberDialogManager = mock<MemberDialogManagerService>();
+    i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key) => key);
+    keyService = mock<KeyService>();
+    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    encryptService = mock<EncryptService>();
+
+    membersClient = {
+      send_staged_invites: jest.fn(),
+      bulk_reinvite: jest.fn(),
+      reinvite: jest.fn(),
+    };
+    disposeClient = jest.fn();
+    const clientRef = {
+      value: { organization_users_management: () => membersClient },
+      [Symbol.dispose]: disposeClient,
+    };
+    sdkService = mock<SdkService>();
+    sdkService.userClient$.mockReturnValue(of({ take: () => clientRef } as any));
 
     mockOrganization = {
       id: organizationId,
@@ -77,7 +116,9 @@ describe("MemberActionsService", () => {
         },
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: KeyService, useValue: mock<KeyService>() },
+        { provide: KeyService, useValue: keyService },
+        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
+        { provide: EncryptService, useValue: encryptService },
         { provide: LogService, useValue: mock<LogService>() },
         {
           provide: OrganizationManagementPreferencesService,
@@ -85,7 +126,12 @@ describe("MemberActionsService", () => {
         },
         { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
         { provide: MemberDialogManagerService, useValue: memberDialogManager },
-        { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: I18nService, useValue: i18nService },
+        { provide: SdkService, useValue: sdkService },
+        {
+          provide: AccountService,
+          useValue: { activeAccount$: of({ id: activeUserId }) } as unknown as AccountService,
+        },
       ],
     });
 
@@ -155,6 +201,34 @@ describe("MemberActionsService", () => {
       const result = await service.removeUser(mockOrganization, userIdToManage);
 
       expect(result).toEqual({ success: false, error: errorMessage });
+    });
+
+    it("should show a generic message when the error response has no message", async () => {
+      organizationUserApiService.removeOrganizationUser.mockRejectedValue(
+        new ErrorResponse({}, 400),
+      );
+
+      const result = await service.removeUser(mockOrganization, userIdToManage);
+
+      expect(result).toEqual({ success: false, error: "unexpectedError" });
+    });
+
+    it("should show the first validation error when the error response has no message", async () => {
+      organizationUserApiService.removeOrganizationUser.mockRejectedValue(
+        new ErrorResponse({ validationErrors: { email: ["Email is invalid."] } }, 400),
+      );
+
+      const result = await service.removeUser(mockOrganization, userIdToManage);
+
+      expect(result).toEqual({ success: false, error: "Email is invalid." });
+    });
+
+    it("should show a generic message when a non-Error object is thrown", async () => {
+      organizationUserApiService.removeOrganizationUser.mockRejectedValue({ status: 500 });
+
+      const result = await service.removeUser(mockOrganization, userIdToManage);
+
+      expect(result).toEqual({ success: false, error: "unexpectedError" });
     });
   });
 
@@ -229,28 +303,180 @@ describe("MemberActionsService", () => {
     });
   });
 
+  /** A row of the SDK's bulk response; `error` is absent when the member succeeded. */
+  const memberOutcome = (id: string, error?: string): OrganizationUserBulkResponse => ({
+    id: id as OrganizationUserId,
+    error,
+  });
+
+  const sdkRequestFailure = (serverMessage: string) =>
+    new Error(
+      `error in response: status code 400 Bad Request: {"message":"${serverMessage}","validationErrors":null}`,
+    );
+
   describe("reinviteUser", () => {
     it("should successfully reinvite a user", async () => {
-      organizationUserApiService.postOrganizationUserReinvite.mockResolvedValue(undefined);
+      membersClient.reinvite.mockResolvedValue(undefined);
 
-      const result = await service.reinviteUser(mockOrganization, userIdToManage);
+      const result = await firstValueFrom(service.reinviteUser(mockOrganization, userIdToManage));
 
       expect(result).toEqual({ success: true });
-      expect(organizationUserApiService.postOrganizationUserReinvite).toHaveBeenCalledWith(
-        organizationId,
-        userIdToManage,
-      );
+      expect(membersClient.reinvite).toHaveBeenCalledWith(organizationId, userIdToManage);
     });
 
     it("should handle reinvite errors", async () => {
       const errorMessage = "Reinvite failed";
-      organizationUserApiService.postOrganizationUserReinvite.mockRejectedValue(
-        new Error(errorMessage),
-      );
+      membersClient.reinvite.mockRejectedValue(new Error(errorMessage));
 
-      const result = await service.reinviteUser(mockOrganization, userIdToManage);
+      const result = await firstValueFrom(service.reinviteUser(mockOrganization, userIdToManage));
 
       expect(result).toEqual({ success: false, error: errorMessage });
+    });
+
+    it("should surface the server message when the SDK rejects the request", async () => {
+      membersClient.reinvite.mockRejectedValue(sdkRequestFailure("User invalid."));
+
+      const result = await firstValueFrom(service.reinviteUser(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({ success: false, error: "User invalid." });
+    });
+
+    it("should surface the first validation error when the SDK response has no message", async () => {
+      membersClient.reinvite.mockRejectedValue(
+        new Error(
+          'error in response: status code 400 Bad Request: {"validationErrors":{"id":["User invalid."]}}',
+        ),
+      );
+
+      const result = await firstValueFrom(service.reinviteUser(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({ success: false, error: "User invalid." });
+    });
+
+    it("should show a generic message when the SDK rejects with a non-Error object", async () => {
+      membersClient.reinvite.mockRejectedValue({});
+
+      const result = await firstValueFrom(service.reinviteUser(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({ success: false, error: "unexpectedError" });
+    });
+  });
+
+  describe("sendInvite", () => {
+    it("should send invites to the given staged members", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([memberOutcome(userIdToManage)]);
+
+      const result = await firstValueFrom(service.sendInvite(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({ success: true });
+      expect(membersClient.send_staged_invites).toHaveBeenCalledWith(organizationId, [
+        userIdToManage,
+      ]);
+    });
+
+    it("should use the active user's SDK client and release it afterwards", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([memberOutcome(userIdToManage)]);
+
+      await firstValueFrom(service.sendInvite(mockOrganization, userIdToManage));
+
+      expect(sdkService.userClient$).toHaveBeenCalledWith(activeUserId);
+      expect(disposeClient).toHaveBeenCalled();
+    });
+
+    it("should refresh the metadata cache because promotion occupies a seat", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([memberOutcome(userIdToManage)]);
+
+      await firstValueFrom(service.sendInvite(mockOrganization, userIdToManage));
+
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+    });
+
+    it("should surface a per-member error reported by the server", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([
+        memberOutcome(userIdToManage, "Only staged members can be sent an invitation."),
+      ]);
+
+      const result = await firstValueFrom(service.sendInvite(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({
+        success: false,
+        error: "Only staged members can be sent an invitation.",
+      });
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("should handle send invite errors", async () => {
+      const errorMessage = "Send invite failed";
+      membersClient.send_staged_invites.mockRejectedValue(new Error(errorMessage));
+
+      const result = await firstValueFrom(service.sendInvite(mockOrganization, userIdToManage));
+
+      expect(result).toEqual({ success: false, error: errorMessage });
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("bulkSendInvite", () => {
+    const stagedUserId = userIdToManage;
+    const skippedUserId = newGuid();
+
+    it("should split the response into successful and failed members", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([
+        memberOutcome(stagedUserId),
+        memberOutcome(skippedUserId, "Only staged members can be sent an invitation."),
+      ]);
+
+      const result = await firstValueFrom(
+        service.bulkSendInvite(mockOrganization, [stagedUserId, skippedUserId]),
+      );
+
+      expect(result.successful.map((r) => r.id)).toEqual([stagedUserId]);
+      expect(result.failed).toEqual([
+        { id: skippedUserId, error: "Only staged members can be sent an invitation." },
+      ]);
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+    });
+
+    it("should not refresh the metadata cache when no member was invited", async () => {
+      membersClient.send_staged_invites.mockResolvedValue([
+        memberOutcome(skippedUserId, "Only staged members can be sent an invitation."),
+      ]);
+
+      const result = await firstValueFrom(
+        service.bulkSendInvite(mockOrganization, [skippedUserId]),
+      );
+
+      expect(result.successful).toHaveLength(0);
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("should fail every member when the request throws", async () => {
+      membersClient.send_staged_invites.mockRejectedValue(new Error("Seat limit reached"));
+
+      const result = await firstValueFrom(
+        service.bulkSendInvite(mockOrganization, [stagedUserId, skippedUserId]),
+      );
+
+      expect(result.successful).toHaveLength(0);
+      expect(result.failed).toEqual([
+        { id: stagedUserId, error: "Seat limit reached" },
+        { id: skippedUserId, error: "Seat limit reached" },
+      ]);
+    });
+
+    it("should surface the server message when the SDK rejects the whole request", async () => {
+      membersClient.send_staged_invites.mockRejectedValue(
+        sdkRequestFailure("Seat limit has been reached."),
+      );
+
+      const result = await firstValueFrom(
+        service.bulkSendInvite(mockOrganization, [stagedUserId, skippedUserId]),
+      );
+
+      expect(result.failed.map((f) => f.error)).toEqual([
+        "Seat limit has been reached.",
+        "Seat limit has been reached.",
+      ]);
     });
   });
 
@@ -285,347 +511,165 @@ describe("MemberActionsService", () => {
   });
 
   describe("bulkReinvite", () => {
+    const memberIds = (count: number) => Array.from({ length: count }, () => newGuid());
+    const asUsers = (ids: string[]) => ids.map((id) => ({ id }) as OrganizationUserView);
+    const allSent = (ids: string[]) => ids.map((id) => memberOutcome(id));
+
     beforeEach(() => {
       memberDialogManager.openBulkProgressDialog.mockReturnValue({ closed: of(undefined) } as any);
       memberDialogManager.openBulkReinviteFailureDialog.mockReturnValue(of([]));
     });
 
     it("should process users in a single batch when count equals REQUESTS_PER_BATCH", async () => {
-      const userIdsBatch = Array.from({ length: REQUESTS_PER_BATCH }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
-      const mockResponse = new ListResponse(
-        {
-          data: userIdsBatch.map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      const ids = memberIds(REQUESTS_PER_BATCH);
+      membersClient.bulk_reinvite.mockResolvedValue(allSent(ids));
 
-      organizationUserApiService.postManyOrganizationUserReinvite.mockResolvedValue(mockResponse);
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      const result = await service.bulkReinvite(mockOrganization, users);
-
-      expect(result.successful).toBeDefined();
       expect(result.successful).toHaveLength(REQUESTS_PER_BATCH);
       expect(result.failed).toHaveLength(0);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenCalledTimes(1);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenCalledWith(
-        organizationId,
-        userIdsBatch,
-      );
+      expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(1);
+      expect(membersClient.bulk_reinvite).toHaveBeenCalledWith(organizationId, ids);
     });
 
     it("should process users in multiple batches when count exceeds REQUESTS_PER_BATCH", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 100;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH + 100);
+      const firstBatch = ids.slice(0, REQUESTS_PER_BATCH);
+      const secondBatch = ids.slice(REQUESTS_PER_BATCH);
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce(allSent(firstBatch))
+        .mockResolvedValueOnce(allSent(secondBatch));
 
-      const mockResponse1 = new ListResponse(
-        {
-          data: userIdsBatch.slice(0, REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      const mockResponse2 = new ListResponse(
-        {
-          data: userIdsBatch.slice(REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-
-      const result = await service.bulkReinvite(mockOrganization, users);
-
-      expect(result.successful).toBeDefined();
-      expect(result.successful).toHaveLength(totalUsers);
+      expect(result.successful).toHaveLength(ids.length);
       expect(result.failed).toHaveLength(0);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenCalledTimes(2);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenNthCalledWith(
-        1,
-        organizationId,
-        userIdsBatch.slice(0, REQUESTS_PER_BATCH),
-      );
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenNthCalledWith(
-        2,
-        organizationId,
-        userIdsBatch.slice(REQUESTS_PER_BATCH),
-      );
+      expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(2);
+      expect(membersClient.bulk_reinvite).toHaveBeenNthCalledWith(1, organizationId, firstBatch);
+      expect(membersClient.bulk_reinvite).toHaveBeenNthCalledWith(2, organizationId, secondBatch);
     });
 
     it("should aggregate results across multiple successful batches", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 50;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH + 50);
+      const firstBatch = allSent(ids.slice(0, REQUESTS_PER_BATCH));
+      const secondBatch = allSent(ids.slice(REQUESTS_PER_BATCH));
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce(firstBatch)
+        .mockResolvedValueOnce(secondBatch);
 
-      const mockResponse1 = new ListResponse(
-        {
-          data: userIdsBatch.slice(0, REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      const mockResponse2 = new ListResponse(
-        {
-          data: userIdsBatch.slice(REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-
-      const result = await service.bulkReinvite(mockOrganization, users);
-
-      expect(result.successful).toBeDefined();
-      expect(result.successful).toHaveLength(totalUsers);
-      expect(result.successful!.slice(0, REQUESTS_PER_BATCH)).toEqual(mockResponse1.data);
-      expect(result.successful!.slice(REQUESTS_PER_BATCH)).toEqual(mockResponse2.data);
+      expect(result.successful).toEqual([...firstBatch, ...secondBatch]);
       expect(result.failed).toHaveLength(0);
     });
 
     it("should handle mixed individual errors across multiple batches", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 4;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH + 4);
+      const firstBatch = ids
+        .slice(0, REQUESTS_PER_BATCH)
+        .map((id, index) =>
+          memberOutcome(id, index % 10 === 0 ? "Rate limit exceeded" : undefined),
+        );
+      const secondBatch = [
+        memberOutcome(ids[REQUESTS_PER_BATCH]),
+        memberOutcome(ids[REQUESTS_PER_BATCH + 1], "Invalid email"),
+        memberOutcome(ids[REQUESTS_PER_BATCH + 2]),
+        memberOutcome(ids[REQUESTS_PER_BATCH + 3], "User suspended"),
+      ];
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce(firstBatch)
+        .mockResolvedValueOnce(secondBatch);
 
-      const mockResponse1 = new ListResponse(
-        {
-          data: userIdsBatch.slice(0, REQUESTS_PER_BATCH).map((id, index) => ({
-            id,
-            error: index % 10 === 0 ? "Rate limit exceeded" : null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      const mockResponse2 = new ListResponse(
-        {
-          data: [
-            { id: userIdsBatch[REQUESTS_PER_BATCH], error: null },
-            { id: userIdsBatch[REQUESTS_PER_BATCH + 1], error: "Invalid email" },
-            { id: userIdsBatch[REQUESTS_PER_BATCH + 2], error: null },
-            { id: userIdsBatch[REQUESTS_PER_BATCH + 3], error: "User suspended" },
-          ],
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-
-      const result = await service.bulkReinvite(mockOrganization, users);
-
-      // Count expected failures: every 10th index (0, 10, 20, ..., 490) in first batch + 2 explicit in second batch
-      // Indices 0 to REQUESTS_PER_BATCH-1 where index % 10 === 0: that's floor((BATCH_SIZE-1)/10) + 1 values
-      const expectedFailuresInBatch1 = Math.floor((REQUESTS_PER_BATCH - 1) / 10) + 1;
-      const expectedFailuresInBatch2 = 2;
-      const expectedTotalFailures = expectedFailuresInBatch1 + expectedFailuresInBatch2;
-      const expectedSuccesses = totalUsers - expectedTotalFailures;
-
-      expect(result.successful).toBeDefined();
-      expect(result.successful).toHaveLength(expectedSuccesses);
-      expect(result.failed).toHaveLength(expectedTotalFailures);
+      // Every 10th index of the first batch fails, plus the two explicit failures in the second.
+      const expectedFailures = Math.floor((REQUESTS_PER_BATCH - 1) / 10) + 1 + 2;
+      expect(result.successful).toHaveLength(ids.length - expectedFailures);
+      expect(result.failed).toHaveLength(expectedFailures);
       expect(result.failed.some((f) => f.error === "Rate limit exceeded")).toBe(true);
       expect(result.failed.some((f) => f.error === "Invalid email")).toBe(true);
       expect(result.failed.some((f) => f.error === "User suspended")).toBe(true);
     });
 
     it("should aggregate all failures when all batches fail", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 100;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH + 100);
       const errorMessage = "All batches failed";
+      membersClient.bulk_reinvite.mockRejectedValue(new Error(errorMessage));
 
-      organizationUserApiService.postManyOrganizationUserReinvite.mockRejectedValue(
-        new Error(errorMessage),
-      );
-
-      const result = await service.bulkReinvite(mockOrganization, users);
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
       expect(result.successful).toHaveLength(0);
-      expect(result.failed).toHaveLength(totalUsers);
+      expect(result.failed).toHaveLength(ids.length);
       expect(result.failed.every((f) => f.error === errorMessage)).toBe(true);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenCalledTimes(2);
+      expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(2);
     });
 
-    it("should handle empty data in batch response", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 50;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+    it("should surface the server message when the SDK rejects a batch", async () => {
+      const ids = memberIds(2);
+      membersClient.bulk_reinvite.mockRejectedValue(sdkRequestFailure("User invalid."));
 
-      const mockResponse1 = new ListResponse(
-        {
-          data: userIdsBatch.slice(0, REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      const mockResponse2 = new ListResponse(
-        {
-          data: [],
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
+      expect(result.failed.map((f) => f.error)).toEqual(["User invalid.", "User invalid."]);
+    });
 
-      organizationUserApiService.postManyOrganizationUserReinvite
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
+    it("should handle an empty batch response", async () => {
+      const ids = memberIds(REQUESTS_PER_BATCH + 50);
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce(allSent(ids.slice(0, REQUESTS_PER_BATCH)))
+        .mockResolvedValueOnce([]);
 
-      const result = await service.bulkReinvite(mockOrganization, users);
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      expect(result.successful).toBeDefined();
       expect(result.successful).toHaveLength(REQUESTS_PER_BATCH);
       expect(result.failed).toHaveLength(0);
     });
 
     it("should process batches sequentially in order", async () => {
-      const totalUsers = REQUESTS_PER_BATCH * 2;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH * 2);
       const callOrder: number[] = [];
+      membersClient.bulk_reinvite.mockImplementation(async (_orgId, batchIds: string[]) => {
+        callOrder.push(batchIds.includes(ids[0]) ? 1 : 2);
+        return allSent(batchIds);
+      });
 
-      organizationUserApiService.postManyOrganizationUserReinvite.mockImplementation(
-        async (orgId, ids) => {
-          const batchIndex = ids.includes(userIdsBatch[0]) ? 1 : 2;
-          callOrder.push(batchIndex);
-
-          return new ListResponse(
-            {
-              data: ids.map((id) => ({
-                id,
-                error: null,
-              })),
-              continuationToken: null,
-            },
-            OrganizationUserBulkResponse,
-          );
-        },
-      );
-
-      await service.bulkReinvite(mockOrganization, users);
+      await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
       expect(callOrder).toEqual([1, 2]);
-      expect(organizationUserApiService.postManyOrganizationUserReinvite).toHaveBeenCalledTimes(2);
+      expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(2);
     });
 
     it("should open progress dialog when user count exceeds REQUESTS_PER_BATCH", async () => {
-      const totalUsers = REQUESTS_PER_BATCH + 100;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH + 100);
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce(allSent(ids.slice(0, REQUESTS_PER_BATCH)))
+        .mockResolvedValueOnce(allSent(ids.slice(REQUESTS_PER_BATCH)));
 
-      const mockDialogRef = { closed: of(undefined) };
-      memberDialogManager.openBulkProgressDialog.mockReturnValue(mockDialogRef as any);
-
-      const mockResponse1 = new ListResponse(
-        {
-          data: userIdsBatch.slice(0, REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      const mockResponse2 = new ListResponse(
-        {
-          data: userIdsBatch.slice(REQUESTS_PER_BATCH).map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-
-      await service.bulkReinvite(mockOrganization, users);
+      await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
       expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
       expect(memberDialogManager.openBulkProgressDialog).toHaveBeenCalledWith(
         expect.anything(),
-        totalUsers,
+        ids.length,
       );
     });
 
     it("should not open progress dialog when user count is or below REQUESTS_PER_BATCH", async () => {
-      const totalUsers = REQUESTS_PER_BATCH;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(REQUESTS_PER_BATCH);
+      membersClient.bulk_reinvite.mockResolvedValue(allSent(ids));
 
-      const mockResponse = new ListResponse(
-        {
-          data: userIdsBatch.map((id) => ({
-            id,
-            error: null,
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite.mockResolvedValue(mockResponse);
-
-      await service.bulkReinvite(mockOrganization, users);
+      await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
       expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
       expect(memberDialogManager.openBulkProgressDialog).not.toHaveBeenCalled();
     });
 
     it("should open failure dialog when there are failures", async () => {
-      const totalUsers = 10;
-      const userIdsBatch = Array.from({ length: totalUsers }, () => newGuid() as UserId);
-      const users = userIdsBatch.map((id) => ({ id }) as OrganizationUserView);
+      const ids = memberIds(10);
+      const users = asUsers(ids);
+      membersClient.bulk_reinvite.mockResolvedValue(ids.map((id) => memberOutcome(id, "error")));
 
-      const mockResponse = new ListResponse(
-        {
-          data: userIdsBatch.map((id) => ({
-            id,
-            error: "error",
-          })),
-          continuationToken: null,
-        },
-        OrganizationUserBulkResponse,
-      );
-
-      organizationUserApiService.postManyOrganizationUserReinvite.mockResolvedValue(mockResponse);
-
-      const result = await service.bulkReinvite(mockOrganization, users);
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
 
       expect(memberDialogManager.openBulkReinviteFailureDialog).toHaveBeenCalledWith(
         mockOrganization,
@@ -634,18 +678,351 @@ describe("MemberActionsService", () => {
       );
       expect(result.failed.length).toBeGreaterThan(0);
     });
+
+    it("should count a resent invite as sent once it succeeds, so the toast reports every invite that went out", async () => {
+      const [firstId, secondId, thirdId] = memberIds(3);
+      const users = asUsers([firstId, secondId, thirdId]);
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce([
+          memberOutcome(firstId),
+          memberOutcome(secondId, "Rate limit exceeded"),
+          memberOutcome(thirdId, "Rate limit exceeded"),
+        ])
+        .mockResolvedValueOnce(allSent([secondId, thirdId]));
+
+      const resendUsers = users.filter((u) => u.id === secondId || u.id === thirdId);
+      memberDialogManager.openBulkReinviteFailureDialog.mockReturnValueOnce(of(resendUsers));
+
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
+
+      expect(result.successful.map((u) => u.id)).toEqual([firstId, secondId, thirdId]);
+      expect(result.failed).toHaveLength(0);
+      expect(membersClient.bulk_reinvite).toHaveBeenNthCalledWith(2, organizationId, [
+        secondId,
+        thirdId,
+      ]);
+    });
+
+    it("should not count a resent invite as sent if it fails again, so the toast does not overstate how many invites went out", async () => {
+      const [firstId, secondId] = memberIds(2);
+      const users = asUsers([firstId, secondId]);
+      membersClient.bulk_reinvite
+        .mockResolvedValueOnce([
+          memberOutcome(firstId),
+          memberOutcome(secondId, "Rate limit exceeded"),
+        ])
+        .mockResolvedValueOnce([memberOutcome(secondId, "Invalid email")]);
+
+      const resendUsers = users.filter((u) => u.id === secondId);
+      memberDialogManager.openBulkReinviteFailureDialog.mockReturnValueOnce(of(resendUsers));
+
+      const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
+
+      expect(result.successful.map((u) => u.id)).toEqual([firstId]);
+      expect(result.failed).toEqual([{ id: secondId, error: "Invalid email" }]);
+    });
+
+    describe("without the retry dialog", () => {
+      it("should return the failures without offering a retry", async () => {
+        const ids = memberIds(3);
+        membersClient.bulk_reinvite.mockResolvedValue([
+          memberOutcome(ids[0]),
+          memberOutcome(ids[1], "Already accepted"),
+          memberOutcome(ids[2]),
+        ]);
+
+        const result = await firstValueFrom(
+          service.bulkReinvite(mockOrganization, asUsers(ids), { offerRetry: false }),
+        );
+
+        expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
+        expect(result.successful.map((r) => r.id)).toEqual([ids[0], ids[2]]);
+        expect(result.failed).toEqual([{ id: ids[1], error: "Already accepted" }]);
+      });
+
+      it("should fail only the members of a batch that fails as a whole and still send the rest", async () => {
+        const ids = memberIds(REQUESTS_PER_BATCH * 2 + 10);
+        const firstBatch = ids.slice(0, REQUESTS_PER_BATCH);
+        const secondBatch = ids.slice(REQUESTS_PER_BATCH, REQUESTS_PER_BATCH * 2);
+        const thirdBatch = ids.slice(REQUESTS_PER_BATCH * 2);
+        membersClient.bulk_reinvite
+          .mockResolvedValueOnce(allSent(firstBatch))
+          .mockRejectedValueOnce(new Error("Email send failure"))
+          .mockResolvedValueOnce(allSent(thirdBatch));
+
+        const result = await firstValueFrom(
+          service.bulkReinvite(mockOrganization, asUsers(ids), { offerRetry: false }),
+        );
+
+        expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(3);
+        expect(result.successful.map((r) => r.id)).toEqual([...firstBatch, ...thirdBatch]);
+        expect(result.failed).toEqual(
+          secondBatch.map((id) => ({ id, error: "Email send failure" })),
+        );
+        expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe("bulkRestore", () => {
+    const restoredId = newGuid();
+    const skippedId = newGuid();
+
+    it("should restore the members and split the response by outcome", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        of({
+          data: [
+            { id: restoredId, error: "" },
+            { id: skippedId, error: "Single organization policy" },
+          ],
+        } as any),
+      );
+
+      const result = await firstValueFrom(
+        service.bulkRestore(mockOrganization, [restoredId, skippedId]),
+      );
+
+      expect(organizationUserService.bulkRestoreUsers).toHaveBeenCalledWith(mockOrganization, [
+        restoredId,
+        skippedId,
+      ]);
+      expect(result.successful.map((r) => r.id)).toEqual([restoredId]);
+      expect(result.failed).toEqual([{ id: skippedId, error: "Single organization policy" }]);
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+    });
+
+    it("should not refresh the metadata cache when no member was restored", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        of({ data: [{ id: skippedId, error: "Single organization policy" }] } as any),
+      );
+
+      await firstValueFrom(service.bulkRestore(mockOrganization, [skippedId]));
+
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("should fail every member with the message when the request is rejected", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        throwError(() => new ErrorResponse({ message: "Seat limit has been reached." }, 400)),
+      );
+
+      const result = await firstValueFrom(
+        service.bulkRestore(mockOrganization, [restoredId, skippedId]),
+      );
+
+      expect(result.successful).toHaveLength(0);
+      expect(result.failed).toEqual([
+        { id: restoredId, error: "Seat limit has been reached." },
+        { id: skippedId, error: "Seat limit has been reached." },
+      ]);
+    });
+  });
+
+  describe("getConfirmKeys", () => {
+    const keyBytes = (seed: number) => new Uint8Array([seed, seed + 1, seed + 2]);
+    const b64 = (bytes: Uint8Array) => Utils.fromBufferToB64(bytes);
+    const orgUser = (id: string, userId: string) => ({ id, userId }) as OrganizationUserView;
+
+    const withKeyMember = orgUser(newGuid(), newGuid());
+    const noRowMember = orgUser(newGuid(), newGuid());
+    const nullKeyMember = orgUser(newGuid(), newGuid());
+    const badKeyMember = orgUser(newGuid(), newGuid());
+
+    beforeEach(() => {
+      legacyCompatKeyService.getFingerprint.mockImplementation(async (userId) => {
+        if (userId === badKeyMember.userId) {
+          throw new Error("Can't parse key");
+        }
+        return ["alpha", "bravo", userId];
+      });
+    });
+
+    it("pairs each usable key with the fingerprint made from the same bytes", async () => {
+      const bytes = keyBytes(1);
+      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
+        data: [{ id: withKeyMember.id, userId: withKeyMember.userId, key: b64(bytes) }],
+      } as any);
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [withKeyMember]),
+      );
+
+      expect(organizationUserApiService.postOrganizationUsersPublicKey).toHaveBeenCalledWith(
+        organizationId,
+        [withKeyMember.id],
+        activeUserId,
+      );
+      expect(result.withoutKey).toEqual([]);
+      expect(result.withKey).toEqual([
+        {
+          id: withKeyMember.id,
+          userId: withKeyMember.userId,
+          publicKey: bytes,
+          fingerprint: `alpha-bravo-${withKeyMember.userId}`,
+        },
+      ]);
+      expect(legacyCompatKeyService.getFingerprint).toHaveBeenCalledWith(
+        withKeyMember.userId,
+        result.withKey[0].publicKey,
+      );
+    });
+
+    it("leaves out members with no row, a null key, or a key that can't be parsed", async () => {
+      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
+        data: [
+          { id: withKeyMember.id, userId: withKeyMember.userId, key: b64(keyBytes(1)) },
+          { id: nullKeyMember.id, userId: nullKeyMember.userId, key: null },
+          { id: badKeyMember.id, userId: badKeyMember.userId, key: b64(keyBytes(9)) },
+        ],
+      } as any);
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [
+          withKeyMember,
+          noRowMember,
+          nullKeyMember,
+          badKeyMember,
+        ]),
+      );
+
+      expect(result.withKey.map((entry) => entry.id)).toEqual([withKeyMember.id]);
+      expect(result.withoutKey).toEqual([
+        { id: noRowMember.id, error: "noPublicKeyAvailable" },
+        { id: nullKeyMember.id, error: "noPublicKeyAvailable" },
+        { id: badKeyMember.id, error: "noPublicKeyAvailable" },
+      ]);
+    });
+
+    it("fails every member with the message when the keys can't be fetched", async () => {
+      organizationUserApiService.postOrganizationUsersPublicKey.mockRejectedValue(
+        new ErrorResponse({ message: "Not allowed." }, 400),
+      );
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [withKeyMember, noRowMember]),
+      );
+
+      expect(result.withKey).toEqual([]);
+      expect(result.withoutKey).toEqual([
+        { id: withKeyMember.id, error: "Not allowed." },
+        { id: noRowMember.id, error: "Not allowed." },
+      ]);
+    });
+
+    it("tracks processing while it runs", async () => {
+      let processingDuringFetch = false;
+      organizationUserApiService.postOrganizationUsersPublicKey.mockImplementation(async () => {
+        processingDuringFetch = service.isProcessing();
+        return { data: [] } as any;
+      });
+
+      await firstValueFrom(service.getConfirmKeys(mockOrganization, [withKeyMember]));
+
+      expect(processingDuringFetch).toBe(true);
+      expect(service.isProcessing()).toBe(false);
+    });
+  });
+
+  describe("bulkConfirm", () => {
+    const orgKey = { orgKey: true } as unknown as OrgKey;
+    const first: ConfirmKey = {
+      id: newGuid(),
+      userId: newGuid(),
+      publicKey: new Uint8Array([1, 2, 3]),
+      fingerprint: "a-b-c",
+    };
+    const second: ConfirmKey = {
+      id: newGuid(),
+      userId: newGuid(),
+      publicKey: new Uint8Array([4, 5, 6]),
+      fingerprint: "d-e-f",
+    };
+
+    beforeEach(() => {
+      keyService.orgKeys$.mockReturnValue(of({ [organizationId]: orgKey } as any));
+      encryptService.encapsulateKeyUnsigned.mockImplementation(
+        async (_key, publicKey) => ({ encryptedString: `wrapped-${publicKey[0]}` }) as any,
+      );
+    });
+
+    it("wraps the org key with each member's verified key and sends one request", async () => {
+      organizationUserService.bulkConfirmUsers.mockReturnValue(
+        of({
+          data: [
+            { id: first.id, error: "" },
+            { id: second.id, error: "Already confirmed" },
+          ],
+        } as any),
+      );
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(keyService.orgKeys$).toHaveBeenCalledWith(activeUserId);
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, first.publicKey);
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, second.publicKey);
+      expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledTimes(1);
+      expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledWith(mockOrganization, [
+        { id: first.id, key: "wrapped-1" },
+        { id: second.id, key: "wrapped-4" },
+      ]);
+      expect(result.successful.map((row) => row.id)).toEqual([first.id]);
+      expect(result.failed).toEqual([{ id: second.id, error: "Already confirmed" }]);
+    });
+
+    it("sends nothing and fails every member when the org key is missing", async () => {
+      keyService.orgKeys$.mockReturnValue(of({} as any));
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result.successful).toEqual([]);
+      expect(result.failed).toEqual([
+        { id: first.id, error: "unexpectedError" },
+        { id: second.id, error: "unexpectedError" },
+      ]);
+    });
+
+    it("sends nothing and fails every member when any wrap fails", async () => {
+      encryptService.encapsulateKeyUnsigned.mockImplementation(async (_key, publicKey) => {
+        if (publicKey === second.publicKey) {
+          throw new Error("Bad key");
+        }
+        return { encryptedString: "wrapped" } as any;
+      });
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result.failed.map((row) => row.id)).toEqual([first.id, second.id]);
+    });
+
+    it("fails every member with the message when the request is rejected", async () => {
+      organizationUserService.bulkConfirmUsers.mockReturnValue(
+        throwError(() => new ErrorResponse({ message: "Server said no." }, 400)),
+      );
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first]));
+
+      expect(result.failed).toEqual([{ id: first.id, error: "Server said no." }]);
+      expect(service.isProcessing()).toBe(false);
+    });
+
+    it("sends nothing when there's no one to confirm", async () => {
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, []));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result).toEqual(new BulkActionResult());
+    });
   });
 
   describe("allowResetPassword", () => {
     const resetPasswordEnabled = true;
-    const adminResetTwoFactorEnabled = true;
 
     it("should allow reset password for Owner over User", () => {
       const result = service.allowResetPassword(
         mockOrgUser,
         mockOrganization,
         resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
       );
 
       expect(result).toBe(true);
@@ -654,12 +1031,7 @@ describe("MemberActionsService", () => {
     it("should allow reset password for Admin over User", () => {
       const adminOrg = { ...mockOrganization, type: OrganizationUserType.Admin } as Organization;
 
-      const result = service.allowResetPassword(
-        mockOrgUser,
-        adminOrg,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(mockOrgUser, adminOrg, resetPasswordEnabled);
 
       expect(result).toBe(true);
     });
@@ -671,12 +1043,7 @@ describe("MemberActionsService", () => {
         type: OrganizationUserType.Owner,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(
-        ownerUser,
-        adminOrg,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(ownerUser, adminOrg, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
@@ -684,12 +1051,7 @@ describe("MemberActionsService", () => {
     it("should allow reset password for Custom over User", () => {
       const customOrg = { ...mockOrganization, type: OrganizationUserType.Custom } as Organization;
 
-      const result = service.allowResetPassword(
-        mockOrgUser,
-        customOrg,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(mockOrgUser, customOrg, resetPasswordEnabled);
 
       expect(result).toBe(true);
     });
@@ -701,12 +1063,7 @@ describe("MemberActionsService", () => {
         type: OrganizationUserType.Admin,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(
-        adminUser,
-        customOrg,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(adminUser, customOrg, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
@@ -718,12 +1075,7 @@ describe("MemberActionsService", () => {
         type: OrganizationUserType.Owner,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(
-        ownerUser,
-        customOrg,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(ownerUser, customOrg, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
@@ -731,12 +1083,7 @@ describe("MemberActionsService", () => {
     it("should not allow reset password when organization cannot manage users password", () => {
       const org = { ...mockOrganization, canManageUsersPassword: false } as Organization;
 
-      const result = service.allowResetPassword(
-        mockOrgUser,
-        org,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(mockOrgUser, org, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
@@ -744,12 +1091,7 @@ describe("MemberActionsService", () => {
     it("should not allow reset password when organization does not use reset password", () => {
       const org = { ...mockOrganization, useResetPassword: false } as Organization;
 
-      const result = service.allowResetPassword(
-        mockOrgUser,
-        org,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(mockOrgUser, org, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
@@ -757,68 +1099,31 @@ describe("MemberActionsService", () => {
     it("should not allow reset password when user is not enrolled in reset password", () => {
       const user = { ...mockOrgUser, resetPasswordEnrolled: false } as OrganizationUserView;
 
-      const result = service.allowResetPassword(
-        user,
-        mockOrganization,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });
 
-    it("should allow reset password when user status is revoked and AdminResetTwoFactor is enabled", () => {
+    it("should allow reset password when user status is revoked", () => {
       const user = {
         ...mockOrgUser,
         status: OrganizationUserStatusType.Revoked,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled, true);
+      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled);
 
       expect(result).toBe(true);
     });
 
-    it("should not allow reset password when user status is revoked and AdminResetTwoFactor is disabled", () => {
-      const user = {
-        ...mockOrgUser,
-        status: OrganizationUserStatusType.Revoked,
-      } as OrganizationUserView;
-
-      const result = service.allowResetPassword(
-        user,
-        mockOrganization,
-        resetPasswordEnabled,
-        false,
-      );
-
-      expect(result).toBe(false);
-    });
-
-    it("should allow reset password when user status is accepted and AdminResetTwoFactor is enabled", () => {
+    it("should allow reset password when user status is accepted", () => {
       const user = {
         ...mockOrgUser,
         status: OrganizationUserStatusType.Accepted,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled, true);
+      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled);
 
       expect(result).toBe(true);
-    });
-
-    it("should not allow reset password when user status is accepted and AdminResetTwoFactor is disabled", () => {
-      const user = {
-        ...mockOrgUser,
-        status: OrganizationUserStatusType.Accepted,
-      } as OrganizationUserView;
-
-      const result = service.allowResetPassword(
-        user,
-        mockOrganization,
-        resetPasswordEnabled,
-        false,
-      );
-
-      expect(result).toBe(false);
     });
 
     it("should not allow reset password when user status is invited", () => {
@@ -827,12 +1132,7 @@ describe("MemberActionsService", () => {
         status: OrganizationUserStatusType.Invited,
       } as OrganizationUserView;
 
-      const result = service.allowResetPassword(
-        user,
-        mockOrganization,
-        resetPasswordEnabled,
-        adminResetTwoFactorEnabled,
-      );
+      const result = service.allowResetPassword(user, mockOrganization, resetPasswordEnabled);
 
       expect(result).toBe(false);
     });

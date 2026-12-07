@@ -85,8 +85,7 @@ describe("OrganizationVaultFilterComponent", () => {
     const accountService = mockAccountServiceWith(USER_ID);
 
     await TestBed.configureTestingModule({
-      declarations: [VaultFilterComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [VaultFilterComponent],
       providers: [
         { provide: VaultFilterService, useValue: vaultFilterService },
         { provide: I18nService, useValue: i18nService },
@@ -96,7 +95,12 @@ describe("OrganizationVaultFilterComponent", () => {
           useValue: { restricted$: restrictedSubject.asObservable() },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(VaultFilterComponent, {
+        // Empty imports so no module providers leak in via the component's import chain.
+        set: { imports: [], schemas: [NO_ERRORS_SCHEMA] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(VaultFilterComponent);
     component = fixture.componentInstance;
@@ -259,6 +263,16 @@ describe("OrganizationVaultFilterComponent", () => {
 
         expect((component as any).addTypeFilter).toHaveBeenCalledWith(["favorites"], ORG_ID);
       });
+    });
+  });
+
+  describe("searchPlaceholder", () => {
+    it("returns 'searchSharedFolder' when a collection is selected", () => {
+      (component as any).activeFilter = () => ({
+        isDeleted: false,
+        selectedCollectionNode: { node: { id: "col-1" } },
+      });
+      expect((component as any).searchPlaceholder).toBe("searchSharedFolder");
     });
   });
 });

@@ -92,11 +92,11 @@ describe("VaultPopoutWindow", () => {
   describe("openAddEditVaultItemPopout", () => {
     it("opens a popout window that facilitates adding a vault item", async () => {
       await openAddEditVaultItemPopout(
-        mock<chrome.tabs.Tab>({ windowId: 1, url: "https://jest-testing-website.com" }),
+        mock<chrome.tabs.Tab>({ id: 2, windowId: 1, url: "https://jest-testing-website.com" }),
       );
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
-        "popup/index.html#/edit-cipher?uri=https://jest-testing-website.com",
+        "popup/index.html#/edit-cipher?uri=https://jest-testing-website.com&senderTabId=2",
         {
           singleActionKey: VaultPopoutType.addEditVaultItem,
           senderWindowId: 1,
@@ -106,14 +106,14 @@ describe("VaultPopoutWindow", () => {
 
     it("opens a popout window that facilitates adding a specific type of vault item", async () => {
       await openAddEditVaultItemPopout(
-        mock<chrome.tabs.Tab>({ windowId: 1, url: "https://jest-testing-website.com" }),
+        mock<chrome.tabs.Tab>({ id: 2, windowId: 1, url: "https://jest-testing-website.com" }),
         {
           cipherType: CipherType.Identity,
         },
       );
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
-        `popup/index.html#/edit-cipher?type=${CipherType.Identity}&uri=https://jest-testing-website.com`,
+        `popup/index.html#/edit-cipher?type=${CipherType.Identity}&uri=https://jest-testing-website.com&senderTabId=2`,
         {
           singleActionKey: `${VaultPopoutType.addEditVaultItem}_${CipherType.Identity}`,
           senderWindowId: 1,
@@ -123,14 +123,14 @@ describe("VaultPopoutWindow", () => {
 
     it("opens a popout window that facilitates editing a vault item", async () => {
       await openAddEditVaultItemPopout(
-        mock<chrome.tabs.Tab>({ windowId: 1, url: "https://jest-testing-website.com" }),
+        mock<chrome.tabs.Tab>({ id: 2, windowId: 1, url: "https://jest-testing-website.com" }),
         {
           cipherId: "cipherId",
         },
       );
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
-        "popup/index.html#/edit-cipher?cipherId=cipherId&uri=https://jest-testing-website.com",
+        "popup/index.html#/edit-cipher?cipherId=cipherId&uri=https://jest-testing-website.com&senderTabId=2",
         {
           singleActionKey: `${VaultPopoutType.addEditVaultItem}_cipherId`,
           senderWindowId: 1,
@@ -171,15 +171,6 @@ describe("VaultPopoutWindow", () => {
 
       expect(closeSingleActionPopoutSpy).toHaveBeenCalledWith(VaultPopoutType.addEditVaultItem, 0);
     });
-
-    it("closes the add/edit vault item popout window after a delay", async () => {
-      await closeAddEditVaultItemPopout(1000);
-
-      expect(closeSingleActionPopoutSpy).toHaveBeenCalledWith(
-        VaultPopoutType.addEditVaultItem,
-        1000,
-      );
-    });
   });
 
   describe("openFido2Popout", () => {
@@ -193,6 +184,7 @@ describe("VaultPopoutWindow", () => {
       const returnedWindowId = await openFido2Popout(senderTab, {
         sessionId: "sessionId",
         fallbackSupported: true,
+        senderUrl: "https://jest-testing.com",
       });
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
@@ -206,6 +198,47 @@ describe("VaultPopoutWindow", () => {
       );
       expect(returnedWindowId).toEqual(10);
     });
+
+    it("passes the requesting frame's URL rather than the tab's", async () => {
+      const senderTab = mock<chrome.tabs.Tab>({
+        windowId: 1,
+        url: "https://top.example.com/checkout",
+        id: 2,
+      });
+
+      await openFido2Popout(senderTab, {
+        sessionId: "sessionId",
+        fallbackSupported: false,
+        senderUrl: "https://login.example.net/passkey",
+      });
+
+      expect(openPopoutSpy).toHaveBeenCalledWith(
+        "popup/index.html#/fido2?sessionId=sessionId&fallbackSupported=false&senderTabId=2&senderUrl=https%3A%2F%2Flogin.example.net%2Fpasskey",
+        expect.anything(),
+      );
+    });
+
+    it.each([undefined, ""])(
+      "omits the senderUrl query param when the sender URL is %p",
+      async (senderUrl) => {
+        const senderTab = mock<chrome.tabs.Tab>({
+          windowId: 1,
+          url: "https://top.example.com/checkout",
+          id: 2,
+        });
+
+        await openFido2Popout(senderTab, {
+          sessionId: "sessionId",
+          fallbackSupported: false,
+          senderUrl,
+        });
+
+        expect(openPopoutSpy).toHaveBeenCalledWith(
+          "popup/index.html#/fido2?sessionId=sessionId&fallbackSupported=false&senderTabId=2",
+          expect.anything(),
+        );
+      },
+    );
   });
 
   describe("closeFido2Popout", () => {

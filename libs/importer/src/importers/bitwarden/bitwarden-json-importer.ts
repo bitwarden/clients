@@ -5,6 +5,7 @@ import {
   CollectionWithIdExport,
   FolderWithIdExport,
 } from "@bitwarden/common/models/export";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
   BitwardenJsonExport,
   BitwardenUnEncryptedIndividualJsonExport,
@@ -19,8 +20,8 @@ import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
 export class BitwardenJsonImporter extends BaseImporter implements Importer {
-  protected constructor() {
-    super();
+  protected constructor(logService: LogService) {
+    super(logService);
   }
 
   async parse(data: string): Promise<ImportResult> {
@@ -50,6 +51,7 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
       cipher.id = null;
       cipher.organizationId = null;
       cipher.collectionIds = null;
+      cipher.key = null;
 
       // make sure password history is limited
       if (cipher.passwordHistory != null && cipher.passwordHistory.length > 5) {

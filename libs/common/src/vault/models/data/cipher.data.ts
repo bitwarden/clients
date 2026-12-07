@@ -47,6 +47,9 @@ export class CipherData {
   archivedDate?: string;
   reprompt: CipherRepromptType = CipherRepromptType.None;
   key?: string;
+  data?: string;
+  /** Raw JSON partial-data envelope for PAM-gated rows; see {@link CipherResponse.partialData}. */
+  partialData?: string;
 
   constructor(response?: CipherResponse, collectionIds?: string[]) {
     if (response == null) {
@@ -72,31 +75,34 @@ export class CipherData {
     this.archivedDate = response.archivedDate;
     this.reprompt = response.reprompt;
     this.key = response.key;
+    this.data = response.data;
+    this.partialData = response.partialData;
 
     switch (this.type) {
       case CipherType.Login:
-        this.login = new LoginData(response.login);
+        this.login = response.login && new LoginData(response.login);
         break;
       case CipherType.SecureNote:
-        this.secureNote = new SecureNoteData(response.secureNote);
+        this.secureNote = response.secureNote && new SecureNoteData(response.secureNote);
         break;
       case CipherType.Card:
-        this.card = new CardData(response.card);
+        this.card = response.card && new CardData(response.card);
         break;
       case CipherType.Identity:
-        this.identity = new IdentityData(response.identity);
+        this.identity = response.identity && new IdentityData(response.identity);
         break;
       case CipherType.SshKey:
-        this.sshKey = new SshKeyData(response.sshKey);
+        this.sshKey = response.sshKey && new SshKeyData(response.sshKey);
         break;
       case CipherType.BankAccount:
-        this.bankAccount = new BankAccountData(response.bankAccount);
+        this.bankAccount = response.bankAccount && new BankAccountData(response.bankAccount);
         break;
       case CipherType.DriversLicense:
-        this.driversLicense = new DriversLicenseData(response.driversLicense);
+        this.driversLicense =
+          response.driversLicense && new DriversLicenseData(response.driversLicense);
         break;
       case CipherType.Passport:
-        this.passport = new PassportData(response.passport);
+        this.passport = response.passport && new PassportData(response.passport);
         break;
       default:
         break;

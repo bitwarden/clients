@@ -1,296 +1,229 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { MockProxy, mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { PasswordInputResult } from "@bitwarden/auth/angular";
-import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
-import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
-import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-api.service";
-import { RegisterFinishRequest } from "@bitwarden/common/auth/models/request/registration/register-finish.request";
-import { OrganizationInvite } from "@bitwarden/common/auth/services/organization-invite/organization-invite";
-import { OrganizationInviteService } from "@bitwarden/common/auth/services/organization-invite/organization-invite.service";
-import { EncString } from "@bitwarden/common/key-management/crypto/models/enc-string";
-import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
-  MasterPasswordUnlockData,
-  MasterPasswordSalt,
-  MasterPasswordAuthenticationData,
-  MasterPasswordAuthenticationHash,
-  MasterKeyWrappedUserKey,
-} from "@bitwarden/common/key-management/master-password/types/master-password.types";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { SymmetricCryptoKey } from "@bitwarden/common/platform/models/domain/symmetric-crypto-key";
-import { MasterKey, UserKey } from "@bitwarden/common/types/key";
-import { DEFAULT_KDF_CONFIG, KeyService } from "@bitwarden/key-management";
+  DirectOrganizationInvite,
+  OpenOrganizationInvite,
+  OrganizationInviteService,
+} from "@bitwarden/common/auth/organization-invite";
+import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+// eslint-disable-next-line no-restricted-imports
+import { DEFAULT_KDF_CONFIG } from "@bitwarden/legacy-crypto";
 
 import { WebRegistrationFinishService } from "./web-registration-finish.service";
 
 describe("WebRegistrationFinishService", () => {
   let service: WebRegistrationFinishService;
 
-  let keyService: MockProxy<KeyService>;
-  let accountApiService: MockProxy<AccountApiService>;
   let organizationInviteService: MockProxy<OrganizationInviteService>;
-  let policyApiService: MockProxy<PolicyApiServiceAbstraction>;
-  let logService: MockProxy<LogService>;
-  let policyService: MockProxy<PolicyService>;
-  let masterPasswordService: MockProxy<MasterPasswordServiceAbstraction>;
+  let sdkService: MockProxy<SdkService>;
+
+  // Reassigned inside sdkVariant.setupMocks; declared here so tests can read from it.
+  let postKeysForUserPasswordRegistration: jest.Mock;
 
   beforeEach(() => {
-    keyService = mock<KeyService>();
-    accountApiService = mock<AccountApiService>();
     organizationInviteService = mock<OrganizationInviteService>();
-    policyApiService = mock<PolicyApiServiceAbstraction>();
-    logService = mock<LogService>();
-    policyService = mock<PolicyService>();
-    masterPasswordService = mock<MasterPasswordServiceAbstraction>();
+    sdkService = mock<SdkService>();
 
-    service = new WebRegistrationFinishService(
-      keyService,
-      accountApiService,
-      masterPasswordService,
-      organizationInviteService,
-      policyApiService,
-      logService,
-      policyService,
-    );
+    service = new WebRegistrationFinishService(sdkService, organizationInviteService);
   });
 
   it("instantiates", () => {
     expect(service).not.toBeFalsy();
   });
 
-  describe("getOrgNameFromOrgInvite()", () => {
-    let orgInvite: OrganizationInvite | null;
+  // ============================================================================
+  // finishRegistration() — delegates to post_keys_for_user_password_registration
+  // with a snake_cased request. Request-shape behavior is exercised via
+  // describe.each; flow-specific safeguards (SDK availability, UUID validation)
+  // live in their own describes below.
+  // ============================================================================
 
-    beforeEach(() => {
-      orgInvite = new OrganizationInvite();
-      orgInvite.organizationId = "organizationId";
-      orgInvite.organizationUserId = "organizationUserId";
-      orgInvite.token = "orgInviteToken";
-      orgInvite.email = "email";
-    });
+  interface FlowVariant {
+    label: string;
+    setupMocks: () => void;
+    // Tests read fields by name via the `fields` map, so an untyped index
+    // accessor is intentional here.
+    getRequest: () => any;
+    expectTransportNotCalled: () => void;
+    directOrgInvite: DirectOrganizationInvite;
+    emergencyAccessId: string;
+    providerUserId: string;
+    // Field names on the outbound request.
+    fields: {
+      orgInviteToken: string;
+      orgUserId: string;
+      orgSponsoredFreeFamilyPlanToken: string;
+      acceptEmergencyAccessInviteToken: string;
+      acceptEmergencyAccessId: string;
+      providerInviteToken: string;
+      providerUserId: string;
+      salesAssistedToken: string;
+      emailVerificationToken: string;
+      openOrgInvite: string;
+    };
+    // Field names inside the open_org_invite nested object.
+    openOrgInviteFields: {
+      organizationId: string;
+      code: string;
+    };
+  }
 
-    it("returns null when the org invite is null", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
-
-      const result = await service.getOrgNameFromOrgInvite();
-
-      expect(result).toBeNull();
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-    });
-
-    it("returns the organization name from the organization invite when it exists", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(orgInvite);
-
-      const result = await service.getOrgNameFromOrgInvite();
-
-      expect(result).toEqual(orgInvite.organizationName);
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-    });
-  });
-
-  describe("getMasterPasswordPolicyOptsFromOrgInvite()", () => {
-    let orgInvite: OrganizationInvite | null;
-
-    beforeEach(() => {
-      orgInvite = new OrganizationInvite();
-      orgInvite.organizationId = "organizationId";
-      orgInvite.organizationUserId = "organizationUserId";
-      orgInvite.token = "orgInviteToken";
-      orgInvite.email = "email";
-    });
-
-    it("returns null when the org invite is null", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
-
-      const result = await service.getMasterPasswordPolicyOptsFromOrgInvite();
-
-      expect(result).toBeNull();
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-    });
-
-    it("returns null when the policies are null", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(orgInvite);
-      policyApiService.getPoliciesByToken.mockResolvedValue(null);
-
-      const result = await service.getMasterPasswordPolicyOptsFromOrgInvite();
-
-      expect(result).toBeNull();
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-      expect(policyApiService.getPoliciesByToken).toHaveBeenCalledWith(
-        orgInvite.organizationId,
-        orgInvite.token,
-        orgInvite.email,
-        orgInvite.organizationUserId,
-      );
-    });
-
-    it("logs an error and returns null when policies cannot be fetched", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(orgInvite);
-      policyApiService.getPoliciesByToken.mockRejectedValue(new Error("error"));
-
-      const result = await service.getMasterPasswordPolicyOptsFromOrgInvite();
-
-      expect(result).toBeNull();
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-      expect(policyApiService.getPoliciesByToken).toHaveBeenCalledWith(
-        orgInvite.organizationId,
-        orgInvite.token,
-        orgInvite.email,
-        orgInvite.organizationUserId,
-      );
-      expect(logService.error).toHaveBeenCalled();
-    });
-
-    it("returns the master password policy options from the organization invite when it exists", async () => {
-      const masterPasswordPolicies = [new Policy()];
-      const masterPasswordPolicyOptions = new MasterPasswordPolicyOptions();
-
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(orgInvite);
-      policyApiService.getPoliciesByToken.mockResolvedValue(masterPasswordPolicies);
-      policyService.masterPasswordPolicyOptions$.mockReturnValue(of(masterPasswordPolicyOptions));
-
-      const result = await service.getMasterPasswordPolicyOptsFromOrgInvite();
-
-      expect(result).toEqual(masterPasswordPolicyOptions);
-      expect(organizationInviteService.getOrganizationInvite).toHaveBeenCalled();
-      expect(policyApiService.getPoliciesByToken).toHaveBeenCalledWith(
-        orgInvite.organizationId,
-        orgInvite.token,
-        orgInvite.email,
-        orgInvite.organizationUserId,
-      );
-    });
-  });
-
-  describe("finishRegistration()", () => {
-    let email: string;
-    let emailVerificationToken: string;
-    let masterKey: MasterKey;
-    let passwordInputResult: PasswordInputResult;
-    let userKey: UserKey;
-    let userKeyEncString: EncString;
-    let userKeyPair: [string, EncString];
-
-    let orgInvite: OrganizationInvite;
-    let orgSponsoredFreeFamilyPlanToken: string;
-    let acceptEmergencyAccessInviteToken: string;
-    let emergencyAccessId: string;
-    let providerInviteToken: string;
-    let providerUserId: string;
-
-    let salt: MasterPasswordSalt;
-    let masterPasswordAuthentication: MasterPasswordAuthenticationData;
-    let masterPasswordUnlock: MasterPasswordUnlockData;
-
-    beforeEach(() => {
-      email = "test@email.com";
-      emailVerificationToken = "emailVerificationToken";
-      masterKey = new SymmetricCryptoKey(new Uint8Array(64)) as MasterKey;
-      salt = "salt" as MasterPasswordSalt;
-
-      passwordInputResult = {
-        newPassword: "newPassword",
-        kdfConfig: DEFAULT_KDF_CONFIG,
-        newPasswordHint: "newPasswordHint",
-        salt: salt,
+  const sdkVariant: FlowVariant = {
+    label: "SDK flow",
+    setupMocks: () => {
+      postKeysForUserPasswordRegistration = jest.fn().mockResolvedValue(undefined);
+      const registrationClient = {
+        post_keys_for_user_password_registration: postKeysForUserPasswordRegistration,
       };
+      const authClient = { registration: jest.fn().mockReturnValue(registrationClient) };
+      const sdkClient = { auth: jest.fn().mockReturnValue(authClient) };
+      sdkService.client$ = of(sdkClient as any);
+    },
+    getRequest: () => postKeysForUserPasswordRegistration.mock.calls[0][0],
+    expectTransportNotCalled: () => {
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    },
+    // The SDK request converts ids via asUuid, so fixtures must be valid UUIDs here.
+    directOrgInvite: new DirectOrganizationInvite({
+      organizationId: "organizationId",
+      organizationUserId: "00000000-0000-0000-0000-000000000003",
+      token: "orgInviteToken",
+      email: "email",
+      organizationName: "organizationName",
+      initOrganization: false,
+      orgUserHasExistingUser: false,
+    }),
+    emergencyAccessId: "00000000-0000-0000-0000-000000000001",
+    providerUserId: "00000000-0000-0000-0000-000000000002",
+    fields: {
+      orgInviteToken: "org_invite_token",
+      orgUserId: "organization_user_id",
+      orgSponsoredFreeFamilyPlanToken: "org_sponsored_free_family_plan_token",
+      acceptEmergencyAccessInviteToken: "accept_emergency_access_invite_token",
+      acceptEmergencyAccessId: "accept_emergency_access_id",
+      providerInviteToken: "provider_invite_token",
+      providerUserId: "provider_user_id",
+      salesAssistedToken: "sales_assisted_token",
+      emailVerificationToken: "email_verification_token",
+      openOrgInvite: "open_org_invite",
+    },
+    openOrgInviteFields: {
+      organizationId: "organization_id",
+      code: "code",
+    },
+  };
 
-      userKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
-      userKeyEncString = new EncString("userKeyEncrypted");
-      userKeyPair = ["publicKey", new EncString("privateKey")];
+  describe.each([sdkVariant])("finishRegistration() - $label", (variant) => {
+    const email = "test@email.com";
+    const emailVerificationToken = "emailVerificationToken";
+    const orgSponsoredFreeFamilyPlanToken = "orgSponsoredFreeFamilyPlanToken";
+    const acceptEmergencyAccessInviteToken = "acceptEmergencyAccessInviteToken";
+    const providerInviteToken = "providerInviteToken";
+    const salesAssistedToken = "salesAssistedToken";
+    const passwordInputResult: PasswordInputResult = {
+      newPassword: "newPassword",
+      kdfConfig: DEFAULT_KDF_CONFIG,
+      newPasswordHint: "newPasswordHint",
+      salt: "salt" as MasterPasswordSalt,
+    };
 
-      orgInvite = new OrganizationInvite();
-      orgInvite.organizationUserId = "organizationUserId";
-      orgInvite.token = "orgInviteToken";
-
-      orgSponsoredFreeFamilyPlanToken = "orgSponsoredFreeFamilyPlanToken";
-      acceptEmergencyAccessInviteToken = "acceptEmergencyAccessInviteToken";
-      emergencyAccessId = "emergencyAccessId";
-      providerInviteToken = "providerInviteToken";
-      providerUserId = "providerUserId";
-
-      keyService.makeMasterKey.mockResolvedValue(masterKey);
-      keyService.makeUserKey.mockResolvedValue([userKey, userKeyEncString]);
-      keyService.makeKeyPair.mockResolvedValue(userKeyPair);
-      accountApiService.registerFinish.mockResolvedValue();
+    beforeEach(() => {
+      variant.setupMocks();
       organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
-
-      masterPasswordAuthentication = {
-        salt,
-        kdf: DEFAULT_KDF_CONFIG,
-        masterPasswordAuthenticationHash: "authHash" as MasterPasswordAuthenticationHash,
-      };
-      masterPasswordUnlock = new MasterPasswordUnlockData(
-        salt,
-        DEFAULT_KDF_CONFIG,
-        "masterKeyWrappedUserKey" as MasterKeyWrappedUserKey,
-      );
-      masterPasswordService.makeMasterPasswordAuthenticationData.mockResolvedValue(
-        masterPasswordAuthentication,
-      );
-      masterPasswordService.makeMasterPasswordUnlockData.mockResolvedValue(masterPasswordUnlock);
     });
 
-    it("throws an error if the user key cannot be created", async () => {
-      keyService.makeUserKey.mockResolvedValue([null, null]);
-
-      await expect(service.finishRegistration(email, passwordInputResult)).rejects.toThrow(
-        "User key could not be created",
-      );
-    });
-
-    it("derives the master key and registers the user", async () => {
+    it("submits a register request carrying the email verification token", async () => {
       await service.finishRegistration(email, passwordInputResult, emailVerificationToken);
 
-      // Verify master key is derived internally
-      expect(keyService.makeMasterKey).toHaveBeenCalledWith(
-        passwordInputResult.newPassword,
-        passwordInputResult.salt,
-        passwordInputResult.kdfConfig,
-      );
-      expect(keyService.makeUserKey).toHaveBeenCalledWith(masterKey);
-      expect(keyService.makeKeyPair).toHaveBeenCalledWith(userKey);
-
-      const registerCall = accountApiService.registerFinish.mock
-        .calls[0][0] as RegisterFinishRequest;
-      expect(registerCall).toBeInstanceOf(RegisterFinishRequest);
-
-      expect(registerCall.masterPasswordAuthentication).toBeDefined();
-      expect(registerCall.masterPasswordUnlock).toBeDefined();
-
-      // Unique to this flow: emailVerificationToken is populated
-      expect(registerCall.emailVerificationToken).toEqual(emailVerificationToken);
-
-      expect(registerCall).toMatchSnapshot();
+      const request = variant.getRequest();
+      expect(request[variant.fields.emailVerificationToken]).toEqual(emailVerificationToken);
     });
 
-    it("it registers the user with org invite when given an org invite", async () => {
-      organizationInviteService.getOrganizationInvite.mockResolvedValue(orgInvite);
+    it("populates direct-invite fields on the request when a direct org invite is stashed", async () => {
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(variant.directOrgInvite);
 
       await service.finishRegistration(email, passwordInputResult);
 
-      expect(keyService.makeUserKey).toHaveBeenCalledWith(masterKey);
-      expect(keyService.makeKeyPair).toHaveBeenCalledWith(userKey);
-
-      const registerCall = accountApiService.registerFinish.mock
-        .calls[0][0] as RegisterFinishRequest;
-      expect(registerCall).toBeInstanceOf(RegisterFinishRequest);
-      expect(registerCall.masterPasswordAuthentication).toBeDefined();
-      expect(registerCall.masterPasswordUnlock).toBeDefined();
-
-      // Unique to this flow: org invite fields are populated
-      expect(registerCall.orgInviteToken).toEqual(orgInvite.token);
-      expect(registerCall.organizationUserId).toEqual(orgInvite.organizationUserId);
-
-      expect(registerCall).toMatchSnapshot();
+      const request = variant.getRequest();
+      expect(request[variant.fields.orgInviteToken]).toEqual(variant.directOrgInvite.token);
+      expect(request[variant.fields.orgUserId]).toEqual(variant.directOrgInvite.organizationUserId);
+      expect(request).toMatchSnapshot();
     });
 
-    it("registers the user when given an org sponsored free family plan token", async () => {
+    it("populates open-org-invite fields and skips direct-invite fields when a stashed open org invite is active", async () => {
+      // Open invites carry the invite link reference (not the per-user credentials of a
+      // direct invite). The kind-guarded write path must set the open-invite fields and
+      // leave direct-invite fields untouched.
+      const openOrgInvite = new OpenOrganizationInvite({
+        // The SDK request converts organization_id via asUuid, so the fixture must
+        // be a valid UUID.
+        organizationId: "00000000-0000-0000-0000-000000000010",
+        inviteLinkCode: "00000000-0000-0000-0000-000000000011",
+        inviteKey: "link-key",
+        organizationName: "openOrgName",
+      });
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInvite);
+
+      await service.finishRegistration(email, passwordInputResult);
+
+      const request = variant.getRequest();
+      expect(request[variant.fields.orgInviteToken]).toBeUndefined();
+      expect(request[variant.fields.orgUserId]).toBeUndefined();
+      expect(request[variant.fields.openOrgInvite]).toEqual({
+        [variant.openOrgInviteFields.organizationId]: openOrgInvite.organizationId,
+        [variant.openOrgInviteFields.code]: openOrgInvite.inviteLinkCode,
+      });
+      expect(request).toMatchSnapshot();
+    });
+
+    it("does not populate open-org-invite fields when no invite is stashed", async () => {
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
+
+      await service.finishRegistration(email, passwordInputResult);
+
+      const request = variant.getRequest();
+      expect(request[variant.fields.openOrgInvite]).toBeUndefined();
+    });
+
+    it("does not populate open-org-invite fields when a direct org invite is stashed", async () => {
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(variant.directOrgInvite);
+
+      await service.finishRegistration(email, passwordInputResult);
+
+      const request = variant.getRequest();
+      expect(request[variant.fields.openOrgInvite]).toBeUndefined();
+    });
+
+    it("does not throw the mutual-exclusion error when emailVerificationToken is present alongside a stashed open org invite", async () => {
+      // Sealed-open-org-invite crossing invariant: registration-finish arrives with
+      // BOTH the verification token (from the email link) AND an open invite in
+      // state (unsealed from the blob). Open invites don't set any direct-invite /
+      // family / emergency / provider / sales-assisted token, so the guard must
+      // let this through, and both the verification token and the open-invite
+      // context must survive to the server.
+      const openOrgInvite = new OpenOrganizationInvite({
+        organizationId: "00000000-0000-0000-0000-000000000010",
+        inviteLinkCode: "00000000-0000-0000-0000-000000000011",
+        inviteKey: "link-key",
+        organizationName: "openOrgName",
+      });
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInvite);
+
+      await expect(
+        service.finishRegistration(email, passwordInputResult, emailVerificationToken),
+      ).resolves.not.toThrow();
+      const request = variant.getRequest();
+      expect(request[variant.fields.emailVerificationToken]).toEqual(emailVerificationToken);
+      expect(request[variant.fields.openOrgInvite]).toEqual({
+        [variant.openOrgInviteFields.organizationId]: openOrgInvite.organizationId,
+        [variant.openOrgInviteFields.code]: openOrgInvite.inviteLinkCode,
+      });
+    });
+
+    it("forwards the org-sponsored free family plan token", async () => {
       await service.finishRegistration(
         email,
         passwordInputResult,
@@ -298,50 +231,32 @@ describe("WebRegistrationFinishService", () => {
         orgSponsoredFreeFamilyPlanToken,
       );
 
-      expect(keyService.makeUserKey).toHaveBeenCalledWith(masterKey);
-      expect(keyService.makeKeyPair).toHaveBeenCalledWith(userKey);
-
-      const registerCall = accountApiService.registerFinish.mock
-        .calls[0][0] as RegisterFinishRequest;
-      expect(registerCall).toBeInstanceOf(RegisterFinishRequest);
-      expect(registerCall.masterPasswordAuthentication).toBeDefined();
-      expect(registerCall.masterPasswordUnlock).toBeDefined();
-
-      // Unique to this flow: org sponsored free family plan token is populated
-      expect(registerCall.orgSponsoredFreeFamilyPlanToken).toEqual(orgSponsoredFreeFamilyPlanToken);
-
-      expect(registerCall).toMatchSnapshot();
+      const request = variant.getRequest();
+      expect(request[variant.fields.orgSponsoredFreeFamilyPlanToken]).toEqual(
+        orgSponsoredFreeFamilyPlanToken,
+      );
+      expect(request).toMatchSnapshot();
     });
 
-    it("registers the user when given an emergency access invite token", async () => {
+    it("forwards the emergency-access fields when both invite token and access id are provided", async () => {
       await service.finishRegistration(
         email,
         passwordInputResult,
         undefined,
         undefined,
         acceptEmergencyAccessInviteToken,
-        emergencyAccessId,
+        variant.emergencyAccessId,
       );
 
-      expect(keyService.makeUserKey).toHaveBeenCalledWith(masterKey);
-      expect(keyService.makeKeyPair).toHaveBeenCalledWith(userKey);
-
-      const registerCall = accountApiService.registerFinish.mock
-        .calls[0][0] as RegisterFinishRequest;
-      expect(registerCall).toBeInstanceOf(RegisterFinishRequest);
-      expect(registerCall.masterPasswordAuthentication).toBeDefined();
-      expect(registerCall.masterPasswordUnlock).toBeDefined();
-
-      // Unique to this flow: emergency access fields are populated
-      expect(registerCall.acceptEmergencyAccessInviteToken).toEqual(
+      const request = variant.getRequest();
+      expect(request[variant.fields.acceptEmergencyAccessInviteToken]).toEqual(
         acceptEmergencyAccessInviteToken,
       );
-      expect(registerCall.acceptEmergencyAccessId).toEqual(emergencyAccessId);
-
-      expect(registerCall).toMatchSnapshot();
+      expect(request[variant.fields.acceptEmergencyAccessId]).toEqual(variant.emergencyAccessId);
+      expect(request).toMatchSnapshot();
     });
 
-    it("registers the user when given a provider invite token", async () => {
+    it("forwards the provider-invite fields when both token and user id are provided", async () => {
       await service.finishRegistration(
         email,
         passwordInputResult,
@@ -350,23 +265,270 @@ describe("WebRegistrationFinishService", () => {
         undefined,
         undefined,
         providerInviteToken,
-        providerUserId,
+        variant.providerUserId,
       );
 
-      expect(keyService.makeUserKey).toHaveBeenCalledWith(masterKey);
-      expect(keyService.makeKeyPair).toHaveBeenCalledWith(userKey);
+      const request = variant.getRequest();
+      expect(request[variant.fields.providerInviteToken]).toEqual(providerInviteToken);
+      expect(request[variant.fields.providerUserId]).toEqual(variant.providerUserId);
+      expect(request).toMatchSnapshot();
+    });
 
-      const registerCall = accountApiService.registerFinish.mock
-        .calls[0][0] as RegisterFinishRequest;
-      expect(registerCall).toBeInstanceOf(RegisterFinishRequest);
-      expect(registerCall.masterPasswordAuthentication).toBeDefined();
-      expect(registerCall.masterPasswordUnlock).toBeDefined();
+    it("forwards the sales-assisted token", async () => {
+      await service.finishRegistration(
+        email,
+        passwordInputResult,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        salesAssistedToken,
+      );
 
-      // Unique to this flow: provider invite fields are populated
-      expect(registerCall.providerInviteToken).toEqual(providerInviteToken);
-      expect(registerCall.providerUserId).toEqual(providerUserId);
+      const request = variant.getRequest();
+      expect(request[variant.fields.salesAssistedToken]).toEqual(salesAssistedToken);
+    });
 
-      expect(registerCall).toMatchSnapshot();
+    describe("rejects emailVerificationToken alongside an alternative invite/acceptance token", () => {
+      it.each([
+        {
+          alternative: "direct org invite token",
+          setup: (v: FlowVariant) =>
+            organizationInviteService.getOrganizationInvite.mockResolvedValue(v.directOrgInvite),
+          extraArgs: () => [] as unknown[],
+        },
+        {
+          alternative: "org-sponsored free family plan token",
+          setup: () => undefined,
+          extraArgs: () => [orgSponsoredFreeFamilyPlanToken] as unknown[],
+        },
+        {
+          alternative: "emergency-access invite token",
+          setup: () => undefined,
+          extraArgs: (v: FlowVariant) =>
+            [undefined, acceptEmergencyAccessInviteToken, v.emergencyAccessId] as unknown[],
+        },
+        {
+          alternative: "provider invite token",
+          setup: () => undefined,
+          extraArgs: (v: FlowVariant) =>
+            [undefined, undefined, undefined, providerInviteToken, v.providerUserId] as unknown[],
+        },
+        {
+          alternative: "sales-assisted token",
+          setup: () => undefined,
+          extraArgs: () =>
+            [
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              salesAssistedToken,
+            ] as unknown[],
+        },
+      ])(
+        "throws and does not submit the request when $alternative is also present",
+        async ({ setup, extraArgs }) => {
+          setup(variant);
+          const extras = extraArgs(variant);
+
+          await expect(
+            service.finishRegistration(
+              email,
+              passwordInputResult,
+              emailVerificationToken,
+              ...(extras as [
+                string | undefined,
+                string | undefined,
+                string | undefined,
+                string | undefined,
+                string | undefined,
+                string | undefined,
+              ]),
+            ),
+          ).rejects.toThrow(
+            "emailVerificationToken and alternative invite token simultaneously detected. Could not finish registration.",
+          );
+          variant.expectTransportNotCalled();
+        },
+      );
+    });
+
+    describe("does not set a paired token/id pair when only half is provided", () => {
+      it.each([
+        {
+          missingHalf: "the emergency-access invite token (id provided alone)",
+          extraArgs: (v: FlowVariant) =>
+            [undefined, undefined, undefined, v.emergencyAccessId] as unknown[],
+          tokenField: (v: FlowVariant) => v.fields.acceptEmergencyAccessInviteToken,
+          idField: (v: FlowVariant) => v.fields.acceptEmergencyAccessId,
+        },
+        {
+          missingHalf: "the emergency-access id (token provided alone)",
+          extraArgs: () =>
+            [undefined, undefined, acceptEmergencyAccessInviteToken, undefined] as unknown[],
+          tokenField: (v: FlowVariant) => v.fields.acceptEmergencyAccessInviteToken,
+          idField: (v: FlowVariant) => v.fields.acceptEmergencyAccessId,
+        },
+        {
+          missingHalf: "the provider user id (token provided alone)",
+          extraArgs: () =>
+            [
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              providerInviteToken,
+              undefined,
+            ] as unknown[],
+          tokenField: (v: FlowVariant) => v.fields.providerInviteToken,
+          idField: (v: FlowVariant) => v.fields.providerUserId,
+        },
+        {
+          missingHalf: "the provider invite token (user id provided alone)",
+          extraArgs: (v: FlowVariant) =>
+            [undefined, undefined, undefined, undefined, undefined, v.providerUserId] as unknown[],
+          tokenField: (v: FlowVariant) => v.fields.providerInviteToken,
+          idField: (v: FlowVariant) => v.fields.providerUserId,
+        },
+      ])(
+        "leaves both fields unset when $missingHalf",
+        async ({ extraArgs, tokenField, idField }) => {
+          const extras = extraArgs(variant);
+
+          await service.finishRegistration(
+            email,
+            passwordInputResult,
+            ...(extras as [
+              string | undefined,
+              string | undefined,
+              string | undefined,
+              string | undefined,
+              string | undefined,
+              string | undefined,
+            ]),
+          );
+
+          const request = variant.getRequest();
+          expect(request[tokenField(variant)]).toBeUndefined();
+          expect(request[idField(variant)]).toBeUndefined();
+        },
+      );
+    });
+  });
+
+  // ============================================================================
+  // finishRegistration() — flow-specific safeguards.
+  // ============================================================================
+
+  describe("finishRegistration() — SDK flow only", () => {
+    const email = "test@email.com";
+    const emailVerificationToken = "emailVerificationToken";
+    const passwordInputResult: PasswordInputResult = {
+      newPassword: "newPassword",
+      kdfConfig: DEFAULT_KDF_CONFIG,
+      newPasswordHint: "newPasswordHint",
+      salt: "salt" as MasterPasswordSalt,
+    };
+
+    beforeEach(() => {
+      sdkVariant.setupMocks();
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
+    });
+
+    it("throws when the SDK client is not available", async () => {
+      sdkService.client$ = of(null as any);
+
+      await expect(
+        service.finishRegistration(email, passwordInputResult, emailVerificationToken),
+      ).rejects.toThrow("SDK not available");
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    });
+
+    it("delegates to the SDK's post_keys_for_user_password_registration", async () => {
+      await service.finishRegistration(email, passwordInputResult, emailVerificationToken);
+
+      const sdkRequest = postKeysForUserPasswordRegistration.mock.calls[0][0];
+      expect(sdkRequest).toEqual(
+        expect.objectContaining({
+          email,
+          salt: passwordInputResult.salt,
+          master_password: passwordInputResult.newPassword,
+          master_password_hint: passwordInputResult.newPasswordHint,
+          email_verification_token: emailVerificationToken,
+        }),
+      );
+      expect(sdkRequest).toMatchSnapshot();
+    });
+
+    it("throws when the org invite's organizationUserId is not a valid UUID", async () => {
+      const badOrgInvite = new DirectOrganizationInvite({
+        organizationId: "organizationId",
+        organizationUserId: "not-a-uuid",
+        token: "orgInviteToken",
+        email: "email",
+        organizationName: "organizationName",
+        initOrganization: false,
+        orgUserHasExistingUser: false,
+      });
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(badOrgInvite);
+
+      await expect(service.finishRegistration(email, passwordInputResult)).rejects.toThrow();
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    });
+
+    it("throws when the open org invite's organizationId is not a valid UUID", async () => {
+      organizationInviteService.getOrganizationInvite.mockResolvedValue(
+        new OpenOrganizationInvite({
+          organizationId: "not-a-uuid",
+          inviteLinkCode: "00000000-0000-0000-0000-000000000020",
+          inviteKey: "link-key",
+          organizationName: "openOrgName",
+        }),
+      );
+
+      await expect(service.finishRegistration(email, passwordInputResult)).rejects.toThrow();
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    });
+
+    it("throws when the emergency access id is not a valid UUID", async () => {
+      await expect(
+        service.finishRegistration(
+          email,
+          passwordInputResult,
+          undefined,
+          undefined,
+          "acceptEmergencyAccessInviteToken",
+          "not-a-uuid",
+        ),
+      ).rejects.toThrow();
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    });
+
+    it("throws when the provider user id is not a valid UUID", async () => {
+      await expect(
+        service.finishRegistration(
+          email,
+          passwordInputResult,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          "providerInviteToken",
+          "not-a-uuid",
+        ),
+      ).rejects.toThrow();
+      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
+    });
+
+    it("propagates SDK errors", async () => {
+      postKeysForUserPasswordRegistration.mockRejectedValue(new Error("sdk boom"));
+      await expect(
+        service.finishRegistration(email, passwordInputResult, emailVerificationToken),
+      ).rejects.toThrow("sdk boom");
     });
   });
 });

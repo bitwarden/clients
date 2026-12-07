@@ -2,19 +2,18 @@ import { CdkTrapFocus } from "@angular/cdk/a11y";
 import { CdkScrollable } from "@angular/cdk/scrolling";
 import { CommonModule } from "@angular/common";
 import {
+  AfterViewInit,
+  booleanAttribute,
+  ChangeDetectionStrategy,
   Component,
+  computed,
   contentChild,
   effect,
-  inject,
-  viewChild,
-  input,
-  booleanAttribute,
   ElementRef,
-  DestroyRef,
-  computed,
+  inject,
+  input,
   signal,
-  AfterViewInit,
-  NgZone,
+  viewChild,
 } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
 import { combineLatest, switchMap } from "rxjs";
@@ -28,7 +27,7 @@ import { SpinnerComponent } from "../../spinner";
 import { TypographyDirective } from "../../typography/typography.directive";
 import { hasScrollableContent$ } from "../../utils/";
 import { hasScrolledFrom } from "../../utils/has-scrolled-from";
-import { DialogRef } from "../dialog.service";
+import { DialogRef } from "../dialog-ref";
 import { DialogCloseDirective } from "../directives/dialog-close.directive";
 import { DialogTitleContainerDirective } from "../directives/dialog-title-container.directive";
 import { DrawerService } from "../drawer.service";
@@ -55,10 +54,9 @@ export const drawerSizeToWidthRem: Record<string, number> = {
   large: 42,
 };
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "bit-dialog, [bit-dialog]",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./dialog.component.html",
   host: {
     "[class]": "classes()",
@@ -79,9 +77,6 @@ export const drawerSizeToWidthRem: Record<string, number> = {
   hostDirectives: [{ directive: AutofocusFallbackDirective }],
 })
 export class DialogComponent implements AfterViewInit {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly ngZone = inject(NgZone);
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly drawerService = inject(DrawerService);
   private readonly autofocusFallback = inject(AutofocusFallbackDirective, { host: true });
 
@@ -99,14 +94,23 @@ export class DialogComponent implements AfterViewInit {
   private readonly dialogHeader =
     viewChild.required<ElementRef<HTMLHeadingElement>>("dialogHeader");
   private readonly scrollableBody = viewChild.required(CdkScrollable);
+
+  /**
+   * The element the dialog's content scrolls in, for content that has to follow that scrolling
+   * itself, such as a virtualized list. `undefined` until the dialog has rendered.
+   *
+   * @internal
+   */
+  readonly scrollElement = computed(() => this.scrollBodyEl()?.nativeElement);
+  private readonly scrollBodyEl = viewChild(CdkScrollable, { read: ElementRef<HTMLElement> });
   private readonly scrollBottom = viewChild.required<ElementRef<HTMLDivElement>>("scrollBottom");
 
-  protected dialogRef = inject(DialogRef, { optional: true });
-  protected bodyHasScrolledFrom = hasScrolledFrom(this.scrollableBody);
-  private scrollableBody$ = toObservable(this.scrollableBody);
-  private scrollBottom$ = toObservable(this.scrollBottom);
+  protected readonly dialogRef = inject(DialogRef, { optional: true });
+  protected readonly bodyHasScrolledFrom = hasScrolledFrom(this.scrollableBody);
+  private readonly scrollableBody$ = toObservable(this.scrollableBody);
+  private readonly scrollBottom$ = toObservable(this.scrollBottom);
 
-  protected isScrollable$ = combineLatest([this.scrollableBody$, this.scrollBottom$]).pipe(
+  protected readonly isScrollable$ = combineLatest([this.scrollableBody$, this.scrollBottom$]).pipe(
     switchMap(([body, bottom]) =>
       hasScrollableContent$(body.getElementRef().nativeElement, bottom.nativeElement),
     ),
@@ -180,11 +184,31 @@ export class DialogComponent implements AfterViewInit {
     return [...baseClasses, this.width(), ...sizeClasses, ...animationClasses];
   });
 
-  handleEsc(event: Event) {
-    if (!this.dialogRef?.disableClose) {
+  /** True when this dialog is a drawer and there is a previous entry in the stack to go back to. */
+  protected readonly isStacked = computed(
+    () => this.dialogRef?.isDrawer === true && this.drawerService.stackDepth() > 1,
+  );
+
+  protected async closeDialog(): Promise<void> {
+    if (this.dialogRef?.isDrawer) {
+      await this.drawerService.closeAll();
+    } else {
       void this.dialogRef?.close();
-      event.stopPropagation();
     }
+  }
+
+  handleEsc(event: Event) {
+    if (this.dialogRef?.disableClose) {
+      return;
+    }
+    // For drawers, Esc mirrors the back button — pop only the top entry.
+    // The X button still calls closeDialog() to tear down the whole stack.
+    if (this.dialogRef?.isDrawer) {
+      void this.dialogRef.close();
+    } else {
+      void this.closeDialog();
+    }
+    event.stopPropagation();
   }
 
   onAnimationEnd() {

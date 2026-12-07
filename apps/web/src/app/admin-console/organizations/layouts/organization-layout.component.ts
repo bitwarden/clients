@@ -1,9 +1,18 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { combineLatest, filter, map, Observable, switchMap, withLatestFrom } from "rxjs";
+import {
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  Observable,
+  of,
+  switchMap,
+  take,
+  withLatestFrom,
+} from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AdminConsoleLogo } from "@bitwarden/assets/svg";
@@ -20,14 +29,16 @@ import {
   singleOrganizationPolicyApplies$,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
-import { ProviderStatusType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { getById } from "@bitwarden/common/platform/misc";
-import { BannerModule, SvgModule } from "@bitwarden/components";
+import { ProviderService, ProviderStatusType, Provider } from "@bitwarden/common/provider";
+import { BannerModule, BerryComponent, SvgModule, TooltipDirective } from "@bitwarden/components";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 import { NonIndividualSubscriber } from "@bitwarden/web-vault/app/billing/types";
 import { TaxIdWarningComponent } from "@bitwarden/web-vault/app/billing/warnings/components";
@@ -36,6 +47,12 @@ import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/type
 import { FreeFamiliesPolicyService } from "../../../billing/services/free-families-policy.service";
 import { OrgSwitcherComponent } from "../../../layouts/org-switcher/org-switcher.component";
 import { WebLayoutModule } from "../../../layouts/web-layout.module";
+import { PamOrgNavSlotComponent } from "../../../pam/org-nav-slot/pam-org-nav-slot.component";
+import { InviteLinkCalloutService } from "../members/services/invite-link-callout/invite-link-callout.service";
+import { NeedsConfirmationCountService } from "../members/services/needs-confirmation-count/needs-confirmation-count.service";
+
+/** The Members nav item's count of members waiting for confirmation, with its labels. */
+type NeedsConfirmation = { count: number; tooltip: string; ariaLabel: string };
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -51,101 +68,126 @@ import { WebLayoutModule } from "../../../layouts/web-layout.module";
     OrgSwitcherComponent,
     BannerModule,
     TaxIdWarningComponent,
-    TaxIdWarningComponent,
+    PamOrgNavSlotComponent,
+    BerryComponent,
+    TooltipDirective,
   ],
 })
-export class OrganizationLayoutComponent implements OnInit {
+export class OrganizationLayoutComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly organizationService = inject(OrganizationService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
+  private readonly policyService = inject(PolicyService);
+  private readonly providerService = inject(ProviderService);
+  private readonly accountService = inject(AccountService);
+  private readonly freeFamiliesPolicyService = inject(FreeFamiliesPolicyService);
+  private readonly organizationWarningsService = inject(OrganizationWarningsService);
+  private readonly inviteLinkCalloutService = inject(InviteLinkCalloutService);
+  private readonly configService = inject(ConfigService);
+  private readonly i18nService = inject(I18nService);
+  private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
+
   protected readonly logo = AdminConsoleLogo;
 
-  protected orgFilter = (org: Organization) => canAccessOrgAdmin(org);
+  protected readonly orgFilter = (org: Organization) => canAccessOrgAdmin(org);
 
-  protected integrationPageEnabled$: Observable<boolean>;
+  private readonly userId$ = this.accountService.activeAccount$.pipe(getUserId);
 
-  organization$: Observable<Organization>;
-  canAccessExport$: Observable<boolean>;
-  showPaymentAndHistory$: Observable<boolean>;
-  hideNewOrgButton$: Observable<boolean>;
-  organizationIsUnmanaged$: Observable<boolean>;
+  readonly organization$: Observable<Organization> = this.route.params.pipe(
+    map((p) => p.organizationId),
+    withLatestFrom(this.userId$),
+    switchMap(([orgId, userId]) =>
+      this.organizationService.organizations$(userId).pipe(getById(orgId)),
+    ),
+    filter((org): org is Organization => org != null),
+  );
 
-  protected showSponsoredFamiliesDropdown$: Observable<boolean>;
+  readonly canAccessExport$: Observable<boolean> = this.organization$.pipe(
+    map((org) => org.canAccessExport),
+  );
 
-  protected subscriber$: Observable<NonIndividualSubscriber>;
-  protected getTaxIdWarning$: () => Observable<TaxIdWarningType | null>;
+  readonly showPaymentAndHistory$: Observable<boolean> = this.organization$.pipe(
+    map(
+      (org) =>
+        !this.platformUtilsService.isSelfHost() &&
+        org.canViewBillingHistory &&
+        org.canEditPaymentMethods,
+    ),
+  );
 
-  constructor(
-    private route: ActivatedRoute,
-    private organizationService: OrganizationService,
-    private platformUtilsService: PlatformUtilsService,
-    private policyService: PolicyService,
-    private providerService: ProviderService,
-    private accountService: AccountService,
-    private freeFamiliesPolicyService: FreeFamiliesPolicyService,
-    private organizationWarningsService: OrganizationWarningsService,
-  ) {}
+  readonly hideNewOrgButton$: Observable<boolean> = this.userId$.pipe(
+    switchMap((userId) => singleOrganizationPolicyApplies$(userId, this.policyService)),
+  );
 
-  async ngOnInit() {
+  private readonly provider$: Observable<Provider | undefined> = combineLatest([
+    this.organization$,
+    this.userId$,
+  ]).pipe(
+    switchMap(([organization, userId]) =>
+      organization.providerId == null
+        ? of(undefined)
+        : this.providerService.get$(organization.providerId, userId),
+    ),
+  );
+
+  readonly organizationIsUnmanaged$: Observable<boolean> = combineLatest([
+    this.organization$,
+    this.provider$,
+  ]).pipe(
+    map(
+      ([organization, provider]) =>
+        !organization.hasProvider ||
+        !provider ||
+        provider.providerStatus !== ProviderStatusType.Billable,
+    ),
+  );
+
+  protected readonly integrationPageEnabled$: Observable<boolean> = this.organization$.pipe(
+    map((org) => org.canAccessIntegrations),
+  );
+
+  protected readonly showSponsoredFamiliesDropdown$: Observable<boolean> =
+    this.freeFamiliesPolicyService.showSponsoredFamiliesDropdown$(this.organization$);
+
+  protected readonly subscriber$: Observable<NonIndividualSubscriber> = this.organization$.pipe(
+    map((organization) => ({ type: "organization" as const, data: organization })),
+  );
+
+  protected readonly getTaxIdWarning$: () => Observable<TaxIdWarningType | null> = () =>
+    this.organization$.pipe(
+      switchMap((organization) => this.organizationWarningsService.getTaxIdWarning$(organization)),
+    );
+
+  /**
+   * Members waiting for an admin to confirm them, shown as a berry on the Members nav item in place
+   * of the v1 page's "Confirm members" banner. Only for admins who can confirm members, and
+   * `undefined` when there are none.
+   */
+  protected readonly needsConfirmation$: Observable<NeedsConfirmation | undefined> = combineLatest([
+    this.organization$.pipe(
+      map((organization) => (organization.canManageUsers ? organization.id : undefined)),
+      distinctUntilChanged(),
+    ),
+    this.configService.getFeatureFlag$(FeatureFlag.MembersTableV2),
+  ]).pipe(
+    switchMap(([organizationId, enabled]) =>
+      enabled && organizationId != null
+        ? this.needsConfirmationCountService.count$(organizationId)
+        : of(0),
+    ),
+    map((count) => (count > 0 ? this.describeNeedsConfirmation(count) : undefined)),
+  );
+
+  constructor() {
     document.body.classList.remove("layout_frontend");
 
-    this.organization$ = this.route.params.pipe(
-      map((p) => p.organizationId),
-      withLatestFrom(this.accountService.activeAccount$.pipe(getUserId)),
-      switchMap(([orgId, userId]) =>
-        this.organizationService.organizations$(userId).pipe(getById(orgId)),
-      ),
-      filter((org) => org != null),
-    );
-    this.showSponsoredFamiliesDropdown$ =
-      this.freeFamiliesPolicyService.showSponsoredFamiliesDropdown$(this.organization$);
-
-    this.canAccessExport$ = this.organization$.pipe(map((org) => org.canAccessExport));
-
-    this.showPaymentAndHistory$ = this.organization$.pipe(
-      map(
-        (org) =>
-          !this.platformUtilsService.isSelfHost() &&
-          org.canViewBillingHistory &&
-          org.canEditPaymentMethods,
-      ),
-    );
-
-    this.hideNewOrgButton$ = this.accountService.activeAccount$.pipe(
-      getUserId,
-      switchMap((userId) => singleOrganizationPolicyApplies$(userId, this.policyService)),
-    );
-
-    const provider$ = combineLatest([
-      this.organization$,
-      this.accountService.activeAccount$.pipe(getUserId),
-    ]).pipe(
-      switchMap(([organization, userId]) =>
-        this.providerService.get$(organization.providerId, userId),
-      ),
-    );
-
-    this.organizationIsUnmanaged$ = combineLatest([this.organization$, provider$]).pipe(
-      map(
-        ([organization, provider]) =>
-          !organization.hasProvider ||
-          !provider ||
-          provider.providerStatus !== ProviderStatusType.Billable,
-      ),
-    );
-
-    this.integrationPageEnabled$ = this.organization$.pipe(map((org) => org.canAccessIntegrations));
-
-    this.subscriber$ = this.organization$.pipe(
-      map((organization) => ({
-        type: "organization",
-        data: organization,
-      })),
-    );
-
-    this.getTaxIdWarning$ = () =>
-      this.organization$.pipe(
-        switchMap((organization) =>
-          this.organizationWarningsService.getTaxIdWarning$(organization),
-        ),
-      );
+    this.organization$
+      .pipe(
+        take(1),
+        switchMap((organization) => this.inviteLinkCalloutService.showIfEligible(organization)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
   }
 
   canShowVaultTab(organization: Organization): boolean {
@@ -180,5 +222,15 @@ export class OrganizationLayoutComponent implements OnInit {
     return organization.useEvents ? "reporting" : "reports";
   }
 
-  refreshTaxIdWarning = () => this.organizationWarningsService.refreshTaxIdWarning();
+  private describeNeedsConfirmation(count: number): NeedsConfirmation {
+    const tooltip =
+      count === 1
+        ? this.i18nService.t("memberNeedsConfirmation")
+        : this.i18nService.t("membersNeedConfirmation", count.toString());
+    return { count, tooltip, ariaLabel: `${this.i18nService.t("members")}, ${tooltip}` };
+  }
+
+  refreshTaxIdWarning() {
+    this.organizationWarningsService.refreshTaxIdWarning();
+  }
 }

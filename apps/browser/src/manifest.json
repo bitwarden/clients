@@ -2,8 +2,8 @@
   "manifest_version": 2,
   "name": "__MSG_extName__",
   "short_name": "Bitwarden",
-  "version": "2026.5.1",
-  "description": "__MSG_extDesc__",
+  "version": "2026.11.1",
+  "description": "__MSG_extDescV2__",
   "default_locale": "en",
   "author": "Bitwarden Inc.",
   "homepage_url": "https://bitwarden.com",
@@ -51,7 +51,6 @@
     "clipboardWrite",
     "contextMenus",
     "idle",
-    "nativeMessaging",
     "storage",
     "tabs",
     "unlimitedStorage",
@@ -76,8 +75,8 @@
     "webRequest",
     "webRequestBlocking"
   ],
-  "optional_permissions": ["privacy"],
-  "__firefox__optional_permissions": [],
+  "optional_permissions": ["nativeMessaging", "privacy"],
+  "__firefox__optional_permissions": ["nativeMessaging", "privacy"],
   "__safari__optional_permissions": null,
   "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
   "sandbox": {
@@ -142,7 +141,7 @@
   "__firefox__browser_specific_settings": {
     "gecko": {
       "id": "{446900e4-71c2-419f-a6a7-df9c091e268b}",
-      "strict_min_version": "91.0"
+      "strict_min_version": "141.0"
     }
   },
   "__firefox__sidebar_action": {

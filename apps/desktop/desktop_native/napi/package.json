@@ -9,7 +9,7 @@
   "author": "",
   "license": "GPL-3.0",
   "devDependencies": {
-    "@napi-rs/cli": "3.5.1"
+    "@napi-rs/cli": "3.7.2"
   },
   "napi": {
     "binaryName": "desktop_napi",
@@ -17,8 +17,6 @@
       "aarch64-apple-darwin",
       "aarch64-pc-windows-msvc",
       "aarch64-unknown-linux-gnu",
-      "armv7-unknown-linux-gnueabihf",
-      "i686-pc-windows-msvc",
       "x86_64-unknown-linux-gnu"
     ]
   }

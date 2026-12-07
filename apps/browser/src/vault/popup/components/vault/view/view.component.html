@@ -2,9 +2,7 @@
   <popup-header slot="header" [pageTitle]="headerText" showBackButton>
     <ng-container slot="end">
       @if (cipher?.isArchived) {
-        <span bitBadge variant="secondary" [appA11yTitle]="'archived' | i18n">
-          {{ "archived" | i18n }}
-        </span>
+        <button type="button" bit-chip-action [label]="'archived' | i18n"></button>
       }
       <app-pop-out />
     </ng-container>
@@ -22,8 +20,16 @@
           block
           (click)="doAutofill()"
         >
-          {{ "autofill" | i18n }}
+          {{ "autofillVerb" | i18n }}
         </button>
+      }
+      @if (allows(RestrictedCipherAction.Share)) {
+        <app-share-button
+          [cipher]="cipher"
+          class="tw-mt-4"
+          slot="button"
+          [skipPasswordPrompt]="true"
+        ></app-share-button>
       }
     </app-cipher-view>
   }
@@ -31,11 +37,17 @@
   @if (showFooter$ | async) {
     <popup-footer slot="footer">
       @if (!cipher.isDeleted) {
-        <button buttonType="primary" type="button" bitButton (click)="editCipher()">
+        <button
+          buttonType="primary"
+          type="button"
+          bitButton
+          [disabled]="!canEdit()"
+          (click)="editCipher()"
+        >
           {{ "edit" | i18n }}
         </button>
       }
-      @if (cipher.isDeleted && cipher.permissions.restore) {
+      @if (canRestore()) {
         <button buttonType="primary" type="button" bitButton [bitAction]="restore">
           {{ "restore" | i18n }}
         </button>

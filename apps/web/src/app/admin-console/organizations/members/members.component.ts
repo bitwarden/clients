@@ -1,3 +1,4 @@
+import { ScrollingModule } from "@angular/cdk/scrolling";
 import { Component, computed, inject, signal, Signal, WritableSignal } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl } from "@angular/forms";
@@ -14,6 +15,7 @@ import {
   merge,
   Observable,
   shareReplay,
+  startWith,
   switchMap,
   take,
 } from "rxjs";
@@ -23,7 +25,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import {
-  OrganizationUserStatusType,
   OrganizationUserType,
   PolicyType,
   RevocationReasonMessageMap,
@@ -42,11 +43,23 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { getById } from "@bitwarden/common/platform/misc";
-import { DialogService, ToastService } from "@bitwarden/components";
+import {
+  BerryComponent,
+  DialogService,
+  IconModule,
+  ScrollLayoutDirective,
+  ToastService,
+} from "@bitwarden/components";
+import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
+import {
+  BillingConstraintService,
+  SeatLimitAction,
+} from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
+import { OrganizationFreeTrialWarningComponent } from "@bitwarden/web-vault/app/billing/organizations/warnings/components";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
+import { HeaderModule } from "../../../layouts/header/header.module";
 import {
   MaxCheckedCount,
   MembersTableDataSource,
@@ -54,9 +67,11 @@ import {
   showConfirmBanner,
 } from "../../common/people-table-data-source";
 import { OrganizationUserView } from "../core/views/organization-user.view";
+import { SharedOrganizationModule } from "../shared";
 
-import { AccountRecoveryDialogResultType } from "./components/account-recovery/account-recovery-dialog.component";
+import { AccountRecoveryDialogResultType } from "./components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "./components/member-dialog";
+import { AvatarIdPipe } from "./pipes";
 import {
   MemberDialogManagerService,
   MemberExportService,
@@ -64,7 +79,10 @@ import {
 } from "./services";
 import { DeleteManagedMemberWarningService } from "./services/delete-managed-member/delete-managed-member-warning.service";
 import { MemberActionsService } from "./services/member-actions/member-actions.service";
-import { MemberActionResult } from "./services/member-actions/member-actions.types";
+import {
+  MemberActionResult,
+  OrganizationUserBulkResult,
+} from "./services/member-actions/member-actions.types";
 
 interface BulkMemberFlags {
   showBulkRestoreUsers: boolean;
@@ -72,14 +90,24 @@ interface BulkMemberFlags {
   showBulkRemoveUsers: boolean;
   showBulkDeleteUsers: boolean;
   showBulkConfirmUsers: boolean;
-  showBulkReinviteUsers: boolean;
+  showBulkSendInvite: boolean;
+  bulkSendInviteLabel: string;
 }
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "members.component.html",
-  standalone: false,
+  imports: [
+    AvatarIdPipe,
+    BerryComponent,
+    HeaderModule,
+    IconModule,
+    OrganizationFreeTrialWarningComponent,
+    ScrollingModule,
+    ScrollLayoutDirective,
+    SharedOrganizationModule,
+  ],
 })
 export class MembersComponent {
   protected i18nService = inject(I18nService);
@@ -127,20 +155,21 @@ export class MembersComponent {
     .usersUpdated()
     .pipe(map(() => showConfirmBanner(this.dataSource())));
 
-  protected selectedInvitedCount$ = this.dataSource()
-    .usersUpdated()
-    .pipe(
-      map(
-        (members) => members.filter((m) => m.status === OrganizationUserStatusType.Invited).length,
-      ),
-    );
-
-  protected isSingleInvite$ = this.selectedInvitedCount$.pipe(map((count) => count === 1));
-
   protected isProcessing = this.memberActionsService.isProcessing;
 
   protected readonly canUseSecretsManager: Signal<boolean> = computed(
     () => this.organization()?.useSecretsManager ?? false,
+  );
+
+  private readonly privilegedControlsEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.Pam),
+    {
+      initialValue: false,
+    },
+  );
+
+  protected readonly canUsePrivilegedControls: Signal<boolean> = computed(
+    () => (this.organization()?.usePam ?? false) && this.privilegedControlsEnabled(),
   );
 
   protected readonly showUserManagementControls: Signal<boolean> = computed(
@@ -150,18 +179,36 @@ export class MembersComponent {
   protected billingMetadata$: Observable<OrganizationBillingMetadataResponse>;
 
   protected resetPasswordPolicyEnabled$: Observable<boolean>;
-  protected adminResetTwoFactorEnabled$: Observable<boolean>;
 
   // Fixed sizes used for cdkVirtualScroll
   protected rowHeight = 66;
   protected rowHeightClass = `tw-h-[66px]`;
 
   constructor() {
-    combineLatest([this.searchControl.valueChanges.pipe(debounceTime(200)), this.statusToggle])
+    combineLatest([
+      this.searchControl.valueChanges.pipe(startWith(this.searchControl.value), debounceTime(200)),
+      this.statusToggle,
+    ])
       .pipe(takeUntilDestroyed())
       .subscribe(
         ([searchText, status]) => (this.dataSource().filter = peopleFilter(searchText, status)),
       );
+
+    // The Staged toggle is the only status filter that is removed from the view when it has no
+    // members. If the last staged member is revoked or removed while the Staged view is selected,
+    // the toggle disappears but the filter stays stuck on Staged, stranding the user in a filterless
+    // view showing zero members. Fall back to the "All" view whenever that happens.
+    this.dataSource()
+      .usersUpdated()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (
+          this.statusToggle.value === OrganizationUserStatusType.Staged &&
+          this.dataSource().stagedUserCount === 0
+        ) {
+          this.statusToggle.next(undefined);
+        }
+      });
 
     const organization$ = this.route.params.pipe(
       concatMap((params) =>
@@ -196,16 +243,12 @@ export class MembersComponent {
       ),
     );
 
-    this.adminResetTwoFactorEnabled$ = this.configService.getFeatureFlag$(
-      FeatureFlag.AdminResetTwoFactor,
-    );
-
     combineLatest([this.route.queryParams, organization$])
       .pipe(
         concatMap(async ([qParams, organization]) => {
-          await this.load(organization!);
+          this.searchControl.setValue(qParams.search, { emitEvent: false });
 
-          this.searchControl.setValue(qParams.search);
+          await this.load(organization!);
 
           if (qParams.viewEvents != null) {
             const user = this.dataSource().data.filter((u) => u.id === qParams.viewEvents);
@@ -245,6 +288,10 @@ export class MembersComponent {
   async load(organization: Organization) {
     const response = await this.memberService.loadUsers(organization);
     this.dataSource().data = response;
+    // Apply the current filter synchronously alongside the data so the table never renders
+    // an unfiltered frame (e.g. showing a just-revoked member) while waiting for the debounced
+    // searchControl/statusToggle subscription to catch up.
+    this.dataSource().filter = peopleFilter(this.searchControl.value, this.statusToggle.value);
     this.firstLoaded.set(true);
   }
 
@@ -261,16 +308,26 @@ export class MembersComponent {
   }
 
   async reinvite(user: OrganizationUserView, organization: Organization) {
-    const result = await this.memberActionsService.reinviteUser(organization, user.id);
+    const result = await firstValueFrom(
+      this.memberActionsService.reinviteUser(organization, user.id),
+    );
     await this.handleMemberActionResult(result, "hasBeenReinvited", user);
   }
 
-  async confirm(user: OrganizationUserView, organization: Organization) {
-    const confirmUserSideEffect = () => {
-      user.status = this.userStatusType.Confirmed;
-      this.dataSource().replaceUser(user);
-    };
+  async sendInvite(user: OrganizationUserView, organization: Organization) {
+    if (await this.seatLimitBlocks(organization)) {
+      return;
+    }
 
+    const sideEffect = async () => await this.load(organization);
+    const result = await firstValueFrom(
+      this.memberActionsService.sendInvite(organization, user.id),
+    );
+    await this.handleMemberActionResult(result, "hasBeenInvited", user, sideEffect);
+  }
+
+  async confirm(user: OrganizationUserView, organization: Organization) {
+    const sideEffect = async () => await this.load(organization);
     const publicKeyResult = await this.memberActionsService.getPublicKeyForConfirm(user);
 
     if (publicKeyResult == null) {
@@ -279,7 +336,7 @@ export class MembersComponent {
     }
 
     const result = await this.memberActionsService.confirmUser(user, publicKeyResult, organization);
-    await this.handleMemberActionResult(result, "hasBeenConfirmed", user, confirmUserSideEffect);
+    await this.handleMemberActionResult(result, "hasBeenConfirmed", user, sideEffect);
   }
 
   async revoke(user: OrganizationUserView, organization: Organization) {
@@ -295,6 +352,10 @@ export class MembersComponent {
   }
 
   async restore(user: OrganizationUserView, organization: Organization) {
+    if (await this.seatLimitBlocks(organization, "restore")) {
+      return;
+    }
+
     const result = await this.memberActionsService.restoreUser(organization, user.id);
     const sideEffect = async () => await this.load(organization);
     await this.handleMemberActionResult(result, "restoredUserId", user, sideEffect);
@@ -304,13 +365,11 @@ export class MembersComponent {
     orgUser: OrganizationUserView,
     organization: Organization,
     orgResetPasswordPolicyEnabled: boolean,
-    adminResetTwoFactorEnabled: boolean,
   ): boolean {
     return this.memberActionsService.allowResetPassword(
       orgUser,
       organization,
       orgResetPasswordPolicyEnabled,
-      adminResetTwoFactorEnabled,
     );
   }
 
@@ -351,7 +410,7 @@ export class MembersComponent {
   async edit(
     user: OrganizationUserView,
     organization: Organization,
-    initialTab: MemberDialogTab = MemberDialogTab.Role,
+    initialTab: MemberDialogTab = MemberDialogTab.Details,
   ) {
     const billingMetadata = await firstValueFrom(this.billingMetadata$);
 
@@ -388,23 +447,27 @@ export class MembersComponent {
   }
 
   async bulkRevokeOrRestore(isRevoking: boolean, organization: Organization) {
+    if (!isRevoking && (await this.seatLimitBlocks(organization, "restore"))) {
+      return;
+    }
+
     const users = this.dataSource().getCheckedUsersWithLimit(MaxCheckedCount);
     await this.memberDialogManager.openBulkRestoreRevokeDialog(organization, users, isRevoking);
     await this.load(organization);
   }
 
-  async bulkReinvite(organization: Organization) {
-    let users: OrganizationUserView[];
-    if (this.dataSource().isIncreasedBulkLimitEnabled()) {
-      users = this.dataSource().getCheckedUsersInVisibleOrder();
-    } else {
-      users = this.dataSource().getCheckedUsers();
-    }
+  async bulkSendInvite(organization: Organization) {
+    const users = this.dataSource().isIncreasedBulkLimitEnabled()
+      ? this.dataSource().getCheckedUsersInVisibleOrder()
+      : this.dataSource().getCheckedUsers();
 
-    const allInvitedUsers = users.filter((u) => u.status === OrganizationUserStatusType.Invited);
-    const invitedCount = allInvitedUsers.length;
+    const stagedUsers = this.dataSource().limitAndUncheckExcess(
+      users.filter((u) => u.canSendInvite),
+      MaxCheckedCount,
+    );
+    const invitedUsers = users.filter((u) => u.canReinvite);
 
-    if (invitedCount <= 0) {
+    if (stagedUsers.length === 0 && invitedUsers.length === 0) {
       this.toastService.showToast({
         variant: "error",
         title: this.i18nService.t("errorOccurred"),
@@ -413,31 +476,91 @@ export class MembersComponent {
       return;
     }
 
-    const result = await this.memberActionsService.bulkReinvite(organization, allInvitedUsers);
+    // Only the staged half consumes seats; a pure resend must not be blocked by the seat limit.
+    if (stagedUsers.length > 0 && (await this.seatLimitBlocks(organization))) {
+      return;
+    }
+
+    const invited = await this.sendStagedInvites(organization, stagedUsers);
+    const reinvited = await this.resendInvites(organization, invitedUsers);
+    const sentCount = invited.length + reinvited.length;
+
+    if (sentCount > 0) {
+      this.toastService.showToast({
+        variant: "success",
+        message:
+          sentCount === 1
+            ? this.i18nService.t("reinviteSuccessToast")
+            : this.i18nService.t("bulkReinviteSentToast", sentCount.toString()),
+      });
+    }
+
+    this.dataSource().uncheckAllUsers();
+    await this.load(organization);
+  }
+
+  /**
+   * Prompts to upgrade when the organization has no seat available and its plan cannot autoscale.
+   * Gates every action that moves a member into a seat-occupying status: inviting a staged member,
+   * and restoring a revoked one.
+   */
+  private async seatLimitBlocks(
+    organization: Organization,
+    action: SeatLimitAction = "invite",
+  ): Promise<boolean> {
+    const billingMetadata = await firstValueFrom(this.billingMetadata$);
+    const seatLimitResult = this.billingConstraint.checkSeatLimit(organization, billingMetadata);
+    return await this.billingConstraint.seatLimitReached(seatLimitResult, organization, action);
+  }
+
+  /**
+   * Promotes staged members to invited.
+   *
+   * @returns The responses for the members that were successfully invited.
+   */
+  private async sendStagedInvites(
+    organization: Organization,
+    stagedUsers: OrganizationUserView[],
+  ): Promise<OrganizationUserBulkResult[]> {
+    if (stagedUsers.length === 0) {
+      return [];
+    }
+
+    const result = await firstValueFrom(
+      this.memberActionsService.bulkSendInvite(
+        organization,
+        stagedUsers.map((u) => u.id),
+      ),
+    );
+
+    if (result.failed.length > 0) {
+      this.toastService.showToast({
+        variant: "error",
+        title: this.i18nService.t("errorOccurred"),
+        message: [...new Set(result.failed.map((failure) => failure.error))],
+      });
+    }
+
+    return result.successful;
+  }
+
+  private async resendInvites(
+    organization: Organization,
+    invitedUsers: OrganizationUserView[],
+  ): Promise<OrganizationUserBulkResult[]> {
+    if (invitedUsers.length === 0) {
+      return [];
+    }
+
+    const result = await firstValueFrom(
+      this.memberActionsService.bulkReinvite(organization, invitedUsers),
+    );
 
     if (result.successful.length === 0) {
       this.validationService.showError(result.failed);
     }
 
-    if (this.dataSource().isIncreasedBulkLimitEnabled()) {
-      this.toastService.showToast({
-        variant: "success",
-        message:
-          invitedCount === 1
-            ? this.i18nService.t("reinviteSuccessToast")
-            : this.i18nService.t("bulkReinviteSentToast", invitedCount.toString()),
-      });
-    } else {
-      // In self-hosted environments, show legacy dialog
-      await this.memberDialogManager.openBulkStatusDialog(
-        users,
-        allInvitedUsers,
-        Promise.resolve(result.successful),
-        this.i18nService.t("bulkReinviteMessage"),
-      );
-    }
-
-    this.dataSource().uncheckAllUsers();
+    return result.successful;
   }
 
   async bulkConfirm(organization: Organization) {
@@ -449,6 +572,14 @@ export class MembersComponent {
   async bulkEnableSM(organization: Organization) {
     const users = this.dataSource().getCheckedUsersWithLimit(MaxCheckedCount);
     await this.memberDialogManager.openBulkEnableSecretsManagerDialog(organization, users);
+
+    this.dataSource().uncheckAllUsers();
+    await this.load(organization);
+  }
+
+  async bulkActivatePrivilegedControls(organization: Organization) {
+    const users = this.dataSource().getCheckedUsersWithLimit(MaxCheckedCount);
+    await this.memberDialogManager.openBulkActivatePrivilegedControlsDialog(organization, users);
 
     this.dataSource().uncheckAllUsers();
     await this.load(organization);
@@ -528,14 +659,26 @@ export class MembersComponent {
       OrganizationUserStatusType.Revoked,
     ];
 
+    const invitedCount = members.filter((m) => m.canReinvite).length;
+    const hasStagedMembers = members.some((m) => m.canSendInvite);
+
+    // A selection containing staged members is a first invitation; a purely invited
+    // selection keeps the existing resend wording.
+    let bulkSendInviteLabel = "sendInvites";
+    if (!hasStagedMembers) {
+      bulkSendInviteLabel = invitedCount === 1 ? "resendInvitation" : "reinviteSelected";
+    }
+
     const result = {
-      showBulkConfirmUsers: members.every((m) => m.status == OrganizationUserStatusType.Accepted),
-      showBulkReinviteUsers: members.every((m) => m.status == OrganizationUserStatusType.Invited),
-      showBulkRestoreUsers: members.every((m) => m.status == OrganizationUserStatusType.Revoked),
-      showBulkRevokeUsers: members.every((m) => m.status != OrganizationUserStatusType.Revoked),
-      showBulkRemoveUsers: members.every((m) => !m.managedByOrganization),
+      showBulkConfirmUsers: members.every((m) => m.canConfirm),
+      showBulkSendInvite:
+        members.length > 0 && members.every((m) => m.canSendInvite || m.canReinvite),
+      bulkSendInviteLabel,
+      showBulkRestoreUsers: members.every((m) => m.canRestore),
+      showBulkRevokeUsers: members.every((m) => m.canRevoke),
+      showBulkRemoveUsers: members.every((m) => m.canRemove),
       showBulkDeleteUsers: members.every(
-        (m) => m.managedByOrganization && validStatuses.includes(m.status),
+        (m) => m.claimedByOrganization && validStatuses.includes(m.status),
       ),
     };
 

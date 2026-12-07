@@ -1,124 +1,110 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom } from "rxjs";
-
 import {
   DefaultRegistrationFinishService,
-  PasswordInputResult,
   RegistrationFinishService,
-} from "@bitwarden/auth/angular";
-import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
-import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
-import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-api.service";
-import { RegisterFinishRequest } from "@bitwarden/common/auth/models/request/registration/register-finish.request";
-import { OrganizationInviteService } from "@bitwarden/common/auth/services/organization-invite/organization-invite.service";
-import { EncString } from "@bitwarden/common/key-management/crypto/models/enc-string";
-import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { UserKey } from "@bitwarden/common/types/key";
-import { KeyService } from "@bitwarden/key-management";
+} from "@bitwarden/angular/auth/registration";
+import {
+  OrganizationInviteService,
+  OrgInviteKind,
+} from "@bitwarden/common/auth/organization-invite";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import {
+  OrganizationId as SdkOrganizationId,
+  UserMasterPasswordRegistrationRequest,
+} from "@bitwarden/sdk-internal";
 
 export class WebRegistrationFinishService
   extends DefaultRegistrationFinishService
   implements RegistrationFinishService
 {
   constructor(
-    protected keyService: KeyService,
-    protected accountApiService: AccountApiService,
-    protected masterPasswordService: MasterPasswordServiceAbstraction,
+    protected sdkService: SdkService,
     private organizationInviteService: OrganizationInviteService,
-    private policyApiService: PolicyApiServiceAbstraction,
-    private logService: LogService,
-    private policyService: PolicyService,
   ) {
-    super(keyService, accountApiService, masterPasswordService);
+    super(sdkService);
   }
 
-  override async getOrgNameFromOrgInvite(): Promise<string | null> {
-    const orgInvite = await this.organizationInviteService.getOrganizationInvite();
-    if (orgInvite == null) {
-      return null;
-    }
-
-    return orgInvite.organizationName;
-  }
-
-  override async getMasterPasswordPolicyOptsFromOrgInvite(): Promise<MasterPasswordPolicyOptions | null> {
-    // If there's a deep linked org invite, use it to get the password policies
-    const orgInvite = await this.organizationInviteService.getOrganizationInvite();
-
-    if (orgInvite == null) {
-      return null;
-    }
-
-    let policies: Policy[] | null = null;
-    try {
-      policies = await this.policyApiService.getPoliciesByToken(
-        orgInvite.organizationId,
-        orgInvite.token,
-        orgInvite.email,
-        orgInvite.organizationUserId,
-      );
-    } catch (e) {
-      this.logService.error(e);
-    }
-
-    if (policies == null) {
-      return null;
-    }
-
-    const masterPasswordPolicyOpts: MasterPasswordPolicyOptions = await firstValueFrom(
-      this.policyService.masterPasswordPolicyOptions$(null, policies),
-    );
-
-    return masterPasswordPolicyOpts;
-  }
-
-  // Note: the org invite token and email verification are mutually exclusive. Only one will be present.
-  override async buildRegisterRequest(
-    newUserKey: UserKey,
+  override async buildSdkRegisterRequest(
     email: string,
-    passwordInputResult: PasswordInputResult,
-    userAsymmetricKeys: [string, EncString],
+    salt: string,
+    masterPassword: string,
+    masterPasswordHint?: string,
     emailVerificationToken?: string,
     orgSponsoredFreeFamilyPlanToken?: string,
     acceptEmergencyAccessInviteToken?: string,
     emergencyAccessId?: string,
     providerInviteToken?: string,
     providerUserId?: string,
-  ): Promise<RegisterFinishRequest> {
-    const registerRequest = await super.buildRegisterRequest(
-      newUserKey,
+    salesAssistedToken?: string,
+  ): Promise<UserMasterPasswordRegistrationRequest> {
+    const registerRequest = await super.buildSdkRegisterRequest(
       email,
-      passwordInputResult,
-      userAsymmetricKeys,
+      salt,
+      masterPassword,
+      masterPasswordHint,
       emailVerificationToken,
     );
 
     // web specific logic
-    // Org invites are deep linked. Non-existent accounts are redirected to the register page.
-    // Org user id and token are included here only for validation and two factor purposes.
-    const orgInvite = await this.organizationInviteService.getOrganizationInvite();
-    if (orgInvite != null) {
-      registerRequest.organizationUserId = orgInvite.organizationUserId;
-      registerRequest.orgInviteToken = orgInvite.token;
+
+    // Sales-assisted invites are deep-linked to trial initiation.
+    // It does not grant an org, family, emergency-access, or provider relationship; it
+    // authorizes registration on instances where open self-registration is disabled.
+    // No linking/validation needed here, only forward the token.
+    if (salesAssistedToken) {
+      registerRequest.sales_assisted_token = salesAssistedToken;
     }
-    // Invite is accepted after login (on deep link redirect).
+
+    // Org invites are deep linked. Non-existent accounts are redirected to the register page.
+    // Direct invites: per-user invite credentials are included for validation and
+    // two-factor purposes.
+    // Open invites: the invite link reference is included so the server can identify the
+    // invite link and apply any invite-link–gated behaviors during registration. The open
+    // invite itself is accepted via a separate flow after login.
+    const orgInvite = await this.organizationInviteService.getOrganizationInvite();
+    if (orgInvite?.kind === OrgInviteKind.Direct) {
+      registerRequest.organization_user_id = this.toOptionalSdkOrganizationId(
+        orgInvite.organizationUserId,
+      );
+      registerRequest.org_invite_token = orgInvite.token;
+    } else if (orgInvite?.kind === OrgInviteKind.Open) {
+      registerRequest.open_org_invite = {
+        organization_id: asUuid<SdkOrganizationId>(orgInvite.organizationId),
+        code: orgInvite.inviteLinkCode,
+      };
+    }
 
     if (orgSponsoredFreeFamilyPlanToken) {
-      registerRequest.orgSponsoredFreeFamilyPlanToken = orgSponsoredFreeFamilyPlanToken;
+      registerRequest.org_sponsored_free_family_plan_token = orgSponsoredFreeFamilyPlanToken;
     }
 
     if (acceptEmergencyAccessInviteToken && emergencyAccessId) {
-      registerRequest.acceptEmergencyAccessInviteToken = acceptEmergencyAccessInviteToken;
-      registerRequest.acceptEmergencyAccessId = emergencyAccessId;
+      registerRequest.accept_emergency_access_invite_token = acceptEmergencyAccessInviteToken;
+      registerRequest.accept_emergency_access_id = super.toOptionalSdkUserId(emergencyAccessId);
     }
 
     if (providerInviteToken && providerUserId) {
-      registerRequest.providerInviteToken = providerInviteToken;
-      registerRequest.providerUserId = providerUserId;
+      registerRequest.provider_invite_token = providerInviteToken;
+      registerRequest.provider_user_id = super.toOptionalSdkUserId(providerUserId);
+    }
+
+    // Alternative invite/acceptance tokens (org invite, org-sponsored
+    // family plan, emergency access, provider, sales-assisted) are mutually exclusive with
+    // emailVerificationToken — presence of any one of them proves email ownership
+    // via the server-issued invite link, so the standalone email verification
+    // token is not required and would not be present.
+    if (
+      emailVerificationToken &&
+      (registerRequest.org_invite_token ||
+        registerRequest.org_sponsored_free_family_plan_token ||
+        registerRequest.accept_emergency_access_invite_token ||
+        registerRequest.provider_invite_token ||
+        registerRequest.sales_assisted_token)
+    ) {
+      throw new Error(
+        `emailVerificationToken and alternative invite token simultaneously detected. Could not finish registration.`,
+      );
     }
 
     return registerRequest;

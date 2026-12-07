@@ -20,8 +20,10 @@ import { BehaviorSubject, firstValueFrom, Subject, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { isDesktopAppUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
+import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType, SecureNoteType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
@@ -162,7 +164,11 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   protected updatedCipherView: CipherView | null;
 
   get website(): string | null {
-    return this.updatedCipherView?.login?.uris?.[0]?.uri ?? null;
+    // Skip desktop app URIs, as they aren't websites
+    return (
+      this.updatedCipherView?.login?.uris?.find((loginUri) => !isDesktopAppUri(loginUri.uri))
+        ?.uri ?? null
+    );
   }
 
   protected loading: boolean = true;
@@ -335,6 +341,12 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       !cachedCipher.id &&
       this.updatedCipherView.type === cachedCipher.type;
 
+    if (isEditingExistingCipher) {
+      // Attachment changes happen outside the form and bump the revision date, so keep the fresh values
+      cachedCipher.revisionDate = this.updatedCipherView.revisionDate;
+      cachedCipher.attachments = this.updatedCipherView.attachments;
+    }
+
     if (isEditingExistingCipher || isCreatingNewCipher) {
       this.updatedCipherView = cachedCipher;
     }
@@ -370,6 +382,14 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   }
 
   submit = async () => {
+    if (!this.config.organizationDataOwnershipDisabled && this.config.organizations.length === 0) {
+      this.toastService.showToast({
+        variant: "error",
+        message: this.i18nService.t("cannotSaveItemNoConfirmedOrgs"),
+      });
+      return;
+    }
+
     let successToast: string = "editedItem";
     if (this.cipherForm.invalid) {
       this.cipherForm.markAllAsTouched();
@@ -408,10 +428,19 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       successToast = "itemRestored";
     }
 
-    const savedCipher = await this.addEditFormService.saveCipher(
-      this.updatedCipherView,
-      this.config,
-    );
+    let savedCipher: CipherView;
+    try {
+      savedCipher = await this.addEditFormService.saveCipher(this.updatedCipherView, this.config);
+    } catch (e) {
+      if (e instanceof RestrictedCipherWriteError) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("restrictedItemChangeRefused"),
+        });
+        return;
+      }
+      throw e;
+    }
 
     // Clear the cache after successful save
     this.cipherFormCacheService.clearCache();

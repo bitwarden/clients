@@ -1,11 +1,11 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, inject } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { firstValueFrom, Observable, switchMap, of, map } from "rxjs";
+import { firstValueFrom, Observable, switchMap, of } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
@@ -31,6 +31,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { ViewPasswordHistoryService } from "@bitwarden/common/vault/abstractions/view-password-history.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -38,15 +39,20 @@ import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cip
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import {
+  RestrictedCipherAction,
+  RestrictedCipherPolicy,
+} from "@bitwarden/common/vault/utils/restricted-cipher-policy";
+import {
   AsyncActionsModule,
-  BadgeModule,
   ButtonModule,
   CalloutModule,
+  ChipActionComponent,
   DialogService,
   IconButtonModule,
   SearchModule,
   ToastService,
 } from "@bitwarden/components";
+import { ShareButtonComponent } from "@bitwarden/tools-share";
 import {
   ArchiveCipherUtilitiesService,
   CipherViewComponent,
@@ -105,7 +111,8 @@ type LoadAction =
     AsyncActionsModule,
     PopOutComponent,
     CalloutModule,
-    BadgeModule,
+    ChipActionComponent,
+    ShareButtonComponent,
   ],
   providers: [
     { provide: ViewPasswordHistoryService, useClass: BrowserViewPasswordHistoryService },
@@ -113,10 +120,17 @@ type LoadAction =
   ],
 })
 export class ViewComponent {
+  private readonly configService = inject(ConfigService);
+
   private activeUserId: UserId;
 
   headerText: string;
+  /** The shown view: the revealed view of a restricted cipher while one exists, else the stored one. */
   cipher: CipherView;
+  /** The stored copy, which stays restricted while {@link cipher} is its revealed view. */
+  private storedCipher: CipherView;
+  protected readonly RestrictedCipherAction = RestrictedCipherAction;
+  private readonly revealedCipherService = inject(RevealedCipherService);
   organization$: Observable<Organization>;
   canDeleteCipher$: Observable<boolean>;
   collections$: Observable<CollectionView[]>;
@@ -124,12 +138,11 @@ export class ViewComponent {
   senderTabId?: number;
   routeAfterDeletion?: ROUTES_AFTER_EDIT_DELETION;
 
-  //feature flag
-  private readonly pm30521FeatureFlag = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.PM30521_AutofillButtonViewLoginScreen),
-  );
-
   private readonly autofillAllowed = toSignal(this.vaultPopupAutofillService.autofillAllowed$);
+  private readonly pm32009NewItemTypesEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM32009NewItemTypes),
+    { initialValue: false },
+  );
   private uriMatchStrategy$ = this.domainSettingsService.resolvedDefaultUriMatchStrategy$;
   protected showFooter$: Observable<boolean>;
   protected userCanArchive$ = this.accountService.activeAccount$
@@ -153,7 +166,6 @@ export class ViewComponent {
     private archiveService: CipherArchiveService,
     private archiveCipherUtilsService: ArchiveCipherUtilitiesService,
     private domainSettingsService: DomainSettingsService,
-    private configService: ConfigService,
     private afterDeletionNavigationService: VaultPopupAfterDeletionNavigationService,
   ) {
     this.subscribeToParams();
@@ -173,7 +185,10 @@ export class ViewComponent {
             this.accountService.activeAccount$.pipe(getUserId),
           );
 
-          const cipher = await this.getCipherData(params.cipherId, this.activeUserId);
+          const stored = await this.getCipherData(params.cipherId, this.activeUserId);
+          const cipher = await firstValueFrom(
+            this.revealedCipherService.displayView$(this.activeUserId, stored),
+          );
           this.headerText = this.setHeader(cipher.type);
 
           // Handling the load action needs to take place before setting `this.cipher`,
@@ -196,25 +211,32 @@ export class ViewComponent {
             }
           }
 
-          return cipher;
-        }),
-        filterOutNullish(),
-        switchMap(async (cipher) => {
-          this.cipher = cipher;
-
-          this.canDeleteCipher$ = this.cipherAuthorizationService.canDeleteCipher$(cipher);
-
-          this.showFooter$ = of(
-            cipher &&
-              (!cipher.isDeleted ||
-                (cipher.isDeleted && (cipher.permissions.restore || cipher.permissions.delete))),
-          );
-
           await this.eventCollectionService.collect(
             EventType.Cipher_ClientViewed,
             cipher.id,
             false,
             cipher.organizationId,
+          );
+
+          return stored;
+        }),
+        filterOutNullish(),
+        // Swaps the revealed view in and out in place as a lease on a restricted cipher starts or ends.
+        switchMap((stored) => {
+          this.storedCipher = stored;
+          return this.revealedCipherService.displayView$(this.activeUserId, stored);
+        }),
+        switchMap(async (cipher) => {
+          this.cipher = cipher;
+
+          this.canDeleteCipher$ = this.cipherAuthorizationService.canDeleteCipher$(
+            this.storedCipher,
+          );
+
+          this.showFooter$ = of(
+            cipher &&
+              (!cipher.isDeleted ||
+                (cipher.isDeleted && (cipher.permissions.restore || cipher.permissions.delete))),
           );
         }),
         takeUntilDestroyed(),
@@ -223,11 +245,14 @@ export class ViewComponent {
   }
 
   setHeader(type: CipherType) {
+    const newItemTypesEnabled = this.pm32009NewItemTypesEnabled();
     const translation = {
-      [CipherType.Login]: "viewItemHeaderLogin",
-      [CipherType.Card]: "viewItemHeaderCard",
-      [CipherType.Identity]: "viewItemHeaderIdentity",
-      [CipherType.SecureNote]: "viewItemHeaderNote",
+      [CipherType.Login]: "viewItemHeaderLoginSentenceCase",
+      [CipherType.Card]: "viewItemHeaderCardSentenceCase",
+      [CipherType.Identity]: "viewItemHeaderIdentitySentenceCase",
+      [CipherType.SecureNote]: newItemTypesEnabled
+        ? "viewItemHeaderSecureNote"
+        : "viewItemHeaderNoteSentenceCase",
       [CipherType.SshKey]: "viewItemHeaderSshKey",
       [CipherType.BankAccount]: "viewItemHeaderBankAccount",
       [CipherType.DriversLicense]: "viewItemHeaderLicense",
@@ -237,12 +262,30 @@ export class ViewComponent {
   }
 
   async getCipherData(id: string, userId: UserId) {
-    return await firstValueFrom(
-      this.cipherService.cipherViews$(userId).pipe(
-        filterOutNullish(),
-        map((ciphers) => ciphers.find((c) => c.id === id)),
-      ),
+    const [cipher] = await this.cipherService.getAllDecryptedForIdsIncludingRestricted(userId, [
+      id,
+    ]);
+    return cipher;
+  }
+
+  /** Edit shows disabled while the restricted-cipher rule blocks it. */
+  protected canEdit(): boolean {
+    return this.allows(RestrictedCipherAction.Edit);
+  }
+
+  protected canRestore(): boolean {
+    return (
+      this.cipher.isDeleted &&
+      this.cipher.permissions.restore &&
+      this.allows(RestrictedCipherAction.Restore)
     );
+  }
+
+  /** False when the restricted-cipher rule blocks the action. */
+  protected allows(action: RestrictedCipherAction): boolean {
+    const stored = this.storedCipher ?? this.cipher;
+    const revealedView = this.cipher === stored ? undefined : this.cipher;
+    return RestrictedCipherPolicy.allows(stored, action, revealedView);
   }
 
   async editCipher() {
@@ -338,30 +381,23 @@ export class ViewComponent {
   }
 
   showAutofillButton(): boolean {
-    //feature flag
-    if (!this.pm30521FeatureFlag()) {
-      return false;
-    }
-
     if (!this.autofillAllowed()) {
       return false;
     }
 
     const validAutofillType = (
-      [CipherType.Login, CipherType.Card, CipherType.Identity] as CipherType[]
+      [CipherType.Login, CipherType.Card, CipherType.Identity, CipherType.SshKey] as CipherType[]
     ).includes(CipherViewLikeUtils.getType(this.cipher));
 
-    return validAutofillType && !(this.cipher.isArchived || this.cipher.isDeleted);
+    // A restricted cipher without a revealed view has nothing to fill.
+    return (
+      validAutofillType &&
+      !RestrictedCipherPolicy.isRestricted(this.cipher) &&
+      !(this.cipher.isArchived || this.cipher.isDeleted)
+    );
   }
 
   async doAutofill() {
-    //feature flag
-    if (
-      !(await this.configService.getFeatureFlag(FeatureFlag.PM30521_AutofillButtonViewLoginScreen))
-    ) {
-      return;
-    }
-
     //for non login types that are still auto-fillable
     if (CipherViewLikeUtils.getType(this.cipher) !== CipherType.Login) {
       await this.vaultPopupAutofillService.doAutofill(this.cipher, true, true);
@@ -390,7 +426,10 @@ export class ViewComponent {
       data: {
         currentUrl: currentTab?.url || "",
         savedUris: this.cipher.login?.uris?.filter((u) => u.uri) ?? [],
-        viewOnly: !this.cipher.edit,
+        // Adding the URL saves the cipher outside the edit form, which a restricted cipher refuses.
+        viewOnly:
+          !this.cipher.edit ||
+          RestrictedCipherPolicy.isRestricted(this.storedCipher ?? this.cipher),
       },
     });
 

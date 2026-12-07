@@ -19,12 +19,16 @@ import {
   ButtonModule,
   DialogService,
   IconButtonModule,
+  IconComponent,
   ItemModule,
   SectionComponent,
   SectionHeaderComponent,
   ToastService,
+  TooltipDirective,
   TypographyModule,
 } from "@bitwarden/components";
+
+import { getSendItemIcon } from "../send-item-icon";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -40,6 +44,8 @@ import {
     JslibModule,
     SectionHeaderComponent,
     RouterLink,
+    IconComponent,
+    TooltipDirective,
   ],
   selector: "app-send-list-items-container",
   templateUrl: "send-list-items-container.component.html",
@@ -47,6 +53,7 @@ import {
 export class SendListItemsContainerComponent {
   sendType = SendType;
   authType = AuthType;
+  itemIcon = getSendItemIcon;
   /**
    * The list of sends to display.
    */

@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   EventEmitter,
   inject,
   Input,
@@ -31,13 +30,21 @@ import {
   DialogService,
   MenuModule,
   SimpleDialogOptions,
+  IconModule,
+  BitwardenIcon,
 } from "@bitwarden/components";
-import { NewCipherMenuComponent, All, RoutedVaultFilterModel } from "@bitwarden/vault";
+import {
+  NewCipherMenuComponent,
+  All,
+  RoutedVaultFilterModel,
+  Vfo1I18nPipe,
+  Vfo1TerminologyService,
+  Vfo1IconPipe,
+} from "@bitwarden/vault";
 
 import { CollectionDialogTabType } from "../../../admin-console/organizations/shared/components/collection-dialog";
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
-import { CoachmarkComponent, CoachmarkService } from "../../components/coachmark";
 import { PipesModule } from "../pipes/pipes.module";
 
 @Component({
@@ -52,22 +59,19 @@ import { PipesModule } from "../pipes/pipes.module";
     PipesModule,
     JslibModule,
     NewCipherMenuComponent,
-    CoachmarkComponent,
+    IconModule,
+    Vfo1I18nPipe,
+    Vfo1IconPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultHeaderComponent {
+  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
+
   protected readonly Unassigned = Unassigned;
   protected readonly All = All;
   protected readonly CollectionDialogTabType = CollectionDialogTabType;
   protected readonly CipherType = CipherType;
-
-  protected readonly coachmarkService = inject(CoachmarkService);
-
-  /** Computed signal for add item coachmark open state */
-  protected readonly addItemCoachmarkOpen = computed(
-    () => this.coachmarkService.activeStepId() === "addItem",
-  );
 
   /**
    * Boolean to determine the loading state of the header.
@@ -154,6 +158,23 @@ export class VaultHeaderComponent {
     return this.organizations?.find((org) => org.id === organizationId);
   }
 
+  /**
+   * Query params for the organization breadcrumb. Mirrors the param-swap logic
+   * in {@link RoutedVaultFilterService.createRoute}: with the VFO1 flag enabled
+   * the organization is stored as `vaultId`, otherwise as `organizationId`. The
+   * opposite key is nulled so `queryParamsHandling="merge"` cannot leave a stale
+   * param behind.
+   */
+  protected get organizationBreadcrumbQueryParams() {
+    const organizationId = this.activeOrganizationId ?? null;
+    return {
+      ...(this.vfo1TerminologyService.enabled()
+        ? { vaultId: organizationId, organizationId: null }
+        : { organizationId, vaultId: null }),
+      collectionId: this.All,
+    };
+  }
+
   protected get showBreadcrumbs() {
     return this.filter?.collectionId !== undefined && this.filter.collectionId !== All;
   }
@@ -181,7 +202,7 @@ export class VaultHeaderComponent {
 
     const activeOrganization = this.activeOrganization;
     if (activeOrganization) {
-      return `${activeOrganization.name} ${this.i18nService.t("vault").toLowerCase()}`;
+      return this.i18nService.t("orgNameVault", activeOrganization.name);
     }
 
     return this.i18nService.t("allVaults");
@@ -189,7 +210,7 @@ export class VaultHeaderComponent {
 
   protected get icon() {
     if (!this.filter?.collectionId || this.filter.collectionId === All) {
-      return "";
+      return "" as BitwardenIcon;
     }
     return this.collection?.node.type === CollectionTypes.DefaultUserCollection
       ? "bwi-user"
@@ -248,7 +269,17 @@ export class VaultHeaderComponent {
   }
 
   get canCreateCipher(): boolean {
-    return !this.activeOrganization?.isProviderUser || this.activeOrganization?.isMember;
+    const activeOrganization = this.activeOrganization;
+    if (activeOrganization && !activeOrganization.enabled) {
+      return false;
+    }
+    return !activeOrganization?.isProviderUser || activeOrganization?.isMember;
+  }
+
+  /** Whether the "New" button should be disabled because the active organization is suspended. */
+  get isOrganizationSuspended(): boolean {
+    const activeOrganization = this.activeOrganization;
+    return !!activeOrganization && !activeOrganization.enabled;
   }
 
   deleteCollection() {
@@ -294,10 +325,14 @@ export class VaultHeaderComponent {
     const orgUpgradeSimpleDialogOpts: SimpleDialogOptions = {
       title: this.i18nService.t("upgradeOrganization"),
       content: this.i18nService.t(
-        organization.canEditSubscription
-          ? "freeOrgMaxCollectionReachedManageBilling"
-          : "freeOrgMaxCollectionReachedNoManageBilling",
-        organization.maxCollections,
+        this.vfo1TerminologyService.enabled()
+          ? organization.canEditSubscription
+            ? "freeOrgMaxSharedFolderReachedManageBilling"
+            : "freeOrgMaxSharedFolderReachedNoManageBilling"
+          : organization.canEditSubscription
+            ? "freeOrgMaxCollectionReachedManageBilling"
+            : "freeOrgMaxCollectionReachedNoManageBilling",
+        organization.maxCollections ?? undefined,
       ),
       type: "primary",
     };

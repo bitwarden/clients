@@ -4,22 +4,16 @@ import { filter, firstValueFrom, interval, of, switchMap, takeWhile, timeout } f
 
 import { ScrollOptions } from "./abstractions/browser-popup-utils.abstractions";
 import { BrowserApi } from "./browser-api";
+import {
+  POPUP_WIDTH_STORAGE_KEY,
+  PopupWidthOption,
+  PopupWidthOptions,
+  isPopupLocation,
+  parsePopupWidthOption,
+} from "./popup-view";
 
-/**
- *
- * Value represents width in pixels
- */
-export const PopupWidthOptions = Object.freeze({
-  default: 480,
-  wide: 600,
-  narrow: 380,
-});
-
-type PopupWidthOptions = typeof PopupWidthOptions;
-export type PopupWidthOption = keyof PopupWidthOptions;
-
-/** localStorage key used to cache the user's configured popup width. */
-export const POPUP_WIDTH_STORAGE_KEY = "bw-popup-width";
+export { POPUP_WIDTH_STORAGE_KEY, PopupWidthOptions };
+export type { PopupWidthOption };
 
 export default class BrowserPopupUtils {
   /**
@@ -81,10 +75,7 @@ export default class BrowserPopupUtils {
    * @param win - The passed window object.
    */
   static inPopup(win: Window): boolean {
-    return (
-      win.location.href.indexOf("uilocation=") === -1 ||
-      win.location.href.indexOf("uilocation=popup") > -1
-    );
+    return isPopupLocation(win.location.href);
   }
 
   /**
@@ -135,6 +126,7 @@ export default class BrowserPopupUtils {
 
   /**
    * Opens a popout window of any extension page. If the popout window is already open, it will be focused.
+   * Firefox uses native window placement unless coordinates are supplied in `windowOptions`.
    *
    * @param extensionUrlPath - A relative path to the extension page. Example: "popup/index.html#/tabs/vault"
    * @param options - Options for the popout window that overrides the default options.
@@ -167,7 +159,11 @@ export default class BrowserPopupUtils {
     // It is acceptable that this heuristic may fire for X11 sessions.
     const operatingSystemIsLinux = (await BrowserApi.getPlatformInfo()).os === "linux";
     const coordsMaybeNotPrecise = senderWindow.left === 0 && senderWindow.top === 0;
-    const canPositionWindow = !(operatingSystemIsLinux && coordsMaybeNotPrecise);
+    // Firefox can place popouts off-screen on displays with different scaling when given
+    // explicit coordinates. Omit both coordinates to use native window placement.
+    // See https://github.com/bitwarden/clients/issues/10049.
+    const canPositionWindow =
+      !BrowserApi.isFirefox && !(operatingSystemIsLinux && coordsMaybeNotPrecise);
     const positionOptions = canPositionWindow
       ? {
           left: senderWindow.left + senderWindow.width - popupWidth - offsetRight,
@@ -238,16 +234,35 @@ export default class BrowserPopupUtils {
   }
 
   /**
-   * Waits for all browser action popups to close, polling up to the specified timeout.
-   * Used before extension reload to prevent zombie popups with invalidated contexts.
+   * Closes the current popup or popout window from inside that window.
+   *
+   * @param win - The passed window object.
+   */
+  static async closeCurrentPopupOrPopout(win: Window): Promise<void> {
+    if (BrowserPopupUtils.inPopup(win)) {
+      BrowserApi.closePopup(win);
+      return;
+    }
+
+    if (BrowserPopupUtils.inPopout(win)) {
+      const currentWindow = await BrowserApi.getWindow();
+      if (currentWindow?.id != null) {
+        await BrowserApi.removeWindow(currentWindow.id);
+      }
+    }
+  }
+
+  /**
+   * Waits for the toolbar popup and any popout windows to close, polling up to the specified
+   * timeout. Used before extension reload to prevent zombie views with invalidated contexts.
    *
    * @param timeoutMs - Maximum time to wait in milliseconds. Defaults to 1 second.
-   * @returns Promise that resolves when all popups are closed or timeout is reached.
+   * @returns Promise that resolves when all popup/popout views are closed or timeout is reached.
    */
   static async waitForAllPopupsClose(timeoutMs = 1000): Promise<void> {
     await firstValueFrom(
       interval(100).pipe(
-        switchMap(() => BrowserApi.isPopupOpen()),
+        switchMap(() => BrowserApi.isAnyPopupOrPopoutOpen()),
         takeWhile((isOpen) => isOpen, true),
         filter((isOpen) => !isOpen),
         timeout({
@@ -268,9 +283,9 @@ export default class BrowserPopupUtils {
   private static async getPopupWidth(): Promise<number> {
     // Popup context: localStorage is synchronously available
     if (typeof localStorage !== "undefined") {
-      const storedWidth = localStorage.getItem(POPUP_WIDTH_STORAGE_KEY);
-      if (storedWidth != null && storedWidth in PopupWidthOptions) {
-        return PopupWidthOptions[storedWidth as PopupWidthOption];
+      const option = parsePopupWidthOption(localStorage.getItem(POPUP_WIDTH_STORAGE_KEY));
+      if (option != null) {
+        return PopupWidthOptions[option];
       }
     }
 
@@ -289,8 +304,9 @@ export default class BrowserPopupUtils {
       ) {
         storedWidth = JSON.parse(storedWidth.value);
       }
-      if (storedWidth != null && storedWidth in PopupWidthOptions) {
-        return PopupWidthOptions[storedWidth as PopupWidthOption];
+      const option = parsePopupWidthOption(storedWidth);
+      if (option != null) {
+        return PopupWidthOptions[option];
       }
     } catch {
       // Ignore storage errors and fall through to the default

@@ -20,6 +20,7 @@ export class BrowserApi {
   static isChromeApi: boolean = !BrowserApi.isSafariApi && typeof chrome !== "undefined";
   static isFirefoxOnAndroid: boolean =
     navigator.userAgent.indexOf("Firefox/") !== -1 && navigator.userAgent.indexOf("Android") !== -1;
+  static isFirefox: boolean = navigator.userAgent.indexOf("Firefox/") !== -1;
 
   static get manifestVersion() {
     return chrome.runtime.getManifest().manifest_version;
@@ -221,8 +222,13 @@ export class BrowserApi {
     const device = BrowserPlatformUtilsService.getDevice(clientWindow);
 
     switch (device) {
+      // DuckDuckGoExtension implies the Windows (WebView2) build, since detection relies on
+      // userAgentData, which only Chromium exposes. That build uses the Chrome Web Store and
+      // Chromium's settings URIs. DuckDuckGoBrowser is deliberately absent: it spans both the
+      // Windows Chromium build and the WebKit-based macOS build, so it cannot be mapped here.
       case DeviceType.ChromeExtension:
       case DeviceType.ChromeBrowser:
+      case DeviceType.DuckDuckGoExtension:
         return BrowserClientVendors.Chrome;
       case DeviceType.OperaExtension:
       case DeviceType.OperaBrowser:
@@ -233,6 +239,9 @@ export class BrowserApi {
       case DeviceType.VivaldiExtension:
       case DeviceType.VivaldiBrowser:
         return BrowserClientVendors.Vivaldi;
+      case DeviceType.FirefoxExtension:
+      case DeviceType.FirefoxBrowser:
+        return BrowserClientVendors.Firefox;
       default:
         return BrowserClientVendors.Unknown;
     }
@@ -444,6 +453,30 @@ export class BrowserApi {
     }
   }
 
+  /** Whether the extension is told when a request is redirected. Safari does not tell it. */
+  static canObserveRedirects(): boolean {
+    return !BrowserApi.isSafariApi && chrome.webRequest?.onBeforeRedirect != null;
+  }
+
+  /**
+   * Calls `callback` before a request matching `filter` is redirected, until
+   * {@link removeRedirectListener} removes it. Not available where {@link canObserveRedirects} is
+   * false.
+   */
+  static addRedirectListener(
+    callback: (details: chrome.webRequest.OnBeforeRedirectDetails) => void,
+    filter: chrome.webRequest.RequestFilter,
+  ): void {
+    // eslint-disable-next-line no-restricted-syntax -- addListener cannot pass the filter, and Safari, whose leak it prevents, reports no redirects
+    chrome.webRequest.onBeforeRedirect.addListener(callback, filter);
+  }
+
+  static removeRedirectListener(
+    callback: (details: chrome.webRequest.OnBeforeRedirectDetails) => void,
+  ): void {
+    chrome.webRequest.onBeforeRedirect.removeListener(callback);
+  }
+
   static async onWindowCreated(callback: (win: chrome.windows.Window) => any) {
     // FIXME: Make sure that is does not cause a memory leak in Safari or use BrowserApi.AddListener
     // and test that it doesn't break.
@@ -506,6 +539,35 @@ export class BrowserApi {
 
     // MV2/Safari — background page can use getExtensionViews
     return BrowserApi.getExtensionViews({ type: "popup" }).length > 0;
+  }
+
+  /**
+   * Returns true if the toolbar popup or any popout window is currently open.
+   *
+   * Used to gate `chrome.runtime.reload()` so it doesn't fire while a popout is mid-teardown.
+   * Popouts are classified as `TAB` contexts (not `POPUP`) by `chrome.runtime.getContexts`,
+   * so they're identified by `uilocation=popout` in their documentUrl.
+   */
+  static async isAnyPopupOrPopoutOpen(): Promise<boolean> {
+    if (
+      typeof (chrome.runtime as any).getContexts === "function" &&
+      BrowserApi.isManifestVersion(3)
+    ) {
+      const contexts = await chrome.runtime.getContexts({});
+      return contexts.some(
+        (context) =>
+          context.contextType === "POPUP" ||
+          (context.contextType === "TAB" && context.documentUrl?.includes("uilocation=popout")),
+      );
+    }
+
+    // MV2/Safari — background page can use getExtensionViews
+    if (BrowserApi.getExtensionViews({ type: "popup" }).length > 0) {
+      return true;
+    }
+    return BrowserApi.getExtensionViews({ type: "tab" }).some((v) =>
+      v.location.href.includes("uilocation=popout"),
+    );
   }
 
   /**
@@ -573,6 +635,38 @@ export class BrowserApi {
     details: chrome.webNavigation.GetFrameDetails,
   ): Promise<chrome.webNavigation.GetFrameResultDetails> {
     return new Promise((resolve) => chrome.webNavigation.getFrame(details, resolve));
+  }
+
+  /**
+   * Resolves the URL currently loaded in the frame a runtime message came from.
+   *
+   * `frame.url` takes precedence over `tab.url` because a sub-frame's document is not the tab's.
+   * `frame.url` takes precedence over `sender.url` because the sender's value is pinned to the
+   * frame URI when the port was opened, so it does not follow same-document navigations.
+   *
+   * @param sender - The sender of the runtime message.
+   */
+  static async getSenderFrameUrl(
+    sender: chrome.runtime.MessageSender,
+  ): Promise<string | undefined> {
+    const tabId = sender.tab?.id;
+    const frameId = sender.frameId;
+
+    if (tabId != null && frameId != null) {
+      const frameUrl = await BrowserApi.getFrameDetails({ tabId, frameId })
+        .then((frame) => frame?.url)
+        .catch((): undefined => undefined);
+
+      if (frameUrl) {
+        return frameUrl;
+      }
+    }
+
+    if (frameId === 0 && sender.tab?.url) {
+      return sender.tab.url;
+    }
+
+    return sender.url ?? sender.tab?.url;
   }
 
   /**
@@ -807,6 +901,35 @@ export class BrowserApi {
     );
   }
 
+  /**
+   * Every value the host operating system's Unified Endpoint Management (UEM/MDM) channel exposes
+   * to this extension, or `undefined` where the browser has no managed storage area at all
+   * (Safari). An empty object means the area exists but an administrator has set no policy.
+   *
+   * Only keys declared in `managed_schema.json` are surfaced. These are administrator
+   * configuration rather than vault data, but they must not be logged: a value can disclose an
+   * organization's self-hosted infrastructure.
+   *
+   * Rejects with `chrome.runtime.lastError` when the area exists but the read fails, notably on
+   * Firefox where no native managed manifest is installed. Callers decide whether that is
+   * exceptional; on most installations it is the normal case.
+   */
+  static getManagedStorage(): Promise<Record<string, unknown> | undefined> {
+    if (chrome.storage?.managed == null) {
+      return Promise.resolve(undefined);
+    }
+
+    return new Promise((resolve, reject) => {
+      chrome.storage.managed.get(null, (items) => {
+        if (chrome.runtime.lastError) {
+          return reject(chrome.runtime.lastError);
+        }
+
+        resolve(items);
+      });
+    });
+  }
+
   static getPlatformInfo(): Promise<browser.runtime.PlatformInfo | chrome.runtime.PlatformInfo> {
     if (BrowserApi.isWebExtensionsApi) {
       return browser.runtime.getPlatformInfo();
@@ -886,6 +1009,30 @@ export class BrowserApi {
   }
 
   /**
+   * Executes a self-contained function in the given tab and returns its result from the top frame.
+   * The function is serialized for injection, so it must not close over outer-scope variables.
+   *
+   * @param tabId - The id of the tab to execute the function in.
+   * @param func - The function to inject.
+   */
+  static async executeFunctionInTab<R>(tabId: number, func: () => R): Promise<R | undefined> {
+    if (BrowserApi.isManifestVersion(3)) {
+      const results = await chrome.scripting.executeScript({
+        target: { tabId },
+        func,
+      });
+      return results?.[0]?.result as R | undefined;
+    }
+
+    // MV2 has no `func` parameter, so serialize the function source and inject it as code.
+    return new Promise((resolve) => {
+      chrome.tabs.executeScript(tabId, { code: `(${func.toString()})()` }, (results) =>
+        resolve(results?.[0] as R | undefined),
+      );
+    });
+  }
+
+  /**
    * Identifies if the browser autofill settings are overridden by the extension.
    */
   static async browserAutofillSettingsOverridden(): Promise<boolean> {
@@ -895,6 +1042,16 @@ export class BrowserApi {
 
     const checkOverrideStatus = (details: chrome.types.ChromeSettingGetResult<boolean>) =>
       details.levelOfControl === "controlled_by_this_extension" && !details.value;
+
+    const passwordSavingOverridden: boolean = await new Promise((resolve) =>
+      chrome.privacy.services.passwordSavingEnabled.get({}, (details) =>
+        resolve(checkOverrideStatus(details)),
+      ),
+    );
+
+    if (BrowserApi.isFirefox) {
+      return passwordSavingOverridden;
+    }
 
     const autofillAddressOverridden: boolean = await new Promise((resolve) =>
       chrome.privacy.services.autofillAddressEnabled.get({}, (details) =>
@@ -908,12 +1065,6 @@ export class BrowserApi {
       ),
     );
 
-    const passwordSavingOverridden: boolean = await new Promise((resolve) =>
-      chrome.privacy.services.passwordSavingEnabled.get({}, (details) =>
-        resolve(checkOverrideStatus(details)),
-      ),
-    );
-
     return autofillAddressOverridden && autofillCreditCardOverridden && passwordSavingOverridden;
   }
 
@@ -923,6 +1074,16 @@ export class BrowserApi {
    * @param value - Determines whether to enable or disable the autofill settings.
    */
   static async updateDefaultBrowserAutofillSettings(value: boolean) {
+    if (BrowserApi.isFirefox) {
+      if (BrowserApi.isWebExtensionsApi) {
+        await browser.privacy?.services?.passwordSavingEnabled?.set({ value });
+      } else {
+        await chrome.privacy.services.passwordSavingEnabled.set({ value });
+      }
+
+      return;
+    }
+
     await chrome.privacy.services.autofillAddressEnabled.set({ value });
     await chrome.privacy.services.autofillCreditCardEnabled.set({ value });
     await chrome.privacy.services.passwordSavingEnabled.set({ value });

@@ -1,14 +1,40 @@
 import { firstValueFrom, switchMap, catchError } from "rxjs";
 
-import { DECRYPT_ERROR } from "@bitwarden/common/key-management/crypto/models/enc-string";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { SdkService, asUuid } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { CipherListView, CipherView as SdkCipherView } from "@bitwarden/sdk-internal";
+// eslint-disable-next-line no-restricted-imports
+import { DECRYPT_ERROR } from "@bitwarden/legacy-crypto";
+import {
+  CipherListView,
+  CipherView as SdkCipherView,
+  CreateAttachmentRequest,
+  CreatedAttachment,
+  DecryptCipherResult,
+  isEditCipherError,
+} from "@bitwarden/sdk-internal";
 
+import { LogService } from "../../platform/abstractions/log.service";
+import { SdkService, asUuid } from "../../platform/abstractions/sdk/sdk.service";
+import {
+  CipherId,
+  CollectionId,
+  EmergencyAccessId,
+  OrganizationId,
+  UserId,
+} from "../../types/guid";
 import { CipherSdkService, DecryptAllCiphersResult } from "../abstractions/cipher-sdk.service";
+import { RestrictedCipherWriteError } from "../abstractions/cipher.service";
 import { Cipher } from "../models/domain/cipher";
+import { CipherView } from "../models/view/cipher.view";
+
+/**
+ * The SDK refuses an edit of a restricted cipher locally (`GatedCipher`) or when the original it
+ * was given is itself restricted (`PartialOriginal`). Vault shows one message for both.
+ */
+function toRestrictedCipherWriteError(error: unknown): unknown {
+  return isEditCipherError(error) &&
+    (error.variant === "GatedCipher" || error.variant === "PartialOriginal")
+    ? new RestrictedCipherWriteError()
+    : error;
+}
 
 export class DefaultCipherSdkService implements CipherSdkService {
   constructor(
@@ -24,22 +50,20 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
 
-          const sdkCreateRequest = cipherView.toSdkCreateCipherRequest(sdkCiphersClient);
+          const sdkCreateRequest = cipherView.toSdkCreateCipherRequest();
 
           let result: SdkCipherView;
-          if (orgAdmin) {
+          // The admin endpoint requires an org; a personal-owned clone must use the user endpoint.
+          if (orgAdmin && cipherView.organizationId != null) {
             result = await sdkCiphersClient.admin().create(sdkCreateRequest);
           } else {
             result = await sdkCiphersClient.create(sdkCreateRequest);
           }
 
-          return CipherView.fromSdkCipherView(result, sdkCiphersClient);
+          return CipherView.fromSdkCipherView(result);
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to create cipher: ${error}`);
@@ -58,13 +82,10 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
 
-          const sdkUpdateRequest = cipher.toSdkUpdateCipherRequest(sdkCiphersClient);
+          const sdkUpdateRequest = cipher.toSdkUpdateCipherRequest();
 
           let result: SdkCipherView;
           if (orgAdmin) {
@@ -72,8 +93,7 @@ export class DefaultCipherSdkService implements CipherSdkService {
               .admin()
               .edit(
                 sdkUpdateRequest,
-                originalCipherView?.toSdkCipherView(sdkCiphersClient) ||
-                  new CipherView().toSdkCipherView(sdkCiphersClient),
+                originalCipherView?.toSdkCipherView() || new CipherView().toSdkCipherView(),
               );
           } else if (cipher.edit) {
             result = await sdkCiphersClient.edit(sdkUpdateRequest);
@@ -82,11 +102,58 @@ export class DefaultCipherSdkService implements CipherSdkService {
             result = await sdkCiphersClient.edit_partial(sdkPartialUpdateRequest);
           }
 
-          return CipherView.fromSdkCipherView(result, sdkCiphersClient);
+          return CipherView.fromSdkCipherView(result);
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to update cipher: ${error}`);
-          throw error;
+          throw toRestrictedCipherWriteError(error);
+        }),
+      ),
+    );
+  }
+
+  // SDK ask: edit_partial persists the write response with no restricted-copy guard. Guard every stored write response at the repository level.
+  async updateUserFieldsWithServer(
+    cipher: CipherView,
+    userId: UserId,
+  ): Promise<CipherView | undefined> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          const result = await ref.value
+            .vault()
+            .ciphers()
+            .edit_partial(cipher.toSdkPartialUpdateCipherRequest());
+          return CipherView.fromSdkCipherView(result);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to update cipher: ${error}`);
+          throw toRestrictedCipherWriteError(error);
+        }),
+      ),
+    );
+  }
+
+  async updateWithRevealedOriginal(
+    cipher: CipherView,
+    original: CipherView,
+    userId: UserId,
+  ): Promise<CipherView | undefined> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          // `edit` builds its original from local state, which holds only the restricted copy.
+          const result = await ref.value
+            .vault()
+            .ciphers()
+            .edit_gated(cipher.toSdkUpdateCipherRequest(), original.toSdkCipherView());
+          return CipherView.fromSdkCipherView(result);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to update cipher: ${error}`);
+          throw toRestrictedCipherWriteError(error);
         }),
       ),
     );
@@ -96,9 +163,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           if (asAdmin) {
             await ref.value.vault().ciphers().admin().delete(asUuid(id));
@@ -123,9 +187,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           if (asAdmin) {
             if (orgId == null) {
@@ -158,9 +219,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           if (asAdmin) {
             await ref.value.vault().ciphers().admin().soft_delete(asUuid(id));
@@ -185,9 +243,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           if (asAdmin) {
             if (orgId == null) {
@@ -220,9 +275,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           if (asAdmin) {
             await ref.value.vault().ciphers().admin().restore(asUuid(id));
@@ -242,9 +294,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
 
           // No longer using an asAdmin Param. Org Vault bulkRestore will assess if an item is unassigned or editable
@@ -283,22 +332,19 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
 
-          const sdkCipherView = cipherView.toSdkCipherView(sdkCiphersClient);
+          const sdkCipherView = cipherView.toSdkCipherView();
 
           const result = await sdkCiphersClient.share_cipher(
             sdkCipherView,
             asUuid(organizationId),
             collectionIds.map((id) => asUuid(id)),
-            originalCipherView?.toSdkCipherView(sdkCiphersClient),
+            originalCipherView?.toSdkCipherView(),
           );
 
-          return CipherView.fromSdkCipherView(result, sdkCiphersClient);
+          return CipherView.fromSdkCipherView(result);
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to share cipher: ${error}`);
@@ -317,13 +363,10 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
 
-          const sdkCipherViews = cipherViews.map((cv) => cv.toSdkCipherView(sdkCiphersClient));
+          const sdkCipherViews = cipherViews.map((cv) => cv.toSdkCipherView());
 
           const results = await sdkCiphersClient.share_ciphers_bulk(
             sdkCipherViews,
@@ -332,7 +375,7 @@ export class DefaultCipherSdkService implements CipherSdkService {
           );
 
           return results
-            .map((c) => CipherView.fromSdkCipherView(c, sdkCiphersClient))
+            .map((c) => CipherView.fromSdkCipherView(c))
             .filter((c): c is CipherView => c !== undefined);
         }),
         catchError((error: unknown) => {
@@ -357,10 +400,13 @@ export class DefaultCipherSdkService implements CipherSdkService {
           const result = asAdmin
             ? await ref.value
                 .vault()
-                .ciphers()
+                .attachments()
                 .admin()
                 .delete_attachment(asUuid(cipherId), attachmentId)
-            : await ref.value.vault().ciphers().delete_attachment(asUuid(cipherId), attachmentId);
+            : await ref.value
+                .vault()
+                .attachments()
+                .delete_attachment(asUuid(cipherId), attachmentId);
 
           return Cipher.fromSdkCipher(result);
         }),
@@ -372,32 +418,120 @@ export class DefaultCipherSdkService implements CipherSdkService {
     );
   }
 
+  async getAttachmentDownloadUrl(
+    cipherId: CipherId,
+    attachmentId: string,
+    userId: UserId,
+    options?: { asAdmin?: boolean; emergencyAccessId?: EmergencyAccessId },
+  ): Promise<string> {
+    if (options?.asAdmin && options?.emergencyAccessId) {
+      throw new Error("asAdmin and emergencyAccessId are mutually exclusive");
+    }
+
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          const attachments = ref.value.vault().attachments();
+
+          if (options?.asAdmin) {
+            return await attachments
+              .admin()
+              .get_attachment_download_url(asUuid(cipherId), attachmentId);
+          }
+          return await attachments.get_attachment_download_url(
+            asUuid(cipherId),
+            attachmentId,
+            options?.emergencyAccessId,
+          );
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to get attachment download URL: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
+  async createAttachment(
+    cipherId: CipherId,
+    request: CreateAttachmentRequest,
+    userId: UserId,
+    asAdmin = false,
+  ): Promise<CreatedAttachment> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          const attachments = ref.value.vault().attachments();
+
+          return asAdmin
+            ? await attachments.admin().create_attachment(asUuid(cipherId), request)
+            : await attachments.create_attachment(asUuid(cipherId), request);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to create attachment: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
+  async renewAttachmentUploadUrl(
+    cipherId: CipherId,
+    attachmentId: string,
+    userId: UserId,
+  ): Promise<string> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          return await ref.value
+            .vault()
+            .attachments()
+            .renew_file_upload_url(asUuid(cipherId), attachmentId);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to renew attachment upload URL: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
+  async upgradeAttachment(
+    cipherId: CipherId,
+    attachmentId: string,
+    userId: UserId,
+  ): Promise<CipherView | undefined> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          const result = await ref.value
+            .vault()
+            .attachments()
+            .upgrade_attachment(asUuid(cipherId), attachmentId);
+          return CipherView.fromSdkCipherView(result);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to upgrade attachment: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
   async getAllDecrypted(userId: UserId): Promise<DecryptAllCiphersResult> {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
 
           const decryptResult = await sdkCiphersClient.get_all();
 
-          const successes = [...(decryptResult.successes ?? [])]
-            .map((sdkCipherView: any) =>
-              CipherView.fromSdkCipherView(sdkCipherView, sdkCiphersClient),
-            )
-            .filter((v): v is CipherView => v !== undefined);
-
-          const failures: CipherView[] = [...(decryptResult.failures ?? [])].map((failure: any) => {
-            const cipherView = new CipherView(Cipher.fromSdkCipher(failure));
-            cipherView.name = DECRYPT_ERROR;
-            cipherView.decryptionFailure = true;
-            return cipherView;
-          });
-
-          return { successes, failures };
+          return this.toDecryptAllCiphersResult(decryptResult);
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to list and decrypt ciphers: ${error}`);
@@ -415,9 +549,6 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
 
           const result = await ref.value
@@ -469,6 +600,31 @@ export class DefaultCipherSdkService implements CipherSdkService {
     );
   }
 
+  async getOrganizationLoginCiphers(
+    organizationId: string,
+    userId: UserId,
+  ): Promise<DecryptAllCiphersResult> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+
+          const decryptResult = await ref.value
+            .vault()
+            .ciphers()
+            .admin()
+            .list_org_login_ciphers(asUuid(organizationId));
+
+          return this.toDecryptAllCiphersResult(decryptResult);
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to list organization login ciphers: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
   async bulkUpdateCollectionsWithServer(
     orgId: OrganizationId,
     userId: UserId,
@@ -508,7 +664,7 @@ export class DefaultCipherSdkService implements CipherSdkService {
             .ciphers()
             .move_many(
               ids.map((id) => asUuid(id)),
-              folderId == null ? undefined : asUuid(folderId),
+              folderId ? asUuid(folderId) : undefined,
             );
         }),
         catchError((error: unknown) => {
@@ -527,16 +683,13 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
           const result = await sdkCiphersClient.admin().update_collection(
             asUuid(cipherId),
             collectionIds.map((id) => asUuid(id)),
           );
-          return CipherView.fromSdkCipherView(result, sdkCiphersClient);
+          return CipherView.fromSdkCipherView(result);
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to update cipher collections as admin: ${error}`);
@@ -554,17 +707,21 @@ export class DefaultCipherSdkService implements CipherSdkService {
     return await firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
           using ref = sdk.take();
           const sdkCiphersClient = ref.value.vault().ciphers();
-          const result = await sdkCiphersClient.update_collection(
-            asUuid(cipherId),
-            collectionIds.map((id) => asUuid(id)),
-            false,
-          );
-          return CipherView.fromSdkCipherView(result, sdkCiphersClient);
+          try {
+            const result = await sdkCiphersClient.update_collection(
+              asUuid(cipherId),
+              collectionIds.map((id) => asUuid(id)),
+            );
+            return CipherView.fromSdkCipherView(result);
+          } catch (e) {
+            // the SDK surfaces a lost-access response as MissingField.
+            if (isEditCipherError(e) && e.variant === "MissingField") {
+              return undefined;
+            }
+            throw e;
+          }
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to update cipher collections: ${error}`);
@@ -572,5 +729,20 @@ export class DefaultCipherSdkService implements CipherSdkService {
         }),
       ),
     );
+  }
+
+  private toDecryptAllCiphersResult(decryptResult: DecryptCipherResult): DecryptAllCiphersResult {
+    const successes = [...(decryptResult.successes ?? [])]
+      .map((sdkCipherView) => CipherView.fromSdkCipherView(sdkCipherView))
+      .filter((v): v is CipherView => v !== undefined);
+
+    const failures: CipherView[] = [...(decryptResult.failures ?? [])].map((failure) => {
+      const cipherView = new CipherView(Cipher.fromSdkCipher(failure));
+      cipherView.name = DECRYPT_ERROR;
+      cipherView.decryptionFailure = true;
+      return cipherView;
+    });
+
+    return { successes, failures };
   }
 }

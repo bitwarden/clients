@@ -170,8 +170,17 @@ module.exports.buildConfig = function buildConfig(params) {
         { from: path.resolve(__dirname, "src/favicon.ico") },
         { from: path.resolve(__dirname, "src/browserconfig.xml") },
         { from: path.resolve(__dirname, "src/app-id.json") },
+        {
+          from: path.resolve(__dirname, "src/apple-app-site-association"),
+          to: ".well-known/apple-app-site-association",
+          toType: "file",
+        },
         { from: path.resolve(__dirname, "src/images"), to: "images" },
         { from: path.resolve(__dirname, "src/images/icons"), to: "images" },
+        {
+          from: path.resolve(__dirname, "../../libs/angular/src/billing/images/premium"),
+          to: "images/premium",
+        },
         { from: path.resolve(__dirname, "src/videos"), to: "videos" },
         { from: path.resolve(__dirname, "src/locales"), to: "locales" },
         {
@@ -300,8 +309,9 @@ module.exports.buildConfig = function buildConfig(params) {
                     ${"'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='" /* date input polyfill */}
                     ${"'sha256-JVRXyYPueLWdwGwY9m/7u4QlZ1xeQdqUj2t8OVIzZE4='" /* date input polyfill */}
                     ${"'sha256-EnIJNDxVnh0++RytXJOkU0sqtLDFt1nYUDOfeJ5SKxg='" /* ng-select */}
-                    ${"'sha256-dbBsIsz2pJ5loaLjhE6xWlmhYdjl6ghbwnGSCr4YObs='" /* cdk-virtual-scroll */}
                     ${"'sha256-S+uMh1G1SNQDAMG3seBmknQ26Wh+KSEoKdsNiy0joEE='" /* cdk-visually-hidden */}
+                    ${"'sha256-NioKnUhAWIPG1FfdlXRRJiUMWVaO2lqsAA83ioDrbRs='" /* cdk-virtual-scroll */}
+                    ${"'sha256-5Aa95/ZO6hntqOK1ZYDkfF0M76NFmrG+N39v6gp+12k='" /* related to angular */}
                     ;img-src
                     'self'
                     data:

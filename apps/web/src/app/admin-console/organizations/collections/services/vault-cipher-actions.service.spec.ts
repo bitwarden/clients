@@ -24,6 +24,7 @@ import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import {
   AttachmentDialogResult,
   AttachmentsV2Component,
+  BulkDeleteDialogResult,
   CipherFormConfig,
   CipherFormConfigService,
   CollectionAssignmentResult,
@@ -38,7 +39,6 @@ import {
 import * as EntityEventsModule from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import * as AssignCollectionsModule from "../../../../vault/components/assign-collections";
-import { BulkDeleteDialogResult } from "../../../../vault/individual-vault/bulk-action-dialogs/bulk-delete-dialog/bulk-delete-dialog.component";
 import * as BulkDeleteModule from "../../../../vault/individual-vault/bulk-action-dialogs/bulk-delete-dialog/bulk-delete-dialog.component";
 
 import { VaultCipherActionsService } from "./vault-cipher-actions.service";
@@ -54,6 +54,7 @@ function makeDialogRef<T>(result: T): DialogRef<T> {
 function buildOrg(overrides: Partial<Organization> = {}): Organization {
   return {
     id: ORG_ID,
+    enabled: true,
     canEditAllCiphers: true,
     canEditAnyCollection: true,
     canEditUnassignedCiphers: true,
@@ -311,6 +312,14 @@ describe("VaultCipherActionsService", () => {
       await service.addCipher();
 
       expect(cipherFormConfigService.buildConfig).toHaveBeenCalledWith("add", undefined, null);
+    });
+
+    it("does not build a cipher form when the organization is suspended (disabled)", async () => {
+      initService(buildOrg({ enabled: false }));
+
+      await service.addCipher();
+
+      expect(cipherFormConfigService.buildConfig).not.toHaveBeenCalled();
     });
   });
 
@@ -681,6 +690,32 @@ describe("VaultCipherActionsService", () => {
 
       expect(result).toBe(false);
       expect(logService.error).toHaveBeenCalled();
+    });
+
+    it("shows an error toast when the server call throws", async () => {
+      const cipher = buildCipher();
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+      cipherService.softDeleteWithServer.mockRejectedValue(new Error("network error"));
+
+      await service.deleteCipher(cipher);
+
+      expect(i18nService.t).toHaveBeenCalledWith("deleteItemError");
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error" }),
+      );
+    });
+
+    it("names the reason when a restricted cipher's delete is refused", async () => {
+      const cipher = buildCipher({ partial: true });
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+      cipherService.softDeleteWithServer.mockRejectedValue(new Error("not found"));
+
+      await service.deleteCipher(cipher);
+
+      expect(i18nService.t).toHaveBeenCalledWith("restrictedItemChangeRefused");
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error" }),
+      );
     });
   });
 

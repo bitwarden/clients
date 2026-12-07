@@ -7,6 +7,7 @@ import { BehaviorSubject } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
+import { RiskCategory } from "@bitwarden/common/dirt/vault-health/models";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -114,10 +115,65 @@ describe("LoginCredentialsViewComponent", () => {
       passwordField = fixture.debugElement.queryAll(By.directive(BitFormFieldComponent))[1];
     });
 
-    it("displays the password", () => {
+    it("displays a masked password by default", () => {
+      const passwordInput = passwordField.query(By.css("input")).nativeElement;
+
+      expect(passwordInput.value).toBe(cipher.login.maskedPassword);
+    });
+
+    it("displays the actual password when revealed", () => {
+      cipher.viewPassword = true;
+      fixture.detectChanges();
+
+      const viewPasswordButton = passwordField.query(By.directive(BitPasswordInputToggleDirective));
+      const toggleInputDirective = viewPasswordButton.injector.get(BitPasswordInputToggleDirective);
+
+      toggleInputDirective.onClick();
+      fixture.detectChanges();
+
       const passwordInput = passwordField.query(By.css("input")).nativeElement;
 
       expect(passwordInput.value).toBe(cipher.login.password);
+    });
+
+    describe("at-risk badge", () => {
+      const query = (testId: string) =>
+        fixture.debugElement.query(By.css(`[data-testid="${testId}"]`));
+
+      const render = (category: RiskCategory | null, link?: string) => {
+        component.showChangePasswordLink = true;
+        fixture.componentRef.setInput("passwordRiskCategory", category);
+        fixture.componentRef.setInput("changePasswordLink", link);
+        fixture.detectChanges();
+      };
+
+      it.each([
+        [RiskCategory.Exposed, "exposed"],
+        [RiskCategory.Weak, "weak"],
+        [RiskCategory.Reused, "reused"],
+      ])("shows the %s badge", (category, label) => {
+        render(category);
+
+        expect(query("password-risk-badge").nativeElement.textContent.trim()).toBe(label);
+      });
+
+      it("shows the generic at-risk badge when there is no risk category", () => {
+        render(null, "https://example.com/change");
+
+        expect(query("password-risk-badge").nativeElement.textContent.trim()).toBe(
+          "passwordAtRisk",
+        );
+        expect(query("change-password-link").nativeElement.getAttribute("href")).toBe(
+          "https://example.com/change",
+        );
+      });
+
+      it("hides the badge when the change password link is not shown", () => {
+        fixture.componentRef.setInput("passwordRiskCategory", RiskCategory.Weak);
+        fixture.detectChanges();
+
+        expect(query("password-risk-badge")).toBeNull();
+      });
     });
 
     describe("copy", () => {

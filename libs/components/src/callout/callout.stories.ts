@@ -1,8 +1,8 @@
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LinkModule, SvgModule, ButtonModule } from "@bitwarden/components";
 
+import { LinkModule, SvgModule, ButtonModule } from "..";
 import { I18nMockService } from "../utils/i18n-mock.service";
 
 import { CalloutComponent } from "./callout.component";
@@ -64,6 +64,7 @@ export const AllVariants: Story = {
         <bit-callout type="warning" title="Warning">${calloutContent}</bit-callout>
         <bit-callout type="danger" title="Danger">${calloutContent}</bit-callout>
         <bit-callout type="subtle" title="Subtle">${calloutContent}</bit-callout>
+        <bit-callout type="accent-primary" title="Accent Primary">${calloutContent}</bit-callout>
       </div>
     `,
   }),

@@ -1,14 +1,11 @@
 import { Jsonify } from "type-fest";
 
-import { assertNonNullish } from "@bitwarden/common/auth/utils";
+// eslint-disable-next-line no-restricted-imports
+import { EncString } from "@bitwarden/legacy-crypto";
 import { Cipher as SdkCipher } from "@bitwarden/sdk-internal";
 
-import { EncString } from "../../../key-management/crypto/models/enc-string";
 import { asUuid, uuidAsString } from "../../../platform/abstractions/sdk/sdk.service";
-import { Decryptable } from "../../../platform/interfaces/decryptable.interface";
-import { Utils } from "../../../platform/misc/utils";
 import Domain from "../../../platform/models/domain/domain-base";
-import { SymmetricCryptoKey } from "../../../platform/models/domain/symmetric-crypto-key";
 import { InitializerKey } from "../../../platform/services/cryptography/initializer-key";
 import {
   CipherRepromptType,
@@ -19,10 +16,6 @@ import { conditionalEncString, encStringFrom } from "../../utils/domain-utils";
 import { CipherPermissionsApi } from "../api/cipher-permissions.api";
 import { CipherData } from "../data/cipher.data";
 import { LocalData, fromSdkLocalData, toSdkLocalData } from "../data/local.data";
-import { AttachmentView } from "../view/attachment.view";
-import { CipherView } from "../view/cipher.view";
-import { FieldView } from "../view/field.view";
-import { PasswordHistoryView } from "../view/password-history.view";
 
 import { Attachment } from "./attachment";
 import { BankAccount } from "./bank-account";
@@ -36,13 +29,33 @@ import { Password } from "./password";
 import { SecureNote } from "./secure-note";
 import { SshKey } from "./ssh-key";
 
-export class Cipher extends Domain implements Decryptable<CipherView> {
+/**
+ * `SdkCipher` plus the PAM `partialData` envelope, bridged so the SDK mappers round-trip it until
+ * the published `sdk-internal` declares it. Optional, so a plain `SdkCipher` stays assignable.
+ */
+type SdkCipherWithPartialData = SdkCipher & { partialData?: string };
+
+/**
+ * Encrypted cipher, as stored and synced.
+ *
+ * Only metadata fields (ids, `key`, `type`, flags, permissions, dates, `attachments`,
+ * `localData`) are stable to read. Fields marked deprecated depend on the encryption format and
+ * must not be read or filtered on outside the encryption layer:
+ * - Legacy field-level format: each field is individually encrypted.
+ * - Blob format: these fields are `undefined`; all sensitive data is sealed in `data`.
+ *
+ * Decrypt to a `CipherView` / `CipherListView` to inspect item contents (e.g. whether a login has
+ * a TOTP or passkey). See bitwarden/sdk-internal#1535.
+ */
+export class Cipher extends Domain {
   readonly initializerKey = InitializerKey.Cipher;
 
   id: string = "";
   organizationId?: string;
   folderId?: string;
-  name: EncString = new EncString("");
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
+  name?: EncString;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   notes?: EncString;
   type: CipherType = CipherType.Login;
   favorite: boolean = false;
@@ -52,16 +65,26 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
   permissions?: CipherPermissionsApi;
   revisionDate: Date;
   localData?: LocalData;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   login?: Login;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   identity?: Identity;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   card?: Card;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   secureNote?: SecureNote;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   sshKey?: SshKey;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   bankAccount?: BankAccount;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   driversLicense?: DriversLicense;
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   passport?: Passport;
   attachments?: Attachment[];
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   fields?: Field[];
+  /** @deprecated Encryption-format internal, not public API. `undefined` for blob-encrypted ciphers. See {@link Cipher}. */
   passwordHistory?: Password[];
   collectionIds: string[] = [];
   creationDate: Date;
@@ -69,6 +92,10 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
   archivedDate?: Date;
   reprompt: CipherRepromptType = CipherRepromptType.None;
   key?: EncString;
+  /** @deprecated Opaque sealed blob (blob format only), not public API. Never parse or construct it. See {@link Cipher}. */
+  data?: string;
+  /** Raw JSON partial-data envelope for PAM-gated rows; see {@link CipherData.partialData}. */
+  partialData?: string;
 
   constructor(obj?: CipherData, localData?: LocalData) {
     super();
@@ -80,7 +107,7 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     this.id = obj.id;
     this.organizationId = obj.organizationId;
     this.folderId = obj.folderId;
-    this.name = new EncString(obj.name);
+    this.name = conditionalEncString(obj.name);
     this.notes = conditionalEncString(obj.notes);
     this.type = obj.type;
     this.favorite = obj.favorite;
@@ -96,31 +123,33 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     this.archivedDate = obj.archivedDate != null ? new Date(obj.archivedDate) : undefined;
     this.reprompt = obj.reprompt;
     this.key = conditionalEncString(obj.key);
+    this.data = obj.data;
+    this.partialData = obj.partialData;
 
     switch (this.type) {
       case CipherType.Login:
-        this.login = new Login(obj.login);
+        this.login = obj.login && new Login(obj.login);
         break;
       case CipherType.SecureNote:
-        this.secureNote = new SecureNote(obj.secureNote);
+        this.secureNote = obj.secureNote && new SecureNote(obj.secureNote);
         break;
       case CipherType.Card:
-        this.card = new Card(obj.card);
+        this.card = obj.card && new Card(obj.card);
         break;
       case CipherType.Identity:
-        this.identity = new Identity(obj.identity);
+        this.identity = obj.identity && new Identity(obj.identity);
         break;
       case CipherType.SshKey:
-        this.sshKey = new SshKey(obj.sshKey);
+        this.sshKey = obj.sshKey && new SshKey(obj.sshKey);
         break;
       case CipherType.BankAccount:
-        this.bankAccount = new BankAccount(obj.bankAccount);
+        this.bankAccount = obj.bankAccount && new BankAccount(obj.bankAccount);
         break;
       case CipherType.DriversLicense:
-        this.driversLicense = new DriversLicense(obj.driversLicense);
+        this.driversLicense = obj.driversLicense && new DriversLicense(obj.driversLicense);
         break;
       case CipherType.Passport:
-        this.passport = new Passport(obj.passport);
+        this.passport = obj.passport && new Passport(obj.passport);
         break;
       default:
         break;
@@ -139,124 +168,13 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     }
   }
 
-  async decrypt(userKeyOrOrgKey: SymmetricCryptoKey): Promise<CipherView> {
-    assertNonNullish(userKeyOrOrgKey, "userKeyOrOrgKey", "Cipher decryption");
-
-    const model = new CipherView(this);
-    let bypassValidation = true;
-
-    // By default, the user/organization key is used for decryption
-    let cipherDecryptionKey = userKeyOrOrgKey;
-
-    // If there is a cipher key present, unwrap it and use it for decryption
-    if (this.key != null) {
-      const encryptService = Utils.getContainerService().getEncryptService();
-
-      try {
-        const cipherKey = await encryptService.unwrapSymmetricKey(this.key, userKeyOrOrgKey);
-        cipherDecryptionKey = cipherKey;
-        bypassValidation = false;
-      } catch {
-        model.name = "[error: cannot decrypt]";
-        model.decryptionFailure = true;
-        return model;
-      }
-    }
-
-    await this.decryptObj<Cipher, CipherView>(this, model, ["name", "notes"], cipherDecryptionKey);
-
-    switch (this.type) {
-      case CipherType.Login:
-        if (this.login != null) {
-          model.login = await this.login.decrypt(
-            bypassValidation,
-            cipherDecryptionKey,
-            `Cipher Id: ${this.id}`,
-          );
-        }
-        break;
-      case CipherType.SecureNote:
-        if (this.secureNote != null) {
-          model.secureNote = await this.secureNote.decrypt();
-        }
-        break;
-      case CipherType.Card:
-        if (this.card != null) {
-          model.card = await this.card.decrypt(cipherDecryptionKey, `Cipher Id: ${this.id}`);
-        }
-        break;
-      case CipherType.Identity:
-        if (this.identity != null) {
-          model.identity = await this.identity.decrypt(
-            cipherDecryptionKey,
-            `Cipher Id: ${this.id}`,
-          );
-        }
-        break;
-      case CipherType.SshKey:
-        if (this.sshKey != null) {
-          model.sshKey = await this.sshKey.decrypt(cipherDecryptionKey, `Cipher Id: ${this.id}`);
-        }
-        break;
-      case CipherType.BankAccount:
-        if (this.bankAccount != null) {
-          model.bankAccount = await this.bankAccount.decrypt(
-            cipherDecryptionKey,
-            `Cipher Id: ${this.id}`,
-          );
-        }
-        break;
-      case CipherType.DriversLicense:
-        if (this.driversLicense != null) {
-          model.driversLicense = await this.driversLicense.decrypt(
-            cipherDecryptionKey,
-            `Cipher Id: ${this.id}`,
-          );
-        }
-        break;
-      case CipherType.Passport:
-        if (this.passport != null) {
-          model.passport = await this.passport.decrypt(
-            cipherDecryptionKey,
-            `Cipher Id: ${this.id}`,
-          );
-        }
-        break;
-      default:
-        break;
-    }
-
-    if (this.attachments != null && this.attachments.length > 0) {
-      const attachments: AttachmentView[] = [];
-      for (const attachment of this.attachments) {
-        const decryptedAttachment = await attachment.decrypt(
-          cipherDecryptionKey,
-          `Cipher Id: ${this.id}`,
-        );
-        attachments.push(decryptedAttachment);
-      }
-      model.attachments = attachments;
-    }
-
-    if (this.fields != null && this.fields.length > 0) {
-      const fields: FieldView[] = [];
-      for (const field of this.fields) {
-        const decryptedField = await field.decrypt(cipherDecryptionKey);
-        fields.push(decryptedField);
-      }
-      model.fields = fields;
-    }
-
-    if (this.passwordHistory != null && this.passwordHistory.length > 0) {
-      const passwordHistory: PasswordHistoryView[] = [];
-      for (const ph of this.passwordHistory) {
-        const decryptedPh = await ph.decrypt(cipherDecryptionKey);
-        passwordHistory.push(decryptedPh);
-      }
-      model.passwordHistory = passwordHistory;
-    }
-
-    return model;
+  /**
+   * @returns `true` when this is a PAM-gated ("partial") row, whose sensitive fields the server
+   *   suppressed in favour of the {@link partialData} envelope. The decrypted-side equivalent is
+   *   `CipherViewLikeUtils.isRestricted`.
+   */
+  get isPartial(): boolean {
+    return this.partialData != null;
   }
 
   toCipherData(): CipherData {
@@ -284,11 +202,16 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
       c.key = this.key.encryptedString;
     }
 
+    if (this.data != null) {
+      c.data = this.data;
+    }
+
     if (this.permissions != null) {
       c.permissions = this.permissions;
     }
 
     c.archivedDate = this.archivedDate != null ? this.archivedDate.toISOString() : undefined;
+    c.partialData = this.partialData;
 
     this.buildDataModel(this, c, {
       name: null,
@@ -372,6 +295,8 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
       domain.permissions = new CipherPermissionsApi(obj.permissions);
     }
 
+    domain.partialData = obj.partialData;
+
     domain.collectionIds = obj.collectionIds;
     domain.localData = obj.localData;
     domain.reprompt = obj.reprompt;
@@ -379,9 +304,10 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     domain.revisionDate = new Date(obj.revisionDate);
     domain.deletedDate = obj.deletedDate != null ? new Date(obj.deletedDate) : undefined;
     domain.archivedDate = obj.archivedDate != null ? new Date(obj.archivedDate) : undefined;
-    domain.name = EncString.fromJSON(obj.name);
+    domain.name = encStringFrom(obj.name);
     domain.notes = encStringFrom(obj.notes);
     domain.key = encStringFrom(obj.key);
+    domain.data = obj.data;
     domain.attachments = obj.attachments
       ?.map((a: any) => Attachment.fromJSON(a))
       .filter((a): a is Attachment => a != null);
@@ -443,16 +369,16 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
   /**
    * Maps Cipher to SDK format.
    *
-   * @returns {SdkCipher} The SDK cipher object.
+   * @returns {SdkCipherWithPartialData} The SDK cipher object.
    */
-  toSdkCipher(): SdkCipher {
-    const sdkCipher: SdkCipher = {
+  toSdkCipher(): SdkCipherWithPartialData {
+    const sdkCipher: SdkCipherWithPartialData = {
       id: this.id ? asUuid(this.id) : undefined,
       organizationId: this.organizationId ? asUuid(this.organizationId) : undefined,
       folderId: this.folderId ? asUuid(this.folderId) : undefined,
       collectionIds: this.collectionIds ? this.collectionIds.map(asUuid) : ([] as any),
       key: this.key?.toSdk(),
-      name: this.name.toSdk(),
+      name: this.name?.toSdk(),
       notes: this.notes?.toSdk(),
       type: this.type,
       favorite: this.favorite,
@@ -483,7 +409,8 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
       bankAccount: undefined,
       driversLicense: undefined,
       passport: undefined,
-      data: undefined,
+      data: this.data,
+      partialData: this.partialData,
     };
 
     switch (this.type) {
@@ -538,7 +465,7 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
    * Maps an SDK Cipher object to a Cipher
    * @param sdkCipher - The SDK Cipher object
    */
-  static fromSdkCipher(sdkCipher?: SdkCipher): Cipher | undefined {
+  static fromSdkCipher(sdkCipher?: SdkCipherWithPartialData): Cipher | undefined {
     if (sdkCipher == null) {
       return undefined;
     }
@@ -552,7 +479,7 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     cipher.folderId = sdkCipher.folderId ? uuidAsString(sdkCipher.folderId) : undefined;
     cipher.collectionIds = sdkCipher.collectionIds ? sdkCipher.collectionIds.map(uuidAsString) : [];
     cipher.key = encStringFrom(sdkCipher.key);
-    cipher.name = EncString.fromJSON(sdkCipher.name);
+    cipher.name = encStringFrom(sdkCipher.name);
     cipher.notes = encStringFrom(sdkCipher.notes);
     cipher.type = sdkCipher.type;
     cipher.favorite = sdkCipher.favorite;
@@ -575,6 +502,8 @@ export class Cipher extends Domain implements Decryptable<CipherView> {
     cipher.deletedDate = sdkCipher.deletedDate ? new Date(sdkCipher.deletedDate) : undefined;
     cipher.archivedDate = sdkCipher.archivedDate ? new Date(sdkCipher.archivedDate) : undefined;
     cipher.reprompt = sdkCipher.reprompt;
+    cipher.data = sdkCipher.data;
+    cipher.partialData = sdkCipher.partialData;
 
     // Cipher type specific properties
     cipher.login = Login.fromSdkLogin(sdkCipher.login);

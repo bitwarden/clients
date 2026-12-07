@@ -75,12 +75,22 @@ import { RemoveUserEncryptedPrivateKey } from "./migrations/75-remove-user-encry
 import { MigratePopupWidthOptions } from "./migrations/76-migrate-popup-width-options";
 import { ClearClipboardDelayToStringMigrator } from "./migrations/77-clear-clipboard-delay-to-string";
 import { MigrateSsoRequiredCache } from "./migrations/78-migrate-sso-required-cache";
+import { InitializeFeatureFlagOverridesMigrator } from "./migrations/79-initialize-feature-flag-overrides";
 import { MoveStateVersionMigrator } from "./migrations/8-move-state-version";
+import { ConsolidateTrayToRunInBackground } from "./migrations/80-consolidate-tray-to-run-in-background";
+import { EnableDesktopSharingIfBiometricsEnabled } from "./migrations/81-enable-desktop-sharing-if-biometrics-enabled";
+import { RemoveBrowserIntegrationEnabled } from "./migrations/82-remove-browser-integration-enabled";
+import { MoveWebAuthnPrfOptionsToCryptoState } from "./migrations/83-move-webauthn-prf-options-to-crypto-state";
+import { RenameOrganizationInviteToDirect } from "./migrations/84-rename-organization-invite-to-direct";
+import { RemoveBiometricClientKeyHalf } from "./migrations/85-remove-biometric-client-key-half";
+import { RemoveMasterKeyEncryptedUserKey } from "./migrations/86-remove-master-key-encrypted-user-key";
+import { MigratePoliciesNewToPolicies } from "./migrations/87-migrate-policies-new-to-policies";
+import { RenameKeyConnectorConversionSsoIdentifier } from "./migrations/88-rename-key-connector-conversion-sso-identifier";
 import { MoveBrowserSettingsToGlobal } from "./migrations/9-move-browser-settings-to-global";
 import { MinVersionMigrator } from "./migrations/min-version";
 
 export const MIN_VERSION = 3;
-export const CURRENT_VERSION = 78;
+export const CURRENT_VERSION = 88;
 export type MinVersion = typeof MIN_VERSION;
 
 export function createMigrationBuilder() {
@@ -160,7 +170,17 @@ export function createMigrationBuilder() {
     .with(RemoveUserEncryptedPrivateKey, 74, 75)
     .with(MigratePopupWidthOptions, 75, 76)
     .with(ClearClipboardDelayToStringMigrator, 76, 77)
-    .with(MigrateSsoRequiredCache, 77, CURRENT_VERSION);
+    .with(MigrateSsoRequiredCache, 77, 78)
+    .with(InitializeFeatureFlagOverridesMigrator, 78, 79)
+    .with(ConsolidateTrayToRunInBackground, 79, 80)
+    .with(EnableDesktopSharingIfBiometricsEnabled, 80, 81)
+    .with(RemoveBrowserIntegrationEnabled, 81, 82)
+    .with(MoveWebAuthnPrfOptionsToCryptoState, 82, 83)
+    .with(RenameOrganizationInviteToDirect, 83, 84)
+    .with(RemoveBiometricClientKeyHalf, 84, 85)
+    .with(RemoveMasterKeyEncryptedUserKey, 85, 86)
+    .with(MigratePoliciesNewToPolicies, 86, 87)
+    .with(RenameKeyConnectorConversionSsoIdentifier, 87, CURRENT_VERSION);
 }
 
 export async function currentVersion(

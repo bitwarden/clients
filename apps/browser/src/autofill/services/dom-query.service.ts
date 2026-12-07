@@ -5,24 +5,41 @@ import {
   SHADOW_ROOT_CANDIDATE_NODE_NAMES,
 } from "@bitwarden/common/autofill/constants";
 
-import { stopwatch } from "../content/performance";
 import { nodeIsElement } from "../utils";
 
-import { DomQueryService as DomQueryServiceInterface } from "./abstractions/dom-query.service";
+import {
+  DomQueryService as DomQueryServiceInterface,
+  ShadowRootScanResult,
+} from "./abstractions/dom-query.service";
+
+// Per-scan cap; the persistent cap lives in ShadowHostHydrationTracker.
+const MAX_UNRESOLVED_SHADOW_HOSTS = 256;
+
+// Shared so the observe sites can't drift apart.
+const SHADOW_ROOT_OBSERVE_OPTIONS: MutationObserverInit = {
+  attributes: true,
+  childList: true,
+  subtree: true,
+};
+
+/**
+ * The two bins one shadow-root scan fills — hosts to re-scan, roots not seen before — plus the
+ * observer to enroll discovered roots with. With no `observer` the scan still reports what it
+ * found but enrolls nothing; a later walk that supplies one will.
+ */
+type ShadowScanContext = {
+  unresolvedHosts: Set<Element>;
+  discoveredRoots: Set<ShadowRoot>;
+  observer?: MutationObserver;
+};
 
 export class DomQueryService implements DomQueryServiceInterface {
-  /** Non-null asserted. */
+  /** One-way ratchet — never reset; `resetObservedShadowRoots()` clears only the root set. */
   private pageContainsShadowDom!: boolean;
-  private observedShadowRoots = new WeakSet<ShadowRoot>();
-  /**
-   * An iterable mirror of `observedShadowRoots` used by `deepQueryElements`
-   * so it can reuse already-discovered shadow roots without a costly full-page
-   * re-scan on every intersection / page-detail event.
-   *
-   * Stale entries (roots removed from the DOM) are harmless: querying them
-   * returns an empty NodeList.  The set is cleared on `resetObservedShadowRoots`.
-   */
+  // Stale entries (roots whose hosts left the DOM) are harmless — querying them
+  // returns an empty NodeList. Cleared on `resetObservedShadowRoots` (navigation).
   private knownShadowRoots = new Set<ShadowRoot>();
+  private isOwnedShadowHost: (host: Element) => boolean = () => false;
   private ignoredTreeWalkerNodes = new Set([
     "svg",
     "script",
@@ -46,7 +63,6 @@ export class DomQueryService implements DomQueryServiceInterface {
   ]);
 
   constructor() {
-    this.getShadowRoot = stopwatch("getShadowRoot", this.getShadowRoot);
     void this.init();
   }
 
@@ -59,37 +75,45 @@ export class DomQueryService implements DomQueryServiceInterface {
    * @param treeWalkerFilter - The filter callback to use for the treeWalker query
    * @param mutationObserver - The MutationObserver to use for observing shadow roots
    * @param forceDeepQueryAttempt - Whether to force a deep query attempt
-   * @param ignoredTreeWalkerNodesOverride - An optional set of node names to ignore when using the treeWalker strategy
    */
   query<T>(
     root: Document | ShadowRoot | Element,
     queryString: string,
-    treeWalkerFilter: CallableFunction,
+    treeWalkerFilter: (element: Element) => boolean,
     mutationObserver?: MutationObserver,
     forceDeepQueryAttempt?: boolean,
-    ignoredTreeWalkerNodesOverride?: Set<string>,
   ): T[] {
-    const ignoredTreeWalkerNodes = ignoredTreeWalkerNodesOverride || this.ignoredTreeWalkerNodes;
-
     if (!forceDeepQueryAttempt) {
-      return this.queryAllTreeWalkerNodes<T>(
-        root,
-        treeWalkerFilter,
-        ignoredTreeWalkerNodes,
-        mutationObserver,
-      );
+      return this.queryWithUnresolvedShadowHosts<T>(root, treeWalkerFilter, mutationObserver)
+        .elements;
     }
 
     try {
       return this.deepQueryElements<T>(root, queryString, mutationObserver);
     } catch {
-      return this.queryAllTreeWalkerNodes<T>(
-        root,
-        treeWalkerFilter,
-        ignoredTreeWalkerNodes,
-        mutationObserver,
-      );
+      return this.queryWithUnresolvedShadowHosts<T>(root, treeWalkerFilter, mutationObserver)
+        .elements;
     }
+  }
+
+  /** {@link query} plus the un-hydrated custom-element hosts seen along the way. */
+  queryWithUnresolvedShadowHosts<T>(
+    root: Document | ShadowRoot | Element,
+    treeWalkerFilter: (element: Element) => boolean,
+    mutationObserver?: MutationObserver,
+  ): { elements: T[]; unresolvedHosts: Set<Element> } {
+    const elements: T[] = [];
+    const unresolvedHosts = new Set<Element>();
+
+    this.buildTreeWalkerNodesQueryResults(
+      root,
+      elements,
+      treeWalkerFilter,
+      mutationObserver,
+      unresolvedHosts,
+    );
+
+    return { elements, unresolvedHosts };
   }
 
   /**
@@ -103,6 +127,13 @@ export class DomQueryService implements DomQueryServiceInterface {
     return this.pageContainsShadowDom;
   };
 
+  // May be the page's first signal; scan while the latch is false (ratchet preserved).
+  refreshShadowDomStateForUserRequest = (): void => {
+    if (!this.pageContainsShadowDom) {
+      this.updatePageContainsShadowDom();
+    }
+  };
+
   /**
    * Checks if any of the provided mutations occurred within shadow roots.
    * This is a lightweight check that doesn't query the DOM.
@@ -110,40 +141,76 @@ export class DomQueryService implements DomQueryServiceInterface {
    * @returns True if any mutation occurred within a shadow root
    */
   checkMutationsInShadowRoots = (mutations: MutationRecord[]): boolean => {
-    return mutations.some((mutation) => {
-      const root = (mutation.target as Node).getRootNode();
-      return root instanceof ShadowRoot;
-    });
-  };
-
-  /**
-   * Queries the DOM for shadow roots and checks if any are not being observed.
-   * This is an expensive operation that should be debounced.
-   * @returns True if any new shadow roots are found that aren't being observed
-   */
-  checkForNewShadowRoots = (): boolean => {
-    // Short-circuit: if we have already confirmed the page has no shadow DOM,
-    // skip the expensive querySelectorAll(":defined") + getShadowRoot scan entirely.
-    // FIXME: this disables all checks after the page initializes; introduce a
-    // less-expensive means to update `pageContainsShadowDom`.
+    // Latch is a one-way ratchet (see `markShadowDomPresent`); false here means no
+    // shadow root has been observed yet, so no mutation target can be inside one.
     if (!this.pageContainsShadowDom) {
       return false;
     }
+    return mutations.some((mutation) => {
+      const root = (mutation.target as Node).getRootNode();
+      // Ignore our own injected shadow hosts — observing them churns on the menu's own styling.
+      return root instanceof ShadowRoot && !this.isOwnedShadowHost(root.host);
+    });
+  };
 
-    let currentRoots: ShadowRoot[];
-    try {
-      currentRoots = this.recursivelyQueryShadowRoots(globalThis.document.body);
-    } catch {
-      currentRoots = this.queryShadowRoots(globalThis.document.body);
+  /** Identity predicate for the extension's own injected shadow hosts, excluded from scanning/observation. */
+  setOwnedShadowHostPredicate = (predicate: (host: Element) => boolean): void => {
+    this.isOwnedShadowHost = predicate;
+  };
+
+  /** Also collects still-shadow-less hosts, so the caller can re-scan them after hydration. */
+  checkForNewShadowRoots = (
+    addedElements?: Element[],
+    mutationObserver?: MutationObserver,
+  ): ShadowRootScanResult => {
+    const scan: ShadowScanContext = {
+      unresolvedHosts: new Set(),
+      discoveredRoots: new Set(),
+      observer: mutationObserver,
+    };
+    // No batch ⇒ short-circuit; never a full-document walk (O(document), re-pierces roots).
+    if (!addedElements?.length) {
+      return { foundNewRoot: false, unresolvedHosts: scan.unresolvedHosts };
     }
+    this.findNewShadowRootInBatch(addedElements, scan);
+    const foundNewRoot = scan.discoveredRoots.size > 0;
+    if (foundNewRoot && !this.pageContainsShadowDom) {
+      this.markShadowDomPresent();
+    }
+    return { foundNewRoot, unresolvedHosts: scan.unresolvedHosts };
+  };
 
-    for (const root of currentRoots) {
-      if (!this.observedShadowRoots.has(root)) {
-        return true;
+  private findNewShadowRootInBatch = (elements: Element[], scan: ShadowScanContext): void => {
+    // Drop descendants of other batch elements — same subtree, re-walked.
+    const roots = this.suppressDescendantsInBatch(elements);
+    for (const el of roots) {
+      this.scanForNewShadowRootInSubtree(el, 0, scan);
+    }
+  };
+
+  /** O(N²) over the batch — N is bounded upstream by `pendingMutationAddedElementsCap`. */
+  private suppressDescendantsInBatch = (elements: Element[]): Element[] => {
+    if (elements.length < 2) {
+      return elements;
+    }
+    const roots: Element[] = [];
+    for (const candidate of elements) {
+      let coveredByAnotherElement = false;
+      for (const other of elements) {
+        if (other !== candidate && other.contains(candidate)) {
+          coveredByAnotherElement = true;
+          break;
+        }
+      }
+      if (!coveredByAnotherElement) {
+        roots.push(candidate);
       }
     }
+    return roots;
+  };
 
-    return false;
+  private markShadowDomPresent = (): void => {
+    this.pageContainsShadowDom = true;
   };
 
   /**
@@ -151,8 +218,16 @@ export class DomQueryService implements DomQueryServiceInterface {
    * observer is recreated or on significant lifecycle events (like navigation).
    */
   resetObservedShadowRoots = (): void => {
-    this.observedShadowRoots = new WeakSet<ShadowRoot>();
     this.knownShadowRoots.clear();
+  };
+
+  // `ShadowRoot.host` is non-nullable per spec; persists after host removal from document.
+  purgeDetachedShadowRoots = (): void => {
+    for (const root of this.knownShadowRoots) {
+      if (!root.host.isConnected) {
+        this.knownShadowRoots.delete(root);
+      }
+    }
   };
 
   /**
@@ -309,15 +384,8 @@ export class DomQueryService implements DomQueryServiceInterface {
       elements = elements.concat(this.queryElements<T>(shadowRoot, queryString));
 
       if (mutationObserver) {
-        mutationObserver.observe(shadowRoot, {
-          attributes: true,
-          childList: true,
-          subtree: true,
-        });
-        this.observedShadowRoots.add(shadowRoot);
+        this.enrollShadowRoot(shadowRoot, mutationObserver);
       }
-      // Always keep the iterable set current.
-      this.knownShadowRoots.add(shadowRoot);
     }
 
     return elements;
@@ -334,6 +402,70 @@ export class DomQueryService implements DomQueryServiceInterface {
     // returns an empty NodeList when nothing matches, at no extra cost.
     return Array.from(root.querySelectorAll(queryString)) as T[];
   }
+
+  // No cycle guard — `attachShadow` throws on re-attach, `ShadowRoot.host` is
+  // read-only. See https://dom.spec.whatwg.org/#dom-element-attachshadow.
+  private scanForNewShadowRootInSubtree = (
+    subtree: Element | ShadowRoot,
+    depth: number,
+    scan: ShadowScanContext,
+  ): void => {
+    if (depth >= MAX_DEEP_QUERY_RECURSION_DEPTH) {
+      return;
+    }
+    // Host check — `querySelectorAll("*")` excludes the scope element.
+    if (nodeIsElement(subtree)) {
+      this.visitShadowHostCandidate(subtree, depth, scan);
+    }
+    // querySelectorAll doesn't pierce shadow boundaries — recurse per boundary.
+    for (const child of subtree.querySelectorAll("*")) {
+      this.visitShadowHostCandidate(child, depth, scan);
+    }
+  };
+
+  /**
+   * Bounded per scan, and never a host we own — the extension must not walk its own inline menu.
+   * The one home for this rule; both sink sites go through it.
+   */
+  private sinkUnresolvedHost = (element: Element, sink: Set<Element>): void => {
+    if (
+      sink.size < MAX_UNRESOLVED_SHADOW_HOSTS &&
+      element.tagName.includes("-") &&
+      !element.shadowRoot &&
+      !this.isOwnedShadowHost(element)
+    ) {
+      sink.add(element);
+    }
+  };
+
+  private visitShadowHostCandidate = (
+    element: Element,
+    depth: number,
+    scan: ShadowScanContext,
+  ): void => {
+    const root = this.getShadowRoot(element);
+    if (!root) {
+      this.sinkUnresolvedHost(element, scan.unresolvedHosts);
+      return;
+    }
+    if (!this.knownShadowRoots.has(root)) {
+      scan.discoveredRoots.add(root);
+      // With an observer in hand, enroll here rather than re-finding the root in a later walk.
+      if (scan.observer) {
+        this.enrollShadowRoot(root, scan.observer);
+      }
+    }
+    // Descend even into a new root — its own un-hydrated hosts still belong in the sink.
+    this.scanForNewShadowRootInSubtree(root, depth + 1, scan);
+  };
+
+  /**
+   * Always both, in that order, so `knownShadowRoots` never holds a root we aren't watching.
+   */
+  private enrollShadowRoot = (root: ShadowRoot, observer: MutationObserver): void => {
+    observer.observe(root, SHADOW_ROOT_OBSERVE_OPTIONS);
+    this.knownShadowRoots.add(root);
+  };
 
   /**
    * Recursively queries all shadow roots found within the given root element.
@@ -402,6 +534,10 @@ export class DomQueryService implements DomQueryServiceInterface {
       return null;
     }
 
+    if (this.isOwnedShadowHost(node)) {
+      return null;
+    }
+
     // Fast path first: element.shadowRoot is cheap and works on any element with
     // an open root.
     if (node.shadowRoot) {
@@ -431,95 +567,61 @@ export class DomQueryService implements DomQueryServiceInterface {
   }
 
   /**
-   * Queries the DOM for all the nodes that match the given filter callback
-   * and returns a collection of nodes.
-   * @param rootNode
-   * @param filterCallback
-   * @param ignoredTreeWalkerNodes
-   * @param mutationObserver
-   */
-  private queryAllTreeWalkerNodes<T>(
-    rootNode: Node,
-    filterCallback: CallableFunction,
-    ignoredTreeWalkerNodes: Set<string>,
-    mutationObserver?: MutationObserver,
-  ): T[] {
-    const treeWalkerQueryResults: T[] = [];
-
-    this.buildTreeWalkerNodesQueryResults(
-      rootNode,
-      treeWalkerQueryResults,
-      filterCallback,
-      ignoredTreeWalkerNodes,
-      mutationObserver,
-    );
-
-    return treeWalkerQueryResults;
-  }
-
-  /**
-   * Recursively builds a collection of nodes that match the given filter callback.
-   * If a node has a ShadowRoot, it will be observed for mutations.
-   *
-   * @param rootNode
-   * @param treeWalkerQueryResults
-   * @param filterCallback
-   * @param ignoredTreeWalkerNodes
-   * @param mutationObserver
+   * Recursively collects filter-matching nodes, descending through each shadow boundary.
+   * `unresolvedHosts` is the only enrollment source for hosts that predate observer attachment.
    */
   private buildTreeWalkerNodesQueryResults<T>(
     rootNode: Node,
     treeWalkerQueryResults: T[],
-    filterCallback: CallableFunction,
-    ignoredTreeWalkerNodes: Set<string>,
-    mutationObserver?: MutationObserver,
+    filterCallback: (element: Element) => boolean,
+    mutationObserver: MutationObserver | undefined,
+    unresolvedHosts: Set<Element>,
   ) {
     const treeWalker = document?.createTreeWalker(rootNode, NodeFilter.SHOW_ELEMENT, (node) =>
-      ignoredTreeWalkerNodes.has(node.nodeName?.toLowerCase())
+      this.ignoredTreeWalkerNodes.has(node.nodeName?.toLowerCase())
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
     );
-    let currentNode: Node | null = treeWalker?.currentNode;
 
-    while (currentNode) {
-      if (filterCallback(currentNode)) {
+    do {
+      const currentNode: Node | Element | null = treeWalker.currentNode;
+
+      // `currentNode` can be one of two things: the root node (which is a `Node`),
+      // or an `Element` (due to the `NodeFilter.SHOW_ELEMENT`). Therefore,
+      // `currentNode` is an `Element` if it is not the root node, or if it
+      // is an element.
+      let currentElement: Element;
+      if (currentNode != treeWalker.root || nodeIsElement(currentNode)) {
+        currentElement = currentNode as Element;
+      } else {
+        continue;
+      }
+
+      if (filterCallback(currentElement)) {
         treeWalkerQueryResults.push(currentNode as T);
       }
 
-      // Only probe for a shadow root when the page is known to have shadow DOM.
-      // Fast path: element.shadowRoot for open roots, free on any element type.
-      // Fall back to the extension API (chrome.dom.openOrClosedShadowRoot) for
-      // closed roots on any host element.
-      if (this.pageContainsShadowDom && nodeIsElement(currentNode)) {
-        const el = currentNode as Element;
-        let nodeShadowRoot: ShadowRoot | null = el.shadowRoot;
-        if (!nodeShadowRoot) {
-          nodeShadowRoot = this.getShadowRoot(currentNode);
-        }
-        if (nodeShadowRoot) {
-          if (mutationObserver) {
-            mutationObserver.observe(nodeShadowRoot, {
-              attributes: true,
-              childList: true,
-              subtree: true,
-            });
-            this.observedShadowRoots.add(nodeShadowRoot);
-          }
-          // Keep the iterable cache current so deepQueryElements can avoid
-          // a full re-scan on subsequent calls.
-          this.knownShadowRoots.add(nodeShadowRoot);
-
-          this.buildTreeWalkerNodesQueryResults(
-            nodeShadowRoot,
-            treeWalkerQueryResults,
-            filterCallback,
-            ignoredTreeWalkerNodes,
-            mutationObserver,
-          );
-        }
+      // Declared outside the latch check on purpose: the sink below must still run when the
+      // latch is false, which is when no probe happens at all.
+      let nodeShadowRoot: ShadowRoot | null = null;
+      if (this.pageContainsShadowDom) {
+        nodeShadowRoot = currentElement.shadowRoot ?? this.getShadowRoot(currentElement);
       }
+      if (nodeShadowRoot) {
+        if (mutationObserver) {
+          this.enrollShadowRoot(nodeShadowRoot, mutationObserver);
+        }
 
-      currentNode = treeWalker?.nextNode();
-    }
+        this.buildTreeWalkerNodesQueryResults(
+          nodeShadowRoot,
+          treeWalkerQueryResults,
+          filterCallback,
+          mutationObserver,
+          unresolvedHosts,
+        );
+      } else {
+        this.sinkUnresolvedHost(currentElement, unresolvedHosts);
+      }
+    } while (treeWalker.nextNode());
   }
 }

@@ -1,6 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-
   "extraMetadata": {
     "name": "bitwarden"
   },
@@ -16,6 +15,7 @@
   "afterSign": "scripts/after-sign.js",
   "afterPack": "scripts/after-pack.js",
   "beforePack": "scripts/before-pack.js",
+  "appxManifestCreated": "scripts/appx-manifest-created.js",
   "files": [
     "!node_modules/@bitwarden/desktop-napi/scripts",
     "!node_modules/@bitwarden/desktop-napi/src",
@@ -23,7 +23,7 @@
     "!node_modules/@bitwarden/desktop-napi/build.rs",
     "!node_modules/@bitwarden/desktop-napi/package.json"
   ],
-  "electronVersion": "39.8.5",
+  "electronVersion": "45.5.0",
   "generateUpdatesFilesForAllChannels": true,
   "publish": {
     "provider": "generic",
@@ -38,6 +38,7 @@
     "entitlements": "resources/entitlements.mac.plist",
     "entitlementsInherit": "resources/entitlements.mac.inherit.plist",
     "extendInfo": {
+      "BitwardenAppGroupIdentifier": "LTZ2PFU5D6.com.bitwarden.desktop",
       "ITSAppUsesNonExemptEncryption": false,
       "CFBundleLocalizations": [
         "en",
@@ -70,7 +71,7 @@
       ],
       "CFBundleDevelopmentRegion": "en"
     },
-    "provisioningProfile": "bitwarden_desktop_developer_id.provisionprofile",
+    "provisioningProfile": "bitwarden_stable_desktop_developer_id.provisionprofile",
     "singleArchFiles": "node_modules/@bitwarden/desktop-napi/desktop_napi.darwin-*.node",
     "x64ArchFiles": "{**/desktop_napi.darwin-*.node,**/bufferutil/**/darwin-*/*.node}",
     "extraFiles": [
@@ -86,7 +87,7 @@
     "signIgnore": [
       "MacOS/desktop_proxy",
       "MacOS/desktop_proxy.inherit",
-      "Contents/Plugins/autofill-extension.appex",
+      "Contents/PlugIns/autofill-extension.appex",
       "Frameworks/Electron Framework.framework/(Electron Framework|Libraries|Resources|Versions/Current)/.*"
     ],
     "target": ["dmg", "zip"]
@@ -107,6 +108,24 @@
       {
         "from": "desktop_native/dist/bitwarden_chromium_import_helper.win32-${arch}.exe",
         "to": "bitwarden_chromium_import_helper.exe"
+      },
+      {
+        "from": "desktop_native/dist/windows_plugin_authenticator.win32-${arch}.exe",
+        "to": "bitwarden_plugin_authenticator.exe"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "resources/windows_plugin_authenticator_config.stable.json",
+        "to": "plugin_authenticator_config.json"
+      },
+      {
+        "from": "resources/windows_plugin_authenticator_logo_light.stable.svg",
+        "to": "plugin_authenticator_logo_light.svg"
+      },
+      {
+        "from": "resources/windows_plugin_authenticator_logo_dark.stable.svg",
+        "to": "plugin_authenticator_logo_dark.svg"
       }
     ]
   },
@@ -164,7 +183,7 @@
       "LSMinimumSystemVersion": "12",
       "ElectronTeamID": "LTZ2PFU5D6"
     },
-    "provisioningProfile": "bitwarden_desktop_appstore.provisionprofile"
+    "provisioningProfile": "bitwarden_stable_desktop_appstore.provisionprofile"
   },
   "nsisWeb": {
     "oneClick": false,
@@ -184,6 +203,10 @@
     "applicationId": "bitwardendesktop",
     "identityName": "8bitSolutionsLLC.bitwardendesktop",
     "publisher": "CN=14D52771-DE3C-4886-B8BF-825BA7690418",
+    "minVersion": "10.0.14393.0",
+    "maxVersionTested": "10.0.26100.0",
+    "customExtensionsPath": "../custom-appx-extensions.stable.xml",
+    "displayName": "Bitwarden Password Manager",
     "publisherDisplayName": "Bitwarden Inc",
     "languages": [
       "en-US",
@@ -262,8 +285,9 @@
     "fpm": ["--rpm-rpmbuild-define", "_build_id_links none"]
   },
   "snap": {
-    "summary": "Bitwarden is a secure and free password manager for all of your devices.",
-    "description": "Password Manager\n**Installation**\nBitwarden requires access to the `password-manager-service`. Please enable it through permissions or by running `sudo snap connect bitwarden:password-manager-service` after installation. See https://btwrdn.com/install-snap for details.",
+    "title": "Bitwarden Password Manager",
+    "summary": "Securely store, share, and autofill passwords and passkeys anywhere.",
+    "description": "Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.\n\nRecognized by PCMag, WIRED, The Verge, CNET, G2, and more!\n\nAUTOFILL EVERYTHING INSTANTLY  \nNever forget a password again. Autofill logins from anywhere, on any device.\n\nEASILY GENERATE STRONG PASSWORDS  \nProtect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.\n\nA SECURE VAULT FOR SENSITIVE INFORMATION  \nKeep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.\n\nSYNC PASSKEYS SECURELY  \nCreate and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.\n\nSHARE PASSWORDS SAFELY  \nShare logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.\n\nACCESS FROM ANY DEVICE  \nUse Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.\n\nSECURITY YOU CAN VERIFY  \nBitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.\n\nINDIVIDUALS AND FAMILIES  \nBitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.\n\nTEAMS AND ENTERPRISE  \nBitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.\n\nMORE FROM BITWARDEN  \nFor developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.\n\nBitwarden requires access to the `password-manager-service` for secure storage. Please enable it through permissions or by running `sudo snap connect bitwarden:password-manager-service`. If you were already logged in, log out and log back in.",
     "autoStart": true,
     "base": "core22",
     "confinement": "strict",
@@ -277,17 +301,19 @@
         }
       },
       {
-        "personal-files": {
+        "dot-native-messaging": {
+          "interface": "personal-files",
           "read": [],
           "write": [
             "$HOME/.config/chromium/NativeMessagingHosts",
             "$HOME/.config/microsoft-edge/NativeMessagingHosts",
             "$HOME/.config/google-chrome/NativeMessagingHosts",
-            "$HOME/.mozilla"
+            "$HOME/.mozilla/native-messaging-hosts"
           ]
         }
       },
-      "u2f-devices"
+      "u2f-devices",
+      "hardware-observe"
     ],
     "stagePackages": ["default"],
     "allowNativeWayland": true

@@ -1,3 +1,4 @@
+const fs = require("fs");
 const path = require("path");
 const webpack = require("webpack");
 const { merge } = require("webpack-merge");
@@ -9,6 +10,15 @@ const TerserPlugin = require("terser-webpack-plugin");
 const TsconfigPathsPlugin = require("tsconfig-paths-webpack-plugin");
 const { EnvironmentPlugin, DefinePlugin } = require("webpack");
 const configurator = require(path.resolve(__dirname, "config/config"));
+
+// Desktop runs on a pinned Electron whose Chromium/V8 natively provides everything core-js
+// would polyfill here (explicit resource management, Uint8Array base64/hex, ...). Shared
+// libs such as libs/common still import core-js for the browser extension and web, so
+// replace every core-js module with a no-op instead of shipping the polyfills.
+const coreJsNoOpPlugin = new webpack.NormalModuleReplacementPlugin(
+  /^core-js(\/.*)?$/,
+  path.resolve(__dirname, "webpack/empty-module.js"),
+);
 
 module.exports.getEnv = function getEnv() {
   const NODE_ENV = process.env.NODE_ENV == null ? "development" : process.env.NODE_ENV;
@@ -42,6 +52,7 @@ const DEFAULT_PARAMS = {
  *    tsConfig: string;
  *  };
  *  outputPath?: string;
+ *  importAliases?: import("webpack").ResolveOptions["alias"];
  * }} params
  */
 module.exports.buildConfig = function buildConfig(params) {
@@ -50,7 +61,7 @@ module.exports.buildConfig = function buildConfig(params) {
 
   console.log(`Building ${params.configName} Desktop App`);
 
-  const envConfig = configurator.load(NODE_ENV);
+  const envConfig = configurator.load(NODE_ENV, process.env.CHANNEL);
   configurator.log(envConfig);
 
   const commonConfig = {
@@ -61,7 +72,32 @@ module.exports.buildConfig = function buildConfig(params) {
         path.resolve(__dirname, "../../node_modules"),
         path.resolve(process.cwd(), "node_modules"),
       ],
+      alias: params.importAliases,
     },
+  };
+
+  // Pick up locally linked @bitwarden packages (notably the SDK) on `--watch`:
+  //  - unmanagedPaths: content-hash them instead of trusting package.json version,
+  //    which a local build never bumps. Mirrors apps/web and apps/browser.
+  //  - poll: resolve.symlinks is false, so the native macOS watcher misses changes
+  //    made at the symlink's real path. Gated on a local symlink since polling has a
+  //    real CPU cost on registry installs.
+  const sdkLinkPaths = [
+    path.resolve(__dirname, "../../node_modules/@bitwarden/sdk-internal"),
+    path.resolve(process.cwd(), "node_modules/@bitwarden/sdk-internal"),
+  ];
+  const isLocalLinkedSdk = sdkLinkPaths.some((p) => {
+    try {
+      return fs.lstatSync(p).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  });
+  const localSdkWatch = {
+    snapshot: {
+      unmanagedPaths: [path.resolve(__dirname, "../../node_modules/@bitwarden/")],
+    },
+    ...(isLocalLinkedSdk ? { watchOptions: { poll: 1000 } } : {}),
   };
 
   const getOutputConfig = (isDev) => ({
@@ -73,6 +109,7 @@ module.exports.buildConfig = function buildConfig(params) {
   const mainConfig = {
     name: "main",
     mode: NODE_ENV,
+    ...localSdkWatch,
     target: "electron-main",
     node: {
       __dirname: false,
@@ -84,7 +121,12 @@ module.exports.buildConfig = function buildConfig(params) {
     optimization: {
       minimize: false,
     },
-    output: getOutputConfig(NODE_ENV === "development"),
+    output: {
+      ...getOutputConfig(NODE_ENV === "development"),
+      // The renderer shares the output path and lazy-loads the same modules (e.g. the SDK
+      // .wasm), so equal chunk names would overwrite each other.
+      chunkFilename: "main/[name].js",
+    },
     devtool: NODE_ENV === "development" ? "cheap-source-map" : false,
     module: {
       rules: [
@@ -110,10 +152,49 @@ module.exports.buildConfig = function buildConfig(params) {
       plugins: [new TsconfigPathsPlugin({ configFile: params.main.tsConfig })],
     },
     plugins: [
+      coreJsNoOpPlugin,
       new CopyWebpackPlugin({
         patterns: [
           path.resolve(__dirname, "src/package.json"),
-          { from: path.resolve(__dirname, "src/images"), to: "images" },
+          // For beta builds (CHANNEL=beta), *_beta.{png,ico} variants overwrite their
+          // default siblings so the runtime tray/window icons resolve to beta assets
+          // without any code changes. Non-beta builds filter *_beta.* out entirely.
+          {
+            from: path.resolve(__dirname, "src/images"),
+            to: "images",
+            filter: (resourcePath) =>
+              !/_beta\.(png|ico)$/.test(resourcePath) && !/_dev\.png$/.test(resourcePath),
+          },
+          // Development builds ship the DEV-badged icon so a client running from
+          // source is distinguishable in the dock and taskbar.
+          ...(NODE_ENV === "development"
+            ? [
+                {
+                  context: path.resolve(__dirname, "src/images"),
+                  from: "*_dev.png",
+                  to: "images",
+                },
+              ]
+            : []),
+          ...(process.env.CHANNEL === "beta"
+            ? [
+                {
+                  context: path.resolve(__dirname, "src/images"),
+                  from: "*_beta.{png,ico}",
+                  to({ absoluteFilename }) {
+                    return path.join(
+                      "images",
+                      path.basename(absoluteFilename).replace("_beta", ""),
+                    );
+                  },
+                  force: true,
+                },
+              ]
+            : []),
+          {
+            from: path.resolve(__dirname, "../../libs/angular/src/billing/images/premium"),
+            to: "images/premium",
+          },
           { from: path.resolve(__dirname, "src/locales"), to: "locales" },
         ],
       }),
@@ -134,6 +215,7 @@ module.exports.buildConfig = function buildConfig(params) {
   const preloadConfig = {
     name: "preload",
     mode: NODE_ENV,
+    ...localSdkWatch,
     target: "electron-preload",
     node: {
       __dirname: false,
@@ -164,6 +246,7 @@ module.exports.buildConfig = function buildConfig(params) {
       plugins: [new TsconfigPathsPlugin({ configFile: params.preload.tsConfig })],
     },
     plugins: [
+      coreJsNoOpPlugin,
       new DefinePlugin({
         BIT_ENVIRONMENT: JSON.stringify(NODE_ENV),
       }),
@@ -173,6 +256,7 @@ module.exports.buildConfig = function buildConfig(params) {
   const rendererConfig = {
     name: "renderer",
     mode: NODE_ENV,
+    ...localSdkWatch,
     devtool: "source-map",
     target: "web",
     node: {
@@ -300,8 +384,10 @@ module.exports.buildConfig = function buildConfig(params) {
         path: require.resolve("path-browserify"),
         fs: false,
       },
+      plugins: [new TsconfigPathsPlugin({ configFile: params.renderer.tsConfig })],
     },
     plugins: [
+      coreJsNoOpPlugin,
       new AngularWebpackPlugin({
         tsconfig: params.renderer.tsConfig,
         entryModule: params.renderer.entryModule,

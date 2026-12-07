@@ -10,7 +10,7 @@ export class OrganizationCollectionResponse extends CollectionResponse {
 
   constructor(o: CollectionView, groups: SelectionReadOnly[], users: SelectionReadOnly[]) {
     super(o);
-    this.object = "org-collection";
+    this.object = "org-shared-folder";
     this.groups = groups;
     this.users = users;
   }
