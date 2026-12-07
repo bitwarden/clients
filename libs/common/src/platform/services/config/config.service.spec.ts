@@ -22,7 +22,7 @@ import { ConfigApiServiceAbstraction } from "../../abstractions/config/config-ap
 import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
-import { SdkService } from "../../abstractions/sdk/sdk.service";
+import { SdkClientUnavailableError, SdkService } from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
 import { ServerConfigData } from "../../models/data/server-config.data";
 import {
@@ -224,6 +224,44 @@ describe("ConfigService", () => {
                 expect(events).toEqual(["setFlags resolved", "setUserState"]);
               });
 
+              it.each(["locked", "missing"] as const)(
+                "logs and still saves the config when the SDK client is %s",
+                async (reason) => {
+                  sdkService.setFlags.mockRejectedValue(
+                    new SdkClientUnavailableError(activeUserId, reason),
+                  );
+
+                  await firstValueFrom(sut.serverConfig$);
+
+                  expect(logService.info).toHaveBeenCalledWith(
+                    `Feature flags were not applied to the SDK client of user ${activeUserId}: ${reason}`,
+                  );
+                  expect(logService.error).not.toHaveBeenCalled();
+                  expect(stateProvider.mock.setUserState).toHaveBeenCalledWith(
+                    USER_SERVER_CONFIG,
+                    expect.anything(),
+                    activeUserId,
+                  );
+                },
+              );
+
+              it("logs an error and does not save the config when the push fails for another reason", async () => {
+                const error = new Error("load flags failed");
+                sdkService.setFlags.mockRejectedValue(error);
+
+                await firstValueFrom(sut.serverConfig$);
+
+                expect(logService.error).toHaveBeenCalledWith(
+                  expect.stringContaining("Unable to fetch ServerConfig"),
+                  error,
+                );
+                expect(stateProvider.mock.setUserState).not.toHaveBeenCalledWith(
+                  USER_SERVER_CONFIG,
+                  expect.anything(),
+                  activeUserId,
+                );
+              });
+
               it("completes the push before the renewed config is observable", async () => {
                 const emissions: ServerConfig[] = [];
                 const subscription = sut.serverConfig$.subscribe((config) =>
@@ -401,6 +439,55 @@ describe("ConfigService", () => {
         expect(actual).toEqual(expected);
         spy.unsubscribe();
       });
+    });
+  });
+
+  describe("userCachedServerConfig$", () => {
+    const otherUserId = "otherUserId" as UserId;
+    let sut: DefaultConfigService;
+
+    beforeEach(() => {
+      sut = new DefaultConfigService(
+        configApiService,
+        environmentService,
+        logService,
+        stateProvider,
+        authService,
+        sdkService,
+      );
+    });
+
+    it("emits the config stored for each user", async () => {
+      const userConfig = serverConfigFactory("user");
+      const otherUserConfig = serverConfigFactory("other-user");
+      userState.nextState(userConfig);
+      stateProvider.singleUser.getFake(otherUserId, USER_SERVER_CONFIG).nextState(otherUserConfig);
+
+      await expect(firstValueFrom(sut.userCachedServerConfig$(userId))).resolves.toBe(userConfig);
+      await expect(firstValueFrom(sut.userCachedServerConfig$(otherUserId))).resolves.toBe(
+        otherUserConfig,
+      );
+    });
+
+    it("emits null without a stored config and does not fetch one", async () => {
+      userState.nextState(null);
+
+      await expect(firstValueFrom(sut.userCachedServerConfig$(userId))).resolves.toBeNull();
+      expect(configApiService.get).not.toHaveBeenCalled();
+    });
+
+    it("does not apply feature flag overrides", async () => {
+      const overrideState: FakeGlobalState<Record<string, AllowedFeatureFlagTypes>> =
+        stateProvider.global.getFake(GLOBAL_FEATURE_FLAG_OVERRIDES);
+      overrideState.stateSubject.next({ [FeatureFlag.FedRampGovRegion]: true });
+      const config = new ServerConfig(
+        new ServerConfigData({ featureStates: { [FeatureFlag.FedRampGovRegion]: false } }),
+      );
+      userState.nextState(config);
+
+      const stored = await firstValueFrom(sut.userCachedServerConfig$(userId));
+
+      expect(stored?.featureStates).toEqual({ [FeatureFlag.FedRampGovRegion]: false });
     });
   });
 

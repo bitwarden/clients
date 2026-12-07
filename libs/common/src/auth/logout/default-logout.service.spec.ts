@@ -37,15 +37,23 @@ describe("DefaultLogoutService", () => {
       expect(messagingService.send).toHaveBeenCalledWith("logout", { userId, logoutReason });
     });
 
-    it("disposes the SDK client before sending the logout message", async () => {
+    it("locks the SDK client, without disposing it, before sending the logout message", async () => {
       const userId = "1" as UserId;
+      let locked = false;
+      let lockedBeforeSend = false;
+      sdkService.lock.mockImplementation(async () => {
+        await Promise.resolve();
+        locked = true;
+      });
+      messagingService.send.mockImplementation(() => {
+        lockedBeforeSend = locked;
+      });
 
       await logoutService.logout(userId, "userInitiated");
 
-      expect(sdkService.logout).toHaveBeenCalledWith(userId);
-      expect(sdkService.logout.mock.invocationCallOrder[0]).toBeLessThan(
-        messagingService.send.mock.invocationCallOrder[0],
-      );
+      expect(sdkService.lock).toHaveBeenCalledWith(userId);
+      expect(lockedBeforeSend).toBe(true);
+      expect(sdkService.logout).not.toHaveBeenCalled();
     });
 
     it("logs an info message with the user id and reason", async () => {

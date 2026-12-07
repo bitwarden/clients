@@ -18,7 +18,10 @@ import { VAULT_TIMEOUT } from "@bitwarden/common/key-management/vault-timeout/se
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
-import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import {
+  SdkClientUnavailableError,
+  SdkService,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { KeySuffixOptions } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -924,6 +927,33 @@ describe("keyService", () => {
 
       expect(sdkService.setOrgKeys).not.toHaveBeenCalled();
       expect(orgKeysState.nextMock).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(["locked", "missing"] as const)(
+      "logs and still writes state when the push finds the SDK client %s",
+      async (reason) => {
+        jest.spyOn(keyService, "userPrivateKey$").mockReturnValue(of(mockUserPrivateKey as any));
+        jest.spyOn(keyService as any, "providerKeysHelper$").mockReturnValue(of(mockProviderKeys));
+        sdkService.setOrgKeys.mockRejectedValue(new SdkClientUnavailableError(mockUserId, reason));
+
+        await keyService.setOrgKeys(orgs, providerOrgs, mockUserId);
+
+        expect(logService.info).toHaveBeenCalledWith(
+          `Organization keys were not applied to the SDK client of user ${mockUserId}: ${reason}`,
+        );
+        expect(orgKeysState.nextMock).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("rejects without writing state when the push fails for another reason", async () => {
+      jest.spyOn(keyService, "userPrivateKey$").mockReturnValue(of(mockUserPrivateKey as any));
+      jest.spyOn(keyService as any, "providerKeysHelper$").mockReturnValue(of(mockProviderKeys));
+      const error = new Error("org keys failed");
+      sdkService.setOrgKeys.mockRejectedValue(error);
+
+      await expect(keyService.setOrgKeys(orgs, providerOrgs, mockUserId)).rejects.toBe(error);
+
+      expect(orgKeysState.nextMock).not.toHaveBeenCalled();
     });
 
     it("skips the push but still writes state when building the SDK keys fails", async () => {
