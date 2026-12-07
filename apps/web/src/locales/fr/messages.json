@@ -16767,10 +16767,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Alléger votre coffre avec les archives"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Déplacez les éléments que vous ne voulez pas voir dans les résultats de recherche ou les suggestions de saisie automatique sans les perdre pour toujours."
   },
   "unArchive": {
     "message": "Désarchiver"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "Collections de $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Dossiers partagés de $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Invitez toute votre équipe avec un seul lien"
   },
@@ -22224,14 +22242,14 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Renvoyer une invitation",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 invitation envoyée"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ invitations envoyées",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22240,10 +22258,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 invitation n'a pas été envoyée"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ invitations non pas été envoyées",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22252,7 +22270,7 @@
     }
   },
   "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "message": "$FAILED$ n'ont pas été envoyées | $SENT$ ont été envoyées",
     "description": "Summary in the dialog listing members whose invites failed",
     "placeholders": {
       "failed": {
@@ -22266,10 +22284,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 membre restauré"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ membres restaurés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22278,10 +22296,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "L'accès d'un membre n'a pas été restauré"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "Les accès de $COUNT$ membres n'ont pas été restaurés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22290,7 +22308,7 @@
     }
   },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "$FAILED$ n'ont pas été restaurés | $RESTORED$ ont été restaurés",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
       "failed": {
@@ -22304,23 +22322,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Ajouter à Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Ajouter à Contrôles Privilégiés",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Retirer de l’organisation",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "Confirmer 1 membre",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "Confirmer $COUNT$ membres",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,22 +22348,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "Pour assurer l'intégrité de vos clés de chiffrement, vérifier la phrase d'empreinte de l'utilisateur avant de continuer.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Confirmer les membres",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Aucune clé publique disponible",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 membre confirmé"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ membres confirmés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22354,10 +22372,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 membre n'a pas été confirmé"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ membres non pas été confirmés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "message": "$FAILED$ n'ont pas été confirmés | $CONFIRMED$ ont été confirmés",
     "description": "Summary in the dialog listing members who failed to be confirmed",
     "placeholders": {
       "failed": {
