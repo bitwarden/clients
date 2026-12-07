@@ -10,8 +10,8 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { hasWebauthnCredentialNotice } from "./webauthn-credential-notice";
 
 /**
- * Shows an icon with a popover next to a WebAuthn credential when the credential has a notice. Shows nothing
- * otherwise, and shows nothing while the notice feature flag is off.
+ * Shows a warning link button next to a WebAuthn credential when the credential has a notice. The button opens a
+ * popover. Shows nothing otherwise, and shows nothing while the notice feature flag is off.
  */
 @Component({
   selector: "app-webauthn-credential-notice",
@@ -23,7 +23,7 @@ export class WebauthnCredentialNoticeComponent {
   /** The algorithm of the credential public key. */
   readonly algorithm = input<CoseAlgorithm | null | undefined>();
 
-  /** The credential name, for the accessible label of the icon button. */
+  /** The credential name, for the accessible name of the button. */
   readonly credentialName = input<string>("");
 
   private readonly noticeEnabled = toSignal(

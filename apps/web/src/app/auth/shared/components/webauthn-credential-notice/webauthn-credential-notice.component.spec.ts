@@ -53,8 +53,8 @@ describe("WebauthnCredentialNoticeComponent", () => {
       fixture.detectChanges();
 
       expect(noticeButton()).not.toBeNull();
-      expect(noticeButton()?.getAttribute("aria-label")).toBe(
-        "webauthnCredentialNoticeTitle My key",
+      expect(noticeButton()?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+        "webauthnCredentialNoticeBadge My key",
       );
     },
   );
