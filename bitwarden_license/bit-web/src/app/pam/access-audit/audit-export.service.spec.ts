@@ -279,9 +279,11 @@ describe("AuditExportService", () => {
     it("keeps the original text behind the escape", () => {
       const detail = "=1+1";
 
-      const exported = service.toAuditExport(row({ detail }));
+      const parsed = papa.parse<Record<string, string>>(service.getAuditExport([row({ detail })]), {
+        header: true,
+      });
 
-      expect(exported.detail.slice(1)).toBe(detail);
+      expect(parsed.data[0].detail.slice(1)).toBe(detail);
     });
 
     it("neutralizes a name a member set on themselves", () => {
