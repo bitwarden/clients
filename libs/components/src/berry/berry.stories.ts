@@ -15,6 +15,7 @@ export default {
     variant: "primary",
     value: 5,
     maxDigits: undefined,
+    pulse: false,
   },
   argTypes: {
     type: {
@@ -57,6 +58,15 @@ export default {
         defaultValue: { summary: "undefined" },
       },
     },
+    pulse: {
+      control: "boolean",
+      description: "Pulses a premium berry on render. Ignored by other variants.",
+      table: {
+        category: "Inputs",
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
+      },
+    },
   },
   parameters: {
     design: {
@@ -71,7 +81,7 @@ type Story = StoryObj<BerryComponent>;
 export const Primary: Story = {
   render: (args) => ({
     props: args,
-    template: `<bit-berry [type]="type" [variant]="variant" [value]="value"></bit-berry>`,
+    template: `<bit-berry [type]="type" [variant]="variant" [value]="value" [pulse]="pulse"></bit-berry>`,
   }),
 };
 
@@ -124,8 +134,8 @@ export const Premium: Story = {
     props: args,
     template: `
         <div class="tw-flex tw-items-center tw-gap-4">
-            <bit-berry type="status" variant="premium"></bit-berry>
-            <bit-berry variant="premium" [value]="5"></bit-berry>
+            <bit-berry type="status" variant="premium" pulse></bit-berry>
+            <bit-berry variant="premium" [value]="5" pulse></bit-berry>
         </div>
     `,
   }),
