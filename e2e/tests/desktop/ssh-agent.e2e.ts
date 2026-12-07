@@ -55,7 +55,10 @@ test.beforeEach(async ({ app, window, agentSocket }) => {
         keys = prepareKeys((await SshClient.listAgentKeys(agentSocket)).stdout, dir);
         return keys.size;
       },
-      { message: "The test account needs an ED25519, an ECDSA and an RSA SSH key" },
+      {
+        message:
+          "The test account needs an ED25519, an ECDSA P-256, P-384 and P-521, and an RSA SSH key",
+      },
     )
     .toBe(KEY_TYPES.length);
 
