@@ -52,6 +52,13 @@
       ></vault-passport-section>
     }
 
+    @if (certificate) {
+      <vault-certificate-section
+        [disabled]="config.mode === 'partial-edit'"
+        [originalCipherView]="originalCipherView"
+      ></vault-certificate-section>
+    }
+
     <vault-additional-options-section
       [disableSectionMargin]="config.mode !== 'edit'"
     ></vault-additional-options-section>

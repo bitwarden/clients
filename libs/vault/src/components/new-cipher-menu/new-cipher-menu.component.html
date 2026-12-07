@@ -44,6 +44,12 @@
           {{ item.labelKey | i18n }}
         </button>
       }
+      @if (canCreateCipher() && canCreateCertificate()) {
+        <button type="button" bitMenuItem (click)="certificateAdded.emit()">
+          <bit-icon fixedWidth name="bwi-shield" slot="start" aria-hidden="true"></bit-icon>
+          {{ "typeCertificate" | i18n }}
+        </button>
+      }
       @if (canCreateFolder() || canCreateCollection()) {
         <bit-menu-divider></bit-menu-divider>
       }

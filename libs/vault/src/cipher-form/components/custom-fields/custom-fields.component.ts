@@ -41,6 +41,7 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
+import { isCertificateCipher, isCertificateField } from "../../../utils/certificate";
 import { CipherFormContainer } from "../../cipher-form-container";
 
 import {
@@ -181,7 +182,12 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
     const prefillCipher = this.cipherFormContainer.getInitialCipherView();
 
     // When available, populate the form with the existing fields
+    const certificate = isCertificateCipher(prefillCipher);
     prefillCipher?.fields?.forEach((field) => {
+      if (certificate && isCertificateField(field)) {
+        return;
+      }
+
       let value: string | boolean = field.value;
 
       if (field.type === FieldType.Boolean) {
@@ -406,7 +412,10 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
     this.numberOfFieldsChange.emit(newFields.length);
 
     this.cipherFormContainer.patchCipher((cipher) => {
-      cipher.fields = newFields;
+      const certificateFields = isCertificateCipher(cipher)
+        ? cipher.fields.filter(isCertificateField)
+        : [];
+      cipher.fields = [...certificateFields, ...newFields];
       return cipher;
     });
   }

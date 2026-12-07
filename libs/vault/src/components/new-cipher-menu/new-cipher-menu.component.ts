@@ -50,6 +50,7 @@ export class NewCipherMenuComponent {
   readonly canCreateFolder = input(false);
   readonly canCreateCollection = input(false);
   readonly canCreateSshKey = input(false);
+  readonly canCreateCertificate = input(false);
   readonly icon = input<BitwardenIcon>("bwi-plus");
   readonly buttonType = input<ButtonType>("primary");
   readonly id = input<string>();
@@ -66,6 +67,7 @@ export class NewCipherMenuComponent {
   folderAdded = output();
   collectionAdded = output();
   cipherAdded = output<CipherType>();
+  certificateAdded = output();
   onAddItemDialog = output();
 
   private readonly terminology = inject(Vfo1TerminologyService);

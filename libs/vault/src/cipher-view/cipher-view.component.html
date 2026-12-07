@@ -5,6 +5,24 @@
     </bit-callout>
   }
 
+  @if (certificateExpiry(); as expiry) {
+    @if (expiry.days <= 0) {
+      <bit-callout type="danger" [title]="'certificateExpiredTitle' | i18n">
+        {{ "certificateExpiredMessage" | i18n: (expiry.notAfter | date: "longDate") }}
+      </bit-callout>
+    } @else {
+      <bit-callout type="warning" [title]="'certificateExpiringTitle' | i18n">
+        @if (expiry.days === 1) {
+          {{ "certificateExpiresTomorrowMessage" | i18n: (expiry.notAfter | date: "longDate") }}
+        } @else {
+          {{
+            "certificateExpiringMessage" | i18n: expiry.days : (expiry.notAfter | date: "longDate")
+          }}
+        }
+      </bit-callout>
+    }
+  }
+
   <!-- HELPER TEXT -->
   @if (cipher()?.isDeleted && !cipher()?.edit) {
     <p class="tw-text-muted" bitTypography="helper">
@@ -91,13 +109,17 @@
     <app-passport-view [passport]="cipher()!.passport" [cipher]="cipher()!"></app-passport-view>
   }
 
+  @if (certificate()) {
+    <app-certificate-view [cipher]="cipher()!"></app-certificate-view>
+  }
+
   <!-- ADDITIONAL OPTIONS -->
   @if (cipher()?.notes) {
     <app-additional-options [notes]="cipher()!.notes"> </app-additional-options>
   }
 
   <!-- CUSTOM FIELDS -->
-  @if (cipher()?.hasFields) {
+  @if (showCustomFields()) {
     <app-custom-fields-v2 [cipher]="cipher()"> </app-custom-fields-v2>
   }
 

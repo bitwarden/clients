@@ -37,6 +37,7 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
+import { isCertificateCipher } from "../../utils/certificate";
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
 import { CipherFormService } from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
@@ -45,6 +46,7 @@ import { CipherFormCacheService } from "../services/default-cipher-form-cache.se
 import { AdditionalOptionsSectionComponent } from "./additional-options/additional-options-section.component";
 import { BankAccountSectionComponent } from "./bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./card-details-section/card-details-section.component";
+import { CertificateSectionComponent } from "./certificate-section/certificate-section.component";
 import { DriversLicenseSectionComponent } from "./drivers-license-section/drivers-license-section.component";
 import { IdentitySectionComponent } from "./identity/identity.component";
 import { ItemDetailsSectionComponent } from "./item-details/item-details-section.component";
@@ -81,6 +83,7 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     BankAccountSectionComponent,
     DriversLicenseSectionComponent,
     PassportSectionComponent,
+    CertificateSectionComponent,
     AdditionalOptionsSectionComponent,
     LoginDetailsSectionComponent,
     NewItemNudgeComponent,
@@ -174,6 +177,8 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   protected loading: boolean = true;
 
   CipherType = CipherType;
+
+  protected certificate = false;
 
   ngAfterViewInit(): void {
     if (this.submitBtn) {
@@ -307,6 +312,11 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
         this.updatedCipherView.secureNote.type = SecureNoteType.Generic;
       }
     }
+
+    this.certificate =
+      this.config.cipherType === CipherType.SecureNote &&
+      (this.config.initialValues?.certificate === true ||
+        isCertificateCipher(this.originalCipherView));
 
     this.setInitialCipherFromCache();
 
