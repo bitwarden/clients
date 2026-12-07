@@ -50,6 +50,7 @@ export enum Fido2AlgorithmIdentifier {
   ES256 = -7,
   ES384 = -35,
   ES512 = -36,
+  MLDSA44 = -48,
   RS256 = -257,
 }
 
