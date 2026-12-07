@@ -359,11 +359,20 @@ describe("EditCommand", () => {
       expect(cipherService.updateWithServer).not.toHaveBeenCalled();
     });
 
-    it("does not re-import an unchanged SSH key", async () => {
+    it("derives the public key and fingerprint from an unchanged private key", async () => {
       const result = await command.run("item", cipherId, encode("stored_private_key"), {});
 
       expect(result.success).toBe(true);
-      expect(sdkInternal.import_ssh_key).not.toHaveBeenCalled();
+      expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("stored_private_key");
+      expect(cipherService.updateWithServer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sshKey: expect.objectContaining({
+            publicKey: "imported_public_key",
+            keyFingerprint: "imported_fingerprint",
+          }),
+        }),
+        userId,
+      );
     });
   });
 
