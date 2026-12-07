@@ -31,6 +31,7 @@ import {
 import { TwoFactorSetupDuoComponent } from "../../../auth/settings/two-factor/two-factor-setup-duo.component";
 import { TwoFactorSetupComponent as BaseTwoFactorSetupComponent } from "../../../auth/settings/two-factor/two-factor-setup.component";
 import { TwoFactorVerifyComponent } from "../../../auth/settings/two-factor/two-factor-verify.component";
+import { WebauthnCredentialNoticeComponent } from "../../../auth/shared/components/webauthn-credential-notice";
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
 
@@ -46,6 +47,7 @@ import { SharedModule } from "../../../shared";
     PremiumBadgeComponent,
     TwoFactorIconComponent,
     SharedModule,
+    WebauthnCredentialNoticeComponent,
   ],
 })
 export class TwoFactorSetupComponent extends BaseTwoFactorSetupComponent implements OnInit {
