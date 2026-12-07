@@ -58,7 +58,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserType, OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import {
@@ -117,7 +116,6 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
     TabsModule,
     AccessSelectorModule,
     NestedCheckboxComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class EditMemberDialogComponent {
@@ -143,7 +141,6 @@ export class EditMemberDialogComponent {
   private readonly validationService = inject(ValidationService);
   private readonly problemDetailsService = inject(ProblemDetailsService);
   private readonly logService = inject(LogService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly organizationUserType = OrganizationUserType;
   protected readonly PermissionMode = PermissionMode;
@@ -743,9 +740,7 @@ export class EditMemberDialogComponent {
         placeholders: [this.memberName],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
+        key: "deleteOrganizationUserWarningDescSharedFolders",
         placeholders: [this.memberName],
       },
       type: "warning",
