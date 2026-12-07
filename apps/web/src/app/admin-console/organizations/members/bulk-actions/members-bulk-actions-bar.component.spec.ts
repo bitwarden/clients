@@ -394,7 +394,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [failed],
         [{ id: failed.id, error: "Seat limit" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendCount", succeeded: "inviteSentCount" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(selectionModel.count()).toBe(0);
@@ -414,7 +414,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [missing],
         [{ id: missing.id, error: "bulkFilteredMessage" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendCount", succeeded: "inviteSentCount" },
       );
     });
   });
@@ -491,7 +491,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersAccessNotRestoredTitle(2)",
-        "membersNotRestoredSummary(2,0)",
+        { failed: "membersNotRestoredCount(2)", succeeded: "membersRestoredCount(0)" },
       );
     });
   });
@@ -611,7 +611,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [keyless],
         [noKey(keyless)],
         "memberNotConfirmedTitle",
-        "membersNotConfirmedSummary(1,1)",
+        { failed: "memberNotConfirmedCount", succeeded: "memberConfirmedCount" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -635,7 +635,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         members.map(noKey),
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedCount(2)", succeeded: "membersConfirmedCount(0)" },
       );
     });
 
@@ -658,7 +658,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedCount(2)", succeeded: "membersConfirmedCount(0)" },
       );
     });
 
@@ -819,7 +819,7 @@ describe("MembersBulkActionsBarComponent", () => {
           { id: unreported.id, error: "bulkFilteredMessage" },
         ],
         `membersNotAddedToProductTitle(2,${product})`,
-        "membersNotAddedToProductSummary(2,1)",
+        { failed: "membersNotAddedCount(2)", succeeded: "memberAddedCount" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -840,7 +840,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         `membersNotAddedToProductTitle(2,${product})`,
-        "membersNotAddedToProductSummary(2,0)",
+        { failed: "membersNotAddedCount(2)", succeeded: "membersAddedCount(0)" },
       );
     });
 

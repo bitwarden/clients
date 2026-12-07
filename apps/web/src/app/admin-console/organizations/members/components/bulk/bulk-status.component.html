@@ -1,56 +1,58 @@
-<bit-dialog dialogSize="large" [title]="title">
+<bit-dialog [title]="title">
   <ng-container bitDialogContent>
     @if (summary) {
-      <p bitTypography="body1" data-testid="bulk-status-summary">{{ summary }}</p>
+      <p
+        bitTypography="body2"
+        class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-text-fg-body-subtle"
+        data-testid="bulk-status-summary"
+      >
+        <span class="tw-flex tw-items-center tw-gap-1">
+          <bit-icon name="bwi-error" class="tw-text-fg-danger"></bit-icon>
+          {{ summary.failed }}
+        </span>
+        <span aria-hidden="true">|</span>
+        <span class="tw-flex tw-items-center tw-gap-1">
+          <bit-icon name="bwi-check-circle" class="tw-text-fg-success"></bit-icon>
+          {{ summary.succeeded }}
+        </span>
+      </p>
     }
-    @if (loading()) {
-      <div class="tw-text-center">
-        <i class="bwi bwi-spinner bwi-spin" title="{{ 'loading' | i18n }}" aria-hidden="true"></i>
-        {{ "loading" | i18n }}
-      </div>
-    }
-    @if (!loading()) {
-      <bit-table>
-        <ng-container header>
-          <tr>
-            <th colspan="2" bitCell>{{ "user" | i18n }}</th>
-            <th bitCell>{{ "status" | i18n }}</th>
-          </tr>
-        </ng-container>
-        <ng-template body>
-          @for (item of users() ?? []; track item.user.id) {
-            <tr bitRow>
-              <td width="30" bitCell>
-                <bit-avatar
-                  [text]="item.user | userName"
-                  [id]="item.user | avatarId"
-                  [color]="item.user.avatarColor"
-                ></bit-avatar>
-              </td>
-              <td bitCell>
-                {{ item.user.email }}
-                @if (item.user.name) {
-                  <small class="tw-text-muted tw-block">{{ item.user.name }}</small>
-                }
-              </td>
-              @if (item.error) {
-                <td class="tw-text-danger" bitCell>
-                  {{ item.message }}
-                </td>
-              }
-              @if (!item.error) {
-                <td bitCell>
-                  {{ item.message }}
-                </td>
-              }
-            </tr>
+    <bit-table-v2 [tableDef]="table" [loading]="loading()">
+      <bit-column>
+        <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.member; let row">
+          <bit-avatar
+            slot="start"
+            size="sm"
+            [text]="row.user | userName"
+            [id]="row.user | avatarId"
+            [color]="row.user.avatarColor"
+          ></bit-avatar>
+          {{ row.user.name ?? row.user.email }}
+          @if (row.user.name) {
+            <span slot="secondary">{{ row.user.email }}</span>
           }
-        </ng-template>
-      </bit-table>
-    }
+        </bit-cell>
+      </bit-column>
+      <bit-column>
+        <bit-header-cell>{{ (allFailed() ? "reason" : "status") | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.status; let row">
+          @if (row.error) {
+            <bit-icon slot="start" name="bwi-error" class="tw-text-fg-danger"></bit-icon>
+          }
+          <span data-testid="bulk-status-message">{{ row.message }}</span>
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
   </ng-container>
   <ng-container bitDialogFooter>
-    <button bitButton type="button" buttonType="secondary" bitDialogClose>
+    <button
+      id="bulk-status_button_close"
+      bitButton
+      type="button"
+      buttonType="primary"
+      bitDialogClose
+    >
       {{ "close" | i18n }}
     </button>
   </ng-container>

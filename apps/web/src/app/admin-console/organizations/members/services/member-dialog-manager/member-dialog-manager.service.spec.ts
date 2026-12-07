@@ -455,12 +455,10 @@ describe("MemberDialogManagerService", () => {
       dialogService.open.mockReturnValue({ closed: of(undefined) } as any);
       const failed = [{ id: mockUser.id, error: "Already accepted" }];
 
-      await service.openBulkActionFailureDialog(
-        [mockUser],
-        failed,
-        "1 invite didn't send",
-        "1 didn't send | 1 sent",
-      );
+      await service.openBulkActionFailureDialog([mockUser], failed, "1 invite didn't send", {
+        failed: "1 invite didn't send",
+        succeeded: "1 invite sent",
+      });
 
       expect(dialogService.open).toHaveBeenCalledWith(
         BulkStatusComponent,
@@ -469,7 +467,7 @@ describe("MemberDialogManagerService", () => {
             users: [mockUser],
             filteredUsers: [mockUser],
             title: "1 invite didn't send",
-            summary: "1 didn't send | 1 sent",
+            summary: { failed: "1 invite didn't send", succeeded: "1 invite sent" },
           }),
         }),
       );

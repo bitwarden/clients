@@ -124,3 +124,32 @@ export const WithFilteredUsers: Story = {
     template: `<member-bulk-status></member-bulk-status>`,
   }),
 };
+
+/**
+ * The bulk actions bar's failure dialog: only the failed members, with the action's title and counts.
+ */
+export const BulkActionFailure: Story = {
+  render: () => ({
+    moduleMetadata: {
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: {
+            users: mockUsers,
+            filteredUsers: mockUsers,
+            request: Promise.resolve(
+              mockUsers.map((user) => ({
+                id: user.id,
+                error: "Secrets Manager seat limit has been reached.",
+              })),
+            ),
+            successfulMessage: "",
+            title: "3 members weren't added to Secrets Manager",
+            summary: { failed: "3 members weren't added", succeeded: "0 members added" },
+          },
+        },
+      ],
+    },
+    template: `<member-bulk-status></member-bulk-status>`,
+  }),
+};

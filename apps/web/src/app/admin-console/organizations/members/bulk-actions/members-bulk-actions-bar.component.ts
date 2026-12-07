@@ -37,6 +37,7 @@ import {
 
 import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import { BulkStatusSummary } from "../components/bulk/bulk-status.component";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
@@ -113,7 +114,7 @@ const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: Bitward
 type ResultCopy = {
   success: (count: number) => string;
   failureTitle: (failed: number) => string;
-  failureSummary: (failed: number, succeeded: number) => string;
+  failureSummary: (failed: number, succeeded: number) => BulkStatusSummary;
 };
 
 type BarAction = {
@@ -439,8 +440,10 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("inviteDidNotSendTitle")
         : this.i18nService.t("invitesDidNotSendTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("invitesDidNotSendSummary", failed.toString(), succeeded.toString()),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.countCopy(failed, "inviteDidNotSendCount", "invitesDidNotSendCount"),
+      succeeded: this.countCopy(succeeded, "inviteSentCount", "invitesSentCount"),
+    }),
   };
 
   private readonly confirmCopy: ResultCopy = {
@@ -452,8 +455,10 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberNotConfirmedTitle")
         : this.i18nService.t("membersNotConfirmedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotConfirmedSummary", failed.toString(), succeeded.toString()),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.countCopy(failed, "memberNotConfirmedCount", "membersNotConfirmedCount"),
+      succeeded: this.countCopy(succeeded, "memberConfirmedCount", "membersConfirmedCount"),
+    }),
   };
 
   /** Add to Secrets Manager and Add to Privileged Controls, with the product's name filled in. */
@@ -467,12 +472,10 @@ export class MembersBulkActionsBarComponent {
         failed === 1
           ? this.i18nService.t("memberNotAddedToProductTitle", productName)
           : this.i18nService.t("membersNotAddedToProductTitle", failed.toString(), productName),
-      failureSummary: (failed, succeeded) =>
-        this.i18nService.t(
-          "membersNotAddedToProductSummary",
-          failed.toString(),
-          succeeded.toString(),
-        ),
+      failureSummary: (failed, succeeded) => ({
+        failed: this.countCopy(failed, "memberNotAddedCount", "membersNotAddedCount"),
+        succeeded: this.countCopy(succeeded, "memberAddedCount", "membersAddedCount"),
+      }),
     };
   }
 
@@ -485,7 +488,16 @@ export class MembersBulkActionsBarComponent {
       failed === 1
         ? this.i18nService.t("memberAccessNotRestoredTitle")
         : this.i18nService.t("membersAccessNotRestoredTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotRestoredSummary", failed.toString(), succeeded.toString()),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.countCopy(failed, "memberNotRestoredCount", "membersNotRestoredCount"),
+      succeeded: this.countCopy(succeeded, "memberRestoredCount", "membersRestoredCount"),
+    }),
   };
+
+  /** The singular copy for exactly one, otherwise the plural copy with the count filled in. */
+  private countCopy(count: number, singularKey: string, pluralKey: string): string {
+    return count === 1
+      ? this.i18nService.t(singularKey)
+      : this.i18nService.t(pluralKey, count.toString());
+  }
 }

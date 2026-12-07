@@ -33,7 +33,10 @@ import { BulkProgressDialogComponent } from "../../components/bulk/bulk-progress
 import { BulkReinviteFailureDialogComponent } from "../../components/bulk/bulk-reinvite-failure-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
-import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
+import {
+  BulkStatusComponent,
+  BulkStatusSummary,
+} from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import {
@@ -396,7 +399,7 @@ export class MemberDialogManagerService {
     failedMembers: OrganizationUserView[],
     failed: BulkActionResult["failed"],
     title: string,
-    summary: string,
+    summary: BulkStatusSummary,
   ): Promise<void> {
     const dialogRef = BulkStatusComponent.open(this.dialogService, {
       data: {
