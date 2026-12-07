@@ -29,7 +29,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { GroupApiService, GroupView } from "../../core";
 import { AccessItemType, CollectionPermission } from "../../shared/components/access-selector";
@@ -92,7 +91,6 @@ interface CreateOptions {
   orgOverrides?: Partial<Organization>;
   groups?: GroupView[];
   users?: any[];
-  vfo1Enabled?: boolean;
 }
 
 async function createComponent(options: CreateOptions = {}): Promise<{
@@ -146,13 +144,6 @@ async function createComponent(options: CreateOptions = {}): Promise<{
       { provide: I18nService, useValue: i18nService },
       { provide: CollectionAdminService, useValue: collectionAdminService },
       { provide: ToastService, useValue: toastService },
-      {
-        provide: Vfo1TerminologyService,
-        useValue: {
-          iconClass: (icon: string) => icon,
-          enabled: () => options.vfo1Enabled ?? false,
-        },
-      },
     ],
   }).compileComponents();
 
@@ -324,30 +315,9 @@ describe("BulkCollectionsDialogComponent", () => {
       );
     });
 
-    it("uses the singular edited message for a single collection when the batch bar is enabled", async () => {
+    it("uses the singular edited message for a single shared folder", async () => {
       const { component, mocks } = await createComponent({
         collections: [collectionView("c1")],
-      });
-
-      await component.submit();
-
-      expect(mocks.i18nService.t).toHaveBeenCalledWith("collectionEdited");
-    });
-
-    it("uses the plural edited message for multiple collections when the batch bar is enabled", async () => {
-      const { component, mocks } = await createComponent({
-        collections: [collectionView("c1"), collectionView("c2")],
-      });
-
-      await component.submit();
-
-      expect(mocks.i18nService.t).toHaveBeenCalledWith("collectionsEdited");
-    });
-
-    it("uses the shared folder singular message when the VFO1 flag is on", async () => {
-      const { component, mocks } = await createComponent({
-        collections: [collectionView("c1")],
-        vfo1Enabled: true,
       });
 
       await component.submit();
@@ -355,10 +325,9 @@ describe("BulkCollectionsDialogComponent", () => {
       expect(mocks.i18nService.t).toHaveBeenCalledWith("sharedFolderEdited");
     });
 
-    it("uses the shared folder plural message when the VFO1 flag is on", async () => {
+    it("uses the plural edited message for multiple shared folders", async () => {
       const { component, mocks } = await createComponent({
         collections: [collectionView("c1"), collectionView("c2")],
-        vfo1Enabled: true,
       });
 
       await component.submit();
