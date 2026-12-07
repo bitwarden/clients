@@ -1,18 +1,16 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { AllowedFeatureFlagTypes } from "../../../enums/feature-flag.enum";
 import { BaseResponse } from "../../../models/response/base.response";
 import { Region } from "../../abstractions/environment.service";
 
 export class ServerConfigResponse extends BaseResponse {
-  version: string;
-  gitHash: string;
-  server: ThirdPartyServerConfigResponse;
-  environment: EnvironmentServerConfigResponse;
+  version?: string;
+  gitHash?: string;
+  server?: ThirdPartyServerConfigResponse;
+  environment?: EnvironmentServerConfigResponse;
   featureStates: { [key: string]: AllowedFeatureFlagTypes } = {};
-  push: PushSettingsConfigResponse;
-  settings: ServerSettingsResponse;
-  communication: CommunicationServerConfigResponse;
+  push?: PushSettingsConfigResponse;
+  settings?: ServerSettingsResponse;
+  communication?: CommunicationServerConfigResponse;
 
   constructor(response: any) {
     super(response);
@@ -58,8 +56,8 @@ export class ServerSettingsResponse extends BaseResponse {
 }
 
 export class PushSettingsConfigResponse extends BaseResponse {
-  pushTechnology: number;
-  vapidPublicKey: string;
+  pushTechnology?: number;
+  vapidPublicKey?: string;
 
   constructor(data: any = null) {
     super(data);
@@ -74,13 +72,13 @@ export class PushSettingsConfigResponse extends BaseResponse {
 }
 
 export class EnvironmentServerConfigResponse extends BaseResponse {
-  cloudRegion: Region;
-  vault: string;
-  api: string;
-  identity: string;
-  notifications: string;
-  sso: string;
-  fillAssistRules: string;
+  cloudRegion?: Region;
+  vault?: string;
+  api?: string;
+  identity?: string;
+  notifications?: string;
+  sso?: string;
+  fillAssistRules?: string;
 
   constructor(data: any = null) {
     super(data);
@@ -100,8 +98,8 @@ export class EnvironmentServerConfigResponse extends BaseResponse {
 }
 
 export class ThirdPartyServerConfigResponse extends BaseResponse {
-  name: string;
-  url: string;
+  name?: string;
+  url?: string;
 
   constructor(data: any = null) {
     super(data);
@@ -116,7 +114,7 @@ export class ThirdPartyServerConfigResponse extends BaseResponse {
 }
 
 export class CommunicationServerConfigResponse extends BaseResponse {
-  bootstrap: BootstrapServerConfigResponse;
+  bootstrap?: BootstrapServerConfigResponse;
 
   constructor(data: any = null) {
     super(data);
@@ -130,10 +128,10 @@ export class CommunicationServerConfigResponse extends BaseResponse {
 }
 
 export class BootstrapServerConfigResponse extends BaseResponse {
-  type: string;
-  idpLoginUrl: string;
-  cookieName: string;
-  cookieDomain: string;
+  type?: string;
+  idpLoginUrl?: string;
+  cookieName?: string;
+  cookieDomain?: string;
 
   constructor(data: any = null) {
     super(data);
