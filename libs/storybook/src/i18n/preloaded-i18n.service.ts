@@ -27,9 +27,11 @@ export class PreloadedI18nService extends TranslationService implements I18nServ
     p2?: string | number,
     p3?: string | number,
   ): string {
-    return Object.prototype.hasOwnProperty.call(this.messages, id)
-      ? super.translate(id, p1, p2, p3)
-      : `⚠ ${id}`;
+    // Throw so a missing key is reported instead of rendering blank.
+    if (!Object.prototype.hasOwnProperty.call(this.messages, id)) {
+      throw new Error(`Missing i18n key: ${id}`);
+    }
+    return super.translate(id, p1, p2, p3);
   }
 
   setLocale(): Promise<void> {
