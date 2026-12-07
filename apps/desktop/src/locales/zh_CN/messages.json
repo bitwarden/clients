@@ -7305,7 +7305,7 @@
     }
   },
   "pinnedEmptyStatePrefix": {
-    "message": "在此密码库中找到一个共享文件夹，然后从选项菜单选择",
+    "message": "在此密码库中找到某个共享文件夹，然后从选项菜单选择",
     "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
   },
   "pinnedEmptyStateSuffix": {
@@ -7856,11 +7856,11 @@
     "message": "无法确定项目 ID"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden 拥有一个新的外观",
+    "message": "Bitwarden 焕然一新",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "体验更佳，安全如初。我们根据您们的反馈重新设计了 Bitwarden 密码库，让查找更便捷，操作更符合您的预期。",
+    "message": "体验更加出色，安全依旧如初。根据您们的反馈重新设计了 Bitwarden 密码库，让功能更容易查找，操作更符合您的预期。",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
@@ -7881,7 +7881,7 @@
     "message": "显示列"
   },
   "resetToDefault": {
-    "message": "恢复默认设置"
+    "message": "重置为默认设置"
   },
   "coachmarkImportTitle": {
     "message": "快速导入您的密码"
