@@ -134,7 +134,8 @@ export class CreateCommand {
       // Stores the key as the SDK re-encodes it, the same as the UI's SSH key import.
       if (cipherView.type === CipherType.SshKey) {
         try {
-          cipherView.sshKey = await this.sshKeyImporter.import(cipherView.sshKey.privateKey);
+          await this.sshKeyImporter.loadFeatureFlags();
+          cipherView.sshKey = this.sshKeyImporter.import(cipherView.sshKey.privateKey);
         } catch (e) {
           if (e instanceof SshKeyImportError) {
             return Response.badRequest(`The SSH key could not be imported: ${e.failure}`);

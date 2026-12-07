@@ -21,15 +21,25 @@ describe("SshKeyImporter", () => {
   const configService = mock<ConfigService>();
   let importer: SshKeyImporter;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
+    configService.getFeatureFlag.mockResolvedValue(true);
     importer = new SshKeyImporter(configService);
+    await importer.loadFeatureFlags();
   });
 
-  it("returns the key as the SDK re-encodes it", async () => {
+  it("throws if the feature flags were not loaded", () => {
     jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ed25519Key);
 
-    const view = await importer.import("request_private_key");
+    expect(() => new SshKeyImporter(configService).import("key")).toThrow(
+      "Call loadFeatureFlags before import",
+    );
+  });
+
+  it("returns the key as the SDK re-encodes it", () => {
+    jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ed25519Key);
+
+    const view = importer.import("request_private_key");
 
     expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("request_private_key");
     expect(view.privateKey).toBe("imported_private_key");
@@ -37,31 +47,31 @@ describe("SshKeyImporter", () => {
     expect(view.keyFingerprint).toBe("SHA256:fingerprint");
   });
 
-  it("passes the password to the SDK", async () => {
+  it("passes the password to the SDK", () => {
     jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ed25519Key);
 
-    await importer.import("request_private_key", "password");
+    importer.import("request_private_key", "password");
 
     expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("request_private_key", "password");
   });
 
   it.each(["Parsing", "UnsupportedKeyType", "PasswordRequired", "WrongPassword"])(
     "throws the SDK's %s failure",
-    async (variant) => {
+    (variant) => {
       jest.spyOn(sdkInternal, "import_ssh_key").mockImplementation(() => {
         throw { variant };
       });
 
-      await expect(importer.import("key")).rejects.toEqual(new SshKeyImportError(variant as any));
+      expect(() => importer.import("key")).toThrow(new SshKeyImportError(variant as any));
     },
   );
 
-  it("throws Parsing for an unknown SDK error", async () => {
+  it("throws Parsing for an unknown SDK error", () => {
     jest.spyOn(sdkInternal, "import_ssh_key").mockImplementation(() => {
       throw new Error("unexpected");
     });
 
-    await expect(importer.import("key")).rejects.toEqual(
+    expect(() => importer.import("key")).toThrow(
       new SshKeyImportError(SshKeyImportFailure.Parsing),
     );
   });
@@ -69,27 +79,19 @@ describe("SshKeyImporter", () => {
   it("rejects ECDSA keys while the SSHecdsa flag is off", async () => {
     jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ecdsaKey);
     configService.getFeatureFlag.mockResolvedValue(false);
+    await importer.loadFeatureFlags();
 
-    await expect(importer.import("key")).rejects.toEqual(
+    expect(() => importer.import("key")).toThrow(
       new SshKeyImportError(SshKeyImportFailure.EcdsaDisabled),
     );
     expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.SSHecdsa);
   });
 
-  it("imports ECDSA keys while the SSHecdsa flag is on", async () => {
+  it("imports ECDSA keys while the SSHecdsa flag is on", () => {
     jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ecdsaKey);
-    configService.getFeatureFlag.mockResolvedValue(true);
 
-    const view = await importer.import("key");
+    const view = importer.import("key");
 
     expect(view.publicKey).toBe("ecdsa-sha2-nistp521 AAAA");
-  });
-
-  it("does not check the flag for non-ECDSA keys", async () => {
-    jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(ed25519Key);
-
-    await importer.import("key");
-
-    expect(configService.getFeatureFlag).not.toHaveBeenCalled();
   });
 });

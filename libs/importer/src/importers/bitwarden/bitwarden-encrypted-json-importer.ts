@@ -9,6 +9,7 @@ import {
   CollectionWithIdExport,
   FolderWithIdExport,
 } from "@bitwarden/common/models/export";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrgKey, UserKey } from "@bitwarden/common/types/key";
@@ -41,9 +42,10 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
     protected i18nService: I18nService,
     private cipherService: CipherService,
     private accountService: AccountService,
+    configService: ConfigService,
     logService: LogService,
   ) {
-    super(logService);
+    super(configService, logService);
   }
 
   async parse(data: string): Promise<ImportResult> {
@@ -98,6 +100,8 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
       return result;
     }
 
+    await this.sshKeyImporter.loadFeatureFlags();
+
     let groupingsMap: Map<string, number> | null = null;
     if (isOrgEncrypted(data)) {
       groupingsMap = await this.parseEncryptedCollections(account.id, data, result);
@@ -117,6 +121,11 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
         cipher.passwordHistory = cipher.passwordHistory.slice(0, 5);
       }
 
+      const view = await this.cipherService.decrypt(cipher, account.id);
+      if (!this.reencodeSshKey(view, c.id, result)) {
+        continue;
+      }
+
       if (!this.organization && c.folderId != null && groupingsMap.has(c.folderId)) {
         result.folderRelationships.push([result.ciphers.length, groupingsMap.get(c.folderId)]);
       } else if (this.organization && c.collectionIds != null) {
@@ -127,7 +136,6 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
         });
       }
 
-      const view = await this.cipherService.decrypt(cipher, account.id);
       this.cleanupCipher(view);
       result.ciphers.push(view);
     }

@@ -24,21 +24,29 @@ const ECDSA_KEY_TYPE_PREFIX = "ecdsa-sha2-";
 
 /** Imports SSH private keys the way the vault stores them. */
 export class SshKeyImporter {
+  private ecdsaEnabled: boolean | undefined;
+
   constructor(private configService: ConfigService) {}
+
+  /** Reads the feature flags {@link import} checks. */
+  async loadFeatureFlags(): Promise<void> {
+    this.ecdsaEnabled = (await this.configService.getFeatureFlag(FeatureFlag.SSHecdsa)) === true;
+  }
 
   /**
    * Parses `privateKey` with the SDK's `import_ssh_key`. Returns the SDK's re-encoded private key,
    * public key and fingerprint. Throws {@link SshKeyImportError}, including for ECDSA keys while
-   * the `SSHecdsa` flag is off.
+   * the `SSHecdsa` flag is off. Requires {@link loadFeatureFlags}.
    */
-  async import(privateKey: string, password?: string): Promise<SshKeyView> {
+  import(privateKey: string, password?: string): SshKeyView {
+    if (this.ecdsaEnabled == null) {
+      throw new Error("Call loadFeatureFlags before import");
+    }
+
     const imported = this.parse(privateKey, password);
 
-    if (imported.publicKey.startsWith(ECDSA_KEY_TYPE_PREFIX)) {
-      const ecdsaEnabled = await this.configService.getFeatureFlag(FeatureFlag.SSHecdsa);
-      if (!ecdsaEnabled) {
-        throw new SshKeyImportError(SshKeyImportFailure.EcdsaDisabled);
-      }
+    if (imported.publicKey.startsWith(ECDSA_KEY_TYPE_PREFIX) && !this.ecdsaEnabled) {
+      throw new SshKeyImportError(SshKeyImportFailure.EcdsaDisabled);
     }
 
     const view = new SshKeyView();
