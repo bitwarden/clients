@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
-import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import {
@@ -14,8 +13,6 @@ import {
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
-
-import { CipherFormHTTPAuthenticationService } from "../../services/cipher-form-http-authentication.service";
 
 import { AdvancedUriOptionDialogComponent } from "./advanced-uri-option-dialog.component";
 import { DesktopAppRow, UriOptionComponent } from "./uri-option.component";
@@ -36,7 +33,6 @@ describe("UriOptionComponent", () => {
   let fixture: ComponentFixture<UriOptionComponent>;
   let dialogServiceMock: jest.Mocked<DialogService>;
   let dialogRefMock: jest.Mocked<DialogRef<boolean>>;
-  let httpAuthenticationService: MockProxy<CipherFormHTTPAuthenticationService>;
 
   const getToggleMatchDetectionBtn = () =>
     fixture.nativeElement.querySelector(
@@ -63,14 +59,10 @@ describe("UriOptionComponent", () => {
       afterClosed: jest.fn().mockReturnValue(of(true)),
     } as unknown as jest.Mocked<DialogRef<boolean>>;
 
-    httpAuthenticationService = mock<CipherFormHTTPAuthenticationService>();
-    httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(true);
-
     await TestBed.configureTestingModule({
       imports: [UriOptionComponent],
       providers: [
         { provide: DialogService, useValue: dialogServiceMock },
-        { provide: CipherFormHTTPAuthenticationService, useValue: httpAuthenticationService },
         {
           provide: I18nService,
           useValue: { t: (...keys: string[]) => keys.filter(Boolean).join(" ") },
@@ -428,6 +420,40 @@ describe("UriOptionComponent", () => {
       expect(getRemoveButton()).toBeTruthy();
     });
 
+    it("hides the remove button for a desktop app row when canRemove is false", () => {
+      component.canRemove = false;
+
+      renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
+
+      expect(getRemoveButton()).toBeFalsy();
+    });
+
+    it("shows the remove button of a desktop app row beside the dropdown, not inside it", () => {
+      component.canRemove = true;
+
+      renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
+
+      expect(getRemoveButton().closest("[bitFieldContainer]")).toBeNull();
+    });
+
+    it("shows the remove button of a website row inside the text input", () => {
+      component.canRemove = true;
+
+      renderUri("https://example.com", true, null);
+
+      expect(getRemoveButton().closest("[bitFieldContainer]")).toBeTruthy();
+    });
+
+    it("emits remove when the remove button of a desktop app row is clicked", () => {
+      jest.spyOn(component.remove, "emit");
+      component.canRemove = true;
+      renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
+
+      getRemoveButton().click();
+
+      expect(component.remove.emit).toHaveBeenCalled();
+    });
+
     it("focuses the desktop app dropdown when focusing a desktop app row", () => {
       renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
       const focusSpy = jest.spyOn(component["appSelect"]().select(), "focus");
@@ -488,6 +514,108 @@ describe("UriOptionComponent", () => {
       component.writeValue({ uri: createPairingUri("Notepad"), matchDetection: null });
 
       expect(component["appOptions"]()).toEqual([]);
+    });
+  });
+
+  describe("locked desktop app URIs", () => {
+    const pairingUri = createPairingUri("Notepad");
+    const invalidPairingUri = "desktopapp://autotype?version=1.0.0&data=invalid";
+
+    const getUriControl = () => component["uriForm"].controls.uri;
+
+    function renderUri(
+      uri: string,
+      {
+        desktopAppRow = DesktopAppRow.Saved,
+        recognizeDesktopApps = true,
+      }: { desktopAppRow?: DesktopAppRow | null; recognizeDesktopApps?: boolean } = {},
+    ) {
+      fixture.componentRef.setInput("recognizeDesktopApps", recognizeDesktopApps);
+      fixture.componentRef.setInput("desktopAppRow", desktopAppRow);
+      component.writeValue({ uri, matchDetection: UriMatchStrategy.Exact });
+      fixture.detectChanges();
+    }
+
+    it("disables the dropdown of a desktop app saved on the cipher", () => {
+      renderUri(pairingUri);
+
+      expect(getUriControl().disabled).toBe(true);
+      expect(component["appSelect"]().disabled()).toBe(true);
+    });
+
+    it("disables the dropdown of an invalid pairing saved on the cipher", () => {
+      renderUri(invalidPairingUri);
+
+      expect(getUriControl().disabled).toBe(true);
+      expect(component["appSelect"]().disabled()).toBe(true);
+    });
+
+    it("keeps the remove button of a locked desktop app", () => {
+      component.canRemove = true;
+
+      renderUri(pairingUri);
+
+      expect(getRemoveButton()).toBeTruthy();
+    });
+
+    it("does not disable a desktop app added by the user", () => {
+      renderUri(pairingUri, { desktopAppRow: DesktopAppRow.New });
+
+      expect(getUriControl().enabled).toBe(true);
+    });
+
+    it("does not disable a desktop app URI typed into a website row", () => {
+      renderUri(pairingUri, { desktopAppRow: null });
+
+      expect(getUriControl().enabled).toBe(true);
+    });
+
+    it("does not disable a saved desktop app when recognizeDesktopApps is false", () => {
+      renderUri(pairingUri, { recognizeDesktopApps: false });
+
+      expect(getUriControl().enabled).toBe(true);
+    });
+
+    it("locks a saved desktop app when desktop apps are recognized after it loads", () => {
+      renderUri(pairingUri, { recognizeDesktopApps: false });
+
+      fixture.componentRef.setInput("recognizeDesktopApps", true);
+      fixture.detectChanges();
+
+      expect(getUriControl().disabled).toBe(true);
+    });
+
+    it("keeps a locked desktop app disabled when the row is enabled", () => {
+      renderUri(pairingUri);
+
+      component.setDisabledState(true);
+      component.setDisabledState(false);
+
+      expect(getUriControl().disabled).toBe(true);
+      expect(component["uriForm"].controls.matchDetection.enabled).toBe(true);
+    });
+
+    it("keeps a disabled row disabled when desktop apps are recognized", () => {
+      renderUri(pairingUri, { desktopAppRow: DesktopAppRow.New, recognizeDesktopApps: false });
+      component.setDisabledState(true);
+
+      fixture.componentRef.setInput("recognizeDesktopApps", true);
+      fixture.detectChanges();
+
+      expect(getUriControl().disabled).toBe(true);
+    });
+
+    it("includes the URI of a locked desktop app when the row's value changes", () => {
+      const onChange = jest.fn();
+      component.registerOnChange(onChange);
+      renderUri(pairingUri);
+
+      component["uriForm"].controls.matchDetection.setValue(UriMatchStrategy.Exact);
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        uri: pairingUri,
+        matchDetection: UriMatchStrategy.Exact,
+      });
     });
   });
 
@@ -553,67 +681,20 @@ describe("UriOptionComponent", () => {
     });
   });
 
-  describe("default match strategy confirmation", () => {
-    let onChange: jest.Mock;
-
-    beforeEach(() => {
-      onChange = jest.fn();
+  describe("default match strategy", () => {
+    it("applies the default strategy without a confirmation", () => {
+      const onChange = jest.fn();
       component.registerOnChange(onChange);
+      const openSpy = jest.spyOn(AdvancedUriOptionDialogComponent, "open");
       component.writeValue({ uri: "https://example.com", matchDetection: UriMatchStrategy.Host });
-    });
 
-    it("asks to confirm when the strategy changes to the default", () => {
       component["uriForm"].controls.matchDetection.setValue(null);
 
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not ask to confirm when the strategy changes between explicit strategies", () => {
-      component["uriForm"].controls.matchDetection.setValue(UriMatchStrategy.Exact);
-
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).not.toHaveBeenCalled();
-    });
-
-    it("keeps the default strategy when the user confirms", async () => {
-      component["uriForm"].controls.matchDetection.setValue(null);
-      await fixture.whenStable();
-
+      expect(openSpy).not.toHaveBeenCalled();
       expect(component["uriForm"].controls.matchDetection.value).toBeNull();
-    });
-
-    it("restores the previous strategy when the user declines", async () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-
-      component["uriForm"].controls.matchDetection.setValue(null);
-      await fixture.whenStable();
-
-      expect(component["uriForm"].controls.matchDetection.value).toBe(UriMatchStrategy.Host);
       expect(onChange).toHaveBeenLastCalledWith({
         uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Host,
-      });
-    });
-
-    it("restores the original strategy when the user declines the default and then cancels an advanced strategy", async () => {
-      httpAuthenticationService.confirmDefaultMatchStrategy.mockResolvedValue(false);
-      const openSpy = jest
-        .spyOn(AdvancedUriOptionDialogComponent, "open")
-        .mockReturnValue(dialogRefMock);
-
-      component["uriForm"].controls.matchDetection.setValue(null);
-      // Let the declined confirmation settle before the next selection, as a separate user event would
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      component["uriForm"].controls.matchDetection.setValue(UriMatchStrategy.StartsWith);
-      const [, params] = openSpy.mock.calls[0] as [DialogService, { onCancel: () => void }];
-      params.onCancel();
-      await fixture.whenStable();
-
-      expect(component["uriForm"].controls.matchDetection.value).toBe(UriMatchStrategy.Host);
-      expect(httpAuthenticationService.confirmDefaultMatchStrategy).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenLastCalledWith({
-        uri: "https://example.com",
-        matchDetection: UriMatchStrategy.Host,
+        matchDetection: null,
       });
     });
   });

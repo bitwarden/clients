@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "无论是在家中、工作中还是在旅途中，Bitwarden 都可以轻松地保护您的所有密码、通行密钥和敏感信息。",
+  "extDescV2": {
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -344,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "帮助他人了解 Bitwarden 是否适合他们。立即访问浏览器扩展商店并留下评分。"
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "您可以在 Bitwarden 网页 App 上更改您的主密码。"
-  },
   "fingerprintPhrase": {
     "message": "指纹短语",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -438,6 +435,29 @@
   },
   "folderHintText": {
     "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
+  },
+  "nestFolderUnder": {
+    "message": "嵌套至文件夹"
+  },
+  "nestFolderUnderNone": {
+    "message": "无",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
+  },
+  "folderNestingCalloutDesc": {
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$（已删除）",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "noFoldersAdded": {
     "message": "未添加文件夹"
@@ -683,6 +703,18 @@
   },
   "resetSearch": {
     "message": "重置搜索"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "点击此处或按 Esc 键清除。",
@@ -1515,17 +1547,6 @@
   "honorDataBitwardenAutofillAttributeHint": {
     "message": "使用网站上标记有 `data-bwautofill` 属性的任何 span 元素。"
   },
-  "enableBasicAuthResponseLabel": {
-    "message": "浏览器登录自动填充提示",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "当密码库中的登录项目与网站匹配时，响应基本 HTTP 身份验证提示。"
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "网站可能在您不知情的情况下触发此类提示，这可能会暴露您的凭据。",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
-  },
   "enableContextMenuItem": {
     "message": "显示上下文菜单选项"
   },
@@ -2297,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "在表单字段上显示自动填充建议"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggestions by entered field values"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Bitwarden 如何保护您的数据免遭网络钓鱼？"
@@ -3199,6 +3223,30 @@
   "good": {
     "message": "良好",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
+  },
+  "exposed": {
+    "message": "暴露",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "密码在数据泄露中暴露。",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "密码太短或太简单。",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "密码在多个登录中重复使用。",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "存在风险",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "您的组织要求您更改此密码。",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "弱",
@@ -5202,6 +5250,10 @@
     "message": "新增项目",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Show all items",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "添加新的密码库项目",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5960,6 +6012,103 @@
   "filePasswordInvalid": {
     "message": "请输入有效的文件密码。"
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "上传的文件受密码保护。请输入密码以继续。"
   },
@@ -6261,7 +6410,7 @@
     "message": "仅支持密码方式登录。请重试或使用其他导入方式。"
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "此 1Password 账户所使用的登录方式不受支持。请重试或使用其他导入方式。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "请输入有效的电子邮箱地址或使用其他导入方式。"
@@ -6282,7 +6431,7 @@
     "message": "请输入有效的登录地址。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "可以在您的 1Password Emergency Kit 中找到此信息。"
   },
   "secretKeyIsRequired": {
     "message": "必须填写安全密钥。"
@@ -6306,7 +6455,7 @@
     "message": "输入您用于登录 1Password 的电子邮箱"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "输入您用于登录 1Password 的电子邮箱。仅支持密码方式登录。"
   },
   "secretKey": {
     "message": "安全密钥"
@@ -6318,28 +6467,28 @@
     "message": "您的账户受安全密钥和密码保护。您需要同时输入两者才能继续。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "使用 SSO 登录"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "切换到 SSO 登录页面，以完成导入到 Bitwarden 的操作。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "加密密钥传输"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "登录 1Password，然后导航至 Pending Sign-ins 页面验证此请求。"
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "此代码无效。请在您的其他设备上查看新的代码。"
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "SSO 登录页面在您完成登录前已关闭。请重试以继续导入。"
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "此设备在您的其他设备上未被批准。请重试或使用其他导入方式。"
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "验证码错误次数过多。请重试或使用其他导入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 电子邮箱"
@@ -7909,9 +8058,6 @@
   "vulnerablePassword": {
     "message": "易受攻击的密码。"
   },
-  "changeNow": {
-    "message": "立即更改"
-  },
   "settingsVaultOptions": {
     "message": "密码库选项"
   },
@@ -8917,11 +9063,11 @@
     "message": "无法确定项目 ID"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden 拥有一个新的外观",
+    "message": "Bitwarden 焕然一新",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "体验更佳，安全如初。我们根据您们的反馈重新设计了 Bitwarden 密码库，让查找更便捷，操作更符合您的预期。",
+    "message": "体验更加出色，安全依旧如初。根据您们的反馈重新设计了 Bitwarden 密码库，让功能更容易查找，操作更符合您的预期。",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
@@ -8973,51 +9119,50 @@
     "message": "显示列"
   },
   "resetToDefault": {
-    "message": "恢复默认设置"
+    "message": "重置为默认设置"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "浏览器登录自动填充提示",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "fillLoginPopUpPromptsLabel": {
+    "message": "Fill browser login pop-up prompts",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "响应匹配此登录项目的网站的基本 HTTP 身份验证提示。"
+  "fillLoginPopUpPromptsTitle": {
+    "message": "Filling pop-up prompts",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "打开浏览器登录自动填充提示帮助文章"
+  "fillLoginPopUpPromptsWarning": {
+    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "网站可能在您不知情的情况下触发此类提示，这可能会暴露您的凭据。",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "要使用此设置，请为此登录项目的每个网站选择「默认」以外的匹配检测选项。"
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "登录到 $ORIGIN$",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "开启浏览器登录自动填充提示吗？"
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "选择用于 $ORIGIN$ 的登录",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "此项目的主密码二次验证将被关闭。这两项设置无法同时开启。"
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "开启主密码二次验证吗？"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "此项目的浏览器登录自动填充提示将被关闭。这两项设置无法同时开启。"
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "使用默认匹配检测吗？"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "使用默认匹配检测的网站无法使用浏览器登录提示。此项目的浏览器登录自动填充提示将被关闭。"
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "浏览器登录自动填充提示已关闭"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "此项目已开启主密码二次验证，因此浏览器登录自动填充提示功能被关闭。请保存项目以保留此更改。"
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "Use browser instead",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "密码库项目"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "已批准的访问时间段尚未开始。"
@@ -9225,6 +9370,19 @@
   "pamUnavailableBannerBody": {
     "message": "此凭据的访问规则不允许来自您当前网络的请求，或不允许当前时间的请求。"
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "已就绪"
   },
@@ -9281,8 +9439,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "访问时长最多 $DURATION$，符合条件即可即时获批",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9442,5 +9600,20 @@
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "已请求访问权限"
+  },
+  "cancelAnytime": {
+    "message": "随时取消",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "通过 Stripe 安全结算",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "以后再说",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "month"
   }
 }

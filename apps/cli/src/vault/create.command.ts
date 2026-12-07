@@ -203,10 +203,7 @@ export class CreateCommand {
       const folderData = await this.folderApiService.save(folder, activeUserId);
       const newFolder = new Folder(folderData);
       const decFolder = await newFolder.decrypt(userKey);
-      const useSharedFoldersTerm = await this.configService.getFeatureFlag(
-        FeatureFlag.VFO1Foundation,
-      );
-      const res = new FolderResponse(decFolder, useSharedFoldersTerm);
+      const res = new FolderResponse(decFolder);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);
@@ -284,15 +281,7 @@ export class CreateCommand {
       const serverUsers = response.users.map(
         (u) => new SelectionReadOnly(u.id, u.readOnly, u.hidePasswords, u.manage),
       );
-      const useSharedFoldersTerm = await this.configService.getFeatureFlag(
-        FeatureFlag.VFO1Foundation,
-      );
-      const res = new OrganizationCollectionResponse(
-        view,
-        serverGroups,
-        serverUsers,
-        useSharedFoldersTerm,
-      );
+      const res = new OrganizationCollectionResponse(view, serverGroups, serverUsers);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);

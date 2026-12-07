@@ -13,8 +13,8 @@
     "message": "Bitwarden – správca hesiel (Beta)",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Bitwarden zabezpečí všetky vaše heslá, prístupové kľúče a citlivé informácie doma, v práci alebo na cestách",
+  "extDescV2": {
+    "message": "Kdekoľvek bezpečne ukladajte, zdieľajte a automaticky vypĺňajte heslá a prístupové kľúče.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -344,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "Pomôžte ostatným zistiť, či je Bitwarden pre nich vhodný. Navštívte obchod s rozšíreniami pre prehliadače a pridajte hodnotenie."
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Hlavné heslo si môžete zmeniť vo webovej aplikácii Bitwarden."
-  },
   "fingerprintPhrase": {
     "message": "Fráza odtlačku",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -438,6 +435,29 @@
   },
   "folderHintText": {
     "message": "Vnorte priečinok pridaním názvu nadradeného priečinka a znaku \"/\". Príklad: Sociálne siete/Fóra"
+  },
+  "nestFolderUnder": {
+    "message": "Vnoriť priečinok do"
+  },
+  "nestFolderUnderNone": {
+    "message": "Žiadny",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ nie je povolené v názvoch priečinkov. Odstráňte /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Ak chcete vnoriť priečinok, vyberte jeho nadradený priečinok z poľa \"Vnoriť priečinok do\". K názvu už nemusíte pridávať lomku."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (odstránené)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "noFoldersAdded": {
     "message": "Neboli pridané žiadne priečinky"
@@ -683,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Resetovať vyhľadávanie"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Na vymazanie kliknite sem alebo stlačte kláves Esc.",
@@ -1515,17 +1547,6 @@
   "honorDataBitwardenAutofillAttributeHint": {
     "message": "Použiť všetky prvky typu span, ktoré webová stránka označuje atribútom `data-bwautofill`."
   },
-  "enableBasicAuthResponseLabel": {
-    "message": "Automatické vyplňovanie prihlasovacích údajov v prehliadači",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "Reaguje na výzvy na základné HTTP overenie, keď sa položka prihlásenia vo vašom trezore zhoduje s webovou stránkou."
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "Webstránky môžu tieto výzvy spúšťať bez vášho vedomia, čo môže viesť k prezradeniu vašich prihlasovacích údajov.",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
-  },
   "enableContextMenuItem": {
     "message": "Zobraziť možnosti kontextovej ponuky"
   },
@@ -2297,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Zobraziť návrhy automatického vypĺňania v poliach formulára"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filtrovať návrhy podľa zadaných hodnôt"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Ako Bitwarden chráni vaše údaje pred phishingom?"
@@ -3199,6 +3223,30 @@
   "good": {
     "message": "Dobré",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
+  },
+  "exposed": {
+    "message": "Uniknuté",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Heslo bolo odhalené v dôsledku úniku dát.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Heslo je príliš krátke alebo jednoduché.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Rovnaké heslo použité pre viaceré prihlásenia.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "V ohrození",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Vaša organizácia vás požiadala, aby ste si toto heslo zmenili.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Slabé",
@@ -5202,6 +5250,10 @@
     "message": "Nová položka",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Zobraziť všetky položky",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Pridať novú položku trezora",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5959,6 +6011,103 @@
   },
   "filePasswordInvalid": {
     "message": "Zadajte platné heslo k súboru."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo súboru."
+  },
+  "importPasteContent": {
+    "message": "Vložiť obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovať súbor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný súbor z $VENDOR$ alebo skopírujte a vložte obsah súboru. Pred importom ho analyzujeme a zobrazíme vám náhľad.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny pre produkt $NAME$ nájdete na našom",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránka pomoci"
+  },
+  "importPasteContentRequired": {
+    "message": "Pridajte text, ktorý chcete importovať."
+  },
+  "importFileRequired": {
+    "message": "Vyberte súbor typu $TYPES$, ktorý chcete nahrať.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ súboru nie je podporovaný. Vyberte súbor typu $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Údaje sú nesprávne naformátované. Skopírujte a vložte údaje zo súboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Súbor má nesprávny formát. Skontrolujte súbor a skúste to znova."
+  },
+  "importFileEmpty": {
+    "message": "Súbor na import je prázdny"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací kľúč sa nezhoduje s kľúčom použitým pri exporte."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importovanie šifrovaných súborov momentálne nie je podporované."
+  },
+  "importTooMuchData": {
+    "message": "Tento súbor obsahuje príliš veľa položiek na to, aby sa dal importovať naraz. Rozdeľte ho na menšie súbory a skúste to znova."
+  },
+  "noSourcesMatch": {
+    "message": "Žiadne zdroje nezodpovedajú \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadajte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadajte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Viacfaktorové overenie bolo zrušené."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Viacfaktorové overenie zlyhalo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nenašli sa žiadne údaje z LastPassu."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávne používateľské meno alebo heslo."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný súbor je chránený heslom. Zadajte heslo na pokračovanie."
@@ -7909,9 +8058,6 @@
   "vulnerablePassword": {
     "message": "Zraniteľné heslo."
   },
-  "changeNow": {
-    "message": "Zmeniť teraz"
-  },
   "settingsVaultOptions": {
     "message": "Možnosti trezoru"
   },
@@ -8975,46 +9121,45 @@
   "resetToDefault": {
     "message": "Obnoviť na predvolené"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Automatické vyplňovanie prihlasovacích údajov v prehliadači",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "fillLoginPopUpPromptsLabel": {
+    "message": "Vyplniť prihlasovacie okno prehliadača",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Reaguje na výzvy na základné HTTP overenie, keď sa položka prihlásenia vo vašom trezore zhoduje s webovou stránkou."
+  "fillLoginPopUpPromptsTitle": {
+    "message": "Vyplňovanie vyskakujúcich okien",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Otvoriť článok pomocníka o automatickom vyplňovaní prihlasovacích údajov v prehliadači"
+  "fillLoginPopUpPromptsWarning": {
+    "message": "Ak je táto funkcia zapnutá, prehliadač môže po prvom vyplnení opäť použiť vaše prihlasovacie údaje bez ďalšieho žiadania.",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Webstránky môžu tieto výzvy spúšťať bez vášho vedomia, čo môže viesť k prezradeniu vašich prihlasovacích údajov.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "Viac informácií o vypĺňaní vyskakovacích okien (otvorí sa na novej karte)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Ak chcete použiť toto nastavenie, vyberte pre každú webovú stránku tejto položky prihlásenia inú možnosť zisťovania zhody ako \"Predvolené\"."
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "Prihlásiť sa do $ORIGIN$",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Zapnúť automatické vypĺňanie pri výzvach na prihlásenie v prehliadači?"
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "Vyberte prihlásenie pre $ORIGIN$",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Pre túto položku bude vypnutá opätovná výzva na zadanie hlavného hesla. Obe nastavenia nemôžu byť zapnuté súčasne."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Zapnúť opätovné vyžiadanie hlavného hesla?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Automatické vypĺňanie pri výzvach na prihlásenie v prehliadači bude pre túto položku vypnuté. Obe nastavenia nemôžu byť zapnuté súčasne."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Použiť predvolenú detekciu zhôd?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Webové stránky, ktoré využívajú predvolenú detekciu zhôd, nie je možné používať s prihlasovacími výzvami prehliadača. Funkcia automatického vypĺňania pre prihlasovacie výzvy prehliadača bude pre túto položku vypnutá."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Automatické vypĺňanie pri výzvach na prihlásenie v prehliadači je vypnuté"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Táto položka má zapnutú výzvu na opätovné zadanie hlavného hesla, takže automatické vypĺňanie prihlasovacích výziev prehliadača bolo vypnuté. Ak chcete túto zmenu zachovať, uložte položku."
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "Namiesto toho použiť prehliadač",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
     "message": "Položka trezora"
@@ -9225,6 +9370,19 @@
   "pamUnavailableBannerBody": {
     "message": "Pravidlo prístupu tohto poverenia nepovoľuje žiadosti z vašej aktuálnej siete alebo v tento čas."
   },
+  "pamSlotTakenHeading": {
+    "message": "Tieto prihlasovacie údaje používa niekto iný",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Môžete požiadať o prístup, ale tým si tieto prihlasovacie údaje nezarezervujete."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Akonáhle budú hotové, môžete začať s prístupom."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Akonáhle budú hotové, môžete požiadať o prístup."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Pripravené na použitie"
   },
@@ -9281,8 +9439,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Prístup až $DURATION$, okamžité schválenie, ak spĺňate podmienky",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Prístup na dobu až $DURATION$. Ak splníte podmienky, získate okamžité schválenie.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9442,5 +9600,20 @@
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Vyžiadaný prístup"
+  },
+  "cancelAnytime": {
+    "message": "Možnosť zrušiť kedykoľvek",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Bezpečná platba cez službu Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "Teraz nie",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "mesiac"
   }
 }

@@ -933,10 +933,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     if ((currentParams.itemId || currentParams.cipherId) && newExperienceResult == null) {
       const id = currentParams.itemId ?? currentParams.cipherId;
       const userId = await firstValueFrom(this.userId$);
-      const cipher = await firstValueFrom(this.cipherService.cipherView$(userId, id));
-      if (cipher) {
-        await this.viewCipher(cipher);
-      }
+      await this.openDeepLinkedCipher(userId, id);
     }
     if (newExperienceResult != null) {
       this.sideNavService.open.set(true);
@@ -1204,7 +1201,9 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   async addFolder() {
     if (await this.configService.getFeatureFlag(FeatureFlag.PM32009NewItemTypes)) {
-      const folderRef = AddEditFolderDialogComponent.open(this.dialogService);
+      const folderRef = AddEditFolderDialogComponent.open(this.dialogService, {
+        parentFolderId: this.scopedFolderId(),
+      });
       const folderResult = await firstValueFrom(folderRef.closed);
       if (folderResult === AddEditFolderDialogResult.Created) {
         await this.syncService.fullSync(false);
@@ -1282,6 +1281,23 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   private dirtyInput(): boolean {
     return document.querySelectorAll("vault-cipher-form .ng-dirty").length > 0;
+  }
+
+  /**
+   * Opens the cipher a deep link points at.
+   */
+  private async openDeepLinkedCipher(userId: UserId, id: string): Promise<void> {
+    const views: CipherViewLike[] = await firstValueFrom(
+      this.cipherService.cipherListViews$(userId).pipe(filterOutNullish()),
+    );
+    if (!views.some((view) => CipherViewLikeUtils.getId(view) === id)) {
+      return;
+    }
+
+    const [cipher] = await this.cipherService.decryptByIds(userId, [id]);
+    if (cipher) {
+      await this.viewCipher(cipher);
+    }
   }
 
   private async wantsToSaveChanges(): Promise<boolean> {
