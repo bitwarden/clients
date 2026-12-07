@@ -2,7 +2,8 @@ import { Utils } from "../../platform/misc/utils";
 
 import {
   AutotypePairingData,
-  hasUnsupportedSchemaVersion,
+  hasSchemaVersion,
+  hasSupportedSchemaVersion,
   isAutotypePairingData,
 } from "./autotype-pairing-data";
 
@@ -113,9 +114,15 @@ export class DesktopAutotypePairingUri {
       }
 
       const data: unknown = JSON.parse(Utils.fromUrlB64ToUtf8(encodedData));
-      if (hasUnsupportedSchemaVersion(data)) {
+      if (!hasSchemaVersion(data)) {
+        return "invalid";
+      }
+
+      // Another major schema version can change the rest of the data, so it isn't checked
+      if (!hasSupportedSchemaVersion(data)) {
         return "unsupported";
       }
+
       if (!isAutotypePairingData(data)) {
         return "invalid";
       }
