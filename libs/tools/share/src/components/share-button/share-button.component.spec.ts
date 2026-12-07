@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal, WritableSignal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -23,7 +23,8 @@ class HostComponent {
 }
 
 describe("ShareButtonComponent", () => {
-  let canBeShared: BehaviorSubject<boolean>;
+  let cipherCanBeShared: BehaviorSubject<boolean>;
+  let userCanShare: WritableSignal<boolean>;
   let shareItemService: MockProxy<ShareItemService>;
   let hostDialog: MockProxy<DialogRef> | null;
 
@@ -32,7 +33,8 @@ describe("ShareButtonComponent", () => {
 
   async function render(): Promise<ComponentFixture<HostComponent>> {
     const shareLinkService = mock<ShareLinkService>();
-    shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+    shareLinkService.cipherCanBeShared$.mockReturnValue(cipherCanBeShared.asObservable());
+    shareLinkService.userCanShare.mockImplementation(() => userCanShare());
 
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key) => key);
@@ -53,7 +55,8 @@ describe("ShareButtonComponent", () => {
   }
 
   beforeEach(() => {
-    canBeShared = new BehaviorSubject(true);
+    cipherCanBeShared = new BehaviorSubject(true);
+    userCanShare = signal(true);
     shareItemService = mock<ShareItemService>();
     hostDialog = null;
   });
@@ -68,7 +71,16 @@ describe("ShareButtonComponent", () => {
   it("renders nothing for an item that cannot be shared, so hosts need no condition", async () => {
     const fixture = await render();
 
-    canBeShared.next(false);
+    cipherCanBeShared.next(false);
+    fixture.detectChanges();
+
+    expect(button(fixture)).toBeNull();
+  });
+
+  it("renders nothing if the user does not have access to the sharing feature, so hosts need no condition", async () => {
+    const fixture = await render();
+
+    userCanShare.set(false);
     fixture.detectChanges();
 
     expect(button(fixture)).toBeNull();

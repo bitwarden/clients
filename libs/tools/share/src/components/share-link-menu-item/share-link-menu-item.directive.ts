@@ -10,6 +10,9 @@ import {
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { switchMap } from "rxjs";
 
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 import { ShareItemService } from "../../services/share-item.service";
@@ -58,6 +61,8 @@ export class ShareLinkMenuItemDirective {
   private viewContainerRef = inject(ViewContainerRef);
   private shareLinkService = inject(ShareLinkService);
   private shareItemService = inject(ShareItemService);
+  private configService = inject(ConfigService);
+  private premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   private readonly canShare = toSignal(
     toObservable(this.cipher).pipe(
@@ -75,7 +80,20 @@ export class ShareLinkMenuItemDirective {
 
         if (canShare) {
           this.viewContainerRef.createEmbeddedView(this.templateRef, {
-            share: () => this.shareItemService.share(this.cipher()),
+            share: async () => {
+              const featurebasedUpgrades = await this.configService.getFeatureFlag(
+                FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+              );
+              if (
+                featurebasedUpgrades &&
+                !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+                  this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG,
+                ))
+              ) {
+                return;
+              }
+              await this.shareItemService.share(this.cipher());
+            },
           });
         }
       });

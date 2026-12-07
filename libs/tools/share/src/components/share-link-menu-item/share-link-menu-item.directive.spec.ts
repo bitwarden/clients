@@ -4,6 +4,8 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { MenuComponent, MenuModule } from "@bitwarden/components";
 
@@ -49,18 +51,26 @@ class PlainHostComponent extends HostBase {}
 class MenuHostComponent extends HostBase {}
 
 describe("ShareLinkMenuItemDirective", () => {
+  const nudgeConfig = {
+    titleKey: "shareUpgradeTitle",
+    descriptionKey: "shareUpgradeDescription",
+    unlockedFeatureKeys: ["unlockedFeatureEndToEndEncrypted"],
+  };
+
   let canBeShared: BehaviorSubject<boolean>;
+  let shareLinkService: MockProxy<ShareLinkService>;
   let shareItemService: MockProxy<ShareItemService>;
+  let configService: MockProxy<ConfigService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
 
   async function render<T extends HostBase>(host: Type<T>): Promise<ComponentFixture<T>> {
-    const shareLinkService = mock<ShareLinkService>();
-    shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
-
     await TestBed.configureTestingModule({
       imports: [host],
       providers: [
         { provide: ShareLinkService, useValue: shareLinkService },
         { provide: ShareItemService, useValue: shareItemService },
+        { provide: ConfigService, useValue: configService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
       ],
     }).compileComponents();
 
@@ -71,7 +81,17 @@ describe("ShareLinkMenuItemDirective", () => {
 
   beforeEach(() => {
     canBeShared = new BehaviorSubject(true);
+
+    shareLinkService = mock<ShareLinkService>({ SHARE_UPGRADE_NUDGE_CONFIG: nudgeConfig });
+    shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+
     shareItemService = mock<ShareItemService>();
+
+    // Feature-based upgrades are off unless a test turns them on.
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag.mockResolvedValue(false);
+
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
   });
 
   describe("without a menu", () => {
@@ -100,6 +120,60 @@ describe("ShareLinkMenuItemDirective", () => {
       await fixture.whenStable();
 
       expect(shareItemService.share).toHaveBeenCalledWith(fixture.componentInstance.cipher);
+    });
+
+    describe("with feature-based upgrade paths", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("shares the item when the nudge service reports the user has premium", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+        const fixture = await render(PlainHostComponent);
+
+        button(fixture).nativeElement.click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          nudgeConfig,
+        );
+        expect(shareItemService.share).toHaveBeenCalledWith(fixture.componentInstance.cipher);
+      });
+
+      it("does not share the item when the nudge is shown instead of premium", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+        const fixture = await render(PlainHostComponent);
+
+        button(fixture).nativeElement.click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          nudgeConfig,
+        );
+        expect(shareItemService.share).not.toHaveBeenCalled();
+      });
+
+      it("skips the nudge entirely when the cipher is not shareable, so nothing is prompted", async () => {
+        const fixture = await render(PlainHostComponent);
+
+        canBeShared.next(false);
+        fixture.detectChanges();
+
+        expect(button(fixture)).toBeNull();
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("without feature-based upgrade paths", () => {
+      it("shares the item without consulting the nudge service", async () => {
+        const fixture = await render(PlainHostComponent);
+
+        button(fixture).nativeElement.click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(shareItemService.share).toHaveBeenCalledWith(fixture.componentInstance.cipher);
+      });
     });
   });
 

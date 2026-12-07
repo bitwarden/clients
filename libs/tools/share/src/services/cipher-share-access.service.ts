@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from "@angular/core";
+import { computed, inject, Injectable, signal } from "@angular/core";
 import { BehaviorSubject, distinctUntilChanged, Subscription, switchMap } from "rxjs";
 
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -60,6 +60,10 @@ export class CipherShareAccessService implements CipherShareAccess {
   share(cipher: CipherViewLike): Promise<void> {
     return this.shareItemService.share(cipher);
   }
+
+  readonly userCanShare = computed(() => this.shareLinkService.userCanShare());
+
+  readonly SHARE_UPGRADE_NUDGE_CONFIG = this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG;
 
   private track(id: CipherId, cipher: CipherViewLike): void {
     const existing = this.tracked.get(id);

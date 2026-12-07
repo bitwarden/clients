@@ -26,6 +26,7 @@ import {
 } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 
 import { VaultItemsTableRowAction } from "../components/vault-items-table/vault-items-table-row-action";
+import { ARCHIVE_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { CIPHER_SHARE_ACCESS, CipherShareAccess } from "../tokens/cipher-share-access.token";
 import { REVEALABLE_CIPHERS, RevealableCiphers } from "../tokens/revealable-ciphers.token";
 import { VAULT_ROW_ACTIONS } from "../tokens/vault-row-actions.token";
@@ -202,6 +203,8 @@ export class CipherRowMenuService {
         label: this.i18nService.t("shareViaLink"),
         icon: "bwi-share-link",
         run: (item) => void this.cipherShareAccess?.share(item),
+        premiumGated: () => this.cipherShareAccess?.userCanShare() == false,
+        premiumNudgeConfig: this.cipherShareAccess?.SHARE_UPGRADE_NUDGE_CONFIG,
         show: (item) => this.cipherShareAccess?.canShare(item) ?? false,
       },
       {
@@ -210,6 +213,7 @@ export class CipherRowMenuService {
         icon: "bwi-archive",
         run: (item) => void this.cipherActionService.archive(item),
         premiumGated: () => !this.userCanArchive(),
+        premiumNudgeConfig: ARCHIVE_NUDGE_OPTIONS,
         show: (item) => this.showArchive(item),
       },
       {

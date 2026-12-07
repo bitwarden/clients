@@ -271,7 +271,7 @@ describe("ViewComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useValue: { cipherCanBeShared$: () => of(false), userCanShare: () => false },
         },
       ],
     })

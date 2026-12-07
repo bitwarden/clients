@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import {
   BehaviorSubject,
   combineLatest,
@@ -15,8 +15,9 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -73,6 +74,16 @@ export class ShareLinkService {
   private organizationService = inject(OrganizationService);
   private folderService = inject(FolderService);
   private revealedCipherService = inject(RevealedCipherService);
+
+  readonly SHARE_UPGRADE_NUDGE_CONFIG: PremiumUpgradeNudgeOptions = {
+    titleKey: "shareUpgradeTitle",
+    descriptionKey: "shareUpgradeDescription",
+    unlockedFeatureKeys: [
+      "unlockedFeatureEndToEndEncrypted",
+      "unlockedFeatureShareWithOneOrMultiplePeople",
+      "unlockedFeatureRevokeAccessAnytime",
+    ],
+  };
 
   private cipherId = new BehaviorSubject<CipherId | undefined>(undefined);
   /** Observable of all active share links. */
@@ -224,6 +235,20 @@ export class ShareLinkService {
     }
   }
 
+  /** Returns whether the active user has access to the "Share via link" feature */
+  readonly userCanShare = toSignal(
+    this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      switchMap((userId) => {
+        if (!userId) {
+          return of(false);
+        }
+        return this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId);
+      }),
+    ),
+    { initialValue: false },
+  );
+
   /** Returns whether a cipher can be shared or not */
   cipherCanBeShared$(c: CipherViewLike | undefined): Observable<boolean> {
     return combineLatest([
@@ -234,6 +259,7 @@ export class ShareLinkService {
           this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
         ),
       ),
+      this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
       this.accountService.activeAccount$.pipe(
         getUserId,
         switchMap((userId) => this.organizationService.organizations$(userId)),
@@ -251,57 +277,69 @@ export class ShareLinkService {
         switchMap((userId) => this.revealedCipherService.revealed$(userId)),
       ),
     ]).pipe(
-      map(([ffEnabled, hasPremium, organizations, sendControlsPolicies, collections, revealed]) => {
-        // Sharing feature must be enabled and, as a premium feature, accessible
-        if (!ffEnabled || !hasPremium) {
-          return false;
-        }
-        // Cannot be shared if the cipher is undefined, archived, deleted, an SSH key, or restricted
-        if (
-          !c ||
-          c.archivedDate ||
-          c.deletedDate ||
-          CipherViewLikeUtils.getType(c) === CipherType.SshKey ||
-          !RestrictedCipherPolicy.allows(
-            c,
-            RestrictedCipherAction.Share,
-            c.id == null ? undefined : revealed.get(c.id as CipherId),
-          )
-        ) {
-          return false;
-        }
-        // Look for any policy that doesn't allow Item-type Sends, doesn't allow the email auth
-        // they require, or disables the Send feature entirely; any of these preclude sharing
-        const policyDisablingItemSends = sendControlsPolicies.find(
-          (scp) =>
-            (scp.data.allowedSendTypes && !scp.data.allowedSendTypes.includes(SendType.Item)) ||
-            scp.data.whoCanAccess === WhoCanAccessType.PasswordProtected ||
-            scp.data.disableSend,
-        );
-        if (policyDisablingItemSends) {
-          return false;
-        }
-        // If the cipher belongs to an organization that allows admins/owners to access all collection items
-        // and the user is an admin/owner then they'll be able to see the item via the Admin Console but they
-        // won't have the permissions we look for below. Owners and admins are exempt from the Send Controls
-        // policy but custom users aren't, so we do this check after the policy check.
-        if (c.organizationId) {
-          const canEditAllOrgCiphers = organizations.some(
-            (org) => org.id === c.organizationId && org.canEditAllCiphers,
-          );
-          if (canEditAllOrgCiphers) {
-            return true;
+      map(
+        ([
+          ffEnabled,
+          hasPremium,
+          featureBasedUpgrades,
+          organizations,
+          sendControlsPolicies,
+          collections,
+          revealed,
+        ]) => {
+          // Sharing feature must be enabled and, as a premium feature, accessible
+          // Since this function is used to determine whether certain buttons or menu items are shown
+          // we need to treat the premium check differently if feature-based upgrades are enabled
+          if (!ffEnabled || (!hasPremium && !featureBasedUpgrades)) {
+            return false;
           }
-        }
-        // Lastly check that, if a cipher belongs to any collections,
-        // the user has edit-level access to at least one of them.
-        return (
-          c.collectionIds.length === 0 ||
-          c.collectionIds.some((cId) =>
-            collections.some((col) => col.id === cId && !col.readOnly && !col.hidePasswords),
-          )
-        );
-      }),
+          // Cannot be shared if the cipher is undefined, archived, deleted, an SSH key, or restricted
+          if (
+            !c ||
+            c.archivedDate ||
+            c.deletedDate ||
+            CipherViewLikeUtils.getType(c) === CipherType.SshKey ||
+            !RestrictedCipherPolicy.allows(
+              c,
+              RestrictedCipherAction.Share,
+              c.id == null ? undefined : revealed.get(c.id as CipherId),
+            )
+          ) {
+            return false;
+          }
+          // Look for any policy that doesn't allow Item-type Sends, doesn't allow the email auth
+          // they require, or disables the Send feature entirely; any of these preclude sharing
+          const policyDisablingItemSends = sendControlsPolicies.find(
+            (scp) =>
+              (scp.data.allowedSendTypes && !scp.data.allowedSendTypes.includes(SendType.Item)) ||
+              scp.data.whoCanAccess === WhoCanAccessType.PasswordProtected ||
+              scp.data.disableSend,
+          );
+          if (policyDisablingItemSends) {
+            return false;
+          }
+          // If the cipher belongs to an organization that allows admins/owners to access all collection items
+          // and the user is an admin/owner then they'll be able to see the item via the Admin Console but they
+          // won't have the permissions we look for below. Owners and admins are exempt from the Send Controls
+          // policy but custom users aren't, so we do this check after the policy check.
+          if (c.organizationId) {
+            const canEditAllOrgCiphers = organizations.some(
+              (org) => org.id === c.organizationId && org.canEditAllCiphers,
+            );
+            if (canEditAllOrgCiphers) {
+              return true;
+            }
+          }
+          // Lastly check that, if a cipher belongs to any collections,
+          // the user has edit-level access to at least one of them.
+          return (
+            c.collectionIds.length === 0 ||
+            c.collectionIds.some((cId) =>
+              collections.some((col) => col.id === cId && !col.readOnly && !col.hidePasswords),
+            )
+          );
+        },
+      ),
     );
   }
 }

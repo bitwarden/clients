@@ -343,7 +343,14 @@ describe("VaultItemsTableActionsColumnComponent", () => {
         const run = jest.fn();
         host.ciphers.set([loginCipher()]);
         host.rowActions.set([
-          { id: "archive", label: "Archive", icon: "bwi-archive", premiumGated: () => true, run },
+          {
+            id: "archive",
+            label: "Archive",
+            icon: "bwi-archive",
+            premiumGated: () => true,
+            premiumNudgeConfig: ARCHIVE_NUDGE_OPTIONS,
+            run,
+          },
         ]);
         fixture.detectChanges();
 

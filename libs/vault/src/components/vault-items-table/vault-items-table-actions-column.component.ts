@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom } from "rxjs";
 
@@ -29,7 +36,6 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { VaultItemCopyActionsComponent } from "../item-copy-actions/item-copy-actions.component";
 
 import {
@@ -89,6 +95,8 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
   /** How the built-in Copy quick action presents itself. */
   readonly copyPresentation = input<VaultItemsTableCopyPresentation>(DEFAULT_COPY_PRESENTATION);
 
+  readonly premiumBadge = viewChild(PremiumBadgeComponent);
+
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
 
   protected readonly featureBasedUpgradePaths = toSignal(
@@ -139,8 +147,13 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
     void action.run(item);
   }
 
-  protected async onArchiveUpgrade(): Promise<void> {
-    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
+  protected async handleUpgrade(action: VaultItemsTableRowAction<C>, event: Event): Promise<void> {
+    if (this.featureBasedUpgradePaths() && action.premiumNudgeConfig) {
+      event.preventDefault();
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(action.premiumNudgeConfig);
+    } else {
+      await this.premiumBadge()?.promptForPremium(event);
+    }
   }
 
   /**

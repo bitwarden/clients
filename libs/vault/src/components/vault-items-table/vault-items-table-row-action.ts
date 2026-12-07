@@ -1,3 +1,4 @@
+import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { BitwardenIcon } from "@bitwarden/components";
 
@@ -43,6 +44,13 @@ export type VaultItemsTableRowAction<C extends CipherViewLike> = {
    * Omit for actions that are never gated.
    */
   premiumGated?: (item: C) => boolean;
+
+  /**
+   * When an item is gated behind a premium upgrade, if this config is specified and the feature-based
+   * upgrades feature flag is enabled then the new premium nudge flow will be used instead of the legacy
+   * upgrade dialog.
+   */
+  premiumNudgeConfig?: PremiumUpgradeNudgeOptions;
 
   /** Menu item styling, passed straight to `bitMenuItem`. Defaults to `"primary"`. */
   variant?: "primary" | "danger";
