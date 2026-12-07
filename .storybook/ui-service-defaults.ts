@@ -15,7 +15,9 @@ import { safeProvider } from "@bitwarden/ui-common";
 class StorybookPlatformUtilsService implements Partial<PlatformUtilsService> {
   private toastService = inject(ToastService);
 
-  getClientType = () => ClientType.Web;
+  constructor(private readonly clientType: ClientType) {}
+
+  getClientType = () => this.clientType;
   isSelfHost = () => false;
   isDev = () => false;
   getApplicationVersion = () => Promise.resolve("2026.1.0");
@@ -29,13 +31,16 @@ class StorybookPlatformUtilsService implements Partial<PlatformUtilsService> {
 }
 
 /** Real or harmless defaults for common UI services. A story's own provider takes precedence. */
-export const uiServiceDefaults: Provider[] = [
+export const uiServiceDefaults = (clientType: ClientType): Provider[] => [
   // The toast component uses @angular/animations.
   provideAnimations(),
   ToastModule.forRoot().providers!,
   DialogService,
   { provide: LogService, useValue: new ConsoleLogService(true) },
-  { provide: PlatformUtilsService, useClass: StorybookPlatformUtilsService },
+  {
+    provide: PlatformUtilsService,
+    useFactory: () => new StorybookPlatformUtilsService(clientType),
+  },
   safeProvider({
     provide: ValidationService,
     useClass: DefaultValidationService,
