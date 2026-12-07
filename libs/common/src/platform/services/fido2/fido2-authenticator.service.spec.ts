@@ -1,3 +1,4 @@
+import { verify } from "crypto";
 import { TextEncoder } from "util";
 
 import { mock, MockProxy } from "jest-mock-extended";
@@ -646,6 +647,53 @@ describe("FidoAuthenticatorService", () => {
           expect(valid).toBe(true);
         },
       );
+
+      it("should create an ML-DSA-44 credential and sign assertions with it", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" }],
+        });
+
+        const created = await authenticator.makeCredential(params, windowReference);
+
+        expect(created.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.MLDSA44);
+        expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe("ML-DSA");
+        expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("ML-DSA-44");
+
+        // AKP COSE key {1: 7, 3: -48, -1: pub} follows the 16 byte credential ID.
+        const coseKey = created.authData.slice(71);
+        const header = [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20];
+        const rawPublicKey = coseKey.slice(header.length);
+        expect(coseKey.slice(0, header.length)).toEqual(new Uint8Array(header));
+        expect(rawPublicKey).toEqual(created.publicKey.slice(-rawPublicKey.length));
+
+        savedCipher.id = cipherId;
+        serveCiphers([savedCipher]);
+        const clientDataHash = await createClientDataHash();
+
+        const assertion = await authenticator.getAssertion(
+          {
+            rpId: RpId,
+            hash: clientDataHash,
+            allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+            requireUserVerification: false,
+            extensions: {},
+            fallbackSupported: false,
+            assumeUserPresence: true,
+          },
+          windowReference,
+        );
+
+        const signedData = new Uint8Array([
+          ...assertion.authenticatorData,
+          ...new Uint8Array(clientDataHash),
+        ]);
+        const publicKey = {
+          key: Buffer.from(created.publicKey),
+          format: "der",
+          type: "spki",
+        } as const;
+        expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+      });
     });
 
     async function createParams(
