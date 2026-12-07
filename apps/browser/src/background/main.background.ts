@@ -1554,6 +1554,7 @@ export default class MainBackground {
       this.syncService,
       this.accountService,
       this.revealedCipherService,
+      this.configService,
       this.logService,
     );
     this.fido2ActiveRequestManager = new Fido2ActiveRequestManager();
