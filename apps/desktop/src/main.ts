@@ -1,7 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import "core-js/proposals/explicit-resource-management";
-
 import * as path from "path";
 
 import { app } from "electron";
@@ -63,6 +61,7 @@ import { isMacAppStore } from "./main/platform-utils.main";
 import { PowerMonitorMain } from "./main/power-monitor.main";
 import { SsoCookieMain } from "./main/sso-cookie.main";
 import { ChromiumImporterService } from "./main/tools/import/chromium-importer.service";
+import { OnePasswordSsoMain } from "./main/tools/import/onepassword-sso.main";
 import { TrayMain } from "./main/tray.main";
 import { UpdaterMain } from "./main/updater.main";
 import { WindowMain } from "./main/window.main";
@@ -212,8 +211,6 @@ export class Main {
     );
 
     const accountService = new AccountServiceImplementation(
-      MessageSender.EMPTY,
-      this.logService,
       globalStateProvider,
       singleUserStateProvider,
     );
@@ -378,6 +375,7 @@ export class Main {
     );
 
     new ChromiumImporterService();
+    new OnePasswordSsoMain(this.logService, this.windowMain);
 
     this.desktopAutofillMain = new DesktopAutofillMain(this.logService, this.windowMain);
     void this.desktopAutofillMain.init();
@@ -390,6 +388,7 @@ export class Main {
     this.mainDesktopAutotypeService = new MainDesktopAutotypeService(
       this.logService,
       this.windowMain,
+      this.ipcService,
     );
 
     app.on("will-quit", () => {
@@ -420,6 +419,7 @@ export class Main {
         // before `windowMain.init()`, so the renderer always finds main's IPC client and handlers ready.
         await this.sdkLoadService.loadAndInit();
         await this.ipcService.init();
+        await this.mainDesktopAutotypeService.init();
 
         await this.windowMain.init(showWindow);
         this.ssoCookieMain.init(this.windowMain.session);
@@ -467,9 +467,14 @@ export class Main {
 
         try {
           await this.nativeMessagingMain.generateManifests();
+        } catch (err) {
+          this.logService.error("Error while writing native messaging manifests:", err);
+        }
+
+        try {
           await this.nativeMessagingMain.listen();
         } catch (err) {
-          this.logService.error("Error while setting up native messaging:", err);
+          this.logService.error("Error while starting the native messaging server:", err);
         }
 
         app.removeAsDefaultProtocolClient("bitwarden");
