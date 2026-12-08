@@ -26,7 +26,6 @@ import { EnvironmentSelectorComponent } from "../environment-selector/environmen
 
     <div class="tw-mt-4 tw-border-t tw-border-secondary-100 tw-pt-2 tw-text-center">
       <environment-selector
-        inline
         label="loggingInOn"
         triggerId="authentication-timeout_button_environment"
       ></environment-selector>
