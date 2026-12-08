@@ -163,7 +163,7 @@ export class RegistrationStartComponent implements OnInit, OnDestroy {
 
   /**
    * The environment selector changes the (global) environment directly, so follow it to keep the
-   * marketing emails option in sync with the server the account is being created on.
+   * marketing emails option in sync with the environment the account is being created on.
    */
   private listenForEnvironmentChanges() {
     this.environmentService.globalEnvironment$.pipe(takeUntil(this.destroy$)).subscribe((env) => {

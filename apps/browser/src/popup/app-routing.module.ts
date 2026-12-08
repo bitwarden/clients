@@ -689,7 +689,6 @@ const routes: Routes = [
             key: "yourVaultIsLockedV2",
           },
           showAcctSwitcher: true,
-          // The server is shown under the unlock field, which leaves the footer empty.
           hideFooter: true,
           contentVerticalPadding: "compact",
           footerVerticalPadding: "compact",

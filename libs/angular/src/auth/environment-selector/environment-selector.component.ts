@@ -29,22 +29,18 @@ import { SelfHostedEnvConfigDialogComponent } from "../self-hosted-env-config-di
 
 import { EnvironmentSelectorComponentService } from "./environment-selector-component.service";
 
-/** The i18n key for the text shown before the server name. */
+/** The i18n key for the text shown before the environment name. */
 export type EnvironmentSelectorLabel = "accessing" | "loggingInOn" | "creatingAccountOn";
 
 /**
- * Which environment to show:
- * - `global`: the pre-login environment, which is the one the user picks and `setEnvironment` changes.
- * - `activeAccount`: the active account's environment, e.g. for the lock screen.
+ * Which environment to source from:
+ * - `global`: the pre-auth environment that the user selects and `setEnvironment` changes.
+ * - `activeAccount`: the active account's post-auth environment (to display read-only on
+ *    the lock screen, for example).
  */
 export type EnvironmentSelectorSource = "global" | "activeAccount";
 
-/**
- * Shows the server (environment) the user is on, and lets them change it.
- *
- * By default it renders the footer style ("Accessing: bitwarden.com ⌄"). Set `inline` to render
- * a compact helper line meant to sit directly under a form field.
- */
+/** Shows the environment the user is on, and lets them change it. */
 @Component({
   selector: "environment-selector",
   templateUrl: "environment-selector.component.html",
@@ -64,7 +60,6 @@ export class EnvironmentSelectorComponent {
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
 
-  /** The i18n key for the text shown before the server name. */
   readonly label = input<EnvironmentSelectorLabel>("accessing");
 
   /** Renders a compact helper line for use directly under a form field, instead of the footer style. */
@@ -77,10 +72,9 @@ export class EnvironmentSelectorComponent {
    */
   readonly isReadOnly = input(false, { transform: booleanAttribute });
 
-  /** Which environment to show. */
   readonly environmentSource = input<EnvironmentSelectorSource>("global");
 
-  /** The `id` for the server button, for QA automation. */
+  /** The `id` for the environment button, for QA automation. */
   readonly triggerId = input<string>();
 
   protected readonly Region = Region;
@@ -113,8 +107,8 @@ export class EnvironmentSelectorComponent {
     return this.environmentService.availableRegions().find((r) => r.key === region);
   });
 
-  /** The server name to show: the region's domain, or for self-hosted a label or the hostname. */
-  protected readonly serverName = computed(() => {
+  /** The environment name to show: the region's domain, or for self-hosted a label or the hostname. */
+  protected readonly environmentName = computed(() => {
     const region = this.selectedRegion();
     if (region) {
       return region.domain;

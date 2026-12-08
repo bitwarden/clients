@@ -2,9 +2,9 @@ import { EnvironmentSelectorComponentService } from "@bitwarden/angular/auth/env
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
 /**
- * The web vault changes region by redirecting to that region's web vault, so:
- * - It can't switch to a self-hosted server (`WebEnvironmentService.setEnvironment` throws for it).
- * - A self-hosted web vault is tied to its own server, so there is nothing to change.
+ * The web app switches environment by redirecting to the chosen cloud region's web URL, so:
+ * - It can't switch to a self-hosted environment (`WebEnvironmentService.setEnvironment` throws for it).
+ * - A self-hosted web app is tied to its own environment, so there is nothing to change.
  */
 export class WebEnvironmentSelectorComponentService implements EnvironmentSelectorComponentService {
   showSelfHostedOption = false;
