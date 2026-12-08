@@ -2412,8 +2412,9 @@ invariant OrgUniqueRuleNames {
 -- collections the caller manages), which the SDK wraps as list_active. It no longer
 -- serves the recently-ended list: PAM-581 removed GET /leases/history, which was
 -- unpaged and had no caller, so the dashboard needs a new paged read for it. There
--- is no summary read and no client. The surface below is the POC's design, to be
--- re-derived from PAM-140 once it is groomed, audience included.
+-- is no summary read and no client. The GovernanceDashboard surface below covers only
+-- the Access coverage page (PAM-678 server, PAM-679 web); the rest of the dashboard is
+-- to be re-derived from PAM-140 once it is groomed, audience included.
 
 -- An org-wide block on starting new leases, engaged by an admin (typically
 -- alongside the kill switch). While one exists for an organization, no approved
@@ -2460,57 +2461,28 @@ invariant AtMostOneLeasingFreezePerOrg {
 }
 
 surface GovernanceDashboard {
-    -- The POC's design: a per-collection summary table for org admins (rule,
-    -- pending counts, active counts, last activity) and the scope-wide active and
-    -- recently-ended lease lists. Of these the server serves only the active list
-    -- (GET /leases/active); the recently-ended list needs a new paged read.
+    -- The Access coverage page (PAM-679): one top-level page for org admins and for custom
+    -- roles with AccessReports, answering how much of the organization is under an access
+    -- rule and which items can bypass one. It has no tabs, charts, lease lists or rotation
+    -- and rule-change figures.
     facing admin: OrgAdmin
 
     context org: Organization
 
     exposes:
-        -- Presented as an Overview (coverage first, plus a derived Needs-attention list) over
-        -- Coverage, Access activity, Rotation and Changes tabs sharing one read.
-        -- Coverage (the most important view; raw counts, no single score). A collection is
-        -- governed iff an ENABLED rule lists it; an item iff any of its collections is.
-        -- Disabled-only coverage is flagged, since nothing is enforced. An item governed through one
-        -- collection and ungoverned through another is a gating gap, a high-severity finding.
+        -- Coverage (raw counts, no single score). A collection is governed iff an ENABLED
+        -- rule lists it; an item iff any of its collections is. Disabled-only coverage is
+        -- flagged, since nothing is enforced. An item governed through one collection and
+        -- ungoverned through another is a gating gap (it bypasses the rule), a
+        -- high-severity finding.
         Collection where organization = org
         AccessRule where organization = org and enabled and collections.count = 0
         -- A figure is shown only when it covers the whole organization, otherwise it is not
-        -- shown at all (no partial figure). The figures come from the organization-wide governance
-        -- API; a section the server withholds or flags incomplete is hidden.
-        -- Rotation health: counts by status, never rotated, overdue.
-        RotationConfig where organization = org
-        -- Rule changes: created, updated and deleted in the chosen period; not shown when the
-        -- server cannot read the whole trail. Activity (requested, approved, denied, expired and
-        -- canceled per day) is charted over the same period.
-        -- Strip totals.
+        -- shown at all (no partial figure). The figures come from the organization-wide
+        -- governance API (summary and gating-gaps); a figure the server withholds or a read
+        -- that fails is hidden.
         AccessRule where organization = org
                      and collections.count > 0
-        AccessRequest where collection.organization = org and status = pending
-        -- All active leases in scope, surfaced by GET /leases/active.
-        AccessLease where collection.organization = org and status = active
-        -- All recently-ended leases (expired, revoked or canceled) in scope, within the
-        -- shared history window. No endpoint serves this since PAM-581 removed
-        -- GET /leases/history. A lease's end is its ended_at (revoked or canceled) or
-        -- its not_after (expired).
-        AccessLease where collection.organization = org
-                     and ((status in {revoked, canceled} and ended_at >= now - config.history_window)
-                          or (status = expired and not_after >= now - config.history_window))
-
-        -- Per-collection rows.
-        for col in Collection where organization = org:
-            col.name
-            AccessRule where col in collections
-            AccessRequest where collection = col and status = pending
-            AccessLease where collection = col and status = active
-
-    provides:
-        -- Admins may revoke any single active lease directly, without the
-        -- org-wide kill switch.
-        ApproverRevokesLeaseAction(admin, lease, reason)
-            when lease.collection.organization = org and lease.status = active
 }
 
 surface KillSwitchControl {

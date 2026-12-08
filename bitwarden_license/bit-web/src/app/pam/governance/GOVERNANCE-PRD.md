@@ -1,6 +1,6 @@
 # Privileged Controls Coverage: Jobs to be Done and PRD
 
-Status: draft, based on the build as of 2026-11-03. Nothing here is committed. The feature flag key `pm-pam-governance` is a placeholder.
+Status: draft, based on the build as of 2026-12-08. Tracked in PAM-678 (server) and PAM-679 (web vault). The feature flag key is `pam-678-governance-coverage`.
 
 "Privileged Controls" is the PAM product (`bitwarden_license/bit-web/src/app/pam`). This page is about coverage of **vault items and collections by PAM access rules**. It is not about admin-role posture.
 
@@ -100,8 +100,8 @@ These were set explicitly by the product owner and override convenience.
 
 | Area                                                   | State                                                                                                                                                          |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server endpoints, unit and in-memory integration tests | Built, uncommitted                                                                                                                                             |
-| Client: Coverage page, export, API layer               | Built, uncommitted                                                                                                                                             |
+| Server endpoints, unit and in-memory integration tests | Built                                                                                                                                                          |
+| Client: Coverage page, export, API layer               | Built                                                                                                                                                          |
 | Not yet verified                                       | The page against the local stack with gating-gap data; dark mode; custom (AccessReports-only) and owner logins; cross-org isolation; Swagger output; Storybook |
 
 ## 10. Open questions and caveats
