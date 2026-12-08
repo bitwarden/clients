@@ -37,7 +37,17 @@
   @if (inline()) {
     {{ label() | i18n }}:
     @if (isReadOnly()) {
-      <span class="tw-text-fg-inactive">{{ environmentName() }}</span>
+      @if (readOnlyTooltip(); as tooltip) {
+        <b
+          class="tw-font-medium tw-text-fg-heading"
+          tabindex="0"
+          [bitTooltip]="tooltip"
+          [addTooltipToDescribedby]="true"
+          >{{ environmentName() }}</b
+        >
+      } @else {
+        <b class="tw-font-medium tw-text-fg-heading">{{ environmentName() }}</b>
+      }
     } @else {
       <button
         type="button"

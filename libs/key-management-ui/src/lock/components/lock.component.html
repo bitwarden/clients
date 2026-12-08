@@ -12,7 +12,6 @@
       bitButton
       appAutofocus
       buttonType="primary"
-      class="tw-mb-3"
       [disabled]="unlockingViaBiometrics || !biometricsAvailable"
       [loading]="unlockingViaBiometrics"
       block
@@ -22,6 +21,15 @@
     >
       <span> {{ biometricUnlockBtnText | i18n }}</span>
     </button>
+
+    <environment-selector
+      inline
+      isReadOnly
+      label="accessing"
+      environmentSource="activeAccount"
+      [readOnlyTooltip]="'logOutToChangeServer' | i18n"
+      class="tw-mb-4 bit-compact:tw-mb-3"
+    ></environment-selector>
 
     <div class="tw-flex tw-flex-col tw-space-y-3">
       <p class="tw-text-center tw-mb-0">{{ "or" | i18n }}</p>
@@ -89,8 +97,9 @@
       <environment-selector
         inline
         isReadOnly
-        label="loggingInOn"
+        label="accessing"
         environmentSource="activeAccount"
+        [readOnlyTooltip]="'logOutToChangeServer' | i18n"
         class="tw-mb-4 bit-compact:tw-mb-3"
       ></environment-selector>
 
