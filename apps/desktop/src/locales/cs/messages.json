@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Resetovat hledání"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Příkaz",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Vymažete klepnutím sem nebo stisknutím klávesy ESC",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -5446,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Zadejte platné heslo k souboru."
   },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo k souboru."
+  },
+  "importPasteContent": {
+    "message": "Vložit obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovat soubor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný soubor z $VENDOR$ nebo zkopírujte a vložte obsah souboru. Před importem jej analyzujeme a ukážeme Vám náhled.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny k $NAME$ najdete na",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránce nápovědy"
+  },
+  "importPasteContentRequired": {
+    "message": "Přidejte text, který chcete importovat."
+  },
+  "importFileRequired": {
+    "message": "Vyberte soubor $TYPES$ k nahrání.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ souboru není podporován. Vyberte soubor $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data mají nesprávný formát. Zkopírujte a vložte data souboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Nesprávný formát souboru. Zkontrolujte soubor a zkuste to znovu."
+  },
+  "importFileEmpty": {
+    "message": "Soubor k importu je prázdný"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací klíč neodpovídá klíči použitému pro export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Import šifrovaných souborů není aktuálně podporován."
+  },
+  "importTooMuchData": {
+    "message": "Tento soubor má příliš mnoho položek k importu najednou. Rozdělte je na menší soubory a zkuste to znovu."
+  },
+  "noSourcesMatch": {
+    "message": "Žádné zdroje neodpovídají \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Vícefázové ověření zrušeno."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Vícefaktorové ověření se nezdařilo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nebyla nalezena žádná data LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávné uživatelské jméno nebo heslo."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný soubor je chráněn heslem. Chcete-li pokračovat, zadejte heslo."
   },
@@ -6745,6 +6854,12 @@
   "archiveVerb": {
     "message": "Archivovat",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Uspořádejte si svůj trezor pomocí funkce Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryjte položky, které nechcete vidět ve výsledcích vyhledávání nebo v návrzích automatického vyplňování, aniž byste o ně navždy přišli."
   },
   "unArchive": {
     "message": "Odebrat z archivu"
