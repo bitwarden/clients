@@ -175,7 +175,16 @@ export class PremiumTrialHubComponent {
     await this.openRoute(feature.route);
   }
 
-  protected async openRoute(route: string[]): Promise<void> {
+  protected async openExploreFeature(feature: PremiumTrialExploreFeature): Promise<void> {
+    if (feature.route == null) {
+      return;
+    }
+    await this.dialogRef.close();
+    await feature.beforeOpen?.();
+    await this.router.navigate(feature.route);
+  }
+
+  private async openRoute(route: string[]): Promise<void> {
     await this.dialogRef.close();
     await this.router.navigate(route);
   }

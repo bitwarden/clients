@@ -99,13 +99,21 @@
         >
           @for (feature of exploreMoreFeatures(); track feature.titleKey) {
             <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
-              @if (feature.route; as route) {
+              @if (feature.completed) {
+                <!-- As in the card above: a tried feature is no longer a suggestion. -->
+                <bit-item-content [attr.data-testid]="feature.testId">
+                  <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
+                  <span slot="end" bitBadge variant="success" [truncate]="false">
+                    {{ "premiumTrialFeatureCompleted" | i18n }}
+                  </span>
+                </bit-item-content>
+              } @else if (feature.route) {
                 <button
                   type="button"
                   bit-item-content
                   [truncate]="false"
                   [attr.data-testid]="feature.testId"
-                  (click)="openRoute(route)"
+                  (click)="openExploreFeature(feature)"
                 >
                   {{ feature.titleKey | i18n }}
                   <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>

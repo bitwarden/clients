@@ -21,6 +21,7 @@ import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/for
 import { SetPasswordRequest } from "@bitwarden/common/auth/models/request/set-password.request";
 import { UpdateTdeOffboardingPasswordRequest } from "@bitwarden/common/auth/models/request/update-tde-offboarding-password.request";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
@@ -30,7 +31,9 @@ import {
   MasterPasswordSalt,
   MasterPasswordUnlockData,
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { makeEncString, makeSymmetricCryptoKey } from "@bitwarden/common/spec";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
@@ -74,6 +77,9 @@ describe("DefaultSetInitialPasswordService", () => {
   let accountCryptographicStateService: MockProxy<AccountCryptographicStateService>;
   let unlockService: MockProxy<UnlockService>;
   let ssoJitProvisionFinishService: MockProxy<SsoJitProvisionFinishService>;
+  let configService: MockProxy<ConfigService>;
+  let sdkService: MockProxy<SdkService>;
+  let enrollInAccountRecovery: jest.Mock;
 
   let userId: UserId;
   let userKey: UserKey;
@@ -92,6 +98,24 @@ describe("DefaultSetInitialPasswordService", () => {
     accountCryptographicStateService = mock<AccountCryptographicStateService>();
     unlockService = mock<UnlockService>();
     ssoJitProvisionFinishService = mock<SsoJitProvisionFinishService>();
+    configService = mock<ConfigService>();
+    sdkService = mock<SdkService>();
+
+    // Flag defaults to off so the existing suite exercises the pre-SDK path unchanged.
+    configService.getFeatureFlag.mockResolvedValue(false);
+
+    enrollInAccountRecovery = jest.fn().mockResolvedValue(undefined);
+    const sdkClient = {
+      take: jest.fn().mockReturnValue({
+        value: {
+          organization_users_management: () => ({
+            enroll_in_account_recovery: enrollInAccountRecovery,
+          }),
+        },
+        [Symbol.dispose]: jest.fn(),
+      }),
+    };
+    sdkService.userClient$.mockReturnValue(of(sdkClient as any));
 
     userId = "userId" as UserId;
     userKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
@@ -110,6 +134,8 @@ describe("DefaultSetInitialPasswordService", () => {
       accountCryptographicStateService,
       ssoJitProvisionFinishService,
       unlockService,
+      configService,
+      sdkService,
     );
   });
 
@@ -742,6 +768,93 @@ describe("DefaultSetInitialPasswordService", () => {
           expect(
             organizationUserApiService.putOrganizationUserResetPasswordEnrollment,
           ).toHaveBeenCalledWith(credentials.orgId, userId, enrollmentRequest);
+        });
+
+        describe("given the AccountRecoverySdk feature flag is OFF", () => {
+          beforeEach(() => {
+            // Returns true for every OTHER flag, so a gate that reads the wrong flag fails here
+            // rather than passing silently.
+            configService.getFeatureFlag.mockImplementation(
+              async (flag) => flag !== FeatureFlag.AccountRecoverySdk,
+            );
+          });
+
+          it("should NOT call the SDK", async () => {
+            // Act
+            await sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            expect(sdkService.userClient$).not.toHaveBeenCalled();
+            expect(enrollInAccountRecovery).not.toHaveBeenCalled();
+          });
+
+          it("should still enroll through the existing API path", async () => {
+            // Act
+            await sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            expect(
+              organizationUserApiService.putOrganizationUserResetPasswordEnrollment,
+            ).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        describe("given the AccountRecoverySdk feature flag is ON", () => {
+          beforeEach(() => {
+            configService.getFeatureFlag.mockImplementation(
+              async (flag) => flag === FeatureFlag.AccountRecoverySdk,
+            );
+
+            // The SDK path parses the org id as a UUID, so this describe needs a real one.
+            // The flag-off path never parses it, hence the placeholder used elsewhere.
+            credentials.orgId = "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d" as OrganizationId;
+          });
+
+          it("should enroll through the SDK for the signed-in user", async () => {
+            // Act
+            await sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            expect(sdkService.userClient$).toHaveBeenCalledWith(userId);
+            expect(enrollInAccountRecovery).toHaveBeenCalledTimes(1);
+          });
+
+          it("should pass the org id, the PLAINTEXT master password, and untrusted trust", async () => {
+            // Act
+            await sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            // The SDK derives the authentication hash itself, so it must receive the plaintext
+            // password rather than the already-derived hash the flag-off path posts.
+            expect(enrollInAccountRecovery).toHaveBeenCalledWith(
+              credentials.orgId,
+              { masterPassword: credentials.newPassword },
+              "untrusted",
+            );
+          });
+
+          it("should NOT use the pre-SDK encryption or API path", async () => {
+            // Act
+            await sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            expect(organizationApiService.getKeys).not.toHaveBeenCalled();
+            expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();
+            expect(
+              organizationUserApiService.putOrganizationUserResetPasswordEnrollment,
+            ).not.toHaveBeenCalled();
+          });
+
+          it("should propagate an SDK enrollment failure", async () => {
+            // Arrange
+            enrollInAccountRecovery.mockRejectedValue(new Error("sdk enrollment failed"));
+
+            // Act
+            const promise = sut.setInitialPasswordTdeUserWithPermission(credentials, userId);
+
+            // Assert
+            await expect(promise).rejects.toThrow("sdk enrollment failed");
+          });
         });
       });
     });

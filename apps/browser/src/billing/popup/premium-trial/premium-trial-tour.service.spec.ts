@@ -15,7 +15,11 @@ import {
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
-import { PREMIUM_TRIAL_TOUR, PremiumTrialTourService } from "./premium-trial-tour.service";
+import {
+  PREMIUM_TRIAL_TOUR,
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 describe("PremiumTrialTourService", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
@@ -41,6 +45,8 @@ describe("PremiumTrialTourService", () => {
       health: features.includes(Health),
       shareViaLink: features.includes(ShareViaLink),
       sendFiles: features.includes(SendFiles),
+      fileAttachments: false,
+      archive: false,
     });
 
   beforeEach(() => {
@@ -50,6 +56,8 @@ describe("PremiumTrialTourService", () => {
       health: false,
       shareViaLink: false,
       sendFiles: false,
+      fileAttachments: false,
+      archive: false,
     });
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
 
@@ -160,6 +168,30 @@ describe("PremiumTrialTourService", () => {
       trial$.next(endedTrial);
 
       expect(await dueStop()).toBeNull();
+    });
+  });
+
+  describe("request", () => {
+    it("has no coach mark asked for to begin with", async () => {
+      expect(await firstValueFrom(sut.requested$)).toBeNull();
+    });
+
+    it("holds the coach mark the hub asks for until it is answered", async () => {
+      sut.request(PremiumTrialExploreCoachMark.Archive);
+      expect(await firstValueFrom(sut.requested$)).toBe(PremiumTrialExploreCoachMark.Archive);
+
+      sut.clearRequest();
+      expect(await firstValueFrom(sut.requested$)).toBeNull();
+    });
+
+    it("does not make a stop of the tour due, or record anything", async () => {
+      await sut.start(userId);
+      tried(Health, ShareViaLink, SendFiles);
+
+      sut.request(PremiumTrialExploreCoachMark.FileAttachments);
+
+      expect(await dueStop()).toBeNull();
+      expect((await firstValueFrom(tourState().state$))?.shown).toEqual([]);
     });
   });
 

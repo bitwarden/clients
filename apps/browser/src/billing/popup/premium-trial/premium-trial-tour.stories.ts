@@ -18,6 +18,7 @@ import {
 import { PopupWidthOptions } from "@bitwarden/browser/platform/browser/browser-popup-utils";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
   BottomNavigationButton,
   BottomNavigationComponent,
@@ -29,7 +30,10 @@ import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
-import { PremiumTrialTourService } from "./premium-trial-tour.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 /** Stands in for the vault list's item menu, which the share via link coach mark points at. */
 @Component({
@@ -109,6 +113,10 @@ const i18n = () =>
     health: "Health",
     settings: "Settings",
     shareViaLink: "Share via link",
+    edit: "Edit",
+    attachments: "Attachments",
+    archiveVerb: "Archive",
+    moreOptionsLabelNoPlaceholder: "More options",
     premiumTrialTourHealthTitle: "Check your vault health",
     premiumTrialTourHealthBody:
       "Find and fix passwords that are exposed in a breach, weak, or reused in your vault.",
@@ -118,18 +126,33 @@ const i18n = () =>
     premiumTrialTourSendTitle: "Send a file securely",
     premiumTrialTourSendBody:
       "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments.",
+    premiumTrialTourAttachmentsTitle: "Attach files to any item",
+    premiumTrialTourAttachmentsBody:
+      "Store documents like IDs and receipts with your items. Click __$1__ by any item, select __$2__, then __$3__.",
+    premiumTrialTourArchiveTitle: "Archive items you don't need",
+    premiumTrialTourArchiveBody:
+      "Remove items you don't want to see in search results without losing them forever. Click __$1__ by any item in your vault and select __$2__.",
   });
 
-/** Each story makes one stop of the tour due. */
-const withDueStop = (stop: PremiumTrialFeature | null) =>
+/** Each story makes one stop of the tour due, or has the hub ask for one coach mark. */
+const withCoachMark = (
+  stop: PremiumTrialFeature | null,
+  requested: PremiumTrialExploreCoachMark | null = null,
+) =>
   moduleMetadata({
     providers: [
       {
         provide: PremiumTrialTourService,
-        useValue: { dueStop$: () => of(stop), markShown: async (): Promise<void> => {} },
+        useValue: {
+          dueStop$: () => of(stop),
+          markShown: async (): Promise<void> => {},
+          requested$: of(requested),
+          clearRequest: () => {},
+        },
       },
     ],
   });
+const withDueStop = (stop: PremiumTrialFeature | null) => withCoachMark(stop);
 
 const meta: Meta<PremiumTrialTourStoryComponent> = {
   title: "Browser/Billing/Premium Trial/Tour",
@@ -140,7 +163,7 @@ const meta: Meta<PremiumTrialTourStoryComponent> = {
     docs: {
       description: {
         component:
-          "The coach marks that introduce the top premium features to a user in a reverse Premium trial, on the extension's vault tab. One is shown for each visit, each after the feature before it has been tried. The illustrations are the designer's own, from the design export.",
+          "The coach marks that introduce premium features to a user in a reverse Premium trial, on the extension's vault tab. The three for the top features make a tour: one is shown for each visit, each after the feature before it has been tried. File attachments and Archive are shown when the user selects that feature in the hub's Explore more. The illustrations are exported from the design in Figma and take the theme's colours.",
       },
     },
     // The narrow width is included because the coach mark fills it, and its arrow then misses
@@ -154,6 +177,7 @@ const meta: Meta<PremiumTrialTourStoryComponent> = {
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         { provide: CoachmarkService, useValue: { isRunning: () => false } },
         { provide: I18nService, useFactory: i18n },
+        { provide: LogService, useValue: { error: () => {} } },
       ],
     }),
   ],
@@ -171,6 +195,16 @@ export const ShareViaLink: Story = { decorators: [withDueStop(PremiumTrialFeatur
 
 /** Stop 3, shown once an item has been shared by link: points at the Send tab. */
 export const SendFiles: Story = { decorators: [withDueStop(PremiumTrialFeature.SendFiles)] };
+
+/** Asked for from the hub's "Explore more": points at the first item's menu. */
+export const FileAttachments: Story = {
+  decorators: [withCoachMark(null, PremiumTrialExploreCoachMark.FileAttachments)],
+};
+
+/** Asked for from the hub's "Explore more": points at the first item's menu. */
+export const Archive: Story = {
+  decorators: [withCoachMark(null, PremiumTrialExploreCoachMark.Archive)],
+};
 
 /** Nothing is due: the page is left alone. */
 export const NothingDue: Story = { decorators: [withDueStop(null)] };
