@@ -10,8 +10,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventResponse } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -54,7 +52,6 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
     toastService: ToastService,
     accountService: AccountService,
     organizationService: OrganizationService,
-    private configService: ConfigService,
   ) {
     super(
       eventService,
@@ -100,16 +97,12 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
       this.providerUsersUserIdMap.set(u.userId, { name: name, email: u.email });
     });
 
-    // Only needed to personalize event copy with the client org name, which is gated behind this
-    // flag, so skip the extra request entirely when it's off.
-    if (await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation)) {
-      const providerOrganizations = await this.providerApiService.getProviderOrganizations(
-        this.providerId,
-      );
-      providerOrganizations.data.forEach((o) => {
-        this.providerOrganizationNameMap.set(o.id, o.organizationName);
-      });
-    }
+    const providerOrganizations = await this.providerApiService.getProviderOrganizations(
+      this.providerId,
+    );
+    providerOrganizations.data.forEach((o) => {
+      this.providerOrganizationNameMap.set(o.id, o.organizationName);
+    });
 
     await this.refreshEvents();
     this.loaded.set(true);
