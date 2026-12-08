@@ -2469,6 +2469,22 @@ surface GovernanceDashboard {
     context org: Organization
 
     exposes:
+        -- Presented as an Overview (coverage first, plus a derived Needs-attention list) over
+        -- Coverage, Access activity, Rotation and Changes tabs sharing one read.
+        -- Coverage (the most important view; raw counts, no single score). A collection is
+        -- governed iff an ENABLED rule lists it; an item iff any of its collections is.
+        -- Disabled-only coverage is flagged, since nothing is enforced. An item governed through one
+        -- collection and ungoverned through another is a gating gap, a high-severity finding.
+        Collection where organization = org
+        AccessRule where organization = org and enabled and collections.count = 0
+        -- A figure is shown only when it covers the whole organization, otherwise it is not
+        -- shown at all (no partial figure). The figures come from the organization-wide governance
+        -- API; a section the server withholds or flags incomplete is hidden.
+        -- Rotation health: counts by status, never rotated, overdue.
+        RotationConfig where organization = org
+        -- Rule changes: created, updated and deleted in the chosen period; not shown when the
+        -- server cannot read the whole trail. Activity (requested, approved, denied, expired and
+        -- canceled per day) is charted over the same period.
         -- Strip totals.
         AccessRule where organization = org
                      and collections.count > 0

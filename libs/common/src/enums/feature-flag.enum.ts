@@ -99,6 +99,8 @@ export enum FeatureFlag {
   /* PAM */
   Pam = "pm-37044-pam-v-0",
   PamAccessConnector = "pm-42354-rotation-daemon",
+  // TODO: placeholder ticket id; replace with the real one.
+  PamGovernance = "pm-pam-governance",
 
   /* VFO */
   VFO1Foundation = "vfo1-foundation",
@@ -204,6 +206,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.Pam]: FALSE,
   [FeatureFlag.PamBillingSupport]: FALSE,
   [FeatureFlag.PamAccessConnector]: FALSE,
+  [FeatureFlag.PamGovernance]: FALSE,
 
   /* VFO */
   [FeatureFlag.VFO1Foundation]: FALSE,
