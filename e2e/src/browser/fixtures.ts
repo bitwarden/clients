@@ -44,6 +44,8 @@ const ONBOARDING_TIMEOUT_MS = 60_000;
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
+// Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
+const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -270,8 +272,8 @@ export async function reopenPopup(
 
 /**
  * A fresh install walks through onboarding — the "make Bitwarden your default password
- * manager" prompt, then the intro carousel — before it offers the login page.
- * Also arms the handlers for the modals that open over the vault after login.
+ * manager" prompt, then the intro carousel or the welcome page — before it offers the login
+ * page. Also arms the handlers for the modals that open over the vault after login.
  */
 export async function reachLoginPage(page: Page) {
   await skipOnboardingDialogs(page);
@@ -282,12 +284,14 @@ export async function reachLoginPage(page: Page) {
   const carouselLogIn = page
     .locator("app-intro-carousel")
     .getByRole("button", { name: "Log in", exact: true });
+  const welcomePageLogIn = page.locator(WELCOME_PAGE_LOG_IN_BUTTON);
+  const steps = [skipDefaultPrompt, carouselLogIn, welcomePageLogIn];
 
   const deadline = Date.now() + ONBOARDING_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
     // Bootstrapping the popup runs state migrations, so each step takes a while to appear.
-    await expect(email.or(skipDefaultPrompt).or(carouselLogIn).first()).toBeVisible({
+    await expect(steps.reduce((any, step) => any.or(step), email).first()).toBeVisible({
       timeout: ONBOARDING_TIMEOUT_MS,
     });
 
@@ -295,7 +299,12 @@ export async function reachLoginPage(page: Page) {
       return;
     }
 
-    await ((await skipDefaultPrompt.isVisible()) ? skipDefaultPrompt : carouselLogIn).click();
+    for (const step of steps) {
+      if (await step.isVisible()) {
+        await step.click();
+        break;
+      }
+    }
   }
 
   throw new Error("The extension popup never reached the login page.");
