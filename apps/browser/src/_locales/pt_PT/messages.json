@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Em casa, no trabalho, em todo o lado, o Bitwarden protege todas as suas palavras-passe e informações sensíveis",
+  "extDescV2": {
+    "message": "Guarde, partilhe e preencha automaticamente palavras-passe e chaves de acesso em segurança, em qualquer lugar.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -703,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Repor pesquisa"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clique aqui ou prima Esc para limpar.",
@@ -2306,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Mostrar sugestões de preenchimento automático nos campos do formulário"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filtrar sugestões pelos valores dos campos preenchidos"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Como o Bitwarden protege os seus dados contra phishing?"
@@ -5235,6 +5250,10 @@
     "message": "Novo item",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Mostrar todos os itens",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Adicionar novo item do cofre",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5629,7 +5648,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "Consulte instruções detalhadas para $NAME$ no nosso",
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -5992,6 +6011,103 @@
   },
   "filePasswordInvalid": {
     "message": "Introduza uma palavra-passe de ficheiro válida."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Palavra-passe do ficheiro inválida."
+  },
+  "importPasteContent": {
+    "message": "Colar conteúdo"
+  },
+  "importFileLabel": {
+    "message": "Importar ficheiro"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecione o ficheiro de exportação do $VENDOR$ ou copie e cole o respetivo conteúdo. Vamos analisá-lo e apresentar-lhe uma pré-visualização antes de o importar.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "site de ajuda"
+  },
+  "importPasteContentRequired": {
+    "message": "Adicione o texto que pretende importar."
+  },
+  "importFileRequired": {
+    "message": "Selecione um ficheiro $TYPES$ para carregar.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Este tipo de ficheiro não é suportado. Selecione um ficheiro $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Os dados estão num formato incorreto. Copie e cole os dados do ficheiro."
+  },
+  "importFileStructureInvalid": {
+    "message": "O ficheiro está num formato incorreto. Verifique o ficheiro e tente novamente."
+  },
+  "importFileEmpty": {
+    "message": "O ficheiro de importação está vazio"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "A chave de encriptação não corresponde à utilizada na exportação."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "A importação de ficheiros encriptados não é atualmente suportada."
+  },
+  "importTooMuchData": {
+    "message": "Este ficheiro contém demasiados itens para serem importados de uma só vez. Divida-o em ficheiros mais pequenos e tente novamente."
+  },
+  "noSourcesMatch": {
+    "message": "Não existem origens correspondentes a «$VALUE$»",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Autenticação multifator cancelada."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Falha na autenticação multifator."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Não foram encontrados dados do LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nome de utilizador ou palavra-passe incorretos."
   },
   "filePasswordProtectedSubtitle": {
     "message": "O ficheiro carregado está protegido por palavra-passe. Introduza a palavra-passe para continuar."
@@ -9253,6 +9369,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "A regra de acesso desta credencial não permite pedidos a partir da sua rede atual ou neste horário."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Outra pessoa está a utilizar esta credencial",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Pode pedir acesso, mas isso não reserva esta credencial para si."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Pode iniciar o acesso quando a outra pessoa terminar."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Pode pedir acesso quando a outra pessoa terminar."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Pronto a utilizar"
