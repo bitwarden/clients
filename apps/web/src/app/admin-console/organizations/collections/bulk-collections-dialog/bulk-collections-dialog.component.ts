@@ -23,7 +23,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { SharedModule } from "../../../../shared";
 import { GroupApiService, GroupView } from "../../core";
@@ -52,12 +51,11 @@ export type BulkCollectionsDialogResult =
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SharedModule, AccessSelectorModule, Vfo1I18nPipe],
+  imports: [SharedModule, AccessSelectorModule],
   selector: "app-bulk-collections-dialog",
   templateUrl: "bulk-collections-dialog.component.html",
 })
 export class BulkCollectionsDialogComponent {
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly params = inject<BulkCollectionsDialogParams>(DIALOG_DATA);
   private readonly dialogRef = inject<DialogRef<BulkCollectionsDialogResult>>(DialogRef);
   private readonly formBuilder = inject(FormBuilder);
@@ -148,11 +146,8 @@ export class BulkCollectionsDialogComponent {
       groups,
     );
 
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
-    const singular = vfo1Enabled ? "sharedFolderEdited" : "collectionEdited";
-    const plural = vfo1Enabled ? "sharedFoldersEdited" : "collectionsEdited";
     const editedMessage = this.i18nService.t(
-      this.params.collections.length === 1 ? singular : plural,
+      this.params.collections.length === 1 ? "sharedFolderEdited" : "sharedFoldersEdited",
     );
 
     this.toastService.showToast({

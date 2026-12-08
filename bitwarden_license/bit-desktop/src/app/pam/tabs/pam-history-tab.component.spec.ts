@@ -6,16 +6,10 @@ import { provideRouter } from "@angular/router";
 import { mock } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
 
-import {
-  ApprovalPrivilegeService,
-  ApproverInboxService,
-  MyAccessRequestRow,
-  MyAccessService,
-} from "@bitwarden/bit-pam-components";
+import { MyAccessRequestRow } from "@bitwarden/bit-pam-components";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
   BitTableV2Component,
@@ -27,6 +21,7 @@ import {
 import { stubTabWidth } from "../testing/stub-tab-width";
 
 import { PamHistoryTabComponent } from "./pam-history-tab.component";
+import { PamHistoryService } from "./pam-history.service";
 
 const NOW = new Date("2026-08-17T12:00:00.000Z");
 
@@ -118,14 +113,9 @@ const FRAME_ROWS = [
 describe("PamHistoryTabComponent", () => {
   let fixture: ComponentFixture<PamHistoryTabComponent>;
   let component: PamHistoryTabComponent;
-  let myRows$: BehaviorSubject<MyAccessRequestRow[]>;
-  let managedRows$: BehaviorSubject<MyAccessRequestRow[]>;
-  let managedLoading$: BehaviorSubject<boolean>;
-  let managedLoadError$: BehaviorSubject<unknown | null>;
-  let myLoading$: BehaviorSubject<boolean>;
-  let myLoadError$: BehaviorSubject<unknown | null>;
-  let lastSync$: BehaviorSubject<Date | null>;
-  let canApprove$: BehaviorSubject<boolean>;
+  let rows$: BehaviorSubject<MyAccessRequestRow[]>;
+  let loading$: BehaviorSubject<boolean>;
+  let loadError$: BehaviorSubject<unknown | null>;
   let tabWidth: ReturnType<typeof stubTabWidth>;
 
   function create(): void {
@@ -205,40 +195,23 @@ describe("PamHistoryTabComponent", () => {
     jest.useFakeTimers();
     jest.setSystemTime(NOW);
     tabWidth = stubTabWidth(1200);
-    myRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
-    managedRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
-    managedLoading$ = new BehaviorSubject(false);
-    managedLoadError$ = new BehaviorSubject<unknown | null>(null);
-    myLoading$ = new BehaviorSubject(false);
-    myLoadError$ = new BehaviorSubject<unknown | null>(null);
-    lastSync$ = new BehaviorSubject<Date | null>(new Date("2026-08-17T09:00:00.000Z"));
-    canApprove$ = new BehaviorSubject(false);
+    rows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
+    loading$ = new BehaviorSubject(false);
+    loadError$ = new BehaviorSubject<unknown | null>(null);
+
+    const historyService = {
+      rows$,
+      cipherById$: new BehaviorSubject(new Map<string, CipherView>()),
+      loading$,
+      loadError$,
+    };
 
     await TestBed.configureTestingModule({
       imports: [PamHistoryTabComponent, NoopAnimationsModule],
       providers: [
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         provideRouter([]),
-        {
-          provide: MyAccessService,
-          useValue: {
-            historyRows$: myRows$,
-            cipherById$: new BehaviorSubject(new Map<string, CipherView>()),
-            loading$: myLoading$,
-            loadError$: myLoadError$,
-          },
-        },
-        {
-          provide: ApproverInboxService,
-          useValue: {
-            historyRows$: managedRows$,
-            cipherById$: new BehaviorSubject(new Map<string, CipherView>()),
-            loading$: managedLoading$,
-            loadError$: managedLoadError$,
-          },
-        },
-        { provide: ApprovalPrivilegeService, useValue: { canApprove$ } },
-        { provide: SyncService, useValue: { activeUserLastSync$: () => lastSync$ } },
+        { provide: PamHistoryService, useValue: historyService },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: LogService, useValue: mock<LogService>() },
@@ -254,7 +227,10 @@ describe("PamHistoryTabComponent", () => {
     })
       // Stubs the vault favicon component, which pulls in environment/settings services this test
       // has no interest in.
-      .overrideComponent(PamHistoryTabComponent, { add: { schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(PamHistoryTabComponent, {
+        add: { schemas: [NO_ERRORS_SCHEMA] },
+        remove: { providers: [PamHistoryService] },
+      })
       .compileComponents();
   });
 
@@ -266,7 +242,7 @@ describe("PamHistoryTabComponent", () => {
 
   describe("table", () => {
     beforeEach(() => {
-      myRows$.next(FRAME_ROWS);
+      rows$.next(FRAME_ROWS);
       create();
     });
 
@@ -435,22 +411,8 @@ describe("PamHistoryTabComponent", () => {
   });
 
   describe("rows", () => {
-    it("merges both reads, listing a request they both return once", () => {
-      canApprove$.next(true);
-      myRows$.next([historyRow({ id: "shared" }), historyRow({ id: "mine", resolvedAt: ago(40) })]);
-      managedRows$.next([
-        historyRow({ id: "shared" }),
-        historyRow({ id: "managed", resolvedAt: ago(50) }),
-      ]);
-
-      create();
-
-      expect(rowIds()).toEqual(["shared", "mine", "managed"]);
-    });
-
     it("leaves out requests still pending, waiting to start, or running", () => {
-      canApprove$.next(true);
-      managedRows$.next([
+      rows$.next([
         historyRow({ id: "denied" }),
         historyRow({ id: "pending", status: "pending", resolvedAt: null }),
         historyRow({ id: "waiting", status: "approved", leaseNotAfter: ago(-60) }),
@@ -469,8 +431,7 @@ describe("PamHistoryTabComponent", () => {
     });
 
     it("brings in a lease that runs out while the tab is open", () => {
-      canApprove$.next(true);
-      managedRows$.next([
+      rows$.next([
         historyRow({ id: "denied" }),
         historyRow({
           id: "running",
@@ -493,7 +454,7 @@ describe("PamHistoryTabComponent", () => {
     });
 
     it("updates a row in place on a clock tick, so keyboard focus stays on it", () => {
-      myRows$.next([historyRow({ id: "denied", resolvedAt: ago(5) })]);
+      rows$.next([historyRow({ id: "denied", resolvedAt: ago(5) })]);
       create();
       const before = cell("resolved", "denied");
       expect(text(before)).toContain("pamInboxElapsedMinutes 5");
@@ -505,10 +466,10 @@ describe("PamHistoryTabComponent", () => {
     });
 
     it("puts a newly ended request at the top", () => {
-      myRows$.next([historyRow({ id: "older", resolvedAt: ago(60) })]);
+      rows$.next([historyRow({ id: "older", resolvedAt: ago(60) })]);
       create();
 
-      myRows$.next([
+      rows$.next([
         historyRow({ id: "older", resolvedAt: ago(60) }),
         historyRow({ id: "new", resolvedAt: ago(0) }),
       ]);
@@ -529,7 +490,7 @@ describe("PamHistoryTabComponent", () => {
     }
 
     beforeEach(() => {
-      myRows$.next(FRAME_ROWS);
+      rows$.next(FRAME_ROWS);
       create();
     });
 
@@ -633,7 +594,7 @@ describe("PamHistoryTabComponent", () => {
 
   describe("empty state", () => {
     it("replaces the table and its toolbar when nothing has ended yet", () => {
-      myRows$.next([historyRow({ id: "pending", status: "pending", resolvedAt: null })]);
+      rows$.next([historyRow({ id: "pending", status: "pending", resolvedAt: null })]);
 
       create();
 
@@ -644,9 +605,8 @@ describe("PamHistoryTabComponent", () => {
 
   describe("loading", () => {
     it("shows the skeleton once the load has run for a second, then the history", () => {
-      canApprove$.next(true);
-      managedLoading$.next(true);
-      myRows$.next([historyRow({ id: "mine-1" })]);
+      loading$.next(true);
+      rows$.next([historyRow({ id: "mine-1" })]);
 
       create();
 
@@ -658,8 +618,8 @@ describe("PamHistoryTabComponent", () => {
       expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
       expect(skeleton?.querySelectorAll("bit-skeleton-text").length).toBeGreaterThan(0);
 
-      managedRows$.next([historyRow({ id: "managed-1" })]);
-      managedLoading$.next(false);
+      rows$.next([historyRow({ id: "managed-1" })]);
+      loading$.next(false);
       fixture.detectChanges();
 
       expect(query('[data-testid="history-loading"]')).toBeNull();
@@ -667,14 +627,13 @@ describe("PamHistoryTabComponent", () => {
     });
 
     it("never shows the skeleton when the history arrives inside a second", () => {
-      canApprove$.next(true);
-      managedLoading$.next(true);
-      myRows$.next([historyRow({ id: "mine-1" })]);
+      loading$.next(true);
+      rows$.next([historyRow({ id: "mine-1" })]);
 
       create();
       tick(500);
 
-      managedLoading$.next(false);
+      loading$.next(false);
       passSkeletonDelay();
 
       expect(query("bit-skeleton")).toBeNull();
@@ -683,9 +642,8 @@ describe("PamHistoryTabComponent", () => {
     });
 
     // A live region must exist before its text changes, or assistive tech announces nothing.
-    it("keeps one live region mounted, announces both halves of the load, then clears", () => {
-      canApprove$.next(true);
-      managedLoading$.next(true);
+    it("keeps one live region mounted, announces the load, then clears", () => {
+      loading$.next(true);
 
       create();
 
@@ -698,8 +656,8 @@ describe("PamHistoryTabComponent", () => {
 
       expect(text(status)).toBe("loading");
 
-      managedRows$.next([historyRow({ id: "managed-1" })]);
-      managedLoading$.next(false);
+      rows$.next([historyRow({ id: "managed-1" })]);
+      loading$.next(false);
       fixture.detectChanges();
 
       expect(query('[data-testid="history-loading-status"]')).toBe(status);
@@ -712,99 +670,53 @@ describe("PamHistoryTabComponent", () => {
 
     // The latch resolves on loading flags alone; a failed read ends the skeleton same as success.
     it("does not announce a failed load as loaded", () => {
-      canApprove$.next(true);
-      managedLoading$.next(true);
+      loading$.next(true);
 
       create();
       passSkeletonDelay();
 
-      managedLoadError$.next(new Error("boom"));
-      managedLoading$.next(false);
+      loadError$.next(new Error("boom"));
+      loading$.next(false);
       fixture.detectChanges();
 
       expect(query('[data-testid="history-loading"]')).toBeNull();
       expect(text(query('[data-testid="history-loading-status"]'))).toBe("");
     });
 
-    it("does not announce a failed own-history load as loaded", () => {
-      myLoading$.next(true);
-
-      create();
-      passSkeletonDelay();
-
-      myLoadError$.next(new Error("boom"));
-      myLoading$.next(false);
-      fixture.detectChanges();
-
-      expect(text(query('[data-testid="history-loading-status"]'))).toBe("");
-    });
-
-    // The latch never resolves for a non-approver on an unsynced session.
-    it("drops its load-latch subscription when the tab is destroyed", () => {
-      lastSync$.next(null);
-      managedLoading$.next(true);
-
-      create();
-      passSkeletonDelay();
-
-      expect(component["historyLoaded"]()).toBe(false);
-      expect(canApprove$.observed).toBe(true);
-
-      fixture.destroy();
-
-      expect(canApprove$.observed).toBe(false);
-    });
-
-    // The shell never loads the inbox for a member who can't approve.
-    it("does not wait on the inbox for a member who cannot approve", () => {
-      managedLoading$.next(true);
-      myRows$.next([historyRow({ id: "mine-1" })]);
-
-      create();
-
-      expect(query('[data-testid="my-access-history-mine-1"]')).not.toBeNull();
-    });
-
-    // `canApprove$` answers false for a genuine approver before the first sync lands.
-    it("waits for the first sync before reading a false approval privilege as settled", () => {
-      lastSync$.next(null);
-      managedLoading$.next(true);
-      myRows$.next([historyRow({ id: "mine-1" })]);
-
-      create();
-      passSkeletonDelay();
-
-      expect(query('[data-testid="history-loading"]')).not.toBeNull();
-
-      canApprove$.next(true);
-      lastSync$.next(new Date("2026-08-17T09:05:00.000Z"));
-      managedRows$.next([historyRow({ id: "managed-1", resolvedAt: ago(5) })]);
-      managedLoading$.next(false);
-      fixture.detectChanges();
-
-      expect(rowIds()).toEqual(["managed-1", "mine-1"]);
-    });
-
-    it("waits on the caller's own history too, so its empty state cannot flash", () => {
-      myLoading$.next(true);
+    it("waits for the first read, so the empty state cannot flash", () => {
+      loading$.next(true);
 
       create();
       passSkeletonDelay();
 
       expect(query('[data-testid="my-access-history-empty"]')).toBeNull();
 
-      myRows$.next([historyRow({ id: "mine-1" })]);
-      myLoading$.next(false);
+      rows$.next([historyRow({ id: "mine-1" })]);
+      loading$.next(false);
       fixture.detectChanges();
 
       expect(query('[data-testid="my-access-history-mine-1"]')).not.toBeNull();
     });
 
+    it("drops its load-latch subscription when the tab is destroyed", () => {
+      loading$.next(true);
+
+      create();
+      passSkeletonDelay();
+
+      expect(component["historyLoaded"]()).toBe(false);
+      expect(loading$.observed).toBe(true);
+
+      fixture.destroy();
+
+      expect(loading$.observed).toBe(false);
+    });
+
     it("does not replace rows already on screen with a skeleton when a reload starts", () => {
-      myRows$.next([historyRow({ id: "mine-1" })]);
+      rows$.next([historyRow({ id: "mine-1" })]);
       create();
 
-      myLoading$.next(true);
+      loading$.next(true);
       passSkeletonDelay();
 
       expect(query('[data-testid="history-loading"]')).toBeNull();

@@ -2,7 +2,10 @@ import { mock } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
 import { AccessRefreshService, AccessRequestSdkService } from "@bitwarden/bit-pam";
-import { AccessRequestCancelService } from "@bitwarden/bit-pam-components";
+import {
+  AccessBadgeTickerService,
+  AccessRequestCancelService,
+} from "@bitwarden/bit-pam-components";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
@@ -18,6 +21,7 @@ describe("DefaultVaultRowAccessActionsService", () => {
       mock<AccessRefreshService>(),
       cancelService,
       configService,
+      mock<AccessBadgeTickerService>(),
     );
     const cipher = { id: "cipher-1", partial: true } as unknown as CipherViewLike;
 
@@ -32,6 +36,7 @@ describe("DefaultVaultRowAccessActionsService", () => {
       mock<AccessRefreshService>(),
       mock<AccessRequestCancelService>(),
       mock<ConfigService>(),
+      mock<AccessBadgeTickerService>(),
     );
     const cipher = { id: "cipher-1", partial: false } as unknown as CipherViewLike;
 

@@ -48,6 +48,7 @@ import { SafeProvider, safeProvider } from "@bitwarden/ui-common";
 import {
   CIPHER_VIEW_BANNER,
   ITEM_DETAILS_BADGE,
+  REVEALABLE_CIPHERS,
   SHARED_FOLDER_DECORATION,
   VAULT_ITEM_COLUMN,
   VAULT_ITEM_FILTER,
@@ -69,6 +70,7 @@ import { CollectionAccessRuleCalloutComponent } from "./collection-access-rule-c
 import { DefaultRotationSdkService } from "./rotation/default-rotation-sdk.service";
 import { RotationSdkService } from "./rotation/rotation-sdk.service";
 import { DefaultPamNavBadgeService } from "./services/pam-nav-badge.service";
+import { PamRevealableCiphersService } from "./services/pam-revealable-ciphers.service";
 import { PamRevealedCipherService } from "./services/pam-revealed-cipher.service";
 import { DefaultVaultRowAccessActionsService } from "./services/vault-row-access-actions.service";
 import { GatedCollectionFilterIndicatorComponent } from "./vault-filter-gated-collection/gated-collection-filter-indicator.component";
@@ -163,7 +165,7 @@ export function providePam(): SafeProvider[] {
       useClass: ApprovalPrivilegeService,
       deps: [],
     }),
-    // Root-level so the banner and repeated dialog opens share one cached per-org rules read.
+    // Root-level so repeated dialog opens share one cached per-org rules read.
     safeProvider({
       provide: GovernedCollectionsService,
       useClass: GovernedCollectionsService,
@@ -246,7 +248,21 @@ export function providePam(): SafeProvider[] {
         AccessLeaseSdkService,
         AccountService,
         AuthService,
+        ServerNotificationsService,
         NgZone,
+        LogService,
+      ],
+    }),
+    safeProvider({
+      provide: REVEALABLE_CIPHERS,
+      useClass: PamRevealableCiphersService,
+      deps: [
+        AccessLeaseSdkService,
+        AccessRefreshService,
+        AccessBadgeTickerService,
+        AccountService,
+        OrganizationService,
+        ConfigService,
         LogService,
       ],
     }),
@@ -270,6 +286,7 @@ export function providePam(): SafeProvider[] {
         AccessRefreshService,
         AccessRequestCancelService,
         ConfigService,
+        AccessBadgeTickerService,
       ],
     }),
   ];

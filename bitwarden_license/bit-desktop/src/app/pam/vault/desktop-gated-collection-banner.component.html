@@ -1,8 +1,5 @@
 @if (unlicensed() === false) {
-  <app-pam-gated-collection-banner
-    [organizationId]="organizationId()"
-    [collectionId]="collectionId()"
-  />
+  <app-pam-gated-collection-banner [collection]="collection()" />
 } @else if (unlicensed() && governed()) {
   <!-- No request action: a member without a license cannot request access. -->
   <bit-callout

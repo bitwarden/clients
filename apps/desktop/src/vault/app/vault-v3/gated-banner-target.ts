@@ -1,17 +1,15 @@
-import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { MY_ITEMS_ROUTE, VaultScope, VaultScopeType } from "@bitwarden/vault";
 
-/** The inputs the gated shared-folder banner takes. */
-export interface GatedBannerTarget {
-  organizationId: OrganizationId;
-  collectionId: CollectionId;
-}
-
 /**
- * The shared folder the scope has drilled into. Unset on every other page, including an
- * organization's "My items", which is a page of the vault rather than a shared folder.
+ * The shared folder the scope has drilled into, for the gated banner, which reads the collection's
+ * server-derived `hasEnabledAccessRule`. Unset on every other page, including an organization's
+ * "My items", which is a page of the vault rather than a shared folder.
  */
-export function gatedBannerTarget(scope: VaultScope): GatedBannerTarget | undefined {
+export function gatedBannerCollection(
+  scope: VaultScope,
+  collections: readonly CollectionView[],
+): CollectionView | undefined {
   if (
     scope.type !== VaultScopeType.Organization ||
     scope.collectionId == null ||
@@ -19,5 +17,8 @@ export function gatedBannerTarget(scope: VaultScope): GatedBannerTarget | undefi
   ) {
     return undefined;
   }
-  return { organizationId: scope.organizationId, collectionId: scope.collectionId };
+  const { organizationId, collectionId } = scope;
+  return collections.find(
+    (collection) => collection.id === collectionId && collection.organizationId === organizationId,
+  );
 }

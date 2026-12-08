@@ -1,10 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, Subject } from "rxjs";
 
-import { CollectionService } from "@bitwarden/admin-console/common";
-import type { AccessRuleView } from "@bitwarden/bit-pam";
-import { GovernedCollectionsService } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Collection } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -33,16 +29,22 @@ function collection(id: CollectionId, hasEnabledAccessRule: boolean): Collection
   return { id, organizationId: ORG, hasEnabledAccessRule } as Collection;
 }
 
+const COLLECTIONS: Record<string, Collection> = {
+  [GATED]: collection(GATED, true),
+  [OPEN]: collection(OPEN, false),
+};
+
 describe("DesktopGatedCollectionBannerComponent", () => {
   let fixture: ComponentFixture<DesktopGatedCollectionBannerComponent>;
   let enabled$: BehaviorSubject<boolean>;
   let organizations$: BehaviorSubject<Organization[]>;
-  let governedCollections: MockProxy<GovernedCollectionsService>;
 
   function create(collectionId: CollectionId | undefined = GATED): void {
     fixture = TestBed.createComponent(DesktopGatedCollectionBannerComponent);
-    fixture.componentRef.setInput("organizationId", ORG);
-    fixture.componentRef.setInput("collectionId", collectionId);
+    fixture.componentRef.setInput(
+      "collection",
+      collectionId == null ? undefined : COLLECTIONS[collectionId],
+    );
     fixture.detectChanges();
   }
 
@@ -56,10 +58,6 @@ describe("DesktopGatedCollectionBannerComponent", () => {
   beforeEach(() => {
     enabled$ = new BehaviorSubject<boolean>(true);
     organizations$ = new BehaviorSubject<Organization[]>([organization({ accessPam: true })]);
-    governedCollections = mock<GovernedCollectionsService>();
-    governedCollections.rules$.mockReturnValue(
-      of([{ enabled: true, collections: [GATED] } as unknown as AccessRuleView]),
-    );
 
     TestBed.configureTestingModule({
       imports: [DesktopGatedCollectionBannerComponent],
@@ -67,13 +65,6 @@ describe("DesktopGatedCollectionBannerComponent", () => {
         { provide: ConfigService, useValue: { getFeatureFlag$: () => enabled$ } },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         { provide: OrganizationService, useValue: { organizations$: () => organizations$ } },
-        {
-          provide: CollectionService,
-          useValue: {
-            encryptedCollections$: () => of([collection(GATED, true), collection(OPEN, false)]),
-          },
-        },
-        { provide: GovernedCollectionsService, useValue: governedCollections },
         { provide: I18nService, useValue: { t: (key: string) => key } },
       ],
     });
@@ -119,15 +110,6 @@ describe("DesktopGatedCollectionBannerComponent", () => {
       create();
 
       expect(unlicensedBanner()?.querySelector("button")).toBeNull();
-    });
-
-    it("reads the synced collection, not the access rules a seatless member may be refused", () => {
-      governedCollections.rules$.mockReturnValue(of([]));
-
-      create();
-
-      expect(unlicensedBanner()).not.toBeNull();
-      expect(governedCollections.rules$).not.toHaveBeenCalled();
     });
 
     it("shows nothing on a shared folder no rule governs", () => {

@@ -977,7 +977,40 @@ describe("CipherViewBannerComponent", () => {
       await create(gatedCipher());
 
       expect(query(MAX_DURATION)?.textContent?.trim()).toBe(
-        "pamRequestAccessBannerMaxDurationAutomatic 1 day",
+        "pamRequestAccessBannerMaxDurationInstantApproval 1 day",
+      );
+    });
+
+    it("caps an auto-approved rule with no maximum at the longest duration the picker offers", async () => {
+      // A rule with no maximum reports the server's one-year ceiling.
+      requestsApi.preCheck.mockResolvedValue(
+        preCheck({
+          approvalMode: "automatic",
+          maxDurationSeconds: 365 * 86_400,
+          defaultDurationSeconds: 3600,
+        }),
+      );
+
+      await create(gatedCipher());
+
+      expect(query(MAX_DURATION)?.textContent?.trim()).toBe(
+        "pamRequestAccessBannerMaxDurationInstantApproval 1 day",
+      );
+    });
+
+    it("keeps the server's cap for an approver-gated rule with no maximum", async () => {
+      requestsApi.preCheck.mockResolvedValue(
+        preCheck({
+          approvalMode: "human",
+          maxDurationSeconds: 365 * 86_400,
+          defaultDurationSeconds: 3600,
+        }),
+      );
+
+      await create(gatedCipher());
+
+      expect(query(MAX_DURATION)?.textContent?.trim()).toBe(
+        "pamRequestAccessBannerMaxDuration 365 days",
       );
     });
 
@@ -1007,6 +1040,112 @@ describe("CipherViewBannerComponent", () => {
       await create(gatedCipher());
 
       expect(requestsApi.preCheck).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("while another member holds the single active lease", () => {
+    const TOGGLE = "#pam-cipher-view-banner_button_request-toggle";
+
+    function takeSlot(approvalMode: AccessPreCheckView["approvalMode"]): void {
+      requestsApi.preCheck.mockResolvedValue(
+        preCheck({
+          approvalMode,
+          canStartLease: false,
+          slotFreesAt: new Date(Date.now() + 3600_000).toISOString(),
+        } as Partial<AccessPreCheckView>),
+      );
+    }
+
+    it("still offers the request when the rule needs an approver, saying it won't reserve the slot", async () => {
+      takeSlot("human");
+
+      await create(gatedCipher());
+
+      const card = query('bit-card[data-testid="cipher-view-banner-request"]');
+      expect(
+        card?.querySelector(`bit-icon-tile bit-icon.${ACCESS_BADGE_LOOK.unavailable.icon}`),
+      ).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).toContain("pamSlotTakenRequestBody");
+      expect(text()).not.toContain("pamRequestAccessBannerHeading");
+      expect(query('[data-testid="cipher-view-banner-max-duration"]')).not.toBeNull();
+      expect(query(TOGGLE)).not.toBeNull();
+    });
+
+    it("shows the Unavailable card, asking to request later, when the rule auto-approves", async () => {
+      takeSlot("automatic");
+
+      await create(gatedCipher());
+
+      const card = query('[data-testid="cipher-view-banner-unavailable"]');
+      expect(card).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).toContain("pamSlotTakenRequestLaterBody");
+      expect(text()).not.toContain("pamUnavailableBannerBody");
+      expect(query('[data-testid="cipher-view-banner-request"]')).toBeNull();
+    });
+
+    it("offers no Request access on the rule's own refusal", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ badgeState: "unavailable" }),
+      );
+
+      await create(gatedCipher());
+
+      expect(query(TOGGLE)).toBeNull();
+    });
+
+    it("keeps the rule's own refusal copy when the slot is free", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ badgeState: "unavailable" }),
+      );
+
+      await create(gatedCipher());
+
+      expect(text()).toContain("pamUnavailableBannerHeading");
+      expect(text()).not.toContain("pamSlotTakenHeading");
+    });
+
+    it("shows the slot-taken card on an approved request, keeping the approved window", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
+      );
+      takeSlot("human");
+
+      await create(gatedCipher());
+
+      const card = query('bit-card[data-testid="cipher-view-banner-approved"]');
+      expect(
+        card?.querySelector(`bit-icon-tile bit-icon.${ACCESS_BADGE_LOOK.unavailable.icon}`),
+      ).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).not.toContain("pamApprovedRequestBannerHeadingV2");
+      const hint = query('[data-testid="cipher-view-banner-approved-hint"]')?.textContent;
+      expect(hint).toContain("pamSlotTakenStartBody");
+      expect(hint).toContain("pamApprovedAccessUntil");
+    });
+
+    it("shows the approved card again once a refresh finds the slot free", async () => {
+      const approved = accessState({ approvedRequest: requestView(grantedWindow(3600)) });
+      requestsApi.getCipherAccessState.mockResolvedValue(approved);
+      takeSlot("human");
+      await create(gatedCipher());
+
+      requestsApi.preCheck.mockResolvedValue(preCheck({ approvalMode: "human" }));
+      await refreshTo(accessState({ approvedRequest: requestView(grantedWindow(3600)) }));
+
+      expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
+    });
+
+    it("reads a failed pre-check as free, keeping the approved card", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
+      );
+      requestsApi.preCheck.mockRejectedValue(new Error("boom"));
+
+      await create(gatedCipher());
+
+      expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
     });
   });
 

@@ -10,7 +10,12 @@ import {
   AccessRequestSdkService,
   LeasingErrorService,
 } from "@bitwarden/bit-pam";
-import type { AccessLeaseId, AccessRequestId, AccessRequestView } from "@bitwarden/bit-pam";
+import type {
+  AccessLeaseId,
+  AccessPreCheckView,
+  AccessRequestId,
+  AccessRequestView,
+} from "@bitwarden/bit-pam";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 
 import {
@@ -178,6 +183,68 @@ describe("AccessRequestDetailService", () => {
       expect(await firstValueFrom(service.notFound$)).toBe(false);
     });
 
+    it("drops the previous request when the next id fails to load (PAM-182)", async () => {
+      await setup();
+      expect((await firstValueFrom(service.request$))?.id).toBe(REQUEST_ID);
+
+      requestsApi.getAccessRequest.mockRejectedValue(new Error("boom"));
+      paramMap$.next(convertToParamMap({ id: "req-2" }));
+      await settle();
+
+      expect(await firstValueFrom(service.request$)).toBeNull();
+      expect(await firstValueFrom(service.loadError$)).toBeTruthy();
+    });
+
+    it("drops the previous request when the next id is not found (PAM-182)", async () => {
+      await setup();
+      leasingErrors.isLeasingError.mockReturnValue(true);
+      requestsApi.getAccessRequest.mockRejectedValue(leasingError("[404] not found"));
+
+      paramMap$.next(convertToParamMap({ id: "req-2" }));
+      await settle();
+
+      expect(await firstValueFrom(service.request$)).toBeNull();
+      expect(await firstValueFrom(service.notFound$)).toBe(true);
+    });
+
+    it("clears the previous request while the next one is loading (PAM-182)", async () => {
+      await setup();
+      requestsApi.getAccessRequest.mockReturnValue(new Promise(() => undefined));
+
+      paramMap$.next(convertToParamMap({ id: "req-2" }));
+      await settle();
+
+      expect(await firstValueFrom(service.request$)).toBeNull();
+      expect(await firstValueFrom(service.loading$)).toBe(true);
+    });
+
+    it("ignores a late response for an id the route has already left (PAM-182)", async () => {
+      let resolveOld!: (r: AccessRequestView) => void;
+      requestsApi.getAccessRequest.mockImplementation((id) =>
+        (id as unknown as string) === "req-1"
+          ? new Promise<AccessRequestView>((resolve) => (resolveOld = resolve))
+          : Promise.resolve(request({ id: "req-2" })),
+      );
+      await setup();
+
+      paramMap$.next(convertToParamMap({ id: "req-2" }));
+      await settle();
+      resolveOld(request({ id: "req-1" }));
+      await settle();
+
+      expect((await firstValueFrom(service.request$))?.id).toBe("req-2");
+    });
+
+    it("keeps the request while re-fetching the same id", async () => {
+      await setup();
+      requestsApi.getAccessRequest.mockReturnValue(new Promise(() => undefined));
+
+      push$.next();
+      await settle();
+
+      expect((await firstValueFrom(service.request$))?.id).toBe(REQUEST_ID);
+    });
+
     it("keeps loading further ids after a failure, the stream must not tear down", async () => {
       requestsApi.getAccessRequest.mockRejectedValue(new Error("boom"));
       await setup();
@@ -189,6 +256,19 @@ describe("AccessRequestDetailService", () => {
       expect(await firstValueFrom(service.loadError$)).toBeNull();
       expect((await firstValueFrom(service.request$))?.id).toBe("req-2");
     });
+  });
+
+  describe("canStartLease", () => {
+    it.each([true, false])(
+      "reads the pre-check's slot for the request's item (%s)",
+      async (free) => {
+        await setup();
+        requestsApi.preCheck.mockResolvedValue({ canStartLease: free } as AccessPreCheckView);
+
+        await expect(service.canStartLease(request())).resolves.toBe(free);
+        expect(requestsApi.preCheck).toHaveBeenCalledWith("cipher-1");
+      },
+    );
   });
 
   describe("mutations re-fetch to reconcile", () => {

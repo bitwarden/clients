@@ -11,15 +11,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
-import {
-  combineLatest,
-  distinctUntilChanged,
-  filter,
-  map,
-  shareReplay,
-  startWith,
-  take,
-} from "rxjs";
+import { distinctUntilChanged, filter, map, shareReplay, startWith, take } from "rxjs";
 
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { NoResults } from "@bitwarden/assets/svg";
@@ -28,18 +20,14 @@ import {
   AccessBadgeTickerService,
   TimestampPipe,
   announcementHoldMs,
-  ApprovalPrivilegeService,
-  ApproverInboxService,
   HISTORY_STATUS_LABEL_KEYS,
   HistoryResolver,
   HistoryRow,
   HistoryStatus,
   toHistoryRow,
   MyAccessRequestRow,
-  MyAccessService,
 } from "@bitwarden/bit-pam-components";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { skeletonLoadingDelay } from "@bitwarden/common/vault/utils/skeleton-loading.operator";
 import {
@@ -66,6 +54,7 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PamHistoryService } from "./pam-history.service";
 import { pamFittingColumns } from "./pam-table-columns";
 
 /** A History row with its Resolved label, which moves with the clock. */
@@ -102,6 +91,7 @@ const minuteMs = 60_000;
   templateUrl: "./pam-history-tab.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "tw-block" },
+  providers: [PamHistoryService],
   imports: [
     RouterModule,
     BitCellComponent,
@@ -129,30 +119,20 @@ const minuteMs = 60_000;
 export class PamHistoryTabComponent {
   protected readonly noResultsSvg = NoResults;
 
-  private readonly myAccess = inject(MyAccessService);
-  private readonly inbox = inject(ApproverInboxService);
-  private readonly approvalPrivileges = inject(ApprovalPrivilegeService);
-  private readonly syncService = inject(SyncService);
+  private readonly history = inject(PamHistoryService);
   private readonly ticker = inject(AccessBadgeTickerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18nService = inject(I18nService);
 
-  private readonly myRows = toSignal(this.myAccess.historyRows$, {
-    initialValue: [] as MyAccessRequestRow[],
-  });
-  private readonly managedRows = toSignal(this.inbox.historyRows$, {
+  private readonly historyRows = toSignal(this.history.rows$, {
     initialValue: [] as MyAccessRequestRow[],
   });
 
-  private readonly myCiphers = toSignal(this.myAccess.cipherById$, {
-    initialValue: new Map<string, CipherView>(),
-  });
-  private readonly managedCiphers = toSignal(this.inbox.cipherById$, {
+  private readonly cipherById = toSignal(this.history.cipherById$, {
     initialValue: new Map<string, CipherView>(),
   });
 
-  private readonly myLoadError = toSignal(this.myAccess.loadError$, { initialValue: null });
-  private readonly managedLoadError = toSignal(this.inbox.loadError$, { initialValue: null });
+  private readonly loadError = toSignal(this.history.loadError$, { initialValue: null });
 
   /**
    * The badges' clock, to the minute: enough to move the Resolved labels and to bring in a lease
@@ -166,26 +146,12 @@ export class PamHistoryTabComponent {
     { initialValue: Date.now() },
   );
 
-  /** A failed read leaves the merged list short of that side's rows, which the table can't show. */
-  private readonly loadFailed = computed(
-    () => this.myLoadError() != null || this.managedLoadError() != null,
-  );
+  /** A failed read leaves the list short of its rows, which the table can't show. */
+  private readonly loadFailed = computed(() => this.loadError() != null);
 
-  /**
-   * Latched on the first complete load, so a background reload can't pull the table from under a
-   * reader. Waits on the inbox for an approver, or for anyone before the first sync, when
-   * `canApprove$` can read false.
-   */
-  private readonly historyLoaded$ = combineLatest([
-    this.myAccess.loading$,
-    this.inbox.loading$,
-    this.approvalPrivileges.canApprove$,
-    this.syncService.activeUserLastSync$(),
-  ]).pipe(
-    filter(([myLoading, inboxLoading, canApprove, lastSync]) => {
-      const inboxLoadRequired = (canApprove || lastSync == null) && inboxLoading;
-      return !myLoading && !inboxLoadRequired;
-    }),
+  /** Latched on the first complete load, so a background reload can't pull the table from under a reader. */
+  private readonly historyLoaded$ = this.history.loading$.pipe(
+    filter((loading) => !loading),
     take(1),
     map(() => true),
     startWith(false),
@@ -223,20 +189,11 @@ export class PamHistoryTabComponent {
     () => this.skeletonShown() && !this.skeletonVisible() && !this.loadFailed(),
   );
 
-  /**
-   * Every ended request, newest first. A row both reads return keeps the caller's own copy, which
-   * alone carries the lease's extended end.
-   */
+  /** Every ended request, newest first. */
   protected readonly rows = computed<HistoryTableRow[]>(() => {
-    const rowsById = new Map(this.myRows().map((row) => [String(row.id), row]));
-    for (const row of this.managedRows()) {
-      if (!rowsById.has(String(row.id))) {
-        rowsById.set(String(row.id), row);
-      }
-    }
     const nowMs = this.nowMs();
     const now = new Date(nowMs);
-    return [...rowsById.values()]
+    return this.historyRows()
       .map((row) => toHistoryRow(row, nowMs))
       .filter((row): row is HistoryRow => row != null)
       .map((row) => ({ ...row, elapsed: elapsedLabel(row.resolvedAt, now) }))
@@ -331,7 +288,7 @@ export class PamHistoryTabComponent {
 
   /** The decrypted cipher for a row, undefined when absent from the caller's vault. */
   protected cipherFor(cipherId: string): CipherView | undefined {
-    return this.myCiphers().get(cipherId) ?? this.managedCiphers().get(cipherId);
+    return this.cipherById().get(cipherId);
   }
 
   /** OR within a filter, AND across them. Searches the text the row shows. */

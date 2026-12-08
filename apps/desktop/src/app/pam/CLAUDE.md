@@ -12,7 +12,8 @@ Inert hooks a commercial build fills; this folder and the rest of `apps/desktop`
   provided, `FeatureFlag.Pam` is on and an organization has `usePam`.
 - `pam-nav-badge.service.ts`: optional abstract badge count for the nav item; falls back to `0`.
 - Vault seams that live elsewhere: `vault/app/vault-v3/vault-gated-collection-banner.token.ts` (banner above
-  a shared folder's items, unprovided renders nothing) and the shared `@bitwarden/vault` tokens
+  a shared folder's items, handed the open collection and reading its server-derived
+  `hasEnabledAccessRule`; unprovided renders nothing) and the shared `@bitwarden/vault` tokens
   `VAULT_ROW_ACTIONS`, `VAULT_ITEM_COLUMN`, `VAULT_ITEM_FILTER`, `CIPHER_VIEW_BANNER`,
   `ITEM_DETAILS_BADGE`, which the desktop vault table and cipher view already honour, and
   `SHARED_FOLDER_DECORATION`, which the shared-folders page honours through the shared

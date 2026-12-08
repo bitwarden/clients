@@ -20,9 +20,7 @@ export {
   historyDisplayStatus,
   isRedeemableGrant,
   lapsedGrantBadge,
-  lapsedInHistory,
   resolveResolver,
-  resolvedOrSubmittedMs,
   terminalStatusBadge,
   toLeaseRow,
   toRequestRow,
@@ -131,7 +129,6 @@ export {
 export { GatedCollectionBannerComponent } from "./gated-collection-banner/gated-collection-banner.component";
 export { accessRuleSummaryKeys, rulesGoverningCollection } from "./helpers/access-rule-summary";
 export { GatedRequestActionsService } from "./services/gated-request-actions.service";
-export { gatedCollection, type GatedCollection } from "./services/gated-collection";
 export { GovernedCollectionsService } from "./services/governed-collections.service";
 export { GovernedSharedFolderIconComponent } from "./shared-folder-decoration/governed-shared-folder-icon.component";
 export { VaultRowLeaseBadgeComponent } from "./vault-row-lease-badge/vault-row-lease-badge.component";

@@ -239,11 +239,14 @@ const mockCipherAuthorizationService: Partial<CipherAuthorizationService> = {
 };
 
 const mockVfo1TerminologyService: Partial<Vfo1TerminologyService> = {
-  enabled: signal(false),
-  iconClass: (iconClass) => iconClass,
+  enabled: signal(true),
+  iconClass: (iconClass) =>
+    iconClass === "bwi-collection" || iconClass === "bwi-collection-shared"
+      ? "bwi-shared-folder"
+      : iconClass,
   collectionQueryParams: (collectionId) => ({
-    collectionId: collectionId ?? null,
-    sharedFolderId: null,
+    sharedFolderId: collectionId ?? null,
+    collectionId: null,
   }),
 };
 

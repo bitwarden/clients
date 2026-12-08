@@ -347,6 +347,7 @@ export function provideDesktopPam(): SafeProvider[] {
         AccessRefreshService,
         AccessRequestCancelService,
         ConfigService,
+        AccessBadgeTickerService,
       ],
     }),
     safeProvider({

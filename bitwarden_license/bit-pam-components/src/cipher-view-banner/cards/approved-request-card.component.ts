@@ -30,7 +30,10 @@ import { injectPopupLayout } from "../cipher-view-banner-layout";
 
 import { BannerCardHeaderComponent } from "./banner-card-header.component";
 
-/** An approved request the requester has not started yet. */
+/**
+ * An approved request the requester has not started yet. While another member holds the rule's
+ * single active lease, the card says so, but Start access stays clickable and the server decides.
+ */
 @Component({
   selector: "app-pam-approved-request-card",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +53,7 @@ export class ApprovedRequestCardComponent {
   /** The banner's clock, so "today" turns over with it. */
   readonly nowMs = input.required<number>();
   readonly startAction = input.required<FunctionReturningAwaitable>();
+  readonly slotTaken = input(false);
 
   private readonly i18nService = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);

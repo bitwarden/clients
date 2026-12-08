@@ -10,7 +10,7 @@ import {
   switchMap,
 } from "rxjs";
 
-import { AccessRefreshService, AccessRequestSdkService } from "@bitwarden/bit-pam";
+import { AccessRefreshService, AccessRequestSdkService, rereadOnLapse } from "@bitwarden/bit-pam";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
@@ -18,7 +18,7 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
-import { AccessRequestCancelService } from "..";
+import { AccessBadgeTickerService, AccessRequestCancelService } from "..";
 
 /** The one stream every ineligible cipher shares, so template reads stay referentially stable. */
 const NEVER_CANCELABLE$ = of(false);
@@ -35,6 +35,7 @@ export class GatedRequestActionsService {
     private readonly accessRefreshService: AccessRefreshService,
     private readonly accessRequestCancelService: AccessRequestCancelService,
     private readonly configService: ConfigService,
+    private readonly ticker: AccessBadgeTickerService,
   ) {}
 
   cancelableRequest$(cipher: CipherViewLike): Observable<boolean> {
@@ -72,7 +73,8 @@ export class GatedRequestActionsService {
         if (!enabled) {
           return of(false);
         }
-        return from(this.accessRequestSdkService.getCipherAccessState(cipherId)).pipe(
+        const read$ = () => from(this.accessRequestSdkService.getCipherAccessState(cipherId));
+        return rereadOnLapse(read$, this.ticker.ticks$, () => this.ticker.now()).pipe(
           map((state) => state.pendingRequest != null || state.approvedRequest != null),
           // An unreadable state offers no menu entry rather than an error, like the vault-row
           // badge.

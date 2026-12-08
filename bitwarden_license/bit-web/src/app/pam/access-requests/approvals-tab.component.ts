@@ -59,6 +59,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PamActivateRowDirective } from "../row-activation/activate-row.directive";
+
 type ApprovalsColumn = ColumnName<ApproverRow, "status" | "window" | "actions">;
 
 /** The table's `filterValues()`, keyed by each toolbar control's `key`. Untyped, as a chip's is. */
@@ -99,6 +101,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
   templateUrl: "./approvals-tab.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PamActivateRowDirective,
     RouterModule,
     AccessStateBadgeComponent,
     RequestedWindowPipe,

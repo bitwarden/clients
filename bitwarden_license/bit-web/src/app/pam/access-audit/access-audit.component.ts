@@ -58,6 +58,8 @@ import {
 } from "@bitwarden/web-vault/app/dirt/event-logs/components/send-access-member";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 
+import { PamActivateRowDirective } from "../row-activation/activate-row.directive";
+
 import {
   AUDIT_TIME_PERIOD_LABEL_KEYS,
   AUDIT_TIME_PRESETS,
@@ -164,6 +166,7 @@ function qualifiedOptions(candidates: Map<string, AuditChipCandidate>): AuditChi
     BitHeaderCellComponent,
     BitCellComponent,
     BitCellDefDirective,
+    PamActivateRowDirective,
     TooltipDirective,
     I18nPipe,
     TimestampPipe,
