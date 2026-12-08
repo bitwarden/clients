@@ -8,6 +8,11 @@ import { BehaviorSubject } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -55,10 +60,12 @@ describe("AttachmentsComponent", () => {
 
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
+  const premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
 
   beforeEach(async () => {
     back.mockClear();
     navigate.mockClear();
+    premiumTrial$.next(null);
 
     await TestBed.configureTestingModule({
       imports: [AttachmentsComponent],
@@ -83,6 +90,10 @@ describe("AttachmentsComponent", () => {
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: CipherAuthorizationService, useValue: mock<CipherAuthorizationService>() },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => premiumTrial$ },
+        },
       ],
     })
       .overrideComponent(AttachmentsComponent, {
@@ -124,4 +135,48 @@ describe("AttachmentsComponent", () => {
 
     expect(back).toHaveBeenCalledTimes(1);
   }));
+
+  describe("reverse Premium trial", () => {
+    const trial = (status: PremiumTrialStatus): PremiumTrial => ({
+      endDate: new Date("2027-01-31T08:30:00.000Z"),
+      status,
+      daysRemaining: status === PremiumTrialStatus.Active ? 25 : 0,
+    });
+
+    const tile = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="premium-trial-feature-tile"]');
+    const includedText = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="attachments-included-in-trial"]');
+
+    it("puts the diamond tile before the title and the trial text at the end of the header", () => {
+      premiumTrial$.next(trial(PremiumTrialStatus.Active));
+      fixture.detectChanges();
+
+      expect(tile()).not.toBeNull();
+      expect(tile()!.closest("app-premium-trial-feature-tile")!.getAttribute("slot")).toBe(
+        "title-start",
+      );
+      expect(includedText()!.getAttribute("slot")).toBe("title-end");
+      expect(includedText()!.textContent!.trim()).toBe("premiumTrialIncluded");
+    });
+
+    it("hides the tile from screen readers, as the text already says it", () => {
+      premiumTrial$.next(trial(PremiumTrialStatus.Active));
+      fixture.detectChanges();
+
+      expect(tile()!.getAttribute("aria-hidden")).toBe("true");
+      expect(tile()!.hasAttribute("aria-label")).toBe(false);
+    });
+
+    it.each([
+      ["the user has no trial", null],
+      ["the trial has ended", trial(PremiumTrialStatus.Ended)],
+    ])("leaves the header as it is when %s", (_label, current) => {
+      premiumTrial$.next(current);
+      fixture.detectChanges();
+
+      expect(tile()).toBeNull();
+      expect(includedText()).toBeNull();
+    });
+  });
 });
