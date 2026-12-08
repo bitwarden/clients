@@ -3867,6 +3867,12 @@
   "sendTypeFile": {
     "message": "File"
   },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
   "item": {
     "message": "Item"
   },
