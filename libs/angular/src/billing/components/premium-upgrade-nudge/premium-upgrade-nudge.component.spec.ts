@@ -1,8 +1,6 @@
-import { ApplicationRef } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
-import { provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, Observable, of, Subject, throwError } from "rxjs";
 
@@ -26,7 +24,6 @@ import { SYSTEM_THEME_OBSERVABLE } from "../../../services/injection-tokens";
 import {
   PremiumUpgradeNudgeComponent,
   PremiumUpgradeNudgeDialogData,
-  PremiumUpgradeNudgeDialogResult,
 } from "./premium-upgrade-nudge.component";
 
 const premiumTier = (annualPrice?: number): PersonalSubscriptionPricingTier => ({
@@ -44,15 +41,15 @@ const premiumTier = (annualPrice?: number): PersonalSubscriptionPricingTier => (
 });
 
 type Deferred = {
-  promise: Promise<boolean>;
-  resolve: (started: boolean) => void;
+  promise: Promise<void>;
+  resolve: () => void;
   reject: (reason: unknown) => void;
 };
 
 const deferred = (): Deferred => {
-  let resolve!: (started: boolean) => void;
+  let resolve!: () => void;
   let reject!: (reason: unknown) => void;
-  const promise = new Promise<boolean>((res, rej) => {
+  const promise = new Promise<void>((res, rej) => {
     resolve = res;
     reject = rej;
   });
@@ -70,7 +67,7 @@ describe("PremiumUpgradeNudgeComponent", () => {
   let selectedTheme$: BehaviorSubject<Theme>;
   let systemTheme$: BehaviorSubject<Theme>;
   let pending: Deferred;
-  let upgrade: jest.Mock<Promise<boolean>, []>;
+  let upgrade: jest.Mock<Promise<void>, []>;
 
   const baseOptions: PremiumUpgradeNudgeOptions = {
     titleKey: "nudgeTitle",
@@ -261,7 +258,7 @@ describe("PremiumUpgradeNudgeComponent", () => {
       upgradeButton().click();
       expect(upgrade).toHaveBeenCalledTimes(1);
 
-      pending.resolve(true);
+      pending.resolve();
       await flush();
       expect(dialogRef.close).toHaveBeenCalledTimes(1);
     });
@@ -279,23 +276,11 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(upgradeButtonComponent().loading()).toBe(true);
       expect(dialogRef.close).not.toHaveBeenCalled();
 
-      pending.resolve(true);
+      pending.resolve();
       await flush();
 
       expect(dialogRef.close).toHaveBeenCalledTimes(1);
-      expect(dialogRef.close).toHaveBeenCalledWith(PremiumUpgradeNudgeDialogResult.UpgradeStarted);
       expect(upgradeButtonComponent().loading()).toBe(false);
-    });
-
-    it("closes as failed when the handler reports the upgrade did not start", async () => {
-      await setup();
-
-      upgradeButton().click();
-      pending.resolve(false);
-      await flush();
-
-      expect(dialogRef.close).toHaveBeenCalledTimes(1);
-      expect(dialogRef.close).toHaveBeenCalledWith(PremiumUpgradeNudgeDialogResult.UpgradeFailed);
     });
 
     it("stays open, surfaces the error and leaves the loading state when the handler rejects", async () => {
@@ -339,7 +324,6 @@ describe("PremiumUpgradeNudgeComponent", () => {
       dismissButton().click();
 
       expect(dialogRef.close).toHaveBeenCalledTimes(1);
-      expect(dialogRef.close).toHaveBeenCalledWith(PremiumUpgradeNudgeDialogResult.Dismissed);
       expect(upgrade).not.toHaveBeenCalled();
     });
 
@@ -389,165 +373,18 @@ describe("PremiumUpgradeNudgeComponent", () => {
   });
 
   describe("open", () => {
-    let dialogService: MockProxy<DialogService>;
-    let closed$: Subject<PremiumUpgradeNudgeDialogResult | undefined>;
-    let openedRef: MockProxy<
-      DialogRef<PremiumUpgradeNudgeDialogResult, PremiumUpgradeNudgeComponent>
-    >;
+    it("passes the config through to the dialog service unchanged", () => {
+      const dialogService = mock<DialogService>();
+      const config = {
+        data: { options: baseOptions, upgrade: jest.fn() },
+        disableClose: true,
+      };
 
-    const config = () => ({
-      data: { options: baseOptions, upgrade: jest.fn() },
-      disableClose: true,
-    });
+      PremiumUpgradeNudgeComponent.open(dialogService, config);
 
-    beforeEach(() => {
-      closed$ = new Subject<PremiumUpgradeNudgeDialogResult | undefined>();
-      openedRef = mock<DialogRef<PremiumUpgradeNudgeDialogResult, PremiumUpgradeNudgeComponent>>();
-      Object.defineProperty(openedRef, "closed", { value: closed$ });
-      dialogService = mock<DialogService>();
-      dialogService.open.mockReturnValue(openedRef);
-    });
-
-    it("passes the config through to the dialog service unchanged and returns its ref", () => {
-      const opened = config();
-
-      const result = PremiumUpgradeNudgeComponent.open(dialogService, opened);
-
-      expect(dialogService.open).toHaveBeenCalledWith(PremiumUpgradeNudgeComponent, opened);
-      expect(dialogService.open.mock.calls[0][1]).toBe(opened);
-      expect(opened).not.toHaveProperty("positionStrategy");
-      expect(result).toBe(openedRef);
-    });
-
-    it.each([
-      ["dismissed", PremiumUpgradeNudgeDialogResult.Dismissed],
-      ["with a failed upgrade", PremiumUpgradeNudgeDialogResult.UpgradeFailed],
-      ["with no result", undefined],
-    ])("calls onDismissed once when the dialog closes %s", async (_, result) => {
-      const onDismissed = jest.fn();
-      PremiumUpgradeNudgeComponent.open(dialogService, config(), onDismissed);
-
-      closed$.next(result);
-      closed$.complete();
-      await flush();
-
-      expect(onDismissed).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not call onDismissed when the dialog closes with the upgrade started", async () => {
-      const onDismissed = jest.fn();
-      PremiumUpgradeNudgeComponent.open(dialogService, config(), onDismissed);
-
-      closed$.next(PremiumUpgradeNudgeDialogResult.UpgradeStarted);
-      closed$.complete();
-      await flush();
-
-      expect(onDismissed).not.toHaveBeenCalled();
-    });
-
-    it("does not observe the close when no onDismissed is given", () => {
-      PremiumUpgradeNudgeComponent.open(dialogService, config());
-
-      expect(closed$.observed).toBe(false);
-    });
-  });
-
-  describe("opened through the dialog service", () => {
-    let dialogService: DialogService;
-    let onDismissed: jest.Mock;
-    let upgradeStarted: boolean;
-
-    const overlayButton = (id: string): HTMLButtonElement =>
-      document.querySelector<HTMLButtonElement>(`#${id}`)!;
-
-    const settle = async () => {
-      await flush();
-      TestBed.inject(ApplicationRef).tick();
-    };
-
-    const openNudge = async () => {
-      const opened = PremiumUpgradeNudgeComponent.open(
-        dialogService,
-        {
-          data: { options: baseOptions, upgrade: async () => upgradeStarted },
-          disableClose: true,
-        },
-        onDismissed,
-      );
-      await settle();
-      return opened;
-    };
-
-    beforeEach(() => {
-      upgradeStarted = true;
-      onDismissed = jest.fn();
-      const pricingService = mock<SubscriptionPricingServiceAbstraction>();
-      pricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(of(premiumTier(120)));
-      const platformUtils = mock<PlatformUtilsService>();
-      platformUtils.getClientType.mockReturnValue(ClientType.Browser);
-      const i18nService = mock<I18nService>();
-      i18nService.t.mockImplementation((key: string) => key);
-      const themeStateService = mock<ThemeStateService>();
-      Object.defineProperty(themeStateService, "selectedTheme$", { value: selectedTheme$ });
-
-      TestBed.configureTestingModule({
-        imports: [NoopAnimationsModule],
-        providers: [
-          DialogService,
-          provideRouter([]),
-          { provide: SubscriptionPricingServiceAbstraction, useValue: pricingService },
-          { provide: PlatformUtilsService, useValue: platformUtils },
-          { provide: ValidationService, useValue: mock<ValidationService>() },
-          { provide: I18nService, useValue: i18nService },
-          { provide: ThemeStateService, useValue: themeStateService },
-          { provide: SYSTEM_THEME_OBSERVABLE, useValue: systemTheme$ },
-        ],
-      });
-      dialogService = TestBed.inject(DialogService);
-    });
-
-    it("calls onDismissed once when Not now is clicked", async () => {
-      await openNudge();
-
-      overlayButton("premium-upgrade-nudge_button_dismiss").click();
-      await settle();
-
-      expect(onDismissed).toHaveBeenCalledTimes(1);
-      expect(overlayButton("premium-upgrade-nudge_button_dismiss")).toBeNull();
-    });
-
-    it("closes without calling onDismissed when the upgrade starts", async () => {
-      const opened = await openNudge();
-      const closed = jest.fn();
-      opened.closed.subscribe(closed);
-
-      overlayButton("premium-upgrade-nudge_button_upgrade").click();
-      await settle();
-
-      expect(closed).toHaveBeenCalledWith(PremiumUpgradeNudgeDialogResult.UpgradeStarted);
-      expect(onDismissed).not.toHaveBeenCalled();
-    });
-
-    it("closes and calls onDismissed when the upgrade fails to start", async () => {
-      upgradeStarted = false;
-      const opened = await openNudge();
-      const closed = jest.fn();
-      opened.closed.subscribe(closed);
-
-      overlayButton("premium-upgrade-nudge_button_upgrade").click();
-      await settle();
-
-      expect(closed).toHaveBeenCalledWith(PremiumUpgradeNudgeDialogResult.UpgradeFailed);
-      expect(onDismissed).toHaveBeenCalledTimes(1);
-    });
-
-    it("calls onDismissed when every dialog is force-closed", async () => {
-      await openNudge();
-
-      dialogService.closeAll();
-      await settle();
-
-      expect(onDismissed).toHaveBeenCalledTimes(1);
+      expect(dialogService.open).toHaveBeenCalledWith(PremiumUpgradeNudgeComponent, config);
+      expect(dialogService.open.mock.calls[0][1]).toBe(config);
+      expect(config).not.toHaveProperty("positionStrategy");
     });
   });
 });

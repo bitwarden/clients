@@ -5,6 +5,10 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import { BrowserApi } from "@bitwarden/browser/platform/browser/browser-api";
+import BrowserPopupUtils from "@bitwarden/browser/platform/browser/browser-popup-utils";
+import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-cache/popup-router-cache.service";
+import { RouteHistoryCacheState } from "@bitwarden/browser/platform/services/popup-view-cache-background.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -23,11 +27,6 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ToastService } from "@bitwarden/components";
 import { CipherFormContainer } from "@bitwarden/vault";
-
-import { BrowserApi } from "../../../../../../platform/browser/browser-api";
-import BrowserPopupUtils from "../../../../../../platform/browser/browser-popup-utils";
-import { PopupRouterCacheService } from "../../../../../../platform/popup/view-cache/popup-router-cache.service";
-import { RouteHistoryCacheState } from "../../../../../../platform/services/popup-view-cache-background.service";
 
 import { OpenAttachmentsComponent } from "./open-attachments.component";
 
@@ -75,13 +74,7 @@ describe("OpenAttachmentsComponent", () => {
     { url: "/view-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: false } },
     { url: "/edit-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: true } },
   ];
-  const historyKeptOnTabChange: RouteHistoryCacheState[] = [
-    savedHistory[0],
-    savedHistory[1],
-    { url: "/edit-cipher?cipherId=5555-444-3333", options: { resetRouterCacheOnTabChange: false } },
-  ];
-  const history$ = new BehaviorSubject<RouteHistoryCacheState[] | null>(savedHistory);
-  const setHistory = jest.fn();
+  let popupRouterCacheService: MockProxy<PopupRouterCacheService>;
 
   beforeEach(async () => {
     logService = mock<LogService>();
@@ -91,8 +84,9 @@ describe("OpenAttachmentsComponent", () => {
     organizations$.mockClear();
     hasPremiumFromAnySource$.next(true);
     formStatusChange$.next("enabled");
-    history$.next(savedHistory);
-    setHistory.mockReset().mockResolvedValue([]);
+    popupRouterCacheService = mock<PopupRouterCacheService>();
+    popupRouterCacheService.keepHistoryOnTabChange.mockResolvedValue(savedHistory);
+    popupRouterCacheService.setHistory.mockResolvedValue([]);
 
     await TestBed.configureTestingModule({
       imports: [OpenAttachmentsComponent, RouterTestingModule],
@@ -135,7 +129,7 @@ describe("OpenAttachmentsComponent", () => {
         },
         {
           provide: PopupRouterCacheService,
-          useValue: { history$: () => history$, setHistory },
+          useValue: popupRouterCacheService,
         },
       ],
     }).compileComponents();
@@ -318,22 +312,22 @@ describe("OpenAttachmentsComponent", () => {
         it("stops a tab change from resetting the edit screen", async () => {
           await component.openAttachments();
 
-          expect(setHistory).toHaveBeenCalledTimes(1);
-          expect(setHistory).toHaveBeenCalledWith(historyKeptOnTabChange);
+          expect(popupRouterCacheService.keepHistoryOnTabChange).toHaveBeenCalledTimes(1);
+          expect(popupRouterCacheService.setHistory).not.toHaveBeenCalled();
         });
 
         it("is saved before the pop-out opens", async () => {
           let finishSaving!: () => void;
-          setHistory.mockReturnValue(
+          popupRouterCacheService.keepHistoryOnTabChange.mockReturnValue(
             new Promise<RouteHistoryCacheState[]>((resolve) => {
-              finishSaving = () => resolve([]);
+              finishSaving = () => resolve(savedHistory);
             }),
           );
 
           const opening = component.openAttachments();
           await new Promise((resolve) => setTimeout(resolve));
 
-          expect(setHistory).toHaveBeenCalledTimes(1);
+          expect(popupRouterCacheService.keepHistoryOnTabChange).toHaveBeenCalledTimes(1);
           expect(openPopout).not.toHaveBeenCalled();
 
           finishSaving();
@@ -350,16 +344,25 @@ describe("OpenAttachmentsComponent", () => {
 
           await component.openAttachments();
 
-          expect(setHistory).toHaveBeenCalledTimes(2);
-          expect(setHistory).toHaveBeenNthCalledWith(1, historyKeptOnTabChange);
-          expect(setHistory).toHaveBeenNthCalledWith(2, savedHistory);
+          expect(popupRouterCacheService.setHistory).toHaveBeenCalledTimes(1);
+          expect(popupRouterCacheService.setHistory).toHaveBeenCalledWith(savedHistory);
+          expect(showToast).toHaveBeenCalledWith(errorToast);
+        });
+
+        it("is not put back when it was left unchanged", async () => {
+          popupRouterCacheService.keepHistoryOnTabChange.mockResolvedValue(null);
+          openPopout.mockResolvedValue(undefined);
+
+          await component.openAttachments();
+
+          expect(popupRouterCacheService.setHistory).not.toHaveBeenCalled();
           expect(showToast).toHaveBeenCalledWith(errorToast);
         });
 
         it("logs and still shows the error toast when it cannot be put back", async () => {
           const error = new Error("storage failed");
           openPopout.mockResolvedValue(undefined);
-          setHistory.mockResolvedValueOnce([]).mockRejectedValueOnce(error);
+          popupRouterCacheService.setHistory.mockRejectedValue(error);
 
           await expect(component.openAttachments()).resolves.toBeUndefined();
 
@@ -373,7 +376,7 @@ describe("OpenAttachmentsComponent", () => {
 
         it("logs and still opens the pop-out when it cannot be saved", async () => {
           const error = new Error("storage failed");
-          setHistory.mockRejectedValue(error);
+          popupRouterCacheService.keepHistoryOnTabChange.mockRejectedValue(error);
 
           await expect(component.openAttachments()).resolves.toBeUndefined();
 
@@ -386,26 +389,12 @@ describe("OpenAttachmentsComponent", () => {
           expect(showToast).not.toHaveBeenCalled();
         });
 
-        it.each([
-          ["is empty", [] as RouteHistoryCacheState[]],
-          ["is missing", null],
-          ["ends on a screen that survives a tab change", savedHistory.slice(0, 2)],
-        ])("is left alone when it %s", async (_, history) => {
-          history$.next(history);
-
-          await component.openAttachments();
-
-          expect(setHistory).not.toHaveBeenCalled();
-          expect(openPopout).toHaveBeenCalledWith(attachmentsPopoutUrl);
-          expect(closePopup).toHaveBeenCalledWith(window);
-        });
-
         it("is left alone for a Premium user", async () => {
           component.canAccessAttachments = true;
 
           await component.openAttachments();
 
-          expect(setHistory).not.toHaveBeenCalled();
+          expect(popupRouterCacheService.keepHistoryOnTabChange).not.toHaveBeenCalled();
         });
 
         it("is left alone outside the docked popup", async () => {
@@ -413,7 +402,7 @@ describe("OpenAttachmentsComponent", () => {
 
           await component.openAttachments();
 
-          expect(setHistory).not.toHaveBeenCalled();
+          expect(popupRouterCacheService.keepHistoryOnTabChange).not.toHaveBeenCalled();
         });
 
         it("is left alone for a free-org cipher", async () => {
@@ -421,7 +410,7 @@ describe("OpenAttachmentsComponent", () => {
 
           await component.openAttachments();
 
-          expect(setHistory).not.toHaveBeenCalled();
+          expect(popupRouterCacheService.keepHistoryOnTabChange).not.toHaveBeenCalled();
         });
 
         it("is left alone with the flag off", async () => {
@@ -429,7 +418,7 @@ describe("OpenAttachmentsComponent", () => {
 
           await component.openAttachments();
 
-          expect(setHistory).not.toHaveBeenCalled();
+          expect(popupRouterCacheService.keepHistoryOnTabChange).not.toHaveBeenCalled();
         });
       });
 

@@ -8,6 +8,10 @@ import { firstValueFrom, map, switchMap } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { BrowserApi } from "@bitwarden/browser/platform/browser/browser-api";
+import BrowserPopupUtils from "@bitwarden/browser/platform/browser/browser-popup-utils";
+import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-cache/popup-router-cache.service";
+import { RouteHistoryCacheState } from "@bitwarden/browser/platform/services/popup-view-cache-background.service";
 import {
   getOrganizationById,
   OrganizationService,
@@ -26,10 +30,6 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { ItemModule, ToastService, TypographyModule } from "@bitwarden/components";
 import { CipherFormContainer } from "@bitwarden/vault";
 
-import { BrowserApi } from "../../../../../../platform/browser/browser-api";
-import BrowserPopupUtils from "../../../../../../platform/browser/browser-popup-utils";
-import { PopupRouterCacheService } from "../../../../../../platform/popup/view-cache/popup-router-cache.service";
-import { RouteHistoryCacheState } from "../../../../../../platform/services/popup-view-cache-background.service";
 import { RETURN_TO_EDIT_QUERY_PARAM } from "../attachments.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -164,16 +164,7 @@ export class OpenAttachmentsComponent implements OnInit {
 
   private async keepEditScreenOnTabChange(): Promise<RouteHistoryCacheState[] | null> {
     try {
-      const history = await firstValueFrom(this.popupRouterCacheService.history$());
-      const lastRoute = history?.at(-1);
-      if (!lastRoute?.options?.resetRouterCacheOnTabChange) {
-        return null;
-      }
-      await this.popupRouterCacheService.setHistory([
-        ...history.slice(0, -1),
-        { ...lastRoute, options: { ...lastRoute.options, resetRouterCacheOnTabChange: false } },
-      ]);
-      return history;
+      return await this.popupRouterCacheService.keepHistoryOnTabChange();
     } catch (error: unknown) {
       this.logService.error("Failed to keep the edit screen in the popup route history", error);
       return null;

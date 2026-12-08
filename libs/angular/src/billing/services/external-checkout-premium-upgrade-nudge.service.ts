@@ -52,18 +52,25 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
       return true;
     }
 
-    PremiumUpgradeNudgeComponent.open(
-      this.dialogService,
-      {
-        data: {
-          options,
-          upgrade: () =>
-            this.launchCheckout(userId, { featureNameKey: options.checkoutFeatureNameKey }),
+    let checkoutStarted = false;
+    const dialogRef = PremiumUpgradeNudgeComponent.open(this.dialogService, {
+      data: {
+        options,
+        upgrade: async () => {
+          checkoutStarted = await this.launchCheckout(userId, {
+            featureNameKey: options.checkoutFeatureNameKey,
+          });
         },
-        disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
       },
-      onDismissed,
-    );
+      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
+    });
+    if (onDismissed != null) {
+      void firstValueFrom(dialogRef.closed).then(() => {
+        if (!checkoutStarted) {
+          onDismissed();
+        }
+      });
+    }
     return false;
   }
 

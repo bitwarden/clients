@@ -1,7 +1,7 @@
 import { CurrencyPipe, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { catchError, firstValueFrom, map, of } from "rxjs";
+import { catchError, map, of } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
 import {
@@ -37,17 +37,9 @@ const NUDGE_IMAGES: Record<PremiumUpgradeNudgeImage, NudgeImage> = {
   },
 };
 
-export const PremiumUpgradeNudgeDialogResult = Object.freeze({
-  UpgradeStarted: "upgradeStarted",
-  UpgradeFailed: "upgradeFailed",
-  Dismissed: "dismissed",
-} as const);
-export type PremiumUpgradeNudgeDialogResult =
-  (typeof PremiumUpgradeNudgeDialogResult)[keyof typeof PremiumUpgradeNudgeDialogResult];
-
 export type PremiumUpgradeNudgeDialogData = {
   options: PremiumUpgradeNudgeOptions;
-  upgrade: () => Promise<boolean>;
+  upgrade: () => Promise<void>;
 };
 
 @Component({
@@ -69,7 +61,7 @@ export type PremiumUpgradeNudgeDialogData = {
 })
 export class PremiumUpgradeNudgeComponent {
   private readonly data = inject<PremiumUpgradeNudgeDialogData>(DIALOG_DATA);
-  private readonly dialogRef = inject<DialogRef<PremiumUpgradeNudgeDialogResult>>(DialogRef);
+  private readonly dialogRef = inject(DialogRef);
   private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
   private readonly platformUtilsService = inject(PlatformUtilsService);
 
@@ -90,35 +82,18 @@ export class PremiumUpgradeNudgeComponent {
   );
 
   protected readonly upgrade = async (): Promise<void> => {
-    const started = await this.data.upgrade();
-    await this.dialogRef.close(
-      started
-        ? PremiumUpgradeNudgeDialogResult.UpgradeStarted
-        : PremiumUpgradeNudgeDialogResult.UpgradeFailed,
-    );
+    await this.data.upgrade();
+    await this.dialogRef.close();
   };
 
   protected dismiss(): void {
-    void this.dialogRef.close(PremiumUpgradeNudgeDialogResult.Dismissed);
+    void this.dialogRef.close();
   }
 
   static open(
     dialogService: DialogService,
     config: DialogConfig<PremiumUpgradeNudgeDialogData> & { data: PremiumUpgradeNudgeDialogData },
-    onDismissed?: () => void,
-  ): DialogRef<PremiumUpgradeNudgeDialogResult, PremiumUpgradeNudgeComponent> {
-    const dialogRef = dialogService.open<
-      PremiumUpgradeNudgeDialogResult,
-      PremiumUpgradeNudgeDialogData,
-      PremiumUpgradeNudgeComponent
-    >(PremiumUpgradeNudgeComponent, config);
-    if (onDismissed != null) {
-      void firstValueFrom(dialogRef.closed).then((result) => {
-        if (result !== PremiumUpgradeNudgeDialogResult.UpgradeStarted) {
-          onDismissed();
-        }
-      });
-    }
-    return dialogRef;
+  ): DialogRef<unknown, PremiumUpgradeNudgeComponent> {
+    return dialogService.open(PremiumUpgradeNudgeComponent, config);
   }
 }

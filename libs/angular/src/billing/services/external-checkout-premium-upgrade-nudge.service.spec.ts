@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -19,7 +19,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
 
 import {
   PremiumUpgradeNudgeComponent,
@@ -62,9 +62,9 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
   const openedData = (): PremiumUpgradeNudgeDialogData => openSpy.mock.calls[0][1].data;
 
-  const openNudgeAndUpgrade = async (nudgeOptions = options): Promise<boolean> => {
+  const openNudgeAndUpgrade = async (nudgeOptions = options): Promise<void> => {
     await service.hasPremiumOrShowUpgradeNudge(nudgeOptions);
-    return openedData().upgrade();
+    await openedData().upgrade();
   };
 
   beforeEach(() => {
@@ -148,21 +148,6 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       expect(openedData().options).toBe(options);
     });
 
-    it("passes onDismissed to the nudge as its own argument, not in the dialog data", async () => {
-      const onDismissed = jest.fn();
-
-      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
-
-      expect(openSpy.mock.calls[0][2]).toBe(onDismissed);
-      expect(Object.keys(openedData()).sort()).toEqual(["options", "upgrade"]);
-    });
-
-    it("opens the nudge with no onDismissed when none is given", async () => {
-      await service.hasPremiumOrShowUpgradeNudge(options);
-
-      expect(openSpy.mock.calls[0][2]).toBeUndefined();
-    });
-
     it("rejects and opens nothing when the premium read errors", async () => {
       const error = new Error("state read failed");
       billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
@@ -200,6 +185,71 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     });
   });
 
+  describe("onDismissed", () => {
+    let closed$: Subject<unknown>;
+    let onDismissed: jest.Mock;
+
+    const closeNudge = async (): Promise<void> => {
+      closed$.next(undefined);
+      closed$.complete();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+
+    beforeEach(() => {
+      closed$ = new Subject<unknown>();
+      onDismissed = jest.fn();
+      const dialogRef = mock<DialogRef<unknown, PremiumUpgradeNudgeComponent>>();
+      Object.defineProperty(dialogRef, "closed", { value: closed$ });
+      openSpy.mockReturnValue(dialogRef);
+    });
+
+    it("is called when the nudge closes without an upgrade", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await closeNudge();
+
+      expect(onDismissed).toHaveBeenCalledTimes(1);
+    });
+
+    it("is called when the nudge closes after checkout fails to start", async () => {
+      billingApiService.createPremiumCheckoutSession.mockRejectedValue(new Error("api failed"));
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(onDismissed).toHaveBeenCalledTimes(1);
+    });
+
+    it("is not called when the nudge closes after checkout starts", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(checkoutSessionUrl);
+      expect(onDismissed).not.toHaveBeenCalled();
+    });
+
+    it("is not called when the nudge closes after the web vault subscription page is launched", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
+      expect(onDismissed).not.toHaveBeenCalled();
+    });
+
+    it("does not observe the close when no onDismissed is given", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(closed$.observed).toBe(false);
+    });
+  });
+
   describe("upgrade handler", () => {
     describe("when external checkout is enabled on cloud", () => {
       beforeEach(() => {
@@ -207,7 +257,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       });
 
       it("creates a browser checkout session, launches it and marks checkout launched with the feature", async () => {
-        await expect(openNudgeAndUpgrade()).resolves.toBe(true);
+        await openNudgeAndUpgrade();
 
         expect(billingApiService.createPremiumCheckoutSession).toHaveBeenCalledWith({
           platform: "browser",
@@ -249,11 +299,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
         });
       });
 
-      it("reports the upgrade as started and logs without a toast when marking checkout launched fails", async () => {
+      it("resolves and logs without a toast when marking checkout launched fails", async () => {
         const error = new Error("state write failed");
         premiumCheckoutPendingService.markCheckoutLaunched.mockRejectedValue(error);
 
-        await expect(openNudgeAndUpgrade()).resolves.toBe(true);
+        await expect(openNudgeAndUpgrade()).resolves.toBeUndefined();
 
         expect(platformUtilsService.launchUri).toHaveBeenCalledWith(checkoutSessionUrl);
         expect(logService.error).toHaveBeenCalledTimes(1);
@@ -264,11 +314,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
         expect(toastService.showToast).not.toHaveBeenCalled();
       });
 
-      it("reports the upgrade as not started, shows an error toast and logs when creating the session fails", async () => {
+      it("resolves, shows an error toast and logs when creating the session fails", async () => {
         const error = new Error("api failed");
         billingApiService.createPremiumCheckoutSession.mockRejectedValue(error);
 
-        await expect(openNudgeAndUpgrade()).resolves.toBe(false);
+        await expect(openNudgeAndUpgrade()).resolves.toBeUndefined();
 
         expect(toastService.showToast).toHaveBeenCalledWith({
           variant: "error",
@@ -322,7 +372,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     });
 
     it("launches the web vault subscription page when external checkout is disabled", async () => {
-      await expect(openNudgeAndUpgrade()).resolves.toBe(true);
+      await openNudgeAndUpgrade();
 
       expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
       expect(billingApiService.createPremiumCheckoutSession).not.toHaveBeenCalled();
@@ -360,11 +410,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       });
     });
 
-    it("reports the upgrade as not started, shows an error toast and logs when reading the environment fails", async () => {
+    it("resolves, shows an error toast and logs when reading the environment fails", async () => {
       const error = new Error("environment failed");
       environmentService.environment$ = throwError(() => error);
 
-      await expect(openNudgeAndUpgrade()).resolves.toBe(false);
+      await expect(openNudgeAndUpgrade()).resolves.toBeUndefined();
 
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "error",
@@ -376,11 +426,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       expect(platformUtilsService.launchUri).not.toHaveBeenCalled();
     });
 
-    it("reports the upgrade as not started, shows an error toast and logs when reading a feature flag fails", async () => {
+    it("resolves, shows an error toast and logs when reading a feature flag fails", async () => {
       const error = new Error("config failed");
       configService.getFeatureFlag.mockRejectedValue(error);
 
-      await expect(openNudgeAndUpgrade()).resolves.toBe(false);
+      await expect(openNudgeAndUpgrade()).resolves.toBeUndefined();
 
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "error",
