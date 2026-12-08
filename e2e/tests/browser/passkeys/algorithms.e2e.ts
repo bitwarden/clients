@@ -1,6 +1,6 @@
 import { Page } from "@playwright/test";
 
-import { expect, test as base } from "../../../src/browser/fixtures";
+import { ExtensionBrowser, expect, test as base } from "../../../src/browser/fixtures";
 import {
   deletePasskeyItems,
   openPasskeyPopout,
@@ -42,6 +42,11 @@ const test = base.extend<{ relyingParty: RelyingParty; site: Page }>({
     await deletePasskeyItems(context, RP_ID);
   },
 });
+
+test.skip(
+  ({ extensionBrowser }) => extensionBrowser === ExtensionBrowser.Firefox,
+  "The virtual authenticator uses the Chrome DevTools Protocol, which Firefox does not have.",
+);
 
 async function verdict(site: Page): Promise<Verdict> {
   const result = site.locator(`#${RelyingPartyPage.Result}`);

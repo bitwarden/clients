@@ -8,6 +8,31 @@ import { BROWSER_BUILD_DIR, CHROME_PROFILE_DIR, E2E_STATE_DIR } from "../paths";
 import { IS_DEV_SERVER } from "../server";
 import { skipOnboardingDialogs } from "../web/onboarding";
 
+import { firefoxPopupUrl, launchFirefox } from "./firefox/launch";
+
+/**
+ * Browser the extension runs in, one Playwright project each. Each needs its own extension
+ * build in BROWSER_BUILD_DIR, see the test:e2e:browser scripts.
+ */
+export const ExtensionBrowser = Object.freeze({
+  Chromium: "chromium",
+  Firefox: "firefox",
+} as const);
+export type ExtensionBrowser = (typeof ExtensionBrowser)[keyof typeof ExtensionBrowser];
+
+const contextBrowsers = new WeakMap<BrowserContext, ExtensionBrowser>();
+
+/** The browser of a context the `context` fixture launched. */
+export function extensionBrowserOf(context: BrowserContext): ExtensionBrowser {
+  const browser = contextBrowsers.get(context);
+
+  if (browser == null) {
+    throw new Error("The context was not launched by the browser fixture.");
+  }
+
+  return browser;
+}
+
 // A copy of the build whose manifest grants nativeMessaging, see `NativeMessaging.Granted`.
 const GRANTED_BUILD_DIR = resolve(E2E_STATE_DIR, "browser-build-native-messaging");
 const NATIVE_MESSAGING_PERMISSION = "nativeMessaging";
@@ -64,7 +89,7 @@ function grantedBuild(): string {
   return GRANTED_BUILD_DIR;
 }
 
-async function launch(
+async function launchChromium(
   baseURL: string | undefined,
   recordVideoDir: string,
   nativeMessaging: NativeMessaging,
@@ -108,6 +133,10 @@ function popupPath(): string {
 
 /** URL of the extension popup, which Playwright can open as a full page. */
 export async function popupUrl(context: BrowserContext): Promise<string> {
+  if (extensionBrowserOf(context) === ExtensionBrowser.Firefox) {
+    return firefoxPopupUrl();
+  }
+
   return `${EXTENSION_SCHEME}${await extensionId(context)}/${popupPath()}`;
 }
 
@@ -171,6 +200,27 @@ export async function watchShutdown(context: BrowserContext): Promise<() => Prom
     await probe.close();
     throw error;
   }
+}
+
+/**
+ * {@link watchShutdown} for either browser. Firefox has no CDP to list the extension's
+ * workers, so there it waits for `popup` to close: the restart closes every extension page.
+ */
+export async function watchRestart(
+  context: BrowserContext,
+  popup: Page,
+): Promise<() => Promise<void>> {
+  if (extensionBrowserOf(context) === ExtensionBrowser.Chromium) {
+    return watchShutdown(context);
+  }
+
+  const closed: Promise<void> = popup
+    .waitForEvent("close", { timeout: SERVICE_WORKER_TIMEOUT_MS })
+    .then((): void => {});
+  // Observed when the caller awaits it; this only keeps an early timeout from going unhandled.
+  closed.catch(() => {});
+
+  return () => closed;
 }
 
 /**
@@ -238,15 +288,26 @@ export async function reachLoginPage(page: Page) {
 
 /** `popup` is the extension popup opened as a full page, which is how Playwright can drive it. */
 export const test = base.extend<{
+  extensionBrowser: ExtensionBrowser;
   nativeMessaging: NativeMessaging;
   context: BrowserContext;
   popup: Page;
 }>({
+  extensionBrowser: [ExtensionBrowser.Chromium, { option: true }],
   nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, nativeMessaging }, use, testInfo) => {
-    // Playwright traces this context itself: it comes from its instrumented `chromium`.
-    const context = await launch(baseURL, videoDir(testInfo), nativeMessaging);
-    await enableDeveloperMode(context);
+  context: async ({ baseURL, extensionBrowser, nativeMessaging }, use, testInfo) => {
+    // Playwright traces this context itself: it comes from its instrumented `chromium` or `firefox`.
+    let context: BrowserContext;
+    if (extensionBrowser === ExtensionBrowser.Firefox) {
+      if (nativeMessaging === NativeMessaging.Granted) {
+        throw new Error("Native messaging is not set up for Firefox.");
+      }
+      context = await launchFirefox(baseURL, videoDir(testInfo));
+    } else {
+      context = await launchChromium(baseURL, videoDir(testInfo), nativeMessaging);
+      await enableDeveloperMode(context);
+    }
+    contextBrowsers.set(context, extensionBrowser);
 
     await use(context);
 

@@ -49,6 +49,10 @@ jobs:
           # Extensions and the shared suite need a headed Chromium, hence the virtual display.
           - name: browser
             command: xvfb-run -a npm run test:e2e:browser
+          # Headless. Uses a copy of Playwright's Firefox patched to drive extension pages.
+          - name: browser-firefox
+            command: npm run test:e2e:browser:firefox
+            playwright_browser: firefox
           - name: shared
             command: xvfb-run -a npm run test:e2e:shared
             native: true
@@ -95,9 +99,11 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browser
         working-directory: e2e
-        run: npx playwright install --with-deps chromium
+        env:
+          _BROWSER: ${{ matrix.suite.playwright_browser || 'chromium' }}
+        run: npx playwright install --with-deps "$_BROWSER"
 
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
