@@ -262,11 +262,6 @@ export const routes: Routes = [
           { path: "", component: SsoComponent },
           {
             path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-          {
-            path: "",
             component: AccountSwitcherV2Component,
             outlet: "header-actions",
           },
@@ -331,11 +326,6 @@ export const routes: Routes = [
         } satisfies AnonLayoutWrapperData,
         children: [
           { path: "", component: PasswordHintComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
           {
             path: "",
             component: AccountSwitcherV2Component,
