@@ -17124,15 +17124,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Up to $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Up to $COUNT$ shared folders",
     "placeholders": {
