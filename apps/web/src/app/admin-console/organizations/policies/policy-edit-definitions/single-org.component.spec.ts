@@ -7,10 +7,8 @@ describe("SingleOrgPolicy", () => {
   const policy = new SingleOrgPolicy();
 
   it("should have correct attributes", () => {
-    expect(policy.name).toBe("singleOrg");
-    expect(policy.description).toBe("singleOrgPolicyDescV2");
-    expect(policy.warningKey).toBe("singleOrgPolicyMemberWarning");
-    expect(policy.hideWarningVfo1).toBe(true);
+    expect(policy.name).toBe("singleOrgVfo1");
+    expect(policy.description).toBe("singleOrgPolicyDescListVfo1");
     expect(policy.type).toBe(PolicyType.SingleOrg);
     expect(policy.component).toBe(SimpleTogglePolicyComponent);
   });

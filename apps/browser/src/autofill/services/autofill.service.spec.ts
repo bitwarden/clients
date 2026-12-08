@@ -119,13 +119,10 @@ describe("AutofillService", () => {
   let enableAddedLoginPromptMock$: BehaviorSubject<boolean>;
   let userNotificationsSettings: MockProxy<UserNotificationSettingsServiceAbstraction>;
   let messageListener: MockProxy<MessageListener>;
-  let fillAssistFeatureFlagMock$: BehaviorSubject<boolean>;
   const autofillLifecycleService = mock<AutofillLifecycleService>();
 
   beforeEach(() => {
     configService = mock<ConfigService>();
-    fillAssistFeatureFlagMock$ = new BehaviorSubject(false);
-    configService.getFeatureFlag$.mockReturnValue(fillAssistFeatureFlagMock$);
 
     const mockEnvironment = mock<Environment>();
     mockEnvironment.getApiUrl.mockReturnValue("https://api.bitwarden.com");
@@ -1204,6 +1201,47 @@ describe("AutofillService", () => {
       });
     });
 
+    it("retains targeted fields when options.focusedFieldForm is set and their form opid does not match", async () => {
+      // Targeted fields (fill assist) carry no form opid. The focused-form filter must pass them
+      // through alongside heuristic fields whose form matches; otherwise every targeted field on
+      // the frame is stripped and the fill silently produces an empty script.
+      const targetedField = createAutofillFieldMock({
+        opid: "targeted-otp",
+        form: undefined,
+        targeted: true,
+      });
+      const heuristicInFocusedForm = createAutofillFieldMock({
+        opid: "heuristic-in-focused-form",
+        form: "focusedFormId",
+        targeted: false,
+      });
+      const heuristicInOtherForm = createAutofillFieldMock({
+        opid: "heuristic-in-other-form",
+        form: "otherFormId",
+        targeted: false,
+      });
+      autofillOptions.pageDetails[0].details.fields = [
+        targetedField,
+        heuristicInFocusedForm,
+        heuristicInOtherForm,
+      ];
+      autofillOptions.focusedFieldForm = "focusedFormId";
+
+      jest
+        .spyOn(billingAccountProfileStateService, "hasPremiumFromAnySource$")
+        .mockImplementation(() => of(false));
+      const generateFillScriptSpy = jest
+        .spyOn(autofillService as any, "generateFillScript")
+        .mockResolvedValue(null);
+
+      await autofillService.doAutoFill(autofillOptions);
+
+      const passedDetails = generateFillScriptSpy.mock.calls[0][0] as AutofillPageDetails;
+      expect(passedDetails.fields).toContain(targetedField);
+      expect(passedDetails.fields).toContain(heuristicInFocusedForm);
+      expect(passedDetails.fields).not.toContain(heuristicInOtherForm);
+    });
+
     // A verification code does not depend on the page, so an attempt that placed nothing still
     // releases one. A second-factor step whose only field goes unrecognised reaches this.
     it("reports a code with an absent fill when nothing on the page could be filled", async () => {
@@ -1581,8 +1619,7 @@ describe("AutofillService", () => {
           .mockReturnValue(new AutofillScript());
       });
 
-      it("routes to the targeted fill path when the feature flag and user setting are both enabled", async () => {
-        fillAssistFeatureFlagMock$.next(true);
+      it("routes to the targeted fill path when the user setting is enabled", async () => {
         await domainSettingsService.setEnableFillAssist(true);
 
         await autofillService["generateFillScript"](targetedPageDetail, generateFillScriptOptions);
@@ -1594,22 +1631,7 @@ describe("AutofillService", () => {
         expect(generateLoginFillScriptSpy).not.toHaveBeenCalled();
       });
 
-      it("abandons the fill (returns null) when the feature flag is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(false);
-        await domainSettingsService.setEnableFillAssist(true);
-
-        const result = await autofillService["generateFillScript"](
-          targetedPageDetail,
-          generateFillScriptOptions,
-        );
-
-        expect(result).toBeNull();
-        expect(generateTargetedFillScriptSpy).not.toHaveBeenCalled();
-        expect(generateLoginFillScriptSpy).not.toHaveBeenCalled();
-      });
-
       it("abandons the fill (returns null) when the user setting is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(true);
         await domainSettingsService.setEnableFillAssist(false);
 
         const result = await autofillService["generateFillScript"](

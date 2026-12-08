@@ -48,7 +48,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { GroupApiService, GroupDetailsView } from "../../../core";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -117,7 +116,6 @@ export interface InviteMembersDialogParams {
     SelectModule,
     TabsModule,
     IconModule,
-    Vfo1I18nPipe,
   ],
 })
 export class InviteMembersDialogComponent {
@@ -229,12 +227,12 @@ export class InviteMembersDialogComponent {
     map(
       ([org, allowAdminAccessToAllCollectionItems]) =>
         org.canEditAnyCollection ||
-        (org.permissions.manageUsers && allowAdminAccessToAllCollectionItems),
+        ((org.permissions.manageUsers ?? false) && allowAdminAccessToAllCollectionItems),
     ),
   );
 
   protected readonly remainingSeats$: Observable<number> = this.organization$.pipe(
-    map((organization) => organization.seats - this.params.occupiedSeatCount),
+    map((organization) => (organization.seats ?? 0) - this.params.occupiedSeatCount),
   );
 
   protected readonly emailBatchLimit$: Observable<number> = this.organization$.pipe(

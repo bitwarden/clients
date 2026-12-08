@@ -12,17 +12,18 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import { BulkConfirmFingerprintDialogComponent } from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
+import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import { MemberDialogResult, MemberDialogTab } from "../../components/member-dialog";
@@ -37,7 +38,6 @@ describe("MemberDialogManagerService", () => {
   let toastService: MockProxy<ToastService>;
   let userNamePipe: MockProxy<UserNamePipe>;
   let deleteManagedMemberWarningService: MockProxy<DeleteManagedMemberWarningService>;
-  let vfo1TerminologyService: MockProxy<Vfo1TerminologyService>;
 
   let mockOrganization: Organization;
   let mockUser: OrganizationUserView;
@@ -49,9 +49,6 @@ describe("MemberDialogManagerService", () => {
     toastService = mock<ToastService>();
     userNamePipe = mock<UserNamePipe>();
     deleteManagedMemberWarningService = mock<DeleteManagedMemberWarningService>();
-    vfo1TerminologyService = mock<Vfo1TerminologyService>();
-
-    vfo1TerminologyService.enabled.mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,7 +61,6 @@ describe("MemberDialogManagerService", () => {
           provide: DeleteManagedMemberWarningService,
           useValue: deleteManagedMemberWarningService,
         },
-        { provide: Vfo1TerminologyService, useValue: vfo1TerminologyService },
       ],
     });
 
@@ -167,17 +163,11 @@ describe("MemberDialogManagerService", () => {
         EditMemberDialogComponent,
         expect.objectContaining({
           data: {
-            kind: "Edit",
-            name: "Test User",
-            profileName: "Test User",
-            email: "test@example.com",
-            organizationId: mockOrganization.id,
-            organizationUserId: mockUser.id,
-            usesKeyConnector: false,
+            readonly: false,
+            member: mockUser,
+            organization: mockOrganization,
             isOnSecretsManagerStandalone: false,
             initialTab: MemberDialogTab.Details,
-            claimedByOrganization: false,
-            hasMasterPassword: true,
           },
         }),
       );
@@ -201,6 +191,20 @@ describe("MemberDialogManagerService", () => {
           data: expect.objectContaining({
             initialTab: MemberDialogTab.Collections,
           }),
+        }),
+      );
+    });
+
+    it("opens the dialog read-only for an admin who can't manage users", async () => {
+      dialogService.open.mockReturnValue({ closed: of(MemberDialogResult.Canceled) } as any);
+      const readOnlyOrganization = { ...mockOrganization, canManageUsers: false } as Organization;
+
+      await service.openEditDialog(mockUser, readOnlyOrganization, mockBillingMetadata);
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        EditMemberDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ readonly: true, member: mockUser }),
         }),
       );
     });
@@ -265,6 +269,27 @@ describe("MemberDialogManagerService", () => {
           },
         }),
       );
+    });
+  });
+
+  describe("openBulkConfirmFingerprintDialog", () => {
+    const rows = () => [{ member: mockUser, fingerprint: "alpha-bravo" }];
+
+    it("opens the fingerprint dialog with the rows and resolves true on Confirm members", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const approved = await service.openBulkConfirmFingerprintDialog(rows());
+
+      expect(dialogService.open).toHaveBeenCalledWith(BulkConfirmFingerprintDialogComponent, {
+        data: { rows: rows() },
+      });
+      expect(approved).toBe(true);
+    });
+
+    it.each([false, undefined])("resolves false when closed with %s", async (closedWith) => {
+      dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
+
+      await expect(service.openBulkConfirmFingerprintDialog(rows())).resolves.toBe(false);
     });
   });
 
@@ -391,6 +416,34 @@ describe("MemberDialogManagerService", () => {
           }),
         }),
       );
+    });
+  });
+
+  describe("openBulkActionFailureDialog", () => {
+    it("should list only the failed members under the action's title and summary", async () => {
+      dialogService.open.mockReturnValue({ closed: of(undefined) } as any);
+      const failed = [{ id: mockUser.id, error: "Already accepted" }];
+
+      await service.openBulkActionFailureDialog(
+        [mockUser],
+        failed,
+        "1 invite didn't send",
+        "1 didn't send | 1 sent",
+      );
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        BulkStatusComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({
+            users: [mockUser],
+            filteredUsers: [mockUser],
+            title: "1 invite didn't send",
+            summary: "1 didn't send | 1 sent",
+          }),
+        }),
+      );
+      const { data } = dialogService.open.mock.calls[0][1] as any;
+      await expect(data.request).resolves.toEqual(failed);
     });
   });
 
@@ -649,7 +702,7 @@ describe("MemberDialogManagerService", () => {
           placeholders: ["Test User"],
         },
         content: {
-          key: "deleteOrganizationUserWarningDesc",
+          key: "deleteOrganizationUserWarningDescSharedFolders",
           placeholders: ["Test User"],
         },
         type: "warning",
@@ -709,23 +762,6 @@ describe("MemberDialogManagerService", () => {
 
       expect(result).toBe(false);
       expect(deleteManagedMemberWarningService.acknowledgeWarning).not.toHaveBeenCalled();
-    });
-
-    it("should use the shared folder terminology warning when the VFO1 flag is on", async () => {
-      vfo1TerminologyService.enabled.mockReturnValue(true);
-      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(true));
-      dialogService.openSimpleDialog.mockResolvedValue(true);
-
-      await service.openDeleteUserConfirmationDialog(mockUser, mockOrganization);
-
-      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({
-          content: {
-            key: "deleteOrganizationUserWarningDescSharedFolders",
-            placeholders: ["Test User"],
-          },
-        }),
-      );
     });
   });
 });
