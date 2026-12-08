@@ -1,5 +1,10 @@
 <bit-header [title]="titleText()">
   <bit-breadcrumbs slot="breadcrumbs" showTrailingArrow>
+    @if (fromCoverage) {
+      <bit-breadcrumb [route]="coverageRoute">{{
+        "pamGovernanceAccessCoverage" | i18n
+      }}</bit-breadcrumb>
+    }
     <bit-breadcrumb [route]="['..']">{{ "pamAccessRules" | i18n }}</bit-breadcrumb>
   </bit-breadcrumbs>
 

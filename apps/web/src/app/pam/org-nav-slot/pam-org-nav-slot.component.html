@@ -1,5 +1,8 @@
 @if (showPam()) {
   <bit-nav-group icon="bwi-lock-encrypted" [text]="'privilegedControls' | i18n" route="pam">
+    @if (showAccessCoverage()) {
+      <bit-nav-item [text]="'pamGovernanceAccessCoverage' | i18n" route="pam/access-coverage" />
+    }
     @if (showAccessRules()) {
       <bit-nav-item [text]="'pamAccessRules' | i18n" route="pam/access-rules" />
     }

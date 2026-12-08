@@ -29,15 +29,20 @@ describe("PamOrgNavSlotComponent", () => {
   let fixture: ComponentFixture<PamOrgNavSlotComponent>;
   let pamEnabled$: BehaviorSubject<boolean>;
   let rotationEnabled$: BehaviorSubject<boolean>;
+  let accessCoverageEnabled$: BehaviorSubject<boolean>;
   let getFeatureFlag$: jest.Mock;
 
   beforeEach(async () => {
     pamEnabled$ = new BehaviorSubject<boolean>(true);
     // Off by default, as the flag ships.
     rotationEnabled$ = new BehaviorSubject<boolean>(false);
-    getFeatureFlag$ = jest.fn((flag: FeatureFlag) =>
-      flag === FeatureFlag.PamAccessConnector ? rotationEnabled$ : pamEnabled$,
-    );
+    accessCoverageEnabled$ = new BehaviorSubject<boolean>(false);
+    getFeatureFlag$ = jest.fn((flag: FeatureFlag) => {
+      if (flag === FeatureFlag.PamGovernance) {
+        return accessCoverageEnabled$;
+      }
+      return flag === FeatureFlag.PamAccessConnector ? rotationEnabled$ : pamEnabled$;
+    });
 
     await TestBed.configureTestingModule({
       imports: [PamOrgNavSlotComponent],
@@ -50,6 +55,7 @@ describe("PamOrgNavSlotComponent", () => {
             pamAccessRules: "Access rules",
             pamAuditLog: "Audit log",
             pamRotation: "Rotation",
+            pamGovernanceAccessCoverage: "Coverage",
           }),
         },
       ],
@@ -165,6 +171,63 @@ describe("PamOrgNavSlotComponent", () => {
     it("hides Rotation when the PAM flag is off, even with its own flag on", () => {
       pamEnabled$.next(false);
       rotationEnabled$.next(true);
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+  });
+
+  describe("coverage", () => {
+    const reportsOrg = (overrides: Partial<Organization> = {}) =>
+      ({
+        ...org(false),
+        canAccessReports: true,
+        isProviderUser: false,
+        ...overrides,
+      }) as Organization;
+
+    beforeEach(() => {
+      accessCoverageEnabled$.next(true);
+    });
+
+    it("gates on the coverage feature flag", () => {
+      fixture.detectChanges();
+      expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PamGovernance);
+    });
+
+    it("shows Coverage first for an admin", () => {
+      fixture.componentRef.setInput("organization", reportsOrg({ canManageAccessRules: true }));
+      fixture.detectChanges();
+      expect(navItemRoutes()[0]).toBe("pam/access-coverage");
+    });
+
+    it("shows Coverage for a custom user with only the reports permission", () => {
+      fixture.componentRef.setInput("organization", reportsOrg());
+      fixture.detectChanges();
+      expect(navGroup()).not.toBeNull();
+      expect(navItemRoutes()).toEqual(["pam/access-coverage"]);
+    });
+
+    it("hides Coverage when its flag is off", () => {
+      accessCoverageEnabled$.next(false);
+      fixture.componentRef.setInput("organization", reportsOrg());
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+
+    it("hides Coverage without usePam", () => {
+      fixture.componentRef.setInput("organization", reportsOrg({ usePam: false }));
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+
+    it("hides Coverage from a provider user", () => {
+      fixture.componentRef.setInput("organization", reportsOrg({ isProviderUser: true }));
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+
+    it("hides Coverage without the reports permission", () => {
+      fixture.componentRef.setInput("organization", reportsOrg({ canAccessReports: false }));
       fixture.detectChanges();
       expect(navGroup()).toBeNull();
     });

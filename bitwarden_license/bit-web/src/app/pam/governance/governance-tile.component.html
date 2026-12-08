@@ -1,0 +1,32 @@
+<bit-card class="tw-flex tw-h-full tw-flex-col tw-gap-2">
+  <div class="tw-flex tw-items-center tw-gap-3">
+    <bit-icon-tile [icon]="icon()" variant="primary" size="base" />
+    <span bitTypography="body2" class="tw-font-medium tw-text-muted">{{ label() }}</span>
+  </div>
+  <div
+    class="tw-font-semibold tw-tabular-nums"
+    [class.tw-text-3xl]="size() === 'base'"
+    [class.tw-text-5xl]="size() === 'large'"
+    [class.tw-text-main]="!emphasized()"
+    [class.tw-text-danger]="emphasized()"
+  >
+    {{ value() }}
+  </div>
+  <div class="tw-mt-auto tw-flex tw-flex-col tw-gap-1 tw-pt-1">
+    @if (progress() != null) {
+      <bit-progress-bar
+        [value]="percent()"
+        [accessibleName]="progress()?.label"
+        [hideStartHint]="true"
+      />
+    }
+    @if (caption(); as text) {
+      <span bitTypography="helper" class="tw-text-muted">{{ text }}</span>
+    }
+    @if (link(); as target) {
+      @if (linkLabel(); as text) {
+        <a [routerLink]="target" [queryParams]="linkQueryParams()" bitLink>{{ text }}</a>
+      }
+    }
+  </div>
+</bit-card>

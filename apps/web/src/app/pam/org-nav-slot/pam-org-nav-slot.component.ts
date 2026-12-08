@@ -30,6 +30,21 @@ export class PamOrgNavSlotComponent {
     this.configService.getFeatureFlag$(FeatureFlag.PamAccessConnector),
     { initialValue: false },
   );
+  private readonly accessCoverageEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PamGovernance),
+    { initialValue: false },
+  );
+  /** Mirrors the access coverage route guard in bit-web, which OSS cannot import. */
+  protected readonly showAccessCoverage = computed(() => {
+    const org = this.organization();
+    return (
+      this.pamEnabled() &&
+      this.accessCoverageEnabled() &&
+      org.usePam &&
+      org.canAccessReports &&
+      !org.isProviderUser
+    );
+  });
   protected readonly showAccessRules = computed(
     () => this.pamEnabled() && this.organization().canManageAccessRules,
   );
@@ -40,6 +55,10 @@ export class PamOrgNavSlotComponent {
     () => this.pamEnabled() && this.rotationEnabled() && this.organization().canManageRotation,
   );
   protected readonly showPam = computed(
-    () => this.showAccessRules() || this.showAuditLog() || this.showRotation(),
+    () =>
+      this.showAccessCoverage() ||
+      this.showAccessRules() ||
+      this.showAuditLog() ||
+      this.showRotation(),
   );
 }
