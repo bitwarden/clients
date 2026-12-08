@@ -203,7 +203,7 @@
             type="text"
             class="tw-font-mono"
             placeholder="- - - - - -"
-            [value]="hasTotpKey ? (totpCode?.totpCodeFormatted ?? '') : ''"
+            [value]="hasTotpKey ? (totpCode()?.totpCodeFormatted ?? '') : ''"
             aria-readonly="true"
             data-testid="login-totp-code"
           />
@@ -219,11 +219,11 @@
             bitIconButton="bwi-clone"
             bitSuffix
             type="button"
-            [appCopyClick]="totpCode?.totpCode"
+            [appCopyClick]="totpCode()?.totpCode"
             [valueLabel]="'totpCode' | i18n"
             showToast
             [label]="'copyVerificationCode' | i18n"
-            [disabled]="!hasTotpKey || !totpCode"
+            [disabled]="!hasTotpKey || !totpCode()"
             data-testid="copy-totp-code"
           ></button>
         </bit-form-field>

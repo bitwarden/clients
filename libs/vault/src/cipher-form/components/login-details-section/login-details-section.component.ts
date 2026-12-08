@@ -3,16 +3,18 @@
 import { DatePipe, NgTemplateOutlet } from "@angular/common";
 import {
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
   OnInit,
   Optional,
+  signal,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
-import { distinctUntilChanged, firstValueFrom, map, of, startWith, switchMap, tap } from "rxjs";
+import { distinctUntilChanged, firstValueFrom, map, of, startWith, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
@@ -147,7 +149,6 @@ export class LoginDetailsSectionComponent implements OnInit {
       startWith(this.loginDetailsForm.controls.totp.value),
       map((totp) => totp?.trim() ?? ""),
       distinctUntilChanged(),
-      tap(() => (this.totpCode = null)),
       map((totp) => {
         const cipher = new CipherView();
         cipher.login = Object.assign(new LoginView(), { totp });
@@ -156,7 +157,15 @@ export class LoginDetailsSectionComponent implements OnInit {
     ),
   );
 
-  protected totpCode: Pick<TotpInfo, "totpCode" | "totpCodeFormatted"> | null = null;
+  private readonly latestTotpCode = signal<{
+    cipher: CipherView;
+    code: Pick<TotpInfo, "totpCode" | "totpCodeFormatted">;
+  } | null>(null);
+
+  protected readonly totpCode = computed(() => {
+    const latest = this.latestTotpCode();
+    return latest?.cipher === this.totpCipher() ? latest.code : null;
+  });
 
   protected readonly ownerOrganizationId = toSignal(this.cipherFormContainer.organizationId$, {
     initialValue: null,
@@ -329,7 +338,7 @@ export class LoginDetailsSectionComponent implements OnInit {
   };
 
   protected setTotpCode(totpCode: Pick<TotpInfo, "totpCode" | "totpCodeFormatted">) {
-    this.totpCode = totpCode;
+    this.latestTotpCode.set({ cipher: this.totpCipher(), code: totpCode });
   }
 
   protected deleteTotp = async () => {
@@ -343,7 +352,6 @@ export class LoginDetailsSectionComponent implements OnInit {
 
     if (confirmed) {
       this.loginDetailsForm.controls.totp.setValue("");
-      this.totpCode = null;
       this.totpInput()?.nativeElement.focus();
     }
   };
