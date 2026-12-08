@@ -54,10 +54,7 @@ const mockOrganizationService = { organizations$: () => of([]) };
 const mockProviderService = { providers$: () => of([]) };
 const mockPolicyService = { policiesByType$: () => of([]), policyAppliesToUser$: () => of(false) };
 const mockSyncService = { getLastSync: () => Promise.resolve(new Date()) };
-const mockBillingAccountProfileStateService = {
-  hasPremiumFromAnySource$: () => of(false),
-  hasPremiumFromPaidOrOrganization$: () => of(false),
-};
+const mockBillingAccountProfileStateService = { hasPremiumFromAnySource$: () => of(false) };
 const mockVaultTimeoutSettingsService = { availableVaultTimeoutActions$: () => of([]) };
 const mockLogoutService = { logout: () => Promise.resolve() };
 const mockLockService = { lock: () => Promise.resolve() };

@@ -141,10 +141,7 @@ function decorators() {
         { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
         {
           provide: BillingAccountProfileStateService,
-          useValue: {
-            hasPremiumFromAnySource$: () => of(true),
-            hasPremiumFromPaidOrOrganization$: () => of(true),
-          },
+          useValue: { hasPremiumFromAnySource$: () => of(true) },
         },
         {
           provide: AccountService,

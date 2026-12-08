@@ -6,10 +6,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 
 /**
- * Hides the element if the user has premium personally or from an organization.
- *
- * The element is an offer to upgrade, so it stays visible during a reverse Premium trial: the
- * user can use premium features then, but still has premium to buy.
+ * Hides the element if the user has premium.
  */
 @Directive({
   selector: "[appNotPremium]",
@@ -32,7 +29,7 @@ export class NotPremiumDirective implements OnInit {
     }
 
     this.billingAccountProfileStateService
-      .hasPremiumFromPaidOrOrganization$(account.id)
+      .hasPremiumFromAnySource$(account.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((premium) => {
         if (premium) {
