@@ -1,3 +1,5 @@
+import { Observable } from "rxjs";
+
 import { DesktopAutotypePairingUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 
 /**
@@ -9,11 +11,12 @@ import { DesktopAutotypePairingUri } from "@bitwarden/common/desktop-native/mode
 export abstract class AppPairingService {
   /**
    * Lists the apps currently running, sorted by app name. Only Windows is supported; other
-   * platforms return an empty array.
+   * platforms emit an empty array.
    *
-   * Returns `null` if the request failed, timed out or was aborted through `signal`.
+   * Each subscription sends a new request, emits its result once and completes. Unsubscribing
+   * before then aborts the request. Emits `null` if the request failed or timed out.
    *
    * The pairing URIs hold the apps' names and paths, so they must never be logged.
    */
-  abstract getRunningApps(signal: AbortSignal): Promise<DesktopAutotypePairingUri[] | null>;
+  abstract getRunningApps$(): Observable<DesktopAutotypePairingUri[] | null>;
 }

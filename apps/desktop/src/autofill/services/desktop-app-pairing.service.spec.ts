@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
+import { firstValueFrom, toArray } from "rxjs";
 
 import {
   AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION,
@@ -34,7 +35,6 @@ describe("DesktopAppPairingService", () => {
   let ipcClient: IpcClient;
   let logService: MockProxy<LogService>;
   let service: DesktopAppPairingService;
-  let callerController: AbortController;
   // Stands in for the signal `AbortSignal.timeout(...)` returns, so tests can time out on demand
   let timeoutController: AbortController;
 
@@ -46,6 +46,18 @@ describe("DesktopAppPairingService", () => {
 
   const requestSignal = (): AbortSignal =>
     (autotypeRequestListRunningApps as jest.Mock).mock.calls[0][1];
+  const getRunningApps = () => firstValueFrom(service.getRunningApps$());
+  const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  // Makes the request wait until its signal aborts, then fail the way an aborted request does
+  function waitingRequest() {
+    (autotypeRequestListRunningApps as jest.Mock).mockImplementation(
+      (_client: IpcClient, signal: AbortSignal) =>
+        new Promise((_resolve, reject) =>
+          signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true }),
+        ),
+    );
+  }
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -70,7 +82,6 @@ describe("DesktopAppPairingService", () => {
 
     ipcClient = {} as IpcClient;
     logService = mock<LogService>();
-    callerController = new AbortController();
 
     TestBed.configureTestingModule({
       providers: [
@@ -90,14 +101,35 @@ describe("DesktopAppPairingService", () => {
   });
 
   it("requests the running apps from the main process over encrypted IPC", async () => {
-    await service.getRunningApps(callerController.signal);
+    await getRunningApps();
 
     expect(autotypeRequestListRunningApps).toHaveBeenCalledTimes(1);
     expect(autotypeRequestListRunningApps).toHaveBeenCalledWith(ipcClient, expect.any(AbortSignal));
   });
 
-  it("returns a pairing URI for each running app, in the order they were listed", async () => {
-    const pairingUris = await service.getRunningApps(callerController.signal);
+  it("doesn't send a request until it's subscribed to", () => {
+    service.getRunningApps$();
+
+    expect(autotypeRequestListRunningApps).not.toHaveBeenCalled();
+  });
+
+  it("sends a new request for each subscription", async () => {
+    const runningApps$ = service.getRunningApps$();
+
+    await firstValueFrom(runningApps$);
+    await firstValueFrom(runningApps$);
+
+    expect(autotypeRequestListRunningApps).toHaveBeenCalledTimes(2);
+  });
+
+  it("emits the list once and completes", async () => {
+    const emitted = await firstValueFrom(service.getRunningApps$().pipe(toArray()));
+
+    expect(emitted).toHaveLength(1);
+  });
+
+  it("emits a pairing URI for each running app, in the order they were listed", async () => {
+    const pairingUris = await getRunningApps();
 
     expect(pairingUris.map((pairingUri) => pairingUri.data)).toEqual([
       {
@@ -119,8 +151,8 @@ describe("DesktopAppPairingService", () => {
     ]);
   });
 
-  it("returns pairing URIs that are written in the current format and can be read back", async () => {
-    const [pairingUri] = await service.getRunningApps(callerController.signal);
+  it("emits pairing URIs that are written in the current format and can be read back", async () => {
+    const [pairingUri] = await getRunningApps();
 
     expect(pairingUri.version).toBe(DesktopAutotypePairingUri.CurrentVersion);
     expect(DesktopAutotypePairingUri.fromString(pairingUri.toString())?.data).toEqual(
@@ -131,7 +163,7 @@ describe("DesktopAppPairingService", () => {
   it("pairs the apps with the MSIX packaging type on a Microsoft Store install", async () => {
     (global as any).ipc.platform.isWindowsStore = true;
 
-    const pairingUris = await service.getRunningApps(callerController.signal);
+    const pairingUris = await getRunningApps();
 
     expect(pairingUris.map((pairingUri) => pairingUri.data.clientData.packagingType)).toEqual([
       AutotypePairingPackagingType.WindowsMsix,
@@ -148,19 +180,19 @@ describe("DesktopAppPairingService", () => {
       ],
     });
 
-    const pairingUris = await service.getRunningApps(callerController.signal);
+    const pairingUris = await getRunningApps();
 
     expect(pairingUris.map((pairingUri) => pairingUri.data.appData.name)).toEqual(["Notepad"]);
   });
 
-  it("returns an empty list when no apps are running", async () => {
+  it("emits an empty list when no apps are running", async () => {
     (autotypeRequestListRunningApps as jest.Mock).mockResolvedValue({ apps: [] });
 
-    await expect(service.getRunningApps(callerController.signal)).resolves.toEqual([]);
+    await expect(getRunningApps()).resolves.toEqual([]);
   });
 
   it("doesn't log the running apps", async () => {
-    await service.getRunningApps(callerController.signal);
+    await getRunningApps();
 
     expect(logService.debug).not.toHaveBeenCalled();
     expect(logService.info).not.toHaveBeenCalled();
@@ -168,11 +200,11 @@ describe("DesktopAppPairingService", () => {
     expect(logService.error).not.toHaveBeenCalled();
   });
 
-  it("returns null and logs an error when the request fails", async () => {
+  it("emits null and logs an error when the request fails", async () => {
     const error = new Error("request failed");
     (autotypeRequestListRunningApps as jest.Mock).mockRejectedValue(error);
 
-    await expect(service.getRunningApps(callerController.signal)).resolves.toBeNull();
+    await expect(getRunningApps()).resolves.toBeNull();
 
     expect(logService.error).toHaveBeenCalledWith(
       "Failed to list the running apps for Autotype.",
@@ -180,8 +212,9 @@ describe("DesktopAppPairingService", () => {
     );
   });
 
-  it("times the request out after 5 seconds", async () => {
-    await service.getRunningApps(callerController.signal);
+  it("times the request out after 5 seconds, then emits null and logs an error", async () => {
+    waitingRequest();
+    const pairingUris = getRunningApps();
 
     expect(AbortSignal.timeout).toHaveBeenCalledWith(LIST_RUNNING_APPS_TIMEOUT_MS);
     expect(LIST_RUNNING_APPS_TIMEOUT_MS).toBe(5_000);
@@ -189,24 +222,33 @@ describe("DesktopAppPairingService", () => {
 
     timeoutController.abort();
     expect(requestSignal().aborted).toBe(true);
+
+    await expect(pairingUris).resolves.toBeNull();
+    expect(logService.error).toHaveBeenCalledWith(
+      "Failed to list the running apps for Autotype.",
+      expect.any(Error),
+    );
   });
 
-  it("aborts the request when the caller's signal aborts", async () => {
-    await service.getRunningApps(callerController.signal);
+  it("aborts the request when it's unsubscribed from before the list arrives", () => {
+    waitingRequest();
+    const subscription = service.getRunningApps$().subscribe();
+    expect(requestSignal().aborted).toBe(false);
 
-    callerController.abort();
+    subscription.unsubscribe();
 
     expect(requestSignal().aborted).toBe(true);
   });
 
-  it("returns null without logging an error when the caller aborts the request", async () => {
-    (autotypeRequestListRunningApps as jest.Mock).mockImplementation(async () => {
-      callerController.abort();
-      throw new Error("aborted");
-    });
+  it("doesn't emit or log an error when it's unsubscribed from before the list arrives", async () => {
+    waitingRequest();
+    const next = jest.fn();
+    const subscription = service.getRunningApps$().subscribe(next);
 
-    await expect(service.getRunningApps(callerController.signal)).resolves.toBeNull();
+    subscription.unsubscribe();
+    await flushPromises();
 
+    expect(next).not.toHaveBeenCalled();
     expect(logService.error).not.toHaveBeenCalled();
   });
 });

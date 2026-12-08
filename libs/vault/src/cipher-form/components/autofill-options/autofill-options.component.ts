@@ -10,12 +10,11 @@ import {
   inject,
   OnInit,
   QueryList,
-  signal,
   ViewChildren,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { AbstractControl, FormBuilder, ReactiveFormsModule } from "@angular/forms";
-import { filter, map, shareReplay, Subject, switchMap, take } from "rxjs";
+import { EMPTY, filter, map, shareReplay, Subject, switchMap, take } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
@@ -160,14 +159,23 @@ export class AutofillOptionsComponent implements OnInit {
    */
   protected readonly desktopAppRows = new WeakMap<AbstractControl, DesktopAppRow>();
 
+  /** Emits when the running apps should be requested again */
+  private readonly refreshRunningApps$ = new Subject<void>();
+
   /**
    * The running apps that new desktop app rows can be paired with. One list is shared by every new
    * desktop app row. It's empty until the first list arrives, and each list that arrives replaces it.
+   *
+   * A request that's still waiting is aborted when a new one is sent or the form is closed, and a
+   * request that fails leaves the list as it was.
    */
-  protected readonly runningApps = signal<DesktopAutotypePairingUri[]>([]);
-
-  /** The running apps request that was sent last, so an earlier one can be aborted */
-  private runningAppsRequest: AbortController | null = null;
+  protected readonly runningApps = toSignal(
+    this.refreshRunningApps$.pipe(
+      switchMap(() => this.appPairingService?.getRunningApps$() ?? EMPTY),
+      filter((apps): apps is DesktopAutotypePairingUri[] => apps != null),
+    ),
+    { initialValue: [] },
+  );
 
   private appPairingService = inject(AppPairingService, { optional: true });
   private destroyRef = inject(DestroyRef);
@@ -219,8 +227,6 @@ export class AutofillOptionsComponent implements OnInit {
         this.autofillOptionsForm.enable({ emitEvent: false });
       }
     });
-
-    this.destroyRef.onDestroy(() => this.runningAppsRequest?.abort());
   }
 
   ngOnInit() {
@@ -243,23 +249,9 @@ export class AutofillOptionsComponent implements OnInit {
   /**
    * Requests the apps that are running, so they're ready by the time the user adds a desktop app.
    * Called when the user opens the menu to add a website or app.
-   *
-   * A request that's still waiting is aborted, and the list is only replaced by the latest request.
-   * A request that fails leaves the list as it was.
    */
-  protected async refreshRunningApps() {
-    if (this.appPairingService == null) {
-      return;
-    }
-
-    this.runningAppsRequest?.abort();
-    const request = new AbortController();
-    this.runningAppsRequest = request;
-
-    const apps = await this.appPairingService.getRunningApps(request.signal);
-    if (apps != null && this.runningAppsRequest === request) {
-      this.runningApps.set(apps);
-    }
+  protected refreshRunningApps() {
+    this.refreshRunningApps$.next();
   }
 
   /**

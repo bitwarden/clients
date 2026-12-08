@@ -3,7 +3,7 @@ import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Subject } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
@@ -100,7 +100,7 @@ describe("AutofillOptionsComponent", () => {
     autofillSettingsService.autofillOnPageLoad$ = new BehaviorSubject(true);
 
     appPairingService = mock<AppPairingService>();
-    appPairingService.getRunningApps.mockResolvedValue([]);
+    appPairingService.getRunningApps$.mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [AutofillOptionsComponent],
@@ -588,16 +588,12 @@ describe("AutofillOptionsComponent", () => {
 
     const runningApps = () => component["runningApps"]();
     const refreshRunningApps = () => component["refreshRunningApps"]();
-    const requestSignal = (call: number): AbortSignal =>
-      appPairingService.getRunningApps.mock.calls[call][0];
 
-    // Makes the next running apps request wait until the returned function answers it
+    // Makes the next running apps request wait until it's answered through the returned subject
     function waitingRequest() {
-      let answer: (apps: DesktopAutotypePairingUri[] | null) => void;
-      appPairingService.getRunningApps.mockReturnValueOnce(
-        new Promise((resolve) => (answer = resolve)),
-      );
-      return (apps: DesktopAutotypePairingUri[] | null) => answer(apps);
+      const request = new Subject<DesktopAutotypePairingUri[] | null>();
+      appPairingService.getRunningApps$.mockReturnValueOnce(request);
+      return request;
     }
 
     beforeEach(() => {
@@ -615,91 +611,90 @@ describe("AutofillOptionsComponent", () => {
       ) as HTMLButtonElement;
       triggerBtn.click();
 
-      expect(appPairingService.getRunningApps).toHaveBeenCalledTimes(1);
-      expect(appPairingService.getRunningApps).toHaveBeenCalledWith(expect.any(AbortSignal));
+      expect(appPairingService.getRunningApps$).toHaveBeenCalledTimes(1);
     });
 
-    it("passes the running apps to the URI options", async () => {
-      appPairingService.getRunningApps.mockResolvedValue([notepad, paint]);
+    it("passes the running apps to the URI options", () => {
+      appPairingService.getRunningApps$.mockReturnValue(of([notepad, paint]));
 
-      await refreshRunningApps();
+      refreshRunningApps();
       fixture.detectChanges();
 
       const uriOption = fixture.debugElement.query(By.directive(UriOptionComponent));
       expect(uriOption.componentInstance.runningApps()).toEqual([notepad, paint]);
     });
 
-    it("is empty until the first list arrives", async () => {
-      const answer = waitingRequest();
-      const request = refreshRunningApps();
+    it("is empty until the first list arrives", () => {
+      const request = waitingRequest();
+      refreshRunningApps();
 
       expect(runningApps()).toEqual([]);
 
-      answer([notepad]);
-      await request;
+      request.next([notepad]);
       expect(runningApps()).toEqual([notepad]);
     });
 
-    it("keeps the previous list until a new list arrives", async () => {
-      appPairingService.getRunningApps.mockResolvedValueOnce([notepad]);
-      await refreshRunningApps();
+    it("keeps the previous list until a new list arrives", () => {
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([notepad]));
+      refreshRunningApps();
 
-      const answer = waitingRequest();
-      const request = refreshRunningApps();
+      const request = waitingRequest();
+      refreshRunningApps();
       expect(runningApps()).toEqual([notepad]);
 
-      answer([notepad, paint]);
-      await request;
+      request.next([notepad, paint]);
       expect(runningApps()).toEqual([notepad, paint]);
     });
 
-    it("keeps the previous list when a later request fails", async () => {
-      appPairingService.getRunningApps.mockResolvedValueOnce([notepad]);
-      await refreshRunningApps();
+    it("keeps the previous list when a later request fails", () => {
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([notepad]));
+      refreshRunningApps();
 
-      appPairingService.getRunningApps.mockResolvedValueOnce(null);
-      await refreshRunningApps();
+      appPairingService.getRunningApps$.mockReturnValueOnce(of(null));
+      refreshRunningApps();
 
       expect(runningApps()).toEqual([notepad]);
     });
 
-    it("aborts a request that's still waiting when 'Add website or app' is pressed again", async () => {
-      waitingRequest();
-      void refreshRunningApps();
+    it("aborts a request that's still waiting when 'Add website or app' is pressed again", () => {
+      const firstRequest = waitingRequest();
+      refreshRunningApps();
+      expect(firstRequest.observed).toBe(true);
 
-      await refreshRunningApps();
+      const secondRequest = waitingRequest();
+      refreshRunningApps();
 
-      expect(requestSignal(0).aborted).toBe(true);
-      expect(requestSignal(1).aborted).toBe(false);
+      expect(firstRequest.observed).toBe(false);
+      expect(secondRequest.observed).toBe(true);
     });
 
-    it("doesn't replace the list with an earlier request that answers after a later one", async () => {
-      const answerFirst = waitingRequest();
-      const firstRequest = refreshRunningApps();
-      appPairingService.getRunningApps.mockResolvedValueOnce([paint]);
-      await refreshRunningApps();
+    it("doesn't replace the list with an earlier request that answers after a later one", () => {
+      const firstRequest = waitingRequest();
+      refreshRunningApps();
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([paint]));
+      refreshRunningApps();
 
-      answerFirst([notepad]);
-      await firstRequest;
+      firstRequest.next([notepad]);
 
       expect(runningApps()).toEqual([paint]);
     });
 
     it("aborts a request that's still waiting when the form is destroyed", () => {
-      waitingRequest();
-      void refreshRunningApps();
+      const request = waitingRequest();
+      refreshRunningApps();
+      expect(request.observed).toBe(true);
 
       fixture.destroy();
 
-      expect(requestSignal(0).aborted).toBe(true);
+      expect(request.observed).toBe(false);
     });
 
-    it("doesn't request the running apps without the app pairing service, which only desktop provides", async () => {
+    it("doesn't request the running apps without the app pairing service, which only desktop provides", () => {
       component["appPairingService"] = null;
 
-      await refreshRunningApps();
+      refreshRunningApps();
 
-      expect(appPairingService.getRunningApps).not.toHaveBeenCalled();
+      expect(appPairingService.getRunningApps$).not.toHaveBeenCalled();
       expect(runningApps()).toEqual([]);
     });
   });

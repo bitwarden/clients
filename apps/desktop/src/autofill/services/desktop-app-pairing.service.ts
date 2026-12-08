@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { Observable } from "rxjs";
 
 import {
   AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION,
@@ -24,7 +25,27 @@ export class DesktopAppPairingService implements AppPairingService {
   private ipcService = inject(IpcService);
   private logService = inject(LogService);
 
-  async getRunningApps(signal: AbortSignal): Promise<DesktopAutotypePairingUri[] | null> {
+  getRunningApps$(): Observable<DesktopAutotypePairingUri[] | null> {
+    return new Observable((subscriber) => {
+      const request = new AbortController();
+
+      void this.listRunningApps(request.signal).then((apps) => {
+        subscriber.next(apps);
+        subscriber.complete();
+      });
+
+      // Unsubscribing before the list arrives aborts the request
+      return () => request.abort();
+    });
+  }
+
+  /**
+   * Requests the running apps from the main process.
+   *
+   * @returns the apps' pairing URIs, or `null` if the request failed, timed out or was aborted
+   * through `signal`
+   */
+  private async listRunningApps(signal: AbortSignal): Promise<DesktopAutotypePairingUri[] | null> {
     let apps: AutotypeRunningApp[];
 
     try {
