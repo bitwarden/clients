@@ -132,7 +132,6 @@ describe("OnePasswordAuthSession", () => {
       session.submitCode("999999");
 
       await expect(asked).resolves.toBe("999999");
-      expect(session.enrollmentFailed).toBe(false);
     });
 
     it("marks the code as refused when the SDK asks again", async () => {
@@ -143,14 +142,45 @@ describe("OnePasswordAuthSession", () => {
       expect(lastStage()).toEqual({ kind: "ssoCode", previousCodeRejected: true });
     });
 
-    it("calls the enrollment off when a code is sent before the SDK asks for it", async () => {
+    it("holds a code sent before the SDK asks and answers with it when asked", async () => {
       const enrollment = await session.ssoUi.beginSsoEnrollment();
 
       session.submitCode("999999");
 
-      expect(session.enrollmentFailed).toBe(true);
-      await expect(enrollment.cancelled()).resolves.toBeUndefined();
+      expect(lastStage()).toEqual({ kind: "ssoCode", previousCodeRejected: false, held: true });
+
+      await expect(enrollment.provideVerificationCode(0)).resolves.toBe("999999");
       expect(lastStage()).toEqual({ kind: "signingIn" });
+    });
+
+    it("does not cancel the enrollment when a code is sent early", async () => {
+      const enrollment = await session.ssoUi.beginSsoEnrollment();
+      const cancelled = jest.fn();
+      void enrollment.cancelled().then(cancelled);
+
+      session.submitCode("999999");
+      await Promise.resolve();
+
+      expect(cancelled).not.toHaveBeenCalled();
+    });
+
+    it("asks for a new code, marked refused, when the SDK asks again after a held one", async () => {
+      const enrollment = await session.ssoUi.beginSsoEnrollment();
+      session.submitCode("000000");
+      await enrollment.provideVerificationCode(0);
+
+      void enrollment.provideVerificationCode(1);
+
+      expect(lastStage()).toEqual({ kind: "ssoCode", previousCodeRejected: true });
+    });
+
+    it("drops a held code when the user leaves", async () => {
+      const enrollment = await session.ssoUi.beginSsoEnrollment();
+      session.submitCode("999999");
+
+      session.leave();
+
+      await expect(enrollment.provideVerificationCode(0)).resolves.toBeUndefined();
     });
 
     it("calls the enrollment off when the user leaves", async () => {

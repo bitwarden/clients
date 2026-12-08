@@ -25,7 +25,8 @@ export type OnePasswordInlineStage =
   | { kind: "signingIn" }
   | { kind: "code"; previousCodeRejected: boolean }
   | { kind: "ssoLogin" }
-  | { kind: "ssoCode"; previousCodeRejected: boolean };
+  /** `held`: a code was typed before 1Password asked for one and waits to be sent. */
+  | { kind: "ssoCode"; previousCodeRejected: boolean; held?: boolean };
 
 /** What the SDK gets when the user has left: an enrollment that is called off before it begins. */
 const canceledEnrollment: OnePasswordSsoEnrollment = {
@@ -43,7 +44,7 @@ export class OnePasswordAuthSession {
   private codeAnswer: ((code: string | undefined) => void) | undefined;
   private ssoEnrollmentShown = false;
   private ssoCodeRequested = false;
-  private ssoCodeTooEarly = false;
+  private earlyCode: string | undefined;
   private cancelEnrollment: () => void = () => undefined;
   private ssoLoginFailure: { error: unknown } | undefined;
   private _userLeft = false;
@@ -63,12 +64,6 @@ export class OnePasswordAuthSession {
     return this._twoFactorShown;
   }
 
-  /** The enrollment stopped on a code sent before 1Password asked for it, which the SDK takes for
-   *  a cancel. */
-  get enrollmentFailed(): boolean {
-    return this.ssoCodeTooEarly;
-  }
-
   /** The SDK takes a failed browser step for a canceled one, so the failure is kept to throw. */
   takeSsoLoginFailure(): { error: unknown } | undefined {
     const failure = this.ssoLoginFailure;
@@ -79,6 +74,7 @@ export class OnePasswordAuthSession {
   /** Cancels the import from wherever it waits: the open prompt or the SSO sign-in. */
   leave(): void {
     this._userLeft = true;
+    this.earlyCode = undefined;
     this.answerCredentials(undefined);
     this.answerCode(undefined);
     this.cancelEnrollment();
@@ -96,6 +92,8 @@ export class OnePasswordAuthSession {
     if (this._userLeft) {
       return Promise.resolve(undefined);
     }
+    // A new sign-in attempt starts before any code prompt.
+    this._twoFactorShown = false;
     return new Promise((resolve) => {
       this.credentialsAnswer = resolve;
       this.show(this, { kind: "credentials", ...prefill });
@@ -112,11 +110,10 @@ export class OnePasswordAuthSession {
 
   submitCode(code: string): void {
     if (this.codeAnswer == null) {
-      // The other device shows the code once it approves this one, so an earlier one is wrong.
+      // 1Password hasn't asked yet: keep the code and send it when it does.
       if (this.ssoEnrollmentShown && !this.ssoCodeRequested) {
-        this.ssoCodeTooEarly = true;
-        this.show(this, { kind: "signingIn" });
-        this.cancelEnrollment();
+        this.earlyCode = code;
+        this.show(this, { kind: "ssoCode", previousCodeRejected: false, held: true });
       }
       return;
     }
@@ -173,6 +170,12 @@ export class OnePasswordAuthSession {
           return Promise.resolve(undefined);
         }
         this.ssoCodeRequested = true;
+        const early = this.earlyCode;
+        this.earlyCode = undefined;
+        if (early != null) {
+          this.show(this, { kind: "signingIn" });
+          return Promise.resolve(early);
+        }
         return new Promise((resolve) => {
           this.codeAnswer = resolve;
           if (attempt > 0) {

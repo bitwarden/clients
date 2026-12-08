@@ -696,10 +696,7 @@ describe("ImportService", () => {
       importOnePassword = jest.fn().mockResolvedValue(summary);
       importOnePasswordSso = jest.fn().mockResolvedValue(summary);
       onePasswordSignInMethods = jest.fn().mockResolvedValue({ password: false, sso: true });
-      handle = onePasswordHandle({
-        skippedVaults: [{ id: "v", item_count: 2, reason: "NoAccess" }],
-        itemCounts: [{ type: SdkCipherType.Login, count: 3 }],
-      });
+      handle = onePasswordHandle({ itemCounts: [{ type: SdkCipherType.Login, count: 3 }] });
       openOnePassword = jest.fn().mockResolvedValue(handle);
       openOnePasswordSso = jest.fn().mockResolvedValue(handle);
       submitOnePassword = jest.fn().mockResolvedValue(summary.imported);
@@ -801,7 +798,6 @@ describe("ImportService", () => {
         );
         expect(importOnePassword).not.toHaveBeenCalled();
         expect(opened.userId).toBe(userId);
-        expect(opened.skippedCount).toBe(1);
         expect(opened.itemCounts).toEqual([{ type: SdkCipherType.Login, count: 3 }]);
       });
 

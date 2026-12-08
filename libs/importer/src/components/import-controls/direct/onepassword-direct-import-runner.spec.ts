@@ -5,7 +5,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ToastService } from "@bitwarden/components";
-import { ImportError, SkippedVault } from "@bitwarden/sdk-internal";
+import { ImportError } from "@bitwarden/sdk-internal";
 
 import { OnePasswordSignInDomain } from "../../../sdk";
 import {
@@ -38,9 +38,6 @@ function importError(variant: ImportError["variant"]): ImportError {
 }
 
 const imported = { ciphers: [{ type: 1, count: 2 }], folders: 1, collections: 0 };
-
-const skippedVaults = (count: number): SkippedVault[] =>
-  Array.from({ length: count }, (_, i) => ({ id: `v${i}`, item_count: 1, reason: "NoAccess" }));
 
 /** Lets the pending promise chains run. */
 const flush = () => new Promise((resolve) => setTimeout(resolve));
@@ -144,21 +141,6 @@ describe("OnePasswordDirectImportRunner", () => {
       expect(stage).not.toHaveBeenCalled();
     });
 
-    it("warns once when the SDK skipped vaults or items, as soon as the account is open", async () => {
-      handle = onePasswordHandle({ skippedVaults: skippedVaults(2) });
-
-      const outcome = runner.run(controls(), runNow);
-      await submitCredentials();
-      await outcome;
-
-      expect(toastService.showToast).toHaveBeenCalledTimes(1);
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "warning",
-        title: undefined,
-        message: "onePasswordPartialImport:2",
-      });
-    });
-
     it("asks again after a refused Secret Key, keeping it and marking its field", async () => {
       importService.openOnePassword
         .mockRejectedValueOnce(importError("OnePasswordInvalidSecretKey"))
@@ -233,6 +215,43 @@ describe("OnePasswordDirectImportRunner", () => {
 
       await expect(outcome).resolves.toEqual({ kind: "cancelled" });
       expect(toastService.showToast).toHaveBeenCalled();
+    });
+
+    it("goes back to the Secret Key and password with a toast once the SDK gives up on the code", async () => {
+      importService.openOnePassword
+        .mockImplementationOnce(async (request) => {
+          void request.twoFactorUi.provideTotp(0);
+          throw importError("OnePasswordTwoFactorFailed");
+        })
+        .mockImplementation(async () => openedOnePasswordAccount(handle));
+
+      const outcome = runner.run(controls(), runNow);
+      await submitCredentials();
+      await flush();
+
+      expect(ui.stage()).toEqual({ kind: "credentials", secretKey: " A3-KEY " });
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "error",
+        title: undefined,
+        message: "onePasswordSsoTooManyWrongCodes",
+      });
+      await submitCredentials();
+      await expect(outcome).resolves.toMatchObject({ kind: "importedWithSdk" });
+    });
+
+    it("stays silent when the code prompt ends because the user left", async () => {
+      importService.openOnePassword.mockImplementation(async (request) => {
+        const code = request.twoFactorUi.provideTotp(0);
+        ui.leave();
+        await code;
+        throw importError("OnePasswordTwoFactorFailed");
+      });
+
+      const outcome = runner.run(controls(), runNow);
+      await submitCredentials();
+
+      await expect(outcome).resolves.toEqual({ kind: "cancelled" });
+      expect(toastService.showToast).not.toHaveBeenCalled();
     });
 
     it("does nothing when the user leaves while the account is opening", async () => {
@@ -313,20 +332,6 @@ describe("OnePasswordDirectImportRunner", () => {
       });
       expect(stage).toHaveBeenCalledWith(expect.objectContaining({ kind: "onepassword", account }));
       expect(importService.submitOnePassword).not.toHaveBeenCalled();
-    });
-
-    it("warns about skipped vaults here, before the location is chosen", async () => {
-      handle = onePasswordHandle({ skippedVaults: skippedVaults(1) });
-
-      const outcome = runner.run(controls(), runStaged);
-      await submitCredentials();
-      await outcome;
-
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "warning",
-        title: undefined,
-        message: "onePasswordPartialImport:1",
-      });
     });
 
     it("frees the account when the user left as it finished opening, and stages nothing", async () => {

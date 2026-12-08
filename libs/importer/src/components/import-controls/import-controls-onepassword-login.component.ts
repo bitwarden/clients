@@ -118,10 +118,11 @@ export class ImportControlsOnePasswordLoginComponent {
       const stage = this.stage();
       const controls = this.form.controls;
       const code = stage.kind === "code" || stage.kind === "ssoCode";
+      const held = stage.kind === "ssoCode" && stage.held === true;
 
       setEnabled(controls.onePasswordSecretKey, stage.kind === "credentials");
       setEnabled(controls.onePasswordPassword, stage.kind === "credentials");
-      setEnabled(controls.onePasswordCode, code);
+      setEnabled(controls.onePasswordCode, code && !held);
 
       // A refused Secret Key stays in its field and is marked; the password is always cleared. A
       // refused code stays so the user can see what they entered.
@@ -147,7 +148,8 @@ export class ImportControlsOnePasswordLoginComponent {
         controls.onePasswordCode.markAsPristine();
         controls.onePasswordCode.markAsTouched();
         controls.onePasswordCode.updateValueAndValidity();
-      } else {
+      } else if (!held) {
+        // A held code stays in its disabled field, so the user can see what is waiting to be sent.
         controls.onePasswordCode.reset("");
       }
     });
@@ -166,7 +168,7 @@ export class ImportControlsOnePasswordLoginComponent {
       setEnabled(controls.onePasswordPassword, !busy && stage.kind === "credentials");
       setEnabled(
         controls.onePasswordCode,
-        !busy && (stage.kind === "code" || stage.kind === "ssoCode"),
+        !busy && (stage.kind === "code" || (stage.kind === "ssoCode" && stage.held !== true)),
       );
     });
 

@@ -47,8 +47,13 @@ export class OnePasswordInlineAuthUi {
   // The card is waiting on 1Password or the identity provider rather than the user, so Continue
   // has no input.
   readonly waiting = computed(() => {
-    const kind = this.stage().kind;
-    return kind === "lookup" || kind === "signingIn" || kind === "ssoLogin";
+    const stage = this.stage();
+    return (
+      stage.kind === "lookup" ||
+      stage.kind === "signingIn" ||
+      stage.kind === "ssoLogin" ||
+      (stage.kind === "ssoCode" && stage.held === true)
+    );
   });
 
   /** The card header's subtitle for the screen showing; null keeps the default one. */

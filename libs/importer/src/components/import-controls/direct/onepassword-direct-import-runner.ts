@@ -10,6 +10,7 @@ import {
   OnePasswordErrorField,
   OnePasswordSignInDomain,
   OpenedOnePasswordAccount,
+  isOnePasswordTwoFactorFailed,
   onePasswordErrorDisplay,
   onePasswordErrorLogName,
 } from "../../../sdk";
@@ -89,7 +90,6 @@ export class OnePasswordDirectImportRunner {
           opened.release();
           return { kind: "cancelled" };
         }
-        this.warnIfPartial(opened);
         if (hooks.stagesImport) {
           return hooks.stage({ kind: "onepassword", account, opened });
         }
@@ -216,13 +216,23 @@ export class OnePasswordDirectImportRunner {
     const ssoFailure = session.takeSsoLoginFailure();
     if (ssoFailure != null) {
       error = ssoFailure.error;
-    } else if (session.enrollmentFailed) {
-      error = new Error("The verification code was sent before 1Password asked for it.");
     } else if (session.userLeft) {
       return { kind: "cancelled" };
     }
 
     this.logService.error(`1Password importer error: ${onePasswordErrorLogName(error)}`);
+    // The SDK stops asking after the third wrong code. Go back one screen, to the Secret Key and
+    // password, rather than to the start.
+    if (
+      signIn.method === "password" &&
+      session.twoFactorShown &&
+      isOnePasswordTwoFactorFailed(error)
+    ) {
+      return {
+        kind: "credentialsRejected",
+        rejection: { message: this.i18nService.t("onePasswordSsoTooManyWrongCodes") },
+      };
+    }
     const description = this.describe(error);
     if (description == null) {
       return { kind: "cancelled" };
@@ -244,18 +254,6 @@ export class OnePasswordDirectImportRunner {
     }
     this.toast(message);
     return { kind: "failed" };
-  }
-
-  /** The SDK reports what it could not read rather than failing the whole import, so a partial
-   *  import is not mistaken for a complete one. Known as soon as the account is downloaded. */
-  private warnIfPartial(opened: OpenedOnePasswordAccount): void {
-    if (opened.skippedCount > 0) {
-      this.toastService.showToast({
-        variant: "warning",
-        title: undefined,
-        message: this.i18nService.t("onePasswordPartialImport", opened.skippedCount.toString()),
-      });
-    }
   }
 
   /** Marks a refusal on its field when 1Password named one; otherwise the message is a toast. */

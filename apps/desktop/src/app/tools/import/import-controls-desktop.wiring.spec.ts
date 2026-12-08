@@ -65,8 +65,6 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
     submit_onepassword_account: jest.Mock;
   };
   const handle = {
-    skipped_vaults: (): never[] => [],
-    skipped_items: (): never[] => [],
     item_counts: (): never[] => [],
     free: jest.fn(),
   };
@@ -99,8 +97,6 @@ describe("ImportControlsDesktopComponent wired to the real import flow", () => {
 
   const summary = {
     imported: { ciphers: [{ type: 1, count: 2 }], folders: 1, collections: 0 },
-    skipped_vaults: [] as string[],
-    skipped_items: [] as string[],
   };
 
   const setup = async () => {

@@ -6,15 +6,11 @@ import {
   ImportSummary,
   OnePasswordSsoUi,
   OnePasswordTwoFactorUi,
-  SkippedItem,
-  SkippedVault,
   SsoCredentials as OnePasswordSsoCredentials,
 } from "@bitwarden/sdk-internal";
 
 /** A signed-in, downloaded 1Password account waiting for a destination, as the SDK returns it. */
 export interface OnePasswordAccountHandle {
-  skipped_vaults(): SkippedVault[];
-  skipped_items(): SkippedItem[];
   item_counts(): CipherTypeCount[];
   free(): void;
 }
@@ -48,8 +44,6 @@ export interface OnePasswordSplitImporter {
 export class OpenedOnePasswordAccount {
   private spent = false;
 
-  /** The vaults and items the SDK could not import. */
-  readonly skippedCount: number;
   /** How many items of each type the account holds, before a destination restricts any. */
   readonly itemCounts: CipherTypeCount[];
 
@@ -59,7 +53,6 @@ export class OpenedOnePasswordAccount {
     readonly userId: UserId,
   ) {
     try {
-      this.skippedCount = handle.skipped_vaults().length + handle.skipped_items().length;
       this.itemCounts = handle.item_counts();
     } catch (error) {
       handle.free();
