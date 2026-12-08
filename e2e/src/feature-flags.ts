@@ -9,6 +9,8 @@ export const FeatureFlag = Object.freeze({
   ContentScriptIpc: "content-script-ipc-channel-framework",
   // The redesigned vault, whose onboarding opens dialogs and the side nav on its own after login.
   VFO1Foundation: "vfo1-foundation",
+  // Lets the authenticator create ES384 passkeys.
+  P384Passkeys: "p384-passkeys",
 } as const);
 export type FeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
 

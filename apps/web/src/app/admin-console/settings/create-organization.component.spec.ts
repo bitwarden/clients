@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { BehaviorSubject, of } from "rxjs";
+import { of } from "rxjs";
 
 import { InitiationPath, ProductType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -43,21 +42,12 @@ class MockOrganizationPlansComponent {
 class MockContainerComponent {}
 
 describe("CreateOrganizationComponent", () => {
-  // The VFO1 flag drives both the page copy and the breadcrumbs — `Vfo1TerminologyService` reads
-  // it from ConfigService too — so each nested describe sets it before rendering.
-  const vfo1Enabled = new BehaviorSubject(false);
-  const getFeatureFlag$ = jest.fn(() => vfo1Enabled);
-
   beforeEach(async () => {
-    vfo1Enabled.next(false);
-    getFeatureFlag$.mockClear();
-
     await TestBed.configureTestingModule({
       imports: [CreateOrganizationComponent, RouterModule.forRoot([])],
       providers: [
         { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: ConfigService, useValue: { getFeatureFlag$ } },
       ],
     })
       .overrideComponent(CreateOrganizationComponent, {
@@ -80,13 +70,9 @@ describe("CreateOrganizationComponent", () => {
     return fixture;
   }
 
-  // `showBreadcrumbs` uses `toSignal`, which requires an injection context, so build the
-  // component inside one rather than calling the constructor bare.
   function createComponent(queryParams: Record<string, unknown>): CreateOrganizationComponent {
     const route = { queryParams: of(queryParams) } as unknown as ActivatedRoute;
-    return TestBed.runInInjectionContext(
-      () => new CreateOrganizationComponent(route, TestBed.inject(ConfigService)),
-    );
+    return new CreateOrganizationComponent(route);
   }
 
   describe("initiationPath derivation from the product query param", () => {
@@ -119,36 +105,12 @@ describe("CreateOrganizationComponent", () => {
     });
   });
 
-  describe("page copy", () => {
-    function renderedText(): string {
-      return render().nativeElement.textContent ?? "";
-    }
-
-    it("renders the legacy description when the VFO1 foundation flag is off", () => {
-      const text = renderedText();
-
-      expect(text).toContain("newOrganizationDesc");
-      expect(text).not.toContain("addPlanDesc");
-    });
-
-    it("renders the Add plan description when the VFO1 foundation flag is on", () => {
-      vfo1Enabled.next(true);
-
-      const text = renderedText();
-
-      expect(text).toContain("addPlanDesc");
-      expect(text).not.toContain("newOrganizationDesc");
-    });
-  });
-
   describe("breadcrumbs", () => {
     function renderBreadcrumbs() {
       return render().debugElement.query(By.css("bit-breadcrumbs[slot=breadcrumbs]"));
     }
 
     it("renders a header breadcrumb that navigates back to settings", () => {
-      vfo1Enabled.next(true);
-
       const breadcrumbs = renderBreadcrumbs();
       expect(breadcrumbs).not.toBeNull();
 
@@ -157,16 +119,10 @@ describe("CreateOrganizationComponent", () => {
       expect(links[0].nativeElement.getAttribute("href")).toBe("/settings");
     });
 
-    it("renders the current page breadcrumb when the VFO1 feature flag is enabled", () => {
-      vfo1Enabled.next(true);
-
+    it("renders the current page breadcrumb", () => {
       const crumbs = renderBreadcrumbs().queryAll(By.css("span[bitOverflowItem]"));
       expect(crumbs).toHaveLength(2);
       expect(crumbs[1].nativeElement.textContent.trim()).toBe("addPlan");
-    });
-
-    it("renders no breadcrumbs when the VFO1 feature flag is disabled", () => {
-      expect(renderBreadcrumbs()).toBeNull();
     });
   });
 });
