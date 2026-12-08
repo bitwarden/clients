@@ -8,6 +8,10 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -29,6 +33,7 @@ describe("OpenAttachmentsComponent", () => {
   let router: Router;
   const showToast = jest.fn();
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(true);
+  const premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
   const cipherView = {
     id: "5555-444-3333",
     type: CipherType.Login,
@@ -66,6 +71,7 @@ describe("OpenAttachmentsComponent", () => {
     showToast.mockClear();
     organizations$.mockClear();
     hasPremiumFromAnySource$.next(true);
+    premiumTrial$.next(null);
     formStatusChange$.next("enabled");
 
     await TestBed.configureTestingModule({
@@ -73,7 +79,10 @@ describe("OpenAttachmentsComponent", () => {
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
-        { provide: BillingAccountProfileStateService, useValue: { hasPremiumFromAnySource$ } },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$, premiumTrial$: () => premiumTrial$ },
+        },
         {
           provide: CipherService,
           useValue: mockCipherService,
@@ -146,6 +155,35 @@ describe("OpenAttachmentsComponent", () => {
 
     button = fixture.debugElement.query(By.css("button"));
     expect(button.nativeElement.disabled).toBe(false);
+  });
+
+  describe("reverse Premium trial", () => {
+    const trial = (status: PremiumTrialStatus): PremiumTrial => ({
+      endDate: new Date("2027-01-31T08:30:00.000Z"),
+      status,
+      daysRemaining: status === PremiumTrialStatus.Active ? 25 : 0,
+    });
+
+    const tile = () =>
+      fixture.debugElement.query(By.css('[data-testid="premium-trial-feature-tile"]'));
+
+    it("marks Attachments as included during an active trial", () => {
+      premiumTrial$.next(trial(PremiumTrialStatus.Active));
+      fixture.detectChanges();
+
+      expect(tile()).not.toBeNull();
+      expect(tile().nativeElement.getAttribute("aria-label")).toBe("premiumTrialIncluded");
+    });
+
+    it.each([
+      ["the user has no trial", null],
+      ["the trial has ended", trial(PremiumTrialStatus.Ended)],
+    ])("shows no trial tile when %s", (_label, current) => {
+      premiumTrial$.next(current);
+      fixture.detectChanges();
+
+      expect(tile()).toBeNull();
+    });
   });
 
   describe("Free Orgs", () => {

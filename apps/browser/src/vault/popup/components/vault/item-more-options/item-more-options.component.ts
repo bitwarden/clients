@@ -15,6 +15,7 @@ import { filter } from "rxjs/operators";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
+import { PremiumTrialFeatureTileComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -89,6 +90,7 @@ const BUILT_IN_ACTION_IDS: ReadonlySet<string> = new Set([
     JslibModule,
     RouterModule,
     PremiumBadgeComponent,
+    PremiumTrialFeatureTileComponent,
     IconModule,
     Vfo1I18nPipe,
     ShareLinkMenuItemDirective,

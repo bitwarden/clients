@@ -843,6 +843,8 @@ const buildProviders = (args: StoryArgs) => {
           premiumTrialExploreAnytimeTitle: "Explore Premium anytime",
           premiumTrialExploreAnytimeBody:
             "Open your trial anytime from here to see everything that's included.",
+          // Named by the trial tile beside premium features in the item menu.
+          premiumTrialIncluded: "Included in your trial",
           // No-results state
           noItemsMatchSearch: "No items match your search",
           clearFiltersOrTryAnother: "Clear filters or try another search term",

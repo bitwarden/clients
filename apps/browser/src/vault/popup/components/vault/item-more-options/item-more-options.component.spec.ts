@@ -11,6 +11,11 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import {
   UriMatchStrategy,
   UriMatchStrategySetting,
 } from "@bitwarden/common/models/domain/domain-service";
@@ -81,6 +86,10 @@ describe("ItemMoreOptionsComponent", () => {
   let revealed$: BehaviorSubject<ReadonlyMap<CipherId, CipherView>>;
   /** Contributed menu actions (`VAULT_ROW_ACTIONS`), read when the component is created. */
   let rowActions: VaultItemsTableRowAction<CipherViewLike>[];
+  /** The active user's reverse Premium trial; `null` when there is none to report. */
+  let trial$: BehaviorSubject<PremiumTrial | null>;
+  /** Whether the share-via-link entry appears, read when the component is created. */
+  let canShare: boolean;
 
   const baseCipher = {
     id: "cipher-1",
@@ -103,6 +112,8 @@ describe("ItemMoreOptionsComponent", () => {
   beforeEach(waitForAsync(async () => {
     jest.clearAllMocks();
     rowActions = [];
+    trial$ = new BehaviorSubject<PremiumTrial | null>(null);
+    canShare = false;
     await setup();
   }));
 
@@ -151,7 +162,11 @@ describe("ItemMoreOptionsComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useFactory: () => ({ cipherCanBeShared$: () => of(canShare) }),
+        },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => trial$ },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -684,6 +699,73 @@ describe("ItemMoreOptionsComponent", () => {
       await expect(setup()).rejects.toThrow(
         'VAULT_ROW_ACTIONS action ID "edit" is already in use.',
       );
+    });
+  });
+
+  describe("reverse Premium trial tiles", () => {
+    let overlayContainer: OverlayContainer;
+
+    const activeTrial: PremiumTrial = {
+      endDate: new Date("2027-01-31T08:30:00.000Z"),
+      status: PremiumTrialStatus.Active,
+      daysRemaining: 25,
+    };
+
+    async function openMenu(): Promise<HTMLElement> {
+      TestBed.resetTestingModule();
+      await setup();
+      overlayContainer = TestBed.inject(OverlayContainer);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]')!.click();
+      fixture.detectChanges();
+      return overlayContainer.getContainerElement();
+    }
+
+    const tile = (menu: HTMLElement, testId: string) =>
+      menu.querySelector(`[data-testid="${testId}"] [data-testid="premium-trial-feature-tile"]`);
+
+    beforeEach(() => {
+      canShare = true;
+    });
+
+    afterEach(() => {
+      overlayContainer?.ngOnDestroy();
+    });
+
+    it("marks Share via link and Archive during an active trial", async () => {
+      trial$.next(activeTrial);
+
+      const menu = await openMenu();
+
+      expect(tile(menu, "share-via-link-trial-tile")).not.toBeNull();
+      expect(tile(menu, "archive-trial-tile")).not.toBeNull();
+    });
+
+    it("keeps the menu labels as they are during an active trial", async () => {
+      trial$.next(activeTrial);
+
+      const menu = await openMenu();
+      const labels = Array.from(menu.querySelectorAll<HTMLElement>("[bitmenuitem]"), (item) =>
+        item.textContent?.trim(),
+      );
+
+      expect(labels).toContain("shareViaLink");
+      expect(labels).toContain("archiveVerb");
+    });
+
+    it.each([
+      ["the user has no trial", null],
+      [
+        "the trial has ended",
+        { ...activeTrial, status: PremiumTrialStatus.Ended, daysRemaining: 0 },
+      ],
+    ])("shows no trial tile when %s", async (_label, trial) => {
+      trial$.next(trial);
+
+      const menu = await openMenu();
+
+      expect(tile(menu, "share-via-link-trial-tile")).toBeNull();
+      expect(tile(menu, "archive-trial-tile")).toBeNull();
     });
   });
 });
