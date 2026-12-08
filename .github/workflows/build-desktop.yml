@@ -2560,6 +2560,7 @@ jobs:
         with:
           pattern: ${{ matrix.artifact_prefix }}testflight-upload.json
           path: ${{ runner.temp }}/testflight-upload
+          merge-multiple: true
 
       - name: Read TestFlight upload record
         id: upload-check
