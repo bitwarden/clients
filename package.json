@@ -107,7 +107,7 @@
     "@webcomponents/custom-elements": "1.6.0",
     "@yao-pkg/pkg": "6.26.0",
     "angular-eslint": "20.7.0",
-    "autoprefixer": "10.6.1",
+    "autoprefixer": "10.7.1",
     "axe-playwright": "2.2.2",
     "babel-loader": "10.1.1",
     "base64-loader": "1.0.0",
@@ -231,7 +231,7 @@
     "tabbable": "6.4.0",
     "tldts": "7.6.0",
     "ts-node": "10.9.2",
-    "utf-8-validate": "6.0.5",
+    "utf-8-validate": "6.1.0",
     "vite-tsconfig-paths": "6.1.1",
     "zone.js": "0.15.1",
     "zxcvbn": "4.4.2"
