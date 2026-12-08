@@ -24,7 +24,7 @@ describe("AutoConfirmPolicy", () => {
     const policy = new AutoConfirmPolicy();
 
     expect(policy.name).toBe("automaticUserConfirmation");
-    expect(policy.description).toBe("autoConfirmDescription");
+    expect(policy.description).toBe("autoConfirmDescriptionVfo1");
     expect(policy.type).toBe(PolicyType.AutomaticUserConfirmation);
     expect(policy.component).toBe(AutoConfirmPolicyEditComponent);
     expect(policy.showDescription).toBe(false);

@@ -220,5 +220,11 @@ jobs:
             libs/components/**/*.scss
             libs/components/**/*.css
             libs/components/tailwind.config*.js
+          # preview.tsx imports these. test-locales forbids changing existing strings, so only a new key with
+          # different text in a higher-precedence catalog changes a story without retesting it.
+          untraced: |
+            apps/web/src/locales/en/messages.json
+            apps/browser/src/_locales/en/messages.json
+            apps/desktop/src/locales/en/messages.json
           # Rather than use an `if` check on the whole publish step, we need to tell Chromatic to skip so that any Chromatic-spawned actions are properly skipped
           skip: ${{ needs.check-run-mode.outputs.mode == 'skip' }}

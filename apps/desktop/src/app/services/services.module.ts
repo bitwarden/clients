@@ -514,7 +514,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       LogService,
       CipherServiceAbstraction,
-      ConfigService,
       Fido2AuthenticatorServiceAbstraction,
       AccountService,
       AuthService,
@@ -571,6 +570,7 @@ const safeProviders: SafeProvider[] = [
       SyncService,
       AccountService,
       RevealedCipherService,
+      ConfigService,
       LogService,
     ],
   }),

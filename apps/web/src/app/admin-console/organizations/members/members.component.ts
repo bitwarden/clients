@@ -52,7 +52,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import {
   BillingConstraintService,
   SeatLimitAction,
@@ -108,8 +107,6 @@ interface BulkMemberFlags {
     ScrollingModule,
     ScrollLayoutDirective,
     SharedOrganizationModule,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
   ],
 })
 export class MembersComponent {

@@ -615,7 +615,7 @@ describe("BulkActionsBarComponent", () => {
       <bit-bulk-action [action]="first" icon="bwi-folder" label="First" />
       @if (showAdditional()) {
         <bit-bulk-additional-action [action]="onExport" icon="bwi-upload" label="Export" />
-        <bit-bulk-additional-action [action]="onShare" label="Share" />
+        <bit-bulk-additional-action [action]="onShare" label="Share" variant="danger" />
       }
     </bit-bulk-actions-bar>
   `,
@@ -745,6 +745,14 @@ describe("BulkActionsBarComponent — additional actions", () => {
     const items = menuItems();
     expect(items[0].querySelector('bit-icon[slot="start"]')).not.toBeNull();
     expect(items[1].querySelector('bit-icon[slot="start"]')).toBeNull();
+  });
+
+  it("applies each additional action's variant to its menu item", () => {
+    trigger()!.click();
+    fixture.detectChanges();
+    const items = menuItems();
+    expect(items[0].classList.contains("tw-text-fg-danger")).toBe(false);
+    expect(items[1].classList.contains("tw-text-fg-danger")).toBe(true);
   });
 
   it("invokes the consumer-provided [action] callback when a menu item is clicked", () => {
