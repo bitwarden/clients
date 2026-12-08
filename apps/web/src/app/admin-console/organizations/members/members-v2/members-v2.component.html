@@ -93,12 +93,10 @@
     } @else {
       <bit-filter-menu
         key="access"
-        [placeholderText]="'collections' | vfo1I18n: 'sharedFolders'"
+        [placeholderText]="'sharedFolders' | i18n"
         multiple
         [disabled]="hasNoAccessOptions()"
-        [disabledTooltip]="
-          'addCollectionsToUseThisFilter' | vfo1I18n: 'addSharedFoldersToUseThisFilter'
-        "
+        [disabledTooltip]="'addSharedFoldersToUseThisFilter' | i18n"
       >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
@@ -267,7 +265,7 @@
 
   <!-- Collections: shown instead of Groups for organizations that don't use groups -->
   <bit-column sortable [sortFn]="sortByCollections" width="minmax(160px, 1fr)">
-    <bit-header-cell>{{ "collections" | vfo1I18n: "sharedFolders" }}</bit-header-cell>
+    <bit-header-cell>{{ "sharedFolders" | i18n }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.collectionNames; let row">
       <bit-chip-group
         size="small"
@@ -358,8 +356,8 @@
               [attr.id]="'members-v2_menu-item_collections-' + row.id"
               (click)="isProcessing() ? null : edit(row, organization, memberTab.Collections)"
             >
-              <bit-icon slot="start" fixedWidth [name]="'bwi-collection-shared' | vfo1Icon" />
-              {{ "collections" | vfo1I18n: "sharedFolders" }}
+              <bit-icon slot="start" fixedWidth name="bwi-shared-folder" />
+              {{ "sharedFolders" | i18n }}
             </button>
             <bit-menu-divider></bit-menu-divider>
             @if (organization.useEvents && row.status === userStatusType.Confirmed) {
