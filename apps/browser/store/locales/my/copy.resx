@@ -121,55 +121,46 @@
     <value>Bitwarden စကားဝှက် မန်နေဂျာ</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>အိမ်တွင်ဖြစ်စေ၊ အလုပ်တွင်ဖြစ်စေ၊ ခရီးသွားနေစဉ်ဖြစ်စေ Bitwarden သည် သင့်စကားဝှက်များ၊ ပါ့စ်ကီးများနှင့် အရေးကြီးသောအချက်အလက်များအားလုံးကို အလွယ်တကူ လုံခြုံစေပါသည်။</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 စသည့် ဆိုက်များက အကောင်းဆုံး စကားဝှက် မန်နေဂျာအဖြစ် အသိအမှတ်ပြုခဲ့သည်!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-သင့်ဒစ်ဂျစ်တယ်ဘဝကို လုံခြုံစေပါ
-အကောင့်တိုင်းအတွက် ထူးခြားပြီး ခိုင်မာသော စကားဝှက်များကို ဖန်တီး၍ သိမ်းဆည်းခြင်းဖြင့် သင့်ဒစ်ဂျစ်တယ်ဘဝကို လုံခြုံစေပြီး ဒေတာချိုးဖောက်မှုများမှ ကာကွယ်ပါ။ သင်သာ ဝင်ရောက်နိုင်သော end-to-end encryption ဖြင့် ကာကွယ်ထားသည့် စကားဝှက် vault တွင် အားလုံးကို ထိန်းသိမ်းပါ။
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-ဒေတာကို နေရာမရွေး၊ အချိန်မရွေး၊ စက်ပစ္စည်းမရွေး ဝင်ရောက်သုံးစွဲပါ
-ကန့်သတ်ချက်မရှိဘဲ စက်ပစ္စည်းများစွာတွင် အကန့်အသတ်မရှိသော စကားဝှက်များကို စီမံခန့်ခွဲခြင်း၊ သိမ်းဆည်းခြင်း၊ လုံခြုံစေခြင်းနှင့် မျှဝေခြင်းတို့ကို လွယ်ကူစွာ ပြုလုပ်နိုင်ပါသည်။
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-အွန်လိုင်းတွင် လုံခြုံရေးအတွက် ကိရိယာများ လူတိုင်း ရရှိသင့်သည်
-Bitwarden ကို ကြော်ငြာမပါဘဲ၊ ဒေတာမရောင်းဘဲ အခမဲ့ အသုံးပြုနိုင်ပါသည်။ လူတိုင်း အွန်လိုင်းတွင် လုံခြုံစွာ နေထိုင်နိုင်သင့်ကြောင်း Bitwarden က ယုံကြည်သည်။ Premium အစီအစဉ်များက အဆင့်မြင့် အင်္ဂါရပ်များကို ရရှိစေပါသည်။
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-Bitwarden ဖြင့် သင့်အဖွဲ့များကို စွမ်းဆောင်ရည်မြှင့်ပါ
-Teams နှင့် Enterprise အစီအစဉ်များတွင် ပရောဖက်ရှင်နယ် လုပ်ငန်းသုံး အင်္ဂါရပ်များ ပါဝင်သည်။ ဥပမာများအနေဖြင့် SSO ပေါင်းစပ်မှု၊ self-hosting၊ directory ပေါင်းစပ်မှုနှင့် SCIM provisioning၊ ကမ္ဘာတစ်ဝန်း မူဝါဒများ၊ API ဝင်ရောက်ခွင့်၊ event logs စသည်တို့ ပါဝင်သည်။
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-သင့်ဝန်ထမ်းများကို လုံခြုံစေရန်နှင့် လုပ်ဖော်ကိုင်ဖက်များနှင့် လျှို့ဝှက်အချက်အလက်များ မျှဝေရန် Bitwarden ကို အသုံးပြုပါ။
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Bitwarden ကို ရွေးချယ်ရန် အကြောင်းပြချက်များစွာ:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-ကမ္ဘာ့အဆင့် Encryption
-စကားဝှက်များကို ခေတ်မီ end-to-end encryption (AES-256 bit၊ salted hashing နှင့် PBKDF2 SHA-256) ဖြင့် ကာကွယ်ထားသဖြင့် သင့်ဒေတာသည် လုံခြုံပြီး ကိုယ်ပိုင်ဖြစ်နေပါသည်။
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-တတိယပါတီ စစ်ဆေးမှုများ
-Bitwarden သည် နာမည်ကျော် လုံခြုံရေးကုမ္ပဏီများနှင့် အပြည့်အစုံ တတိယပါတီ လုံခြုံရေးစစ်ဆေးမှုများကို ပုံမှန် ပြုလုပ်သည်။ ဤနှစ်စဉ် စစ်ဆေးမှုများတွင် source code သုံးသပ်မှုများနှင့် Bitwarden IP များ၊ ဆာဗာများ၊ web application များပေါ်တွင် penetration testing တို့ ပါဝင်သည်။
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-အဆင့်မြင့် 2FA
-third-party authenticator၊ အီးမေးလ်ပို့ code များ သို့မဟုတ် hardware security key သို့မဟုတ် passkey ကဲ့သို့သော FIDO2 WebAuthn အထောက်အထားများဖြင့် သင့်အကောင့်ဝင်ခြင်းကို လုံခြုံစေပါ။
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-end-to-end encryption လုံခြုံရေးကို ထိန်းသိမ်းထားပြီး ထိတွေ့မှုကို လျှော့ချကာ ဒေတာများကို တိုက်ရိုက် အခြားသူများထံ ပို့ဆောင်ပါ။
-
-ပါဝင်ပြီးသား Generator
-သင်သွားရောက်လေ့ရှိသော ဝက်ဘ်ဆိုက်တိုင်းအတွက် ရှည်လျားပြီး ရှုပ်ထွေးကာ ကွဲပြားသော စကားဝှက်များနှင့် ထူးခြားသော အသုံးပြုသူအမည်များ ဖန်တီးပါ။ ပိုမိုကိုယ်ပိုင်ရေးအတွက် email alias ပေးသည့် providers များနှင့် ပေါင်းစပ်ပါ။
-
-ကမ္ဘာ့ဘာသာပြန်ဆိုမှုများ
-Bitwarden ဘာသာပြန်ဆိုမှုများသည် ဘာသာစကား 60 ကျော်ဖြင့် ရရှိနိုင်ပြီး Crowdin မှတဆင့် ကမ္ဘာ့အသိုက်အဝန်းက ဘာသာပြန်ဆိုထားသည်။
-
-Platform မျိုးစုံ Application များ
-ဘရောက်ဇာ၊ မိုဘိုင်းစက်၊ desktop OS စသည်ဖြင့် မည်သည့်စက်မဆိုမှ သင့် Bitwarden Vault အတွင်းရှိ လျှို့ဝှက်ဒေတာများကို လုံခြုံစွာ သိမ်းဆည်းပြီး မျှဝေနိုင်သည်။
-
-Bitwarden သည် စကားဝှက်များထက် ပိုမိုလုံခြုံစေသည်
-Bitwarden မှ end-to-end encryption ဖြင့် အထောက်အထား စီမံခန့်ခွဲမှု ဖြေရှင်းနည်းများသည် developer secrets နှင့် passkey အတွေ့အကြုံများအပါအဝင် အားလုံးကို လုံခြုံစေရန် အဖွဲ့အစည်းများကို စွမ်းဆောင်ရည် ပေးသည်။ Bitwarden Secrets Manager နှင့် Bitwarden Passwordless.dev အကြောင်း ပိုမိုသိရှိရန် Bitwarden.com ကို သွားရောက်ကြည့်ရှုပါ!
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>အိမ်တွင်ဖြစ်စေ၊ အလုပ်တွင်ဖြစ်စေ၊ ခရီးသွားနေစဉ်ဖြစ်စေ Bitwarden သည် သင့်စကားဝှက်များ၊ ပါ့စ်ကီးများနှင့် အရေးကြီးသောအချက်အလက်များအားလုံးကို အလွယ်တကူ လုံခြုံစေပါသည်။</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>စက်ပစ္စည်းများစွာမှ သင့်သေတ္တာကို စင့်ခ်လုပ်ပြီး အသုံးပြုပါ</value>

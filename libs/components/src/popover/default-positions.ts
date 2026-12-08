@@ -36,7 +36,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "start",
     overlayY: "top",
-    panelClass: ["bit-popover-right", "bit-popover-right-start"],
+    panelClass: "bit-popover-right",
   },
   {
     id: "right-center",
@@ -45,7 +45,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "start",
     overlayY: "center",
-    panelClass: ["bit-popover-right", "bit-popover-right-center"],
+    panelClass: "bit-popover-right",
   },
   {
     id: "right-end",
@@ -55,7 +55,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "start",
     overlayY: "bottom",
-    panelClass: ["bit-popover-right", "bit-popover-right-end"],
+    panelClass: "bit-popover-right",
   },
   // ... to left of trigger
   {
@@ -66,7 +66,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "end",
     overlayY: "top",
-    panelClass: ["bit-popover-left", "bit-popover-left-start"],
+    panelClass: "bit-popover-left",
   },
   {
     id: "left-center",
@@ -75,7 +75,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "end",
     overlayY: "center",
-    panelClass: ["bit-popover-left", "bit-popover-left-center"],
+    panelClass: "bit-popover-left",
   },
   {
     id: "left-end",
@@ -85,7 +85,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "center",
     overlayX: "end",
     overlayY: "bottom",
-    panelClass: ["bit-popover-left", "bit-popover-left-end"],
+    panelClass: "bit-popover-left",
   },
   // ... below trigger
   {
@@ -95,7 +95,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "bottom",
     overlayX: "center",
     overlayY: "top",
-    panelClass: ["bit-popover-below", "bit-popover-below-center"],
+    panelClass: "bit-popover-below",
   },
   {
     id: "below-start",
@@ -105,7 +105,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "bottom",
     overlayX: "start",
     overlayY: "top",
-    panelClass: ["bit-popover-below", "bit-popover-below-start"],
+    panelClass: "bit-popover-below",
   },
   {
     id: "below-end",
@@ -115,7 +115,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "bottom",
     overlayX: "end",
     overlayY: "top",
-    panelClass: ["bit-popover-below", "bit-popover-below-end"],
+    panelClass: "bit-popover-below",
   },
   // ... above trigger
   {
@@ -125,7 +125,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "top",
     overlayX: "center",
     overlayY: "bottom",
-    panelClass: ["bit-popover-above", "bit-popover-above-center"],
+    panelClass: "bit-popover-above",
   },
   {
     id: "above-start",
@@ -135,7 +135,7 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "top",
     overlayX: "start",
     overlayY: "bottom",
-    panelClass: ["bit-popover-above", "bit-popover-above-start"],
+    panelClass: "bit-popover-above",
   },
   {
     id: "above-end",
@@ -145,6 +145,6 @@ export const defaultPositions: DefaultPosition[] = [
     originY: "top",
     overlayX: "end",
     overlayY: "bottom",
-    panelClass: ["bit-popover-above", "bit-popover-above-end"],
+    panelClass: "bit-popover-above",
   },
 ];

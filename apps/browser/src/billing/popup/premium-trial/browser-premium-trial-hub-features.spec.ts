@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { UserId } from "@bitwarden/common/types/guid";
@@ -9,21 +10,31 @@ import {
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
   const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
   let available$: BehaviorSubject<PremiumTrialFeature[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
+  let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let sut: BrowserPremiumTrialHubFeatures;
+
+  const nothingTried: PremiumTrialProgress = {
+    health: false,
+    shareViaLink: false,
+    sendFiles: false,
+    fileAttachments: false,
+    archive: false,
+  };
 
   beforeEach(() => {
     available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
-    progress$ = new BehaviorSubject<PremiumTrialProgress>({
-      health: false,
-      shareViaLink: false,
-      sendFiles: false,
-    });
+    progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
+    premiumTrialTourService = mock<PremiumTrialTourService>();
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
@@ -31,6 +42,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
           provide: PremiumTrialProgressService,
           useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
         },
+        { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -66,13 +78,15 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   });
 
   it("marks each feature completed from the user's progress", async () => {
-    progress$.next({ health: true, shareViaLink: false, sendFiles: true });
+    progress$.next({ ...nothingTried, health: true, sendFiles: true });
 
     expect((await topFeatures()).map((f) => f.completed)).toEqual([true, false, true]);
   });
 
+  const exploreMore = () => firstValueFrom(sut.exploreMoreFeatures$(userId));
+
   it("offers the rest of premium to explore, in the designed order", async () => {
-    const explore = await firstValueFrom(sut.exploreMoreFeatures$());
+    const explore = await exploreMore();
 
     expect(explore.map((f) => f.titleKey)).toEqual([
       "premiumTrialFileAttachments",
@@ -81,10 +95,11 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       "premiumTrialEmergencyAccess",
       "premiumTrialPrioritySupport",
     ]);
-    // The two that can be tried in the extension lead somewhere; the rest link to help.
+    // The two that can be tried in the extension lead to the vault, where each is reached from an
+    // item's menu; the rest link to help.
     expect(explore.map((f) => f.route)).toEqual([
       ["/tabs/vault"],
-      ["/archive"],
+      ["/tabs/vault"],
       undefined,
       undefined,
       undefined,
@@ -92,5 +107,30 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     expect(
       explore.slice(2).every((f) => f.learnMoreUrl?.startsWith("https://bitwarden.com/")),
     ).toBe(true);
+  });
+
+  it.each([
+    ["file attachments", 0, PremiumTrialExploreCoachMark.FileAttachments],
+    ["archive", 1, PremiumTrialExploreCoachMark.Archive],
+  ])("asks for the %s coach mark when the feature is selected", async (_, index, coachMark) => {
+    const feature = (await exploreMore())[index];
+
+    await feature.beforeOpen?.();
+
+    expect(premiumTrialTourService.request).toHaveBeenCalledWith(coachMark);
+  });
+
+  it("marks file attachments and archive completed from the user's progress", async () => {
+    expect((await exploreMore()).map((f) => f.completed)).toEqual([
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+
+    progress$.next({ ...nothingTried, archive: true });
+
+    expect((await exploreMore()).slice(0, 2).map((f) => f.completed)).toEqual([false, true]);
   });
 });
