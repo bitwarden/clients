@@ -20,7 +20,8 @@ The connector supports two parameter protocols selected by the `v` query param
 - **V1:** base64-encoded `data` + individual query params (`data`, `parent`, `btnText`,
   `btnAwaitingInteractionText`, `v=1`). Used by iframe and fallback flows.
 - **V2:** JSON-encoded `data` object containing `{ data, headerText, btnText, btnReturnText,
-mobile? }`, plus `deeplinkScheme` query param. Used by mobile flows.
+mobile? }`, plus `deeplinkScheme` query param and an optional `tab=authtab` query param. Used by
+  mobile flows.
 
 Core interaction: `parseWebauthnJson()` converts the base64url challenge and allowCredentials IDs to
 `Uint8Array`. On non-Safari browsers, `navigator.credentials.get({ publicKey })` is called
@@ -30,7 +31,7 @@ authenticatorData, clientDataJSON, signature) to JSON with base64url encoding.
 
 ### Mobile App Callback
 
-1. Mobile app opens auth web view to `webauthn-mobile-connector.html` (or `webauthn-connector.html`), passing `deeplinkScheme` and V2 `data` query params
+1. Mobile app opens auth web view to `webauthn-mobile-connector.html` (or `webauthn-connector.html`), passing `deeplinkScheme` and V2 `data` query params, plus `tab=authtab` when it opens the page in an Auth Tab
 2. Connector parses V2 parameters: JSON-decodes the base64 `data` param to extract the webauthn challenge object, header text, and button labels (`webauthn.ts`)
 3. Connector displays "read security key" button
 4. User interacts with security key
@@ -38,10 +39,10 @@ authenticatorData, clientDataJSON, signature) to JSON with base64url encoding.
 6. Connector builds callback URI via `buildMobileDeeplinkUriFromParam("webauthn")` (`common.ts`): `deeplinkScheme=https` → `https://bitwarden.com/webauthn-callback` (host varies by region: `.eu`, `.pw`); otherwise → `bitwarden://webauthn-callback`
 7. Renders an enabled "Return" button that navigates to `callbackUri + "?data=" + encodedData`, and redirects automatically via `document.location.replace(...)` unless that redirect is expected to be ignored (`canAutoReturnToApp()`, `webauthn.ts`):
    - **Custom-scheme callback** (`bitwarden://`): always redirects automatically.
-   - **`https` callback** (App Link): redirects automatically only while the page still has transient user activation (`navigator.userActivation.isActive`), or when the browser doesn't expose `navigator.userActivation`. Some browsers (e.g. Firefox for Android) only open an App Link for a user-initiated navigation, and the user activation from the button click expires a few seconds later (for example, during a slow PIN entry or key touch). In that case the connector skips the redirect and the user clicks "Return", which supplies fresh user activation (PM-45758).
+   - **`https` callback** (App Link): redirects automatically when the app opened the connector in an Auth Tab and says so with `tab=authtab` (the exact value; the browser matches the redirect itself there, so no user activation is needed). Otherwise it redirects automatically only while the page still has transient user activation (`navigator.userActivation.isActive`), or when the browser doesn't expose `navigator.userActivation`. Some browsers (e.g. Firefox for Android) only open an App Link for a user-initiated navigation, and the user activation from the button click expires a few seconds later (for example, during a slow PIN entry or key touch). In that case the connector skips the redirect and the user clicks "Return", which supplies fresh user activation.
 8. Mobile OS intercepts the URL and returns control to the app
 9. Mobile app receives the WebAuthn assertion data
-10. **Error path:** redirects to `callbackUri + "?error=" + encodedMessage` instead, using the same automatic-redirect vs. "Return" button rule as step 7 (`webauthn.ts`)
+10. **Error path:** redirects to `callbackUri + "?error=" + encodedMessage` instead, using the same automatic-redirect vs. "Return" button rule as step 7, including the `tab=authtab` opt-in (`webauthn.ts`)
 
 ### Web Vault / Iframe Callback
 
