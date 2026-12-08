@@ -1166,6 +1166,40 @@ describe("MemberAccessReportService", () => {
       expect(result[0].collectionPermission).toBeTruthy();
     });
 
+    it("should count every cipher in a collection for each member of a group with access", async () => {
+      const groupId = "group-1";
+      const collectionId = "collection-1";
+      mockCollectionAdminService.collectionAdminViews$.mockReturnValue(
+        of([
+          createMockCollection(
+            collectionId,
+            "Shared Collection",
+            [],
+            [{ id: groupId, readOnly: false, hidePasswords: false, manage: false }],
+          ),
+        ] as CollectionAdminView[]),
+      );
+      mockOrganizationUserApiService.getAllUsers.mockResolvedValue({
+        data: [
+          createMockOrganizationUser("user-1", "user1@test.com", "User One", { groups: [groupId] }),
+          createMockOrganizationUser("user-2", "user2@test.com", "User Two", { groups: [groupId] }),
+        ],
+      } as ListResponse<OrganizationUserUserDetailsResponse>);
+      mockGroupApiService.getAll.mockResolvedValue([createMockGroup(groupId, "Engineering Team")]);
+      mockCipherService.getAllFromApiForOrganization.mockResolvedValue([
+        createMockCipher("cipher-1", [collectionId]),
+        createMockCipher("cipher-2", [collectionId]),
+        createMockCipher("cipher-3", [collectionId]),
+      ] as CipherView[]);
+
+      const result =
+        await memberAccessReportService.generateUserReportExportItemsV2(mockOrganizationId);
+
+      expect(result.map((item) => item.email).sort()).toEqual(["user1@test.com", "user2@test.com"]);
+      expect(result.every((item) => item.group === "Engineering Team")).toBe(true);
+      expect(result.every((item) => item.totalItems === "3")).toBe(true);
+    });
+
     it("should handle multiple users with overlapping collection access", async () => {
       const userId1 = "user-1";
       const userId2 = "user-2";
