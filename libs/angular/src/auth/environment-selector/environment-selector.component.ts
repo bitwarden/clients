@@ -21,6 +21,7 @@ import {
   LinkModule,
   MenuModule,
   ToastService,
+  TooltipDirective,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -45,7 +46,7 @@ export type EnvironmentSelectorSource = "global" | "activeAccount";
   selector: "environment-selector",
   templateUrl: "environment-selector.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, IconModule, LinkModule, MenuModule, TypographyModule],
+  imports: [I18nPipe, IconModule, LinkModule, MenuModule, TypographyModule, TooltipDirective],
   host: {
     "[class]": "hostClasses()",
   },
@@ -73,6 +74,12 @@ export class EnvironmentSelectorComponent {
   readonly isReadOnly = input(false, { transform: booleanAttribute });
 
   readonly environmentSource = input<EnvironmentSelectorSource>("global");
+
+  /**
+   * Explains why the read-only environment can't be changed. Shown as a tooltip on hover and
+   * keyboard focus. Only applies to a read-only selector.
+   */
+  readonly readOnlyTooltip = input<string>();
 
   /** The `id` for the environment button, for QA automation. */
   readonly triggerId = input<string>();
