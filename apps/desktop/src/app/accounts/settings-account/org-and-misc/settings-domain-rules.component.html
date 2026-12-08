@@ -40,6 +40,11 @@
             {{ "customEqDomains" | i18n }}
           </div>
           <p class="tw-mb-4 tw-text-sm tw-text-fg-body-subtle">{{ "domainRulesDesc" | i18n }}</p>
+          @if (customDomains.length > 0) {
+            <p class="tw-mb-4 tw-text-xs tw-text-fg-body-subtle">
+              {{ "newCustomDomainDesc" | i18n }}
+            </p>
+          }
           @for (control of customDomains.controls; track control; let i = $index) {
             <div
               class="tw-mb-4 tw-flex tw-items-start tw-gap-2"
@@ -76,9 +81,6 @@
           >
             {{ "addCustomDomain" | i18n }}
           </button>
-          <p class="tw-mb-0 tw-mt-2 tw-text-xs tw-text-fg-body-subtle">
-            {{ "newCustomDomainDesc" | i18n }}
-          </p>
         </div>
 
         @if (globalDomains().length > 0) {

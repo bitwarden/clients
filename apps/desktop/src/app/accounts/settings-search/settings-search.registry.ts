@@ -18,7 +18,7 @@ export interface SettingsSearchPageInfo {
 
 export const SETTINGS_SEARCH_PAGES: Readonly<Record<SettingsSearchPage, SettingsSearchPageInfo>> = {
   account: { labelKey: "account", scopeLabelKey: "settingsNavAccount" },
-  premium: { labelKey: "premium", scopeLabelKey: "settingsNavAccount" },
+  premium: { labelKey: "settingsNavPlanVfo1", scopeLabelKey: "settingsNavAccount" },
   security: { labelKey: "security", scopeLabelKey: "settingsNavAccount" },
   emergencyAccess: { labelKey: "emergencyAccess", scopeLabelKey: "settingsNavAccount" },
   vault: { labelKey: "vault", scopeLabelKey: "settingsNavAccount" },
@@ -138,13 +138,13 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
   },
   premiumStatus: {
     page: "premium",
-    labelKey: "premiumMembership",
+    labelKey: "premium",
     keywords: ["settingsSearchKeywordsPremiumVfo1"],
   },
   licenseFile: {
     page: "premium",
     labelKey: "licenseFile",
-    keywords: ["premiumLicenseHeaderVfo1", "updateLicense", "uploadLicense"],
+    keywords: ["premium", "premiumLicenseHeaderVfo1", "updateLicense", "uploadLicense"],
   },
   changePassword: {
     page: "security",
@@ -160,7 +160,7 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
     page: "security",
     labelKey: "fingerprintPhrase",
     descriptionKey: "fingerprintPhraseDescVfo1",
-    keywords: ["signInAndSecurityVfo1", "viewFingerprintPhraseVfo1"],
+    keywords: ["signInAndSecurityVfo1"],
   },
   newDeviceLoginProtection: {
     page: "security",

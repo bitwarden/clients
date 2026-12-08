@@ -23,6 +23,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { isVerificationFilled } from "../verification-filled";
+
 /**
  * Rotates the account security stamp after user verification, which signs the account out on
  * every device. Desktop port of the web DeauthorizeSessionsComponent.
@@ -56,6 +58,7 @@ export class DeauthorizeSessionsDialogComponent {
   private readonly i18nService = inject(I18nService);
 
   protected readonly invalidSecret = signal(false);
+  protected readonly isVerificationFilled = isVerificationFilled;
 
   protected readonly form = new FormGroup({
     verification: new FormControl<Verification | null>(null),

@@ -206,7 +206,7 @@ export class SettingsProfileDetailsComponent implements OnInit {
     if (profile == null) {
       return;
     }
-    ChangeAvatarDialogComponent.open(this.dialogService, { data: { profile } });
+    ChangeAvatarDialogComponent.open(this.dialogService, { data: { profile, simplified: true } });
   }
 
   /**

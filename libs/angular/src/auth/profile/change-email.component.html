@@ -7,7 +7,9 @@
 
   <div class="@3xl:tw-w-1/2 tw-pr-2" formGroupName="userVerificationAndNewEmail">
     <bit-form-field>
-      <bit-label>{{ "masterPass" | i18n }}</bit-label>
+      <bit-label>{{
+        (showCurrentEmail() ? "confirmMasterPassword" : "masterPass") | i18n
+      }}</bit-label>
       <input
         id="change-email_input_masterPassword"
         bitInput
@@ -22,6 +24,19 @@
         bitPasswordInputToggle
       ></button>
     </bit-form-field>
+    @if (showCurrentEmail()) {
+      <hr />
+      <bit-form-field>
+        <bit-label>{{ "currentEmail" | i18n }}</bit-label>
+        <input
+          id="change-email_input_currentEmail"
+          bitInput
+          type="email"
+          readonly
+          [value]="currentEmail()"
+        />
+      </bit-form-field>
+    }
     <bit-form-field>
       <bit-label>{{ "newEmail" | i18n }}</bit-label>
       <input

@@ -22,6 +22,7 @@
       <bit-label>
         {{ "userAccess" | i18n }}
         <a
+          *ngIf="!params.simplified"
           target="_blank"
           rel="noreferrer"
           bitLink
@@ -45,16 +46,26 @@
     </bit-radio-group>
 
     <bit-form-field class="tw-w-1/2 tw-relative tw-px-2.5">
-      <bit-label>{{ "waitTime" | i18n }}</bit-label>
+      <bit-label>
+        {{ "waitTime" | i18n }}
+        <bit-icon
+          *ngIf="params.simplified"
+          name="bwi-question-circle"
+          class="tw-ml-1"
+          tabindex="0"
+          [bitTooltip]="'waitTimeDesc' | i18n"
+          [addTooltipToDescribedby]="true"
+        ></bit-icon>
+      </bit-label>
       <bit-select formControlName="waitTime">
         <bit-option *ngFor="let o of waitTimes" [value]="o.value" [label]="o.name"></bit-option>
       </bit-select>
-      <bit-hint class="tw-text-sm">{{ "waitTimeDesc" | i18n }}</bit-hint>
+      <bit-hint *ngIf="!params.simplified" class="tw-text-sm">{{ "waitTimeDesc" | i18n }}</bit-hint>
     </bit-form-field>
   </ng-container>
   <ng-container bitDialogFooter>
     <button type="submit" buttonType="primary" bitButton bitFormButton [disabled]="readOnly">
-      {{ "save" | i18n }}
+      {{ (params.simplified && !editMode ? "add" : "save") | i18n }}
     </button>
     <button bitButton bitFormButton buttonType="secondary" type="button" bitDialogClose>
       {{ "cancel" | i18n }}

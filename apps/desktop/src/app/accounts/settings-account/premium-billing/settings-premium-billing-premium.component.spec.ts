@@ -52,12 +52,12 @@ describe("SettingsPremiumBillingPremiumComponent", () => {
   const query = (selector: string) => fixture.debugElement.query(By.css(selector));
   const text = (selector: string) => query(selector)?.nativeElement.textContent.trim();
 
-  it("renders the group header and status row with labelled group", async () => {
+  it("renders the status row in a labelled group without a repeated section header", async () => {
     await setup({});
 
     const group = query("[role=group]");
-    expect(group.attributes["aria-labelledby"]).toBe("settings-premium-billing-premium-header");
-    expect(query("#settings-premium-billing-premium-header")).toBeTruthy();
+    expect(group.attributes["aria-label"]).toBe("settingsNavPlanVfo1");
+    expect(query("#settings-premium-billing-premium-header")).toBeNull();
     expect(query("#settings-row-premiumStatus")).toBeTruthy();
     expect(fixture.componentInstance.available()).toBe(true);
   });
@@ -103,7 +103,7 @@ describe("SettingsPremiumBillingPremiumComponent", () => {
     expect(harness.service.getSubscription).not.toHaveBeenCalled();
   });
 
-  it("shows the renewal date for personal premium", async () => {
+  it("shows the next charge amount and date for personal premium", async () => {
     await setup({ personal: true });
     harness.service.getSubscription.mockResolvedValue(
       subscriptionResponse({
@@ -117,7 +117,7 @@ describe("SettingsPremiumBillingPremiumComponent", () => {
     fixture.detectChanges();
 
     expect(text("[data-testid=premium-status-detail]")).toMatch(
-      /^premiumRenewsOnVfo1 Jan 1[45], 2027$/,
+      /^premiumNextChargeVfo1 \$10\.00 January 1[45], 2027$/,
     );
   });
 

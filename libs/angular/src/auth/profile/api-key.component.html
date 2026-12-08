@@ -2,7 +2,11 @@
   <span bitDialogTitle>{{ data.apiKeyTitle | i18n }}</span>
   <div bitDialogContent>
     <p bitTypography="body1">{{ data.apiKeyDescription | i18n }}</p>
-    <app-user-verification-form-input formControlName="masterPassword" *ngIf="!clientSecret">
+    <app-user-verification-form-input
+      formControlName="masterPassword"
+      [confirmMasterPassword]="!!data.simplified"
+      *ngIf="!clientSecret"
+    >
     </app-user-verification-form-input>
     <bit-callout type="warning" *ngIf="clientSecret">{{ data.apiKeyWarning | i18n }}</bit-callout>
     <bit-callout
@@ -37,11 +41,12 @@
       *ngIf="!clientSecret"
       bitButton
       bitFormButton
+      [disabled]="data.simplified && verificationMissing"
     >
-      <span>{{ (data.isRotation ? "rotateApiKey" : "viewApiKey") | i18n }}</span>
+      <span>{{ apiKeySubmitLabel | i18n }}</span>
     </button>
     <button id="api-key_button_close" type="button" bitButton bitFormButton bitDialogClose>
-      {{ "close" | i18n }}
+      {{ (data.simplified && !clientSecret ? "cancel" : "close") | i18n }}
     </button>
   </ng-container>
 </form>

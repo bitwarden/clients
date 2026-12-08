@@ -929,7 +929,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private async deleteAccount() {
-    await this.accountDeletionDialogService.openDeleteAccountFlow();
+    await this.accountDeletionDialogService.openDeleteAccountFlow({ simplified: true });
   }
 
   private async processPendingAuthRequests() {

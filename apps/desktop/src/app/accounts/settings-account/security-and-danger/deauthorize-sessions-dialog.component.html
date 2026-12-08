@@ -7,10 +7,13 @@
 >
   <ng-container bitDialogContent>
     <p bitTypography="body1">{{ "deauthorizeSessionsDesc" | i18n }}</p>
-    <bit-callout type="warning">{{ "deauthorizeSessionsWarning" | i18n }}</bit-callout>
+    <bit-callout type="warning" [title]="null">{{
+      "deauthorizeSessionsWarning" | i18n
+    }}</bit-callout>
     <app-user-verification-form-input
       formControlName="verification"
       name="verification"
+      [confirmMasterPassword]="true"
       [(invalidSecret)]="invalidSecret"
     />
   </ng-container>
@@ -21,6 +24,7 @@
       bitButton
       bitFormButton
       buttonType="danger"
+      [disabled]="!isVerificationFilled(form.value.verification)"
     >
       {{ "deauthorizeSessions" | i18n }}
     </button>
@@ -32,7 +36,7 @@
       buttonType="secondary"
       bitDialogClose
     >
-      {{ "close" | i18n }}
+      {{ "cancel" | i18n }}
     </button>
   </ng-container>
 </form>

@@ -2,7 +2,7 @@
 // @ts-strict-ignore
 import { animate, style, transition, trigger } from "@angular/animations";
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, input, OnDestroy, OnInit, Output } from "@angular/core";
 import {
   ControlValueAccessor,
   FormControl,
@@ -76,6 +76,9 @@ export class UserVerificationFormInputComponent implements ControlValueAccessor,
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() verificationType: "server" | "client" = "server"; // server represents original behavior
+  /** Labels the master password field "Confirm master password" and drops its hint text. */
+  readonly confirmMasterPassword = input(false);
+
   private _invalidSecret = false;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals

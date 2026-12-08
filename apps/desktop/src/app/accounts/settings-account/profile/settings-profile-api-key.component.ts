@@ -67,6 +67,7 @@ export class SettingsProfileApiKeyComponent {
         scope: "api",
         grantType: "client_credentials",
         apiKeyWarning: "userApiKeyWarning",
+        simplified: true,
         ...options,
       },
     });

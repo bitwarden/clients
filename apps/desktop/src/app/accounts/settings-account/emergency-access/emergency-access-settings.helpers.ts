@@ -67,6 +67,10 @@ export function granteeStatusBadge(
 }
 
 /** i18n key for the access level of an emergency access relationship. */
-export function accessLevelKey(type: EmergencyAccessType): "view" | "takeover" {
-  return type === EmergencyAccessType.Takeover ? "takeover" : "view";
+export function accessLevelKey(
+  type: EmergencyAccessType,
+): "emergencyAccessViewAccessVfo1" | "emergencyAccessTakeoverAccessVfo1" {
+  return type === EmergencyAccessType.Takeover
+    ? "emergencyAccessTakeoverAccessVfo1"
+    : "emergencyAccessViewAccessVfo1";
 }

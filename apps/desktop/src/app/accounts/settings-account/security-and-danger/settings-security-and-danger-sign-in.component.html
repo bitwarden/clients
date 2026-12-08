@@ -57,49 +57,51 @@
         </button>
       </div>
     }
-    <div
-      id="settings-row-fingerprintPhrase"
-      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
-    >
-      <div class="tw-min-w-0 tw-flex-1">
-        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
-          {{ "fingerprintPhrase" | i18n }}
-        </div>
-        <div class="tw-text-sm tw-text-fg-body-subtle">
-          {{ "fingerprintPhraseDescVfo1" | i18n }}
-        </div>
+    <div id="settings-row-fingerprintPhrase" class="tw-p-4">
+      <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+        {{ "fingerprintPhrase" | i18n }}
       </div>
-      <button
-        type="button"
-        id="settings-sign-in-security_button_fingerprint-phrase"
-        bitButton
-        buttonType="secondary"
-        size="small"
-        (click)="openFingerprintPhrase()"
-      >
-        {{ "viewFingerprintPhraseVfo1" | i18n }}
-      </button>
+      <div class="tw-text-sm tw-text-fg-body-subtle">
+        {{ "fingerprintPhraseDescVfo1" | i18n }}
+        <a
+          bitLink
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="fingerprintHelpUrl"
+          id="settings-sign-in-security_link_fingerprint-phrase-help"
+        >
+          {{ "learnMore" | i18n }}
+        </a>
+      </div>
+      @if (fingerprintPhrase(); as phrase) {
+        <div
+          class="tw-mt-2 tw-font-mono tw-text-sm tw-text-fg-heading"
+          data-testid="settings-fingerprint-phrase"
+        >
+          {{ phrase.join("-") }}
+        </div>
+      }
     </div>
     <div
       id="settings-row-newDeviceLoginProtection"
       class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
     >
       <div class="tw-min-w-0 tw-flex-1">
-        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
-          {{ "newDeviceLoginProtectionTitleVfo1" | i18n }}
+        <div class="tw-flex tw-items-center tw-gap-2">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "newDeviceLoginProtectionTitleVfo1" | i18n }}
+          </div>
+          <bit-badge
+            [variant]="verifyNewDeviceLogin() ? 'success' : 'subtle'"
+            data-testid="settings-new-device-login-protection-state"
+          >
+            {{ (verifyNewDeviceLogin() ? "turnedOn" : "turnedOff") | i18n }}
+          </bit-badge>
         </div>
         <div class="tw-text-sm tw-text-fg-body-subtle">
           {{ "newDeviceLoginProtectionDescVfo1" | i18n }}
         </div>
       </div>
-      <span
-        class="tw-text-sm tw-font-semibold"
-        [class.tw-text-fg-brand]="verifyNewDeviceLogin()"
-        [class.tw-text-fg-body-subtle]="!verifyNewDeviceLogin()"
-        data-testid="settings-new-device-login-protection-state"
-      >
-        {{ (verifyNewDeviceLogin() ? "turnedOn" : "turnedOff") | i18n }}
-      </span>
       <button
         type="button"
         id="settings-sign-in-security_button_new-device-login-protection"
@@ -108,12 +110,7 @@
         size="small"
         (click)="openNewDeviceLoginProtection()"
       >
-        {{
-          (verifyNewDeviceLogin()
-            ? "turnOffNewDeviceLoginProtection"
-            : "turnOnNewDeviceLoginProtection"
-          ) | i18n
-        }}
+        {{ (verifyNewDeviceLogin() ? "disable" : "turnOnNewDeviceLoginProtection") | i18n }}
       </button>
     </div>
   </bit-card-segmented>

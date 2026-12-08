@@ -206,7 +206,7 @@ type SettingsPage =
 export class SettingsComponent implements OnInit {
   protected readonly accountPages = [
     { id: "account", labelKey: "account", icon: "bwi-user" },
-    { id: "premium", labelKey: "premium", icon: "bwi-premium" },
+    { id: "premium", labelKey: "settingsNavPlanVfo1", icon: "bwi-premium" },
     { id: "security", labelKey: "security", icon: "bwi-lock" },
     { id: "emergencyAccess", labelKey: "emergencyAccess", icon: "bwi-users" },
     { id: "vault", labelKey: "vault", icon: "bwi-vault" },

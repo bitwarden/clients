@@ -33,6 +33,8 @@ export type ApiKeyDialogData = {
   apiKeyTitle: string;
   apiKeyWarning: string;
   apiKeyDescription: string;
+  /** Shortens the buttons to View or Rotate and Cancel, and trims the master password prompt. */
+  simplified?: boolean;
 };
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -62,6 +64,18 @@ export class ApiKeyComponent {
     private formBuilder: FormBuilder,
     private userVerificationService: UserVerificationService,
   ) {}
+
+  protected get verificationMissing(): boolean {
+    const verification = this.formGroup.value.masterPassword;
+    return verification == null || !("secret" in verification) || !verification.secret;
+  }
+
+  protected get apiKeySubmitLabel(): string {
+    if (this.data.simplified) {
+      return this.data.isRotation ? "rotate" : "view";
+    }
+    return this.data.isRotation ? "rotateApiKey" : "viewApiKey";
+  }
 
   submit = async () => {
     if (this.formGroup.invalid) {

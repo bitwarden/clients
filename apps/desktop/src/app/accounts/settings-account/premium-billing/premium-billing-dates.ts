@@ -7,7 +7,7 @@ export const PremiumDateKind = Object.freeze({
 } as const);
 export type PremiumDateKind = (typeof PremiumDateKind)[keyof typeof PremiumDateKind];
 
-export type PremiumDate = { kind: PremiumDateKind; date: string };
+export type PremiumDate = { kind: PremiumDateKind; date: string; amount?: number };
 
 /** i18n key for each kind of date line, with the date as the single placeholder. */
 export const premiumDateKeys: Readonly<Record<PremiumDateKind, string>> = Object.freeze({
@@ -57,7 +57,11 @@ export function premiumDate(
     return { kind: PremiumDateKind.Ends, date: subscription.periodEndDate };
   }
   if (response.upcomingInvoice?.date) {
-    return { kind: PremiumDateKind.Renews, date: response.upcomingInvoice.date };
+    return {
+      kind: PremiumDateKind.Renews,
+      date: response.upcomingInvoice.date,
+      amount: response.upcomingInvoice.amount,
+    };
   }
   return response.expiration ? { kind: PremiumDateKind.Expires, date: response.expiration } : null;
 }

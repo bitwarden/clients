@@ -170,6 +170,7 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
         name: contact == null ? null : this.userNamePipe.transform(contact),
         emergencyAccessId: contact?.id ?? null,
         readOnly: !this.canAccessPremium(),
+        simplified: true,
       },
     });
 

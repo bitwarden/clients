@@ -19,17 +19,16 @@
               class="tw-text-sm tw-text-fg-body-subtle"
             >
               {{ "emergencyAccessDesc" | i18n }}
+              {{ "emergencyAccessHelpCenterPrefixVfo1" | i18n }}
+              <a
+                bitLink
+                id="settings-emergency-access-trusted_link_learn-more"
+                href="https://bitwarden.com/help/emergency-access/"
+                target="_blank"
+                rel="noreferrer"
+                >{{ "emergencyAccessHelpCenterLinkVfo1" | i18n }}</a
+              >.
             </span>
-            <a
-              bitLink
-              id="settings-emergency-access-trusted_link_learn-more"
-              class="tw-text-sm"
-              href="https://bitwarden.com/help/emergency-access/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {{ "learnMoreAboutEmergencyAccess" | i18n }}
-            </a>
           </div>
           <button
             type="button"
@@ -103,13 +102,16 @@
                     badge.labelKey | i18n
                   }}</span>
                 }
-                <span bitBadge size="small" variant="subtle">{{ row.accessLevelKey | i18n }}</span>
               </span>
-              @if (row.contact.name) {
-                <span class="tw-truncate tw-text-xs tw-text-fg-body-subtle">{{
-                  row.contact.name
-                }}</span>
-              }
+              <span
+                class="tw-truncate tw-text-xs tw-text-fg-body-subtle"
+                data-testid="settings-emergency-access-trusted-access"
+              >
+                @if (row.contact.name) {
+                  {{ row.contact.name }} &bull;
+                }
+                {{ row.accessLevelKey | i18n }}
+              </span>
             </div>
             <button
               type="button"

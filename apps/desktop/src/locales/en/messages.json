@@ -3291,7 +3291,7 @@
     "message": "Delete account"
   },
   "deleteAccountDesc": {
-    "message": "Proceed below to delete your account and all vault data."
+    "message": "This will permanently delete your Bitwarden account and all personal vault data. This cannot be undone."
   },
   "deleteAccountWarning": {
     "message": "Deleting your account is permanent. It cannot be undone."
@@ -9254,7 +9254,7 @@
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "designatedEmergencyContacts": {
-    "message": "Designated as emergency contact",
+    "message": "People who added you as emergency contact",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "dontAskFingerprintAgain": {
@@ -9276,7 +9276,7 @@
     }
   },
   "emergencyAccessDesc": {
-    "message": "Grant and manage emergency access for trusted contacts. Trusted contacts may request access to either View or Takeover your account in case of an emergency. Visit our help page for more information and details into how zero knowledge sharing works.",
+    "message": "Grant and manage emergency access for trusted contacts. Trusted contacts may request access to either view or takeover your account in case of an emergency.",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "emergencyAccessOwnerWarning": {
@@ -9328,11 +9328,11 @@
     }
   },
   "inviteEmergencyContact": {
-    "message": "Invite emergency contact",
+    "message": "Add emergency contact",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "inviteEmergencyContactDesc": {
-    "message": "Invite a new emergency contact by entering their Bitwarden account email address below. If they do not have a Bitwarden account already, they will be prompted to create a new account.",
+    "message": "Add a new emergency contact for your vault. If they do not have a Bitwarden account, they'll be prompted to create one.",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "invited": {
@@ -9341,10 +9341,6 @@
   },
   "invitedUsers": {
     "message": "User(s) invited",
-    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
-  },
-  "learnMoreAboutEmergencyAccess": {
-    "message": "Learn more about emergency access",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "learnMoreAboutUserAccess": {
@@ -9356,7 +9352,7 @@
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "noGrantedAccess": {
-    "message": "You have not been designated as an emergency contact for anyone yet.",
+    "message": "No one has added you as their emergency contact yet.",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "noTrustedContacts": {
@@ -9432,19 +9428,19 @@
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "userAccess": {
-    "message": "User access",
+    "message": "Access",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "viewDesc": {
-    "message": "Can view all items in your own vault.",
+    "message": "Can view all items in your personal vault only.",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "waitTime": {
-    "message": "Wait time",
+    "message": "Wait time for access",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "waitTimeDesc": {
-    "message": "Time required before automatically granting access.",
+    "message": "Time required before this person can get access to your vault after an emergency. You can manually approve access anytime.",
     "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
   },
   "active": {
@@ -9482,7 +9478,7 @@
     "description": "Title of the page where users manage which domains are treated as equivalent for login matching."
   },
   "domainRulesDesc": {
-    "message": "If you have the same login across multiple different website domains, you can mark the website as \"equivalent\". \"Global\" domains are ones already created for you by Bitwarden.",
+    "message": "If you have the same login across multiple different website domains, you can mark the website as equivalent. Global domains are ones already created for you by Bitwarden.",
     "description": "Explanation on the domain rules page of what equivalent domains are and why they are useful."
   },
   "domainsUpdated": {
@@ -9502,7 +9498,7 @@
     "description": "Heading for the list of equivalent domains that Bitwarden provides by default on the domain rules page."
   },
   "newCustomDomainDesc": {
-    "message": "Enter a list of domains separated by commas. Only \"base\" domains are allowed. Do not enter subdomains. For example, enter \"google.com\" instead of \"www.google.com\". You can also enter \"androidapp://package.name\" to associate an android app with other website domains.",
+    "message": "Enter a list of domains separated by commas. Only base domains are allowed. Do not enter subdomains. For example, enter google.com instead of www.google.com. You can also enter androidapp://package.name to associate an android app with other website domains.",
     "description": "Instructions for entering a custom equivalent domain list. Domains are separated by commas, and only base domains are accepted."
   },
   "organizations": {
@@ -9914,7 +9910,7 @@
     "description": "Badge on the desktop Settings Premium card when the account has no Premium."
   },
   "premiumPersonalDescVfo1": {
-    "message": "Your Premium membership is active.",
+    "message": "Your Premium plan is active.",
     "description": "Premium status detail when no renewal or expiration date is known."
   },
   "premiumFromOrganizationVfo1": {
@@ -10186,7 +10182,7 @@
     "description": "'OAuth 2.0' is a programming protocol. It should probably not be translated."
   },
   "pickAnAvatarColor": {
-    "message": "Pick an avatar color",
+    "message": "Pick an avatar color.",
     "description": "Instruction above the color options in the avatar dialog."
   },
   "purple": {
@@ -10226,7 +10222,7 @@
     "description": "Button label and dialog title for viewing the account API key."
   },
   "signInAndSecurityVfo1": {
-    "message": "Sign-in and security",
+    "message": "Login and security",
     "description": "Group header on the desktop Security settings page for master password, devices, fingerprint phrase and new-device login protection."
   },
   "changeMasterPasswordDescVfo1": {
@@ -10244,10 +10240,6 @@
   "fingerprintPhraseDescVfo1": {
     "message": "A unique phrase used to confirm your identity when sharing keys with an organization or emergency contact.",
     "description": "Description for the fingerprint phrase row in desktop Security settings."
-  },
-  "viewFingerprintPhraseVfo1": {
-    "message": "View fingerprint phrase",
-    "description": "Button in desktop Security settings that shows the account fingerprint phrase."
   },
   "newDeviceLoginProtectionTitleVfo1": {
     "message": "New device login protection",
@@ -10286,7 +10278,7 @@
     "description": "Button that opens the dialog to turn on new device login protection."
   },
   "turnOffNewDeviceLoginProtectionModalDesc": {
-    "message": "Proceed below to turn off the verification emails Bitwarden sends when you login from a new device.",
+    "message": "With this off, Bitwarden will no longer send verification emails when you login from a new device.",
     "description": "Body text of the dialog that turns off new device login protection."
   },
   "turnOnNewDeviceLoginProtectionModalDesc": {
@@ -10294,7 +10286,7 @@
     "description": "Body text of the dialog that turns on new device login protection."
   },
   "turnOffNewDeviceLoginProtectionWarning": {
-    "message": "With new device login protection turned off, anyone with your master password can access your account from any device. To protect your account without verification emails, set up two-step login.",
+    "message": "Without verification, anyone with your master password could access your account from any device. Set up two-step login to protect your account.",
     "description": "Warning shown when turning off new device login protection without two-step login."
   },
   "accountNewDeviceLoginProtectionSaved": {
@@ -10314,11 +10306,11 @@
     "description": "Title and button for logging out of every device."
   },
   "deauthorizeSessionsDesc": {
-    "message": "Concerned your account is logged in on another device? Proceed below to deauthorize all computers or devices that you have previously used. This security step is recommended if you previously used a public computer or accidentally saved your password on a device that isn't yours. This step will also clear all previously remembered two-step login sessions.",
+    "message": "If you think your account is logged in on a device that isn't yours, like a public computer, you can deauthorize all devices you have previously used. This will also clear all previously remembered two-step login sessions.",
     "description": "Body text of the deauthorize sessions dialog."
   },
   "deauthorizeSessionsWarning": {
-    "message": "Proceeding will also log you out of your current session, requiring you to log back in. You will also be prompted for two-step login again, if set up. Active sessions on other devices may continue to remain active for up to one hour.",
+    "message": "You'll be logged out of your current session immediately, but active sessions on other devices could be active for up to an hour.",
     "description": "Warning in the deauthorize sessions dialog."
   },
   "sessionsDeauthorized": {
@@ -10330,12 +10322,8 @@
     "description": "Title and button for deleting every item in the individual vault."
   },
   "purgeVaultDesc": {
-    "message": "Proceed below to delete all items and folders in your vault. Items that belong to an organization that you share with will not be deleted.",
+    "message": "This will permanently delete all personal items and folders in your My vault. This cannot be undone.",
     "description": "Body text of the purge vault dialog."
-  },
-  "purgeVaultWarning": {
-    "message": "Purging your vault is permanent. It cannot be undone.",
-    "description": "Warning in the purge vault dialog."
   },
   "vaultPurged": {
     "message": "Vault purged.",
@@ -10372,10 +10360,6 @@
   "settingsKdfChangeWarningVfo1": {
     "message": "Other devices may be logged out and need you to log in again with your master password.",
     "description": "Warning in the change encryption key settings (KDF) dialog."
-  },
-  "settingsRotateKeyLogoutWarningVfo1": {
-    "message": "Rotating your key logs you out of every device, including this one.",
-    "description": "Warning on the rotate account encryption key row in desktop Settings."
   },
   "settingsRotateKeyUnavailableVfo1": {
     "message": "Key rotation isn't available for this account yet.",
@@ -10418,11 +10402,11 @@
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "encryptionKeySettingsHowShouldWeEncryptYourData": {
-    "message": "Choose how Bitwarden should encrypt your vault data. All options are secure, but stronger methods offer better protection - especially against brute-force attacks. Bitwarden recommends the default setting for most users.",
+    "message": "Select how Bitwarden encrypts your vault data. All options are secure, but stronger methods offer better protection, especially against brute-force attacks.",
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "encryptionKeySettingsIncreaseImproveSecurity": {
-    "message": "Increasing the values above the default will improve security, but your vault may take longer to unlock as a result.",
+    "message": "Changing the default will improve security, but your vault might take longer to unlock.",
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "rotateAccountEncryptionKey": {
@@ -10454,11 +10438,11 @@
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "kdfIterationRecommends": {
-    "message": "We recommend 600,000 or more",
+    "message": "This default is recommended.",
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "encryptionKeySettingsAlgorithmPopoverPBKDF2": {
-    "message": "PBKDF2-SHA256 is a well-tested encryption method that balances security and performance. Good for all users.",
+    "message": "This well-tested encryption method is recommended for most users.",
     "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
   },
   "encryptionKeySettingsAlgorithmPopoverArgon2Id": {
@@ -10494,5 +10478,55 @@
       }
     },
     "description": "Warning in the emergency access takeover dialog that the grantor will be logged out. $NAME$ is the name of the grantor, whose master password is changed."
+  },
+  "currentEmail": {
+    "message": "Current email",
+    "description": "Label for the read-only field that shows the account's existing email address in the change email dialog."
+  },
+  "update": {
+    "message": "Update",
+    "description": "Primary button that saves an update, such as uploading a new license file."
+  },
+  "rotate": {
+    "message": "Rotate",
+    "description": "Primary button in the rotate API key dialog."
+  },
+  "settingsNavPlanVfo1": {
+    "message": "Plan",
+    "description": "Navigation label and page title for the Premium and billing settings page in desktop Settings."
+  },
+  "settingsPlanDescVfo1": {
+    "message": "View and manage your plan details.",
+    "description": "Subtitle under the Plan page title in desktop Settings."
+  },
+  "premiumNextChargeVfo1": {
+    "message": "Your next charge is for $AMOUNT$ USD due on $DATE$.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "$19.80"
+      },
+      "date": {
+        "content": "$2",
+        "example": "December 4, 2027"
+      }
+    },
+    "description": "Premium status detail with the amount and date of the next charge."
+  },
+  "emergencyAccessHelpCenterPrefixVfo1": {
+    "message": "Visit our Help Center for",
+    "description": "Text before the link to the emergency access help page. The link text follows it and a period ends the sentence."
+  },
+  "emergencyAccessHelpCenterLinkVfo1": {
+    "message": "more details about emergency access",
+    "description": "Link text to the emergency access help page, shown after 'Visit our Help Center for'."
+  },
+  "emergencyAccessViewAccessVfo1": {
+    "message": "View access",
+    "description": "Access level text under an emergency contact when they can only view the vault."
+  },
+  "emergencyAccessTakeoverAccessVfo1": {
+    "message": "Takeover access",
+    "description": "Access level text under an emergency contact when they can take over the account."
   }
 }

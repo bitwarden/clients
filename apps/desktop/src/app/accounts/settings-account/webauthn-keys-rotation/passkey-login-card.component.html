@@ -11,12 +11,12 @@
       <div id="settings-row-passkeyLogin" class="tw-flex tw-flex-col tw-gap-3 tw-p-4">
         <div class="tw-flex tw-items-start tw-justify-between tw-gap-4">
           <div class="tw-min-w-0">
-            <p bitTypography="body1" class="tw-mb-1 tw-font-semibold">
+            <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
               {{ "logInWithPasskey" | i18n }}
-            </p>
-            <p bitTypography="body2" class="tw-mb-0 tw-text-fg-body-subtle">
+            </div>
+            <div class="tw-text-sm tw-text-fg-body-subtle">
               {{ "loginWithPasskeyInfo" | i18n }}
-            </p>
+            </div>
           </div>
           <span
             class="tw-flex-none tw-text-sm tw-font-semibold"
@@ -33,9 +33,9 @@
         </div>
 
         @if (limitReached()) {
-          <p bitTypography="body2" class="tw-mb-0" data-testid="passkey-limit-reached">
+          <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="passkey-limit-reached">
             {{ "passkeyLimitReachedInfo" | i18n }}
-          </p>
+          </div>
         } @else if (!requireSso()) {
           <div class="tw-flex tw-flex-col tw-items-end tw-gap-1">
             <button
@@ -43,18 +43,18 @@
               id="settings-passkey-login_button_new-passkey"
               bitButton
               buttonType="secondary"
+              size="small"
               [disabled]="!canAdd() || loading()"
             >
               {{ "newPasskey" | i18n }}
             </button>
             @if (!creationSupported) {
-              <p
-                bitTypography="helper"
-                class="tw-mb-0 tw-text-fg-body-subtle"
+              <div
+                class="tw-text-sm tw-text-fg-body-subtle"
                 data-testid="passkey-create-unavailable"
               >
                 {{ "settingsPasskeyCreateUnavailableVfo1" | i18n }}
-              </p>
+              </div>
             }
           </div>
         }
@@ -66,12 +66,15 @@
           data-testid="passkey-row"
         >
           <div class="tw-min-w-0">
-            <p bitTypography="body1" class="tw-mb-0 tw-truncate" data-testid="passkey-name">
-              {{ credential.name }}
-            </p>
-            <p
+            <div
               bitTypography="body2"
-              class="tw-mb-0 tw-flex tw-items-center tw-gap-1 tw-text-fg-body-subtle"
+              class="tw-truncate tw-font-medium tw-text-fg-heading"
+              data-testid="passkey-name"
+            >
+              {{ credential.name }}
+            </div>
+            <div
+              class="tw-flex tw-items-center tw-gap-1 tw-text-sm tw-text-fg-body-subtle"
               data-testid="passkey-encryption-status"
             >
               @switch (credential.prfStatus) {
@@ -86,7 +89,7 @@
                   {{ "encryptionNotSupported" | i18n }}
                 }
               }
-            </p>
+            </div>
           </div>
           <div class="tw-flex tw-flex-none tw-gap-2">
             @if (credential.prfStatus === PrfStatus.Supported) {
@@ -95,6 +98,7 @@
                 [id]="'settings-passkey-login_button_enable-encryption-' + credential.id"
                 bitButton
                 buttonType="secondary"
+                size="small"
                 [disabled]="!prfAssertionSupported || loading()"
                 [attr.aria-label]="('enablePasskeyEncryption' | i18n) + ' ' + credential.name"
               >
@@ -107,6 +111,7 @@
                 [id]="'settings-passkey-login_button_manage-web-vault-' + credential.id"
                 bitButton
                 buttonType="secondary"
+                size="small"
                 [attr.aria-label]="('manageInWebVaultVfo1' | i18n) + ' ' + credential.name"
                 data-testid="passkey-manage-web-vault-button"
                 (click)="openWebVault()"
@@ -119,6 +124,7 @@
                 [id]="'settings-passkey-login_button_remove-' + credential.id"
                 bitButton
                 buttonType="dangerOutline"
+                size="small"
                 [disabled]="loading()"
                 [attr.aria-label]="('remove' | i18n) + ' ' + credential.name"
                 data-testid="passkey-remove-button"

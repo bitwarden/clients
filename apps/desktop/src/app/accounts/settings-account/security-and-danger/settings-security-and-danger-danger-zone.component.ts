@@ -63,6 +63,6 @@ export class SettingsSecurityAndDangerDangerZoneComponent {
   }
 
   protected readonly deleteAccount = async (): Promise<void> => {
-    await this.accountDeletionDialogService.openDeleteAccountFlow();
+    await this.accountDeletionDialogService.openDeleteAccountFlow({ simplified: true });
   };
 }

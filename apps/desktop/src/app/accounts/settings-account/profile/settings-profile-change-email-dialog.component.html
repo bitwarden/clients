@@ -1,5 +1,9 @@
 <bit-dialog [title]="'changeEmail' | i18n">
   <ng-container bitDialogContent>
-    <app-change-email [checkTwoFactorEmailWarning]="!webClientOnly" (emailChanged)="close()" />
+    <app-change-email
+      [checkTwoFactorEmailWarning]="!webClientOnly"
+      [showCurrentEmail]="true"
+      (emailChanged)="close()"
+    />
   </ng-container>
 </bit-dialog>

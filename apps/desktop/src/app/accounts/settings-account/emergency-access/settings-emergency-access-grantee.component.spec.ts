@@ -129,9 +129,9 @@ describe("SettingsEmergencyAccessGranteeComponent", () => {
     );
     expect(rows.length).toBe(2);
     expect(rows[0].textContent).toContain("grantor@example.com");
-    expect(rows[0].textContent).toContain("view");
+    expect(rows[0].textContent).toContain("emergencyAccessViewAccessVfo1");
     expect(rows[1].textContent).toContain("emergencyAccessRecoveryApproved");
-    expect(rows[1].textContent).toContain("takeover");
+    expect(rows[1].textContent).toContain("emergencyAccessTakeoverAccessVfo1");
   });
 
   it("shows the empty state", async () => {

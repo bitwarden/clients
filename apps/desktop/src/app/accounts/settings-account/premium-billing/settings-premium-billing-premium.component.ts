@@ -1,4 +1,4 @@
-import { DatePipe } from "@angular/common";
+import { CurrencyPipe, DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 
@@ -31,6 +31,7 @@ export type PremiumStatus = (typeof PremiumStatus)[keyof typeof PremiumStatus];
   imports: [
     BadgeComponent,
     ButtonModule,
+    CurrencyPipe,
     DatePipe,
     I18nPipe,
     SegmentedCardComponent,
@@ -102,7 +103,9 @@ export class SettingsPremiumBillingPremiumComponent {
       return null;
     }
     const value = premiumDate(this.subscription.value() ?? null, this.selfHost());
-    return value == null ? null : { key: premiumDateKeys[value.kind], date: value.date };
+    return value == null
+      ? null
+      : { key: premiumDateKeys[value.kind], date: value.date, amount: value.amount };
   });
 
   protected readonly badgeVariant = computed<BadgeVariant>(() =>

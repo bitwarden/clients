@@ -35,7 +35,7 @@ describe("SettingsSecurityAndDangerSignInComponent", () => {
   let verifyNewDeviceLogin$: BehaviorSubject<boolean>;
   let flags: Partial<Record<FeatureFlag, boolean>>;
 
-  async function setup() {
+  async function setup(phrase: string[] | null = ["apple", "banana", "cherry"]) {
     accountService = mockAccountServiceWith(userId);
     verifyNewDeviceLogin$ = new BehaviorSubject<boolean>(true);
     accountService.accountVerifyNewDeviceLogin$ = verifyNewDeviceLogin$;
@@ -49,6 +49,7 @@ describe("SettingsSecurityAndDangerSignInComponent", () => {
 
     dialogService = mock<DialogService>();
     fingerprintPhraseService = mock<FingerprintPhraseService>();
+    fingerprintPhraseService.get.mockResolvedValue(phrase);
 
     await TestBed.configureTestingModule({
       imports: [SettingsSecurityAndDangerSignInComponent],
@@ -140,13 +141,32 @@ describe("SettingsSecurityAndDangerSignInComponent", () => {
     });
   });
 
-  it("opens the fingerprint phrase through the shared service", async () => {
-    await setup();
-    expect(row("fingerprintPhrase")).not.toBeNull();
+  describe("fingerprint phrase", () => {
+    it("shows the phrase on the page with a learn more link at the end of the description", async () => {
+      await setup();
+      expect(row("fingerprintPhrase")).not.toBeNull();
 
-    click("settings-sign-in-security_button_fingerprint-phrase");
+      const phrase = fixture.debugElement.query(
+        By.css("[data-testid=settings-fingerprint-phrase]"),
+      );
+      const link = fixture.debugElement.query(
+        By.css("#settings-sign-in-security_link_fingerprint-phrase-help"),
+      );
 
-    expect(fingerprintPhraseService.open).toHaveBeenCalled();
+      expect(phrase.nativeElement.textContent.trim()).toBe("apple-banana-cherry");
+      expect(link.nativeElement.getAttribute("href")).toBe(
+        "https://bitwarden.com/help/fingerprint-phrase/",
+      );
+      expect(fingerprintPhraseService.open).not.toHaveBeenCalled();
+    });
+
+    it("omits the phrase when none is available", async () => {
+      await setup(null);
+
+      expect(
+        fixture.debugElement.query(By.css("[data-testid=settings-fingerprint-phrase]")),
+      ).toBeNull();
+    });
   });
 
   describe("new device login protection", () => {
@@ -160,7 +180,7 @@ describe("SettingsSecurityAndDangerSignInComponent", () => {
       );
 
       expect(state.nativeElement.textContent.trim()).toBe("turnedOn");
-      expect(button.nativeElement.textContent.trim()).toBe("turnOffNewDeviceLoginProtection");
+      expect(button.nativeElement.textContent.trim()).toBe("disable");
     });
 
     it("shows the off state with a turn on action", async () => {

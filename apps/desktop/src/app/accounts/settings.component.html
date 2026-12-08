@@ -113,10 +113,10 @@
         <div [hidden]="page() !== 'premium'">
           @if (visitedPages().has("premium")) {
             <h2 id="settings-heading-premium" tabindex="-1" bitTypography="h3" class="tw-mb-1">
-              {{ "premium" | i18n }}
+              {{ "settingsNavPlanVfo1" | i18n }}
             </h2>
             <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
-              {{ "settingsScopeAccountDesc" | i18n }}
+              {{ "settingsPlanDescVfo1" | i18n }}
             </p>
             <app-settings-premium-billing-premium />
             <app-settings-premium-billing-subscription />

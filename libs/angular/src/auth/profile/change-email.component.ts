@@ -9,7 +9,7 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { firstValueFrom, from } from "rxjs";
+import { firstValueFrom, from, map } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { TwoFactorProviderType } from "@bitwarden/common/auth/enums/two-factor-provider-type";
@@ -62,6 +62,17 @@ export class ChangeEmailComponent implements OnInit {
    * signs the user out on any authenticated 403) must set this to false.
    */
   readonly checkTwoFactorEmailWarning = input(true);
+
+  /**
+   * Lays the first step out as confirm master password, current email (read-only), then new email.
+   * Off keeps the original master password, new email order.
+   */
+  readonly showCurrentEmail = input(false);
+
+  protected readonly currentEmail = toSignal(
+    this.accountService.activeAccount$.pipe(map((account) => account?.email ?? "")),
+    { initialValue: "" },
+  );
 
   readonly formGroup = this.formBuilder.group({
     userVerificationAndNewEmail: this.formBuilder.group({

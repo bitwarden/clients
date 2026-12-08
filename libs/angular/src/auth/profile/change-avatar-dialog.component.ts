@@ -38,6 +38,8 @@ import { SelectableAvatarComponent } from "./selectable-avatar.component";
 
 type ChangeAvatarDialogData = {
   profile: ProfileResponse;
+  /** Labels the secondary button Cancel instead of Close. */
+  simplified?: boolean;
 };
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush

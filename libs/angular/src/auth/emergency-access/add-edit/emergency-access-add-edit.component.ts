@@ -21,6 +21,7 @@ import {
   RadioButtonModule,
   SelectModule,
   ToastService,
+  TooltipDirective,
   TypographyModule,
 } from "@bitwarden/components";
 
@@ -36,6 +37,8 @@ export type EmergencyAccessAddEditDialogData = {
   emergencyAccessId: string;
   /** A boolean indicating whether the emergency access request is in read-only mode (true for view-only, false for editing). */
   readOnly: boolean;
+  /** Drops the access help link, moves the wait time description into a tooltip and labels the add button "Add". */
+  simplified?: boolean;
 };
 
 // FIXME: update to use a const object instead of a typescript enum
@@ -63,6 +66,7 @@ export enum EmergencyAccessAddEditDialogResult {
     RadioButtonModule,
     ReactiveFormsModule,
     SelectModule,
+    TooltipDirective,
     TypographyModule,
   ],
 })

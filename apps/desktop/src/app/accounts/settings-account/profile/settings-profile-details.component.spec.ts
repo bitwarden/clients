@@ -355,7 +355,7 @@ describe("SettingsProfileDetailsComponent", () => {
     (query("#settings-profile-details_button_customize-avatar") as HTMLButtonElement).click();
 
     expect(openSpy).toHaveBeenCalledWith(dialogService, {
-      data: { profile: expect.objectContaining({ id: userId }) },
+      data: { profile: expect.objectContaining({ id: userId }), simplified: true },
     });
   });
 

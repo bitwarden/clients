@@ -7,128 +7,135 @@
     >
       {{ "designatedEmergencyContacts" | i18n }}
     </h3>
-    <bit-card-segmented>
-      <div class="tw-p-4" id="settings-row-emergencyAccessGrantee">
-        <span class="tw-text-sm tw-text-fg-body-subtle">
-          {{ "designatedEmergencyContactsDescVfo1" | i18n }}
-        </span>
-      </div>
+    @if (!loading() && !loadFailed() && rows().length === 0) {
+      <p
+        class="tw-mb-0 tw-px-1 tw-text-sm tw-text-fg-body-subtle"
+        data-testid="settings-emergency-access-grantee-empty"
+      >
+        {{ "noGrantedAccess" | i18n }}
+      </p>
+    } @else {
+      <bit-card-segmented>
+        <div class="tw-p-4" id="settings-row-emergencyAccessGrantee">
+          <span class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "designatedEmergencyContactsDescVfo1" | i18n }}
+          </span>
+        </div>
 
-      @if (loading()) {
-        <div class="tw-p-4" data-testid="settings-emergency-access-grantee-loading">
-          <bit-icon name="bwi-spinner" class="bwi-spin tw-text-fg-body-subtle" />
-          <span class="tw-sr-only">{{ "loading" | i18n }}</span>
-        </div>
-      } @else if (loadFailed()) {
-        <div class="tw-p-4" data-testid="settings-emergency-access-grantee-error">
-          <bit-callout type="danger" [title]="null">{{ "errorOccurred" | i18n }}</bit-callout>
-          <button
-            type="button"
-            id="settings-emergency-access-grantee_button_retry"
-            bitButton
-            buttonType="secondary"
-            size="small"
-            class="tw-mt-4"
-            [bitAction]="reload"
-          >
-            {{ "tryAgain" | i18n }}
-          </button>
-        </div>
-      } @else {
-        @for (row of rows(); track row.grantor.id; let i = $index) {
-          <div
-            class="tw-flex tw-items-center tw-gap-4 tw-p-4"
-            data-testid="settings-emergency-access-grantee-contact"
-          >
-            <bit-avatar
-              [text]="row.displayName"
-              [id]="row.grantor.grantorId"
-              [color]="row.grantor.avatarColor"
-              size="sm"
-            />
-            <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
-              <span class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
-                <span
-                  [id]="'settings-emergency-access-grantee-email-' + i"
-                  bitTypography="body2"
-                  class="tw-truncate tw-font-medium tw-text-fg-heading"
-                  >{{ row.grantor.email }}</span
-                >
-                @if (row.statusBadge; as badge) {
-                  <span bitBadge size="small" [variant]="badge.variant">{{
-                    badge.labelKey | i18n
-                  }}</span>
-                }
-                <span bitBadge size="small" variant="subtle">{{ row.accessLevelKey | i18n }}</span>
-              </span>
-              @if (row.grantor.name) {
-                <span class="tw-truncate tw-text-xs tw-text-fg-body-subtle">{{
-                  row.grantor.name
-                }}</span>
-              }
-            </div>
+        @if (loading()) {
+          <div class="tw-p-4" data-testid="settings-emergency-access-grantee-loading">
+            <bit-icon name="bwi-spinner" class="bwi-spin tw-text-fg-body-subtle" />
+            <span class="tw-sr-only">{{ "loading" | i18n }}</span>
+          </div>
+        } @else if (loadFailed()) {
+          <div class="tw-p-4" data-testid="settings-emergency-access-grantee-error">
+            <bit-callout type="danger" [title]="null">{{ "errorOccurred" | i18n }}</bit-callout>
             <button
               type="button"
-              [id]="'settings-emergency-access-grantee_button_options-' + i"
-              bitIconButton="bwi-ellipsis-v"
-              buttonType="subtleGhost"
+              id="settings-emergency-access-grantee_button_retry"
+              bitButton
+              buttonType="secondary"
               size="small"
-              [label]="'options' | i18n"
-              [attr.aria-describedby]="'settings-emergency-access-grantee-email-' + i"
-              [bitMenuTriggerFor]="granteeOptions"
-            ></button>
-            <bit-menu #granteeOptions>
-              @if (row.canRequestAccess) {
-                <button
-                  type="button"
-                  bitMenuItem
-                  [id]="'settings-emergency-access-grantee_button_request-' + i"
-                  (click)="requestAccess(row.grantor)"
-                >
-                  <bit-icon name="bwi-envelope" class="bwi-fw" />
-                  {{ "requestAccess" | i18n }}
-                </button>
-              }
-              @if (row.canViewVault) {
-                <button
-                  type="button"
-                  bitMenuItem
-                  [id]="'settings-emergency-access-grantee_button_view-' + i"
-                  (click)="viewVault(row.grantor)"
-                >
-                  <bit-icon name="bwi-eye" class="bwi-fw" />
-                  {{ "view" | i18n }}
-                </button>
-              }
-              @if (row.canTakeover) {
-                <button
-                  type="button"
-                  bitMenuItem
-                  [id]="'settings-emergency-access-grantee_button_takeover-' + i"
-                  (click)="takeover(row.grantor)"
-                >
-                  <bit-icon name="bwi-key" class="bwi-fw" />
-                  {{ "takeover" | i18n }}
-                </button>
-              }
+              class="tw-mt-4"
+              [bitAction]="reload"
+            >
+              {{ "tryAgain" | i18n }}
+            </button>
+          </div>
+        } @else {
+          @for (row of rows(); track row.grantor.id; let i = $index) {
+            <div
+              class="tw-flex tw-items-center tw-gap-4 tw-p-4"
+              data-testid="settings-emergency-access-grantee-contact"
+            >
+              <bit-avatar
+                [text]="row.displayName"
+                [id]="row.grantor.grantorId"
+                [color]="row.grantor.avatarColor"
+                size="sm"
+              />
+              <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
+                <span class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+                  <span
+                    [id]="'settings-emergency-access-grantee-email-' + i"
+                    bitTypography="body2"
+                    class="tw-truncate tw-font-medium tw-text-fg-heading"
+                    >{{ row.grantor.email }}</span
+                  >
+                  @if (row.statusBadge; as badge) {
+                    <span bitBadge size="small" [variant]="badge.variant">{{
+                      badge.labelKey | i18n
+                    }}</span>
+                  }
+                  <span bitBadge size="small" variant="subtle">{{
+                    row.accessLevelKey | i18n
+                  }}</span>
+                </span>
+                @if (row.grantor.name) {
+                  <span class="tw-truncate tw-text-xs tw-text-fg-body-subtle">{{
+                    row.grantor.name
+                  }}</span>
+                }
+              </div>
               <button
                 type="button"
-                bitMenuItem
-                variant="danger"
-                [id]="'settings-emergency-access-grantee_button_remove-' + i"
-                (click)="remove(row.grantor)"
-              >
-                <bit-icon name="bwi-trash" class="bwi-fw" />
-                {{ "remove" | i18n }}
-              </button>
-            </bit-menu>
-          </div>
-        } @empty {
-          <div class="tw-p-4" data-testid="settings-emergency-access-grantee-empty">
-            <span class="tw-text-sm tw-text-fg-body-subtle">{{ "noGrantedAccess" | i18n }}</span>
-          </div>
+                [id]="'settings-emergency-access-grantee_button_options-' + i"
+                bitIconButton="bwi-ellipsis-v"
+                buttonType="subtleGhost"
+                size="small"
+                [label]="'options' | i18n"
+                [attr.aria-describedby]="'settings-emergency-access-grantee-email-' + i"
+                [bitMenuTriggerFor]="granteeOptions"
+              ></button>
+              <bit-menu #granteeOptions>
+                @if (row.canRequestAccess) {
+                  <button
+                    type="button"
+                    bitMenuItem
+                    [id]="'settings-emergency-access-grantee_button_request-' + i"
+                    (click)="requestAccess(row.grantor)"
+                  >
+                    <bit-icon name="bwi-envelope" class="bwi-fw" />
+                    {{ "requestAccess" | i18n }}
+                  </button>
+                }
+                @if (row.canViewVault) {
+                  <button
+                    type="button"
+                    bitMenuItem
+                    [id]="'settings-emergency-access-grantee_button_view-' + i"
+                    (click)="viewVault(row.grantor)"
+                  >
+                    <bit-icon name="bwi-eye" class="bwi-fw" />
+                    {{ "view" | i18n }}
+                  </button>
+                }
+                @if (row.canTakeover) {
+                  <button
+                    type="button"
+                    bitMenuItem
+                    [id]="'settings-emergency-access-grantee_button_takeover-' + i"
+                    (click)="takeover(row.grantor)"
+                  >
+                    <bit-icon name="bwi-key" class="bwi-fw" />
+                    {{ "takeover" | i18n }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  bitMenuItem
+                  variant="danger"
+                  [id]="'settings-emergency-access-grantee_button_remove-' + i"
+                  (click)="remove(row.grantor)"
+                >
+                  <bit-icon name="bwi-trash" class="bwi-fw" />
+                  {{ "remove" | i18n }}
+                </button>
+              </bit-menu>
+            </div>
+          }
         }
-      }
-    </bit-card-segmented>
+      </bit-card-segmented>
+    }
   </div>
 }

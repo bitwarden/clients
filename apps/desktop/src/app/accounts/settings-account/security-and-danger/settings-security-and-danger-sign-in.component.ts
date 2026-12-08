@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { of, switchMap } from "rxjs";
+import { catchError, defer, of, switchMap } from "rxjs";
 
 import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -8,8 +8,10 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   AsyncActionsModule,
+  BadgeComponent,
   ButtonModule,
   DialogService,
+  LinkModule,
   SegmentedCardComponent,
   TypographyModule,
 } from "@bitwarden/components";
@@ -22,14 +24,22 @@ import { FingerprintPhraseService } from "./fingerprint-phrase.service";
 import { NewDeviceLoginProtectionDialogComponent } from "./new-device-login-protection-dialog.component";
 
 /**
- * "Sign-in and security" card on the account Security settings page: master password,
+ * "Login and security" card on the account Security settings page: master password,
  * devices, fingerprint phrase and new-device login protection.
  */
 @Component({
   selector: "app-settings-security-and-danger-sign-in",
   templateUrl: "settings-security-and-danger-sign-in.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AsyncActionsModule, ButtonModule, SegmentedCardComponent, TypographyModule, I18nPipe],
+  imports: [
+    AsyncActionsModule,
+    BadgeComponent,
+    ButtonModule,
+    LinkModule,
+    SegmentedCardComponent,
+    TypographyModule,
+    I18nPipe,
+  ],
 })
 export class SettingsSecurityAndDangerSignInComponent {
   private readonly accountService = inject(AccountService);
@@ -61,6 +71,13 @@ export class SettingsSecurityAndDangerSignInComponent {
     { initialValue: true },
   );
 
+  protected readonly fingerprintHelpUrl = "https://bitwarden.com/help/fingerprint-phrase/";
+
+  protected readonly fingerprintPhrase = toSignal(
+    defer(() => this.fingerprintPhraseService.get()).pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
+
   /** The fingerprint phrase row is always shown, so the card always has content. */
   readonly available = computed(() => true);
 
@@ -70,10 +87,6 @@ export class SettingsSecurityAndDangerSignInComponent {
 
   protected openDevices(): void {
     this.dialogService.open(DeviceManagementDialogComponent);
-  }
-
-  protected async openFingerprintPhrase(): Promise<void> {
-    await this.fingerprintPhraseService.open();
   }
 
   protected openNewDeviceLoginProtection(): void {

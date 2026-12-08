@@ -197,7 +197,7 @@ describe("SettingsEmergencyAccessTrustedComponent", () => {
     expect(rows[0].textContent).toContain("contact@example.com");
     expect(rows[0].textContent).toContain("invited");
     expect(rows[1].textContent).toContain("needsConfirmation");
-    expect(rows[1].textContent).toContain("takeover");
+    expect(rows[1].textContent).toContain("emergencyAccessTakeoverAccessVfo1");
   });
 
   it("shows the empty state when there are no contacts", async () => {
@@ -251,7 +251,7 @@ describe("SettingsEmergencyAccessTrustedComponent", () => {
     await call("invite");
 
     expect(open).toHaveBeenCalledWith(dialogService, {
-      data: { name: null, emergencyAccessId: null, readOnly: false },
+      data: { name: null, emergencyAccessId: null, readOnly: false, simplified: true },
     });
     expect(emergencyAccessService.getEmergencyAccessTrusted).toHaveBeenCalledTimes(2);
   });

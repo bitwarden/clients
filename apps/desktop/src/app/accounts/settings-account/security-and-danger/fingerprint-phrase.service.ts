@@ -25,17 +25,26 @@ export class FingerprintPhraseService {
   private readonly dialogService = inject(DialogService);
   private readonly logService = inject(LogService);
 
-  async open(): Promise<void> {
+  /** The active user's fingerprint phrase words, or null when no public key is available. */
+  async get(): Promise<string[] | null> {
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     const publicKey = await firstValueFrom(this.keyService.userPublicKey$(userId));
     if (publicKey == null) {
       this.logService.error(
         "[FingerprintPhraseService] No public key available; fingerprint can't be displayed.",
       );
+      return null;
+    }
+
+    return await this.legacyCompatKeyService.getFingerprint(userId, publicKey);
+  }
+
+  async open(): Promise<void> {
+    const fingerprint = await this.get();
+    if (fingerprint == null) {
       return;
     }
 
-    const fingerprint = await this.legacyCompatKeyService.getFingerprint(userId, publicKey);
     const dialogRef = FingerprintDialogComponent.open(this.dialogService, { fingerprint });
     await firstValueFrom(dialogRef.closed);
   }

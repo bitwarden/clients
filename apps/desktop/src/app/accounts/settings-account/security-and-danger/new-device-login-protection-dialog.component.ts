@@ -26,6 +26,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { isVerificationFilled } from "../verification-filled";
+
 /**
  * Turns new-device login protection (verification emails on login from a new device) on or off
  * after user verification. Desktop port of the web SetAccountVerifyDevicesDialogComponent.
@@ -62,6 +64,7 @@ export class NewDeviceLoginProtectionDialogComponent implements OnInit {
   );
   protected readonly has2faConfigured = signal(false);
   protected readonly invalidSecret = signal(false);
+  protected readonly isVerificationFilled = isVerificationFilled;
 
   protected readonly form = new FormGroup({
     verification: new FormControl<Verification | null>(null),

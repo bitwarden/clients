@@ -152,12 +152,10 @@ describe("EncryptionKeyCardComponent", () => {
       ).toBe("true");
     });
 
-    it("warns that rotation logs out every session", async () => {
+    it("leaves the logout warning to the rotation dialog", async () => {
       await create();
 
-      expect(query("[data-testid='rotate-key-logout-warning']")?.textContent?.trim()).toBe(
-        "settingsRotateKeyLogoutWarningVfo1",
-      );
+      expect(query("[data-testid='rotate-key-logout-warning']")).toBeNull();
     });
 
     it("keeps rotation disabled with an explanation for a v1 user while the force-upgrade flag is off", async () => {

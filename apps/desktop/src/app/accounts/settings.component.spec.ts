@@ -665,7 +665,9 @@ describe("SettingsComponent", () => {
         const heading: HTMLElement = fixture.nativeElement.querySelector(`#settings-heading-${id}`);
         expect(heading.tagName).toBe("H2");
         expect(heading.getAttribute("tabindex")).toBe("-1");
-        expect(heading.nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
+        expect(heading.nextElementSibling?.textContent?.trim()).toBe(
+          id === "premium" ? "settingsPlanDescVfo1" : "settingsScopeAccountDesc",
+        );
       });
     });
 

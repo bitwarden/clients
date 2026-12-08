@@ -3,7 +3,10 @@
   [bitSubmit]="submit"
   bit-dialog
   dialogSize="default"
-  [title]="'newDeviceLoginProtection' | i18n"
+  [title]="
+    (verifyNewDeviceLogin() ? 'turnOffNewDeviceLoginProtection' : 'turnOnNewDeviceLoginProtection')
+      | i18n
+  "
 >
   <ng-container bitDialogContent>
     <p bitTypography="body1">
@@ -15,13 +18,18 @@
       }}
     </p>
     @if (verifyNewDeviceLogin() && !has2faConfigured()) {
-      <bit-callout type="warning" data-testid="new-device-login-protection-2fa-warning">
+      <bit-callout
+        type="warning"
+        [title]="null"
+        data-testid="new-device-login-protection-2fa-warning"
+      >
         {{ "turnOffNewDeviceLoginProtectionWarning" | i18n }}
       </bit-callout>
     }
     <app-user-verification-form-input
       formControlName="verification"
       name="verification"
+      [confirmMasterPassword]="true"
       [(invalidSecret)]="invalidSecret"
     />
   </ng-container>
@@ -33,6 +41,7 @@
         bitButton
         bitFormButton
         buttonType="danger"
+        [disabled]="!isVerificationFilled(form.value.verification)"
       >
         {{ "disable" | i18n }}
       </button>
@@ -43,6 +52,7 @@
         bitButton
         bitFormButton
         buttonType="primary"
+        [disabled]="!isVerificationFilled(form.value.verification)"
       >
         {{ "enable" | i18n }}
       </button>
@@ -55,7 +65,7 @@
       buttonType="secondary"
       bitDialogClose
     >
-      {{ "close" | i18n }}
+      {{ "cancel" | i18n }}
     </button>
   </ng-container>
 </form>

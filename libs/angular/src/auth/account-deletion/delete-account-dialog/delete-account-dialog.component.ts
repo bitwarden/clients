@@ -1,7 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, Inject, Optional } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -19,11 +19,17 @@ import {
   ButtonModule,
   DialogModule,
   AsyncActionsModule,
+  DIALOG_DATA,
   DialogRef,
   DialogService,
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+
+export type DeleteAccountDialogData = {
+  /** Drops the warning callout, labels the field "Confirm master password" and disables Delete until it is filled. */
+  simplified?: boolean;
+};
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -53,7 +59,13 @@ export class DeleteAccountDialogComponent {
     private accountDeletionService: AccountDeletionService,
     private dialogRef: DialogRef,
     private toastService: ToastService,
+    @Optional() @Inject(DIALOG_DATA) protected data: DeleteAccountDialogData | null,
   ) {}
+
+  protected get verificationMissing(): boolean {
+    const verification = this.deleteForm.value.verification;
+    return verification == null || !("secret" in verification) || !verification.secret;
+  }
 
   submit = async () => {
     try {
@@ -74,7 +86,7 @@ export class DeleteAccountDialogComponent {
     }
   };
 
-  static open(dialogService: DialogService) {
-    return dialogService.open(DeleteAccountDialogComponent);
+  static open(dialogService: DialogService, data?: DeleteAccountDialogData) {
+    return dialogService.open(DeleteAccountDialogComponent, { data });
   }
 }

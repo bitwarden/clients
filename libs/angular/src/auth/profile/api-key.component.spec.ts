@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef } from "@angular/core";
+import { ChangeDetectionStrategy, Component, forwardRef, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -27,6 +27,8 @@ import { ApiKeyComponent, ApiKeyDialogData } from "./api-key.component";
   ],
 })
 class StubUserVerificationFormInputComponent implements ControlValueAccessor {
+  readonly confirmMasterPassword = input(false);
+
   writeValue(): void {}
   registerOnChange(): void {}
   registerOnTouched(): void {}
@@ -112,6 +114,39 @@ describe("ApiKeyComponent", () => {
 
     expect(postKey).not.toHaveBeenCalled();
     expect(component.clientSecret).toBeUndefined();
+  });
+
+  describe("simplified layout", () => {
+    const submit = () => fixture.nativeElement.querySelector("#api-key_button_submit");
+    const close = () => fixture.nativeElement.querySelector("#api-key_button_close");
+
+    it("labels the buttons View and Cancel and disables View until the password is entered", async () => {
+      await create(data({ simplified: true }));
+
+      expect(submit().textContent.trim()).toBe("view");
+      expect(close().textContent.trim()).toBe("cancel");
+      expect(submit().getAttribute("aria-disabled")).toBe("true");
+
+      component.formGroup.setValue({
+        masterPassword: { type: VerificationType.MasterPassword, secret: "password" },
+      });
+      fixture.detectChanges();
+
+      expect(submit().getAttribute("aria-disabled")).not.toBe("true");
+    });
+
+    it("labels the primary button Rotate when rotating", async () => {
+      await create(data({ simplified: true, isRotation: true }));
+
+      expect(submit().textContent.trim()).toBe("rotate");
+    });
+
+    it("keeps the original labels by default", async () => {
+      await create(data());
+
+      expect(submit().textContent.trim()).toBe("viewApiKey");
+      expect(close().textContent.trim()).toBe("close");
+    });
   });
 
   it("opens through the dialog service", () => {

@@ -18,6 +18,7 @@ import { SettingsProfileChangeEmailDialogComponent } from "./settings-profile-ch
 })
 class StubChangeEmailComponent {
   readonly checkTwoFactorEmailWarning = input(true);
+  readonly showCurrentEmail = input(false);
   readonly emailChanged = output<void>();
 }
 
@@ -63,6 +64,10 @@ describe("SettingsProfileChangeEmailDialogComponent", () => {
     await setup(false);
 
     expect(form()!.checkTwoFactorEmailWarning()).toBe(true);
+  });
+
+  it("lays the form out with the current email shown", () => {
+    expect(form()!.showCurrentEmail()).toBe(true);
   });
 
   it("hosts the shared change email form", () => {
