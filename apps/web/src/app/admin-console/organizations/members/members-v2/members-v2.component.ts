@@ -5,7 +5,6 @@ import {
   inject,
   signal,
   viewChild,
-  viewChildren,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Params, Router } from "@angular/router";
@@ -58,7 +57,6 @@ import {
   ChipGroupComponent,
   type ChipGroupItem,
   defineTable,
-  FilterMenuComponent,
   FilterMenuModule,
   IconModule,
   type SelectionConfig,
@@ -70,7 +68,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import {
   BillingConstraintService,
   SeatLimitAction,
@@ -145,8 +142,6 @@ type StatusBadge = (typeof STATUS_BADGES)[number];
     StatusLockupComponent,
     SvgComponent,
     TooltipDirective,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -373,8 +368,6 @@ export class MembersV2Component {
   protected readonly hasStagedMembers = computed(() =>
     this.members().some((member) => member.status === OrganizationUserStatusType.Staged),
   );
-
-  private readonly filterMenus = viewChildren(FilterMenuComponent);
 
   /**
    * The plain `?search=` and `?viewEvents=` keys that Event Logs links here with. Read once, since
@@ -648,13 +641,6 @@ export class MembersV2Component {
     const billingMetadata = await firstValueFrom(this.billingMetadata$);
     const seatLimitResult = this.billingConstraint.checkSeatLimit(organization, billingMetadata);
     return await this.billingConstraint.seatLimitReached(seatLimitResult, organization, action);
-  }
-
-  /** Narrows the table to members of the chip's group or collection, replacing any prior choice. */
-  protected filterByAccess(id: string) {
-    this.filterMenus()
-      .find((menu) => menu.key() === "access")
-      ?.setValue([id]);
   }
 
   /** Resets the search and every filter, so Status returns to its default. */

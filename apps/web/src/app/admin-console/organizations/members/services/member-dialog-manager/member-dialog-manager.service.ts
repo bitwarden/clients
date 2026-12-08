@@ -9,7 +9,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CenterPositionStrategy, DialogService, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -18,6 +17,10 @@ import {
   AccountRecoveryDialogResultType,
 } from "../../components/account-recovery";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import {
+  BulkConfirmFingerprintDialogComponent,
+  BulkConfirmFingerprintRow,
+} from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
@@ -42,7 +45,6 @@ export class MemberDialogManagerService {
   private toastService = inject(ToastService);
   private userNamePipe = inject(UserNamePipe);
   private deleteManagedMemberWarningService = inject(DeleteManagedMemberWarningService);
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   // TODO(guided-tour removal): drop the `showCoachMarks` parameter (and the `showCoachMarks,`
   // line in the `data` object below) along with the rest of the guided tour. See the header
@@ -119,6 +121,18 @@ export class MemberDialogManagerService {
     });
 
     await lastValueFrom(dialogRef.closed);
+  }
+
+  /**
+   * Shows each member's fingerprint phrase for the admin to verify. Resolves `true` when they choose
+   * Confirm members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkConfirmFingerprintDialog(rows: BulkConfirmFingerprintRow[]): Promise<boolean> {
+    const dialogRef = BulkConfirmFingerprintDialogComponent.open(this.dialogService, {
+      data: { rows },
+    });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
   }
 
   async openBulkRemoveDialog(
@@ -315,9 +329,7 @@ export class MemberDialogManagerService {
         placeholders: [this.userNamePipe.transform(user)],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
+        key: "deleteOrganizationUserWarningDescSharedFolders",
         placeholders: [this.userNamePipe.transform(user)],
       },
       type: "warning",

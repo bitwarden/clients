@@ -12,12 +12,12 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import { BulkConfirmFingerprintDialogComponent } from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
@@ -38,7 +38,6 @@ describe("MemberDialogManagerService", () => {
   let toastService: MockProxy<ToastService>;
   let userNamePipe: MockProxy<UserNamePipe>;
   let deleteManagedMemberWarningService: MockProxy<DeleteManagedMemberWarningService>;
-  let vfo1TerminologyService: MockProxy<Vfo1TerminologyService>;
 
   let mockOrganization: Organization;
   let mockUser: OrganizationUserView;
@@ -50,9 +49,6 @@ describe("MemberDialogManagerService", () => {
     toastService = mock<ToastService>();
     userNamePipe = mock<UserNamePipe>();
     deleteManagedMemberWarningService = mock<DeleteManagedMemberWarningService>();
-    vfo1TerminologyService = mock<Vfo1TerminologyService>();
-
-    vfo1TerminologyService.enabled.mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [
@@ -65,7 +61,6 @@ describe("MemberDialogManagerService", () => {
           provide: DeleteManagedMemberWarningService,
           useValue: deleteManagedMemberWarningService,
         },
-        { provide: Vfo1TerminologyService, useValue: vfo1TerminologyService },
       ],
     });
 
@@ -274,6 +269,27 @@ describe("MemberDialogManagerService", () => {
           },
         }),
       );
+    });
+  });
+
+  describe("openBulkConfirmFingerprintDialog", () => {
+    const rows = () => [{ member: mockUser, fingerprint: "alpha-bravo" }];
+
+    it("opens the fingerprint dialog with the rows and resolves true on Confirm members", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const approved = await service.openBulkConfirmFingerprintDialog(rows());
+
+      expect(dialogService.open).toHaveBeenCalledWith(BulkConfirmFingerprintDialogComponent, {
+        data: { rows: rows() },
+      });
+      expect(approved).toBe(true);
+    });
+
+    it.each([false, undefined])("resolves false when closed with %s", async (closedWith) => {
+      dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
+
+      await expect(service.openBulkConfirmFingerprintDialog(rows())).resolves.toBe(false);
     });
   });
 
@@ -686,7 +702,7 @@ describe("MemberDialogManagerService", () => {
           placeholders: ["Test User"],
         },
         content: {
-          key: "deleteOrganizationUserWarningDesc",
+          key: "deleteOrganizationUserWarningDescSharedFolders",
           placeholders: ["Test User"],
         },
         type: "warning",
@@ -746,23 +762,6 @@ describe("MemberDialogManagerService", () => {
 
       expect(result).toBe(false);
       expect(deleteManagedMemberWarningService.acknowledgeWarning).not.toHaveBeenCalled();
-    });
-
-    it("should use the shared folder terminology warning when the VFO1 flag is on", async () => {
-      vfo1TerminologyService.enabled.mockReturnValue(true);
-      deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(true));
-      dialogService.openSimpleDialog.mockResolvedValue(true);
-
-      await service.openDeleteUserConfirmationDialog(mockUser, mockOrganization);
-
-      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({
-          content: {
-            key: "deleteOrganizationUserWarningDescSharedFolders",
-            placeholders: ["Test User"],
-          },
-        }),
-      );
     });
   });
 });
