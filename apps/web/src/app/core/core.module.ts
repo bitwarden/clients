@@ -379,7 +379,6 @@ const safeProviders: SafeProvider[] = [
       ApiService,
       EncryptService,
       I18nServiceAbstraction,
-      KdfConfigService,
       KeyServiceAbstraction,
       MasterPasswordApiService,
       InternalMasterPasswordServiceAbstraction,

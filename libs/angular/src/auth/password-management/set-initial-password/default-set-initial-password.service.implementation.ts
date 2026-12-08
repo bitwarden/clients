@@ -27,14 +27,9 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  fromSdkKdfConfig,
-  KdfConfig,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { DEFAULT_KDF_CONFIG, EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
 import {
@@ -49,7 +44,6 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     protected apiService: ApiService,
     protected encryptService: EncryptService,
     protected i18nService: I18nService,
-    protected kdfConfigService: KdfConfigService,
     protected keyService: KeyService,
     protected masterPasswordApiService: MasterPasswordApiService,
     protected masterPasswordService: InternalMasterPasswordServiceAbstraction,
@@ -68,31 +62,31 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     const ctx = "Could not set initial password.";
     assertTruthy(credentials.newPassword, "newPassword", ctx);
     assertTruthy(credentials.salt, "salt", ctx);
-    assertNonNullish(credentials.kdfConfig, "kdfConfig", ctx);
     assertNonNullish(credentials.newPasswordHint, "newPasswordHint", ctx);
 
     if (userId == null) {
       throw new Error("userId not found. Could not set password.");
     }
 
-    const { newPassword, salt, kdfConfig, newPasswordHint } = credentials;
+    const { newPassword, salt, newPasswordHint } = credentials;
 
     const userKey = await firstValueFrom(this.keyService.userKey$(userId));
     if (userKey == null) {
       throw new Error("userKey not found. Could not set password.");
     }
 
+    // The user has no master password yet, so there is no existing KDF to reuse.
     const authenticationData: MasterPasswordAuthenticationData =
       await this.masterPasswordService.makeMasterPasswordAuthenticationData(
         newPassword,
-        kdfConfig,
+        DEFAULT_KDF_CONFIG,
         salt,
       );
 
     const unlockData: MasterPasswordUnlockData =
       await this.masterPasswordService.makeMasterPasswordUnlockData(
         newPassword,
-        kdfConfig,
+        DEFAULT_KDF_CONFIG,
         salt,
         userKey,
       );
@@ -161,10 +155,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     );
     await this.masterPasswordService.setMasterPasswordUnlockData(masterPasswordUnlockData, userId);
 
-    await this.updateLegacyState(
-      fromSdkKdfConfig(registerResult.master_password_unlock.kdf),
-      userId,
-    );
+    await this.updateLegacyState(userId);
 
     // Unlocking initializes the SDK from state, so it has to run after the state written above -
     // in particular the new KDF config - has been persisted.
@@ -185,22 +176,14 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
 
     assertTruthy(credentials.newPassword, "newPassword", ctx);
     assertTruthy(credentials.salt, "salt", ctx);
-    assertNonNullish(credentials.kdfConfig, "kdfConfig", ctx);
     assertNonNullish(credentials.newPasswordHint, "newPasswordHint", ctx); // can have an empty string as a valid value, so check non-nullish
     assertTruthy(credentials.orgSsoIdentifier, "orgSsoIdentifier", ctx);
     assertTruthy(credentials.orgId, "orgId", ctx);
     assertNonNullish(credentials.resetPasswordAutoEnroll, "resetPasswordAutoEnroll", ctx); // can have `false` as a valid value, so check non-nullish
     assertTruthy(userId, "userId", ctx);
 
-    const {
-      newPassword,
-      salt,
-      kdfConfig,
-      newPasswordHint,
-      orgSsoIdentifier,
-      orgId,
-      resetPasswordAutoEnroll,
-    } = credentials;
+    const { newPassword, salt, newPasswordHint, orgSsoIdentifier, orgId, resetPasswordAutoEnroll } =
+      credentials;
 
     const userKey = await firstValueFrom(this.keyService.userKey$(userId));
 
@@ -208,17 +191,18 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
       throw new Error("userKey not found.");
     }
 
+    // The user has no master password yet, so there is no existing KDF to reuse.
     const authenticationData: MasterPasswordAuthenticationData =
       await this.masterPasswordService.makeMasterPasswordAuthenticationData(
         newPassword,
-        kdfConfig,
+        DEFAULT_KDF_CONFIG,
         salt,
       );
 
     const unlockData: MasterPasswordUnlockData =
       await this.masterPasswordService.makeMasterPasswordUnlockData(
         newPassword,
-        kdfConfig,
+        DEFAULT_KDF_CONFIG,
         salt,
         userKey,
       );
@@ -254,7 +238,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
 
     // User now has a password so update decryption state
     await this.masterPasswordService.setMasterPasswordUnlockData(unlockData, userId);
-    await this.updateLegacyState(unlockData.kdf, userId);
+    await this.updateLegacyState(userId);
 
     if (resetPasswordAutoEnroll) {
       await this.handleResetPasswordAutoEnroll(
@@ -267,7 +251,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
   }
 
   // Deprecated legacy support - to be removed in future
-  private async updateLegacyState(kdfConfig: KdfConfig, userId: UserId) {
+  private async updateLegacyState(userId: UserId) {
     // TODO Remove HasMasterPassword from UserDecryptionOptions https://bitwarden.atlassian.net/browse/PM-23475
     const userDecryptionOpts = await firstValueFrom(
       this.userDecryptionOptionsService.userDecryptionOptionsById$(userId),
@@ -277,9 +261,6 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
       userId,
       userDecryptionOpts,
     );
-
-    // TODO Remove KDF state https://bitwarden.atlassian.net/browse/PM-30661
-    await this.kdfConfigService.setKdfConfig(userId, kdfConfig);
   }
 
   private async handleResetPasswordAutoEnroll(
