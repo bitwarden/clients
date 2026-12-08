@@ -16,3 +16,14 @@ export function isNoRegistrationAlgorithmError(error: unknown): boolean {
     error.validationErrors?.[NoRegistrationAlgorithmErrorKey] != null
   );
 }
+
+/**
+ * Whether a failed WebAuthn create call may come from an authenticator that supports none of the offered key
+ * algorithms. Browsers report that case as `NotAllowedError`, which is also the error for a cancel or a timeout, so
+ * the cause cannot be known. Some clients report it as `NotSupportedError`. Other errors, such as
+ * `InvalidStateError` for an authenticator that is already registered, have a different cause.
+ */
+export function mayBeUnsupportedKeyAlgorithmError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null | undefined)?.name;
+  return name === "NotAllowedError" || name === "NotSupportedError";
+}

@@ -35,7 +35,10 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { isNoRegistrationAlgorithmError } from "../../shared/webauthn-registration-errors";
+import {
+  isNoRegistrationAlgorithmError,
+  mayBeUnsupportedKeyAlgorithmError,
+} from "../../shared/webauthn-registration-errors";
 
 import { TwoFactorSetupMethodBaseComponent } from "./two-factor-setup-method-base.component";
 
@@ -74,6 +77,8 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
   keyIdAvailable: number | null = null;
   keysConfiguredCount = 0;
   webAuthnError: boolean = false;
+  /** Whether the last read failure may come from an authenticator that supports no offered key algorithm. */
+  webAuthnErrorMayBeKeyAlgorithm: boolean = false;
   /** Whether the server left out at least one key algorithm that it normally accepts. */
   hasExcludedAlgorithms: boolean = false;
   webAuthnListening: boolean = false;
@@ -261,12 +266,14 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
         this.resetWebAuthn(false);
         // TODO: Should we display the actual error?
         this.webAuthnError = true;
+        this.webAuthnErrorMayBeKeyAlgorithm = mayBeUnsupportedKeyAlgorithmError(err);
       });
   }
 
   private resetWebAuthn(listening = false) {
     this.webAuthnResponse = null;
     this.webAuthnError = false;
+    this.webAuthnErrorMayBeKeyAlgorithm = false;
     this.webAuthnListening = listening;
   }
 

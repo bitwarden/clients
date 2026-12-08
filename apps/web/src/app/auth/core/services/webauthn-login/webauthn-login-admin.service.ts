@@ -111,6 +111,7 @@ export class WebauthnLoginAdminService {
    *
    * @param credentialOptions Options received from the server using `getCredentialCreateOptions`.
    * @returns A pending credential that can be saved to server directly or be used to create a key set.
+   * @throws The error from the browser's WebAuthn API when it does not create a credential.
    */
   async createCredential(
     credentialOptions: CredentialCreateOptionsView,
@@ -122,26 +123,21 @@ export class WebauthnLoginAdminService {
       prf: { eval: { first: await this.webAuthnLoginPrfKeyService.getLoginWithPrfSalt() } },
     };
 
-    try {
-      const response = await this.navigatorCredentials.create(nativeOptions);
-      if (!(response instanceof PublicKeyCredential)) {
-        return undefined;
-      }
-
-      const prfExtensionOutput = response.getClientExtensionResults().prf;
-      const supportsPrf = Boolean(prfExtensionOutput?.enabled);
-      const prfResult = prfExtensionOutput?.results?.first;
-
-      return new PendingWebauthnLoginCredentialView(
-        credentialOptions,
-        response,
-        supportsPrf,
-        prfResult,
-      );
-    } catch (error) {
-      this.logService?.error(error);
+    const response = await this.navigatorCredentials.create(nativeOptions);
+    if (!(response instanceof PublicKeyCredential)) {
       return undefined;
     }
+
+    const prfExtensionOutput = response.getClientExtensionResults().prf;
+    const supportsPrf = Boolean(prfExtensionOutput?.enabled);
+    const prfResult = prfExtensionOutput?.results?.first;
+
+    return new PendingWebauthnLoginCredentialView(
+      credentialOptions,
+      response,
+      supportsPrf,
+      prfResult,
+    );
   }
 
   /**

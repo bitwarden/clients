@@ -2352,7 +2352,7 @@
     "message": "There was a problem creating your passkey."
   },
   "webauthnNoAcceptedKeyType": {
-    "message": "The passkey was not created. The option you chose may not support a passkey type that Bitwarden accepts. Try a different device or security key."
+    "message": "The passkey was not created. If you did not cancel, the option you chose may not support a passkey type that Bitwarden accepts. Try a different device or security key."
   },
   "webauthnNoKeyTypeAvailable": {
     "message": "New passkeys can't be added right now. Try again later."

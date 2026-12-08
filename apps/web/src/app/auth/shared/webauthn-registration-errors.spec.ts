@@ -2,6 +2,7 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 
 import {
   isNoRegistrationAlgorithmError,
+  mayBeUnsupportedKeyAlgorithmError,
   NoRegistrationAlgorithmErrorKey,
 } from "./webauthn-registration-errors";
 
@@ -42,4 +43,33 @@ describe("isNoRegistrationAlgorithmError", () => {
   it("returns false for an error that is not an ErrorResponse", () => {
     expect(isNoRegistrationAlgorithmError(new Error(NoRegistrationAlgorithmErrorKey))).toBe(false);
   });
+});
+
+describe("mayBeUnsupportedKeyAlgorithmError", () => {
+  it.each(["NotAllowedError", "NotSupportedError"])(
+    "returns true for a %s DOMException",
+    (name) => {
+      expect(mayBeUnsupportedKeyAlgorithmError(new DOMException("Any text", name))).toBe(true);
+    },
+  );
+
+  it("returns true for a plain object with a matching name", () => {
+    expect(
+      mayBeUnsupportedKeyAlgorithmError({ name: "NotSupportedError", message: "Any text" }),
+    ).toBe(true);
+  });
+
+  it.each(["InvalidStateError", "AbortError", "SecurityError"])(
+    "returns false for a %s DOMException",
+    (name) => {
+      expect(mayBeUnsupportedKeyAlgorithmError(new DOMException("Any text", name))).toBe(false);
+    },
+  );
+
+  it.each([null, undefined, "NotAllowedError", new Error("NotAllowedError")])(
+    "returns false for %p",
+    (error) => {
+      expect(mayBeUnsupportedKeyAlgorithmError(error)).toBe(false);
+    },
+  );
 });

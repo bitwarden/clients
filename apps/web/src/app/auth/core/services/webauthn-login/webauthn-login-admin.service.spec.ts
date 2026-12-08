@@ -103,13 +103,12 @@ describe("WebauthnAdminService", () => {
   });
 
   describe("createCredential", () => {
-    it("should return undefined when navigator.credentials throws", async () => {
-      credentials.create.mockRejectedValue(new Error("Mocked error"));
+    it("should throw the browser error when navigator.credentials throws", async () => {
+      const error = new DOMException("Mocked error", "NotAllowedError");
+      credentials.create.mockRejectedValue(error);
       const options = createCredentialCreateOptions();
 
-      const result = await service.createCredential(options);
-
-      expect(result).toBeUndefined();
+      await expect(service.createCredential(options)).rejects.toBe(error);
     });
 
     it("should return credential when navigator.credentials does not throw", async () => {

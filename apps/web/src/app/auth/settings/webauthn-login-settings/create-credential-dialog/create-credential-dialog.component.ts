@@ -17,7 +17,10 @@ import { DialogConfig, DialogRef, DialogService, ToastService } from "@bitwarden
 import { WebauthnLoginAdminService } from "../../../core";
 import { CredentialCreateOptionsView } from "../../../core/views/credential-create-options.view";
 import { PendingWebauthnLoginCredentialView } from "../../../core/views/pending-webauthn-login-credential.view";
-import { isNoRegistrationAlgorithmError } from "../../../shared/webauthn-registration-errors";
+import {
+  isNoRegistrationAlgorithmError,
+  mayBeUnsupportedKeyAlgorithmError,
+} from "../../../shared/webauthn-registration-errors";
 
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums
@@ -55,6 +58,8 @@ export class CreateCredentialDialogComponent implements OnInit {
   });
 
   protected credentialOptions?: CredentialCreateOptionsView;
+  /** Whether the last create failure may come from an authenticator that supports no offered key algorithm. */
+  protected creationErrorMayBeKeyAlgorithm = false;
   protected pendingCredential?: PendingWebauthnLoginCredentialView;
   protected hasPasskeys$?: Observable<boolean>;
   protected loading$ = this.webauthnService.loading$;
@@ -129,7 +134,14 @@ export class CreateCredentialDialogComponent implements OnInit {
   }
 
   protected async submitCredentialCreation() {
-    this.pendingCredential = await this.webauthnService.createCredential(this.credentialOptions);
+    this.creationErrorMayBeKeyAlgorithm = false;
+    try {
+      this.pendingCredential = await this.webauthnService.createCredential(this.credentialOptions);
+    } catch (error) {
+      this.logService?.error(error);
+      this.pendingCredential = undefined;
+      this.creationErrorMayBeKeyAlgorithm = mayBeUnsupportedKeyAlgorithmError(error);
+    }
     if (this.pendingCredential === undefined) {
       this.currentStep = "credentialCreationFailed";
       return;
