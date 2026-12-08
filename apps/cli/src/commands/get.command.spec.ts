@@ -4,6 +4,8 @@ import { Observable, of } from "rxjs";
 
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
+import { Response } from "../models/response";
+
 import { GetCommand } from "./get.command";
 
 describe("GetCommand", () => {
@@ -28,6 +30,62 @@ describe("GetCommand", () => {
       expect(actual.success).toBe(true);
       expect(actual.data).toEqual(expected.data);
     });
+  });
+
+  describe("attachment lookup", () => {
+    const itemId = "11111111-1111-4111-8111-111111111111";
+
+    function setup(otherName: string) {
+      const cipher = Object.assign(new CipherView(), {
+        id: itemId,
+        attachments: [
+          { id: "def", fileName: otherName },
+          { id: "abc", fileName: "notes.txt" },
+        ],
+      });
+      Object.assign(command["accountService"], { activeAccount$: of({ id: "user-1" }) });
+      jest.spyOn(command["cipherService"], "get").mockResolvedValue(mock());
+      jest.spyOn(command["cipherService"], "decrypt").mockResolvedValue(cipher);
+      jest
+        .spyOn(command["accountProfileService"], "hasPremiumFromAnySource$")
+        .mockReturnValue(of(true));
+      const download = jest
+        .spyOn(command["apiService"], "getAttachmentData")
+        .mockResolvedValue(mock());
+      command["saveAttachmentToFile"] = jest.fn().mockResolvedValue(Response.success());
+      return download;
+    }
+
+    it.each([
+      ["ABC", "ABC", "abc"],
+      ["ABC", "copy-abc", "abc"],
+      ["NOTES.TXT", "copy-notes.txt", "abc"],
+      ["notes", "photo.jpg", "abc"],
+    ])("selects %s with sibling filename %s", async (query, otherName, expectedId) => {
+      const download = setup(otherName);
+
+      const result = await command.run("attachment", query, { itemid: itemId });
+
+      expect(result.success).toBe(true);
+      expect(download).toHaveBeenCalledWith(itemId, expectedId);
+    });
+
+    it.each([
+      ["notes", "copy-notes.txt", "More than one result"],
+      ["notes.txt", "notes.txt", "More than one result"],
+      ["absent", "photo.jpg", "was not found"],
+    ])(
+      "reports a lookup error for %s with sibling filename %s",
+      async (query, otherName, message) => {
+        const download = setup(otherName);
+
+        const result = await command.run("attachment", query, { itemid: itemId });
+
+        expect(result.success).toBe(false);
+        expect(result.message).toContain(message);
+        expect(download).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("item lookup by search term", () => {
