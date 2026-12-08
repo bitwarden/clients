@@ -3868,10 +3868,12 @@
     "message": "File"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send files without the risk"
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a free user starts a file Send. 'Send' is a verb here, not the Bitwarden Send feature name, so translate it."
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a free user starts a file Send. 'Send' is a verb here. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
