@@ -153,8 +153,8 @@ installed Firefox. The copy therefore keeps its app data in
 The fixture installs the extension as a temporary add-on through the Firefox remote debugging
 protocol. A temporary add-on does not need a signature.
 
-The `firefox` project skips the passkey tests, because the virtual authenticator uses the Chrome
-DevTools Protocol.
+Helpers that reach the extension's background read the manifest of the build to find it: an MV3
+build has a service worker, and an MV2 build, such as the Firefox build, has a background page.
 
 ## CI
 

@@ -14,34 +14,18 @@ import { freePort, installTemporaryAddon } from "./remote-debugging";
 // every machine.
 const EXTENSION_UUID = "6c1c8b2e-7f4a-4d2b-9a5e-0b7f3e2d1a90";
 
-type FirefoxManifest = {
-  browser_specific_settings?: { gecko?: { id?: string } };
-  browser_action?: { default_popup?: string };
-};
-
-function manifest(): FirefoxManifest {
-  return JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
-}
+/** Origin of the extension's pages, with a trailing slash. */
+export const FIREFOX_EXTENSION_ORIGIN = `moz-extension://${EXTENSION_UUID}/`;
 
 function addonId(): string {
-  const id = manifest().browser_specific_settings?.gecko?.id;
+  const manifest = JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
+  const id: string | undefined = manifest.browser_specific_settings?.gecko?.id;
 
   if (id == null) {
     throw new Error("The extension build is not a Firefox build; run build:prod:firefox first.");
   }
 
   return id;
-}
-
-/** URL of the extension popup, which Playwright can open as a full page. */
-export function firefoxPopupUrl(): string {
-  const popup = manifest().browser_action?.default_popup;
-
-  if (popup == null) {
-    throw new Error("The extension manifest declares no browser action popup.");
-  }
-
-  return `moz-extension://${EXTENSION_UUID}/${popup}`;
 }
 
 /** Launches the patched Firefox with the extension installed as a temporary add-on. */

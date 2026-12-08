@@ -8,7 +8,7 @@ import { BROWSER_BUILD_DIR, CHROME_PROFILE_DIR, E2E_STATE_DIR } from "../paths";
 import { IS_DEV_SERVER } from "../server";
 import { skipOnboardingDialogs } from "../web/onboarding";
 
-import { firefoxPopupUrl, launchFirefox } from "./firefox/launch";
+import { FIREFOX_EXTENSION_ORIGIN, launchFirefox } from "./firefox/launch";
 
 /**
  * Browser the extension runs in, one Playwright project each. Each needs its own extension
@@ -120,12 +120,26 @@ async function extensionId(context: BrowserContext): Promise<string> {
   return new URL(worker.url()).hostname;
 }
 
+/** The parts of a WebExtension manifest that the fixtures read. */
+export type ExtensionManifest = {
+  manifest_version: number;
+  // MV3 names the toolbar button `action`, MV2 `browser_action`.
+  action?: { default_popup?: string };
+  browser_action?: { default_popup?: string };
+  background?: { service_worker?: string; page?: string; scripts?: string[] };
+};
+
+/** The manifest of the extension build in BROWSER_BUILD_DIR. */
+export function extensionManifest(): ExtensionManifest {
+  return JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
+}
+
 function popupPath(): string {
-  const manifest = JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
-  const popup = manifest.action?.default_popup;
+  const { action, browser_action } = extensionManifest();
+  const popup = action?.default_popup ?? browser_action?.default_popup;
 
   if (popup == null) {
-    throw new Error("The extension manifest declares no action popup.");
+    throw new Error("The extension manifest declares no toolbar popup.");
   }
 
   return popup;
@@ -133,11 +147,12 @@ function popupPath(): string {
 
 /** URL of the extension popup, which Playwright can open as a full page. */
 export async function popupUrl(context: BrowserContext): Promise<string> {
-  if (extensionBrowserOf(context) === ExtensionBrowser.Firefox) {
-    return firefoxPopupUrl();
-  }
+  const origin =
+    extensionBrowserOf(context) === ExtensionBrowser.Firefox
+      ? FIREFOX_EXTENSION_ORIGIN
+      : `${EXTENSION_SCHEME}${await extensionId(context)}/`;
 
-  return `${EXTENSION_SCHEME}${await extensionId(context)}/${popupPath()}`;
+  return `${origin}${popupPath()}`;
 }
 
 const REOPEN_TIMEOUT_MS = 30_000;
@@ -203,8 +218,8 @@ export async function watchShutdown(context: BrowserContext): Promise<() => Prom
 }
 
 /**
- * {@link watchShutdown} for either browser. Firefox has no CDP to list the extension's
- * workers, so there it waits for `popup` to close: the restart closes every extension page.
+ * {@link watchShutdown} for any browser. It lists the extension's workers over CDP, which only
+ * Chromium has; other browsers wait for `popup` to close: the restart closes every extension page.
  */
 export async function watchRestart(
   context: BrowserContext,
