@@ -176,7 +176,8 @@ export class LoginCredentialsViewComponent implements OnChanges {
   }
 
   protected get showPremiumBadge(): boolean {
-    return !this.isPremium() && (!this.upgradePathsFlagOn() || !this.calloutReplacesTotpField);
+    const shouldShowCallout = this.upgradePathsFlagOn() && this.calloutReplacesTotpField;
+    return !this.isPremium() && !shouldShowCallout;
   }
 
   protected get showLoginCredentialsSection(): boolean {
