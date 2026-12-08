@@ -58,6 +58,11 @@ export class NewSendDropdownV2Component {
     { initialValue: true },
   );
 
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
+
   protected onTextSendClick(): void {
     this.addSend.emit(SendType.Text);
   }
@@ -68,7 +73,7 @@ export class NewSendDropdownV2Component {
       return;
     }
 
-    if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+    if (this.featureBasedUpgradePaths()) {
       if (
         await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(FILE_SEND_NUDGE_OPTIONS)
       ) {

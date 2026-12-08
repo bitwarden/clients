@@ -53,9 +53,6 @@ describe("NewSendDropdownV2Component", () => {
             getFeatureFlag$: jest.fn((flag: FeatureFlag) =>
               of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : false),
             ),
-            getFeatureFlag: jest.fn(async (flag: FeatureFlag) =>
-              flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : false,
-            ),
           },
         },
         {
