@@ -4,6 +4,7 @@ import { of } from "rxjs";
 import {
   CollectionAdminService,
   OrganizationUserApiService,
+  OrganizationUserDetailsResponse,
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
@@ -24,6 +25,8 @@ import {
   GroupView,
   OrganizationUserView,
 } from "@bitwarden/web-vault/app/admin-console/organizations/core";
+
+import { MemberAccessReportViewV2 } from "../view/member-access-report.view";
 
 import { MemberAccessReportApiService } from "./member-access-report-api.service";
 import {
@@ -1244,6 +1247,73 @@ describe("MemberAccessReportService", () => {
       expect(result).toHaveLength(2);
       expect(result.every((item) => item.collection === "Shared Collection")).toBe(true);
       expect(result.every((item) => item.totalItems === "2")).toBe(true);
+    });
+  });
+  describe("refreshMemberAccessReportViewV2", () => {
+    const access = { readOnly: false, hidePasswords: false, manage: false };
+
+    beforeEach(() => {
+      mockCollectionAdminService.collectionAdminViews$.mockReturnValue(
+        of([
+          createMockCollection("direct-before", "Direct before", [{ id: "user-1", ...access }]),
+          createMockCollection("via-group", "Via group", [], [{ id: "group-1", ...access }]),
+          createMockCollection("direct-after", "Direct after"),
+        ] as CollectionAdminView[]),
+      );
+      mockOrganizationUserApiService.getAllUsers.mockResolvedValue({
+        data: [
+          createMockOrganizationUser("user-1", "user1@test.com", "User One", {
+            groups: ["group-1"],
+          }),
+        ],
+      } as ListResponse<OrganizationUserUserDetailsResponse>);
+      mockGroupApiService.getAll.mockResolvedValue([createMockGroup("group-1", "Group One")]);
+      mockCipherService.getAllFromApiForOrganization.mockResolvedValue([
+        createMockCipher("cipher-1", ["direct-before"]),
+        createMockCipher("cipher-2", ["via-group"]),
+        createMockCipher("cipher-3", ["direct-after"]),
+        createMockCipher("cipher-4", ["direct-after"]),
+      ] as CipherView[]);
+    });
+
+    it("rebuilds one member's row from the last load without fetching ciphers again", async () => {
+      const [row] =
+        await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      expect(row).toMatchObject({ collectionsCount: 2, groupsCount: 1, itemsCount: 2 });
+
+      const cipherFetches = mockCipherService.getAllFromApiForOrganization.mock.calls.length;
+
+      // The member now has direct access to "direct-after" instead of "direct-before"
+      mockOrganizationUserApiService.getOrganizationUser.mockResolvedValue({
+        id: "user-1",
+        collections: [{ id: "direct-after", ...access }],
+        groups: ["group-1"],
+      } as OrganizationUserDetailsResponse);
+
+      const updated = await memberAccessReportService.refreshMemberAccessReportViewV2(
+        mockOrganizationId,
+        row,
+      );
+
+      expect(updated).toMatchObject({
+        email: "user1@test.com",
+        collectionsCount: 2,
+        groupsCount: 1,
+        itemsCount: 3,
+      });
+      expect(mockCipherService.getAllFromApiForOrganization.mock.calls.length).toBe(cipherFetches);
+    });
+
+    it("returns undefined when no report is loaded for the organization", async () => {
+      await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId);
+      const otherRow = { member: { id: "user-1" } } as MemberAccessReportViewV2;
+
+      const updated = await memberAccessReportService.refreshMemberAccessReportViewV2(
+        "otherOrgId" as OrganizationId,
+        otherRow,
+      );
+
+      expect(updated).toBeUndefined();
     });
   });
 });
