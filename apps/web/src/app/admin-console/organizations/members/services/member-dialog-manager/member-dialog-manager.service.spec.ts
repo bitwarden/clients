@@ -8,7 +8,6 @@ import {
   OrganizationUserType,
 } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -77,7 +76,7 @@ describe("MemberDialogManagerService", () => {
     mockOrganization = {
       id: "org-id",
       canManageUsers: true,
-      productTierType: ProductTierType.Enterprise,
+      useOrganizationDomains: true,
     } as Organization;
 
     mockUser = {
@@ -367,10 +366,10 @@ describe("MemberDialogManagerService", () => {
       expect(dialogService.open).not.toHaveBeenCalled();
     });
 
-    it("should skip warning for non-enterprise organizations", async () => {
-      const nonEnterpriseOrg = {
+    it("should skip warning for organizations that cannot claim domains", async () => {
+      const noDomainsOrg = {
         ...mockOrganization,
-        productTierType: ProductTierType.Free,
+        useOrganizationDomains: false,
       } as Organization;
 
       deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(false));
@@ -379,7 +378,7 @@ describe("MemberDialogManagerService", () => {
       dialogService.open.mockReturnValue(mockDialogRef as any);
 
       const users = [mockUser];
-      await service.openBulkDeleteDialog(nonEnterpriseOrg, users);
+      await service.openBulkDeleteDialog(noDomainsOrg, users);
 
       expect(deleteManagedMemberWarningService.showWarning).not.toHaveBeenCalled();
       expect(dialogService.open).toHaveBeenCalled();
@@ -776,16 +775,16 @@ describe("MemberDialogManagerService", () => {
       expect(result).toBe(false);
     });
 
-    it("should skip warning for non-enterprise organizations", async () => {
-      const nonEnterpriseOrg = {
+    it("should skip warning for organizations that cannot claim domains", async () => {
+      const noDomainsOrg = {
         ...mockOrganization,
-        productTierType: ProductTierType.Free,
+        useOrganizationDomains: false,
       } as Organization;
 
       deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(false));
       dialogService.openSimpleDialog.mockResolvedValue(true);
 
-      const result = await service.openDeleteUserConfirmationDialog(mockUser, nonEnterpriseOrg);
+      const result = await service.openDeleteUserConfirmationDialog(mockUser, noDomainsOrg);
 
       expect(deleteManagedMemberWarningService.showWarning).not.toHaveBeenCalled();
       expect(dialogService.openSimpleDialog).toHaveBeenCalled();

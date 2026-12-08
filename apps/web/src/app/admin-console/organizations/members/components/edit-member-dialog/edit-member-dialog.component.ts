@@ -724,9 +724,7 @@ export class EditMemberDialogComponent {
     ]).pipe(
       map(
         ([organization, acknowledged]) =>
-          organization.canManageUsers &&
-          organization.productTierType === ProductTierType.Enterprise &&
-          !acknowledged,
+          organization.canManageUsers && organization.useOrganizationDomains && !acknowledged,
       ),
     );
 
