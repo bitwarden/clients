@@ -38,6 +38,8 @@ describe("PremiumTrialBerryService", () => {
     health: false,
     shareViaLink: false,
     sendFiles: false,
+    fileAttachments: false,
+    archive: false,
   };
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
@@ -109,7 +111,7 @@ describe("PremiumTrialBerryService", () => {
 
   it("drops a feature's dots once the feature has been tried", async () => {
     await coachMarksShown(PremiumTrialFeature.Health, PremiumTrialFeature.SendFiles);
-    progress$.next({ health: true, shareViaLink: false, sendFiles: true });
+    progress$.next({ ...nothingTried, health: true, sendFiles: true });
 
     expect(await visible()).toEqual([]);
   });

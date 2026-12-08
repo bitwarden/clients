@@ -14,6 +14,8 @@ import { combineLatest, filter, map, of, switchMap, take } from "rxjs";
 
 import {
   BitSvg,
+  PremiumTrialTourArchive,
+  PremiumTrialTourFileAttachments,
   PremiumTrialTourHealth,
   PremiumTrialTourSendFiles,
   PremiumTrialTourShareViaLink,
@@ -22,6 +24,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
+  IconModule,
   PopoverComponent,
   PopoverModule,
   PopoverRef,
@@ -29,15 +32,31 @@ import {
   PositionIdentifier,
   SvgModule,
 } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { findAnchor } from "./find-anchor";
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
-import { PremiumTrialTourService } from "./premium-trial-tour.service";
+import {
+  PremiumTrialCoachMark,
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
+
+/**
+ * Something set into a coach mark's body where its translation has a placeholder: the name of a
+ * menu option in bold, or the icon of an item's "More options" button.
+ */
+type BodyInsert = { bold: string } | "moreOptionsIcon";
+
+type BodyPart =
+  { kind: "text" | "bold"; text: string } | { kind: "moreOptionsIcon"; text?: undefined };
 
 type TourStop = {
   titleKey: string;
   bodyKey: string;
+  /** What goes at the body's placeholders, in their order. At most three. */
+  bodyInserts?: BodyInsert[];
   /** The design's illustration, shown above the title. Decorative. */
   illustration: BitSvg;
   /** Finds the element in the popup that the coach mark points at. */
@@ -45,10 +64,17 @@ type TourStop = {
   position: PositionIdentifier;
 };
 
-/** Stands in for the feature name while the body is translated, to find where it goes. */
-const FEATURE_NAME_MARK = "\u0000";
+/**
+ * Stand in for the inserts while a body is translated, to find where each goes. From the private
+ * use area, so none can be part of a translation.
+ */
+const INSERT_MARKS = ["\uE000", "\uE001", "\uE002"];
+const INSERT_MARK_PATTERN = /([\uE000-\uE002])/;
 
-const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
+/** The first item in the list stands for "any item". */
+const FIRST_ITEM_MORE_OPTIONS = "app-item-more-options button";
+
+const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
   [PremiumTrialFeature.Health]: {
     titleKey: "premiumTrialTourHealthTitle",
     bodyKey: "premiumTrialTourHealthBody",
@@ -63,9 +89,9 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
   [PremiumTrialFeature.ShareViaLink]: {
     titleKey: "premiumTrialTourShareTitle",
     bodyKey: "premiumTrialTourShareBody",
+    bodyInserts: [{ bold: "shareViaLink" }],
     illustration: PremiumTrialTourShareViaLink,
-    // The first item in the list stands for "any item".
-    anchorSelector: "app-item-more-options button",
+    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
     position: "above-end",
   },
   [PremiumTrialFeature.SendFiles]: {
@@ -75,12 +101,30 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/send"]',
     position: "above-center",
   },
+  [PremiumTrialExploreCoachMark.FileAttachments]: {
+    titleKey: "premiumTrialTourAttachmentsTitle",
+    bodyKey: "premiumTrialTourAttachmentsBody",
+    bodyInserts: ["moreOptionsIcon", { bold: "edit" }, { bold: "attachments" }],
+    illustration: PremiumTrialTourFileAttachments,
+    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
+    position: "above-end",
+  },
+  [PremiumTrialExploreCoachMark.Archive]: {
+    titleKey: "premiumTrialTourArchiveTitle",
+    bodyKey: "premiumTrialTourArchiveBody",
+    bodyInserts: ["moreOptionsIcon", { bold: "archiveVerb" }],
+    illustration: PremiumTrialTourArchive,
+    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
+    position: "above-end",
+  },
 };
 
 /**
  * Shows the coach mark for the stop of the reverse Premium trial tour that is due, pointing at
- * the Health tab, an item's "More options" button, or the Send tab. Placed on the vault tab, where
- * every stop of the tour appears. Renders nothing itself: the coach mark is an overlay.
+ * the Health tab, an item's "More options" button, or the Send tab. Also shows the File
+ * attachments or Archive coach mark when the hub's "Explore more" asks for it; both point at an
+ * item's "More options" button. Placed on the vault tab, where every coach mark appears. Renders
+ * nothing itself: the coach mark is an overlay.
  *
  * `CoachmarkComponent` and `CoachmarkService` from `@bitwarden/vault` are not used. They run a
  * tour the user steps through with Back and Next and a step counter, one stop straight after
@@ -111,16 +155,33 @@ const TOUR_STOPS: Record<PremiumTrialFeature, TourStop> = {
         class="tw-block focus-visible:tw-outline-none"
         data-testid="premium-trial-tour-body"
       >
-        {{ body().before }}
-        @if (body().featureName; as featureName) {
-          <strong>{{ featureName }}</strong
-          >{{ body().after }}
+        <!-- Each part is an element, so the template's own line breaks add no spaces. -->
+        @for (part of body(); track $index) {
+          @switch (part.kind) {
+            @case ("bold") {
+              <strong>{{ part.text }}</strong>
+            }
+            @case ("moreOptionsIcon") {
+              <span
+                class="tw-inline-flex tw-size-4 tw-items-center tw-justify-center tw-rounded tw-bg-bg-brand-soft tw-align-text-bottom tw-text-xs"
+                data-testid="premium-trial-tour-more-options-icon"
+              >
+                <bit-icon
+                  name="bwi-ellipsis-h"
+                  [ariaLabel]="'moreOptionsLabelNoPlaceholder' | i18n"
+                ></bit-icon>
+              </span>
+            }
+            @default {
+              <span>{{ part.text }}</span>
+            }
+          }
         }
       </span>
     </bit-popover>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PopoverModule, SvgModule],
+  imports: [I18nPipe, IconModule, PopoverModule, SvgModule],
   // Keeps the empty host from taking up room as a flex item on the page it is placed in.
   host: { class: "tw-hidden" },
 })
@@ -141,7 +202,7 @@ export class PremiumTrialTourComponent {
 
   private readonly popover = viewChild.required(PopoverComponent);
 
-  private readonly stop = signal<PremiumTrialFeature | null>(null);
+  private readonly stop = signal<PremiumTrialCoachMark | null>(null);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
 
   protected readonly title = computed(() => {
@@ -155,22 +216,29 @@ export class PremiumTrialTourComponent {
   });
 
   /**
-   * The body, split around the feature name where it has one so the name can be set in bold
-   * without markup in the translation.
+   * The body in parts, split where its translation has a placeholder, so a menu option's name can
+   * be set in bold and an icon set inline without markup in the translation.
    */
-  protected readonly body = computed(() => {
+  protected readonly body = computed((): BodyPart[] => {
     const stop = this.stop();
     if (stop == null) {
-      return { before: "" };
+      return [];
     }
-    const bodyKey = TOUR_STOPS[stop].bodyKey;
-    if (stop !== PremiumTrialFeature.ShareViaLink) {
-      return { before: this.i18nService.t(bodyKey) };
-    }
-    const [before, after = ""] = this.i18nService
-      .t(bodyKey, FEATURE_NAME_MARK)
-      .split(FEATURE_NAME_MARK);
-    return { before, featureName: this.i18nService.t("shareViaLink"), after };
+    const { bodyKey, bodyInserts = [] } = TOUR_STOPS[stop];
+    const marks = INSERT_MARKS.slice(0, bodyInserts.length) as [string?, string?, string?];
+    return this.i18nService
+      .t(bodyKey, ...marks)
+      .split(INSERT_MARK_PATTERN)
+      .filter((text) => text !== "")
+      .map((text): BodyPart => {
+        const insert = bodyInserts[INSERT_MARKS.indexOf(text)];
+        if (insert == null) {
+          return { kind: "text", text };
+        }
+        return insert === "moreOptionsIcon"
+          ? { kind: "moreOptionsIcon" }
+          : { kind: "bold", text: this.i18nService.t(insert.bold) };
+      });
   });
 
   constructor() {
@@ -196,6 +264,25 @@ export class PremiumTrialTourComponent {
         takeUntilDestroyed(),
       )
       .subscribe((due) => void this.show(due.userId, due.stop));
+
+    combineLatest([
+      toObservable(this.enabled),
+      this.accountService.activeAccount$,
+      this.premiumTrialTourService.requested$,
+    ])
+      .pipe(
+        map(([enabled, account, requested]) => (enabled && account ? requested : null)),
+        filter((requested) => requested != null),
+        // Waits for the hub, which is closing as it makes the request.
+        switchMap((requested) =>
+          this.dialog.afterAllClosed.pipe(
+            take(1),
+            map(() => requested),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((requested) => void this.showRequested(requested));
   }
 
   private async show(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
@@ -215,6 +302,30 @@ export class PremiumTrialTourComponent {
     await this.premiumTrialTourService.markShown(userId, stop);
     this.popoverRef.set(
       this.popoverService.open(this.popover(), anchor, { position: TOUR_STOPS[stop].position }),
+    );
+  }
+
+  /**
+   * Shows a coach mark the user asked for from the hub. Unlike a stop of the tour it is not
+   * recorded as shown: it opens each time it is asked for.
+   */
+  private async showRequested(coachMark: PremiumTrialExploreCoachMark): Promise<void> {
+    // Answered once, whether or not there is anything to point at.
+    this.premiumTrialTourService.clearRequest();
+    if (this.coachmarkService.isRunning()) {
+      return;
+    }
+    const anchor = await findAnchor(this.document, TOUR_STOPS[coachMark].anchorSelector);
+    if (anchor == null) {
+      return;
+    }
+
+    this.close();
+    this.stop.set(coachMark);
+    this.popoverRef.set(
+      this.popoverService.open(this.popover(), anchor, {
+        position: TOUR_STOPS[coachMark].position,
+      }),
     );
   }
 

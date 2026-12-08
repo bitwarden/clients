@@ -15,11 +15,12 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 
-/** Which of the trial's top premium features the user has tried. */
+/** Which of the trial's premium features the user has tried. */
 export type PremiumTrialProgress = {
   /** The user has run a Health scan of their vault. */
   health: boolean;
@@ -27,6 +28,10 @@ export type PremiumTrialProgress = {
   shareViaLink: boolean;
   /** The user has created a Send that carries a file. */
   sendFiles: boolean;
+  /** The user has attached a file to an item. One of the hub's "Explore more" features. */
+  fileAttachments: boolean;
+  /** The user has archived an item. One of the hub's "Explore more" features. */
+  archive: boolean;
 };
 
 /** The top premium features, in the order the trial introduces them. */
@@ -38,34 +43,39 @@ export const PremiumTrialFeature = Object.freeze({
 export type PremiumTrialFeature = (typeof PremiumTrialFeature)[keyof typeof PremiumTrialFeature];
 
 /** The part of the progress this service remembers itself. Health keeps its own record. */
-export type PremiumTrialFeaturesTried = Pick<PremiumTrialProgress, "shareViaLink" | "sendFiles">;
+export type PremiumTrialFeaturesTried = Omit<PremiumTrialProgress, "health">;
+
+const REMEMBERED_FEATURES = ["shareViaLink", "sendFiles", "fileAttachments", "archive"] as const;
 
 /**
  * The features an account has been seen to have tried on this device. Remembered so a feature
- * stays "Completed" after the link or Send that proved it is deleted or expires, and kept through
- * logout like the rest of the trial's per-device state.
+ * stays "Completed" after the link, Send, attachment or archived item that proved it is deleted,
+ * expires or is restored, and kept through logout like the rest of the trial's per-device state.
+ * A record written before a feature was tracked has no entry for it.
  */
-export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<PremiumTrialFeaturesTried>(
-  BILLING_DISK,
-  "premiumTrialFeaturesTried",
-  {
-    deserializer: (tried) => tried,
-    clearOn: [],
-  },
-);
+export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<
+  Partial<PremiumTrialFeaturesTried>
+>(BILLING_DISK, "premiumTrialFeaturesTried", {
+  deserializer: (tried) => tried,
+  clearOn: [],
+});
 
 /**
- * Works out which top premium features a user in a reverse Premium trial has tried.
+ * Works out which premium features a user in a reverse Premium trial has tried.
  *
  * Nothing is recorded at the moment a feature is used. Instead the user's own data is read for
  * the evidence: a Health scan that has been run, a Send that shares an item, a Send that carries a
- * file. That keeps the trial out of the code of the features themselves, and counts a feature
- * tried in another window or on another device once its Send has synced. Only the type of each
- * Send is read, from its Protected Data form; nothing is decrypted.
+ * file, an item with an attachment, an archived item. That keeps the trial out of the code of the
+ * features themselves, and counts a feature tried in another window or on another device once
+ * its data has synced.
+ *
+ * Sends and items are read in their Protected Data form and nothing is decrypted: only the type
+ * of each Send, whether an item has attachments, and whether it has an archived date.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
   private readonly accountService = inject(AccountService);
+  private readonly cipherService = inject(CipherService);
   private readonly configService = inject(ConfigService);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly sendService = inject(SendService);
@@ -97,12 +107,19 @@ export class PremiumTrialProgressService {
     const triedState = this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED);
 
     // Sends are only loaded for the active account.
-    const seen$ = this.accountService.activeAccount$.pipe(
+    const sends$ = this.accountService.activeAccount$.pipe(
       switchMap((account) => (account?.id === userId ? this.sendService.sends$ : of([]))),
-      map((sends): PremiumTrialFeaturesTried => ({
-        shareViaLink: sends.some((send) => send.type === SendType.Item),
-        sendFiles: sends.some((send) => send.type === SendType.File),
-      })),
+    );
+    const seen$ = combineLatest([sends$, this.cipherService.ciphers$(userId)]).pipe(
+      map(([sends, ciphers]): PremiumTrialFeaturesTried => {
+        const items = Object.values(ciphers ?? {});
+        return {
+          shareViaLink: sends.some((send) => send.type === SendType.Item),
+          sendFiles: sends.some((send) => send.type === SendType.File),
+          fileAttachments: items.some((item) => (item.attachments?.length ?? 0) > 0),
+          archive: items.some((item) => item.archivedDate != null),
+        };
+      }),
     );
 
     return combineLatest([
@@ -111,21 +128,22 @@ export class PremiumTrialProgressService {
       this.healthAccessService.hasRunHealthScan$(userId),
     ]).pipe(
       switchMap(async ([remembered, seen, health]) => {
+        const before = (feature: keyof PremiumTrialFeaturesTried) => remembered?.[feature] ?? false;
         const tried: PremiumTrialFeaturesTried = {
-          shareViaLink: (remembered?.shareViaLink ?? false) || seen.shareViaLink,
-          sendFiles: (remembered?.sendFiles ?? false) || seen.sendFiles,
+          shareViaLink: before("shareViaLink") || seen.shareViaLink,
+          sendFiles: before("sendFiles") || seen.sendFiles,
+          fileAttachments: before("fileAttachments") || seen.fileAttachments,
+          archive: before("archive") || seen.archive,
         };
-        if (
-          tried.shareViaLink !== (remembered?.shareViaLink ?? false) ||
-          tried.sendFiles !== (remembered?.sendFiles ?? false)
-        ) {
+        if (REMEMBERED_FEATURES.some((feature) => tried[feature] !== before(feature))) {
           await triedState.update(() => tried);
         }
         return { health, ...tried };
       }),
       distinctUntilChanged(
         (a, b) =>
-          a.health === b.health && a.shareViaLink === b.shareViaLink && a.sendFiles === b.sendFiles,
+          a.health === b.health &&
+          REMEMBERED_FEATURES.every((feature) => a[feature] === b[feature]),
       ),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
