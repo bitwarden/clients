@@ -67,7 +67,7 @@ const HEALTH_OVERVIEW_ROUTE = "/tabs/health";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: "health-risk-category-detail",
+  selector: "dirt-health-risk-category-detail",
   templateUrl: "./health-risk-category-detail.component.html",
   imports: [
     ItemModule,

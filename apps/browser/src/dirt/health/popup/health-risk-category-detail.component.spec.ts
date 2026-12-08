@@ -341,7 +341,7 @@ describe("HealthRiskCategoryDetailComponent", () => {
 
   /** The excluded items list, rendered only while the exclusions flag is on. */
   function excludedList(): HTMLElement | null {
-    return fixture.nativeElement.querySelector("health-excluded-items-list");
+    return fixture.nativeElement.querySelector("dirt-health-excluded-items-list");
   }
 
   /** Expands the excluded items list, which starts collapsed. */
