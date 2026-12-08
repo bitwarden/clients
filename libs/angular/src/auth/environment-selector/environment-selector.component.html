@@ -37,7 +37,7 @@
   @if (inline()) {
     {{ label() | i18n }}:
     @if (isReadOnly()) {
-      <span class="tw-text-fg-inactive">{{ serverName() }}</span>
+      <span class="tw-text-fg-inactive">{{ environmentName() }}</span>
     } @else {
       <button
         type="button"
@@ -48,7 +48,7 @@
         #trigger="menuTrigger"
         [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
       >
-        {{ serverName() }}
+        {{ environmentName() }}
       </button>
     }
   } @else {
@@ -61,7 +61,7 @@
           type="button"
           [attr.id]="triggerId()"
         >
-          <b class="tw-text-primary-600 tw-font-medium">{{ serverName() }}</b>
+          <b class="tw-text-primary-600 tw-font-medium">{{ environmentName() }}</b>
           <bit-icon name="bwi-angle-down" class="bwi-fw bwi-sm"></bit-icon>
         </button>
       </div>
