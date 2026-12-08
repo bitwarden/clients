@@ -41,8 +41,9 @@ Location: `libs/components/src/tw-theme.css`
   `bg-danger-soft`, `bg-danger-medium`, `bg-danger`, `bg-danger-strong`, `bg-warning-soft`,
   `bg-warning-medium`, `bg-warning`, `bg-warning-strong`
 - **Accent**: `bg-accent-primary-soft`, `bg-accent-primary-medium`, `bg-accent-primary`,
-  `bg-accent-secondary-soft`, `bg-accent-secondary-medium`, `bg-accent-secondary`,
-  `bg-accent-tertiary-soft`, `bg-accent-tertiary-medium`, `bg-accent-tertiary`
+  `bg-accent-primary-strong`, `bg-accent-primary-stronger`, `bg-accent-secondary-soft`,
+  `bg-accent-secondary-medium`, `bg-accent-secondary`, `bg-accent-tertiary-soft`,
+  `bg-accent-tertiary-medium`, `bg-accent-tertiary`
 - **Special**: `bg-hover`, `bg-overlay`
 - Format: `--color-bg-{name}`
 
@@ -53,7 +54,7 @@ Location: `libs/components/src/tw-theme.css`
 - **Status**: `border-success-soft`, `border-success`, `border-success-strong`,
   `border-danger-soft`, `border-danger`, `border-danger-strong`, `border-warning-soft`,
   `border-warning`, `border-warning-strong`
-- **Accent**: `border-accent-primary-soft`, `border-accent-primary`,
+- **Accent**: `border-accent-primary-soft`, `border-accent-primary`, `border-accent-primary-strong`,
   `border-accent-primary-stronger`, `border-accent-secondary-soft`, `border-accent-secondary`,
   `border-accent-tertiary-soft`, `border-accent-tertiary`
 - **Focus**: `border-focus`
@@ -146,6 +147,8 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="accent-primary-soft" primitiveColor="teal-050" />
         <BackgroundCard name="accent-primary-medium" primitiveColor="teal-100" />
         <BackgroundCard name="accent-primary" primitiveColor="teal-400" />
+        <BackgroundCard name="accent-primary-strong" primitiveColor="teal-700" />
+        <BackgroundCard name="accent-primary-stronger" primitiveColor="teal-800" />
         <BackgroundCard name="accent-secondary-soft" primitiveColor="coral-050" />
         <BackgroundCard name="accent-secondary-medium" primitiveColor="coral-100" />
         <BackgroundCard name="accent-secondary" primitiveColor="coral-400" />
@@ -225,6 +228,8 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="accent-primary-soft" primitiveColor="teal-950" />
         <BackgroundCard name="accent-primary-medium" primitiveColor="teal-900" />
         <BackgroundCard name="accent-primary" primitiveColor="teal-400" />
+        <BackgroundCard name="accent-primary-strong" primitiveColor="teal-300" />
+        <BackgroundCard name="accent-primary-stronger" primitiveColor="teal-200" />
         <BackgroundCard name="accent-secondary-soft" primitiveColor="coral-950" />
         <BackgroundCard name="accent-secondary-medium" primitiveColor="coral-900" />
         <BackgroundCard name="accent-secondary" primitiveColor="coral-400" />
@@ -313,7 +318,7 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Accent</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <ForegroundCard name="accent-primary-soft" primitiveColor="teal-200" />
-        <ForegroundCard name="accent-primary" primitiveColor="teal-400" />
+        <ForegroundCard name="accent-primary" primitiveColor="teal-700" />
         <ForegroundCard name="accent-primary-strong" primitiveColor="teal-800" />
         <ForegroundCard name="accent-secondary-soft" primitiveColor="coral-200" />
         <ForegroundCard name="accent-secondary" primitiveColor="coral-400" />
@@ -369,7 +374,7 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <ForegroundCard name="accent-primary-soft" primitiveColor="teal-400" />
         <ForegroundCard name="accent-primary" primitiveColor="teal-300" />
-        <ForegroundCard name="accent-primary-strong" primitiveColor="teal-100" />
+        <ForegroundCard name="accent-primary-strong" primitiveColor="teal-200" />
         <ForegroundCard name="accent-secondary-soft" primitiveColor="coral-500" />
         <ForegroundCard name="accent-secondary" primitiveColor="coral-400" />
         <ForegroundCard name="accent-secondary-strong" primitiveColor="coral-100" />
@@ -445,7 +450,9 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Accent</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-200" />
-        <BorderCard name="accent-primary" primitiveColor="teal-600" />
+        <BorderCard name="accent-primary" primitiveColor="teal-700" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-800" />
+        <BorderCard name="accent-primary-stronger" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-200" />
         <BorderCard name="accent-secondary" primitiveColor="coral-600" />
         <BorderCard name="accent-tertiary-soft" primitiveColor="purple-200" />
@@ -504,7 +511,9 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Accent</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-800" />
-        <BorderCard name="accent-primary" primitiveColor="teal-600" />
+        <BorderCard name="accent-primary" primitiveColor="teal-300" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-200" />
+        <BorderCard name="accent-primary-stronger" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-800" />
         <BorderCard name="accent-secondary" primitiveColor="coral-500" />
         <BorderCard name="accent-tertiary-soft" primitiveColor="purple-800" />

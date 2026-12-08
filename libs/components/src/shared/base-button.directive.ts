@@ -165,14 +165,14 @@ export const getButtonColorStyles = ({
       "focus-visible:tw-text-fg-success-strong",
     ],
     accentPrimary: [
-      "tw-border-border-accent-primary-strong",
       "tw-bg-bg-accent-primary-strong",
+      "tw-border-border-accent-primary",
       "hover:tw-bg-bg-accent-primary-stronger",
-      "hover:tw-border-border-accent-primary-stronger",
+      "hover:tw-border-border-accent-primary-strong",
       "aria-expanded:tw-bg-bg-accent-primary-stronger",
-      "aria-expanded:tw-border-border-accent-primary-stronger",
+      "aria-expanded:tw-border-border-accent-primary-strong",
       "focus-visible:tw-bg-bg-accent-primary-stronger",
-      "focus-visible:tw-border-border-accent-primary-stronger",
+      "focus-visible:tw-border-border-accent-primary-strong",
     ],
     accentPrimaryOutline: [
       "tw-border-border-accent-primary",
