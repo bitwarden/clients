@@ -160,18 +160,22 @@ async function doBuild(context) {
 // https://github.com/electron-userland/electron-builder/blob/master/packages/app-builder-lib/src/codeSign/macCodeSign.ts
 
 /**
- * Recursively clears the group and other write bits on `dir` and everything under it.
- * Symlinks are skipped so the chmod never follows a link out of the tree.
+ * Clears the group and other write bits on `dir` and everything under it.
+ * Walks the tree with an explicit stack instead of recursion, so nesting depth is not
+ * bounded by the call stack. Symlinks are skipped so the chmod never follows a link out
+ * of the tree, which also means the walk cannot loop.
  *
  * @param {string} dir
  * @returns {number} the number of paths whose mode was changed
  */
 function stripGroupAndWorldWrite(dir) {
   let changed = 0;
-  const visit = (p) => {
+  const pending = [dir];
+  while (pending.length > 0) {
+    const p = pending.pop();
     const stat = fse.lstatSync(p);
     if (stat.isSymbolicLink()) {
-      return;
+      continue;
     }
     const mode = stat.mode & 0o7777;
     if (mode & 0o022) {
@@ -180,11 +184,10 @@ function stripGroupAndWorldWrite(dir) {
     }
     if (stat.isDirectory()) {
       for (const name of fse.readdirSync(p)) {
-        visit(path.join(p, name));
+        pending.push(path.join(p, name));
       }
     }
-  };
-  visit(dir);
+  }
   return changed;
 }
 
