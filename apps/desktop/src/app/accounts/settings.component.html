@@ -119,12 +119,7 @@
                   @if (pinEnabled() || form.value.pin) {
                     <div id="settings-row-unlockWithPin" class="tw-p-4">
                       <bit-form-control disableMargin>
-                        <span class="tw-flex tw-items-center tw-gap-2">
-                          <bit-switch formControlName="pin" data-testid="settings-pin-checkbox" />
-                          <ng-container
-                            *ngTemplateOutlet="switchState; context: { on: form.value.pin }"
-                          />
-                        </span>
+                        <bit-switch formControlName="pin" data-testid="settings-pin-checkbox" />
                         <bit-label>{{ "unlockWithPin" | i18n }}</bit-label>
                       </bit-form-control>
                     </div>
@@ -133,15 +128,10 @@
                   @if (supportsBiometric()) {
                     <div id="settings-row-unlockWithBiometrics" class="tw-p-4">
                       <bit-form-control disableMargin>
-                        <span class="tw-flex tw-items-center tw-gap-2">
-                          <bit-switch
-                            formControlName="biometric"
-                            data-testid="settings-biometric-checkbox"
-                          />
-                          <ng-container
-                            *ngTemplateOutlet="switchState; context: { on: form.value.biometric }"
-                          />
-                        </span>
+                        <bit-switch
+                          formControlName="biometric"
+                          data-testid="settings-biometric-checkbox"
+                        />
                         <bit-label>{{ biometricText | i18n }}</bit-label>
                       </bit-form-control>
                     </div>
@@ -157,15 +147,7 @@
                         data-testid="settings-biometric-child-row"
                       >
                         <bit-form-control disableMargin>
-                          <span class="tw-flex tw-items-center tw-gap-2">
-                            <bit-switch formControlName="requireMasterPasswordOnAppRestart" />
-                            <ng-container
-                              *ngTemplateOutlet="
-                                switchState;
-                                context: { on: form.value.requireMasterPasswordOnAppRestart }
-                              "
-                            />
-                          </span>
+                          <bit-switch formControlName="requireMasterPasswordOnAppRestart" />
                           <bit-label>
                             @if (pinEnabled()) {
                               {{ "requireMasterPasswordOrPinOnAppRestart" | i18n }}
@@ -193,18 +175,10 @@
                         data-testid="settings-biometric-child-row"
                       >
                         <bit-form-control disableMargin>
-                          <span class="tw-flex tw-items-center tw-gap-2">
-                            <bit-switch
-                              formControlName="autoPromptBiometrics"
-                              (change)="updateAutoPromptBiometrics()"
-                            />
-                            <ng-container
-                              *ngTemplateOutlet="
-                                switchState;
-                                context: { on: form.value.autoPromptBiometrics }
-                              "
-                            />
-                          </span>
+                          <bit-switch
+                            formControlName="autoPromptBiometrics"
+                            (change)="updateAutoPromptBiometrics()"
+                          />
                           <bit-label>{{ "autoPromptTouchId" | i18n }}</bit-label>
                         </bit-form-control>
                       </div>
