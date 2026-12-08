@@ -1,5 +1,8 @@
 <bit-dialog dialogSize="large" data-testid="ssh-agent-setup-dialog" [attr.data-view]="view()">
-  <span bitDialogTitle>{{ "sshAgentSetupTitle" | i18n }}</span>
+  <span bitDialogTitle>{{
+    (view() === View.Choose && hasConflict() ? "sshAgentSetupSwitchButton" : "sshAgentSetupTitle")
+      | i18n
+  }}</span>
 
   <div bitDialogContent>
     <div [class.tw-min-h-60]="view() === View.Working">

@@ -61,7 +61,7 @@ import { SshAgentSetupClient } from "./ssh-agent-setup.client";
 
 export const SshAgentSetupStartAt = Object.freeze({
   Connect: "connect",
-  /** Open straight on the review, for example from "Review changes" in Settings. */
+  /** Open straight on the review, for example from "Switch to Bitwarden" in Settings. */
   Review: "review",
   Verify: "verify",
 } as const);

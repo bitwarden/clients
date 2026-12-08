@@ -8490,9 +8490,9 @@
     "message": "Set up",
     "description": "Button (verb) that opens the SSH agent setup flow."
   },
-  "sshAgentSetupReviewButton": {
-    "message": "Review changes",
-    "description": "Button that opens the SSH agent setup flow when another SSH agent is configured."
+  "sshAgentSetupSwitchButton": {
+    "message": "Switch to Bitwarden",
+    "description": "Button that opens the SSH agent setup review when another SSH agent is configured. Also the title of that review."
   },
   "sshAgentSetupCheckAgainButton": {
     "message": "Check again",
@@ -8507,7 +8507,7 @@
     "description": "Title of the dialog that confirms removing the SSH configuration lines Bitwarden added."
   },
   "sshAgentSetupRemoveDesc": {
-    "message": "Bitwarden removes the lines it added. The SSH agent stays on.",
+    "message": "Bitwarden removes the lines it added. Your current agent, not Bitwarden's, stays on.",
     "description": "Body of the dialog that confirms removing the SSH configuration lines Bitwarden added."
   },
   "sshAgentSetupRemovedToast": {
@@ -8738,20 +8738,12 @@
       }
     }
   },
-  "sshAgentSetupViewChanges": {
-    "message": "View exact changes",
-    "description": "Button that expands details listing the exact lines setup would add to each file."
-  },
-  "sshAgentSetupHideChanges": {
-    "message": "Hide exact changes",
-    "description": "Button that collapses the details listing the exact lines setup would add to each file."
-  },
   "sshAgentSetupTechnicalDetails": {
     "message": "Technical details",
     "description": "Button that expands extra technical information about an error, such as an address or error code."
   },
   "sshkeyApprovalTitle": {
-    "message": "Use this SSH key?",
+    "message": "Allow this SSH key",
     "description": "Title of the dialog that asks the user to allow an SSH key request."
   },
   "sshkeyApprovalForwardingTitle": {
@@ -8973,12 +8965,12 @@
     "description": "Label in Technical details. IdentityAgent is a setting name and ~/.ssh/config is a file path; do not translate them. The value that follows is the agent the setting points to."
   },
   "sshAgentSetupStatusNeedsAttention": {
-    "message": "Needs attention",
+    "message": "Needs review",
     "description": "Badge: SSH setup on this device is incomplete, another SSH agent is in the way, or the app could not check the setup."
   },
   "sshAgentSetupStatusNeedsAttentionDesc": {
-    "message": "Your SSH setup has a problem. Select Review changes to see it.",
-    "description": "Description under the SSH client setup row when the setup needs attention. 'Review changes' is the name of a button."
+    "message": "Your SSH setup has a problem. Select Switch to Bitwarden to see it.",
+    "description": "Description under the SSH client setup row when the setup needs review. 'Switch to Bitwarden' is the name of a button."
   },
   "sshAgentSetupChangeBlocked": {
     "message": "Bitwarden won't change $PATH$.",

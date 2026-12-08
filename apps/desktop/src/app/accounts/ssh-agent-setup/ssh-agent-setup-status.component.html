@@ -48,12 +48,12 @@
             id="ssh-agent-setup-status_button_review"
             (click)="openSetup(StartAt.Review)"
           >
-            {{ "sshAgentSetupReviewButton" | i18n }}
+            {{ "sshAgentSetupSwitchButton" | i18n }}
           </button>
           <button
             type="button"
             bitButton
-            buttonType="secondary"
+            buttonType="danger"
             size="small"
             id="ssh-agent-setup-status_button_remove"
             [loading]="removing()"

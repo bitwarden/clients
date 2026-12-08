@@ -349,6 +349,11 @@ describe("SshAgentSetupDialogComponent", () => {
   });
 
   describe("review with a conflict", () => {
+    it("titles the review Switch to Bitwarden", async () => {
+      await create();
+      expect(text("[data-testid='bit-dialog-title']")).toContain("sshAgentSetupSwitchButton");
+    });
+
     it("shows the choice with Bitwarden selected and one line per file", async () => {
       await create();
 
@@ -513,16 +518,10 @@ describe("SshAgentSetupDialogComponent", () => {
       });
     });
 
-    it("hides the exact changes until View exact changes is used", async () => {
+    it("shows the exact changes without a toggle", async () => {
       await create();
-      const toggle = query("#ssh-agent-setup-preview_button_details");
-      const details = query("[data-testid='ssh-agent-setup-details']");
-      expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-      expect(details?.classList.contains("tw-hidden")).toBe(true);
-
-      await click("#ssh-agent-setup-preview_button_details");
-      expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-      expect(details?.classList.contains("tw-hidden")).toBe(false);
+      expect(query("#ssh-agent-setup-preview_button_details")).toBeNull();
+      expect(query("[data-testid='ssh-agent-setup-details']")).not.toBeNull();
       expect(query("[data-testid='ssh-agent-setup-diff-ssh-config']")).not.toBeNull();
       expect(query("[data-testid='ssh-agent-setup-existing-zshrc']")).not.toBeNull();
     });
@@ -540,6 +539,11 @@ describe("SshAgentSetupDialogComponent", () => {
   describe("review without a conflict", () => {
     beforeEach(() => {
       client.getPlan.mockResolvedValue(plan({ steps: [plan().steps[0]] }));
+    });
+
+    it("keeps the setup title when there is no other agent to switch from", async () => {
+      await create();
+      expect(text("[data-testid='bit-dialog-title']")).toContain("sshAgentSetupTitle");
     });
 
     it("shows no choice and applies every file from the one button", async () => {

@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 
-import {
-  DisclosureComponent,
-  DisclosureTriggerForDirective,
-  LinkModule,
-  TypographyModule,
-} from "@bitwarden/components";
+import { TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import {
@@ -47,7 +42,7 @@ const CHANGE_KEYS = {
 } as const;
 
 /**
- * What setup will do, one plain line per file, with the exact lines behind a disclosure. The
+ * What setup will do, one plain line per file, followed by the exact lines. The
  * footer buttons in the dialog are the actions, so the apply contract (plan id and step ids) is
  * unchanged. A file Bitwarden will not change is listed with the reason, in the same list.
  */
@@ -55,14 +50,7 @@ const CHANGE_KEYS = {
   selector: "app-ssh-agent-setup-preview",
   templateUrl: "ssh-agent-setup-preview.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    DisclosureComponent,
-    DisclosureTriggerForDirective,
-    I18nPipe,
-    LinkModule,
-    SshAgentSetupPathComponent,
-    TypographyModule,
-  ],
+  imports: [I18nPipe, SshAgentSetupPathComponent, TypographyModule],
 })
 export class SshAgentSetupPreviewComponent {
   readonly steps = input.required<SshAgentSetupStep[]>();

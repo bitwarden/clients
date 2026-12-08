@@ -176,7 +176,7 @@ describe("SshAgentSetupStatusComponent", () => {
       expectSetupOpened(SshAgentSetupStartAt.Verify);
     });
 
-    it("explains that setup needs attention, and Review changes opens straight to the review", async () => {
+    it("explains that setup needs attention, and Switch to Bitwarden opens straight to the review", async () => {
       await create(SshAgentSetupOverallStatus.NeedsAttention);
 
       const badge = query("[data-testid='ssh-agent-setup-status-badge']");
