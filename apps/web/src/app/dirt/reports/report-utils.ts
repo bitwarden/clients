@@ -55,9 +55,14 @@ export function collectProperty<T, K extends keyof T, V>(array: T[], property: K
  *
  * @param {T[]} data - An array of objects to be exported.
  * @param {[key in keyof T]: string } headers - A mapping of keys of type T to their corresponding header names.
+ * @param includeHeader - Whether the first line is the header row.
  * @returns A string in csv format from the input data.
  */
-export function exportToCSV<T>(data: T[], headers?: Partial<{ [key in keyof T]: string }>): string {
+export function exportToCSV<T>(
+  data: T[],
+  headers?: Partial<{ [key in keyof T]: string }>,
+  includeHeader = true,
+): string {
   const mappedData = data.map((item) => {
     const mappedItem: { [key: string]: string } = {};
     for (const key in item) {
@@ -69,5 +74,25 @@ export function exportToCSV<T>(data: T[], headers?: Partial<{ [key in keyof T]: 
     }
     return mappedItem;
   });
-  return toSafeCsv(mappedData);
+  return toSafeCsv(mappedData, { header: includeHeader });
+}
+
+/**
+ * Exports an array of objects to CSV in chunks, and yields to the browser between chunks.
+ * Use it for large exports: pass the chunks to `new Blob(chunks)` instead of joining them.
+ */
+export async function exportToCSVChunks<T>(
+  data: T[],
+  headers?: Partial<{ [key in keyof T]: string }>,
+  chunkSize = 50_000,
+): Promise<string[]> {
+  const chunks: string[] = [];
+  for (let start = 0; start < data.length; start += chunkSize) {
+    if (start > 0) {
+      chunks.push("\r\n");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    chunks.push(exportToCSV(data.slice(start, start + chunkSize), headers, start === 0));
+  }
+  return chunks;
 }

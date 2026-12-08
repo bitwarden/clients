@@ -43,7 +43,7 @@ import {
   MemberDialogResult,
   MemberDialogTab,
 } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/member-dialog/member-dialog.types";
-import { exportToCSV } from "@bitwarden/web-vault/app/dirt/reports/report-utils";
+import { exportToCSVChunks } from "@bitwarden/web-vault/app/dirt/reports/report-utils";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
 
@@ -172,10 +172,11 @@ export class MemberAccessReportComponent implements OnInit {
     const exportItems = await this.reportService.generateUserReportExportItemsV2(
       this.organizationId,
     );
+    const csvChunks = await exportToCSVChunks(exportItems, userReportItemHeaders);
 
     this.fileDownloadService.download({
       fileName: ExportHelper.getFileName("member-access"),
-      blobData: exportToCSV(exportItems, userReportItemHeaders),
+      blobData: new Blob(csvChunks),
       blobOptions: { type: "text/plain" },
     });
   };
