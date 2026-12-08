@@ -34,47 +34,30 @@
     }
   </bit-menu>
 
-  @if (inline()) {
-    {{ label() | i18n }}:
-    @if (isReadOnly()) {
-      @if (readOnlyTooltip(); as tooltip) {
-        <b
-          class="tw-font-medium tw-text-fg-heading"
-          tabindex="0"
-          [bitTooltip]="tooltip"
-          [addTooltipToDescribedby]="true"
-          >{{ environmentName() }}</b
-        >
-      } @else {
-        <b class="tw-font-medium tw-text-fg-heading">{{ environmentName() }}</b>
-      }
-    } @else {
-      <button
-        type="button"
-        bitLink
-        class="[&>div]:!tw-gap-1"
-        [attr.id]="triggerId()"
-        [bitMenuTriggerFor]="environmentOptions"
-        #trigger="menuTrigger"
-        [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
+  {{ label() | i18n }}:
+  @if (isReadOnly()) {
+    @if (readOnlyTooltip(); as tooltip) {
+      <b
+        class="tw-font-medium tw-text-fg-heading"
+        tabindex="0"
+        [bitTooltip]="tooltip"
+        [addTooltipToDescribedby]="true"
+        >{{ environmentName() }}</b
       >
-        {{ environmentName() }}
-      </button>
+    } @else {
+      <b class="tw-font-medium tw-text-fg-heading">{{ environmentName() }}</b>
     }
   } @else {
-    <div class="tw-mb-1">
-      <div bitTypography="body2">
-        {{ label() | i18n }}:
-        <button
-          [bitMenuTriggerFor]="environmentOptions"
-          bitLink
-          type="button"
-          [attr.id]="triggerId()"
-        >
-          <b class="tw-text-primary-600 tw-font-medium">{{ environmentName() }}</b>
-          <bit-icon name="bwi-angle-down" class="bwi-fw bwi-sm"></bit-icon>
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      bitLink
+      class="[&>div]:!tw-gap-1"
+      [attr.id]="triggerId()"
+      [bitMenuTriggerFor]="environmentOptions"
+      #trigger="menuTrigger"
+      [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
+    >
+      {{ environmentName() }}
+    </button>
   }
 }
