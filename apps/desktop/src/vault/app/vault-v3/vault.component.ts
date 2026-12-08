@@ -13,6 +13,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
@@ -273,6 +274,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected showingModal = false;
 
   protected readonly cipher = signal<CipherView | null>(null);
+
+  private readonly vaultListTable = viewChild(VaultListTableComponent);
 
   private activeUserId: UserId | null = null;
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
@@ -668,14 +671,14 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               this.showingModal = false;
               break;
             case "copyUsername": {
-              const cipher = this.cipher();
+              const cipher = await this.cipherToCopyFrom();
               if (cipher?.login?.username) {
                 this.copyValue(cipher, cipher.login.username, "username", "Username");
               }
               break;
             }
             case "copyPassword": {
-              const cipher = this.cipher();
+              const cipher = await this.cipherToCopyFrom();
               if (cipher?.login?.password && cipher.viewPassword) {
                 this.copyValue(cipher, cipher.login.password, "password", "Password");
                 await this.eventCollectionService.collect(
@@ -686,7 +689,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               break;
             }
             case "copyTotp": {
-              const cipher = this.cipher();
+              const cipher = await this.cipherToCopyFrom();
               if (cipher?.login?.hasTotp && (cipher.organizationUseTotp || this.userHasPremium())) {
                 const value = await firstValueFrom(
                   this.totpService.getCode$(cipher.login.totp),
@@ -1345,6 +1348,18 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       }
     });
     return drawerRef != null;
+  }
+
+  /**
+   * The item the Edit menu's copy shortcuts (Ctrl+U/P/T) act on: the list row holding keyboard
+   * focus, if any, otherwise the item open in the details panel.
+   */
+  private async cipherToCopyFrom(): Promise<CipherView | null> {
+    const focusedItem = this.vaultListTable()?.focusedItem();
+    if (focusedItem == null) {
+      return this.cipher();
+    }
+    return await this.cipherService.getFullCipherView(focusedItem);
   }
 
   private copyValue(cipher: CipherView, value: string, labelI18nKey: string, aType: string) {
