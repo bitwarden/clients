@@ -17,6 +17,7 @@ import { DialogConfig, DialogRef, DialogService, ToastService } from "@bitwarden
 import { WebauthnLoginAdminService } from "../../../core";
 import { CredentialCreateOptionsView } from "../../../core/views/credential-create-options.view";
 import { PendingWebauthnLoginCredentialView } from "../../../core/views/pending-webauthn-login-credential.view";
+import { isNoRegistrationAlgorithmError } from "../../../shared/webauthn-registration-errors";
 
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums
@@ -104,7 +105,13 @@ export class CreateCredentialDialogComponent implements OnInit {
         this.formGroup.value.userVerification.secret,
       );
     } catch (error) {
-      if (error instanceof ErrorResponse && error.statusCode === 400) {
+      if (isNoRegistrationAlgorithmError(error)) {
+        this.toastService.showToast({
+          variant: "error",
+          title: null,
+          message: this.i18nService.t("webauthnNoKeyTypeAvailable"),
+        });
+      } else if (error instanceof ErrorResponse && error.statusCode === 400) {
         this.invalidSecret = true;
       } else {
         this.logService?.error(error);

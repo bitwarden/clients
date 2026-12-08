@@ -91,7 +91,12 @@
       </ng-container>
       <ng-container *ngIf="webAuthnError">
         <bit-icon name="bwi-exclamation-triangle" class="tw-text-danger"></bit-icon>
-        {{ "twoFactorU2fProblemReadingTryAgain" | i18n }}
+        {{
+          (hasExcludedAlgorithms
+            ? "webauthnNoAcceptedKeyType"
+            : "twoFactorU2fProblemReadingTryAgain"
+          ) | i18n
+        }}
       </ng-container>
     </ng-container>
   </ng-container>

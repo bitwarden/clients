@@ -35,6 +35,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { isNoRegistrationAlgorithmError } from "../../shared/webauthn-registration-errors";
+
 import { TwoFactorSetupMethodBaseComponent } from "./two-factor-setup-method-base.component";
 
 interface Key {
@@ -72,6 +74,8 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
   keyIdAvailable: number | null = null;
   keysConfiguredCount = 0;
   webAuthnError: boolean = false;
+  /** Whether the server left out at least one key algorithm that it normally accepts. */
+  hasExcludedAlgorithms: boolean = false;
   webAuthnListening: boolean = false;
   webAuthnResponse: PublicKeyCredential | null = null;
   challengePromise: Promise<TwoFactorWebAuthnChallengeResponse> | undefined;
@@ -215,7 +219,20 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
     }
     const request = new TwoFactorWebAuthnChallengeRequest(this.requireUserVerificationToken());
     this.challengePromise = this.twoFactorService.getTwoFactorWebAuthnChallenge(request);
-    const wrappedChallenge = await this.challengePromise;
+    let wrappedChallenge: TwoFactorWebAuthnChallengeResponse;
+    try {
+      wrappedChallenge = await this.challengePromise;
+    } catch (e) {
+      if (isNoRegistrationAlgorithmError(e)) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("webauthnNoKeyTypeAvailable"),
+        });
+        return;
+      }
+      throw e;
+    }
+    this.hasExcludedAlgorithms = wrappedChallenge.hasExcludedAlgorithms;
     if (wrappedChallenge.options == null) {
       this.webAuthnError = true;
       return;
