@@ -324,6 +324,20 @@ describe("SettingsComponent", () => {
     ).not.toBeNull();
   });
 
+  it("does not show On/Off state text next to security switches", async () => {
+    policyService.policiesByType$.mockReturnValue(of([null]));
+
+    await component.ngOnInit();
+    fixture.detectChanges();
+    showPage("security");
+
+    const pinSwitch = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    expect(pinSwitch).not.toBeNull();
+    expect(
+      closestFormControl(pinSwitch)?.query(By.css("[data-testid='settings-switch-state']")),
+    ).toBeNull();
+  });
+
   it("pin visible when RemoveUnlockWithPin policy is disabled", async () => {
     const policy = makePolicy(false);
     policyService.policiesByType$.mockReturnValue(of([policy]));
