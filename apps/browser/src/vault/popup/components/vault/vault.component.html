@@ -18,15 +18,15 @@
     ></app-vault-fab>
   }
 
-  @if (vaultState !== VaultStateEnum.Empty) {
+  @if (!emptyVault()) {
     <blocked-injection-banner slot="full-width-notice"></blocked-injection-banner>
   }
 
-  @if (vaultState !== VaultStateEnum.Empty) {
+  @if (!emptyVault()) {
     <fill-assist-active-banner slot="full-width-notice"></fill-assist-active-banner>
   }
 
-  @if (vaultState !== VaultStateEnum.Empty) {
+  @if (!emptyVault()) {
     <ng-container slot="full-width-notice">
       <vault-at-risk-password-callout></vault-at-risk-password-callout>
       <vault-organization-user-notifications></vault-organization-user-notifications>
@@ -57,7 +57,7 @@
         </button>
       </bit-callout>
     }
-    @if (vaultState === VaultStateEnum.Empty && showEmptyVaultSpotlight$ | async) {
+    @if (emptyVault() && showEmptyVaultSpotlight$ | async) {
       <bit-callout
         [title]="'emptyVaultNudgeTitle' | i18n"
         [icon]="null"

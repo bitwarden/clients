@@ -436,19 +436,19 @@ describe("VaultComponent", () => {
     component = defaultFixture.componentInstance;
   });
 
-  describe("vaultState", () => {
-    it("is null when the vault has items", fakeAsync(() => {
+  describe("emptyVault", () => {
+    it("is false when the vault has items", fakeAsync(() => {
       (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(false);
       tick();
 
-      expect((component as any).vaultState).toBeNull();
+      expect(component["emptyVault"]()).toBe(false);
     }));
 
-    it("is Empty when the vault is empty", fakeAsync(() => {
+    it("is true when the vault is empty", fakeAsync(() => {
       (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(true);
       tick();
 
-      expect((component as any).vaultState).toBe((component as any).VaultStateEnum.Empty);
+      expect(component["emptyVault"]()).toBe(true);
     }));
   });
 
@@ -892,7 +892,7 @@ describe("VaultComponent", () => {
     expect(PremiumUpgradeDialogComponent.open).toHaveBeenCalledTimes(1);
   }));
 
-  it("renders Empty-Vault spotlight when vaultState is Empty and nudge is on", fakeAsync(() => {
+  it("renders Empty-Vault spotlight when the vault is empty and nudge is on", fakeAsync(() => {
     itemsSvc.emptyVault$.next(true);
 
     nudgesSvc.showNudgeSpotlight$.mockImplementation((type: NudgeType) => {

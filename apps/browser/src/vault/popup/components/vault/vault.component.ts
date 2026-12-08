@@ -51,7 +51,6 @@ import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
-import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import { skeletonLoadingDelay } from "@bitwarden/common/vault/utils/skeleton-loading.operator";
 import {
   ButtonModule,
@@ -98,12 +97,6 @@ import { FillAssistActiveBannerComponent } from "./fill-assist-active-banner/fil
 import { AppVaultFabComponent } from "./vault-fab/vault-fab.component";
 import { VaultPopupListTableComponent } from "./vault-popup-list-table/vault-popup-list-table.component";
 import { VaultSwitcherComponent } from "./vault-switcher/vault-switcher.component";
-
-const VaultState = {
-  Empty: 0,
-} as const;
-
-type VaultState = UnionOfValues<typeof VaultState>;
 
 // Resolved against the popup document at the extension root, not this file.
 const NEW_EXPERIENCE_LIGHT_IMG = "../../../../images/new-experience/new-experience.light.png";
@@ -243,8 +236,10 @@ export class VaultComponent implements OnInit, OnDestroy {
   protected canCreateCipher$: Observable<boolean> =
     this.vaultPopupListTableService.suspendedVault$.pipe(map((suspended) => !suspended));
 
-  /** Visual state of the vault */
-  protected vaultState: VaultState | null = null;
+  /** Whether the user's vault has no items. */
+  protected readonly emptyVault = toSignal(this.vaultPopupItemsService.emptyVault$, {
+    initialValue: false,
+  });
 
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly vaultNavService = inject(VaultNavService);
@@ -282,8 +277,6 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly publishScope = effect(() =>
     this.vaultPopupListTableService.setScope(this.vaultScope()),
   );
-
-  protected VaultStateEnum = VaultState;
 
   constructor(
     private vaultPopupItemsService: VaultPopupItemsService,
@@ -328,10 +321,6 @@ export class VaultComponent implements OnInit, OnDestroy {
         }
         this.vaultPopupListTableFiltersService.setScope(routeVaultScope(params, data));
       });
-
-    this.vaultPopupItemsService.emptyVault$.pipe(takeUntilDestroyed()).subscribe((emptyVault) => {
-      this.vaultState = emptyVault ? VaultState.Empty : null;
-    });
   }
 
   private readonly importUpgradeNavigationService = inject(ImportUpgradeNavigationService);
