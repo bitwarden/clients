@@ -253,6 +253,58 @@ describe("PremiumTrialTourComponent", () => {
       expect(popoverRef.close).toHaveBeenCalledTimes(1);
     });
 
+    it("takes the place of a stop of the tour that is due on the same visit", async () => {
+      addItem();
+      dueStop$.next(ShareViaLink);
+      requested$.next(FileAttachments);
+
+      await render();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+      expect(
+        renderCoachMark().querySelector("svg #premium-trial-tour-attachments-a"),
+      ).not.toBeNull();
+      // The stop was not shown, so it stays due for the next visit.
+      expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+    });
+
+    it("closes a stop of the tour that is already on screen", async () => {
+      addItem();
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+
+      requested$.next(Archive);
+      await settle();
+
+      expect(popoverRef.close).toHaveBeenCalledTimes(1);
+      expect(popoverService.open).toHaveBeenCalledTimes(2);
+      expect(renderCoachMark().querySelector("svg #premium-trial-tour-archive-a")).not.toBeNull();
+    });
+
+    it("waits for a stop of the tour that is still opening, then replaces it", async () => {
+      addItem();
+      let recorded!: () => void;
+      premiumTrialTourService.markShown.mockReturnValue(
+        new Promise<void>((resolve) => (recorded = resolve)),
+      );
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).not.toHaveBeenCalled();
+
+      requested$.next(Archive);
+      await settle();
+      expect(popoverService.open).not.toHaveBeenCalled();
+
+      recorded();
+      await settle();
+
+      // One at a time: the stop opens, then is closed for the coach mark that was asked for.
+      expect(popoverService.open).toHaveBeenCalledTimes(2);
+      expect(popoverRef.close).toHaveBeenCalledTimes(1);
+      expect(renderCoachMark().querySelector("svg #premium-trial-tour-archive-a")).not.toBeNull();
+    });
+
     it("waits for the hub to close", async () => {
       afterAllClosed$ = new Subject<void>();
       addItem();
