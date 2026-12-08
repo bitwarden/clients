@@ -76,6 +76,12 @@ async function doBuild(context) {
     fse.copyFileSync(wrapperScript, wrapperBin);
     fse.chmodSync(wrapperBin, "755");
     console.log("Copied memory-protection wrapper script");
+
+    // The deb, rpm and tar.gz targets keep file modes from appOutDir as-is, so a group- or
+    // world-writable file in the upstream Electron archive would end up writable under
+    // /opt/Bitwarden after install. Normalize the modes before packaging.
+    const fixedCount = stripGroupAndWorldWrite(appOutDir);
+    console.log(`Removed group/world write permission from ${fixedCount} packaged paths`);
   }
 
   if (isMacOsBuild) {
@@ -152,6 +158,35 @@ async function doBuild(context) {
 // Partially based on electron-builder code:
 // https://github.com/electron-userland/electron-builder/blob/master/packages/app-builder-lib/src/macPackager.ts
 // https://github.com/electron-userland/electron-builder/blob/master/packages/app-builder-lib/src/codeSign/macCodeSign.ts
+
+/**
+ * Recursively clears the group and other write bits on `dir` and everything under it.
+ * Symlinks are skipped so the chmod never follows a link out of the tree.
+ *
+ * @param {string} dir
+ * @returns {number} the number of paths whose mode was changed
+ */
+function stripGroupAndWorldWrite(dir) {
+  let changed = 0;
+  const visit = (p) => {
+    const stat = fse.lstatSync(p);
+    if (stat.isSymbolicLink()) {
+      return;
+    }
+    const mode = stat.mode & 0o7777;
+    if (mode & 0o022) {
+      fse.chmodSync(p, mode & ~0o022);
+      changed++;
+    }
+    if (stat.isDirectory()) {
+      for (const name of fse.readdirSync(p)) {
+        visit(path.join(p, name));
+      }
+    }
+  };
+  visit(dir);
+  return changed;
+}
 
 const appleCertificatePrefixes = [
   "Developer ID Application:",

@@ -2614,6 +2614,16 @@ jobs:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-amd64.deb
           path: apps/desktop/artifacts/linux/deb
 
+      - name: Check .deb for group or world writable entries
+        working-directory: apps/desktop/artifacts/linux/deb
+        run: |
+          WRITABLE=$(dpkg-deb -c "Bitwarden-${_PACKAGE_VERSION}-amd64.deb" | grep -E '^[-d](.{4}w|.{7}w)' || true)
+          if [ -n "$WRITABLE" ]; then
+            echo "The .deb contains group or world writable entries:"
+            echo "$WRITABLE"
+            exit 1
+          fi
+
       - name: Install deps
         run: |
           sudo apt-get update
