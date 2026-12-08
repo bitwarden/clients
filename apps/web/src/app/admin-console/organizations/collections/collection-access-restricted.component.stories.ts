@@ -1,16 +1,9 @@
 import { importProvidersFrom } from "@angular/core";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
-import { Vfo1TerminologyService } from "@bitwarden/vault";
-
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { CollectionAccessRestrictedComponent } from "./collection-access-restricted.component";
-
-const mockVfo1TerminologyService = {
-  enabled: () => false,
-  iconClass: (icon: string) => icon,
-};
 
 export default {
   title: "Admin Console/Organizations/Collections/Collection Access Restricted",
@@ -18,7 +11,6 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [CollectionAccessRestrictedComponent],
-      providers: [{ provide: Vfo1TerminologyService, useValue: mockVfo1TerminologyService }],
     }),
     applicationConfig({
       providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
@@ -29,7 +21,7 @@ export default {
 type Story = StoryObj<CollectionAccessRestrictedComponent>;
 
 /**
- * The member can edit the collection — shows the "Edit collection" button.
+ * The member can edit the collection — shows the "Edit shared folder" button.
  */
 export const CanEdit: Story = {
   args: {

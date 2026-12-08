@@ -7,7 +7,8 @@
     <app-cipher-attachments
       [cipherId]="cipherId"
       [submitBtn]="submitButton"
-      (onUploadSuccess)="navigateBack()"
+      (onUploadSuccess)="onUploadSuccess()"
+      (onRemoveSuccess)="refreshRevealedCopy()"
     ></app-cipher-attachments>
   }
 
