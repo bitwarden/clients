@@ -5,6 +5,7 @@ import { CreateCollectionRequest, UpdateCollectionRequest } from "@bitwarden/adm
 import { OrganizationConnectionType } from "../admin-console/enums";
 import {
   CollectionAccessDetailsResponse,
+  CollectionAssignmentsResponse,
   CollectionResponse,
 } from "../admin-console/models/collections";
 import { OrganizationSponsorshipCreateRequest } from "../admin-console/models/request/organization/organization-sponsorship-create.request";
@@ -194,9 +195,9 @@ export abstract class ApiService {
   abstract getManyCollectionsWithAccessDetails(
     orgId: string,
   ): Promise<ListResponse<CollectionAccessDetailsResponse>>;
-  abstract getManyCollectionsWithOrganizationDetails(
+  abstract getManyCollectionsWithAssignments(
     orgId: string,
-  ): Promise<ListResponse<CollectionAccessDetailsResponse>>;
+  ): Promise<ListResponse<CollectionAssignmentsResponse>>;
   abstract postCollection(
     organizationId: string,
     request: CreateCollectionRequest,

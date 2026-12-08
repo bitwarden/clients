@@ -24,19 +24,21 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
 
 import { MemberActionsService } from "./member-actions.service";
-import { REQUESTS_PER_BATCH } from "./member-actions.types";
+import { BulkActionResult, ConfirmKey, REQUESTS_PER_BATCH } from "./member-actions.types";
 
 describe("MemberActionsService", () => {
   let service: MemberActionsService;
@@ -46,6 +48,9 @@ describe("MemberActionsService", () => {
   let memberDialogManager: MockProxy<MemberDialogManagerService>;
   let sdkService: MockProxy<SdkService>;
   let i18nService: MockProxy<I18nService>;
+  let keyService: MockProxy<KeyService>;
+  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
+  let encryptService: MockProxy<EncryptService>;
   let membersClient: {
     send_staged_invites: jest.Mock;
     bulk_reinvite: jest.Mock;
@@ -67,6 +72,9 @@ describe("MemberActionsService", () => {
     memberDialogManager = mock<MemberDialogManagerService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key) => key);
+    keyService = mock<KeyService>();
+    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    encryptService = mock<EncryptService>();
 
     membersClient = {
       send_staged_invites: jest.fn(),
@@ -108,8 +116,9 @@ describe("MemberActionsService", () => {
         },
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: KeyService, useValue: mock<KeyService>() },
-        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+        { provide: KeyService, useValue: keyService },
+        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
+        { provide: EncryptService, useValue: encryptService },
         { provide: LogService, useValue: mock<LogService>() },
         {
           provide: OrganizationManagementPreferencesService,
@@ -711,6 +720,298 @@ describe("MemberActionsService", () => {
 
       expect(result.successful.map((u) => u.id)).toEqual([firstId]);
       expect(result.failed).toEqual([{ id: secondId, error: "Invalid email" }]);
+    });
+
+    describe("without the retry dialog", () => {
+      it("should return the failures without offering a retry", async () => {
+        const ids = memberIds(3);
+        membersClient.bulk_reinvite.mockResolvedValue([
+          memberOutcome(ids[0]),
+          memberOutcome(ids[1], "Already accepted"),
+          memberOutcome(ids[2]),
+        ]);
+
+        const result = await firstValueFrom(
+          service.bulkReinvite(mockOrganization, asUsers(ids), { offerRetry: false }),
+        );
+
+        expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
+        expect(result.successful.map((r) => r.id)).toEqual([ids[0], ids[2]]);
+        expect(result.failed).toEqual([{ id: ids[1], error: "Already accepted" }]);
+      });
+
+      it("should fail only the members of a batch that fails as a whole and still send the rest", async () => {
+        const ids = memberIds(REQUESTS_PER_BATCH * 2 + 10);
+        const firstBatch = ids.slice(0, REQUESTS_PER_BATCH);
+        const secondBatch = ids.slice(REQUESTS_PER_BATCH, REQUESTS_PER_BATCH * 2);
+        const thirdBatch = ids.slice(REQUESTS_PER_BATCH * 2);
+        membersClient.bulk_reinvite
+          .mockResolvedValueOnce(allSent(firstBatch))
+          .mockRejectedValueOnce(new Error("Email send failure"))
+          .mockResolvedValueOnce(allSent(thirdBatch));
+
+        const result = await firstValueFrom(
+          service.bulkReinvite(mockOrganization, asUsers(ids), { offerRetry: false }),
+        );
+
+        expect(membersClient.bulk_reinvite).toHaveBeenCalledTimes(3);
+        expect(result.successful.map((r) => r.id)).toEqual([...firstBatch, ...thirdBatch]);
+        expect(result.failed).toEqual(
+          secondBatch.map((id) => ({ id, error: "Email send failure" })),
+        );
+        expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe("bulkRestore", () => {
+    const restoredId = newGuid();
+    const skippedId = newGuid();
+
+    it("should restore the members and split the response by outcome", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        of({
+          data: [
+            { id: restoredId, error: "" },
+            { id: skippedId, error: "Single organization policy" },
+          ],
+        } as any),
+      );
+
+      const result = await firstValueFrom(
+        service.bulkRestore(mockOrganization, [restoredId, skippedId]),
+      );
+
+      expect(organizationUserService.bulkRestoreUsers).toHaveBeenCalledWith(mockOrganization, [
+        restoredId,
+        skippedId,
+      ]);
+      expect(result.successful.map((r) => r.id)).toEqual([restoredId]);
+      expect(result.failed).toEqual([{ id: skippedId, error: "Single organization policy" }]);
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+    });
+
+    it("should not refresh the metadata cache when no member was restored", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        of({ data: [{ id: skippedId, error: "Single organization policy" }] } as any),
+      );
+
+      await firstValueFrom(service.bulkRestore(mockOrganization, [skippedId]));
+
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("should fail every member with the message when the request is rejected", async () => {
+      organizationUserService.bulkRestoreUsers.mockReturnValue(
+        throwError(() => new ErrorResponse({ message: "Seat limit has been reached." }, 400)),
+      );
+
+      const result = await firstValueFrom(
+        service.bulkRestore(mockOrganization, [restoredId, skippedId]),
+      );
+
+      expect(result.successful).toHaveLength(0);
+      expect(result.failed).toEqual([
+        { id: restoredId, error: "Seat limit has been reached." },
+        { id: skippedId, error: "Seat limit has been reached." },
+      ]);
+    });
+  });
+
+  describe("getConfirmKeys", () => {
+    const keyBytes = (seed: number) => new Uint8Array([seed, seed + 1, seed + 2]);
+    const b64 = (bytes: Uint8Array) => Utils.fromBufferToB64(bytes);
+    const orgUser = (id: string, userId: string) => ({ id, userId }) as OrganizationUserView;
+
+    const withKeyMember = orgUser(newGuid(), newGuid());
+    const noRowMember = orgUser(newGuid(), newGuid());
+    const nullKeyMember = orgUser(newGuid(), newGuid());
+    const badKeyMember = orgUser(newGuid(), newGuid());
+
+    beforeEach(() => {
+      legacyCompatKeyService.getFingerprint.mockImplementation(async (userId) => {
+        if (userId === badKeyMember.userId) {
+          throw new Error("Can't parse key");
+        }
+        return ["alpha", "bravo", userId];
+      });
+    });
+
+    it("pairs each usable key with the fingerprint made from the same bytes", async () => {
+      const bytes = keyBytes(1);
+      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
+        data: [{ id: withKeyMember.id, userId: withKeyMember.userId, key: b64(bytes) }],
+      } as any);
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [withKeyMember]),
+      );
+
+      expect(organizationUserApiService.postOrganizationUsersPublicKey).toHaveBeenCalledWith(
+        organizationId,
+        [withKeyMember.id],
+        activeUserId,
+      );
+      expect(result.withoutKey).toEqual([]);
+      expect(result.withKey).toEqual([
+        {
+          id: withKeyMember.id,
+          userId: withKeyMember.userId,
+          publicKey: bytes,
+          fingerprint: `alpha-bravo-${withKeyMember.userId}`,
+        },
+      ]);
+      expect(legacyCompatKeyService.getFingerprint).toHaveBeenCalledWith(
+        withKeyMember.userId,
+        result.withKey[0].publicKey,
+      );
+    });
+
+    it("leaves out members with no row, a null key, or a key that can't be parsed", async () => {
+      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
+        data: [
+          { id: withKeyMember.id, userId: withKeyMember.userId, key: b64(keyBytes(1)) },
+          { id: nullKeyMember.id, userId: nullKeyMember.userId, key: null },
+          { id: badKeyMember.id, userId: badKeyMember.userId, key: b64(keyBytes(9)) },
+        ],
+      } as any);
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [
+          withKeyMember,
+          noRowMember,
+          nullKeyMember,
+          badKeyMember,
+        ]),
+      );
+
+      expect(result.withKey.map((entry) => entry.id)).toEqual([withKeyMember.id]);
+      expect(result.withoutKey).toEqual([
+        { id: noRowMember.id, error: "noPublicKeyAvailable" },
+        { id: nullKeyMember.id, error: "noPublicKeyAvailable" },
+        { id: badKeyMember.id, error: "noPublicKeyAvailable" },
+      ]);
+    });
+
+    it("fails every member with the message when the keys can't be fetched", async () => {
+      organizationUserApiService.postOrganizationUsersPublicKey.mockRejectedValue(
+        new ErrorResponse({ message: "Not allowed." }, 400),
+      );
+
+      const result = await firstValueFrom(
+        service.getConfirmKeys(mockOrganization, [withKeyMember, noRowMember]),
+      );
+
+      expect(result.withKey).toEqual([]);
+      expect(result.withoutKey).toEqual([
+        { id: withKeyMember.id, error: "Not allowed." },
+        { id: noRowMember.id, error: "Not allowed." },
+      ]);
+    });
+
+    it("tracks processing while it runs", async () => {
+      let processingDuringFetch = false;
+      organizationUserApiService.postOrganizationUsersPublicKey.mockImplementation(async () => {
+        processingDuringFetch = service.isProcessing();
+        return { data: [] } as any;
+      });
+
+      await firstValueFrom(service.getConfirmKeys(mockOrganization, [withKeyMember]));
+
+      expect(processingDuringFetch).toBe(true);
+      expect(service.isProcessing()).toBe(false);
+    });
+  });
+
+  describe("bulkConfirm", () => {
+    const orgKey = { orgKey: true } as unknown as OrgKey;
+    const first: ConfirmKey = {
+      id: newGuid(),
+      userId: newGuid(),
+      publicKey: new Uint8Array([1, 2, 3]),
+      fingerprint: "a-b-c",
+    };
+    const second: ConfirmKey = {
+      id: newGuid(),
+      userId: newGuid(),
+      publicKey: new Uint8Array([4, 5, 6]),
+      fingerprint: "d-e-f",
+    };
+
+    beforeEach(() => {
+      keyService.orgKeys$.mockReturnValue(of({ [organizationId]: orgKey } as any));
+      encryptService.encapsulateKeyUnsigned.mockImplementation(
+        async (_key, publicKey) => ({ encryptedString: `wrapped-${publicKey[0]}` }) as any,
+      );
+    });
+
+    it("wraps the org key with each member's verified key and sends one request", async () => {
+      organizationUserService.bulkConfirmUsers.mockReturnValue(
+        of({
+          data: [
+            { id: first.id, error: "" },
+            { id: second.id, error: "Already confirmed" },
+          ],
+        } as any),
+      );
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(keyService.orgKeys$).toHaveBeenCalledWith(activeUserId);
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, first.publicKey);
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, second.publicKey);
+      expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledTimes(1);
+      expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledWith(mockOrganization, [
+        { id: first.id, key: "wrapped-1" },
+        { id: second.id, key: "wrapped-4" },
+      ]);
+      expect(result.successful.map((row) => row.id)).toEqual([first.id]);
+      expect(result.failed).toEqual([{ id: second.id, error: "Already confirmed" }]);
+    });
+
+    it("sends nothing and fails every member when the org key is missing", async () => {
+      keyService.orgKeys$.mockReturnValue(of({} as any));
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result.successful).toEqual([]);
+      expect(result.failed).toEqual([
+        { id: first.id, error: "unexpectedError" },
+        { id: second.id, error: "unexpectedError" },
+      ]);
+    });
+
+    it("sends nothing and fails every member when any wrap fails", async () => {
+      encryptService.encapsulateKeyUnsigned.mockImplementation(async (_key, publicKey) => {
+        if (publicKey === second.publicKey) {
+          throw new Error("Bad key");
+        }
+        return { encryptedString: "wrapped" } as any;
+      });
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result.failed.map((row) => row.id)).toEqual([first.id, second.id]);
+    });
+
+    it("fails every member with the message when the request is rejected", async () => {
+      organizationUserService.bulkConfirmUsers.mockReturnValue(
+        throwError(() => new ErrorResponse({ message: "Server said no." }, 400)),
+      );
+
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first]));
+
+      expect(result.failed).toEqual([{ id: first.id, error: "Server said no." }]);
+      expect(service.isProcessing()).toBe(false);
+    });
+
+    it("sends nothing when there's no one to confirm", async () => {
+      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, []));
+
+      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
+      expect(result).toEqual(new BulkActionResult());
     });
   });
 
