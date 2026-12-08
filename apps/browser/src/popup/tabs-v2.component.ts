@@ -102,7 +102,7 @@ export class TabsV2Component {
     map(([showBerry, sendEnabled, healthNavButton, scopeId, collectionSegment, trialBerries]) => {
       // A trial's dot is teal, to tell it from the red dot of a notification.
       const trialBerry = (berry: PremiumTrialBerry): Partial<BottomNavigationButton> =>
-        trialBerries.has(berry) ? { showBerry: true, berryVariant: "accentPrimary" } : {};
+        trialBerries.has(berry) ? { showBerry: true, berryVariant: "premium" } : {};
       const scope = parseVaultScope(scopeId, collectionSegment) ?? ALL_ITEMS_SCOPE;
       const vaultPage = vaultScopeCommands(scope, this.vaultBasePath).join("/");
       const buttons: BottomNavigationButton[] = [
