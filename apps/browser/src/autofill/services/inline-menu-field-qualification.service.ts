@@ -63,7 +63,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   private sshKeyTitleFieldKeywords = [...SshKeyAutoFillConstants.TitleFieldNames];
   private creditCardNameAutocompleteValues = new Set([
     "cc-name",
-    "cc-given-name,",
+    "cc-given-name",
     "cc-additional-name",
     "cc-family-name",
   ]);
