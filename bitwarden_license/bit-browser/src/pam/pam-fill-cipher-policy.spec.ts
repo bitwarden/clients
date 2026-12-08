@@ -23,7 +23,7 @@ describe("PamFillCipherPolicy", () => {
   const reveal = (...views: CipherView[]) =>
     revealed$.next(new Map(views.map((v) => [v.id as CipherId, v])));
 
-  const revealedUses: CipherUse[] = [CipherUse.UserFill, CipherUse.PasskeySignIn];
+  const revealedUses: CipherUse[] = [CipherUse.UserFill, CipherUse.PasskeySignIn, CipherUse.Badge];
   const otherUses = Object.values(CipherUse).filter((use) => !revealedUses.includes(use));
 
   beforeEach(() => {

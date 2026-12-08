@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -18,6 +20,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { BitTableV2Component, defineTable, TableDef } from "@bitwarden/components";
 
+import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { CopyCipherFieldService } from "../../services/copy-cipher-field.service";
 
 import { VaultItemsTableActionsColumnComponent } from "./vault-items-table-actions-column.component";
@@ -86,6 +89,8 @@ describe("VaultItemsTableActionsColumnComponent", () => {
   let cipherService: CipherService;
   let platformUtilsService: PlatformUtilsService;
   let premiumUpgradePromptService: PremiumUpgradePromptService;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+  let configService: MockProxy<ConfigService>;
 
   beforeEach(async () => {
     const accountService = mock<AccountService>();
@@ -99,12 +104,13 @@ describe("VaultItemsTableActionsColumnComponent", () => {
     const domainSettingsService = mock<DomainSettingsService>();
     domainSettingsService.showFavicons$ = of(false);
 
-    const configService = mock<ConfigService>();
+    configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(false));
 
     cipherService = mock<CipherService>();
     platformUtilsService = mock<PlatformUtilsService>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
 
     // Drives `*appNotPremium` inside the Upgrade badge — a free user, so the badge renders.
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -123,6 +129,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
         { provide: CopyCipherFieldService, useValue: mock<CopyCipherFieldService>() },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         {
           provide: BillingAccountProfileStateService,
           useValue: billingAccountProfileStateService,
@@ -317,6 +324,40 @@ describe("VaultItemsTableActionsColumnComponent", () => {
       expect(run).toHaveBeenCalledWith(cipher);
       expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
     });
+  });
+
+  describe("premium-gated actions with feature-based upgrade paths", () => {
+    beforeEach(() => {
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      );
+      // The column reads the flag when the host is created, so recreate the host with it on.
+      fixture = TestBed.createComponent(HostComponent);
+      host = fixture.componentInstance;
+    });
+
+    it.each([true, false])(
+      "asks the nudge service with the archive options and never runs the action when it resolves %s",
+      async (hasPremium) => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(hasPremium);
+        const run = jest.fn();
+        host.ciphers.set([loginCipher()]);
+        host.rowActions.set([
+          { id: "archive", label: "Archive", icon: "bwi-archive", premiumGated: () => true, run },
+        ]);
+        fixture.detectChanges();
+
+        openMenu(0)[0].click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
+        expect(document.querySelectorAll("[bitMenuItem]")).toHaveLength(0);
+      },
+    );
   });
 
   describe("disabled actions", () => {
