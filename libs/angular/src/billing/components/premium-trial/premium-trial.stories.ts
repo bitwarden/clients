@@ -20,6 +20,7 @@ import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
+import { PremiumTrialFeatureTileComponent } from "./premium-trial-feature-tile.component";
 import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
 import {
   PremiumTrialExploreFeatures,
@@ -111,6 +112,7 @@ const i18n = () =>
     premiumTrialPrioritySupport: "Priority support",
     premiumTrialPrioritySupportDesc: "Get faster answers from our team.",
     learnMore: "Learn more",
+    premiumTrialIncluded: "Included in your trial",
   });
 
 const sharedProviders = [
@@ -409,4 +411,35 @@ export const TrialReminder: StoryObj<PremiumTrialReminderDialogComponent> = {
     }),
   ],
   render: dialog(PremiumTrialReminderDialogComponent),
+};
+
+/** The tile beside the names of premium features, as in the extension's item menu. */
+const featureTiles = () => ({
+  template: `
+    <ul class="tw-m-0 tw-flex tw-w-48 tw-list-none tw-flex-col tw-gap-3 tw-p-3 tw-text-sm tw-font-medium tw-text-main">
+      <li>Share via link <app-premium-trial-feature-tile class="tw-ms-1"></app-premium-trial-feature-tile></li>
+      <li>Archive <app-premium-trial-feature-tile class="tw-ms-1"></app-premium-trial-feature-tile></li>
+      <li>Attachments <app-premium-trial-feature-tile class="tw-ms-1"></app-premium-trial-feature-tile></li>
+    </ul>
+  `,
+});
+
+const featureTileProviders = (trial: PremiumTrial | null) =>
+  moduleMetadata({
+    imports: [PremiumTrialFeatureTileComponent],
+    providers: [
+      { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
+    ],
+  });
+
+/** During an active trial, premium features carry the teal diamond tile. */
+export const FeatureTile: StoryObj<PremiumTrialFeatureTileComponent> = {
+  decorators: [featureTileProviders(activeTrial(25))],
+  render: featureTiles,
+};
+
+/** Once the trial has ended the tile is gone, and takes no space. */
+export const FeatureTileTrialEnded: StoryObj<PremiumTrialFeatureTileComponent> = {
+  decorators: [featureTileProviders(endedTrial)],
+  render: featureTiles,
 };
