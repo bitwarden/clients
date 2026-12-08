@@ -99,7 +99,11 @@ export class WebauthnLoginAdminService {
   ): Promise<CredentialCreateOptionsView> {
     const request = await this.userVerificationService.buildRequest(verification);
     const response = await this.apiService.getCredentialCreateOptions(request);
-    return new CredentialCreateOptionsView(response.options, response.token);
+    return new CredentialCreateOptionsView(
+      response.options,
+      response.token,
+      response.hasExcludedAlgorithms,
+    );
   }
 
   /**

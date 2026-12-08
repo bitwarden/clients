@@ -79,6 +79,29 @@ describe("WebauthnAdminService", () => {
     global.AuthenticatorAssertionResponse = originalAuthenticatorAssertionResponse;
   });
 
+  describe("getCredentialAttestationOptions", () => {
+    it.each([true, false])(
+      "should pass hasExcludedAlgorithms %s from the server to the view",
+      async (hasExcludedAlgorithms) => {
+        const options = {} as any;
+        apiService.getCredentialCreateOptions.mockResolvedValue({
+          options,
+          token: "token",
+          hasExcludedAlgorithms,
+        } as any);
+
+        const result = await service.getCredentialAttestationOptions({
+          type: 0,
+          secret: "secret",
+        } as any);
+
+        expect(result.options).toBe(options);
+        expect(result.token).toBe("token");
+        expect(result.hasExcludedAlgorithms).toBe(hasExcludedAlgorithms);
+      },
+    );
+  });
+
   describe("createCredential", () => {
     it("should return undefined when navigator.credentials throws", async () => {
       credentials.create.mockRejectedValue(new Error("Mocked error"));
