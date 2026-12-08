@@ -1148,7 +1148,7 @@ describe("MembersV2Component", () => {
       target: OrganizationUserView,
       organization: Partial<Organization> = {},
       recoverable = false,
-    ): Promise<string[][]> {
+    ): Promise<string[]> {
       await setup(
         {
           canManageUsers: true,
@@ -1164,23 +1164,23 @@ describe("MembersV2Component", () => {
       return component.rowMenus().get(component.members()[0]);
     }
 
-    it("orders an active claimed member's items into groups", async () => {
+    it("orders an active claimed member's items", async () => {
       expect(
         await menuFor(view(OrganizationUserStatusType.Confirmed, { claimed: true }), {}, true),
-      ).toEqual([["edit"], ["eventLogs", "recoverAccount"], ["revoke", "delete"]]);
+      ).toEqual(["edit", "eventLogs", "recoverAccount", "revoke", "delete"]);
     });
 
     it.each([
-      [OrganizationUserStatusType.Staged, [["invite"], ["edit"], ["revoke", "remove"]]],
-      [OrganizationUserStatusType.Invited, [["resendInvite"], ["edit"], ["revoke", "remove"]]],
-      [OrganizationUserStatusType.Accepted, [["confirm"], ["edit"], ["revoke", "remove"]]],
-      [OrganizationUserStatusType.Revoked, [["restore"], ["edit"], ["remove"]]],
+      [OrganizationUserStatusType.Staged, ["invite", "edit", "revoke", "remove"]],
+      [OrganizationUserStatusType.Invited, ["resendInvite", "edit", "revoke", "remove"]],
+      [OrganizationUserStatusType.Accepted, ["confirm", "edit", "revoke", "remove"]],
+      [OrganizationUserStatusType.Revoked, ["restore", "edit", "remove"]],
     ])("shows status %s its own actions first", async (status, expected) => {
       expect(await menuFor(view(status))).toEqual(expected);
     });
 
     it("never shows Member role, Groups or Collections", async () => {
-      const items = (await menuFor(view(OrganizationUserStatusType.Confirmed))).flat();
+      const items = await menuFor(view(OrganizationUserStatusType.Confirmed));
 
       expect(items).not.toContain("memberRole");
       expect(items).not.toContain("groups");
@@ -1193,7 +1193,7 @@ describe("MembersV2Component", () => {
         await menuFor(
           view(OrganizationUserStatusType.Confirmed, { claimed: true, userId: ADMIN_USER_ID }),
         ),
-      ).toEqual([["edit"], ["eventLogs"]]);
+      ).toEqual(["edit", "eventLogs"]);
     });
 
     it("hides Restore, Revoke, Remove and Delete when an Admin opens an Owner's menu", async () => {
@@ -1204,7 +1204,7 @@ describe("MembersV2Component", () => {
           view(OrganizationUserStatusType.Revoked, { type: OrganizationUserType.Owner }),
           admin,
         ),
-      ).toEqual([["edit"]]);
+      ).toEqual(["edit"]);
     });
 
     it.each([OrganizationUserType.Admin, OrganizationUserType.Owner])(
@@ -1217,23 +1217,23 @@ describe("MembersV2Component", () => {
             view(OrganizationUserStatusType.Confirmed, { type, claimed: true }),
             custom,
           ),
-        ).toEqual([["edit"], ["eventLogs"]]);
+        ).toEqual(["edit", "eventLogs"]);
       },
     );
 
     it.each([OrganizationUserStatusType.Staged, OrganizationUserStatusType.Invited])(
       "hides Delete account for a claimed member with status %s",
       async (status) => {
-        const items = (await menuFor(view(status, { claimed: true, userId: null }))).flat();
+        const items = await menuFor(view(status, { claimed: true, userId: null }));
 
         expect(items).not.toContain("delete");
       },
     );
 
     it("hides View event logs when the organization doesn't use events", async () => {
-      const items = (
-        await menuFor(view(OrganizationUserStatusType.Confirmed), { useEvents: false })
-      ).flat();
+      const items = await menuFor(view(OrganizationUserStatusType.Confirmed), {
+        useEvents: false,
+      });
 
       expect(items).not.toContain("eventLogs");
     });

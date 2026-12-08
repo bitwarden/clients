@@ -134,14 +134,6 @@ type MemberRowAction =
   | "remove"
   | "delete";
 
-/** The Options menu's groups, in order, with a divider between each pair that shows. */
-const ROW_ACTION_GROUPS: readonly (readonly MemberRowAction[])[] = [
-  ["invite", "confirm", "resendInvite", "restore"],
-  ["edit"],
-  ["eventLogs", "recoverAccount"],
-  ["revoke", "remove", "delete"],
-];
-
 @Component({
   templateUrl: "members-v2.component.html",
   imports: [
@@ -374,23 +366,15 @@ export class MembersV2Component {
   });
 
   /**
-   * Each member's Options menu: {@link rowActions} split into the menu's groups, dropping any group
-   * with nothing to show. Built once per load, like {@link accessChips}.
+   * Each member's Options menu items, from {@link rowActions}. Built once per load, like
+   * {@link accessChips}.
    */
   protected readonly rowMenus = computed(() => {
     const organization = this.organization();
-    return new Map<OrganizationUserView, MemberRowAction[][]>(
+    return new Map<OrganizationUserView, MemberRowAction[]>(
       organization == null
         ? []
-        : this.members().map((member) => {
-            const actions = new Set(this.rowActions(member, organization));
-            return [
-              member,
-              ROW_ACTION_GROUPS.map((group) =>
-                group.filter((action) => actions.has(action)),
-              ).filter((group) => group.length > 0),
-            ];
-          }),
+        : this.members().map((member) => [member, this.rowActions(member, organization)]),
     );
   });
 
