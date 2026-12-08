@@ -8,9 +8,8 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { ChipActionComponent, DialogService } from "@bitwarden/components";
+import { BerryComponent, ChipActionComponent, DialogService } from "@bitwarden/components";
 
-import { PremiumTrialBerryComponent } from "./premium-trial-berry.component";
 import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
@@ -43,13 +42,21 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
           (click)="open()"
         ></button>
         @if (berry()) {
-          <app-premium-trial-berry></app-premium-trial-berry>
+          <!-- Decorative: pinned to the chip's top right corner and hidden from screen readers. -->
+          <bit-berry
+            type="status"
+            variant="premium"
+            pulse
+            aria-hidden="true"
+            data-testid="premium-trial-berry"
+            class="tw-pointer-events-none tw-absolute -tw-right-1 -tw-top-1"
+          ></bit-berry>
         }
       </span>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipActionComponent, PremiumTrialBerryComponent],
+  imports: [BerryComponent, ChipActionComponent],
 })
 export class PremiumTrialChipComponent {
   private readonly accountService = inject(AccountService);

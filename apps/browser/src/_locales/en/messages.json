@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "At home, at work, or on the go, Bitwarden easily secures all your passwords, passkeys, and sensitive information",
+  "extDescV2": {
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -703,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Reset search"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. \u00c9chap on French keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph \u2318, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
@@ -2306,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Show autofill suggestions on form fields"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggestions by entered field values"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "How does Bitwarden protect your data from phishing?"
@@ -5234,6 +5249,10 @@
   "newItem": {
     "message": "New item",
     "description": "Button text to display in overlay when there are no matching items"
+  },
+  "inlineMenuShowAllItems": {
+    "message": "Show all items",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
     "message": "Add new vault item",
@@ -9851,6 +9870,44 @@
   },
   "premiumTrialTourSendBody": {
     "message": "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments."
+  },
+  "premiumTrialTourAttachmentsTitle": {
+    "message": "Attach files to any item"
+  },
+  "premiumTrialTourAttachmentsBody": {
+    "message": "Store documents like IDs and receipts with your items. Click $ICON$ by any item, select $EDIT$, then $ATTACHMENTS$.",
+    "description": "ICON is the icon of an item's 'More options' button. EDIT and ATTACHMENTS are the names of the menu option and of the section it leads to, shown in bold.",
+    "placeholders": {
+      "icon": {
+        "content": "$1",
+        "example": "···"
+      },
+      "edit": {
+        "content": "$2",
+        "example": "Edit"
+      },
+      "attachments": {
+        "content": "$3",
+        "example": "Attachments"
+      }
+    }
+  },
+  "premiumTrialTourArchiveTitle": {
+    "message": "Archive items you don't need"
+  },
+  "premiumTrialTourArchiveBody": {
+    "message": "Remove items you don't want to see in search results without losing them forever. Click $ICON$ by any item in your vault and select $ARCHIVE$.",
+    "description": "ICON is the icon of an item's 'More options' button. ARCHIVE is the name of the menu option, shown in bold.",
+    "placeholders": {
+      "icon": {
+        "content": "$1",
+        "example": "···"
+      },
+      "archive": {
+        "content": "$2",
+        "example": "Archive"
+      }
+    }
   }
 ,
   "premiumTrialExploreAnytimeTitle": {

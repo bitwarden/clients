@@ -36,6 +36,10 @@ const config: StorybookConfig = {
     "../bitwarden_license/bit-web/src/**/*.stories.@(js|jsx|ts|tsx)",
     "../bitwarden_license/bit-browser/src/**/*.mdx",
     "../bitwarden_license/bit-browser/src/**/*.stories.@(js|jsx|ts|tsx)",
+    "../apps/desktop/src/**/*.mdx",
+    "../apps/desktop/src/**/*.stories.@(js|jsx|ts|tsx)",
+    "../bitwarden_license/bit-desktop/src/**/*.mdx",
+    "../bitwarden_license/bit-desktop/src/**/*.stories.@(js|jsx|ts|tsx)",
     "../libs/angular/src/**/*.mdx",
     "../libs/angular/src/**/*.stories.@(js|jsx|ts|tsx)",
   ],
@@ -87,10 +91,6 @@ const config: StorybookConfig = {
     // the same directory under `/images` too.
     { from: "../apps/web/src/images", to: "/images" },
     { from: "../libs/angular/src/billing/images/premium", to: "/images/premium" },
-    {
-      from: "../apps/browser/src/images/premium-trial-tour",
-      to: "/images/premium-trial-tour",
-    },
   ],
   refs: (config, { configType }) => {
     if (configType === "PRODUCTION") {

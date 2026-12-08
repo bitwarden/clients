@@ -425,6 +425,40 @@ describe("PremiumTrialHubComponent", () => {
       expect(navigate).toHaveBeenCalledWith(["/archive"]);
     });
 
+    it("runs a client's introduction to an explore feature after closing and before its route", async () => {
+      const calls: string[] = [];
+      dialogRef.close.mockImplementation(async () => void calls.push("close"));
+      exploreMoreFeatures = [
+        {
+          ...PremiumTrialExploreFeatures.archive(["/vault"]),
+          beforeOpen: async () => void calls.push("beforeOpen"),
+        },
+      ];
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+      navigate.mockImplementation(async () => calls.push("navigate") > 0);
+
+      byTestId("premium-trial-hub-explore-archive").nativeElement.click();
+      await fixture.whenStable();
+
+      expect(calls).toEqual(["close", "beforeOpen", "navigate"]);
+    });
+
+    it("shows a tried explore feature as completed, and not as a button", async () => {
+      exploreMoreFeatures = [
+        { ...PremiumTrialExploreFeatures.fileAttachments(["/vault"]), completed: true },
+        PremiumTrialExploreFeatures.archive(["/vault"]),
+      ];
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      const attachments = byTestId("premium-trial-hub-explore-attachments").nativeElement;
+      expect(attachments.tagName).not.toBe("BUTTON");
+      expect(attachments.textContent).toContain("premiumTrialFeatureCompleted");
+      expect(attachments.textContent).not.toContain("premiumTrialFileAttachmentsDesc");
+      expect(byTestId("premium-trial-hub-explore-archive").nativeElement.tagName).toBe("BUTTON");
+    });
+
     it("links to a help article for an explore feature that cannot be tried here", async () => {
       exploreMoreFeatures = explore;
       topFeatures$.next([tried(health), tried(share), tried(send)]);

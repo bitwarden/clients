@@ -6,12 +6,16 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
-import { PremiumTrialTourService } from "./premium-trial-tour.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 @Component({
   template: `<app-premium-trial-tour [enabled]="enabled()"></app-premium-trial-tour>`,
@@ -24,14 +28,17 @@ class HostComponent {
 
 describe("PremiumTrialTourComponent", () => {
   const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+  const { FileAttachments, Archive } = PremiumTrialExploreCoachMark;
 
   let fixture: ComponentFixture<HostComponent>;
   let dueStop$: BehaviorSubject<PremiumTrialFeature | null>;
+  let requested$: BehaviorSubject<PremiumTrialExploreCoachMark | null>;
   let afterAllClosed$: Subject<void> | undefined;
   let tourRunning: boolean;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let popoverService: MockProxy<PopoverService>;
   let popoverRef: MockProxy<PopoverRef>;
+  let logService: MockProxy<LogService>;
   let anchors: HTMLElement[];
 
   /** Puts an element on the page where the popup would have a tab or an item's menu button. */
@@ -59,7 +66,10 @@ describe("PremiumTrialTourComponent", () => {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
     const i18nService = mock<I18nService>();
-    i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
+    // The pipe passes its unused parameters as undefined.
+    i18nService.t.mockImplementation((key, ...args) =>
+      [key, ...args.filter((arg) => arg != null)].join(":"),
+    );
 
     TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -75,6 +85,7 @@ describe("PremiumTrialTourComponent", () => {
           },
         },
         { provide: I18nService, useValue: i18nService },
+        { provide: LogService, useValue: logService },
         { provide: PopoverService, useValue: popoverService },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
@@ -92,10 +103,14 @@ describe("PremiumTrialTourComponent", () => {
     dueStop$ = new BehaviorSubject<PremiumTrialFeature | null>(null);
     afterAllClosed$ = undefined;
     tourRunning = false;
+    requested$ = new BehaviorSubject<PremiumTrialExploreCoachMark | null>(null);
     premiumTrialTourService = mock<PremiumTrialTourService>();
+    Object.defineProperty(premiumTrialTourService, "requested$", { value: requested$ });
+    premiumTrialTourService.clearRequest.mockImplementation(() => requested$.next(null));
     premiumTrialTourService.dueStop$.mockReturnValue(dueStop$);
     premiumTrialTourService.markShown.mockResolvedValue();
     popoverRef = mock<PopoverRef>();
+    logService = mock<LogService>();
     popoverService = mock<PopoverService>();
     popoverService.open.mockReturnValue(popoverRef);
   });
@@ -138,33 +153,214 @@ describe("PremiumTrialTourComponent", () => {
 
   /** Renders what the coach mark shows, which the mocked PopoverService does not. */
   const renderCoachMark = (): HTMLElement => {
-    const popover = popoverService.open.mock.calls[0][0] as PopoverComponent;
+    const popover = popoverService.open.mock.calls.at(-1)![0] as PopoverComponent;
     const view = popover.viewContainerRef.createEmbeddedView(popover.templateRef());
     view.detectChanges();
     return view.rootNodes.find((node): node is HTMLElement => node instanceof HTMLElement)!;
   };
 
   it.each([
-    [Health, "health.svg"],
-    [ShareViaLink, "share-via-link.svg"],
-    [SendFiles, "send-files.svg"],
-  ])("shows the %s coach mark's illustration as decoration", async (stop, file) => {
+    [Health, "premium-trial-tour-health-a"],
+    [ShareViaLink, "premium-trial-tour-share-a"],
+    [SendFiles, "premium-trial-tour-send-a"],
+  ])("shows the %s coach mark's illustration as decoration", async (stop, clipPathId) => {
     addTab(stop === SendFiles ? "/tabs/send" : "/tabs/health");
     addAnchor("<app-item-more-options><button></button></app-item-more-options>");
     dueStop$.next(stop);
     await render();
 
-    const illustration = renderCoachMark().querySelector<HTMLImageElement>(
+    const illustration = renderCoachMark().querySelector<HTMLElement>(
       '[data-testid="premium-trial-tour-illustration"]',
     )!;
 
-    expect(illustration.getAttribute("src")).toBe(`../../../images/premium-trial-tour/${file}`);
-    expect(illustration.getAttribute("alt")).toBe("");
-    expect(illustration.getAttribute("width")).toBe("336");
-    expect(illustration.getAttribute("height")).toBe("160");
+    // Each illustration's ids carry its own prefix, which tells the three apart.
+    expect(illustration.querySelector(`svg #${clipPathId}`)).not.toBeNull();
+    expect(illustration.getAttribute("aria-hidden")).toBe("true");
+    // Scales with the coach mark: the size comes from the viewBox alone.
+    const svg = illustration.querySelector("svg")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 336 160");
+    expect(svg.hasAttribute("width")).toBe(false);
   });
 
-  it("puts the opening focus on its text, so the close button's tooltip stays hidden", async () => {
+  const addItem = () =>
+    addAnchor("<app-item-more-options><button></button></app-item-more-options>");
+  const bodyOf = (coachMark: HTMLElement) =>
+    coachMark.querySelector<HTMLElement>('[data-testid="premium-trial-tour-body"]')!;
+
+  it("sets the menu option's name in bold in the share via link coach mark", async () => {
+    addItem();
+    dueStop$.next(ShareViaLink);
+    await render();
+
+    const body = bodyOf(renderCoachMark());
+
+    expect([...body.querySelectorAll("strong")].map((e) => e.textContent)).toEqual([
+      "shareViaLink",
+    ]);
+    // The translation is called with a stand-in for the name, which must not reach the page.
+    expect(body.textContent).toBe("premiumTrialTourShareBody:shareViaLink");
+  });
+
+  describe("a coach mark asked for from the hub", () => {
+    it.each([
+      [FileAttachments, "premium-trial-tour-attachments-a", ["edit", "attachments"]],
+      [Archive, "premium-trial-tour-archive-a", ["archiveVerb"]],
+    ])(
+      "points the %s coach mark at the first item's more options button",
+      async (mark, id, bold) => {
+        const first = addItem();
+        addItem();
+        await render();
+        expect(popoverService.open).not.toHaveBeenCalled();
+
+        requested$.next(mark);
+        await settle();
+
+        expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), first, {
+          position: "above-end",
+        });
+        const coachMark = renderCoachMark();
+        expect(coachMark.querySelector(`svg #${id}`)).not.toBeNull();
+        const body = bodyOf(coachMark);
+        expect([...body.querySelectorAll("strong")].map((e) => e.textContent)).toEqual(bold);
+        // The "More options" icon is set inline, named for a screen reader.
+        const icon = body.querySelector(
+          '[data-testid="premium-trial-tour-more-options-icon"] bit-icon',
+        )!;
+        expect(icon.getAttribute("aria-label")).toBe("moreOptionsLabelNoPlaceholder");
+        // None of the stand-ins used while translating reaches the page.
+        expect(body.textContent).not.toMatch(/[\uE000-\uE002]/);
+      },
+    );
+
+    it("answers the request once, and does not record it as a stop of the tour", async () => {
+      addItem();
+      requested$.next(Archive);
+
+      await render();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+      expect(premiumTrialTourService.clearRequest).toHaveBeenCalledTimes(1);
+      expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+    });
+
+    it("shows again each time it is asked for", async () => {
+      addItem();
+      requested$.next(Archive);
+      await render();
+
+      requested$.next(Archive);
+      await settle();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(2);
+      // The one already on screen is closed first.
+      expect(popoverRef.close).toHaveBeenCalledTimes(1);
+    });
+
+    it("takes the place of a stop of the tour that is due on the same visit", async () => {
+      addItem();
+      dueStop$.next(ShareViaLink);
+      requested$.next(FileAttachments);
+
+      await render();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+      expect(
+        renderCoachMark().querySelector("svg #premium-trial-tour-attachments-a"),
+      ).not.toBeNull();
+      // The stop was not shown, so it stays due for the next visit.
+      expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+    });
+
+    it("closes a stop of the tour that is already on screen", async () => {
+      addItem();
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+
+      requested$.next(Archive);
+      await settle();
+
+      expect(popoverRef.close).toHaveBeenCalledTimes(1);
+      expect(popoverService.open).toHaveBeenCalledTimes(2);
+      expect(renderCoachMark().querySelector("svg #premium-trial-tour-archive-a")).not.toBeNull();
+    });
+
+    it("waits for a stop of the tour that is still opening, then replaces it", async () => {
+      addItem();
+      let recorded!: () => void;
+      premiumTrialTourService.markShown.mockReturnValue(
+        new Promise<void>((resolve) => (recorded = resolve)),
+      );
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).not.toHaveBeenCalled();
+
+      requested$.next(Archive);
+      await settle();
+      expect(popoverService.open).not.toHaveBeenCalled();
+
+      recorded();
+      await settle();
+
+      // One at a time: the stop opens, then is closed for the coach mark that was asked for.
+      expect(popoverService.open).toHaveBeenCalledTimes(2);
+      expect(popoverRef.close).toHaveBeenCalledTimes(1);
+      expect(renderCoachMark().querySelector("svg #premium-trial-tour-archive-a")).not.toBeNull();
+    });
+
+    it("reports a coach mark that fails to open, and still opens the next", async () => {
+      addItem();
+      const failure = new Error("state unavailable");
+      premiumTrialTourService.markShown.mockRejectedValue(failure);
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).not.toHaveBeenCalled();
+      expect(logService.error).toHaveBeenCalledWith(expect.any(String), failure);
+
+      requested$.next(Archive);
+      await settle();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+    });
+
+    it("waits for the hub to close", async () => {
+      afterAllClosed$ = new Subject<void>();
+      addItem();
+      requested$.next(FileAttachments);
+
+      await render();
+      expect(popoverService.open).not.toHaveBeenCalled();
+
+      afterAllClosed$.next();
+      await settle();
+
+      expect(popoverService.open).toHaveBeenCalled();
+    });
+
+    it("waits for the page's own first-run prompts", async () => {
+      addItem();
+      requested$.next(FileAttachments);
+
+      await render(false);
+
+      expect(popoverService.open).not.toHaveBeenCalled();
+      expect(premiumTrialTourService.clearRequest).not.toHaveBeenCalled();
+    });
+
+    it("drops the request while the redesigned-vault tour is on screen", async () => {
+      tourRunning = true;
+      addItem();
+      requested$.next(Archive);
+
+      await render();
+
+      expect(popoverService.open).not.toHaveBeenCalled();
+      expect(requested$.value).toBeNull();
+    });
+  });
+
+  it("leaves the opening focus to the popover's title, so the close button's tooltip stays hidden", async () => {
     addTab("/tabs/health");
     dueStop$.next(Health);
     await render();
@@ -172,8 +368,11 @@ describe("PremiumTrialTourComponent", () => {
     const coachMark = renderCoachMark();
     const body = coachMark.querySelector<HTMLElement>('[data-testid="premium-trial-tour-body"]')!;
 
-    expect(body.hasAttribute("cdkFocusInitial")).toBe(true);
-    expect(body.getAttribute("tabindex")).toBe("-1");
+    const title = coachMark.querySelector<HTMLElement>('[data-testid="bit-popover-title"]')!;
+
+    expect(title.hasAttribute("cdkFocusInitial")).toBe(true);
+    expect(coachMark.querySelectorAll("[cdkFocusInitial]")).toHaveLength(1);
+    expect(body.hasAttribute("tabindex")).toBe(false);
     expect(coachMark.querySelector('[data-testid="bit-popover-close"]')).not.toBeNull();
   });
 
@@ -240,7 +439,7 @@ describe("PremiumTrialTourComponent", () => {
     expect(popoverService.open).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves the stop due when there is nothing on the page to point at", async () => {
+  it("shows nothing when there is nothing on the page to point at", async () => {
     jest.useFakeTimers();
     try {
       dueStop$.next(ShareViaLink);
@@ -253,6 +452,7 @@ describe("PremiumTrialTourComponent", () => {
           { provide: CoachmarkService, useValue: { isRunning: () => false } },
           { provide: Dialog, useValue: { afterAllClosed: of(undefined) } },
           { provide: I18nService, useValue: mock<I18nService>() },
+          { provide: LogService, useValue: logService },
           { provide: PopoverService, useValue: popoverService },
           { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
         ],
@@ -265,6 +465,13 @@ describe("PremiumTrialTourComponent", () => {
 
       expect(popoverService.open).not.toHaveBeenCalled();
       expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+
+      // A coach mark asked for from the hub is dropped, so it does not open on a later visit.
+      requested$.next(Archive);
+      await jest.advanceTimersByTimeAsync(5000);
+
+      expect(popoverService.open).not.toHaveBeenCalled();
+      expect(requested$.value).toBeNull();
     } finally {
       jest.useRealTimers();
     }

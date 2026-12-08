@@ -60,6 +60,17 @@ describe("PremiumTrialBerryAnchorComponent", () => {
     expect(berry()).not.toBeNull();
   });
 
+  it("shows the design system's premium berry, pulsing and hidden from screen readers", async () => {
+    visible$.next(new Set([PremiumTrialBerry.CreateSend]));
+
+    await render();
+
+    const element: HTMLElement = berry().nativeElement;
+    expect(element.tagName.toLowerCase()).toBe("bit-berry");
+    expect(element.querySelector("bit-pulse")).not.toBeNull();
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("does not show another button's dot", async () => {
     visible$.next(new Set([PremiumTrialBerry.SendTab, PremiumTrialBerry.Chip]));
 
