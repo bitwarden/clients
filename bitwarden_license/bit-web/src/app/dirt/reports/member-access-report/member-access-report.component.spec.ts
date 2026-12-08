@@ -50,9 +50,10 @@ import {
   IconModule,
   ToastService,
 } from "@bitwarden/components";
-// Imported only as a DI token to mock out — MemberActionsService injects it. No crypto runs here.
+import { KeyService } from "@bitwarden/key-management";
+// Imported only as DI tokens to mock out — MemberActionsService injects them. No crypto runs here.
 // eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
@@ -184,6 +185,8 @@ function environmentProviders(): (Provider | EnvironmentProviders)[] {
     { provide: SdkService, useValue: mock<SdkService>() },
     { provide: ApiService, useValue: mock<ApiService>() },
     { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+    { provide: KeyService, useValue: mock<KeyService>() },
+    { provide: EncryptService, useValue: mock<EncryptService>() },
     { provide: StateProvider, useValue: mock<StateProvider>() },
     {
       provide: OrganizationManagementPreferencesService,

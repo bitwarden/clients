@@ -8,7 +8,6 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
@@ -18,7 +17,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
@@ -122,8 +120,6 @@ export default {
         ScrollLayoutDirective,
         ScrollLayoutHostDirective,
         IconModule,
-        Vfo1IconPipe,
-        Vfo1I18nPipe,
         GroupsV2Component,
         RouterOutlet,
       ],
@@ -140,10 +136,6 @@ export default {
     applicationConfig({
       providers: [
         importProvidersFrom(PreloadedEnglishI18nModule),
-        // Vfo1TerminologyService is `providedIn: "root"`, so its ConfigService dependency must be
-        // overridden at the application root rather than in the story's moduleMetadata child
-        // injector, which Vfo1TerminologyService can't see. Defaulted off; stories don't need it on.
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         provideRouter(routes, withHashLocation()),
       ],
     }),
