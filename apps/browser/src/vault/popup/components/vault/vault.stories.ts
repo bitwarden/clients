@@ -448,12 +448,10 @@ const buildProviders = (args: StoryArgs) => {
         emptyVault$,
         hasSearchText$,
         favoriteCiphers$: of(populated ? FAVORITE_CIPHERS : []),
-        remainingCiphers$: of(populated ? ALL_ITEM_CIPHERS : []),
         filteredCiphers$: of(allItems),
         // The folder chip's options come from the unsearched list, not the rendered rows.
         activeCiphers$: of(allItems),
         autoFillCiphers$: of(populated ? AUTOFILL_CIPHERS : []),
-        cipherCount$: of(allItems.length),
         searchText$: of(""),
         searchText: signal(""),
         loading$: of(false),

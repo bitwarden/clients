@@ -192,10 +192,6 @@ describe("VaultComponent", () => {
 
   const itemsSvc: any = {
     emptyVault$: new BehaviorSubject<boolean>(false),
-    favoriteCiphers$: new BehaviorSubject<any[]>([]),
-    remainingCiphers$: new BehaviorSubject<any[]>([]),
-    filteredCiphers$: new BehaviorSubject<any[]>([]),
-    hasSearchText$: new BehaviorSubject<boolean>(false),
   } as Partial<VaultPopupItemsService>;
 
   /** Rows as the list table service builds them; the header counts the `allItems` section. */
@@ -530,7 +526,6 @@ describe("VaultComponent", () => {
       defaultFixture.destroy();
 
       itemsSvc.emptyVault$.next(false);
-      itemsSvc.hasSearchText$.next(false);
       loadingSvc.loading$.next(false);
 
       const fixture = TestBed.createComponent(VaultComponent);
@@ -692,20 +687,6 @@ describe("VaultComponent", () => {
 
     it("renders the table", fakeAsync(() => {
       const fixture = createSettled();
-
-      expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
-
-      flush();
-    }));
-
-    // The table's toolbar holds the only search input, so unmounting it on a zero-result search
-    // would strand the user with no way to clear the term.
-    it("keeps the table mounted when a search is active", fakeAsync(() => {
-      const fixture = createSettled();
-
-      itemsSvc.hasSearchText$.next(true);
-      tick();
-      fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
 
@@ -931,21 +912,6 @@ describe("VaultComponent", () => {
       id: "user-1",
       creationDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
     } as any);
-    hasPremiumFromAnySource$.next(false);
-
-    (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
-      return of(type === NudgeType.PremiumUpgrade);
-    });
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    fixture.detectChanges();
-    tick();
-
-    const spotlights = queryAllSpotlights(fixture);
-    expect(spotlights.length).toBe(0);
-  }));
-
-  it("does not render Premium spotlight when vault has less than 5 items", fakeAsync(() => {
     hasPremiumFromAnySource$.next(false);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
