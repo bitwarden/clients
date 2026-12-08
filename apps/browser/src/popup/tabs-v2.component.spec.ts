@@ -104,7 +104,7 @@ describe("TabsV2Component", () => {
 
       expect(await button("/tabs/send")).toMatchObject({
         showBerry: true,
-        berryVariant: "accentPrimary",
+        berryVariant: "premium",
       });
       expect((await button("/tabs/health"))?.berryVariant).toBeUndefined();
     });
@@ -115,7 +115,7 @@ describe("TabsV2Component", () => {
 
       expect(await button("/tabs/health")).toMatchObject({
         showBerry: true,
-        berryVariant: "accentPrimary",
+        berryVariant: "premium",
       });
     });
 
@@ -126,7 +126,7 @@ describe("TabsV2Component", () => {
 
       expect(await button("/tabs/health")).toMatchObject({
         showBerry: true,
-        berryVariant: "accentPrimary",
+        berryVariant: "premium",
       });
     });
 
