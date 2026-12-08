@@ -4,14 +4,15 @@ import { DragDropModule } from "@angular/cdk/drag-drop";
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   EventEmitter,
   forwardRef,
-  inject,
   Input,
   input,
   Output,
   signal,
+  untracked,
   ViewChild,
   viewChild,
 } from "@angular/core";
@@ -22,7 +23,6 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from "@angular/forms";
-import { concatMap, EMPTY, ObservableInput } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
@@ -41,8 +41,6 @@ import {
   SelectComponent,
   SelectModule,
 } from "@bitwarden/components";
-
-import { CipherFormHTTPAuthenticationService } from "../../services/cipher-form-http-authentication.service";
 
 import { AdvancedUriOptionDialogComponent } from "./advanced-uri-option-dialog.component";
 
@@ -199,9 +197,13 @@ export class UriOptionComponent implements ControlValueAccessor {
 
   /**
    * How this row was created, when it's a desktop app row. The parent sets it when it creates the
-   * row, so typing a desktop app URI into a website row doesn't make it a desktop app row.
+   * row, so typing a desktop app URI into a website row doesn't make it a desktop app row. Desktop
+   * apps saved on the cipher are locked: they can be removed and reordered, but not changed.
    */
   readonly desktopAppRow = input<DesktopAppRow | null>(null);
+
+  /** Whether the whole row is disabled, e.g. because the cipher form is disabled. */
+  private rowDisabled = false;
 
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
@@ -226,8 +228,6 @@ export class UriOptionComponent implements ControlValueAccessor {
 
   /** The most recent match strategy, used to restore it when a change is declined or cancelled */
   private lastMatchDetection: UriMatchStrategySetting = null;
-
-  private httpAuthenticationService = inject(CipherFormHTTPAuthenticationService);
 
   protected toggleMatchDetection() {
     this.matchDetectionOpen = !this.matchDetectionOpen;
@@ -282,54 +282,39 @@ export class UriOptionComponent implements ControlValueAccessor {
     private formBuilder: FormBuilder,
     private i18nService: I18nService,
   ) {
-    this.uriForm.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.onChange(value);
+    // The raw value includes the URI of a locked desktop app, which is disabled
+    this.uriForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.onChange(this.uriForm.getRawValue());
     });
 
     this.uriForm.statusChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.onTouched();
     });
 
+    effect(() => {
+      this.recognizeDesktopApps();
+      this.desktopAppRow();
+      untracked(() => this.applyAppUriLock());
+    });
+
     this.uriForm.controls.matchDetection.valueChanges
-      .pipe(
-        concatMap((current) => this.handleMatchDetectionChange(current)),
-        takeUntilDestroyed(),
-      )
-      .subscribe();
+      .pipe(takeUntilDestroyed())
+      .subscribe((current) => this.handleMatchDetectionChange(current));
   }
 
   /**
    * Compares a user-selected match strategy against the last known strategy, which `writeValue` and silent
-   * restores also keep current, and runs the confirmation for the newly selected strategy.
+   * restores also keep current, and runs the confirmation for a newly selected advanced strategy.
    */
-  private handleMatchDetectionChange(current: UriMatchStrategySetting): ObservableInput<void> {
+  private handleMatchDetectionChange(current: UriMatchStrategySetting) {
     const previous = this.lastMatchDetection;
     this.lastMatchDetection = current;
 
     if (previous === current) {
-      return EMPTY;
-    }
-
-    if (current == null) {
-      return this.handleDefaultMatch(previous);
-    }
-
-    this.handleAdvancedMatch(previous, current);
-
-    return EMPTY;
-  }
-
-  /**
-   * HTTP authentication can't be used while a URI uses the default match strategy. Switching to the default
-   * strategy while HTTP authentication is on asks the user to confirm turning HTTP authentication off; declining
-   * restores the previous strategy.
-   */
-  private async handleDefaultMatch(previous: UriMatchStrategySetting) {
-    if (await this.httpAuthenticationService.confirmDefaultMatchStrategy()) {
       return;
     }
 
-    this.restoreMatchDetection(previous);
+    this.handleAdvancedMatch(previous, current);
   }
 
   private handleAdvancedMatch(previous: UriMatchStrategySetting, current: UriMatchStrategySetting) {
@@ -352,12 +337,12 @@ export class UriOptionComponent implements ControlValueAccessor {
 
   /**
    * Sets the match strategy without emitting a change, so restoring a declined strategy does not re-run the
-   * default or advanced option confirmations, then notifies the parent form of the restored value.
+   * advanced option confirmation, then notifies the parent form of the restored value.
    */
   private restoreMatchDetection(value: UriMatchStrategySetting) {
     this.uriForm.controls.matchDetection.setValue(value, { emitEvent: false });
     this.lastMatchDetection = value;
-    this.onChange(this.uriForm.value);
+    this.onChange(this.uriForm.getRawValue());
   }
 
   focusInput() {
@@ -387,6 +372,7 @@ export class UriOptionComponent implements ControlValueAccessor {
       );
       this.lastMatchDetection = value.matchDetection ?? null;
       this.writtenUri.set(value.uri ?? null);
+      this.applyAppUriLock();
     }
   }
 
@@ -399,7 +385,29 @@ export class UriOptionComponent implements ControlValueAccessor {
   }
 
   setDisabledState?(isDisabled: boolean): void {
+    this.rowDisabled = isDisabled;
     isDisabled ? this.uriForm.disable() : this.uriForm.enable();
+    // Enabling the row enables every control, so a locked desktop app is locked again
+    this.applyAppUriLock();
+  }
+
+  /**
+   * Disables only the URI of a desktop app saved on the cipher, so the desktop app can't be changed
+   * but the row can still be removed and reordered.
+   */
+  private applyAppUriLock() {
+    const uriControl = this.uriForm.controls.uri;
+    const disabled =
+      this.rowDisabled || (this.desktopAppRow() === DesktopAppRow.Saved && this.isAppUri);
+    if (disabled === uriControl.disabled) {
+      return;
+    }
+
+    if (disabled) {
+      uriControl.disable({ emitEvent: false });
+    } else {
+      uriControl.enable({ emitEvent: false });
+    }
   }
 
   getMatchHints() {
