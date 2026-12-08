@@ -906,7 +906,6 @@ const routes: Routes = [
         data: {
           pageIcon: null,
           hideBackgroundIllustration: true,
-          showReadonlyHostname: true,
         } satisfies AnonLayoutWrapperData,
       },
     ],
