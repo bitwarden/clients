@@ -288,18 +288,18 @@ apps/cli/src/locales/en/messages.json
 apps/desktop/src/locales/en/messages.json
 apps/web/src/locales/en/messages.json
 
-## BRE team owns these workflows ##
-.github/workflows/retrieve-current-desktop-rollout.yml  @bitwarden/dept-bre
-.github/workflows/version-auto-bump-desktop.yml         @bitwarden/dept-bre
-.github/workflows/version-auto-bump-desktop-signal.yml  @bitwarden/dept-bre
-.github/workflows/publish-cli.yml                       @bitwarden/dept-bre
+## Release Tooling team owns these workflows ##
+.github/workflows/retrieve-current-desktop-rollout.yml  @bitwarden/team-release-tooling
+.github/workflows/version-auto-bump-desktop.yml         @bitwarden/team-release-tooling
+.github/workflows/version-auto-bump-desktop-signal.yml  @bitwarden/team-release-tooling
+.github/workflows/publish-cli.yml                       @bitwarden/team-release-tooling
 
 ## Docker-related files
-**/Dockerfile          @bitwarden/team-appsec  @bitwarden/dept-bre
-**/*.Dockerfile        @bitwarden/team-appsec  @bitwarden/dept-bre
-**/*.dockerignore      @bitwarden/team-appsec  @bitwarden/dept-bre
-**/docker-compose.yml  @bitwarden/team-appsec  @bitwarden/dept-bre
-**/entrypoint.sh       @bitwarden/team-appsec  @bitwarden/dept-bre
+**/Dockerfile          @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/*.Dockerfile        @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/*.dockerignore      @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/docker-compose.yml  @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/entrypoint.sh       @bitwarden/team-appsec  @bitwarden/team-build-tooling
 
 ## Overrides
 # For the time being platform owns tsconfig and jest config
