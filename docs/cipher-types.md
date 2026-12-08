@@ -116,16 +116,16 @@ Each cipher type has a dedicated view section component in:
 
 ### 4c. Shared Touchpoints
 
-| Concern             | File(s)                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| Icon builder        | `libs/common/src/vault/icon/build-cipher-icon.ts` (switch on `CipherType`)          |
-| Vault filter model  | `libs/vault/src/models/vault-filter.model.ts`                                       |
-| Filter function     | `libs/vault/src/models/filter-function.ts`                                          |
-| Web type filter     | `apps/web/src/app/vault/individual-vault/vault-filter/`                             |
-| Desktop type filter | `apps/desktop/src/vault/app/vault/vault-filter/filters/type-filter.component.ts`    |
-| Desktop v3 filter   | `apps/desktop/src/vault/app/vault-v3/vault-filter/filters/type-filter.component.ts` |
-| Angular lib filter  | `libs/angular/src/vault/vault-filter/components/type-filter.component.ts`           |
-| New item nudge      | `libs/vault/src/cipher-form/components/new-item-nudge/new-item-nudge.component.ts`  |
+| Concern             | File(s)                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| Icon builder        | `libs/common/src/vault/icon/build-cipher-icon.ts` (switch on `CipherType`)         |
+| Vault filter model  | `libs/vault/src/models/vault-filter.model.ts`                                      |
+| Filter function     | `libs/vault/src/models/filter-function.ts`                                         |
+| Web type filter     | `apps/web/src/app/vault/individual-vault/vault-filter/`                            |
+| Desktop type filter | `apps/desktop/src/vault/app/vault/vault-filter/filters/type-filter.component.ts`   |
+| Desktop v3 filter   | `libs/vault/src/components/vault-items-table/vault-items-table.component.ts`       |
+| Angular lib filter  | `libs/angular/src/vault/vault-filter/components/type-filter.component.ts`          |
+| New item nudge      | `libs/vault/src/cipher-form/components/new-item-nudge/new-item-nudge.component.ts` |
 
 ---
 
