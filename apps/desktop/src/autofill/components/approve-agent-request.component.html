@@ -1,12 +1,6 @@
 <form bit-dialog [formGroup]="form" background="alt" dialogSize="large">
   <span bitDialogTitle data-testid="agent-request-title">{{ title.key | i18n: title.arg }}</span>
   <div bitDialogContent>
-    @if (!app.verified) {
-      <bit-callout type="warning" class="tw-mb-4" data-testid="agent-request-unverified-warning">
-        {{ "agentAccessUnverifiedWarning" | i18n }}
-      </bit-callout>
-    }
-
     @if (many) {
       <h3 bitTypography="h6" class="tw-mb-2" [id]="chooseId">
         {{ "agentAccessChooseLogin" | i18n }}
@@ -113,6 +107,17 @@
           </div>
         </bit-card>
       }
+    }
+
+    @if (!app.verified) {
+      <bit-callout
+        type="warning"
+        class="tw-mb-6"
+        [title]="'agentAccessUnverifiedTitle' | i18n"
+        data-testid="agent-request-unverified-warning"
+      >
+        {{ "agentAccessUnverifiedWarning" | i18n }}
+      </bit-callout>
     }
 
     <h3 bitTypography="h6" class="tw-mb-2" [id]="requesterId">
@@ -238,7 +243,7 @@
     </bit-card>
 
     <h3 bitTypography="h6" class="tw-mb-2" [id]="getsId">
-      {{ (isRun ? "agentAccessCommandWillGet" : "agentAccessWillGet") | i18n }}
+      {{ "agentAccessWillGet" | i18n }}
     </h3>
     <bit-card role="group" [attr.aria-labelledby]="getsId" data-testid="agent-request-shares-card">
       @if (selected()) {
@@ -333,63 +338,58 @@
           </code>
         </div>
       }
+
+      <div
+        class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-secondary-300 tw-pt-4"
+        role="group"
+        [attr.aria-labelledby]="durationId"
+        data-testid="agent-request-duration"
+      >
+        <h4 bitTypography="helper" class="tw-mb-2 tw-font-medium tw-text-muted" [id]="durationId">
+          {{ "agentAccessDuration" | i18n }}
+        </h4>
+        <p
+          bitTypography="body2"
+          class="tw-m-0 tw-text-main"
+          [class.tw-font-medium]="note().strong"
+          [id]="noteId"
+          data-testid="agent-request-note"
+          aria-live="polite"
+        >
+          {{ note().key | i18n: note().arg }}
+        </p>
+        @if (remembersOffered) {
+          <bit-form-control disableMargin class="tw-mt-3">
+            <input
+              type="checkbox"
+              bitCheckbox
+              formControlName="remember"
+              id="approve-agent-request_input_remember"
+            />
+            <bit-label>{{ "agentAccessRemember" | i18n }}</bit-label>
+          </bit-form-control>
+        }
+      </div>
     </bit-card>
-
-    @if (remembersOffered) {
-      <bit-form-control disableMargin class="tw-mt-4">
-        <input
-          type="checkbox"
-          bitCheckbox
-          formControlName="remember"
-          id="approve-agent-request_input_remember"
-        />
-        <bit-label>{{ "agentAccessRemember" | i18n }}</bit-label>
-      </bit-form-control>
-    }
-
-    <!-- Outside the cards, so the live region announces only this sentence, not a card. -->
-    <p
-      bitTypography="body2"
-      class="tw-m-0 tw-mt-4 tw-text-main"
-      [class.tw-font-medium]="note().strong"
-      [id]="noteId"
-      data-testid="agent-request-note"
-      aria-live="polite"
-    >
-      {{ note().key | i18n: note().arg }}
-    </p>
   </div>
   <ng-container bitDialogFooter>
-    <!-- Allow is never the submit button, and the safe choice takes the focus, so a stray Enter refuses. -->
-    @if (app.verified) {
-      <ng-container [ngTemplateOutlet]="allowButton" />
-      <ng-container [ngTemplateOutlet]="denyButton" />
-    } @else {
-      <ng-container [ngTemplateOutlet]="denyButton" />
-      <ng-container [ngTemplateOutlet]="allowButton" />
-    }
-  </ng-container>
-
-  <!-- The primary button is the one a verified requester is asked about; unverified, Don't allow leads. -->
-  <ng-template #allowButton>
+    <!-- Allow is never the submit button, and Don't allow takes the focus, so a stray Enter refuses. -->
     <button
       type="button"
       bitButton
-      [buttonType]="app.verified ? 'primary' : 'secondary'"
+      buttonType="primary"
       id="approve-agent-request_button_allow"
       data-testid="agent-request-allow"
       [disabled]="!canApprove()"
       [attr.aria-describedby]="selected() ? null : hintId"
       (click)="approve()"
     >
-      {{ (app.verified ? "agentAccessAllow" : "agentAccessAllowAnyway") | i18n }}
+      {{ "agentAccessAllow" | i18n }}
     </button>
-  </ng-template>
-  <ng-template #denyButton>
     <button
       type="button"
       bitButton
-      [buttonType]="app.verified ? 'secondary' : 'primary'"
+      buttonType="secondary"
       id="approve-agent-request_button_deny"
       data-testid="agent-request-deny"
       appAutofocus
@@ -397,5 +397,5 @@
     >
       {{ "agentAccessDeny" | i18n }}
     </button>
-  </ng-template>
+  </ng-container>
 </form>

@@ -960,18 +960,8 @@ export class SettingsComponent implements OnInit {
     const enabled = this.form.controls.enableAgentAccess.value;
     await this.desktopSettingsService.setAgentAccessEnabled(enabled);
     if (enabled) {
-      // Switching it on leads straight into connecting an agent. Backing out of that first step
-      // undoes the switch, so agent access is never left on by someone who didn't go through it.
-      ConnectAgentDialogComponent.open(this.dialogService, {
-        enabling: true,
-        onCancel: () => void this.cancelAgentAccess(),
-      });
+      ConnectAgentDialogComponent.open(this.dialogService);
     }
-  }
-
-  private async cancelAgentAccess() {
-    this.form.controls.enableAgentAccess.setValue(false);
-    await this.desktopSettingsService.setAgentAccessEnabled(false);
   }
 
   private async saveSshAgentPromptBehavior(newValue: SshAgentPromptType) {

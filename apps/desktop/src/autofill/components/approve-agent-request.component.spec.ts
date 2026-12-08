@@ -399,7 +399,7 @@ describe("ApproveAgentRequestComponent", () => {
       "verified",
       verifiedApp,
       {
-        title: "agentAccessCredentialTitle(Anthropic PBC)",
+        title: "agentAccessCredentialTitle(Claude Code)",
         allow: "agentAccessAllow",
         warning: false,
       },
@@ -409,12 +409,12 @@ describe("ApproveAgentRequestComponent", () => {
       unverifiedApp,
       {
         title: "agentAccessCredentialTitleUnverified",
-        allow: "agentAccessAllowAnyway",
+        allow: "agentAccessAllow",
         warning: true,
       },
     ],
   ])("%s requester", (_, app, expected) => {
-    it("uses one layout: only the title, warning and Allow label change", async () => {
+    it("uses one layout: only the title and warning change", async () => {
       const el = await render(params(app));
 
       expect(text(el, "[bitDialogTitle]")).toBe(expected.title);
@@ -431,18 +431,11 @@ describe("ApproveAgentRequestComponent", () => {
           el.querySelectorAll(
             "#approve-agent-request_button_allow, #approve-agent-request_button_deny",
           ),
-        ).map((b) => [b.id, (b as any).buttonType, b.textContent?.trim()]),
-      ).toEqual(
-        expected.allow === "agentAccessAllow"
-          ? [
-              ["approve-agent-request_button_allow", "primary", expected.allow],
-              ["approve-agent-request_button_deny", "secondary", "agentAccessDeny"],
-            ]
-          : [
-              ["approve-agent-request_button_deny", "primary", "agentAccessDeny"],
-              ["approve-agent-request_button_allow", "secondary", expected.allow],
-            ],
-      );
+        ).map((b) => [b.id, b.getAttribute("buttonType"), b.textContent?.trim()]),
+      ).toEqual([
+        ["approve-agent-request_button_allow", "primary", expected.allow],
+        ["approve-agent-request_button_deny", "secondary", "agentAccessDeny"],
+      ]);
     });
 
     it("never makes Allow a submit button, so Enter cannot approve", async () => {
@@ -458,8 +451,8 @@ describe("ApproveAgentRequestComponent", () => {
       const el = await render(params(app), true);
       await fixture.whenStable();
 
-      expect((byId(el, "approve-agent-request_button_allow") as any).buttonType).toBe(
-        app.verified === false || app === unverifiedApp ? "secondary" : "primary",
+      expect(byId(el, "approve-agent-request_button_allow").getAttribute("buttonType")).toBe(
+        "primary",
       );
       expect(document.activeElement).not.toBe(byId(el, "approve-agent-request_button_allow"));
     });
@@ -512,16 +505,14 @@ describe("ApproveAgentRequestComponent", () => {
       expect(el.querySelector('[data-testid="agent-request-reported-name"]')).toBeNull();
     });
 
-    it("cuts a long developer name in the title, never the full row", async () => {
-      const organization = "The Extremely Long Developer Name Incorporated";
-      const el = await render(
-        params({ ...verifiedApp, signer: { ...verifiedApp.signer!, organization } }),
-      );
+    it("cuts a long app name in the title, never the full row", async () => {
+      const name = "The Extremely Long Application Name Incorporated";
+      const el = await render(params({ ...verifiedApp, name }));
 
       expect(text(el, "[bitDialogTitle]")).toBe(
-        `agentAccessCredentialTitle(${organization.slice(0, 28)}…)`,
+        `agentAccessCredentialTitle(${name.slice(0, 28)}…)`,
       );
-      expect(text(el, '[data-testid="agent-request-detail"]')).toContain(organization);
+      expect(text(el, '[data-testid="agent-request-signer"]')).toContain(name);
     });
   });
 
@@ -588,7 +579,7 @@ describe("ApproveAgentRequestComponent", () => {
 
       expect(name).toBeTruthy();
       expect(text(el, '[data-testid="agent-request-detail"]')).not.toBe(name);
-      expect(el.textContent!.split(name).length - 1).toBe(
+      expect(el.querySelector("[bitDialogContent]")!.textContent!.split(name).length - 1).toBe(
         // Once in the row and once in the technical details' chain of apps.
         text(el, '[data-testid="agent-request-programs"]')!.includes(name) ? 2 : 1,
       );
@@ -606,14 +597,14 @@ describe("ApproveAgentRequestComponent", () => {
         "password$GH_TOKEN",
       ]);
       expect(el.querySelector("code.tw-font-mono")?.textContent).toBe("$GH_TOKEN");
-      expect(el.textContent).toContain("agentAccessCommandWillGet");
+      expect(el.textContent).toContain("agentAccessWillGet");
       expect(el.querySelector('[data-testid="agent-request-shares-note"]')).toBeNull();
     });
 
     it("share: says what the app will see and shows no command", async () => {
       const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
 
-      expect(text(el, "[bitDialogTitle]")).toBe("agentAccessShareTitle(Anthropic PBC)");
+      expect(text(el, "[bitDialogTitle]")).toBe("agentAccessShareTitle(Claude Code)");
       expect(el.querySelector('[data-testid="agent-request-command"]')).toBeNull();
       expect(
         Array.from(el.querySelectorAll('[data-testid="agent-request-share"]')).map((l) =>
@@ -638,7 +629,7 @@ describe("ApproveAgentRequestComponent", () => {
         params(verifiedApp, { candidates: [{ ...item, fields: [...item.fields] }] }),
       );
 
-      expect(el.textContent).toContain("agentAccessCommandWillGet");
+      expect(el.textContent).toContain("agentAccessWillGet");
       expect(lines(el).length).toBe(3);
       expect(iconNames(el)).toEqual(["bwi-user", "bwi-key", "bwi-clock"]);
     });
@@ -734,7 +725,7 @@ describe("ApproveAgentRequestComponent", () => {
       expect(Array.from(el.querySelectorAll("h3")).map((h) => h.textContent!.trim())).toEqual([
         "typeLogin",
         "agentAccessRequestedBy",
-        "agentAccessCommandWillGet",
+        "agentAccessWillGet",
       ]);
       expect(text(el, "[bitDialogTitle]")).toBeTruthy();
     });
@@ -769,7 +760,7 @@ describe("ApproveAgentRequestComponent", () => {
       });
     });
 
-    it("names each card for assistive technology by its heading, and keeps the note outside them", async () => {
+    it("names each card for assistive technology by its heading", async () => {
       const el = await render(params(verifiedApp));
 
       el.querySelectorAll("bit-card").forEach((card) => {
@@ -780,9 +771,16 @@ describe("ApproveAgentRequestComponent", () => {
           card.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_PRECEDING,
         ).toBeTruthy();
       });
-      expect(
-        el.querySelector('[data-testid="agent-request-note"]')!.closest("bit-card"),
-      ).toBeNull();
+    });
+
+    it("folds the access duration into the What's shared card, under its own label", async () => {
+      const el = await render(params(verifiedApp));
+      const duration = el.querySelector('[data-testid="agent-request-duration"]')!;
+
+      expect(duration.closest('[data-testid="agent-request-shares-card"]')).not.toBeNull();
+      expect(text(el, `#${duration.getAttribute("aria-labelledby")}`)).toBe("agentAccessDuration");
+      expect(duration.querySelector('[data-testid="agent-request-note"]')).not.toBeNull();
+      expect(duration.querySelector("#approve-agent-request_input_remember")).not.toBeNull();
     });
 
     it("lists requester, shares and command in order, in two cards", async () => {
@@ -812,12 +810,16 @@ describe("ApproveAgentRequestComponent", () => {
       expect(el.textContent).toContain("agentAccessWillGet");
     });
 
-    it("keeps the unverified warning above the login", async () => {
+    it("puts the unverified warning right above the requester it refers to", async () => {
       const el = await render(params(unverifiedApp));
       const warning = el.querySelector('[data-testid="agent-request-unverified-warning"]')!;
       const item = el.querySelector('[data-testid="agent-request-item"]')!;
+      const requester = el.querySelector('[data-testid="agent-request-requester"]')!;
 
-      expect(warning.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(item.compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        warning.compareDocumentPosition(requester) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it("puts Allow then Don't allow side by side, with no danger style or auto margin", async () => {
@@ -841,41 +843,32 @@ describe("ApproveAgentRequestComponent", () => {
     it.each([
       ["verified", verifiedApp],
       ["unverified", unverifiedApp],
-    ])("preselects nothing for a %s requester", async (_, app) => {
+    ])("preselects the first login for a %s requester", async (_, app) => {
       const el = await render(params(app, many));
 
       expect(el.querySelectorAll('input[type="radio"]').length).toBe(3);
-      expect(el.querySelectorAll('input[type="radio"]:checked').length).toBe(0);
-      expect(el.querySelector('[data-testid="agent-request-shares"]')).toBeNull();
-      expect(text(el, '[data-testid="agent-request-shares-hint"]')).toBe(
-        "agentAccessChooseLoginHint",
-      );
+      expect((fixture.componentInstance as any).form.controls.cipherId.value).toBe("a");
+      expect(text(el, '[data-testid="agent-request-shares"]')).toContain("password");
+      expect(el.querySelector('[data-testid="agent-request-shares-hint"]')).toBeNull();
     });
 
-    it("disables Allow until one of the logins is chosen", async () => {
+    it("enables Allow with the first login already chosen", async () => {
       const el = await render(params(verifiedApp, many));
 
-      expect(byId(el, "approve-agent-request_button_allow").disabled).toBe(true);
-      expect(byId(el, "approve-agent-request_button_deny").disabled).toBe(false);
-      expect((fixture.componentInstance as any).form.controls.cipherId.value).toBe("");
-      expect(el.querySelectorAll('input[type="radio"]:checked').length).toBe(0);
-    });
-
-    it("does not approve when Allow is used before a choice", async () => {
-      const el = await render(params(unverifiedApp, many));
-
+      expect(byId(el, "approve-agent-request_button_allow").disabled).toBe(false);
       byId(el, "approve-agent-request_button_allow").click();
-      (fixture.componentInstance as any).approve();
-
-      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(dialogRef.close).toHaveBeenCalledWith({
+        approved: true,
+        cipherId: "a",
+        remember: false,
+      });
     });
 
-    it("enables Allow once a login is chosen, and approves that login", async () => {
+    it("approves another login once it is chosen", async () => {
       const el = await render(params(verifiedApp, many));
 
       choose("b");
 
-      expect(byId(el, "approve-agent-request_button_allow").disabled).toBe(false);
       expect(text(el, '[data-testid="agent-request-shares"]')).toContain("password");
       byId(el, "approve-agent-request_button_allow").click();
       expect(dialogRef.close).toHaveBeenCalledWith({
@@ -940,7 +933,7 @@ describe("ApproveAgentRequestComponent", () => {
       expect(first.coloredIcon()).toBe(false);
     });
 
-    it("has a Choose a login heading and a count line", async () => {
+    it("has a Choose login heading", async () => {
       const el = await render(params(verifiedApp, many));
 
       expect(text(el, "h3")).toBe("agentAccessChooseLogin");
@@ -957,21 +950,16 @@ describe("ApproveAgentRequestComponent", () => {
       expect(Array.from(el.querySelectorAll("h3")).map((h) => h.textContent!.trim())).toEqual([
         "agentAccessChooseLogin",
         "agentAccessRequestedBy",
-        "agentAccessCommandWillGet",
+        "agentAccessWillGet",
       ]);
     });
 
-    it("points Allow at the hint while no login is chosen, and drops that once one is", async () => {
+    it("never leaves Allow described by the hint, as a login is always chosen", async () => {
       const el = await render(params(verifiedApp, many));
-      const allow = byId(el, "approve-agent-request_button_allow");
-      const hint = el.querySelector('[data-testid="agent-request-shares-hint"]')!;
 
-      expect(hint.id).not.toBe("");
-      expect(allow.getAttribute("aria-describedby")).toBe(hint.id);
-
-      choose("b");
-
-      expect(allow.hasAttribute("aria-describedby")).toBe(false);
+      expect(byId(el, "approve-agent-request_button_allow").hasAttribute("aria-describedby")).toBe(
+        false,
+      );
     });
   });
 
@@ -982,16 +970,15 @@ describe("ApproveAgentRequestComponent", () => {
       expect(text(el, '[data-testid="agent-request-note"]')).toMatch(/^agentAccessOnceRun\(.+\)$/);
     });
 
-    it("uses the share wording in share mode, below both cards", async () => {
+    it("uses the share wording in share mode, inside the What's shared card", async () => {
       const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
       const note = el.querySelector('[data-testid="agent-request-note"]')!;
 
       expect(note.textContent!.trim()).toMatch(/^agentAccessOnce\(.+\)$/);
-      expect(note.closest("bit-card")).toBeNull();
+      expect(note.closest('[data-testid="agent-request-shares-card"]')).not.toBeNull();
       expect(
-        el
-          .querySelector('[data-testid="agent-request-shares-card"]')!
-          .compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+        el.querySelector('[data-testid="agent-request-shares"]')!.compareDocumentPosition(note) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     });
 
@@ -1113,22 +1100,16 @@ describe("ApproveAgentRequestComponent", () => {
       expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ remember: false }));
     });
 
-    it("keeps Allow anyway off and described by the hint until a login is chosen", async () => {
+    it("keeps Allow as the primary button, off until the delay passes", async () => {
       const el = await render(params(unverifiedApp, many));
       const allow = byId(el, "approve-agent-request_button_allow");
-      const hint = el.querySelector('[data-testid="agent-request-shares-hint"]')!;
 
-      expect(text(el, "#approve-agent-request_button_allow")).toBe("agentAccessAllowAnyway");
-      expect(allow.disabled).toBe(true);
-      expect(allow.getAttribute("aria-describedby")).toBe(hint.id);
-
-      choose("b");
-
+      expect(text(el, "#approve-agent-request_button_allow")).toBe("agentAccessAllow");
+      expect(allow.getAttribute("buttonType")).toBe("primary");
       expect(allow.disabled).toBe(false);
-      expect(allow.hasAttribute("aria-describedby")).toBe(false);
     });
 
-    it("keeps Allow anyway off for 700 ms, then enables it", async () => {
+    it("keeps Allow off for 700 ms, then enables it", async () => {
       const el = await render(params(unverifiedApp), false, true);
       const allow = byId(el, "approve-agent-request_button_allow");
 
@@ -1152,15 +1133,15 @@ describe("ApproveAgentRequestComponent", () => {
     });
   });
 
-  describe("Allow anyway", () => {
+  describe("Allow label", () => {
     it.each([
-      ["verified", verifiedApp, "agentAccessAllow"],
-      ["unverified", unverifiedApp, "agentAccessAllowAnyway"],
-    ])("is only the label for an unverified requester (%s)", async (_, app, label) => {
+      ["verified", verifiedApp],
+      ["unverified", unverifiedApp],
+    ])("is Allow for a %s requester, never Allow anyway", async (_, app) => {
       const el = await render(params(app));
 
-      expect(text(el, "#approve-agent-request_button_allow")).toBe(label);
-      expect(el.textContent!.includes("agentAccessAllowAnyway")).toBe(label.endsWith("Anyway"));
+      expect(text(el, "#approve-agent-request_button_allow")).toBe("agentAccessAllow");
+      expect(el.textContent!.includes("agentAccessAllowAnyway")).toBe(false);
     });
   });
 

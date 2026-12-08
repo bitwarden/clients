@@ -1,247 +1,190 @@
 <bit-dialog
   dialogSize="large"
   data-testid="connect-agent-dialog"
-  [attr.data-view]="view()"
   [attr.data-status]="setup().status"
 >
   <span bitDialogTitle>{{ titleKey() | i18n }}</span>
 
   <div bitDialogContent>
-    @switch (view()) {
-      @case (View.Intro) {
-        <div class="tw-flex tw-flex-col tw-gap-4" data-testid="connect-agent-intro">
-          <img
-            class="tw-w-full tw-rounded-lg"
-            [src]="introLightImgSrc"
-            [appDarkImgSrc]="introDarkImgSrc"
-            alt=""
-            aria-hidden="true"
-          />
-          <p
-            bitTypography="body1"
-            noMargin
-            tabindex="-1"
-            class="tw-text-fg-body focus:tw-outline-none"
-            id="connect-agent-dialog_text_intro"
-            data-view-heading
-            data-testid="connect-agent-intro-text"
-          >
-            {{ "agentAccessIntroLine" | i18n }}
-          </p>
-          <button
-            type="button"
-            bitLink
-            class="tw-self-start"
-            endIcon="bwi-external-link"
-            id="connect-agent-dialog_button_intro-learn-more"
-            (click)="openHelp()"
-          >
-            {{ "learnMore" | i18n }}
-          </button>
+    @switch (setup().status) {
+      @case ("loading") {
+        <div
+          class="tw-flex tw-justify-center tw-py-8 focus:tw-outline-none"
+          tabindex="-1"
+          id="connect-agent-dialog_text_loading"
+          data-view-heading
+          data-testid="connect-agent-loading"
+        >
+          <bit-spinner />
         </div>
       }
-      @case (View.Setup) {
-        @switch (setup().status) {
-          @case ("loading") {
-            <div
-              class="tw-flex tw-justify-center tw-py-8 focus:tw-outline-none"
-              tabindex="-1"
-              id="connect-agent-dialog_text_loading"
-              data-view-heading
-              data-testid="connect-agent-loading"
-            >
-              <bit-spinner />
-            </div>
-          }
-          @case ("error") {
-            <div
-              class="focus:tw-outline-none"
-              tabindex="-1"
-              id="connect-agent-dialog_text_error"
-              data-view-heading
-              data-testid="connect-agent-error"
-            >
-              <p bitTypography="body1" noMargin class="tw-text-fg-body">
-                {{ "agentAccessLoadFailedBody" | i18n }}
-              </p>
-            </div>
-          }
-          @case ("unsupported") {
-            <div
-              class="focus:tw-outline-none"
-              tabindex="-1"
-              id="connect-agent-dialog_text_unsupported"
-              data-view-heading
-              data-testid="agent-setup-unsupported"
-            >
-              <p bitTypography="body1" noMargin class="tw-text-fg-body">
-                {{ "agentAccessUnsupportedBody" | i18n }}
-              </p>
-            </div>
-          }
-          @case ("notFound") {
-            <div class="tw-flex tw-flex-col tw-gap-4" data-testid="agent-setup-not-found">
-              <div
-                class="focus:tw-outline-none"
-                tabindex="-1"
-                id="connect-agent-dialog_text_not-found"
-                data-view-heading
+      @case ("error") {
+        <div
+          class="focus:tw-outline-none"
+          tabindex="-1"
+          id="connect-agent-dialog_text_error"
+          data-view-heading
+          data-testid="connect-agent-error"
+        >
+          <p bitTypography="body1" noMargin class="tw-text-fg-body">
+            {{ "agentAccessLoadFailedBody" | i18n }}
+          </p>
+        </div>
+      }
+      @case ("unsupported") {
+        <div
+          class="focus:tw-outline-none"
+          tabindex="-1"
+          id="connect-agent-dialog_text_unsupported"
+          data-view-heading
+          data-testid="agent-setup-unsupported"
+        >
+          <p bitTypography="body1" noMargin class="tw-text-fg-body">
+            {{ "agentAccessUnsupportedBody" | i18n }}
+          </p>
+        </div>
+      }
+      @case ("notFound") {
+        <div class="tw-flex tw-flex-col tw-gap-4" data-testid="agent-setup-not-found">
+          <div
+            class="focus:tw-outline-none"
+            tabindex="-1"
+            id="connect-agent-dialog_text_not-found"
+            data-view-heading
+          >
+            <p bitTypography="body1" noMargin class="tw-text-fg-body">
+              {{ "agentAccessClientNotFound" | i18n }}
+            </p>
+          </div>
+          <div class="tw-flex tw-flex-col tw-gap-2">
+            <div class="tw-flex tw-items-center tw-justify-between tw-gap-2">
+              <span
+                bitTypography="helper"
+                class="tw-font-medium tw-text-fg-heading"
+                id="connect-agent_text_path-label"
               >
-                <p bitTypography="body1" noMargin class="tw-text-fg-body">
-                  {{ "agentAccessClientNotFound" | i18n }}
-                </p>
-              </div>
-              <div class="tw-flex tw-flex-col tw-gap-2">
-                <div class="tw-flex tw-items-center tw-justify-between tw-gap-2">
-                  <span
-                    bitTypography="helper"
-                    class="tw-font-medium tw-text-fg-heading"
-                    id="connect-agent_text_path-label"
-                  >
-                    {{ "agentAccessPathLabel" | i18n }}
-                  </span>
-                  <button
-                    type="button"
-                    bitButton
-                    buttonType="secondary"
-                    size="small"
-                    id="connect-agent-dialog_button_copy-path"
-                    aria-describedby="connect-agent_text_path-label"
-                    [startIcon]="copied() === 'path' ? 'bwi-check' : 'bwi-clone'"
-                    (click)="copyPath(located()?.path ?? '')"
-                  >
-                    {{ (copied() === "path" ? "agentAccessCopied" : "copy") | i18n }}
-                  </button>
-                </div>
-                <div class="tw-max-h-48 tw-overflow-auto tw-rounded-lg tw-bg-bg-secondary tw-p-3">
-                  <code
-                    bitTypography="helper"
-                    class="tw-whitespace-pre-wrap tw-break-all tw-font-mono tw-text-fg-body"
-                    data-testid="agent-setup-path"
-                    >{{ located()?.path }}</code
-                  >
-                </div>
-              </div>
+                {{ "agentAccessPathLabel" | i18n }}
+              </span>
+              <button
+                type="button"
+                bitButton
+                buttonType="secondary"
+                size="small"
+                id="connect-agent-dialog_button_copy-path"
+                aria-describedby="connect-agent_text_path-label"
+                [startIcon]="copied() === 'path' ? 'bwi-check' : 'bwi-clone'"
+                (click)="copyPath(located()?.path ?? '')"
+              >
+                {{ (copied() === "path" ? "agentAccessCopied" : "copy") | i18n }}
+              </button>
             </div>
-          }
-          @case ("found") {
-            <div
-              class="tw-flex tw-flex-col tw-gap-4 focus:tw-outline-none"
-              data-testid="connect-agent-setup"
-              tabindex="-1"
-              id="connect-agent-dialog_text_setup"
-              data-view-heading
-            >
-              <bit-form-field disableMargin>
-                <bit-label>{{ "agentAccessChooseAgent" | i18n }}</bit-label>
-                <bit-select
-                  id="connect-agent-dialog_select_agent"
-                  [items]="agentOptions"
-                  [formControl]="agentControl"
-                />
-              </bit-form-field>
+            <div class="tw-max-h-48 tw-overflow-auto tw-rounded-lg tw-bg-bg-secondary tw-p-3">
+              <code
+                bitTypography="helper"
+                class="tw-whitespace-pre-wrap tw-break-all tw-font-mono tw-text-fg-body"
+                data-testid="agent-setup-path"
+                >{{ located()?.path }}</code
+              >
+            </div>
+          </div>
+        </div>
+      }
+      @case ("found") {
+        <div
+          class="tw-flex tw-flex-col tw-gap-4 focus:tw-outline-none"
+          data-testid="connect-agent-setup"
+          tabindex="-1"
+          id="connect-agent-dialog_text_setup"
+          data-view-heading
+        >
+          <bit-form-field disableMargin>
+            <bit-label>{{ "agentAccessChooseAgent" | i18n }}</bit-label>
+            <bit-select
+              id="connect-agent-dialog_select_agent"
+              [items]="agentOptions"
+              [placeholder]="'agentAccessSelectAgent' | i18n"
+              [formControl]="agentControl"
+            />
+          </bit-form-field>
 
-              @if (snippet(); as snippet) {
-                <div class="tw-flex tw-flex-col tw-gap-2" data-testid="agent-setup-snippet">
-                  <div class="tw-flex tw-items-center tw-justify-between tw-gap-2">
-                    <span
-                      bitTypography="helper"
-                      class="tw-font-medium tw-text-fg-heading"
-                      id="connect-agent_text_instruction"
-                      data-testid="agent-setup-label"
-                    >
-                      @if (snippet.agent.kind === "command") {
-                        {{
-                          (located()?.windows
-                            ? "agentAccessLabelPowerShell"
-                            : "agentAccessLabelTerminal"
-                          ) | i18n
-                        }}
-                      } @else if (snippet.agent.file) {
-                        <code class="tw-font-mono tw-font-normal" data-testid="agent-setup-file">{{
-                          snippet.agent.file
-                        }}</code>
-                      } @else {
-                        {{ "agentAccessLabelMcp" | i18n }}
-                      }
-                    </span>
-                    <button
-                      id="connect-agent_button_copy"
-                      type="button"
-                      bitButton
-                      buttonType="secondary"
-                      size="small"
-                      aria-describedby="connect-agent_text_instruction"
-                      [startIcon]="copied() === 'snippet' ? 'bwi-check' : 'bwi-clone'"
-                      (click)="copy(snippet)"
-                    >
-                      {{ (copied() === "snippet" ? "agentAccessCopied" : "copy") | i18n }}
-                    </button>
-                  </div>
-                  <div
-                    class="tw-max-h-48 tw-overflow-auto tw-rounded-lg tw-bg-bg-secondary tw-p-3"
-                    [attr.data-testid]="'agent-setup-' + snippet.agent.id"
-                  >
-                    <pre
-                      class="tw-m-0 tw-whitespace-pre-wrap tw-break-normal tw-font-mono tw-text-xs tw-leading-5 tw-text-fg-body"
-                    ><code>{{ snippet.text }}</code></pre>
-                  </div>
-                  <p
-                    bitTypography="body2"
-                    noMargin
-                    class="tw-text-fg-body"
-                    data-testid="agent-setup-instructions"
-                  >
-                    @if (snippet.agent.kind === "command") {
-                      {{
-                        (located()?.windows
-                          ? "agentAccessStepCommandWindows"
-                          : "agentAccessStepCommand"
-                        ) | i18n
-                      }}
-                    } @else if (snippet.agent.file) {
-                      {{ "agentAccessStepFile" | i18n: snippet.agent.file }}
-                    } @else {
-                      {{ "agentAccessStepConfig" | i18n }}
-                    }
-                  </p>
-                </div>
-                <span class="tw-sr-only" role="status" data-testid="agent-setup-copied-status">
-                  @if (copied()) {
-                    {{ copiedStatusKey() | i18n }}
+          @if (snippet(); as snippet) {
+            <div class="tw-flex tw-flex-col tw-gap-2" data-testid="agent-setup-snippet">
+              <div class="tw-flex tw-items-center tw-justify-between tw-gap-2">
+                <span
+                  bitTypography="helper"
+                  class="tw-font-medium tw-text-fg-heading"
+                  id="connect-agent_text_instruction"
+                  data-testid="agent-setup-label"
+                >
+                  @if (snippet.agent.kind === "command") {
+                    {{
+                      (located()?.windows
+                        ? "agentAccessLabelPowerShell"
+                        : "agentAccessLabelTerminal"
+                      ) | i18n
+                    }}
+                  } @else if (snippet.agent.file) {
+                    <code class="tw-font-mono tw-font-normal" data-testid="agent-setup-file">{{
+                      snippet.agent.file
+                    }}</code>
+                  } @else {
+                    {{ "agentAccessLabelMcp" | i18n }}
                   }
                 </span>
-              }
+                <button
+                  id="connect-agent_button_copy"
+                  type="button"
+                  bitButton
+                  buttonType="secondary"
+                  size="small"
+                  aria-describedby="connect-agent_text_instruction"
+                  [startIcon]="copied() === 'snippet' ? 'bwi-check' : 'bwi-clone'"
+                  (click)="copy(snippet)"
+                >
+                  {{ (copied() === "snippet" ? "agentAccessCopied" : "copy") | i18n }}
+                </button>
+              </div>
+              <p
+                bitTypography="body2"
+                noMargin
+                class="tw-text-fg-body"
+                data-testid="agent-setup-instructions"
+              >
+                @if (snippet.agent.kind === "command") {
+                  {{
+                    (located()?.windows
+                      ? "agentAccessStepCommandWindows"
+                      : "agentAccessStepCommand"
+                    ) | i18n
+                  }}
+                } @else if (snippet.agent.file) {
+                  {{ "agentAccessStepFile" | i18n: snippet.agent.file }}
+                } @else {
+                  {{ "agentAccessStepConfig" | i18n }}
+                }
+              </p>
+              <div
+                class="tw-max-h-48 tw-overflow-auto tw-rounded-lg tw-bg-bg-secondary tw-p-3"
+                [attr.data-testid]="'agent-setup-' + snippet.agent.id"
+              >
+                <pre
+                  class="tw-m-0 tw-whitespace-pre-wrap tw-break-normal tw-font-mono tw-text-sm tw-leading-6 tw-text-fg-body"
+                ><code>{{ snippet.text }}</code></pre>
+              </div>
             </div>
+            <span class="tw-sr-only" role="status" data-testid="agent-setup-copied-status">
+              @if (copied()) {
+                {{ copiedStatusKey() | i18n }}
+              }
+            </span>
           }
-        }
+        </div>
       }
     }
   </div>
 
   <ng-container bitDialogFooter>
-    @if (view() === View.Intro) {
-      <button
-        type="button"
-        bitButton
-        buttonType="primary"
-        endIcon="bwi-arrow-right"
-        id="connect-agent-dialog_button_intro-set-up"
-        cdkFocusInitial
-        (click)="startSetup()"
-      >
-        {{ "agentAccessSetupButton" | i18n }}
-      </button>
-      <button
-        type="button"
-        bitButton
-        buttonType="secondary"
-        id="connect-agent-dialog_button_intro-cancel"
-        (click)="close()"
-      >
-        {{ (enabling ? "cancel" : "close") | i18n }}
-      </button>
-    } @else if (setup().status === "found") {
+    @if (setup().status === "found") {
       <button
         type="button"
         bitButton
@@ -251,15 +194,6 @@
         (click)="close()"
       >
         {{ "done" | i18n }}
-      </button>
-      <button
-        type="button"
-        bitButton
-        buttonType="secondary"
-        id="connect-agent-dialog_button_back"
-        (click)="back()"
-      >
-        {{ "back" | i18n }}
       </button>
     } @else if (setup().status === "error") {
       <button

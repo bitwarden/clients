@@ -2069,24 +2069,7 @@ describe("SettingsComponent", () => {
       component["form"].controls.enableAgentAccess.setValue(true);
       await component["saveAgentAccess"]();
 
-      expect(dialogService.open).toHaveBeenCalledWith(
-        ConnectAgentDialogComponent,
-        expect.objectContaining({ data: expect.objectContaining({ enabling: true }) }),
-      );
-    });
-
-    it("switches agent access back off when the connect dialog is cancelled", async () => {
-      await component.ngOnInit();
-      dialogService.open.mockClear();
-      component["form"].controls.enableAgentAccess.setValue(true);
-      await component["saveAgentAccess"]();
-      const { data } = dialogService.open.mock.calls[0][1] as { data: { onCancel: () => void } };
-
-      data.onCancel();
-      await Promise.resolve();
-
-      expect(component["form"].controls.enableAgentAccess.value).toBe(false);
-      expect(desktopSettingsService.setAgentAccessEnabled).toHaveBeenLastCalledWith(false);
+      expect(dialogService.open).toHaveBeenCalledWith(ConnectAgentDialogComponent);
     });
 
     it("does not open the connect dialog when the switch is turned off", async () => {

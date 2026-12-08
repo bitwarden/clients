@@ -805,30 +805,31 @@
     "description": "Dropdown choice under 'Ask for approval': the user can remember an approval for the same login and developer until the vault locks. Keep it short; the dropdown is narrow."
   },
   "agentAccessCredentialTitle": {
-    "message": "Allow an app signed by $DEVELOPER$ to run this command?",
-    "description": "Title of the approval dialog when an app or agent asks to run a command with a login. The name is the developer the operating system verified, not the name the app gives itself.",
+    "message": "Allow $NAME$ to run command",
+    "description": "Title of the approval dialog when an app or agent asks to run a command with a login. The name is the app's own name for itself.",
     "placeholders": {
-      "developer": {
+      "name": {
         "content": "$1",
-        "example": "Anthropic PBC"
+        "example": "Node.js"
       }
     }
   },
   "agentAccessCredentialTitleUnverified": {
-    "message": "Allow an unverified app to run this command?"
+    "message": "Allow unverified app to run command",
+    "description": "Title of the approval dialog when an app or agent asks to run a command with a login and the operating system could not verify who made it."
   },
   "agentAccessShareTitle": {
-    "message": "Allow an app signed by $DEVELOPER$ to use this login?",
-    "description": "Title of the approval dialog when an app or agent asks to receive login info. The name is the developer the operating system verified, not the name the app gives itself.",
+    "message": "Allow $NAME$ access to login",
+    "description": "Title of the approval dialog when an app or agent asks to receive login info. The name is the app's own name for itself.",
     "placeholders": {
-      "developer": {
+      "name": {
         "content": "$1",
-        "example": "Anthropic PBC"
+        "example": "Node.js"
       }
     }
   },
   "agentAccessShareTitleUnverified": {
-    "message": "Allow an unverified app to use this login?",
+    "message": "Allow unverified app access to login",
     "description": "Title of the approval dialog when an app or agent asks to receive login info and the operating system could not verify who made it."
   },
   "agentAccessAllow": {
@@ -837,13 +838,13 @@
   "agentAccessDeny": {
     "message": "Don't allow"
   },
-  "agentAccessAllowAnyway": {
-    "message": "Allow anyway",
-    "description": "Button in the approval dialog when the operating system could not verify the app. It replaces 'Allow' as the primary button, and 'Don't allow' sits beside it."
-  },
   "agentAccessUnverifiedWarning": {
-    "message": "Bitwarden can't confirm who made this app. Only allow it if you started it and trust it.",
-    "description": "Warning at the top of the approval dialog when the operating system could not verify who made the app asking for a login. Also used when the app is signed ad hoc."
+    "message": "Bitwarden can't confirm who made this app. Only allow access if you know and trust it.",
+    "description": "Text of the warning in the approval dialog when the operating system could not verify who made the app asking for a login. Also used when the app is signed ad hoc."
+  },
+  "agentAccessUnverifiedTitle": {
+    "message": "This app is unverified",
+    "description": "Title of the warning in the approval dialog when the operating system could not verify who made the app asking for a login."
   },
   "agentAccessTechnicalDetails": {
     "message": "Technical details",
@@ -878,7 +879,7 @@
     "description": "Title of the approval dialog card that says which app or agent is asking for a login. Short noun phrase, used as a heading."
   },
   "agentAccessChooseLogin": {
-    "message": "Choose a login",
+    "message": "Choose login",
     "description": "Label of the list of matching logins in the approval dialog."
   },
   "agentAccessShortened": {
@@ -892,12 +893,12 @@
     }
   },
   "agentAccessWillGet": {
-    "message": "What the app gets",
-    "description": "Title of the approval dialog card that lists the login fields the app will receive as real values. Short noun phrase, used as a heading."
+    "message": "What's shared",
+    "description": "Title of the approval dialog card that lists the login fields the app or command will receive. Short noun phrase, used as a heading."
   },
-  "agentAccessCommandWillGet": {
-    "message": "What the command gets",
-    "description": "Title of the approval dialog card that lists the login fields a command will receive as environment variables. Short noun phrase, used as a heading."
+  "agentAccessDuration": {
+    "message": "Access duration",
+    "description": "Label above the text in the approval dialog that says how long the app or command can use the login."
   },
   "agentAccessUsernameOnly": {
     "message": "Your password isn't shared.",
@@ -943,7 +944,7 @@
   },
   "agentAccessChooseLoginHint": {
     "message": "Choose a login to see what's shared.",
-    "description": "Muted text in the 'What the app gets' card of the approval dialog while the user has not chosen a login yet."
+    "description": "Muted text in the 'What's shared' card of the approval dialog while the user has not chosen a login yet."
   },
   "agentAccessPasswordNote": {
     "message": "Your actual password. The app can keep it.",
@@ -957,7 +958,7 @@
     "message": "Agent access couldn't start and is turned off. Restart Bitwarden, then turn it on again."
   },
   "agentAccessVia": {
-    "message": "through $CHAIN$",
+    "message": "Through $CHAIN$",
     "description": "Muted line under the app's name in the approval dialog, listing the apps between the app and the request, nearest the app first.",
     "placeholders": {
       "chain": {
@@ -985,7 +986,7 @@
     }
   },
   "agentAccessNotVerified": {
-    "message": "Developer not verified",
+    "message": "Not verified",
     "description": "Badge in the approval dialog when the operating system could not confirm who made the app asking for a login."
   },
   "agentAccessRemember": {
@@ -1043,6 +1044,10 @@
   "agentAccessChooseAgent": {
     "message": "Agent",
     "description": "Label of the dropdown that picks which AI agent to show setup for."
+  },
+  "agentAccessSelectAgent": {
+    "message": "Select agent",
+    "description": "Placeholder of the dropdown that picks which AI agent to show setup for, shown until the user chooses one."
   },
   "agentAccessCommandCopied": {
     "message": "Setup command copied"
@@ -8497,10 +8502,6 @@
         "example": "Example Labs, Inc."
       }
     }
-  },
-  "agentAccessIntroLine": {
-    "message": "Let agents like Claude Code and Codex request logins from your vault. Bitwarden asks for your approval first and shares only what the agent requests.",
-    "description": "Short paragraph under the illustration on the Connect an agent intro. Keep the promises accurate: sharing needs the user's approval, and only the requested details are shared."
   },
   "agentAccessLabelTerminal": {
     "message": "Terminal",

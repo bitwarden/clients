@@ -144,7 +144,7 @@ export class ApproveAgentRequestComponent {
   protected readonly app = describeApp(this.params.requester, this.i18nService);
   protected readonly style = MODE_STYLES[this.params.mode];
   protected readonly title = this.app.verified
-    ? { key: this.style.title, arg: truncate(this.app.developer ?? "", MAX_TITLE_DEVELOPER_LENGTH) }
+    ? { key: this.style.title, arg: truncate(this.app.name, MAX_TITLE_NAME_LENGTH) }
     : { key: this.style.unverifiedTitle, arg: undefined };
   /** Names and usernames can come from a shared item, so they are cleaned like the requester's text. */
   protected readonly candidates = this.params.candidates.map((c) => ({
@@ -158,10 +158,8 @@ export class ApproveAgentRequestComponent {
   protected readonly maxNameLength = MAX_NAME_LENGTH;
   protected readonly many = this.candidates.length > 1;
   protected readonly form = new FormGroup({
-    // With several matches nothing is chosen for the user.
-    cipherId: new FormControl(this.many ? "" : (this.candidates[0]?.id ?? ""), {
-      nonNullable: true,
-    }),
+    // The radio group always has a selection, so the first match starts chosen.
+    cipherId: new FormControl(this.candidates[0]?.id ?? "", { nonNullable: true }),
     remember: new FormControl(false, { nonNullable: true }),
   });
 
@@ -176,7 +174,7 @@ export class ApproveAgentRequestComponent {
   );
   /** Allow stays off for a moment after the dialog opens, so a keystroke meant for something else can't approve. */
   private readonly allowReady = signal(false);
-  /** With several matches Allow waits until the user has picked one, and until the delay has passed. */
+  /** Allow waits until a login is chosen and the delay has passed. */
   protected readonly canApprove = computed(() => this.selected() != null && this.allowReady());
   /** The first saved website address; the service returns it to the app along with the fields. */
   protected readonly website = computed(() => {
@@ -224,13 +222,14 @@ export class ApproveAgentRequestComponent {
       : { key: this.style.once, arg: this.answerBy, strong: false };
   });
 
-  /** Id of the caption, which describes the dialog and, while it is off, the Allow button. */
+  /** Id of the duration text, which describes the dialog. */
   protected readonly noteId = "approve-agent-request_note";
   protected readonly hintId = "approve-agent-request_shares-hint";
   protected readonly chooseId = "approve-agent-request_choose-heading";
   protected readonly loginId = "approve-agent-request_login-heading";
   protected readonly requesterId = "approve-agent-request_requester-heading";
   protected readonly getsId = "approve-agent-request_gets-heading";
+  protected readonly durationId = "approve-agent-request_duration-heading";
 
   constructor() {
     const timer = setTimeout(() => this.allowReady.set(true), ALLOW_DELAY_MS);
@@ -314,8 +313,8 @@ const MAX_ITEM_LENGTH = 512;
 const MAX_PATH_LENGTH = 512;
 /** Generous, so the whole command is on screen. Anything longer ends in a visible ellipsis. */
 const MAX_COMMAND_LENGTH = 4000;
-/** Longer developer names would push the question out of the two lines a dialog title keeps. */
-const MAX_TITLE_DEVELOPER_LENGTH = 28;
+/** Longer names would push the title out of the two lines a dialog title keeps. */
+const MAX_TITLE_NAME_LENGTH = 28;
 
 /**
  * Control, format (bidi, zero-width, tag) and filler characters can reorder or hide text. The

@@ -12,17 +12,14 @@ import {
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 
-import { DarkImageSourceDirective } from "@bitwarden/angular/directives/dark-image-source.directive";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
   ButtonModule,
-  DIALOG_DATA,
   DialogModule,
   DialogRef,
   DialogService,
   FormFieldModule,
-  LinkModule,
   SelectModule,
   SpinnerComponent,
   TypographyModule,
@@ -31,29 +28,11 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { AGENT_CLIENTS, AgentClient, AgentClientSetup } from "../../models/agent-client-setup";
 
-/**
- * There is no agent access article yet, so Learn more opens the Help Center home.
- */
-export const AGENT_ACCESS_HELP_URL = "https://bitwarden.com/help/";
-
 /** Where people get a Bitwarden build that includes the agent tool. */
 export const BITWARDEN_DOWNLOAD_URL = "https://bitwarden.com/download/";
 
 /** How long the Copy button says "Copied" before it goes back. */
 const COPIED_LABEL_MS = 2000;
-
-export const ConnectAgentView = Object.freeze({
-  Intro: "intro",
-  Setup: "setup",
-} as const);
-export type ConnectAgentView = (typeof ConnectAgentView)[keyof typeof ConnectAgentView];
-
-/**
- * `enabling` is set when the dialog opens because the user just switched agent access on. Closing it
- * without leaving the intro (Cancel, Esc, or a click outside) then calls `onCancel`, so the caller
- * can switch agent access back off.
- */
-export type ConnectAgentDialogData = { enabling: true; onCancel: () => void };
 
 type AgentSnippet = { agent: AgentClient; text: string };
 
@@ -64,8 +43,7 @@ type CopiedTarget = "snippet" | "path";
 type SetupState = { status: "loading" } | { status: "error" } | AgentClientSetup;
 
 /**
- * Shows how to connect an agent to Bitwarden: a short intro, then the command or config block for
- * the chosen agent. Bitwarden never edits the agent's config; the user copies and applies it.
+ * Shows how to connect an agent to Bitwarden: the command or config block for the chosen agent. Bitwarden never edits the agent's config; the user copies and applies it.
  */
 @Component({
   selector: "app-connect-agent-dialog",
@@ -73,11 +51,9 @@ type SetupState = { status: "loading" } | { status: "error" } | AgentClientSetup
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ButtonModule,
-    DarkImageSourceDirective,
     DialogModule,
     FormFieldModule,
     I18nPipe,
-    LinkModule,
     ReactiveFormsModule,
     SelectModule,
     SpinnerComponent,
@@ -86,21 +62,12 @@ type SetupState = { status: "loading" } | { status: "error" } | AgentClientSetup
 })
 export class ConnectAgentDialogComponent {
   private readonly dialogRef = inject<DialogRef<void>>(DialogRef);
-  private readonly data = inject<ConnectAgentDialogData | null>(DIALOG_DATA, { optional: true });
   private readonly i18nService = inject(I18nService);
   private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly copiedTimer: { id?: ReturnType<typeof setTimeout> } = {};
 
-  protected readonly View = ConnectAgentView;
-  protected readonly introLightImgSrc = "images/agent-access/connect-agent-intro.light.png";
-  protected readonly introDarkImgSrc = "images/agent-access/connect-agent-intro.dark.png";
-
-  /** True when this dialog is the step after switching agent access on, so Cancel can undo that. */
-  protected readonly enabling = this.data?.enabling === true;
-
-  protected readonly view = signal<ConnectAgentView>(ConnectAgentView.Intro);
   protected readonly setup = signal<SetupState>({ status: "loading" });
 
   /** Templates don't narrow `setup()` by `status`, so expose the variant that carries a path. */
@@ -109,13 +76,14 @@ export class ConnectAgentDialogComponent {
     return setup.status === "found" || setup.status === "notFound" ? setup : undefined;
   });
 
-  protected readonly agentControl = new FormControl<string>(AGENT_CLIENTS[0].id, {
-    nonNullable: true,
-  });
   protected readonly agentOptions = AGENT_CLIENTS.map((agent) => ({
     label: agent.nameKey ? this.i18nService.t(agent.nameKey) : (agent.name ?? agent.id),
     value: agent.id,
   }));
+  /** Nothing is chosen for the user unless there is only one agent to choose. */
+  protected readonly agentControl = new FormControl<string | null>(
+    this.agentOptions.length === 1 ? this.agentOptions[0].value : null,
+  );
   /** Set for a moment after Copy, so the control can say "Copied" where the user is looking. */
   protected readonly copied = signal<CopiedTarget | undefined>(undefined);
   private readonly agentId = toSignal(this.agentControl.valueChanges, {
@@ -124,9 +92,6 @@ export class ConnectAgentDialogComponent {
 
   /** The dialog title states the situation; the problem views say what is wrong. */
   protected readonly titleKey = computed(() => {
-    if (this.view() === ConnectAgentView.Intro) {
-      return "agentAccessConnectAgent";
-    }
     switch (this.setup().status) {
       case "error":
         return "agentAccessLoadFailedTitle";
@@ -161,36 +126,15 @@ export class ConnectAgentDialogComponent {
     return { agent, text };
   });
 
-  static open(dialogService: DialogService, data?: ConnectAgentDialogData) {
-    return data
-      ? dialogService.open<void, ConnectAgentDialogData>(ConnectAgentDialogComponent, { data })
-      : dialogService.open<void>(ConnectAgentDialogComponent);
+  static open(dialogService: DialogService) {
+    return dialogService.open<void>(ConnectAgentDialogComponent);
   }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer.id));
     this.agentControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.resetCopied());
-    // The dialog's ref is supplied after construction, so `closed` isn't there yet; destruction
-    // follows every way of closing it (Cancel, Esc, or a click outside).
-    inject(DestroyRef).onDestroy(() => {
-      if (this.data?.enabling && this.view() === ConnectAgentView.Intro) {
-        this.data.onCancel();
-      }
-    });
     this.focusHeading();
     void this.load();
-  }
-
-  /** Leaves the intro. Nothing is written anywhere; the next view only shows text to copy. */
-  protected startSetup(): void {
-    this.view.set(ConnectAgentView.Setup);
-    this.focusHeading();
-  }
-
-  /** Returns to the intro, for someone who wants to read it again or pick another way in. */
-  protected back(): void {
-    this.view.set(ConnectAgentView.Intro);
-    this.focusHeading();
   }
 
   protected copy(snippet: AgentSnippet): void {
@@ -227,10 +171,6 @@ export class ConnectAgentDialogComponent {
     await this.load();
   }
 
-  protected openHelp(): void {
-    this.platformUtilsService.launchUri(AGENT_ACCESS_HELP_URL);
-  }
-
   protected async close(): Promise<void> {
     await this.dialogRef.close();
   }
@@ -241,13 +181,11 @@ export class ConnectAgentDialogComponent {
     } catch {
       this.setup.set({ status: "error" });
     }
-    // The setup view swaps its spinner for the result, so move focus to the new heading.
-    if (this.view() === ConnectAgentView.Setup) {
-      this.focusHeading();
-    }
+    // The dialog swaps its spinner for the result, so move focus to the new heading.
+    this.focusHeading();
   }
 
-  /** Moves focus to the current view's heading so keyboard and screen reader users land on it. */
+  /** Moves focus to the current heading so keyboard and screen reader users land on it. */
   private focusHeading(): void {
     afterNextRender(
       () => {
