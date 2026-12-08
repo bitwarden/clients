@@ -351,19 +351,10 @@ export class MemberAccessReportService {
     return cipherIdsByCollection;
   }
 
-  /**
-   * Maps ciphers to members using frontend collection mapping (V2)
-   *
-   * Returns one entry per member, collection and access path. Entries for the same collection
-   * share that collection's cipher ID Set.
-   *
-   * @param ciphers - Array of cipher views
-   * @param orgData - Organization data containing collections, users, and groups
-   */
+  /** Maps collection access to one entry per member, collection and access path. */
   private _mapCiphersToMembersV2(
-    ciphers: CipherView[],
+    cipherIdsByCollection: Map<string, Set<string>>,
     orgData: MemberAccessDataV2,
-    cipherIdsByCollection = this._mapCipherIdsByCollectionV2(ciphers),
   ): MemberAccessEntry[] {
     const entries: MemberAccessEntry[] = [];
     for (const collection of orgData.collectionMap.values()) {
@@ -411,7 +402,7 @@ export class MemberAccessReportService {
     }
 
     this.logService.debug(
-      `[MemberAccessReportService V2] Mapped ${ciphers.length} ciphers to ${entries.length} access paths`,
+      `[MemberAccessReportService V2] Mapped ${cipherIdsByCollection.size} collections to ${entries.length} access paths`,
     );
 
     return entries;
@@ -470,7 +461,7 @@ export class MemberAccessReportService {
 
     // Map ciphers to members
     const cipherIdsByCollection = this._mapCipherIdsByCollectionV2(ciphers);
-    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData, cipherIdsByCollection);
+    const accessEntries = this._mapCiphersToMembersV2(cipherIdsByCollection, orgData);
 
     const collectionIdsByGroup = new Map<string, string[]>();
     for (const collection of orgData.collectionMap.values()) {
@@ -634,7 +625,10 @@ export class MemberAccessReportService {
     const ciphers = await this._fetchCiphersWithTimeout(organizationId);
     // Let the page handle input between item decryption and the mapping
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData);
+    const accessEntries = this._mapCiphersToMembersV2(
+      this._mapCipherIdsByCollectionV2(ciphers),
+      orgData,
+    );
 
     // Pre-fetch i18n strings to avoid repeated lookups
     const twoFactorEnabledTrue = this.i18nService.t("memberAccessReportTwoFactorEnabledTrue");
