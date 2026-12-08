@@ -71,10 +71,11 @@ export class EnvironmentSelectorComponent {
   readonly inline = input(false, { transform: booleanAttribute });
 
   /**
-   * Shows the server without letting the user change it: no menu and no chevron. A self-hosted
-   * server is shown by its hostname. Only applies together with `inline`.
+   * Shows the environment as plain text without letting the user change it. `isReadOnly` rendering is only
+   * implemented for `inline`; combining it with the footer style is unsupported (to show a readonly
+   * environment in the footer, use a `showReadonlyHostname: true` data property in the routing module).
    */
-  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly isReadOnly = input(false, { transform: booleanAttribute });
 
   /** Which environment to show. */
   readonly environmentSource = input<EnvironmentSelectorSource>("global");
@@ -87,9 +88,9 @@ export class EnvironmentSelectorComponent {
   protected readonly showSelfHostedOption =
     this.environmentSelectorComponentService.showSelfHostedOption;
 
-  /** A disabled selector always shows; an editable one only when the environment can be changed. */
+  /** A read-only selector always shows; an editable one only when the environment can be changed. */
   protected readonly visible = computed(
-    () => this.disabled() || this.environmentSelectorComponentService.canChangeEnvironment,
+    () => this.isReadOnly() || this.environmentSelectorComponentService.canChangeEnvironment,
   );
 
   protected readonly availableRegions = toSignal(this.availableRegionsService.availableRegions$, {
@@ -119,7 +120,7 @@ export class EnvironmentSelectorComponent {
       return region.domain;
     }
 
-    return this.disabled()
+    return this.isReadOnly()
       ? this.environment()?.getHostname()
       : this.i18nService.t("selfHostedServer");
   });
