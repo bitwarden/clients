@@ -212,6 +212,17 @@ describe("PremiumTrialChipComponent", () => {
       expect(berry()).not.toBeNull();
     });
 
+    it("is the design system's premium berry, pulsing", async () => {
+      await render();
+
+      const element: HTMLElement = berry().nativeElement;
+      expect(element.tagName.toLowerCase()).toBe("bit-berry");
+      expect(element.querySelector("bit-pulse")).not.toBeNull();
+      expect(element.querySelector("bit-pulse span")!.className).toContain(
+        "tw-bg-bg-accent-primary",
+      );
+    });
+
     it("is hidden from screen readers", async () => {
       await render();
 

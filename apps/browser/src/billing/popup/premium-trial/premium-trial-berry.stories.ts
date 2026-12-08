@@ -90,7 +90,7 @@ const meta: Meta<PremiumTrialBerryStoryComponent> = {
     docs: {
       description: {
         component:
-          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a button the dot is 8px of bright teal with a 2px outline and a halo that pulses three times. On a tab it is the design system's existing teal status berry, which has no outline or pulse.",
+          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a button the dot is the design system's premium berry with its pulse: 8px of bright teal with a 2px outline and a halo that pulses three times. On a tab it is the design system's teal status berry, which has no outline or pulse.",
       },
     },
   },
