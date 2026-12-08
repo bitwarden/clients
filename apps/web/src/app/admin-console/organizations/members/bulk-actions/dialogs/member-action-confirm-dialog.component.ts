@@ -1,19 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   AvatarModule,
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitTableV2Component,
   type BitwardenIcon,
   ButtonModule,
   CalloutModule,
+  defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogRef,
   DialogService,
   IconModule,
-  TableModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
@@ -98,12 +103,16 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
   imports: [
     AvatarIdPipe,
     AvatarModule,
+    BitCellComponent,
+    BitCellDefDirective,
+    BitColumnComponent,
+    BitHeaderCellComponent,
+    BitTableV2Component,
     ButtonModule,
     CalloutModule,
     DialogModule,
     I18nPipe,
     IconModule,
-    TableModule,
     TypographyModule,
     UserNamePipe,
   ],
@@ -126,6 +135,10 @@ export class MemberActionConfirmDialogComponent {
               member.status,
             ) && member.hasMasterPassword === false,
         );
+
+  protected readonly table = defineTable<OrganizationUserView, "member" | "details">(
+    signal(this.withoutMasterPassword),
+  );
 
   /** Simple layout unless there's a table to show. */
   protected readonly layout: "simple" | "full" =

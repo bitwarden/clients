@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
@@ -10,14 +10,19 @@ import {
 } from "@bitwarden/common/provider";
 import {
   AvatarModule,
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitTableV2Component,
   ButtonModule,
   CalloutModule,
+  defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogService,
   IconModule,
-  TableModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -84,12 +89,16 @@ export type BulkStatusSummary = {
   imports: [
     AvatarIdPipe,
     AvatarModule,
+    BitCellComponent,
+    BitCellDefDirective,
+    BitColumnComponent,
+    BitHeaderCellComponent,
+    BitTableV2Component,
     ButtonModule,
     CalloutModule,
     DialogModule,
     I18nPipe,
     IconModule,
-    TableModule,
     TypographyModule,
     UserNamePipe,
   ],
@@ -104,6 +113,7 @@ export class BulkStatusComponent {
   protected readonly statusHeader = this.data.summary ? "reason" : "status";
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
+  protected readonly table = defineTable<BulkStatusEntry>(computed(() => this.users() ?? []));
 
   constructor() {
     void this.showBulkStatus(this.data);
