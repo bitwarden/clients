@@ -36,6 +36,7 @@ export default class MainBackground {
       this.ossMain.logService,
     ),
     this.ossMain.apiService,
+    this.ossMain.cipherService,
     this.ossMain.serverNotificationsService,
     this.ossMain.syncService,
     this.ossMain.messageListener,
