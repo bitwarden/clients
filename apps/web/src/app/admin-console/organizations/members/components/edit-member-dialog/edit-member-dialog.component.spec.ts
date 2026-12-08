@@ -37,7 +37,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import {
@@ -60,13 +59,6 @@ import { EditMemberDialogComponent } from "./edit-member-dialog.component";
 const ORG_ID = "org-id" as any;
 const USER_ID = "user-id" as any;
 const ACCOUNT_ID = "account-id" as any;
-
-function buildVfo1TerminologyService(enabled = false): Partial<Vfo1TerminologyService> {
-  return {
-    iconClass: (icon: string) => icon as any,
-    enabled: () => enabled,
-  };
-}
 
 function buildOrg(overrides: Partial<Organization> = {}): Organization {
   return {
@@ -153,7 +145,6 @@ async function createComponent(
   overrides: {
     userDetails?: OrganizationUserAdminView;
     orgOverrides?: Partial<Organization>;
-    vfo1FoundationEnabled?: boolean;
     pamEnabled?: boolean;
     rotationEnabled?: boolean;
     collections?: CollectionAdminView[];
@@ -241,10 +232,6 @@ async function createComponent(
       { provide: ValidationService, useValue: validationService },
       { provide: LogService, useValue: logService },
       { provide: PlatformUtilsService, useValue: platformUtilsService },
-      {
-        provide: Vfo1TerminologyService,
-        useValue: buildVfo1TerminologyService(overrides.vfo1FoundationEnabled),
-      },
     ],
   }).compileComponents();
 
@@ -579,30 +566,9 @@ describe("EditMemberDialogComponent", () => {
     });
   });
 
-  describe("delete() VFO1 terminology flag", () => {
-    it("uses the legacy warning key when the flag is off", async () => {
-      const { fixture, component, mocks } = await createComponent(defaultParams(), {
-        vfo1FoundationEnabled: false,
-      });
-      mocks.deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(true));
-      mocks.dialogService.openSimpleDialog.mockResolvedValue(false);
-
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      await component.delete();
-
-      expect(mocks.dialogService.openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({
-          content: expect.objectContaining({ key: "deleteOrganizationUserWarningDesc" }),
-        }),
-      );
-    });
-
-    it("uses the shared folder warning key when the flag is on", async () => {
-      const { fixture, component, mocks } = await createComponent(defaultParams(), {
-        vfo1FoundationEnabled: true,
-      });
+  describe("delete() warning", () => {
+    it("uses the shared folder warning key", async () => {
+      const { fixture, component, mocks } = await createComponent(defaultParams());
       mocks.deleteManagedMemberWarningService.warningAcknowledged.mockReturnValue(of(true));
       mocks.dialogService.openSimpleDialog.mockResolvedValue(false);
 

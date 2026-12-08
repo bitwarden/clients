@@ -106,7 +106,7 @@ jobs:
     env:
       _PACKAGE_VERSION: ${{ needs.setup.outputs.package_version }}
       _NODE_VERSION: ${{ needs.setup.outputs.node_version }}
-      _WIN_PKG_FETCH_VERSION: 22.23.5
+      _WIN_PKG_FETCH_VERSION: 24.22.3
       _WIN_PKG_VERSION: 3.6
     permissions:
       contents: read
@@ -136,11 +136,6 @@ jobs:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
-
-      # The CLI builds on Node 22, which bundles npm 10. Pin npm 11 to match every other
-      # workflow (Node 24) so both produce and validate the same package-lock.json.
-      - name: Pin npm version
-        run: npm install --global npm@11.18.0
 
       - name: Install
         run: npm ci
@@ -335,7 +330,7 @@ jobs:
     env:
       _PACKAGE_VERSION: ${{ needs.setup.outputs.package_version }}
       _NODE_VERSION: ${{ needs.setup.outputs.node_version }}
-      _WIN_PKG_FETCH_VERSION: 22.23.5
+      _WIN_PKG_FETCH_VERSION: 24.22.3
       _WIN_PKG_VERSION: 3.6
     steps:
       - name: Check out repo
@@ -359,11 +354,6 @@ jobs:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
-
-      # The CLI builds on Node 22, which bundles npm 10. Pin npm 11 to match every other
-      # workflow (Node 24) so both produce and validate the same package-lock.json.
-      - name: Pin npm version
-        run: npm install --global npm@11.18.0
 
       - name: Get pkg-fetch
         shell: pwsh
