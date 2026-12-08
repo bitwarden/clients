@@ -568,7 +568,9 @@ export class MemberAccessReportService {
     });
 
     const exportItems: MemberAccessExportItem[] = [];
+    const exportedUserIds = new Set<string>();
     for (const { access, cipherIds } of accessEntries) {
+      exportedUserIds.add(access.userId);
       const member = orgData.organizationUserMap.get(access.userId);
 
       exportItems.push({
@@ -588,7 +590,6 @@ export class MemberAccessReportService {
     }
 
     // include users who have no access to any collections/ciphers/groups to ensure they appear in the report with 0 counts
-    const exportedUserIds = new Set(accessEntries.map((a) => a.access.userId));
     for (const [userId, member] of orgData.organizationUserMap.entries()) {
       if (!exportedUserIds.has(userId)) {
         exportItems.push({
