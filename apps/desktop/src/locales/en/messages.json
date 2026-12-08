@@ -601,9 +601,6 @@
   "launchWebsite": {
     "message": "Launch website"
   },
-  "launchWebsite": {
-    "message": "Launch website"
-  },
   "copyValue": {
     "message": "Copy value",
     "description": "Copy value to clipboard"
@@ -2451,9 +2448,6 @@
   },
   "clearAll": {
     "message": "Clear all"
-  },
-  "done": {
-    "message": "Done"
   },
   "filter": {
     "message": "Filter"

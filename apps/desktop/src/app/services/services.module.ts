@@ -576,6 +576,7 @@ const safeProviders: SafeProvider[] = [
       SyncService,
       AccountService,
       RevealedCipherService,
+      ConfigService,
       LogService,
     ],
   }),
