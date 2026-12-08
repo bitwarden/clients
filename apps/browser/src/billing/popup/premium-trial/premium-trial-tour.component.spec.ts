@@ -6,6 +6,7 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
@@ -37,6 +38,7 @@ describe("PremiumTrialTourComponent", () => {
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let popoverService: MockProxy<PopoverService>;
   let popoverRef: MockProxy<PopoverRef>;
+  let logService: MockProxy<LogService>;
   let anchors: HTMLElement[];
 
   /** Puts an element on the page where the popup would have a tab or an item's menu button. */
@@ -83,6 +85,7 @@ describe("PremiumTrialTourComponent", () => {
           },
         },
         { provide: I18nService, useValue: i18nService },
+        { provide: LogService, useValue: logService },
         { provide: PopoverService, useValue: popoverService },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
@@ -107,6 +110,7 @@ describe("PremiumTrialTourComponent", () => {
     premiumTrialTourService.dueStop$.mockReturnValue(dueStop$);
     premiumTrialTourService.markShown.mockResolvedValue();
     popoverRef = mock<PopoverRef>();
+    logService = mock<LogService>();
     popoverService = mock<PopoverService>();
     popoverService.open.mockReturnValue(popoverRef);
   });
@@ -305,6 +309,21 @@ describe("PremiumTrialTourComponent", () => {
       expect(renderCoachMark().querySelector("svg #premium-trial-tour-archive-a")).not.toBeNull();
     });
 
+    it("reports a coach mark that fails to open, and still opens the next", async () => {
+      addItem();
+      const failure = new Error("state unavailable");
+      premiumTrialTourService.markShown.mockRejectedValue(failure);
+      dueStop$.next(ShareViaLink);
+      await render();
+      expect(popoverService.open).not.toHaveBeenCalled();
+      expect(logService.error).toHaveBeenCalledWith(expect.any(String), failure);
+
+      requested$.next(Archive);
+      await settle();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+    });
+
     it("waits for the hub to close", async () => {
       afterAllClosed$ = new Subject<void>();
       addItem();
@@ -430,6 +449,7 @@ describe("PremiumTrialTourComponent", () => {
           { provide: CoachmarkService, useValue: { isRunning: () => false } },
           { provide: Dialog, useValue: { afterAllClosed: of(undefined) } },
           { provide: I18nService, useValue: mock<I18nService>() },
+          { provide: LogService, useValue: logService },
           { provide: PopoverService, useValue: popoverService },
           { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
         ],
