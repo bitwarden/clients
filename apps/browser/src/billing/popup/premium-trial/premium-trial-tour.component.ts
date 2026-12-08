@@ -22,6 +22,7 @@ import {
 } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   IconModule,
@@ -194,6 +195,7 @@ export class PremiumTrialTourComponent {
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly i18nService = inject(I18nService);
+  private readonly logService = inject(LogService);
   private readonly popoverService = inject(PopoverService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
@@ -297,9 +299,14 @@ export class PremiumTrialTourComponent {
    * Puts coach marks on screen one at a time. A stop of the tour and a coach mark asked for from
    * the hub can both be ready on the same visit, and each waits on state and on the page before
    * it opens; taking turns keeps one from opening on top of the other.
+   *
+   * A coach mark that fails to open is reported and does not hold up the next. The report carries
+   * the error alone, which comes from state or the overlay and holds no Vault Data.
    */
   private inTurn(open: () => Promise<void>): void {
-    this.opening.update((before) => before.catch((): void => undefined).then(open));
+    const report = (error: unknown): void =>
+      this.logService.error("A Premium trial coach mark failed to open.", error);
+    this.opening.update((before) => before.then(() => open().catch(report)));
   }
 
   private async show(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
