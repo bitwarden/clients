@@ -16,6 +16,34 @@ import { shouldBypassXdgPortalFileDialogs } from "../../main/window.main";
 import { PickedFile, PickFilesOptions } from "../types/file-picker";
 
 /**
+ * Extension → MIME type for the file types the app inspects through `File.type` (the importers
+ * check for `text/html` and zip) plus common attachment types. A native file input gets this
+ * from the platform's MIME database; unknown extensions get an empty type there as well.
+ */
+const MIME_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = Object.freeze({
+  csv: "text/csv",
+  gif: "image/gif",
+  htm: "text/html",
+  html: "text/html",
+  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
+  json: "application/json",
+  pdf: "application/pdf",
+  png: "image/png",
+  svg: "image/svg+xml",
+  txt: "text/plain",
+  webp: "image/webp",
+  xml: "text/xml",
+  zip: "application/zip",
+});
+
+/** The MIME type a native file input would report for `name`, or "" when unknown. */
+export function mimeTypeFromName(name: string): string {
+  const extension = path.extname(name).slice(1).toLowerCase();
+  return MIME_TYPES_BY_EXTENSION[extension] ?? "";
+}
+
+/**
  * Shows file-open dialogs on behalf of the renderer.
  *
  * Used only where {@link shouldBypassXdgPortalFileDialogs} is true. There the main process
@@ -56,6 +84,7 @@ export class FilePickerMain {
     return Promise.all(
       result.filePaths.map(async (filePath) => ({
         name: path.basename(filePath),
+        type: mimeTypeFromName(filePath),
         // Copy into an exact-size ArrayBuffer: Node may back a Buffer with a larger pool, and
         // IPC serializes the whole underlying buffer.
         data: new Uint8Array(await fs.promises.readFile(filePath)),

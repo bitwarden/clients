@@ -18,7 +18,7 @@ jest.mock("../../main/window.main", () => ({
 
 import { shouldBypassXdgPortalFileDialogs } from "../../main/window.main";
 
-import { FilePickerMain } from "./file-picker.main";
+import { FilePickerMain, mimeTypeFromName } from "./file-picker.main";
 
 describe("FilePickerMain", () => {
   const i18nService = mock<I18nService>();
@@ -88,7 +88,11 @@ describe("FilePickerMain", () => {
 
       expect(readFile).toHaveBeenCalledWith("/home/user/Documents/report.pdf");
       expect(picked).toEqual([
-        { name: "report.pdf", data: new Uint8Array(Buffer.from("pdf bytes")) },
+        {
+          name: "report.pdf",
+          type: "application/pdf",
+          data: new Uint8Array(Buffer.from("pdf bytes")),
+        },
       ]);
     });
 
@@ -136,5 +140,22 @@ describe("FilePickerMain", () => {
       expect(filePickerMain.filtersFromAccept("")).toEqual(allFiles);
       expect(filePickerMain.filtersFromAccept("image/*")).toEqual(allFiles);
     });
+  });
+});
+
+describe("mimeTypeFromName", () => {
+  // The importers decide how to read a file from `File.type`, e.g. LastPass HTML exports.
+  it("reports the type a native file input would, regardless of case", () => {
+    expect(mimeTypeFromName("/home/user/lastpass_export.html")).toBe("text/html");
+    expect(mimeTypeFromName("Export.HTM")).toBe("text/html");
+    expect(mimeTypeFromName("vault.json")).toBe("application/json");
+    expect(mimeTypeFromName("passwords.csv")).toBe("text/csv");
+    expect(mimeTypeFromName("backup.zip")).toBe("application/zip");
+  });
+
+  it("is empty for unknown or missing extensions, like a native file input", () => {
+    expect(mimeTypeFromName("vault.kdbx")).toBe("");
+    expect(mimeTypeFromName("README")).toBe("");
+    expect(mimeTypeFromName("archive.tar.gz")).toBe("");
   });
 });

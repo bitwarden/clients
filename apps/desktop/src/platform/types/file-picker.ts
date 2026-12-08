@@ -12,6 +12,11 @@ export type PickFilesOptions = {
 /** A file chosen in the main process dialog, read into memory for the renderer. */
 export type PickedFile = {
   name: string;
+  /**
+   * MIME type guessed from the extension, as a native `<input type="file">` would report in
+   * `File.type`; empty when unknown.
+   */
+  type: string;
   /** Exactly the file's bytes, so the renderer can wrap them in a `File` without copying. */
   data: Uint8Array<ArrayBuffer>;
 };

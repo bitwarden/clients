@@ -91,7 +91,9 @@ describe("NativeFilePickerService", () => {
     it("hands the chosen files to the input and fires change", async () => {
       const changed = jest.fn();
       input.addEventListener("change", changed);
-      pickFiles.mockResolvedValue([{ name: "export.json", data: new Uint8Array([123, 125]) }]);
+      pickFiles.mockResolvedValue([
+        { name: "export.json", type: "application/json", data: new Uint8Array([123, 125]) },
+      ]);
 
       click();
       await flush();
@@ -100,6 +102,7 @@ describe("NativeFilePickerService", () => {
       expect(files).toHaveLength(1);
       expect(files[0].name).toBe("export.json");
       expect(files[0].size).toBe(2);
+      expect(files[0].type).toBe("application/json");
       expect(changed).toHaveBeenCalledTimes(1);
     });
 

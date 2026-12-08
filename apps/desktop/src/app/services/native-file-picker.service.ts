@@ -54,7 +54,7 @@ export class NativeFilePickerService {
       }
       const transfer = new DataTransfer();
       for (const file of picked) {
-        transfer.items.add(new File([file.data], file.name));
+        transfer.items.add(new File([file.data], file.name, { type: file.type }));
       }
       input.files = transfer.files;
       input.dispatchEvent(new Event("input", { bubbles: true }));
