@@ -4,6 +4,7 @@ import { Component } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { DeleteRecoverRequest } from "@bitwarden/common/models/request/delete-recover.request";
@@ -26,6 +27,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
     ReactiveFormsModule,
     RouterLink,
     JslibModule,
+    EnvironmentSelectorComponent,
     AsyncActionsModule,
     ButtonModule,
     FormFieldModule,

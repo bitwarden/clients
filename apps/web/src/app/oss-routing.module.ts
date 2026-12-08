@@ -328,14 +328,7 @@ const routes: Routes = [
           pageIcon: UserLockIcon,
           state: "hint",
         },
-        children: [
-          { path: "", component: PasswordHintComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: PasswordHintComponent }],
       },
       {
         path: AuthRoute.LoginInitiated,
@@ -412,11 +405,6 @@ const routes: Routes = [
             path: "",
             component: SsoComponent,
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
@@ -488,11 +476,6 @@ const routes: Routes = [
             path: "",
             component: RecoverTwoFactorComponent,
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
         data: {
           pageTitle: {
@@ -556,11 +539,6 @@ const routes: Routes = [
           {
             path: "",
             component: RecoverDeleteComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
       },

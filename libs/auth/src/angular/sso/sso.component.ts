@@ -5,6 +5,7 @@ import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angula
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   LoginStrategyServiceAbstraction,
@@ -73,6 +74,7 @@ interface QueryParams {
     ButtonModule,
     CheckboxModule,
     CommonModule,
+    EnvironmentSelectorComponent,
     FormFieldModule,
     IconButtonModule,
     IconModule,
