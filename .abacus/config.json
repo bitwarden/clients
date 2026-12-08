@@ -10,5 +10,6 @@
   "escalation_list": [],
   "doctrine_docs": [".claude/CLAUDE.md"],
   "context_ceiling_pct": 60,
-  "project": "clients"
+  "project": "clients",
+  "landing": "draft-pr"
 }
