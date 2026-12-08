@@ -102,9 +102,7 @@ describe("MasterPasswordLockComponent", () => {
     masterPasswordInput: form.query(By.css('input[formControlName="masterPassword"]')),
     toggleButton: form.query(By.css("button[bitPasswordInputToggle]")),
     submitButton: form.query(By.css('button[type="submit"]')),
-    logoutButton: form.query(
-      By.css('button[type="button"]:not([bitPasswordInputToggle]):not([bitLink])'),
-    ),
+    logoutButton: form.query(By.css('button[type="button"]:not([bitPasswordInputToggle])')),
     secondaryButton: form.query(By.css('button[buttonType="secondary"]')),
   });
 

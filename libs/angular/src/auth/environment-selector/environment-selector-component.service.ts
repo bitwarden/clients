@@ -8,7 +8,7 @@ export abstract class EnvironmentSelectorComponentService {
 
   /**
    * Whether the user can change the environment. When `false`, the editable selector is hidden.
-   * A disabled (read-only) selector still shows, so the user can see which server they're on.
+   * A read-only selector still shows, so the user can see which server they're on.
    */
   abstract canChangeEnvironment: boolean;
 }

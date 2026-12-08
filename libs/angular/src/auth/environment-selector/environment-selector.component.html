@@ -36,10 +36,8 @@
 
   @if (inline()) {
     {{ label() | i18n }}:
-    @if (disabled()) {
-      <button type="button" bitLink disabled [attr.id]="triggerId()">
-        {{ serverName() }}
-      </button>
+    @if (isReadOnly()) {
+      <span class="tw-text-fg-inactive">{{ serverName() }}</span>
     } @else {
       <button
         type="button"
