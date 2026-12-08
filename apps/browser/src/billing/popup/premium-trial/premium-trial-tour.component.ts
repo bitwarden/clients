@@ -315,7 +315,7 @@ export class PremiumTrialTourComponent {
     if (this.coachmarkService.isRunning()) {
       return;
     }
-    const anchor = await this.findAnchor(TOUR_STOPS[coachMark].anchorSelector);
+    const anchor = await findAnchor(this.document, TOUR_STOPS[coachMark].anchorSelector);
     if (anchor == null) {
       return;
     }
