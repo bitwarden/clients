@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, Observable, of, toArray } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -33,10 +33,9 @@ describe("hasPremiumGuard", () => {
   let activeAccount$: BehaviorSubject<Account | null>;
 
   function setFlag(enabled: boolean) {
-    configService.getFeatureFlag.mockImplementation(((key: FeatureFlag) =>
-      Promise.resolve(
-        key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? enabled : false,
-      )) as typeof configService.getFeatureFlag);
+    configService.getFeatureFlag.mockImplementation(async (flag) =>
+      flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? enabled : false,
+    );
   }
 
   function runGuard(): Observable<boolean | UrlTree> {
@@ -108,9 +107,7 @@ describe("hasPremiumGuard", () => {
         new Error("Null or undefined account"),
       );
 
-      await expect(firstValueFrom(runGuard().pipe(toArray()))).rejects.toThrow(
-        "Null or undefined account",
-      );
+      await expect(firstValueFrom(runGuard())).rejects.toThrow("Null or undefined account");
     });
   });
 
