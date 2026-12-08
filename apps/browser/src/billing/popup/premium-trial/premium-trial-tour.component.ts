@@ -10,7 +10,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
-import { combineLatest, filter, map, of, switchMap, take } from "rxjs";
+import { combineLatest, filter, firstValueFrom, map, of, switchMap, take } from "rxjs";
 
 import {
   BitSvg,
@@ -205,6 +205,11 @@ export class PremiumTrialTourComponent {
   private readonly stop = signal<PremiumTrialCoachMark | null>(null);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
 
+  /** The coach mark being put on screen, if any. The next one waits for it. */
+  private readonly opening = signal<Promise<void>>(Promise.resolve());
+  /** A coach mark asked for from the hub has been answered on this visit to the page. */
+  private readonly requestAnswered = signal(false);
+
   protected readonly title = computed(() => {
     const stop = this.stop();
     return stop ? this.i18nService.t(TOUR_STOPS[stop].titleKey) : "";
@@ -263,7 +268,7 @@ export class PremiumTrialTourComponent {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((due) => void this.show(due.userId, due.stop));
+      .subscribe((due) => this.inTurn(() => this.show(due.userId, due.stop)));
 
     combineLatest([
       toObservable(this.enabled),
@@ -282,10 +287,25 @@ export class PremiumTrialTourComponent {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((requested) => void this.showRequested(requested));
+      .subscribe((requested) => this.inTurn(() => this.showRequested(requested)));
+  }
+
+  /**
+   * Puts coach marks on screen one at a time. A stop of the tour and a coach mark asked for from
+   * the hub can both be ready on the same visit, and each waits on state and on the page before
+   * it opens; taking turns keeps one from opening on top of the other.
+   */
+  private inTurn(open: () => Promise<void>): void {
+    this.opening.update((before) => before.catch((): void => undefined).then(open));
   }
 
   private async show(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
+    // The user has asked for another coach mark on this visit, which takes this one's place.
+    // This stop stays due for the next visit.
+    const requested = await firstValueFrom(this.premiumTrialTourService.requested$);
+    if (this.requestAnswered() || requested != null) {
+      return;
+    }
     // The redesigned-vault tour is on screen. This stop stays due for the next visit.
     if (this.coachmarkService.isRunning()) {
       return;
@@ -312,6 +332,7 @@ export class PremiumTrialTourComponent {
   private async showRequested(coachMark: PremiumTrialExploreCoachMark): Promise<void> {
     // Answered once, whether or not there is anything to point at.
     this.premiumTrialTourService.clearRequest();
+    this.requestAnswered.set(true);
     if (this.coachmarkService.isRunning()) {
       return;
     }
