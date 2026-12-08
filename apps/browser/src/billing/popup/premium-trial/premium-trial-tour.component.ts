@@ -151,14 +151,8 @@ const ANCHOR_POLL_MS = 100;
           ></bit-svg>
         </bit-popover-header>
       }
-      <!-- Takes the focus when the coach mark opens. Otherwise it lands on the close button, whose
-           tooltip then shows over the coach mark each time one opens. -->
-      <span
-        cdkFocusInitial
-        tabindex="-1"
-        class="tw-block focus-visible:tw-outline-none"
-        data-testid="premium-trial-tour-body"
-      >
+      <!-- bit-popover puts the opening focus on its title, so nothing here asks for it. -->
+      <span class="tw-block" data-testid="premium-trial-tour-body">
         <!-- Each part is an element, so the template's own line breaks add no spaces. -->
         @for (part of body(); track $index) {
           @switch (part.kind) {
