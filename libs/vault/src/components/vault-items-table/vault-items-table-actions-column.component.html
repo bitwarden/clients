@@ -48,13 +48,13 @@
         ></button>
         <bit-menu #rowMenu>
           @for (rowAction of actions; track rowAction.id) {
-            @if (rowAction.premiumGated?.(row)) {
+            @if (rowAction.premiumConfig?.isGated(row)) {
               <button
                 type="button"
                 bitMenuItem
                 [attr.id]="'vault-items-table_menu-item_' + rowAction.id + '-' + row.id"
                 [variant]="rowAction.variant ?? 'primary'"
-                (click)="handleUpgrade(rowAction, $event)"
+                (click)="handleUpgrade(rowAction.premiumConfig, $event)"
               >
                 <bit-icon slot="start" fixedWidth [name]="rowAction.icon" />
                 {{ rowAction.label }}

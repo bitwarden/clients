@@ -42,7 +42,10 @@ import {
   DEFAULT_COPY_PRESENTATION,
   VaultItemsTableCopyPresentation,
 } from "./vault-items-table-copy-presentation";
-import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
+import {
+  VaultItemsTableRowAction,
+  VaultItemsTableRowActionPremiumConfig,
+} from "./vault-items-table-row-action";
 import { VaultItemsTableRowContextMenuDirective } from "./vault-items-table-row-context-menu.directive";
 import type { VaultItemsTableColumn } from "./vault-items-table.component";
 
@@ -147,10 +150,13 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
     void action.run(item);
   }
 
-  protected async handleUpgrade(action: VaultItemsTableRowAction<C>, event: Event): Promise<void> {
-    if (this.featureBasedUpgradePaths() && action.premiumNudgeConfig) {
+  protected async handleUpgrade(
+    premiumConfig: VaultItemsTableRowActionPremiumConfig<C>,
+    event: Event,
+  ): Promise<void> {
+    if (this.featureBasedUpgradePaths()) {
       event.preventDefault();
-      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(action.premiumNudgeConfig);
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(premiumConfig.nudgeConfig);
     } else {
       await this.premiumBadge()?.promptForPremium(event);
     }

@@ -277,7 +277,13 @@ describe("VaultItemsTableActionsColumnComponent", () => {
       const run = jest.fn();
       host.ciphers.set([loginCipher()]);
       host.rowActions.set([
-        { id: "archive", label: "Archive", icon: "bwi-archive", premiumGated: () => true, run },
+        {
+          id: "archive",
+          label: "Archive",
+          icon: "bwi-archive",
+          premiumConfig: { isGated: () => true, nudgeConfig: ARCHIVE_NUDGE_OPTIONS },
+          run,
+        },
       ]);
       fixture.detectChanges();
 
@@ -295,7 +301,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
           id: "archive",
           label: "Archive",
           icon: "bwi-archive",
-          premiumGated: () => true,
+          premiumConfig: { isGated: () => true, nudgeConfig: ARCHIVE_NUDGE_OPTIONS },
           run: jest.fn(),
         },
       ]);
@@ -313,7 +319,13 @@ describe("VaultItemsTableActionsColumnComponent", () => {
       const cipher = loginCipher();
       host.ciphers.set([cipher]);
       host.rowActions.set([
-        { id: "archive", label: "Archive", icon: "bwi-archive", premiumGated: () => false, run },
+        {
+          id: "archive",
+          label: "Archive",
+          icon: "bwi-archive",
+          premiumConfig: { isGated: () => false, nudgeConfig: ARCHIVE_NUDGE_OPTIONS },
+          run,
+        },
       ]);
       fixture.detectChanges();
 
@@ -347,8 +359,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
             id: "archive",
             label: "Archive",
             icon: "bwi-archive",
-            premiumGated: () => true,
-            premiumNudgeConfig: ARCHIVE_NUDGE_OPTIONS,
+            premiumConfig: { isGated: () => true, nudgeConfig: ARCHIVE_NUDGE_OPTIONS },
             run,
           },
         ]);

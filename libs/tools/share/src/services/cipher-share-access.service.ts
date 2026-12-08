@@ -1,6 +1,15 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
-import { BehaviorSubject, distinctUntilChanged, Subscription, switchMap } from "rxjs";
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Subscription,
+  switchMap,
+} from "rxjs";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import {
   CipherViewLike,
@@ -35,6 +44,7 @@ interface TrackedCipher {
 export class CipherShareAccessService implements CipherShareAccess {
   private readonly shareLinkService = inject(ShareLinkService);
   private readonly shareItemService = inject(ShareItemService);
+  private readonly configService = inject(ConfigService);
 
   /** The latest resolved answer per cipher. A signal, so a row re-renders when its answer lands. */
   private readonly answers = signal<ReadonlyMap<CipherId, boolean>>(new Map());
@@ -78,9 +88,20 @@ export class CipherShareAccessService implements CipherShareAccess {
     }
 
     const feed = new BehaviorSubject<CipherViewLike>(cipher);
-    const subscription = feed
+    const subscription = combineLatest([
+      feed.pipe(switchMap((c) => this.shareLinkService.cipherCanBeShared$(c))),
+      this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    ])
       .pipe(
-        switchMap((c) => this.shareLinkService.cipherCanBeShared$(c)),
+        map(([cipherCanBeShared, featureBasedUpgrades]) => {
+          if (!cipherCanBeShared) {
+            return false;
+          }
+          if (!featureBasedUpgrades && !this.userCanShare()) {
+            return false;
+          }
+          return true;
+        }),
         distinctUntilChanged(),
       )
       .subscribe((canShare) =>

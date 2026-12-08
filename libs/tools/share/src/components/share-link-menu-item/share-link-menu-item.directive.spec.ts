@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Type } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -84,11 +84,13 @@ describe("ShareLinkMenuItemDirective", () => {
 
     shareLinkService = mock<ShareLinkService>({ SHARE_UPGRADE_NUDGE_CONFIG: nudgeConfig });
     shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+    shareLinkService.userCanShare.mockReturnValue(true);
 
     shareItemService = mock<ShareItemService>();
 
     // Feature-based upgrades are off unless a test turns them on.
     configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(of(false));
     configService.getFeatureFlag.mockResolvedValue(false);
 
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
@@ -124,6 +126,7 @@ describe("ShareLinkMenuItemDirective", () => {
 
     describe("with feature-based upgrade paths", () => {
       beforeEach(() => {
+        configService.getFeatureFlag$.mockReturnValue(of(true));
         configService.getFeatureFlag.mockResolvedValue(true);
       });
 

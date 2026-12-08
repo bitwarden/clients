@@ -2,6 +2,7 @@ import {
   Directive,
   TemplateRef,
   ViewContainerRef,
+  computed,
   effect,
   inject,
   input,
@@ -64,21 +65,38 @@ export class ShareLinkMenuItemDirective {
   private configService = inject(ConfigService);
   private premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
-  private readonly canShare = toSignal(
+  private readonly canShareCipher = toSignal(
     toObservable(this.cipher).pipe(
       switchMap((cipher) => this.shareLinkService.cipherCanBeShared$(cipher)),
     ),
     { initialValue: false },
   );
 
+  private readonly featureBasedUpgrades = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
+
+  private readonly showMenu = computed(() => {
+    if (!this.canShareCipher()) {
+      return false;
+    }
+    // If the feature-based upgrades flag isn't on yet then we want to hide the menu item
+    // when the user doesn't have access to the "Share via link" feature
+    if (!this.featureBasedUpgrades() && !this.shareLinkService.userCanShare()) {
+      return false;
+    }
+    return true;
+  });
+
   constructor() {
     effect(() => {
-      const canShare = this.canShare();
+      const showMenu = this.showMenu();
 
       untracked(() => {
         this.viewContainerRef.clear();
 
-        if (canShare) {
+        if (showMenu) {
           this.viewContainerRef.createEmbeddedView(this.templateRef, {
             share: async () => {
               const featurebasedUpgrades = await this.configService.getFeatureFlag(

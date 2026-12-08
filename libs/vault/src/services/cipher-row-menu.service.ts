@@ -203,8 +203,13 @@ export class CipherRowMenuService {
         label: this.i18nService.t("shareViaLink"),
         icon: "bwi-share-link",
         run: (item) => void this.cipherShareAccess?.share(item),
-        premiumGated: () => this.cipherShareAccess?.userCanShare() == false,
-        premiumNudgeConfig: this.cipherShareAccess?.SHARE_UPGRADE_NUDGE_CONFIG,
+        premiumConfig: {
+          isGated: () => this.cipherShareAccess?.userCanShare() == false,
+          // The row (and by extension premium badge) will only be shown if `cipherShareAccess` is
+          // defined, but `cipherShareAccess` is optional at the component level; its implementation
+          // lives in @bitwarden/tools and is imported here by token to avoid a circular dependency
+          nudgeConfig: this.cipherShareAccess?.SHARE_UPGRADE_NUDGE_CONFIG as any,
+        },
         show: (item) => this.cipherShareAccess?.canShare(item) ?? false,
       },
       {
@@ -212,8 +217,10 @@ export class CipherRowMenuService {
         label: this.i18nService.t("archiveVerb"),
         icon: "bwi-archive",
         run: (item) => void this.cipherActionService.archive(item),
-        premiumGated: () => !this.userCanArchive(),
-        premiumNudgeConfig: ARCHIVE_NUDGE_OPTIONS,
+        premiumConfig: {
+          isGated: () => !this.userCanArchive(),
+          nudgeConfig: ARCHIVE_NUDGE_OPTIONS,
+        },
         show: (item) => this.showArchive(item),
       },
       {
