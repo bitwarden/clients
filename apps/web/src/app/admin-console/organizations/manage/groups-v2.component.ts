@@ -70,7 +70,6 @@ import {
   TooltipDirective,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
@@ -116,7 +115,6 @@ type GroupFilters = {
     BulkActionComponent,
     StatusLockupComponent,
     TooltipDirective,
-    Vfo1I18nPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -130,7 +128,6 @@ export class GroupsV2Component {
   private readonly collectionService = inject(CollectionService);
   private readonly accountService = inject(AccountService);
   private readonly keyService = inject(KeyService);
-  private readonly vfo1Terminology = inject(Vfo1TerminologyService);
   private readonly organizationService = inject(OrganizationService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
@@ -179,21 +176,22 @@ export class GroupsV2Component {
         this.refreshGroups$.pipe(switchMap(() => this.groupService.getAllDetails(organizationId))),
       ]),
     ),
-    map(([collectionMap, groups]) => {
-      const sharedFolderIcon = this.vfo1Terminology.iconClass("bwi-collection-shared");
-      return groups.map<GroupRow>((g) => ({
+    map(([collectionMap, groups]) =>
+      groups.map<GroupRow>((g) => ({
         details: g,
         collectionChips: g.collections
           .flatMap((c) => {
             const collection = collectionMap[c.id];
-            return collection
-              ? [{ id: collection.id, label: collection.name, startIcon: sharedFolderIcon }]
-              : [];
+            return collection ? [{ id: collection.id, label: collection.name }] : [];
           })
           .sort((a, b) => this.i18nService.collator?.compare(a.label, b.label) ?? 0)
-          .map((chip): ChipGroupItem => ({ ...chip, variant: "subtle" })),
-      }));
-    }),
+          .map((chip): ChipGroupItem => ({
+            ...chip,
+            startIcon: "bwi-shared-folder",
+            variant: "subtle",
+          })),
+      })),
+    ),
     shareReplay({ refCount: true, bufferSize: 1 }),
   );
 
@@ -291,7 +289,7 @@ export class GroupsV2Component {
       return;
     }
     await this.router.navigate(["/organizations", organizationId, "vault"], {
-      queryParams: this.vfo1Terminology.collectionQueryParams(chip.id),
+      queryParams: { sharedFolderId: chip.id },
     });
   }
 
