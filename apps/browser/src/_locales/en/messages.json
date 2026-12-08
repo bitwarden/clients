@@ -3869,11 +3869,11 @@
   },
   "fileSendUpgradeTitle": {
     "message": "Send files without the risk",
-    "description": "Title of the Premium upgrade prompt shown when a free user starts a file Send. 'Send' is a verb here, not the Bitwarden Send feature name, so translate it."
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
   },
   "fileSendUpgradeDescription": {
     "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
-    "description": "Body of the Premium upgrade prompt shown when a free user starts a file Send. 'Send' is a verb here. 'IDs' means identity documents."
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"

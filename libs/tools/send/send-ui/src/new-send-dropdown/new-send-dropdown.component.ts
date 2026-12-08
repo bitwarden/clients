@@ -78,9 +78,9 @@ export class NewSendDropdownComponent implements OnInit {
   }
 
   async sendFileClick() {
-    // TODO: PM-44281 - with the flag removed this is a plain navigate; remove hasNoPremium, ngOnInit
-    // and the AccountService, BillingAccountProfileStateService, PremiumUpgradePromptService and
-    // ConfigService dependencies.
+    // TODO: PM-44281 - with the flag removed this is a plain navigate; remove hasNoPremium,
+    // ngOnInit and the AccountService, BillingAccountProfileStateService,
+    // PremiumUpgradePromptService and ConfigService dependencies.
     if (
       this.hasNoPremium &&
       !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))

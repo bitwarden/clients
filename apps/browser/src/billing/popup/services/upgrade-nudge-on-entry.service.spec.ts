@@ -27,6 +27,7 @@ describe("UpgradeNudgeOnEntryService", () => {
   const options: PremiumUpgradeNudgeOptions = {
     titleKey: "fileSendUpgradeTitle",
     descriptionKey: "fileSendUpgradeDescription",
+    checkoutFeatureNameKey: "fileSendFeatureName",
   };
 
   const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -64,6 +65,20 @@ describe("UpgradeNudgeOnEntryService", () => {
     service = TestBed.inject(UpgradeNudgeOnEntryService);
     pageInjector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
     destroyRef = pageInjector.get(DestroyRef);
+  });
+
+  it("logs without a toast and does not ask the nudge service when the flag read fails", async () => {
+    const error = new Error("config read failed");
+    configService.getFeatureFlag.mockRejectedValue(error);
+
+    await show();
+
+    expect(logService.error).toHaveBeenCalledWith(
+      "Failed to read the upgrade paths flag for the upgrade nudge",
+      error,
+    );
+    expect(toastService.showToast).toHaveBeenCalledTimes(0);
+    expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(0);
   });
 
   describe("with the upgrade paths flag off", () => {
@@ -141,7 +156,9 @@ describe("UpgradeNudgeOnEntryService", () => {
       resolveFlag(true);
       await shown;
 
-      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(0);
+      expect(toastService.showToast).toHaveBeenCalledTimes(0);
+      expect(logService.error).toHaveBeenCalledTimes(0);
     });
 
     it("logs without a toast when the dismissal handler fails", async () => {

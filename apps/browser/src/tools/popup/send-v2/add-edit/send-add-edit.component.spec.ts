@@ -122,13 +122,13 @@ describe("SendAddEditComponent", () => {
     it("does not show the upgrade nudge when adding a Text Send", async () => {
       await open(newTextSend);
 
-      expect(upgradeNudgeOnEntryService.showUpgradeNudgeOnEntry).not.toHaveBeenCalled();
+      expect(upgradeNudgeOnEntryService.showUpgradeNudgeOnEntry).toHaveBeenCalledTimes(0);
     });
 
     it("does not show the upgrade nudge when opening an existing File Send", async () => {
       await open(existingFileSend);
 
-      expect(upgradeNudgeOnEntryService.showUpgradeNudgeOnEntry).not.toHaveBeenCalled();
+      expect(upgradeNudgeOnEntryService.showUpgradeNudgeOnEntry).toHaveBeenCalledTimes(0);
     });
   });
 });

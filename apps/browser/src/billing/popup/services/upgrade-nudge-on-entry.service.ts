@@ -23,13 +23,10 @@ export class UpgradeNudgeOnEntryService {
     onDismissed: () => Promise<void>,
     destroyRef: DestroyRef,
   ): Promise<void> {
+    if (!(await this.upgradePathsEnabled()) || destroyRef.destroyed) {
+      return;
+    }
     try {
-      const upgradePathsEnabled = await this.configService.getFeatureFlag(
-        FeatureFlag.PM42214_FeatureBasedUpgradePaths,
-      );
-      if (!upgradePathsEnabled || destroyRef.destroyed) {
-        return;
-      }
       await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
         options,
         () => void this.leavePage(onDismissed, destroyRef),
@@ -40,6 +37,15 @@ export class UpgradeNudgeOnEntryService {
         variant: "error",
         message: this.i18nService.t("unexpectedError"),
       });
+    }
+  }
+
+  private async upgradePathsEnabled(): Promise<boolean> {
+    try {
+      return await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths);
+    } catch (error: unknown) {
+      this.logService.error("Failed to read the upgrade paths flag for the upgrade nudge", error);
+      return false;
     }
   }
 
