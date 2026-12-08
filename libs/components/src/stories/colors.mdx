@@ -57,7 +57,7 @@ Location: `libs/components/src/tw-theme.css`
 ### Semantic Border Tokens
 
 - **Neutral**: `border-muted`, `border-light`, `border-base`, `border-strong`, `border-stronger`,
-  `border-buffer`
+  `border-contrast`, `border-buffer`
 - **Brand**: `border-brand-soft`, `border-brand`, `border-brand-strong`
 - **Status**: `border-success-soft`, `border-success`, `border-success-strong`,
   `border-danger-soft`, `border-danger`, `border-danger-strong`, `border-warning-soft`,
@@ -551,6 +551,7 @@ export const BorderCard = ({ name, primitiveColor }) => {
         <BorderCard name="base" primitiveColor="gray-200" />
         <BorderCard name="strong" primitiveColor="gray-300" />
         <BorderCard name="stronger" primitiveColor="gray-800" />
+        <BorderCard name="contrast" primitiveColor="gray-050" />
         <BorderCard name="buffer" primitiveColor="gray-100" />
       </div>
     </div>
@@ -584,7 +585,7 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-200" />
         <BorderCard name="accent-primary" primitiveColor="teal-600" />
-        <BorderCard name="accent-primary-strong" primitiveColor="teal-700" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-800" />
         <BorderCard name="accent-primary-dark" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-200" />
         <BorderCard name="accent-secondary" primitiveColor="coral-600" />
@@ -634,6 +635,7 @@ export const BorderCard = ({ name, primitiveColor }) => {
         <BorderCard name="base" primitiveColor="gray-700" />
         <BorderCard name="strong" primitiveColor="gray-600" />
         <BorderCard name="stronger" primitiveColor="gray-400" />
+        <BorderCard name="contrast" primitiveColor="gray-900" />
         <BorderCard name="buffer" primitiveColor="gray-900" />
       </div>
     </div>
@@ -667,7 +669,7 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-800" />
         <BorderCard name="accent-primary" primitiveColor="teal-600" />
-        <BorderCard name="accent-primary-strong" primitiveColor="teal-300" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-200" />
         <BorderCard name="accent-primary-dark" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-800" />
         <BorderCard name="accent-secondary" primitiveColor="coral-500" />

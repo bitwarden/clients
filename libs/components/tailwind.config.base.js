@@ -230,6 +230,7 @@ module.exports = {
         base: "var(--color-border-base)",
         strong: "var(--color-border-strong)",
         stronger: "var(--color-border-stronger)",
+        contrast: "var(--color-border-contrast)",
         buffer: "var(--color-border-buffer)",
         "brand-soft": "var(--color-border-brand-soft)",
         brand: "var(--color-border-brand)",
