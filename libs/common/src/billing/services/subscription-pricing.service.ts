@@ -100,8 +100,6 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     FeatureFlag.DebugDisableSelfHostPremiumCheck,
   );
 
-  private vfo1Enabled$ = this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation);
-
   private organizationPlansResponse$: Observable<ListResponse<PlanResponse>> = combineLatest([
     this.environmentService.environment$,
     this.bypassSelfHostPremiumCheck$,
@@ -155,41 +153,36 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     })),
   );
 
-  private families$: Observable<PersonalSubscriptionPricingTier> = combineLatest([
-    this.organizationPlansResponse$,
-    this.vfo1Enabled$,
-  ]).pipe(
-    map(([plans, vfo1Enabled]) => {
-      const familiesPlan = plans.data.find((plan) => plan.type === PlanType.FamiliesAnnually);
+  private families$: Observable<PersonalSubscriptionPricingTier> =
+    this.organizationPlansResponse$.pipe(
+      map((plans) => {
+        const familiesPlan = plans.data.find((plan) => plan.type === PlanType.FamiliesAnnually);
 
-      return {
-        id: PersonalSubscriptionPricingTierIds.Families,
-        name: this.i18nService.t("planNameFamilies"),
-        description: this.i18nService.t("planDescFamiliesV2"),
-        availableCadences: [SubscriptionCadenceIds.Annually],
-        passwordManager: {
-          type: "packaged",
-          users: familiesPlan?.PasswordManager?.baseSeats,
-          annualPrice: familiesPlan?.PasswordManager?.basePrice,
-          annualPricePerAdditionalStorageGB:
-            familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
-          providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
-          features: [
-            this.featureTranslations.premiumAccounts(),
-            this.featureTranslations.familiesUnlimitedSharing(),
-            this.featureTranslations.familiesUnlimitedCollections(vfo1Enabled),
-            this.featureTranslations.familiesSharedStorage(),
-          ],
-        },
-      };
-    }),
-  );
+        return {
+          id: PersonalSubscriptionPricingTierIds.Families,
+          name: this.i18nService.t("planNameFamilies"),
+          description: this.i18nService.t("planDescFamiliesV2"),
+          availableCadences: [SubscriptionCadenceIds.Annually],
+          passwordManager: {
+            type: "packaged",
+            users: familiesPlan?.PasswordManager?.baseSeats,
+            annualPrice: familiesPlan?.PasswordManager?.basePrice,
+            annualPricePerAdditionalStorageGB:
+              familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
+            providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
+            features: [
+              this.featureTranslations.premiumAccounts(),
+              this.featureTranslations.familiesUnlimitedSharing(),
+              this.featureTranslations.familiesUnlimitedSharedFolders(),
+              this.featureTranslations.familiesSharedStorage(),
+            ],
+          },
+        };
+      }),
+    );
 
-  private free$: Observable<BusinessSubscriptionPricingTier> = combineLatest([
-    this.organizationPlansResponse$,
-    this.vfo1Enabled$,
-  ]).pipe(
-    map(([plans, vfo1Enabled]): BusinessSubscriptionPricingTier => {
+  private free$: Observable<BusinessSubscriptionPricingTier> = this.organizationPlansResponse$.pipe(
+    map((plans): BusinessSubscriptionPricingTier => {
       const freePlan = plans.data.find((plan) => plan.type === PlanType.Free);
 
       return {
@@ -201,9 +194,8 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
           type: "free",
           features: [
             this.featureTranslations.limitedUsersV2(freePlan?.PasswordManager?.maxSeats),
-            this.featureTranslations.limitedCollectionsV2(
+            this.featureTranslations.limitedSharedFoldersV2(
               freePlan?.PasswordManager?.maxCollections,
-              vfo1Enabled,
             ),
             this.featureTranslations.alwaysFree(),
           ],
@@ -347,11 +339,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "familiesUnlimitedSharing",
       value: this.i18nService.t("familiesUnlimitedSharing"),
     }),
-    familiesUnlimitedCollections: (vfo1Enabled?: boolean) => ({
-      key: vfo1Enabled ? "familiesUnlimitedSharedFolders" : "familiesUnlimitedCollections",
-      value: this.i18nService.t(
-        vfo1Enabled ? "familiesUnlimitedSharedFolders" : "familiesUnlimitedCollections",
-      ),
+    familiesUnlimitedSharedFolders: () => ({
+      key: "familiesUnlimitedSharedFolders",
+      value: this.i18nService.t("familiesUnlimitedSharedFolders"),
     }),
     familiesSharedStorage: () => ({
       key: "familiesSharedStorage",
@@ -361,12 +351,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "limitedUsersV2",
       value: this.i18nService.t("limitedUsersV2", users),
     }),
-    limitedCollectionsV2: (collections?: number, vfo1Enabled?: boolean) => ({
-      key: vfo1Enabled ? "limitedSharedFoldersV2" : "limitedCollectionsV2",
-      value: this.i18nService.t(
-        vfo1Enabled ? "limitedSharedFoldersV2" : "limitedCollectionsV2",
-        collections,
-      ),
+    limitedSharedFoldersV2: (collections?: number) => ({
+      key: "limitedSharedFoldersV2",
+      value: this.i18nService.t("limitedSharedFoldersV2", collections),
     }),
     alwaysFree: () => ({
       key: "alwaysFree",

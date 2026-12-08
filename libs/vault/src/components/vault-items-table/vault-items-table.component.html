@@ -83,6 +83,7 @@
         [key]="filterKeys.sharedFolder"
         [placeholderText]="'sharedFolders' | i18n"
         multiple
+        virtualized
         [disabled]="noSharedFolderOptions()"
         [disabledTooltip]="sharedFolderDisabledTooltip()"
         [options]="groupSharedFolders() ? [] : nestedSharedFolders()"
@@ -104,6 +105,7 @@
         [key]="filterKeys.folder"
         [placeholderText]="'myFolders' | i18n"
         multiple
+        virtualized
         [disabled]="noFolders()"
         [disabledTooltip]="foldersDisabledTooltip()"
         [options]="nestedFolders()"
