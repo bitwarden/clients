@@ -8,6 +8,8 @@ import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/pre
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ButtonModule, ButtonType, IconModule, MenuModule } from "@bitwarden/components";
@@ -51,6 +53,7 @@ export class NewSendDropdownComponent implements OnInit {
     private router: Router,
     private premiumUpgradePromptService: PremiumUpgradePromptService,
     private sendPolicyService: SendPolicyService,
+    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
@@ -74,7 +77,11 @@ export class NewSendDropdownComponent implements OnInit {
   }
 
   async sendFileClick() {
-    if (this.hasNoPremium) {
+    const upgradePathsEnabled = await this.configService.getFeatureFlag(
+      FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+    );
+
+    if (!upgradePathsEnabled && this.hasNoPremium) {
       await this.premiumUpgradePromptService.promptForPremium();
     } else {
       await this.router.navigate([this.buildRouterLink()], {
