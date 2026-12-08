@@ -13,7 +13,6 @@ import {
   CipherTypeFilter,
   VaultFilter,
   VaultFilterServiceAbstraction,
-  Vfo1TerminologyService,
   CoachmarkService,
 } from "@bitwarden/vault";
 
@@ -94,11 +93,6 @@ const mockAccountService: Partial<AccountService> = {
   }) as unknown as AccountService["activeAccount$"],
 };
 
-const mockVfo1TerminologyService: Partial<Vfo1TerminologyService> = {
-  enabled: signal(false),
-  iconClass: (iconClass) => iconClass,
-};
-
 type StoryArgs = {
   activeFilter: VaultFilter;
   organization: Organization;
@@ -135,7 +129,6 @@ export default {
       providers: [
         { provide: VaultFilterServiceAbstraction, useValue: mockVaultFilterService },
         { provide: RestrictedItemTypesService, useValue: mockRestrictedItemTypesService },
-        { provide: Vfo1TerminologyService, useValue: mockVfo1TerminologyService },
       ],
     }),
     applicationConfig({

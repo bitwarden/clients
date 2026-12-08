@@ -63,11 +63,11 @@ scopeguard = "=1.2.0"
 secmem-proc = "=0.3.9"
 security-framework = "=3.7.0"
 security-framework-sys = "=2.17.0"
-serde = "=1.0.228"
-serde_json = "=1.0.150"
-serde_with = "=3.22.0"
+serde = "=1.0.229"
+serde_json = "=1.0.154"
+serde_with = "=3.25.0"
 serial_test = "=4.0.1"
-sysinfo = "=0.38.2"
+sysinfo = "=0.40.5"
 thiserror = "=2.0.17"
 tokio = "=1.53.3"
 tokio-util = "=0.7.17"
@@ -78,14 +78,14 @@ tracing-subscriber = { version = "=0.3.22", features = [
     "tracing-log",
 ] }
 uniffi = "=0.28.3"
-widestring = "=1.2.0"
+widestring = "=1.2.1"
 windows = "=0.62.2"
 windows-core = "=0.62.2"
 windows-future = "=0.3.2"
 windows-registry = "=0.6.1"
 zbus = "=5.16.0"
 zbus_polkit = "=5.1.0"
-zeroizing-alloc = "=0.1.0"
+zeroizing-alloc = "=0.1.1"
 
 [workspace.lints.clippy]
 disallowed-macros = "deny"
@@ -107,4 +107,4 @@ cargo-deny = { version = "0.22.0", locked = true }
 cargo-sort = { version = "2.0.2", locked = true }
 cargo-udeps = { version = "0.1.57", locked = true }
 cargo-llvm-cov = { version = "0.6.16", locked = true }
-cargo-xwin = { version = "0.23.0", locked = true }
+cargo-xwin = { version = "0.24.0", locked = true }
