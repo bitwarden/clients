@@ -184,14 +184,7 @@ const routes: Routes = [
             key: "readingPasskeyLoadingInfo",
           },
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaWebAuthnComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: LoginViaWebAuthnComponent }],
       },
       {
         path: AuthRoute.SignUp,
@@ -292,14 +285,7 @@ const routes: Routes = [
           },
           titleId: "loginInitiated",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaAuthRequestComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: LoginViaAuthRequestComponent }],
       },
       {
         path: AuthRoute.AdminApprovalRequested,
@@ -453,11 +439,6 @@ const routes: Routes = [
           {
             path: "",
             component: AuthenticationTimeoutComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
         data: {

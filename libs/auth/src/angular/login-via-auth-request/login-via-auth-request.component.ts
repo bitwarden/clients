@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { IsActiveMatchOptions, Router, RouterModule } from "@angular/router";
 import { Observable, firstValueFrom, map } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   AuthRequestLoginCredentials,
@@ -61,7 +62,15 @@ const matchOptions: IsActiveMatchOptions = {
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "./login-via-auth-request.component.html",
-  imports: [ButtonModule, CommonModule, JslibModule, LinkModule, RouterModule, IconModule],
+  imports: [
+    ButtonModule,
+    CommonModule,
+    EnvironmentSelectorComponent,
+    JslibModule,
+    LinkModule,
+    RouterModule,
+    IconModule,
+  ],
   providers: [{ provide: LoginViaAuthRequestCacheService }],
 })
 export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
