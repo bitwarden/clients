@@ -56,11 +56,13 @@ export class SendFabComponent {
   }
 
   protected async navigateToFileSend(): Promise<void> {
-    const upgradePathsEnabled = await this.configService.getFeatureFlag(
-      FeatureFlag.PM42214_FeatureBasedUpgradePaths,
-    );
-
-    if (!upgradePathsEnabled && this.hasNoPremium()) {
+    // TODO: PM-44281 - with the flag removed this is a plain navigate; remove hasNoPremium and the
+    // AccountService, BillingAccountProfileStateService, PremiumUpgradePromptService and
+    // ConfigService dependencies.
+    if (
+      this.hasNoPremium() &&
+      !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+    ) {
       await this.premiumUpgradePromptService.promptForPremium();
       return;
     }

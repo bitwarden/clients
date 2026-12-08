@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, inject, Input, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
@@ -43,6 +43,8 @@ export class NewSendDropdownComponent implements OnInit {
 
   hasNoPremium = false;
 
+  private readonly configService = inject(ConfigService);
+
   protected readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
     initialValue: [SendType.Text, SendType.File],
   });
@@ -53,7 +55,6 @@ export class NewSendDropdownComponent implements OnInit {
     private router: Router,
     private premiumUpgradePromptService: PremiumUpgradePromptService,
     private sendPolicyService: SendPolicyService,
-    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
@@ -77,11 +78,13 @@ export class NewSendDropdownComponent implements OnInit {
   }
 
   async sendFileClick() {
-    const upgradePathsEnabled = await this.configService.getFeatureFlag(
-      FeatureFlag.PM42214_FeatureBasedUpgradePaths,
-    );
-
-    if (!upgradePathsEnabled && this.hasNoPremium) {
+    // TODO: PM-44281 - with the flag removed this is a plain navigate; remove hasNoPremium, ngOnInit
+    // and the AccountService, BillingAccountProfileStateService, PremiumUpgradePromptService and
+    // ConfigService dependencies.
+    if (
+      this.hasNoPremium &&
+      !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+    ) {
       await this.premiumUpgradePromptService.promptForPremium();
     } else {
       await this.router.navigate([this.buildRouterLink()], {

@@ -37,7 +37,7 @@ describe("NewSendDropdownComponent", () => {
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(premium));
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
+    configService.getFeatureFlag$.mockReturnValue(of(upgradePathsEnabled));
     configService.getFeatureFlag
       .calledWith(FeatureFlag.PM42214_FeatureBasedUpgradePaths)
       .mockResolvedValue(upgradePathsEnabled);
