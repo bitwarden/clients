@@ -94,7 +94,6 @@ import { PremiumCheckoutSuccessComponent } from "./billing/individual/premium-ch
 import { SponsoredFamiliesComponent } from "./billing/settings/sponsored-families.component";
 import { CompleteTrialInitiationComponent } from "./billing/trial-initiation/complete-trial-initiation/complete-trial-initiation.component";
 import { freeTrialTextResolver } from "./billing/trial-initiation/complete-trial-initiation/resolver/free-trial-text.resolver";
-import { EnvironmentSelectorComponent } from "./components/environment-selector/environment-selector.component";
 import { RouteDataProperties } from "./core";
 import { ReportsModule } from "./dirt/reports";
 import { DataRecoveryComponent } from "./key-management/data-recovery/data-recovery.component";
@@ -330,7 +329,6 @@ const routes: Routes = [
           pageTitle: {
             key: "viewSend",
           },
-          showReadonlyHostname: true,
           pageIcon: ActiveSendIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
@@ -395,17 +393,11 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.TwoFactor,
-        component: TwoFactorAuthComponent,
         canActivate: [unauthGuardFn(), TwoFactorAuthGuard],
         children: [
           {
             path: "",
             component: TwoFactorAuthComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
         data: {
