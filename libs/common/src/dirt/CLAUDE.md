@@ -1,7 +1,7 @@
 # DIRT (libs/common) - Critical Rules
 
-> Scope: `libs/common/src/dirt/` (open-source, platform-agnostic DIRT services and models:
-> event-logs, models, services). Supplements the repo-wide `/.claude/CLAUDE.md`.
+> Scope: `libs/common/src/dirt/` and everything under it (open-source, platform-agnostic DIRT
+> code). Supplements the repo-wide `/.claude/CLAUDE.md`.
 
 - **CRITICAL: import direction.** This is open-source `common` code. It must NEVER import from
   `bitwarden_license/`. Licensed DIRT code imports from here, not the reverse.

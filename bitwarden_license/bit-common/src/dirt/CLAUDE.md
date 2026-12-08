@@ -25,17 +25,12 @@ Integrations, External Reports, and Phishing Detection. This package holds the
   themselves; services orchestrate, they do not encrypt/decrypt. Canonical reference:
   `/libs/common/src/vault/models/domain/cipher.ts`.
 - **Smart models, thin services:** business logic lives on view models (like `CipherView`),
-  not in services. Services do `report.mutate()` then persist.
+  not in services. Services call the view model's own methods (e.g.
+  `AccessReportView.markApplicationsAsCritical()`), then persist.
 - **Naming:** Access Intelligence is the current name; "Risk Insights" is the deprecated name
   for the same feature (legacy paths under `reports/risk-insights/` are being migrated). Use
   "Access Intelligence" in all new code, comments, and UI.
 - **RxJS in services, Signals in components.** Never mix.
-
-## Common Commands
-
-- `npm run prettier` - format (run after editing, including .md files)
-- `npm run lint` / `npm run lint:fix`
-- `npm run test:types` - catch TypeScript errors after test changes
 
 ## Testing Standards
 
