@@ -41,6 +41,7 @@ let parentUrl: string = null;
 let parentOrigin: string = null;
 let postMessageOrigin: string = null;
 let callbackUri: string = null;
+let openedInAuthTab = false;
 let mobileResponse = false;
 let stopWebAuthn = false;
 let sentSuccess = false;
@@ -117,6 +118,9 @@ function parseParameters() {
     parentOrigin = new URL(parentUrl).origin;
   }
   postMessageOrigin = resolvePostMessageOrigin(parentUrl);
+
+  // Only the exact value opts in. Anything else keeps the activation gate.
+  openedInAuthTab = getQsParam("tab") === "authtab";
 
   const version = getQsParam("v");
 
@@ -289,12 +293,14 @@ function success(assertedCredential: PublicKeyCredential) {
   }
 }
 
-// App Links only open the app for a user-initiated https navigation (activation expires after about 5 s)
+// App Links only open the app for a user-initiated https navigation (activation expires after 5s).
+// Inside an Auth Tab the browser matches the redirect itself, so the app opts out with tab=authtab.
 function canAutoReturnToApp(uri: string): boolean {
-  if (!uri.startsWith("https:")) {
-    return true;
+  const needsUserActivation = uri.startsWith("https:") && !openedInAuthTab;
+  if (needsUserActivation) {
+    return navigator.userActivation?.isActive ?? true;
   }
-  return navigator.userActivation?.isActive ?? true;
+  return true;
 }
 
 function info(message: string) {
