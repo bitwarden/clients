@@ -18,6 +18,7 @@ import {
 import { PopupWidthOptions } from "@bitwarden/browser/platform/browser/browser-popup-utils";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
   BottomNavigationButton,
   BottomNavigationComponent,
@@ -176,6 +177,7 @@ const meta: Meta<PremiumTrialTourStoryComponent> = {
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         { provide: CoachmarkService, useValue: { isRunning: () => false } },
         { provide: I18nService, useFactory: i18n },
+        { provide: LogService, useValue: { error: () => {} } },
       ],
     }),
   ],
