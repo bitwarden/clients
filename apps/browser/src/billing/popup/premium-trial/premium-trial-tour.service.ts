@@ -1,5 +1,12 @@
 import { inject, Injectable } from "@angular/core";
-import { combineLatest, distinctUntilChanged, firstValueFrom, map, Observable } from "rxjs";
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+  Observable,
+} from "rxjs";
 
 import {
   BillingAccountProfileStateService,
@@ -9,6 +16,20 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+
+/**
+ * The coach marks that are not stops of the tour. Each is shown when the user selects its feature
+ * in the hub's "Explore more", and as often as they do.
+ */
+export const PremiumTrialExploreCoachMark = Object.freeze({
+  FileAttachments: "fileAttachments",
+  Archive: "archive",
+} as const);
+export type PremiumTrialExploreCoachMark =
+  (typeof PremiumTrialExploreCoachMark)[keyof typeof PremiumTrialExploreCoachMark];
+
+/** Any coach mark of the trial: a stop of the tour, or one asked for from the hub. */
+export type PremiumTrialCoachMark = PremiumTrialFeature | PremiumTrialExploreCoachMark;
 
 /** Where an account has got to in the tour of the trial's top features, on this device. */
 export type PremiumTrialTourState = {
@@ -43,6 +64,22 @@ export class PremiumTrialTourService {
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly stateProvider = inject(StateProvider);
+
+  // Held in memory: a request is answered on the vault page while the popup is still open.
+  private readonly requested = new BehaviorSubject<PremiumTrialExploreCoachMark | null>(null);
+
+  /** The coach mark the hub has asked for and the vault page has yet to show, or `null`. */
+  readonly requested$ = this.requested.asObservable();
+
+  /** Asks for a coach mark to be shown the next time the vault page is on screen. */
+  request(coachMark: PremiumTrialExploreCoachMark): void {
+    this.requested.next(coachMark);
+  }
+
+  /** Withdraws the request, once it is answered or cannot be. */
+  clearRequest(): void {
+    this.requested.next(null);
+  }
 
   /** Begins the tour for a user in a running trial. Does nothing for anyone else, or twice. */
   async start(userId: UserId): Promise<void> {

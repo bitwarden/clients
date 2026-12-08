@@ -1,5 +1,5 @@
 import { inject } from "@angular/core";
-import { combineLatest, map, Observable, of } from "rxjs";
+import { combineLatest, map, Observable } from "rxjs";
 
 import {
   PremiumTrialExploreFeature,
@@ -11,10 +11,15 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 /** The trial hub's features in the browser extension. */
 export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
+  private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
   private readonly top: Record<PremiumTrialFeature, PremiumTrialTopFeature> = {
     [PremiumTrialFeature.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
@@ -23,10 +28,19 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     [PremiumTrialFeature.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
   };
 
-  private readonly exploreMore = [
-    // Attachments are added from an item's edit screen, so this leads to the vault.
-    PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]),
-    PremiumTrialExploreFeatures.archive(["/archive"]),
+  // Neither has a screen of its own to open: attachments are added from an item's edit screen and
+  // an item is archived from its menu. Each leads to the vault, where a coach mark points the way.
+  private readonly fileAttachments: PremiumTrialExploreFeature = {
+    ...PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]),
+    beforeOpen: () =>
+      this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.FileAttachments),
+  };
+  private readonly archive: PremiumTrialExploreFeature = {
+    ...PremiumTrialExploreFeatures.archive(["/tabs/vault"]),
+    beforeOpen: () => this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.Archive),
+  };
+
+  private readonly learnMore = [
     PremiumTrialExploreFeatures.verificationCodes(),
     PremiumTrialExploreFeatures.emergencyAccess(),
     PremiumTrialExploreFeatures.prioritySupport(),
@@ -44,7 +58,15 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     );
   }
 
-  exploreMoreFeatures$(): Observable<PremiumTrialExploreFeature[]> {
-    return of(this.exploreMore);
+  exploreMoreFeatures$(userId: UserId): Observable<PremiumTrialExploreFeature[]> {
+    return this.premiumTrialProgressService
+      .progress$(userId)
+      .pipe(
+        map((progress) => [
+          { ...this.fileAttachments, completed: progress.fileAttachments },
+          { ...this.archive, completed: progress.archive },
+          ...this.learnMore,
+        ]),
+      );
   }
 }
