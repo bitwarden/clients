@@ -22,7 +22,6 @@ import {
   MenuModule,
   ToastService,
   TooltipDirective,
-  TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -46,9 +45,9 @@ export type EnvironmentSelectorSource = "global" | "activeAccount";
   selector: "environment-selector",
   templateUrl: "environment-selector.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, IconModule, LinkModule, MenuModule, TypographyModule, TooltipDirective],
+  imports: [I18nPipe, IconModule, LinkModule, MenuModule, TooltipDirective],
   host: {
-    "[class]": "hostClasses()",
+    class: "tw-block tw-mt-2 tw-text-xs tw-text-fg-body",
   },
 })
 export class EnvironmentSelectorComponent {
@@ -63,14 +62,7 @@ export class EnvironmentSelectorComponent {
 
   readonly label = input<EnvironmentSelectorLabel>("accessing");
 
-  /** Renders a compact helper line for use directly under a form field, instead of the footer style. */
-  readonly inline = input(false, { transform: booleanAttribute });
-
-  /**
-   * Shows the environment as plain text without letting the user change it. `isReadOnly` rendering is only
-   * implemented for `inline`; combining it with the footer style is unsupported (to show a readonly
-   * environment in the footer, use a `showReadonlyHostname: true` data property in the routing module).
-   */
+  /** Shows the environment as plain text, without letting the user change it. */
   readonly isReadOnly = input(false, { transform: booleanAttribute });
 
   readonly environmentSource = input<EnvironmentSelectorSource>("global");
@@ -125,10 +117,6 @@ export class EnvironmentSelectorComponent {
       ? this.environment()?.getHostname()
       : this.i18nService.t("selfHostedServer");
   });
-
-  protected readonly hostClasses = computed(() =>
-    this.inline() ? "tw-block tw-mt-2 tw-text-xs tw-text-fg-body" : "",
-  );
 
   protected async toggle(option: Region) {
     if (option === Region.SelfHosted) {
