@@ -22297,7 +22297,7 @@
     "message": "1 member wasn't restored",
     "description": "Summary in the dialog listing members whose access failed to restore"
   },
-  "membersNotRestoredSummary": {
+  "membersNotRestoredCountSummary": {
     "message": "$COUNT$ members weren't restored",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {

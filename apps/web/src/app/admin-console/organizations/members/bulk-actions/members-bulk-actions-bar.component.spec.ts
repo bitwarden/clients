@@ -136,7 +136,7 @@ describe("MembersBulkActionsBarComponent", () => {
     fixture.detectChanges();
   }
 
-  const available = () => component["available"]();
+  const available = () => component["available"]().map(({ action }) => action);
   const inline = () => component["inlineActions"]().map((a) => a.action);
   const menu = () => component["menuActions"]().map((a) => a.action);
   const run = async (action: string) => {
@@ -492,7 +492,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersAccessNotRestoredTitle(2)",
-        { failed: "membersNotRestoredSummary(2)", succeeded: undefined },
+        { failed: "membersNotRestoredCountSummary(2)", succeeded: undefined },
       );
     });
   });
