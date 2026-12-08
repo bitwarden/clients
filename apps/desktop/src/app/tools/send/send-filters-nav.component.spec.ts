@@ -299,7 +299,7 @@ describe("SendFiltersNavComponent", () => {
       upgradePathsFF.next(true);
       fixture.detectChanges();
 
-      await component["selectFileTypeAndNavigate"]();
+      await component["selectTypeAndNavigate"](SendType.File);
 
       expect(mockNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
         FILE_SEND_NUDGE_OPTIONS,
@@ -312,7 +312,7 @@ describe("SendFiltersNavComponent", () => {
       mockNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
       fixture.detectChanges();
 
-      await component["selectFileTypeAndNavigate"]();
+      await component["selectTypeAndNavigate"](SendType.File);
 
       expect(mockSendListFiltersService.filterForm.patchValue).toHaveBeenCalledWith({
         sendType: SendType.File,
@@ -320,7 +320,7 @@ describe("SendFiltersNavComponent", () => {
     });
 
     it("selects the filter without the nudge when the flag is off", async () => {
-      await component["selectFileTypeAndNavigate"]();
+      await component["selectTypeAndNavigate"](SendType.File);
 
       expect(mockNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
       expect(mockSendListFiltersService.filterForm.patchValue).toHaveBeenCalledWith({

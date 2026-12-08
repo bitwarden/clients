@@ -67,16 +67,8 @@ export class SendFiltersNavComponent {
 
   // Update send filter and navigate to /send (only if not already there - send-v2 component reacts to filter changes)
   protected async selectTypeAndNavigate(type?: SendType): Promise<void> {
-    this.filtersService.filterForm.patchValue({ sendType: type !== undefined ? type : null });
-
-    if (!this.router.url.includes("/send")) {
-      await this.router.navigate(["/send"]);
-    }
-  }
-
-  // With the upgrade-paths flag on, File shows the nudge unless the user has Premium
-  protected async selectFileTypeAndNavigate(): Promise<void> {
-    if (this.featureBasedUpgradePaths()) {
+    // With the upgrade-paths flag on, File shows the nudge unless the user has Premium
+    if (type === SendType.File && this.featureBasedUpgradePaths()) {
       if (
         !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
           FILE_SEND_NUDGE_OPTIONS,
@@ -85,6 +77,11 @@ export class SendFiltersNavComponent {
         return;
       }
     }
-    await this.selectTypeAndNavigate(SendType.File);
+
+    this.filtersService.filterForm.patchValue({ sendType: type !== undefined ? type : null });
+
+    if (!this.router.url.includes("/send")) {
+      await this.router.navigate(["/send"]);
+    }
   }
 }
