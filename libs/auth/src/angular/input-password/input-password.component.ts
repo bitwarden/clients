@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule, FormBuilder, Validators, FormControl } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
-import { applyMasterPasswordPolicyToGeneratorOptions } from "@bitwarden/angular/auth/master-password-policy";
+import { applyMasterPasswordPolicyToGeneratorOptions } from "@bitwarden/angular/auth/password-management/password-generation";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   PasswordStrengthScore,
