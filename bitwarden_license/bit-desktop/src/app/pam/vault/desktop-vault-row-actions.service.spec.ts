@@ -56,9 +56,9 @@ describe("DesktopVaultRowActionsService", () => {
     i18nService.t.mockImplementation((key) => key);
     destroyCallbacks = [];
     const destroyRef = {
-      onDestroy: (callback: () => void) => {
+      onDestroy: (callback: () => void): (() => void) => {
         destroyCallbacks.push(callback);
-        return () => undefined;
+        return (): void => undefined;
       },
     } as unknown as DestroyRef;
     offline$ = new BehaviorSubject(false);
