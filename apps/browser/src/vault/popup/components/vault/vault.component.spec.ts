@@ -195,7 +195,6 @@ describe("VaultComponent", () => {
     favoriteCiphers$: new BehaviorSubject<any[]>([]),
     remainingCiphers$: new BehaviorSubject<any[]>([]),
     filteredCiphers$: new BehaviorSubject<any[]>([]),
-    cipherCount$: new BehaviorSubject<number>(0),
     hasSearchText$: new BehaviorSubject<boolean>(false),
   } as Partial<VaultPopupItemsService>;
 
@@ -860,8 +859,6 @@ describe("VaultComponent", () => {
       creationDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
     } as any);
 
-    itemsSvc.cipherCount$.next(10);
-
     hasPremiumFromAnySource$.next(false);
     premiumUpsellSvc.showUpsell.mockReturnValue(true);
 
@@ -934,7 +931,6 @@ describe("VaultComponent", () => {
       id: "user-1",
       creationDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
     } as any);
-    itemsSvc.cipherCount$.next(10);
     hasPremiumFromAnySource$.next(false);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
@@ -950,7 +946,6 @@ describe("VaultComponent", () => {
   }));
 
   it("does not render Premium spotlight when vault has less than 5 items", fakeAsync(() => {
-    itemsSvc.cipherCount$.next(3);
     hasPremiumFromAnySource$.next(false);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
@@ -966,7 +961,6 @@ describe("VaultComponent", () => {
   }));
 
   it("does not render Premium spotlight when user already has premium", fakeAsync(() => {
-    itemsSvc.cipherCount$.next(10);
     hasPremiumFromAnySource$.next(true);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {

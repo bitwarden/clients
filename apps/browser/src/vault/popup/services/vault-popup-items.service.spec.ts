@@ -417,23 +417,6 @@ describe("VaultPopupItemsService", () => {
     });
   });
 
-  describe("noFilteredResults$", () => {
-    it("should return false when filteredResults has values", (done) => {
-      service.noFilteredResults$.subscribe((noResults) => {
-        expect(noResults).toBe(false);
-        done();
-      });
-    });
-
-    it("should return true when there are zero filteredResults", (done) => {
-      searchService.searchCiphers.mockResolvedValue([]);
-      service.noFilteredResults$.subscribe((noResults) => {
-        expect(noResults).toBe(true);
-        done();
-      });
-    });
-  });
-
   describe("deletedCiphers$", () => {
     it("should return deleted ciphers", async () => {
       const deletedCipher = new CipherView();

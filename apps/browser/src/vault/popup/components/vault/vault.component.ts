@@ -191,7 +191,7 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly vaultPopupListTableService = inject(VaultPopupListTableService);
 
   /**
-   * The header's item count, off the list table's rows — `cipherCount$` counts the whole vault.
+   * The header's item count, off the list table's rows.
    */
   protected cipherCount$ = this.vaultPopupListTableService.itemCount$;
 
