@@ -44,7 +44,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
     // Create mocks
     apiService = {
       getManyCollectionsWithAccessDetails: jest.fn().mockResolvedValue({ data: [] }),
-      getManyCollectionsWithOrganizationDetails: jest.fn().mockResolvedValue({ data: [] }),
+      getManyCollectionsWithAssignments: jest.fn().mockResolvedValue({ data: [] }),
     } as any;
 
     cipherService = {
@@ -659,17 +659,17 @@ describe("DefaultAccessIntelligenceDataService", () => {
       await firstValueFrom(service.generateNewReport$(orgId));
 
       expect(apiService.getManyCollectionsWithAccessDetails).toHaveBeenCalledWith(orgId);
-      expect(apiService.getManyCollectionsWithOrganizationDetails).not.toHaveBeenCalled();
+      expect(apiService.getManyCollectionsWithAssignments).not.toHaveBeenCalled();
     });
 
-    it("should call getManyCollectionsWithOrganizationDetails when flag is on", async () => {
+    it("should call getManyCollectionsWithAssignments when flag is on", async () => {
       configService.getFeatureFlag$.mockImplementation((flag) =>
         flag === FeatureFlag.AccessIntelligencePerformanceAtScale ? of(true) : of(false),
       );
 
       await firstValueFrom(service.generateNewReport$(orgId));
 
-      expect(apiService.getManyCollectionsWithOrganizationDetails).toHaveBeenCalledWith(orgId);
+      expect(apiService.getManyCollectionsWithAssignments).toHaveBeenCalledWith(orgId);
       expect(apiService.getManyCollectionsWithAccessDetails).not.toHaveBeenCalled();
     });
   });
