@@ -231,6 +231,23 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
+  it("ends the upgrade button with the external-link icon, adding nothing to its label", async () => {
+    await render();
+
+    const button: HTMLElement = byTestId("premium-trial-hub-keep-premium").nativeElement;
+    const icons = button.querySelectorAll(".bwi");
+
+    expect(icons).toHaveLength(1);
+    expect(icons[0].classList).toContain("bwi-external-link");
+    expect(icons[0].hasAttribute("aria-label")).toBe(false);
+    expect(icons[0].textContent).toBe("");
+    // The icon follows the label, and the button's text is the label alone.
+    expect(icons[0].previousElementSibling!.textContent!.trim()).toBe(
+      "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
+    expect(button.textContent!.trim()).toBe("premiumTrialKeepPremiumPerMonth:$1.65");
+  });
+
   it("still offers the upgrade when the price cannot be loaded", async () => {
     billingApiService.getPremiumPlan.mockRejectedValue(new Error("network"));
 
