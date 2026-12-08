@@ -231,7 +231,7 @@ apps/web/src/app/layouts                                         @bitwarden/team
 ## QA / E2E test framework ##
 # QA co-owns all of e2e/. Any team-specific e2e/ entry below must also list @bitwarden/dept-qa,
 # otherwise it removes QA ownership for that path (last matching line wins).
-e2e/  @bitwarden/dept-qa
+e2e/  @bitwarden/tech-leads @bitwarden/dept-qa
 
 ## Key management team files ##
 .github/workflows/test-e2e-usdev.yml              @bitwarden/team-key-management-dev
