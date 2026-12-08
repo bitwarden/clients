@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit } from "@angular/core";
 import {
   AbstractControl,
   FormBuilder,
@@ -39,7 +39,6 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ToastService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { ssoTypeValidator } from "./sso-type.validator";
 
@@ -106,8 +105,6 @@ export class SsoManageComponent implements OnInit, OnDestroy {
     { name: "Redirect GET", value: OpenIdConnectRedirectBehavior.RedirectGet },
     { name: "Form POST", value: OpenIdConnectRedirectBehavior.FormPost },
   ];
-
-  protected readonly vfo1Enabled = inject(Vfo1TerminologyService).enabled;
 
   private destroy$ = new Subject<void>();
   showTdeOptions = false;
