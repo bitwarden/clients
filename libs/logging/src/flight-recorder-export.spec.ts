@@ -49,7 +49,7 @@ describe("buildFlightRecorderCsvExport", () => {
       const { blobData } = buildFlightRecorderCsvExport([sampleEvent], new Date(2026, 0, 1));
 
       const [header] = blobData.split(/\r?\n/);
-      expect(header).toBe("timestamp,level,target,message,fields,process");
+      expect(header).toBe('"timestamp","level","target","message","fields","process"');
     });
 
     it("returns an empty string for an empty events array", () => {
@@ -117,6 +117,26 @@ describe("buildFlightRecorderCsvExport", () => {
 
       expect(attributedRow[5]).toBe("browser-background");
       expect(unattributedRow[5]).toBe("");
+    });
+
+    it.each([
+      ["a plain message", "Plain", '"Plain"'],
+      ["a comma", "Comma, value", '"Comma, value"'],
+      ["an embedded quote", 'Quote "x"', '"Quote ""x"""'],
+      ["a line break", "Line\nbreak", '"Line\nbreak"'],
+      ["a leading minus", "-leading", '"\'-leading"'],
+      ["a leading equals", "=1+1", '"\'=1+1"'],
+      ["a leading apostrophe", "'quoted", '"\'quoted"'],
+    ])("writes a message with %s into the message cell", (_case, message, expectedCell) => {
+      const { blobData } = buildFlightRecorderCsvExport(
+        [{ ...sampleEvent, message }],
+        new Date(2026, 0, 1),
+      );
+
+      expect(blobData).toBe(
+        '"timestamp","level","target","message","fields","process"\r\n' +
+          `"1970-01-01T00:00:01.000Z","INFO","bitwarden_core::client",${expectedCell},"{}",`,
+      );
     });
   });
 });

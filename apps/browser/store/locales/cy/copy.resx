@@ -121,53 +121,46 @@
     <value>Rheolydd cyfrineiriau Bitwarden</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Gartref, yn y gweithle, neu ar fynd, mae Bitwarden yn diogelu eich holl gyfrineiriau a gwybodaeth sensitif.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Cydnabyddir fel y rheolwr cyfrinair gorau gan PCMag, WIRED, The Verge, CNET, G2, a mwy!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-DIOGELU EICH BYWYD DIGIDOL
-Diogelwch eich bywyd digidol ac amddiffyn rhag tor-data trwy gynhyrchu ac arbed cyfrineiriau unigryw, cryf ar gyfer pob cyfrif. Cadwch bopeth mewn celva cyfrinair wedi'i amgryptio o'r dechrau i'r diwedd na all neb ond chi gael mynediad iddo.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-CAEL MYNEDIAD I'CH DATA, UNRHYW LE, UNRHYW BRYD, AR UNRHYW DDYFAIS
-Rheolwch, storiwch, diogelwch a rhannwch gyfrineiriau diderfyn yn hawdd ar draws dyfeisiau diderfyn heb gyfyngiadau.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-DYLAI PAWB GAEL Y TECLYNAU I AROS YN DDIOGEL AR-LEIN
-Defnyddiwch Bitwarden am ddim heb hysbysebion na gwerthu data. Mae Bitwarden yn credu y dylai pawb allu aros yn ddiogel ar-lein. Mae cynlluniau Premiwm yn cynnig mynediad at nodweddion uwch.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-GALLUOGI EICH TIMAU GYDA BITWARDEN
-Mae cynlluniau ar gyfer Timau a Menter yn dod â nodweddion busnes proffesiynol. Mae rhai enghreifftiau'n cynnwys integreiddio SSO, hunangynhaliaeth, integreiddio cyfeiriadur a darpariaeth SCIM, polisïau byd-eang, mynediad API, cofnodion digwyddiadau, a mwy.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Defnyddiwch Bitwarden i ddiogelu eich gweithlu a rhannu gwybodaeth sensitif gyda chydweithwyr.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
-Mwy o resymau i ddewis Bitwarden:
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Amgryptio o'r Dosbarth Gorau
-Mae cyfrineiriau'n cael eu hamddiffyn ag amgryptio uwch o'r dechrau i'r diwedd (AES-256 bit, hasio â halen, a PBKDF2 SHA-256) fel bod eich data'n aros yn ddiogel ac yn breifat.
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Archwiliadau Trydydd Parti
-Mae Bitwarden yn cynnal archwiliadau diogelwch trydydd parti cynhwysfawr yn rheolaidd gyda ffyrmiau diogelwch nodedig. Mae'r archwiliadau blynyddol hyn yn cynnwys asesiadau cod ffynhonnell a phrofi treiddiad ar draws IPs, gweinyddwyr a gwefannau Bitwarden.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-2FA Uwch
-Diogelwch eich mewngofnodi gyda dilysydd trydydd parti, codau e-bost, neu gymwysterau FIDO2 WebAuthn fel allwedd diogelwch caledwedd neu basgiv.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Bitwarden Send
-Trosglwyddwch ddata'n uniongyrchol i eraill wrth gynnal diogelwch wedi'i amgryptio o'r dechrau i'r diwedd a chyfyngu ar amlygiad.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Cynhyrchydd Integredig
-Crëwch gyfrineiriau hir, cymhleth ac unigryw ac enwau defnyddwyr unigryw ar gyfer pob safle yr ymwelwch ag ef. Integreiddiwch â darparwyr alias e-bost ar gyfer preifatrwydd ychwanegol.
-
-Cyfieithiadau Byd-eang
-Mae cyfieithiadau Bitwarden ar gael ar gyfer mwy na 60 o ieithoedd, wedi'u cyfieithu gan y gymuned fyd-eang trwy Crowdin.
-
-Ceisiadau Traws-Blatfform
-Diogelwch a rhannwch ddata sensitif o fewn eich Celva Bitwarden o unrhyw borwr, dyfais symudol, neu OS bwrdd gwaith, a mwy.
-
-Mae Bitwarden yn diogelu mwy na chyfrineiriau'n unig
-Mae atebion rheoli cymwysterau wedi'u hamgryptio o'r dechrau i'r diwedd gan Bitwarden yn galluogi sefydliadau i ddiogelu popeth, gan gynnwys cyfrinachau datblygwyr a phrofiadau pasgiv. Ewch i Bitwarden.com i ddysgu mwy am Bitwarden Secrets Manager a Bitwarden Passwordless.dev!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Gartref, yn y gweithle, neu ar fynd, mae Bitwarden yn diogelu eich holl gyfrineiriau a gwybodaeth sensitif.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Gallwch gael mynediad at, a chysoni, eich cell o sawl dyfais</value>

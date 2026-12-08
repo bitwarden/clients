@@ -6,10 +6,7 @@ import { of } from "rxjs";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { featureFlagModes } from "@bitwarden/storybook";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { ReportsSharedModule } from "../../../dirt/reports";
@@ -32,13 +29,7 @@ export default {
   component: ReportsHomeComponent,
   decorators: [
     moduleMetadata({
-      imports: [
-        SharedModule,
-        ReportsSharedModule,
-        StubHeaderComponent,
-        Vfo1I18nPipe,
-        ReportsHomeComponent,
-      ],
+      imports: [SharedModule, ReportsSharedModule, StubHeaderComponent, ReportsHomeComponent],
       providers: [
         {
           provide: ActivatedRoute,
@@ -96,19 +87,4 @@ const render: Story["render"] = () => ({
   template: "<app-org-reports-home></app-org-reports-home>",
 });
 
-export const Default: Story = {
-  render,
-  parameters: {
-    chromatic: { modes: featureFlagModes(FeatureFlag.VFO1Foundation) },
-  },
-};
-
-export const FlagOn: Story = {
-  render,
-  globals: featureFlagModes(FeatureFlag.VFO1Foundation)["flag on"],
-};
-
-export const FlagOff: Story = {
-  render,
-  globals: featureFlagModes(FeatureFlag.VFO1Foundation)["flag off"],
-};
+export const Default: Story = { render };

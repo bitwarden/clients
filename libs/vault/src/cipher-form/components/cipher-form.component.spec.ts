@@ -190,6 +190,34 @@ describe("CipherFormComponent", () => {
       component["updatedCipherView"].login = { uris: [{ uri: "https://example.com" }] } as any;
       expect(component.website).toEqual("https://example.com");
     });
+
+    it("skips desktop app URIs and returns the first website", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [
+          { uri: "desktopapp://autotype?version=1.0.0&data=e30" },
+          { uri: "desktopapp://" },
+          { uri: "https://example.com" },
+        ],
+      } as any;
+      expect(component.website).toEqual("https://example.com");
+    });
+
+    it("returns null when every URI is a desktop app URI", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [{ uri: "desktopapp://autotype?version=1.0.0&data=e30" }, { uri: "DESKTOPAPP://" }],
+      } as any;
+      expect(component.website).toBeNull();
+    });
+
+    it("still returns mobile app URIs", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [{ uri: "androidapp://com.example" }, { uri: "https://example.com" }],
+      } as any;
+      expect(component.website).toEqual("androidapp://com.example");
+    });
   });
 
   describe("clone", () => {
@@ -239,6 +267,34 @@ describe("CipherFormComponent", () => {
       await component.ngOnInit();
 
       expect(component["updatedCipherView"]?.archivedDate).toBe(cipherView.archivedDate);
+    });
+  });
+
+  describe("setInitialCipherFromCache", () => {
+    it("keeps the fresh revisionDate and attachments when restoring a cached edit", async () => {
+      const freshCipher = new CipherView();
+      freshCipher.id = "test-id";
+      freshCipher.name = "fresh name";
+      freshCipher.revisionDate = new Date("2026-10-23T12:00:00Z");
+      freshCipher.attachments = [];
+
+      const cachedCipher = new CipherView();
+      cachedCipher.id = "test-id";
+      cachedCipher.name = "edited name";
+      cachedCipher.revisionDate = new Date("2026-10-22T12:00:00Z");
+      cachedCipher.attachments = [new AttachmentView()];
+
+      decryptCipher.mockResolvedValue(freshCipher);
+      jest
+        .spyOn(component["cipherFormCacheService"], "getCachedCipherView")
+        .mockReturnValue(cachedCipher);
+      component.config = { mode: "edit", originalCipher: new Cipher() } as CipherFormConfig;
+
+      await component.ngOnInit();
+
+      expect(component["updatedCipherView"].name).toBe("edited name");
+      expect(component["updatedCipherView"].revisionDate).toEqual(freshCipher.revisionDate);
+      expect(component["updatedCipherView"].attachments).toEqual([]);
     });
   });
 

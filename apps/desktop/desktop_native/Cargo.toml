@@ -26,7 +26,7 @@ publish = false
 aes = "=0.8.4"
 aes-gcm = "=0.11.0"
 anyhow = "=1.0.103"
-arboard = { version = "=3.6.1", default-features = false }
+arboard = { version = "=3.7.0", default-features = false }
 ashpd = "=0.13.11"
 async-trait = "=0.1.89"
 base64 = "=0.22.1"
@@ -60,12 +60,12 @@ rand = "=0.9.3"
 # from `bitwarden_random::rng()`, whose RNG type is built on the 0.10 rand-core traits.
 rand_core = "=0.10.1"
 scopeguard = "=1.2.0"
-secmem-proc = "=0.3.7"
+secmem-proc = "=0.3.9"
 security-framework = "=3.7.0"
 security-framework-sys = "=2.17.0"
-serde = "=1.0.228"
-serde_json = "=1.0.150"
-serde_with = "=3.22.0"
+serde = "=1.0.229"
+serde_json = "=1.0.154"
+serde_with = "=3.25.0"
 serial_test = "=4.0.1"
 sysinfo = "=0.38.2"
 thiserror = "=2.0.17"
@@ -103,7 +103,7 @@ unwrap_used = "deny"
 # Bootstrap once with `cargo install cargo-run-bin --locked`, then invoke any
 # tool via `cargo bin <tool> <args>`.
 [workspace.metadata.bin]
-cargo-deny = { version = "0.20.0", locked = true }
+cargo-deny = { version = "0.22.0", locked = true }
 cargo-sort = { version = "2.0.2", locked = true }
 cargo-udeps = { version = "0.1.57", locked = true }
 cargo-llvm-cov = { version = "0.6.16", locked = true }

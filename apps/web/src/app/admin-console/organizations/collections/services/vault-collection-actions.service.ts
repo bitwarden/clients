@@ -18,7 +18,7 @@ import { getById } from "@bitwarden/common/platform/misc";
 import { CollectionId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { RoutedVaultFilterService, Vfo1TerminologyService } from "@bitwarden/vault";
+import { RoutedVaultFilterService } from "@bitwarden/vault";
 
 import { CollectionPermission } from "../../shared/components/access-selector";
 import {
@@ -44,7 +44,6 @@ export class VaultCollectionActionsService {
   private readonly organizationService = inject(OrganizationService);
   private readonly routedVaultFilterService = inject(RoutedVaultFilterService);
   private readonly vaultCollectionService = inject(VaultCollectionService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   private readonly userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -143,9 +142,10 @@ export class VaultCollectionActionsService {
         selectedCollection?.node.id === c.id
       ) {
         void this.router.navigate([], {
-          queryParams: this.vfo1TerminologyService.collectionQueryParams(
-            selectedCollection.parent?.node.id,
-          ),
+          queryParams: {
+            sharedFolderId: selectedCollection.parent?.node.id ?? null,
+            collectionId: null,
+          },
           queryParamsHandling: "merge",
           replaceUrl: true,
         });
@@ -160,11 +160,10 @@ export class VaultCollectionActionsService {
       this.showMissingPermissionsError();
       return;
     }
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const confirmed = await this.dialogService.openSimpleDialog({
       title: collection.name,
       content: {
-        key: vfo1Enabled ? "deleteSharedFolderConfirmation" : "deleteCollectionConfirmation",
+        key: "deleteSharedFolderConfirmation",
       },
       type: "warning",
     });
@@ -177,10 +176,7 @@ export class VaultCollectionActionsService {
       await this.collectionService.delete([collection.id] as CollectionId[], userId);
       this.toastService.showToast({
         variant: "success",
-        message: this.i18nService.t(
-          vfo1Enabled ? "deletedSharedFolderId" : "deletedCollectionId",
-          collection.name,
-        ),
+        message: this.i18nService.t("deletedSharedFolderId", collection.name),
       });
 
       // Clear the cipher cache to clear the deleted collection from the cipher state
@@ -190,9 +186,10 @@ export class VaultCollectionActionsService {
       const selectedCollection = await firstValueFrom(this.selectedCollection$);
       if (selectedCollection?.node.id === collection.id) {
         void this.router.navigate([], {
-          queryParams: this.vfo1TerminologyService.collectionQueryParams(
-            selectedCollection?.parent?.node.id,
-          ),
+          queryParams: {
+            sharedFolderId: selectedCollection?.parent?.node.id ?? null,
+            collectionId: null,
+          },
           queryParamsHandling: "merge",
           replaceUrl: true,
         });

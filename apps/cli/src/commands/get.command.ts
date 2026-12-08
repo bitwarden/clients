@@ -478,10 +478,7 @@ export class GetCommand extends DownloadCommand {
     if (decFolder == null) {
       return Response.notFound();
     }
-    const useSharedFoldersTerm = await this.configService.getFeatureFlag(
-      FeatureFlag.VFO1Foundation,
-    );
-    const res = new FolderResponse(decFolder, useSharedFoldersTerm);
+    const res = new FolderResponse(decFolder);
     return Response.success(res);
   }
 
@@ -517,10 +514,7 @@ export class GetCommand extends DownloadCommand {
     if (decCollection == null) {
       return Response.notFound();
     }
-    const useSharedFoldersTerm = await this.configService.getFeatureFlag(
-      FeatureFlag.VFO1Foundation,
-    );
-    const res = new CollectionResponse(decCollection, useSharedFoldersTerm);
+    const res = new CollectionResponse(decCollection);
     return Response.success(res);
   }
 
@@ -564,15 +558,7 @@ export class GetCommand extends DownloadCommand {
           : response.users.map(
               (g) => new SelectionReadOnly(g.id, g.readOnly, g.hidePasswords, g.manage),
             );
-      const useSharedFoldersTerm = await this.configService.getFeatureFlag(
-        FeatureFlag.VFO1Foundation,
-      );
-      const res = new OrganizationCollectionResponse(
-        decCollection,
-        groups,
-        users,
-        useSharedFoldersTerm,
-      );
+      const res = new OrganizationCollectionResponse(decCollection, groups, users);
       return Response.success(res);
     } catch (e) {
       return Response.error(e);
