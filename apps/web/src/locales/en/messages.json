@@ -21772,6 +21772,12 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra can sign out active sessions after rotation."
   },
+  "pamTargetSystemEndingSessionsDatabaseHint": {
+    "message": "The access connector can end the account's other database sessions after rotation."
+  },
+  "pamTargetSystemEndingSessionsHostHint": {
+    "message": "The access connector can sign the account out of the host and stop its processes after rotation."
+  },
   "pamTargetSystemSignsOutSessionsHint": {
     "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
   },

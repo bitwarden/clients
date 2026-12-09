@@ -101,7 +101,7 @@ import { RotationLoadingAnnouncerComponent } from "../rotation-loading-announcer
 import { RotationSdkService } from "../rotation-sdk.service";
 
 import { confirmDeactivateTargetSystem, confirmDeleteTargetSystem } from "./target-system-dialogs";
-import { targetSystemKindLabelKey } from "./target-system-label";
+import { endingSessionsHintKey, targetSystemKindLabelKey } from "./target-system-label";
 import { resolveTargetSystemStatus, targetSystemStatusBadge } from "./target-system-status";
 import { TargetSystemsService } from "./target-systems.service";
 
@@ -565,6 +565,10 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
    * opts in through the "supportsSessionTermination" checkbox instead.
    */
   protected readonly endsSessions = computed(() => this.sessionTerminationAlways());
+
+  protected readonly endingSessionsHintKey = computed(() =>
+    endingSessionsHintKey(this.selectedKind()),
+  );
 
   /** A custom script sealed as ending sessions, with the box unchecked on the edit page. */
   protected showSessionTerminationWithdrawn(): boolean {

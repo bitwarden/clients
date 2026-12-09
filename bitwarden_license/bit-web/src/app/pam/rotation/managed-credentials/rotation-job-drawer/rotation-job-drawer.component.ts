@@ -12,6 +12,7 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { endingSessionsHintKey } from "../../target-systems/target-system-label";
 import { EndingSessionsInfo, JobView } from "../rotation-job-row";
 
 export type RotationJobDrawerParams = {
@@ -45,6 +46,12 @@ export class RotationJobDrawerComponent {
 
   protected get endingSessions(): EndingSessionsInfo | null {
     return this.params.endingSessions ?? null;
+  }
+
+  /** Only stated when the target system ends sessions. */
+  protected get endingSessionsHintKey(): string | null {
+    const sessions = this.endingSessions;
+    return sessions?.supported ? endingSessionsHintKey(sessions.kind) : null;
   }
 
   static open(dialogService: DialogService, config: DialogConfig<RotationJobDrawerParams>) {
