@@ -53,6 +53,7 @@ function member(
 function organization(overrides: Partial<Organization> = {}): Organization {
   return Object.assign(Object.create(Organization.prototype) as Organization, {
     id: "org-id",
+    name: "Acme",
     userId: ADMIN_USER_ID,
     type: OrganizationUserType.Owner,
     isProviderUser: false,
@@ -135,7 +136,7 @@ describe("MembersBulkActionsBarComponent", () => {
     fixture.detectChanges();
   }
 
-  const available = () => component["available"]();
+  const available = () => component["available"]().map(({ action }) => action);
   const inline = () => component["inlineActions"]().map((a) => a.action);
   const menu = () => component["menuActions"]().map((a) => a.action);
   const run = async (action: string) => {
@@ -394,7 +395,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [failed],
         [{ id: failed.id, error: "Seat limit" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendTitle", succeeded: "inviteSentToast" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(selectionModel.count()).toBe(0);
@@ -414,7 +415,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [missing],
         [{ id: missing.id, error: "bulkFilteredMessage" }],
         "inviteDidNotSendTitle",
-        "invitesDidNotSendSummary(1,1)",
+        { failed: "inviteDidNotSendTitle", succeeded: "inviteSentToast" },
       );
     });
   });
@@ -491,7 +492,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersAccessNotRestoredTitle(2)",
-        "membersNotRestoredSummary(2,0)",
+        { failed: "membersNotRestoredCountSummary(2)", succeeded: undefined },
       );
     });
   });
@@ -611,7 +612,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [keyless],
         [noKey(keyless)],
         "memberNotConfirmedTitle",
-        "membersNotConfirmedSummary(1,1)",
+        { failed: "memberNotConfirmedTitle", succeeded: "memberConfirmedToast" },
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -635,7 +636,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         members.map(noKey),
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedTitle(2)", succeeded: undefined },
       );
     });
 
@@ -658,7 +659,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members,
         failed,
         "membersNotConfirmedTitle(2)",
-        "membersNotConfirmedSummary(2,0)",
+        { failed: "membersNotConfirmedTitle(2)", succeeded: undefined },
       );
     });
 
@@ -676,6 +677,143 @@ describe("MembersBulkActionsBarComponent", () => {
         expect.anything(),
         members.slice(0, MaxCheckedCount),
       );
+    });
+  });
+
+  describe.each([
+    {
+      action: "revoke",
+      method: "bulkRevoke",
+      status: OrganizationUserStatusType.Confirmed,
+      claimed: false,
+      toast: "membersRevokedToast(2)",
+      singularToast: "memberRevokedToast",
+      failureTitle: "memberNotRevokedTitle",
+      failureSummary: { failed: "memberNotRevokedTitle", succeeded: "memberRevokedToast" },
+    },
+    {
+      action: "remove",
+      method: "bulkRemove",
+      status: OrganizationUserStatusType.Confirmed,
+      claimed: false,
+      toast: "membersRemovedFromOrgToast(2)",
+      singularToast: "memberRemovedFromOrgToast",
+      failureTitle: "memberNotRemovedTitle",
+      failureSummary: { failed: "memberNotRemovedTitle", succeeded: "memberRemovedFromOrgToast" },
+    },
+    {
+      action: "delete",
+      method: "bulkDelete",
+      status: OrganizationUserStatusType.Confirmed,
+      claimed: true,
+      toast: "memberAccountsDeletedToast(2)",
+      singularToast: "memberAccountDeletedToast",
+      failureTitle: "memberNotDeletedTitle",
+      failureSummary: { failed: "memberNotDeletedTitle", succeeded: "memberAccountDeletedToast" },
+    },
+  ] as const)("$action", (c) => {
+    const target = () => member(c.status, { claimed: c.claimed });
+
+    it("confirms, sends, toasts, clears the selection and reloads", async () => {
+      const members = [target(), target()];
+      await setup(members);
+      selectionModel.select(...members);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
+      memberActionsService[c.method].mockReturnValue(of(result(members.map((m) => m.id))));
+
+      await run(c.action);
+
+      expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith({
+        action: c.action,
+        members,
+        selfExcluded: false,
+        organizationName: "Acme",
+      });
+      expect(memberActionsService[c.method]).toHaveBeenCalledWith(expect.anything(), members);
+      expect(toastService.showToast).toHaveBeenCalledWith({ variant: "success", message: c.toast });
+      expect(selectionModel.count()).toBe(0);
+      expect(completed).toHaveBeenCalled();
+    });
+
+    it("sends nothing and keeps the selection when the admin cancels", async () => {
+      const members = [target(), target()];
+      await setup(members);
+      selectionModel.select(...members);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(false);
+
+      await run(c.action);
+
+      expect(memberActionsService[c.method]).not.toHaveBeenCalled();
+      expect(selectionModel.count()).toBe(2);
+      expect(completed).not.toHaveBeenCalled();
+    });
+
+    it("leaves the admin out of the dialog's count and the request", async () => {
+      const self = member(c.status, { userId: ADMIN_USER_ID, claimed: c.claimed });
+      const other = target();
+      await setup([self, other]);
+      selectionModel.select(self, other);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
+      memberActionsService[c.method].mockReturnValue(of(result([other.id])));
+
+      await run(c.action);
+
+      expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({ members: [other], selfExcluded: true }),
+      );
+      expect(memberActionsService[c.method]).toHaveBeenCalledWith(expect.anything(), [other]);
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: c.singularToast,
+      });
+    });
+
+    it("opens the failure dialog with the server's reasons, and no toast", async () => {
+      const done = target();
+      const failed = target();
+      await setup([done, failed]);
+      selectionModel.select(done, failed);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
+      memberActionsService[c.method].mockReturnValue(
+        of(result([done.id], [{ id: failed.id, error: "Server reason" }])),
+      );
+
+      await run(c.action);
+
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledWith(
+        [failed],
+        [{ id: failed.id, error: "Server reason" }],
+        c.failureTitle,
+        c.failureSummary,
+      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
+      expect(selectionModel.count()).toBe(0);
+    });
+
+    it("acts on the first 500 in table order, unselecting the rest only once confirmed", async () => {
+      const members = Array.from({ length: MaxCheckedCount + 2 }, target);
+      await setup(members);
+      selectionModel.select(...[...members].reverse());
+      let selectedWhileConfirming = 0;
+      let selectedWhileSending = 0;
+      memberDialogManager.openMemberActionConfirm.mockImplementation(async () => {
+        selectedWhileConfirming = selectionModel.count();
+        return true;
+      });
+      memberActionsService[c.method].mockImplementation((_org, sent) => {
+        selectedWhileSending = selectionModel.count();
+        return of(result(sent.map((m) => m.id)));
+      });
+
+      await run(c.action);
+
+      const first500 = members.slice(0, MaxCheckedCount);
+      expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({ members: first500, selfExcluded: false }),
+      );
+      expect(memberActionsService[c.method]).toHaveBeenCalledWith(expect.anything(), first500);
+      expect(selectedWhileConfirming).toBe(MaxCheckedCount + 2);
+      expect(selectedWhileSending).toBe(MaxCheckedCount);
     });
   });
 });
