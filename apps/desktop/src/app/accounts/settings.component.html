@@ -39,7 +39,7 @@
     <!-- Outside the settings <form> on purpose: the results panel overlays the page content. -->
     <app-settings-search
       class="tw-w-44 md:tw-w-80"
-      [entries]="searchEntries"
+      [entries]="searchEntries()"
       [isVisible]="isSearchVisible"
       (selected)="onSearchSelected($event)"
     />
@@ -64,12 +64,26 @@
       [attr.aria-label]="'settings' | i18n"
       class="tw-flex tw-flex-none tw-flex-col tw-gap-6 md:tw-w-56"
     >
-      <div class="tw-flex tw-flex-col tw-gap-1" role="group" aria-labelledby="settings-nav-account">
-        <div
-          id="settings-nav-account"
-          class="tw-px-3 tw-pb-1 tw-text-xs tw-font-semibold tw-text-fg-body-subtle"
-        >
-          {{ "settingsNavAccount" | i18n }}
+      <div
+        class="tw-flex tw-flex-col tw-gap-1"
+        role="group"
+        aria-labelledby="settings-nav-account settings-nav-account-email"
+      >
+        <div>
+          <div
+            id="settings-nav-account"
+            class="tw-px-3 tw-text-xs tw-font-semibold tw-text-fg-body-subtle"
+          >
+            {{ "settingsNavAccount" | i18n }}
+          </div>
+          <div
+            id="settings-nav-account-email"
+            class="tw-truncate tw-px-3 tw-pb-1 tw-text-xs tw-text-fg-body-subtle"
+            [title]="currentUserEmail()"
+            data-testid="settings-nav-account-email"
+          >
+            {{ currentUserEmail() }}
+          </div>
         </div>
         @for (p of accountPages; track p.id) {
           <ng-container *ngTemplateOutlet="navItem; context: { p: p }" />
@@ -104,7 +118,7 @@
             <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
               {{ "settingsScopeSecurityDesc" | i18n }}
             </p>
-            @if (pinEnabled() || form.value.pin || supportsBiometric()) {
+            @if (pinEnabled() || formValue().pin || supportsBiometric()) {
               <div role="group" class="tw-mb-8" aria-labelledby="settings-unlock-methods-header">
                 <ng-container
                   *ngTemplateOutlet="
@@ -116,7 +130,7 @@
                   "
                 />
                 <bit-card-segmented>
-                  @if (pinEnabled() || form.value.pin) {
+                  @if (pinEnabled() || formValue().pin) {
                     <div id="settings-row-unlockWithPin" class="tw-p-4">
                       <bit-form-control disableMargin>
                         <bit-switch formControlName="pin" data-testid="settings-pin-checkbox" />
@@ -137,9 +151,9 @@
                     </div>
 
                     @if (
-                      form.value.biometric &&
+                      formValue().biometric &&
                       (isWindows || isLinux) &&
-                      (userHasMasterPassword() || (form.value.pin && userHasPinSet()))
+                      (userHasMasterPassword() || (formValue().pin && userHasPinSet()))
                     ) {
                       <div
                         id="settings-row-requireMasterPasswordOnAppRestart"
@@ -160,7 +174,7 @@
                           }}</bit-hint>
                         </bit-form-control>
 
-                        @if (!form.value.requireMasterPasswordOnAppRestart) {
+                        @if (!formValue().requireMasterPasswordOnAppRestart) {
                           <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
                             {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
                           </bit-callout>
@@ -168,7 +182,7 @@
                       </div>
                     }
 
-                    @if (form.value.biometric && isMac) {
+                    @if (formValue().biometric && isMac) {
                       <div
                         id="settings-row-autoPromptBiometrics"
                         class="tw-p-4"
@@ -296,7 +310,7 @@
                       <ng-container
                         *ngTemplateOutlet="
                           switchState;
-                          context: { on: form.value.minimizeOnCopyToClipboard }
+                          context: { on: formValue().minimizeOnCopyToClipboard }
                         "
                       />
                     </span>
@@ -391,7 +405,7 @@
                     <span class="tw-flex tw-items-center tw-gap-2">
                       <bit-switch formControlName="enableFavicons" (change)="saveFavicons()" />
                       <ng-container
-                        *ngTemplateOutlet="switchState; context: { on: form.value.enableFavicons }"
+                        *ngTemplateOutlet="switchState; context: { on: formValue().enableFavicons }"
                       />
                     </span>
                     <bit-label>{{ "showIconsChangePasswordUrls" | i18n }}</bit-label>
@@ -408,7 +422,7 @@
                       <ng-container
                         *ngTemplateOutlet="
                           switchState;
-                          context: { on: form.value.showQuickCopyActions }
+                          context: { on: formValue().showQuickCopyActions }
                         "
                       />
                     </span>
@@ -434,7 +448,10 @@
                         (change)="saveRunInBackground()"
                       />
                       <ng-container
-                        *ngTemplateOutlet="switchState; context: { on: form.value.runInBackground }"
+                        *ngTemplateOutlet="
+                          switchState;
+                          context: { on: formValue().runInBackground }
+                        "
                       />
                     </span>
                     <bit-label>{{ "runInBackground" | i18n }}</bit-label>
@@ -447,7 +464,7 @@
                       <span class="tw-flex tw-items-center tw-gap-2">
                         <bit-switch formControlName="openAtLogin" (change)="saveOpenAtLogin()" />
                         <ng-container
-                          *ngTemplateOutlet="switchState; context: { on: form.value.openAtLogin }"
+                          *ngTemplateOutlet="switchState; context: { on: formValue().openAtLogin }"
                         />
                       </span>
                       <bit-label>{{ "openAtLogin" | i18n }}</bit-label>
@@ -483,7 +500,7 @@
                     <span class="tw-flex tw-items-center tw-gap-2">
                       <bit-switch formControlName="enableSshAgent" (change)="saveSshAgent()" />
                       <ng-container
-                        *ngTemplateOutlet="switchState; context: { on: form.value.enableSshAgent }"
+                        *ngTemplateOutlet="switchState; context: { on: formValue().enableSshAgent }"
                       />
                     </span>
                     <bit-label>{{ "enableSshAgent" | i18n }}</bit-label>
@@ -491,7 +508,7 @@
                   </bit-form-control>
                 </div>
 
-                @if (form.value.enableSshAgent) {
+                @if (formValue().enableSshAgent) {
                   <div id="settings-row-sshAgentPromptBehavior" class="tw-p-4">
                     <div
                       class="tw-flex tw-items-start tw-justify-between tw-gap-4"
@@ -553,7 +570,7 @@
                         <ng-container
                           *ngTemplateOutlet="
                             switchState;
-                            context: { on: form.value.enableDuckDuckGoBrowserIntegration }
+                            context: { on: formValue().enableDuckDuckGoBrowserIntegration }
                           "
                         />
                       </span>
@@ -651,18 +668,18 @@
                           <ng-container
                             *ngTemplateOutlet="
                               switchState;
-                              context: { on: form.value.enableAutotype }
+                              context: { on: formValue().enableAutotype }
                             "
                           />
                         </span>
                         <bit-label>
                           <span class="tw-flex tw-items-center tw-gap-2">
                             {{ "enableAutotypeShortcutPreviewVfo1" | i18n }}
-                            <code>{{ form.value.autotypeShortcut }}</code>
+                            <code>{{ formValue().autotypeShortcut }}</code>
                             <app-premium-badge />
                           </span>
                         </bit-label>
-                        @if (form.value.enableAutotype) {
+                        @if (formValue().enableAutotype) {
                           <bit-hint>
                             <b>{{ "important" | i18n }}</b>
                             {{ "enableAutotypeShortcutDescription" | i18n }}
@@ -692,18 +709,18 @@
                           <ng-container
                             *ngTemplateOutlet="
                               switchState;
-                              context: { on: form.value.enableAutotypeGa }
+                              context: { on: formValue().enableAutotypeGa }
                             "
                           />
                         </span>
                         <bit-label>
                           <span class="tw-flex tw-items-center tw-gap-2">
                             {{ "enableAutotypeGaShortcut" | i18n }}
-                            <code>{{ form.value.autotypeGaShortcut }}</code>
+                            <code>{{ formValue().autotypeGaShortcut }}</code>
                             <app-premium-badge />
                           </span>
                         </bit-label>
-                        @if (form.value.enableAutotypeGa) {
+                        @if (formValue().enableAutotypeGa) {
                           <bit-hint>
                             <b>{{ "important" | i18n }}</b>
                             {{ "enableAutotypeShortcutDescription" | i18n }}
@@ -756,7 +773,7 @@
                         <ng-container
                           *ngTemplateOutlet="
                             switchState;
-                            context: { on: form.value.allowScreenshots }
+                            context: { on: formValue().allowScreenshots }
                           "
                         />
                       </span>
@@ -788,7 +805,7 @@
                       <ng-container
                         *ngTemplateOutlet="
                           switchState;
-                          context: { on: form.value.enableHardwareAcceleration }
+                          context: { on: formValue().enableHardwareAcceleration }
                         "
                       />
                     </span>

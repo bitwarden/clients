@@ -18,7 +18,7 @@ const HIGHLIGHT_CLASSES = [
   "first:tw-rounded-t-xl",
   "last:tw-rounded-b-xl",
 ];
-/** Fades the highlight out; reduced-motion users get a static highlight that simply clears. */
+/** Fades the highlight in and out; reduced-motion users get a static highlight that simply clears. */
 const FADE_CLASSES = [
   "tw-transition-colors",
   "tw-duration-700",
@@ -91,10 +91,22 @@ export function revealSettingsRow(rowId: string, focusVisible = false): boolean 
   }
 
   // The row is a plain container: never show the browser's default outline on it.
-  if (!row.hasAttribute("tabindex")) {
+  // Undone on blur, so later clicks on the row do not focus it.
+  const addTabindex = !row.hasAttribute("tabindex");
+  if (addTabindex) {
     row.setAttribute("tabindex", "-1");
   }
   row.classList.add("tw-outline-none");
+  row.addEventListener(
+    "blur",
+    () => {
+      if (addTabindex) {
+        row.removeAttribute("tabindex");
+      }
+      row.classList.remove("tw-outline-none");
+    },
+    { once: true },
+  );
   const rowFocusOptions: RevealFocusOptions = { preventScroll: true, focusVisible: false };
   row.focus(rowFocusOptions);
   return true;

@@ -2947,7 +2947,7 @@
     "message": "These settings apply to your account on this device only."
   },
   "settingsScopeDeviceDesc": {
-    "message": "These settings apply to all Bitwarden accounts you use on desktop app."
+    "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },
   "performanceHeader": {
     "message": "Performance",
