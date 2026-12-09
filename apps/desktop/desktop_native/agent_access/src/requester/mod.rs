@@ -6,10 +6,9 @@ mod macos;
 
 mod known_agents;
 
-pub use known_agents::KnownAgent;
-
 use std::{fs, path::Path};
 
+pub use known_agents::KnownAgent;
 #[cfg(not(target_os = "macos"))]
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
@@ -238,7 +237,7 @@ impl ProcessTable for OsTable {
     #[cfg(not(target_os = "macos"))]
     fn process(&self, pid: u32) -> Option<ProcessEntry> {
         let pid = Pid::from_u32(pid);
-        let mut system = System::new();
+        let mut system = System::new().ok()?;
         system.refresh_processes_specifics(
             ProcessesToUpdate::Some(&[pid]),
             true,
@@ -530,6 +529,7 @@ mod tests {
         agent.map(|a| (a.id, a.name))
     }
 
+    #[cfg(target_os = "macos")]
     fn agent_is(id: &str, name: &str) -> Option<(String, String)> {
         Some((id.to_string(), name.to_string()))
     }
