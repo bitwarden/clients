@@ -9,6 +9,7 @@ import {
   AccountRecoveryMember,
   AccountRecoveryOrganization,
   logInAfterAccountRecovery,
+  logInAsOwner,
   openItemUsername,
   recoverOrganizationMemberAccount,
   seedAccountRecoveryMember,
@@ -43,7 +44,7 @@ async function recoverAndLogInAsMember(
   const recoveredMasterPassword = randomUUID();
   const changedMasterPassword = randomUUID();
 
-  await logInToWebVault(page, organization.owner);
+  await logInAsOwner(page, organization.owner);
   await recoverOrganizationMemberAccount(
     page,
     organization.organizationId,
@@ -91,12 +92,9 @@ test("an Owner recovers the account of a member who upgraded to user encryption 
   test.setTimeout(TIMEOUT_MS);
 
   // Given a member enrolled in account recovery, upgraded to user encryption V2. The account
-  // recovery key holds the V1 user key, and the membership has a V2 upgrade token. The server must
-  // have the force-upgrade-v2-encryption flag off: with it on, the Owner's unlock upgrades the
-  // account recovery key and removes the V2 upgrade token.
+  // recovery key holds the V1 user key, and the membership has a V2 upgrade token.
   const { organization, member } = await seed(play);
   const upgradingPage = await newPage();
-  await logInToWebVault(upgradingPage, member.account);
   await upgradeToUserEncryptionV2(upgradingPage, member);
   await upgradingPage.close();
 

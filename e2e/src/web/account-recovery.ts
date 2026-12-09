@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { expect, Page, request } from "@playwright/test";
 
 import { Account } from "../credentials";
-import { enableFlags, FeatureFlag } from "../feature-flags";
-import { LoginPage } from "../login";
+import { disableFlags, enableFlags, FeatureFlag } from "../feature-flags";
+import { LoginPage, logInToWebVault } from "../login";
 import { Play } from "../seeder/play";
 import {
   OrganizationUserScene,
@@ -33,6 +33,9 @@ const LOGIN_USERNAME = "login-username";
 /** Where the web vault sends a member whose master password an administrator set. */
 const CHANGE_PASSWORD_URL = /#\/change-password/;
 const CHANGE_PASSWORD_TIMEOUT_MS = 60_000;
+const UPDATE_TEMP_PASSWORD_PATH = "/accounts/update-temp-password";
+/** The SignalR hub the web vault receives push notifications from, e.g. `ws://localhost:61840/hub`. */
+const NOTIFICATIONS_HUB = /\/hub(\?|$)/;
 
 /**
  * The web vault raises a lower PBKDF2 iteration count on login, which changes the master password
@@ -49,7 +52,6 @@ type PolicyType = (typeof PolicyType)[keyof typeof PolicyType];
 
 /** The part of the SDK's `PasswordManagerClient` that a V2 upgrade calls. */
 type RotatingSdkClient = {
-  platform(): { load_flags(flags: Map<string, boolean>): Promise<void> };
   user_crypto_management(): { rotate_user_keys(request: unknown): Promise<void> };
 };
 
@@ -187,9 +189,26 @@ async function enablePolicy(
   }
 }
 
+/** Opens the login page, once the web vault has attached its automation driver. */
+async function openLoginPage(page: Page) {
+  await page.goto("/");
+  await expect(page.getByTestId(LOGIN_EMAIL_INPUT)).toBeVisible();
+}
+
 /**
- * Upgrades the logged-in member to user encryption V2 with a key rotation that creates a V2 upgrade
- * token. The account recovery key keeps the V1 user key, until an Owner or Admin upgrades it.
+ * Logs the Owner in with the V2 upgrade off. With it on, the Owner's unlock upgrades the members'
+ * account recovery keys, which removes their V2 upgrade tokens.
+ */
+export async function logInAsOwner(page: Page, owner: Account) {
+  await openLoginPage(page);
+  await disableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
+  await logInToWebVault(page, owner);
+}
+
+/**
+ * Logs the member in and upgrades the member to user encryption V2 with a key rotation that creates
+ * a V2 upgrade token. The account recovery key keeps the V1 user key, until an Owner or Admin
+ * upgrades it.
  *
  * The web vault cannot do this: its key rotation dialog re-encapsulates the account recovery key
  * and creates no V2 upgrade token, and the automatic V2 upgrade skips members enrolled in account
@@ -197,12 +216,16 @@ async function enablePolicy(
  * background V2 upgrade would. The server signs the member out afterwards.
  */
 export async function upgradeToUserEncryptionV2(page: Page, member: AccountRecoveryMember) {
+  // The SDK reads the flag when the member's client starts, at login.
+  await openLoginPage(page);
+  await enableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
+  await logInToWebVault(page, member.account);
+
   // `automationDriver` cannot pass the callback, which must run in the page.
   await page.evaluate(
     async ([userId, password]) => {
       const sdk = (window as unknown as SdkAutomationWindow).bitwardenAutomationDriver.get("sdk");
       await sdk.forUser(userId, async (client) => {
-        await client.platform().load_flags(new Map([["force-upgrade-v2-encryption", true]]));
         await client.user_crypto_management().rotate_user_keys({
           key_rotation_method: { Password: { password } },
           trusted_emergency_access_public_keys: [],
@@ -242,6 +265,9 @@ export async function recoverOrganizationMemberAccount(
  * member to change it, before it opens the vault.
  */
 export async function logInAfterAccountRecovery(page: Page, account: Account) {
+  // The recovery pushes a logout to the member's sessions. The server can deliver it seconds later,
+  // to the session this login opens, which logs the member out mid-test.
+  await page.routeWebSocket(NOTIFICATIONS_HUB, (webSocket) => webSocket.close());
   await skipOnboardingDialogs(page);
   await page.goto("/");
   await new LoginPage(page).logIn(account);
@@ -259,8 +285,15 @@ export async function updateMasterPasswordAfterAccountRecovery(
   await page.locator(NEW_PASSWORD_CONFIRM_INPUT).fill(newMasterPassword);
   // The breach check calls an external service.
   await page.locator(CHECK_FOR_BREACHES_CHECKBOX).uncheck();
+  const updated = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PUT" &&
+      new URL(response.url()).pathname.endsWith(UPDATE_TEMP_PASSWORD_PATH),
+    { timeout: CHANGE_PASSWORD_TIMEOUT_MS },
+  );
   // The submit button has neither a test id nor an id; Enter submits the form.
   await page.locator(NEW_PASSWORD_CONFIRM_INPUT).press("Enter");
+  expect((await updated).ok()).toBe(true);
 
   // A changed master password logs the member out.
   await expect(page.getByTestId(LOGIN_EMAIL_INPUT)).toBeVisible({
