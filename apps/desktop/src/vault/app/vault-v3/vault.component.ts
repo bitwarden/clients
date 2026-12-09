@@ -13,6 +13,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  Type,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -135,6 +136,11 @@ import { AssignCollectionsDesktopComponent } from "../vault/assign-collections";
 
 import { AssignCollectionsDesktopDialogAdapter } from "./bulk-action-dialogs/assign-collections-desktop-dialog.adapter";
 import { BulkDeleteDialogDesktopAdapter } from "./bulk-action-dialogs/bulk-delete-dialog-desktop.adapter";
+import { gatedBannerCollection } from "./gated-banner-target";
+import {
+  VAULT_GATED_COLLECTION_BANNER,
+  VaultGatedCollectionBanner,
+} from "./vault-gated-collection-banner.token";
 import { VaultItemEvent } from "./vault-items/vault-item-event";
 import { vaultListCiphers$ } from "./vault-list-ciphers";
 import { VaultListTableComponent } from "./vault-list-table/vault-list-table.component";
@@ -389,6 +395,14 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     return defaultUserCollectionId(scope.organizationId, this.vaultNav());
   });
 
+  /** The shared folder in view, handed to the gated banner; unset on every other page. */
+  protected gatedBannerCollection: CollectionView | undefined;
+
+  protected readonly gatedCollectionBanner: Type<VaultGatedCollectionBanner> | null = inject(
+    VAULT_GATED_COLLECTION_BANNER,
+    { optional: true },
+  );
+
   protected get collectionMenu(): CollectionMenuTarget | undefined {
     return collectionMenuTargetForScope(
       this.vaultScope(),
@@ -604,6 +618,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
         this.scopedCollections = allCollections.filter((collection) =>
           collectionInScope(collection, scope),
         );
+        this.gatedBannerCollection = gatedBannerCollection(scope, allCollections);
         this.emptySharedFolderName = sharedFolderNameForScope(scope, this.scopedCollections);
         this.scopedOrganizations = allOrganizations.filter((organization) =>
           organizationInScope(organization, scope),
