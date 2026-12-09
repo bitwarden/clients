@@ -24,12 +24,10 @@
     ></bit-search>
     <bit-filter-menu
       key="collections"
-      [placeholderText]="'collections' | vfo1I18n: 'sharedFolders'"
+      [placeholderText]="'sharedFolders' | i18n"
       multiple
       [disabled]="hasNoCollections()"
-      [disabledTooltip]="
-        'addCollectionsToUseThisFilter' | vfo1I18n: 'addSharedFoldersToUseThisFilter'
-      "
+      [disabledTooltip]="'addSharedFoldersToUseThisFilter' | i18n"
       [options]="collectionFilterOptions()"
     ></bit-filter-menu>
     <button
@@ -61,12 +59,12 @@
   </bit-column>
 
   <bit-column sortable [sortFn]="sortByCollections" width="minmax(240px, 2fr)">
-    <bit-header-cell>{{ "collections" | vfo1I18n: "sharedFolders" }}</bit-header-cell>
+    <bit-header-cell>{{ "sharedFolders" | i18n }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.collectionChips; let row">
       <bit-chip-group
         class="tw-block tw-w-full tw-min-w-0"
         [chips]="row.collectionChips"
-        [accessibleName]="'collections' | vfo1I18n: 'sharedFolders'"
+        [accessibleName]="'sharedFolders' | i18n"
         (chipSelect)="goToCollection($event)"
       ></bit-chip-group>
     </bit-cell>
