@@ -1401,6 +1401,9 @@ describe("CipherViewBannerComponent", () => {
 
       await component["endLease"]();
 
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "danger" }),
+      );
       expect(leasesApi.endLease).toHaveBeenCalledWith("lease-7", { reason: undefined });
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "success",

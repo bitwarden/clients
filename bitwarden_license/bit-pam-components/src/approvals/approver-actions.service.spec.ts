@@ -129,10 +129,10 @@ describe("ApproverActionsService", () => {
       await service.revoke(run, busy);
 
       expect(dialogService.openSimpleDialog).toHaveBeenCalledWith({
-        title: { key: "pamInboxRevoke" },
+        title: { key: "pamApprovalsRevokeAccess" },
         content: { key: "pamInboxRevokeConfirm" },
-        acceptButtonText: { key: "pamInboxRevoke" },
-        type: "warning",
+        acceptButtonText: { key: "pamApprovalsRevokeAccess" },
+        type: "danger",
       });
       expect(run).toHaveBeenCalled();
       expect(busy.mock.calls).toEqual([[true], [false]]);

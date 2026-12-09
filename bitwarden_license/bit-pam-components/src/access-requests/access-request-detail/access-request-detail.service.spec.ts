@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Subject, firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, ReplaySubject, Subject, firstValueFrom, of } from "rxjs";
 
 import {
   AccessEventService,
@@ -25,6 +25,7 @@ import {
   ResolvedNames,
   emptyResolvedNames,
 } from "../..";
+import { MyAccessRequestsService } from "../../services/my-access-requests.service";
 
 import { AccessRequestDetailService } from "./access-request-detail.service";
 
@@ -61,8 +62,10 @@ describe("AccessRequestDetailService", () => {
   let leasingErrors: MockProxy<LeasingErrorService>;
   let accessRefresh: MockProxy<AccessRefreshService>;
   let push$: Subject<void>;
+  let inboxPush$: Subject<void>;
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let activeUserId: string;
+  let myRequests$: Subject<readonly AccessRequestView[]> | null;
   let inboxRows$: BehaviorSubject<ApprovalRow[]>;
   let managedIds$: BehaviorSubject<Set<string>>;
   let inbox: {
@@ -83,13 +86,22 @@ describe("AccessRequestDetailService", () => {
         { provide: AccessNameResolverService, useValue: nameResolver },
         { provide: LeasingErrorService, useValue: leasingErrors },
         { provide: AccessRefreshService, useValue: accessRefresh },
-        { provide: AccessEventService, useValue: { accessChanged$: () => push$.asObservable() } },
+        {
+          provide: AccessEventService,
+          useValue: {
+            accessChanged$: () => push$.asObservable(),
+            approverInboxChanged$: () => inboxPush$.asObservable(),
+          },
+        },
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         {
           provide: AccountService,
           useValue: { activeAccount$: of({ id: activeUserId }) },
         },
         { provide: ApproverInboxService, useValue: inbox },
+        ...(myRequests$ == null
+          ? []
+          : [{ provide: MyAccessRequestsService, useValue: { requests$: myRequests$ } }]),
       ],
     });
     service = TestBed.inject(AccessRequestDetailService);
@@ -103,8 +115,10 @@ describe("AccessRequestDetailService", () => {
     leasingErrors = mock<LeasingErrorService>();
     accessRefresh = mock<AccessRefreshService>();
     push$ = new Subject<void>();
+    inboxPush$ = new Subject<void>();
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: "req-1" }));
     activeUserId = "user-1";
+    myRequests$ = null;
     inboxRows$ = new BehaviorSubject<ApprovalRow[]>([]);
     managedIds$ = new BehaviorSubject<Set<string>>(new Set());
     inbox = {
@@ -181,6 +195,69 @@ describe("AccessRequestDetailService", () => {
 
       expect(await firstValueFrom(service.loadError$)).toBeTruthy();
       expect(await firstValueFrom(service.notFound$)).toBe(false);
+    });
+
+    describe("when the read fails but the own-requests list holds the row", () => {
+      it("renders the request from the list instead of a load error", async () => {
+        const list$ = new ReplaySubject<readonly AccessRequestView[]>(1);
+        list$.next([request({ id: "other" }), request()]);
+        myRequests$ = list$;
+        requestsApi.getAccessRequest.mockRejectedValue(new Error("offline"));
+
+        await setup();
+
+        expect((await firstValueFrom(service.request$))?.id).toBe(REQUEST_ID);
+        expect(await firstValueFrom(service.loadError$)).toBeNull();
+        expect(await firstValueFrom(service.loading$)).toBe(false);
+      });
+
+      it("still renders it when name resolution fails too", async () => {
+        const list$ = new ReplaySubject<readonly AccessRequestView[]>(1);
+        list$.next([request()]);
+        myRequests$ = list$;
+        requestsApi.getAccessRequest.mockRejectedValue(new Error("offline"));
+        nameResolver.resolveNames.mockRejectedValue(new Error("offline"));
+
+        await setup();
+
+        expect((await firstValueFrom(service.request$))?.id).toBe(REQUEST_ID);
+        expect(await firstValueFrom(service.loadError$)).toBeNull();
+      });
+
+      it("records the load error when the list lacks the request", async () => {
+        const list$ = new ReplaySubject<readonly AccessRequestView[]>(1);
+        list$.next([request({ id: "other" })]);
+        myRequests$ = list$;
+        requestsApi.getAccessRequest.mockRejectedValue(new Error("offline"));
+
+        await setup();
+
+        expect(await firstValueFrom(service.request$)).toBeNull();
+        expect(await firstValueFrom(service.loadError$)).toBeTruthy();
+      });
+
+      it("records the load error rather than waiting when no list has loaded", async () => {
+        myRequests$ = new Subject<readonly AccessRequestView[]>();
+        requestsApi.getAccessRequest.mockRejectedValue(new Error("offline"));
+
+        await setup();
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        expect(await firstValueFrom(service.loadError$)).toBeTruthy();
+      });
+
+      it("does not mask a 404", async () => {
+        const list$ = new ReplaySubject<readonly AccessRequestView[]>(1);
+        list$.next([request()]);
+        myRequests$ = list$;
+        leasingErrors.isLeasingError.mockReturnValue(true);
+        requestsApi.getAccessRequest.mockRejectedValue(leasingError("[404] not found"));
+
+        await setup();
+
+        expect(await firstValueFrom(service.notFound$)).toBe(true);
+        expect(await firstValueFrom(service.request$)).toBeNull();
+      });
     });
 
     it("drops the previous request when the next id fails to load (PAM-182)", async () => {
@@ -327,6 +404,17 @@ describe("AccessRequestDetailService", () => {
       await settle();
 
       expect(requestsApi.getAccessRequest).toHaveBeenCalledWith("req-1");
+    });
+
+    it("re-fetches when the approver inbox changes, so a decision made elsewhere shows", async () => {
+      await setup();
+      expect((await firstValueFrom(service.request$))?.status).toBe("pending");
+
+      requestsApi.getAccessRequest.mockResolvedValue(request({ status: "approved" }));
+      inboxPush$.next();
+      await settle();
+
+      expect((await firstValueFrom(service.request$))?.status).toBe("approved");
     });
 
     it("surfaces an approver's decision without the page reloading", async () => {

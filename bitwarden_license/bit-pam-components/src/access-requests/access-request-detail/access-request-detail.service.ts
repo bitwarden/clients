@@ -8,10 +8,15 @@ import {
   concatMap,
   distinctUntilChanged,
   filter,
+  firstValueFrom,
   from,
   map,
+  merge,
+  of,
   startWith,
   switchMap,
+  take,
+  timeout,
 } from "rxjs";
 
 import {
@@ -39,6 +44,10 @@ import {
   ResolvedNames,
   emptyResolvedNames,
 } from "../..";
+import { MyAccessRequestsService } from "../../services/my-access-requests.service";
+
+/** How long a failed read waits for the own-requests list before giving up on a cached row. */
+const CACHED_LIST_WAIT_MS = 500;
 
 /** Who is looking at the request, since the requester and approvers open the same link. */
 export type AccessRequestViewer = "requester" | "approver";
@@ -59,6 +68,7 @@ export class AccessRequestDetailService {
   private readonly accountService = inject(AccountService);
   private readonly inbox = inject(ApproverInboxService);
   private readonly route = inject(ActivatedRoute);
+  private readonly myRequests = inject(MyAccessRequestsService, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly _request$ = new BehaviorSubject<AccessRequestView | null>(null);
@@ -131,7 +141,13 @@ export class AccessRequestDetailService {
       filter((id): id is string => id != null),
       distinctUntilChanged(),
     );
-    combineLatest([id$, this.accessEvents.accessChanged$().pipe(startWith(undefined))])
+    // The inbox push is what tells an approver that someone else decided this request, so it
+    // refreshes the body as well as the actions.
+    const changed$ = merge(
+      this.accessEvents.accessChanged$(),
+      this.accessEvents.approverInboxChanged$(),
+    ).pipe(startWith(undefined));
+    combineLatest([id$, changed$])
       .pipe(
         switchMap(([id]) => this.fetch(id as unknown as AccessRequestId)),
         takeUntilDestroyed(this.destroyRef),
@@ -274,7 +290,7 @@ export class AccessRequestDetailService {
       if (this.isRequestNotFoundError(e)) {
         this._request$.next(null);
         this._notFound$.next(true);
-      } else {
+      } else if (!(await this.showCached(id, superseded))) {
         this._loadError$.next(e);
       }
     } finally {
@@ -282,6 +298,43 @@ export class AccessRequestDetailService {
         this._loading$.next(false);
       }
     }
+  }
+
+  /**
+   * Falls back to the row the caller's own list already holds, so a request that is visible there
+   * still opens when the read can't reach the server. Returns whether it rendered one. Only the
+   * replayed list is consulted, so a cold start with no list gives up rather than waiting on a read
+   * that can't land.
+   */
+  private async showCached(id: AccessRequestId, superseded: () => boolean): Promise<boolean> {
+    if (this.myRequests == null) {
+      return false;
+    }
+    const requests = await firstValueFrom(
+      this.myRequests.requests$.pipe(
+        take(1),
+        timeout({ first: CACHED_LIST_WAIT_MS, with: () => of([]) }),
+      ),
+    );
+    const cached = requests.find((r) => uuidAsString(r.id) === (id as unknown as string));
+    if (cached == null || superseded()) {
+      return false;
+    }
+    this._request$.next(cached);
+    try {
+      const names = await this.nameResolver.resolveNames([
+        {
+          cipherId: uuidAsString(cached.cipherId),
+          collectionId: uuidAsString(cached.collectionId),
+        },
+      ]);
+      if (!superseded()) {
+        this._names$.next(names);
+      }
+    } catch {
+      // The names fall back to their placeholders; the request itself is what the dialog needs.
+    }
+    return true;
   }
 
   /**

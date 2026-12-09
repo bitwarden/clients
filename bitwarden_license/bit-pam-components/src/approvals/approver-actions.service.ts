@@ -68,10 +68,10 @@ export class ApproverActionsService {
   /** Confirm and end a lease someone is using right now. */
   async revoke(run: () => Promise<void>, busy: ApproverActionBusy): Promise<void> {
     const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "pamInboxRevoke" },
+      title: { key: "pamApprovalsRevokeAccess" },
       content: { key: "pamInboxRevokeConfirm" },
-      acceptButtonText: { key: "pamInboxRevoke" },
-      type: "warning",
+      acceptButtonText: { key: "pamApprovalsRevokeAccess" },
+      type: "danger",
     });
     if (!confirmed) {
       return;

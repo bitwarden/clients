@@ -34,7 +34,12 @@
             >
           }
           @if (extension(); as ext) {
-            <span bitBadge variant="secondary" data-testid="request-detail-lease-extended">
+            <span
+              bitBadge
+              variant="secondary"
+              [truncate]="false"
+              data-testid="request-detail-lease-extended"
+            >
               {{
                 "pamExtendedBadge"
                   | i18n: (ext.addedSeconds | durationShort) : (ext.until | timestamp)
@@ -194,7 +199,7 @@
         <button
           type="button"
           bitButton
-          buttonType="primary"
+          buttonType="danger"
           id="access-request-dialog_button_cancel-request"
           [loading]="cancelling()"
           [disabled]="cancelling() || offline()"
@@ -215,7 +220,7 @@
           [bitTooltip]="offline() ? (offlineTooltipKey | i18n) : ''"
           (click)="revoke()"
         >
-          {{ "pamEndSessionButton" | i18n }}
+          {{ "pamApprovalsRevokeAccess" | i18n }}
         </button>
       }
       @if (canEndLease()) {

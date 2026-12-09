@@ -182,8 +182,8 @@
             class="tw-whitespace-nowrap"
             [attr.datetime]="row.resolvedAt"
             [bitTooltip]="row.resolvedAt | timestamp"
-            >{{ row.elapsed.key | i18n: row.elapsed.value
-            }}<span class="tw-sr-only">, {{ row.resolvedAt | timestamp }}</span></time
+            ><span aria-hidden="true">{{ row.elapsed.key | i18n: row.elapsed.value }}</span
+            ><span class="tw-sr-only">{{ row.resolvedAt | timestamp }}</span></time
           >
         </bit-cell>
       </bit-column>

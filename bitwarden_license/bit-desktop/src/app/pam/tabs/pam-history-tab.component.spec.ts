@@ -371,7 +371,9 @@ describe("PamHistoryTabComponent", () => {
     });
 
     it("shows when each request ended relative to now", () => {
-      expect(rowIds().map((id) => text(cell("resolved", id)).split(",")[0])).toEqual([
+      expect(
+        rowIds().map((id) => text(cell("resolved", id).querySelector("[aria-hidden]"))),
+      ).toEqual([
         "pamInboxElapsedJustNow 0",
         "pamInboxElapsedHours 1",
         "pamInboxElapsedHours 3",
@@ -386,6 +388,12 @@ describe("PamHistoryTabComponent", () => {
 
       expect(time.getAttribute("datetime")).toBe(ago(180));
       expect(time.querySelector(".tw-sr-only")?.textContent).toContain("2026");
+    });
+
+    it("does not lead the exact time with punctuation", () => {
+      const time = cell("resolved", "figma")!.querySelector("time")!;
+
+      expect(time.querySelector(".tw-sr-only")?.textContent?.trim().startsWith(",")).toBe(false);
     });
 
     it("marks the item as organization-owned beside its name, then names its folder", () => {

@@ -1156,6 +1156,17 @@ describe("PamMyRequestsTabComponent", () => {
       expect(component["isStarting"]("req-1" as never)).toBe(false);
     });
 
+    it("confirms ending a lease with the danger styling", async () => {
+      dialogService.openSimpleDialog.mockResolvedValue(false);
+      create();
+
+      await component["endLease"](leaseRow());
+
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({ acceptButtonText: { key: "pamEndLeaseButton" }, type: "danger" }),
+      );
+    });
+
     it("toasts the connectivity failure when Cancel or End never reach the server", async () => {
       myAccess.cancel.mockRejectedValue(new PamUnreachableError("network"));
       myAccess.endLease.mockRejectedValue(new PamUnreachableError("timeout"));

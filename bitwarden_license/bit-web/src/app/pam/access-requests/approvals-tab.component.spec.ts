@@ -604,7 +604,7 @@ describe("ApprovalsTabComponent", () => {
       await settle();
 
       expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({ title: { key: "pamInboxRevoke" } }),
+        expect.objectContaining({ title: { key: "pamApprovalsRevokeAccess" } }),
       );
       expect(inbox.revokeLease).toHaveBeenCalledWith("req-1", "lease-1");
       expect(inbox.cancelApproval).not.toHaveBeenCalled();

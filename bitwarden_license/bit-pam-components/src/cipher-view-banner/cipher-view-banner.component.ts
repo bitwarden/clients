@@ -566,7 +566,7 @@ export class CipherViewBannerComponent implements OnInit {
       title: { key: "pamEndLeaseTitle" },
       content: { key: "pamEndLeaseConfirm" },
       acceptButtonText: { key: "pamEndLeaseButton" },
-      type: "warning",
+      type: "danger",
     });
     if (!confirmed) {
       return;

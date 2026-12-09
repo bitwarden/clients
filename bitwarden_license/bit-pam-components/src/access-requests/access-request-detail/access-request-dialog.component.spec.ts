@@ -548,6 +548,23 @@ describe("AccessRequestDialogComponent", () => {
       expect(extendedBadge()).toContain("pamExtendedBadge 30m");
     });
 
+    it("shows the whole extension badge rather than truncating it", () => {
+      detail.request$.next(
+        request({
+          ...activeLease,
+          leaseNotAfter: new Date(Date.now() + 7 * 60 * 1000).toISOString(),
+          producedLeaseNotAfter: new Date(Date.now() + 37 * 60 * 1000).toISOString(),
+        }),
+      );
+
+      create();
+
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="request-detail-lease-extended"]',
+      );
+      expect(badge.querySelector(".tw-truncate")).toBeNull();
+    });
+
     it("badges no extension when the lease still ends where the request said", () => {
       detail.request$.next(request({ ...activeLease, producedLeaseNotAfter: FUTURE }));
 
@@ -859,8 +876,32 @@ describe("AccessRequestDialogComponent", () => {
 
       await component["endLease"]();
 
-      expect(dialogService.openSimpleDialog).toHaveBeenCalled();
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "danger" }),
+      );
       expect(detail.endLease).toHaveBeenCalledWith("lease-1");
+    });
+
+    it("styles the destructive footer buttons as danger", () => {
+      detail.request$.next(request({ status: "pending" }));
+      create();
+
+      const cancel = fixture.nativeElement.querySelector(
+        "#access-request-dialog_button_cancel-request",
+      );
+      expect(cancel.classList).toContain("tw-bg-bg-danger");
+    });
+
+    it("labels the approver's end-of-session button like the revoke dialog", () => {
+      detail.viewer$.next("approver");
+      detail.managed$.next(true);
+      detail.request$.next(
+        request({ status: "approved", producedLeaseId: "lease-1", producedLeaseStatus: "active" }),
+      );
+      create();
+
+      const revoke = fixture.nativeElement.querySelector("#access-request-dialog_button_revoke");
+      expect(revoke.textContent.trim()).toBe("pamApprovalsRevokeAccess");
     });
 
     it("does not end the lease when the confirm is dismissed", async () => {
