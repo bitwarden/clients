@@ -24,21 +24,8 @@
       </bit-tab-link>
     </ng-container>
   </bit-tab-nav-bar>
-  <!-- These branches must stay flat: `slot` is matched at compile time and only one level of
-       control flow is looked into, so nesting these inside another block sends the button to the
-       default slot. Remove the `@else` branch along with the VFO1 flag. -->
-  @if (project.write && vfo1Enabled()) {
+  @if (project.write) {
     <button type="button" bitButton buttonType="secondary" (click)="openEditDialog()">
-      {{ "editProject" | i18n }}
-    </button>
-  } @else if (project.write) {
-    <button
-      slot="secondary"
-      type="button"
-      bitButton
-      buttonType="secondary"
-      (click)="openEditDialog()"
-    >
       {{ "editProject" | i18n }}
     </button>
   }
