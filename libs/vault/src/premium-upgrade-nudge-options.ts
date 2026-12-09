@@ -5,3 +5,10 @@ export const ARCHIVE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
   descriptionKey: "archiveUpgradeDescription",
   checkoutFeatureNameKey: "archiveFeatureName",
 };
+
+export const TOTP_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "totpUpgradeTitle",
+  descriptionKey: "totpUpgradeDescription",
+  image: "totp",
+  checkoutFeatureNameKey: "totpFeatureName",
+};
