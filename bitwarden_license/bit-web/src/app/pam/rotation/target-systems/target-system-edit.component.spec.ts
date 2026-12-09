@@ -1209,17 +1209,19 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     ]);
   });
 
-  it.each([TargetSystemKind.Database, TargetSystemKind.HostLocalAdmin])(
-    "shows Supported for %s, with no session-termination checkbox",
-    (kind) => {
-      patchKind(kind);
-      const el = fixture.nativeElement as HTMLElement;
-      const block = el.querySelector('[data-testid="target-system-edit-ending-sessions"]')!;
-      expect(block.textContent).toContain("pamTargetSystemSessionTerminationSupported");
-      expect(el.querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
-      expect(el.querySelector("#target-system-edit_session-termination-unsupported")).toBeNull();
-    },
-  );
+  it.each([
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+  ])("shows Supported and its own helper for %s, with no checkbox", (kind, hint) => {
+    patchKind(kind);
+    const el = fixture.nativeElement as HTMLElement;
+    const block = el.querySelector('[data-testid="target-system-edit-ending-sessions"]')!;
+    expect(block.textContent).toContain("pamTargetSystemSessionTerminationSupported");
+    expect(block.textContent).toContain(hint);
+    expect(block.textContent).not.toContain("pamTargetSystemEndingSessionsEntraHint");
+    expect(el.querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
+    expect(el.querySelector("#target-system-edit_session-termination-unsupported")).toBeNull();
+  });
 
   function patchKind(kind: TargetSystemKind): void {
     (
@@ -3577,6 +3579,19 @@ describe("TargetSystemEditComponent: session termination withdrawal (rendered)",
 
     expect(endingSessions()).toContain("pamTargetSystemSessionTerminationSupported");
     expect(endingSessions()).toContain("pamTargetSystemEndingSessionsEntraHint");
+  });
+
+  it.each([
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+  ])("states how a saved %s target ends sessions, not the Entra helper", async (kind, hint) => {
+    await render({
+      sealed: targetSystemSealedFields({ kind, supportsSessionTermination: true }),
+    });
+
+    expect(endingSessions()).toContain("pamTargetSystemSessionTerminationSupported");
+    expect(endingSessions()).toContain(hint);
+    expect(endingSessions()).not.toContain("pamTargetSystemEndingSessionsEntraHint");
   });
 
   describe("naming the integration", () => {

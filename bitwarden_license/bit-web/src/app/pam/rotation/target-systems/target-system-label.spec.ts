@@ -4,7 +4,11 @@ import type { TargetSystemView, TargetSystemId } from "../rotation";
 import { TargetSystemKind, TargetSystemMethod } from "../rotation";
 import { sysId, targetSystem, targetSystemSealedFields } from "../testing/rotation-builders";
 
-import { targetSystemLabel, targetSystemQualifierKey } from "./target-system-label";
+import {
+  endingSessionsHintKey,
+  targetSystemLabel,
+  targetSystemQualifierKey,
+} from "./target-system-label";
 
 /** Returns the key, with the qualified-name key rendered so its two halves stay readable. */
 const i18nFake = {
@@ -23,6 +27,21 @@ function systemWithKind(
 ) {
   return system({ sealed: targetSystemSealedFields({ kind }), ...overrides });
 }
+
+describe("endingSessionsHintKey", () => {
+  it.each([
+    [TargetSystemKind.Entra, "pamTargetSystemEndingSessionsEntraHint"],
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+    [TargetSystemKind.CustomScript, null],
+    [TargetSystemKind.ActiveDirectory, null],
+    [TargetSystemKind.Unknown, null],
+    [null, null],
+    [undefined, null],
+  ])("gives %s the hint %s", (kind, key) => {
+    expect(endingSessionsHintKey(kind)).toBe(key);
+  });
+});
 
 describe("targetSystemQualifierKey", () => {
   it.each([

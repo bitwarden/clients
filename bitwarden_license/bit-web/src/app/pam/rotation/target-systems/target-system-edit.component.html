@@ -448,9 +448,11 @@
                   <span bitBadge size="small" variant="success" startIcon="bwi-check-circle">{{
                     "pamTargetSystemSessionTerminationSupported" | i18n
                   }}</span>
-                  <p bitTypography="helper" class="tw-mb-0 tw-text-fg-body">
-                    {{ "pamTargetSystemEndingSessionsEntraHint" | i18n }}
-                  </p>
+                  @if (endingSessionsHintKey(); as hintKey) {
+                    <p bitTypography="helper" class="tw-mb-0 tw-text-fg-body">
+                      {{ hintKey | i18n }}
+                    </p>
+                  }
                 } @else if (isCustomScript()) {
                   <div [formGroup]="policyForm" class="tw-w-full">
                     <bit-form-control disableMargin>
@@ -676,9 +678,11 @@
                   <span bitBadge size="small" variant="success" startIcon="bwi-check-circle">{{
                     "pamTargetSystemSessionTerminationSupported" | i18n
                   }}</span>
-                  <p bitTypography="helper" class="tw-mb-0 tw-text-fg-body">
-                    {{ "pamTargetSystemEndingSessionsEntraHint" | i18n }}
-                  </p>
+                  @if (endingSessionsHintKey(); as hintKey) {
+                    <p bitTypography="helper" class="tw-mb-0 tw-text-fg-body">
+                      {{ hintKey | i18n }}
+                    </p>
+                  }
                 } @else {
                   <span bitBadge size="small" variant="warning" startIcon="bwi-warning">{{
                     "pamTargetSystemSessionTerminationNo" | i18n
