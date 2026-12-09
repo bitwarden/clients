@@ -11,6 +11,7 @@ import { SendPolicyService } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { VaultManageNavComponent, VaultNavSectionComponent } from "@bitwarden/vault";
 
+import { PamNavSlotComponent } from "../pam/pam-nav-slot.component";
 import { ExportDesktopComponent } from "../tools/export/export-desktop.component";
 import { CredentialGeneratorComponent } from "../tools/generator/credential-generator.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
@@ -30,6 +31,7 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
     SendFiltersNavComponent,
     VaultNavSectionComponent,
     VaultManageNavComponent,
+    PamNavSlotComponent,
   ],
   templateUrl: "./desktop-layout.component.html",
 })

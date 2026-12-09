@@ -1,5 +1,5 @@
 import { inject, NgModule } from "@angular/core";
-import { RouterModule, Routes } from "@angular/router";
+import { LoadChildrenCallback, RouterModule, Routes } from "@angular/router";
 import { map } from "rxjs";
 
 import { AuthenticationTimeoutComponent } from "@bitwarden/angular/auth/components/authentication-timeout.component";
@@ -21,6 +21,7 @@ import {
   RegistrationStartSecondaryComponent,
   RegistrationStartSecondaryComponentData,
 } from "@bitwarden/angular/auth/registration";
+import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import {
   DevicesIcon,
   RegistrationUserAddIcon,
@@ -77,6 +78,7 @@ import { SharedFoldersComponent } from "../vault/app/shared-folders/shared-folde
 import { VaultComponent } from "../vault/app/vault-v3/vault.component";
 
 import { DesktopLayoutComponent } from "./layout/desktop-layout.component";
+import { PAM_DESKTOP_ROUTES } from "./pam/pam-routes.token";
 import { ImportShellDesktopComponent } from "./tools/import/import-shell-desktop.component";
 import { unsavedSendEditsGuard } from "./tools/send/guards/unsaved-send-edits.guard";
 import { SendComponent } from "./tools/send/send.component";
@@ -531,6 +533,16 @@ export const routes: Routes = [
         component: VaultComponent,
         canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
         data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
+      },
+      {
+        // A child of the shared layout, since a second layout instance would re-base the side
+        // nav's relative links. Unprovided, `/pam` never matches.
+        path: "pam",
+        canMatch: [() => inject(PAM_DESKTOP_ROUTES, { optional: true }) != null],
+        canActivate: [canAccessFeature(FeatureFlag.Pam, true, "/vault")],
+        // inject() infers `unknown` from a SafeInjectionToken, hence the explicit type argument.
+        loadChildren: () => inject<LoadChildrenCallback>(PAM_DESKTOP_ROUTES)(),
+        data: { pageTitle: { key: "pamAccessRequestsTitle" } } satisfies RouteDataProperties,
       },
       {
         path: "send",
