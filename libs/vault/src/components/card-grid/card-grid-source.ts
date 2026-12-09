@@ -119,12 +119,13 @@ function sharedFolderSource(
   );
 
   return {
-    // Read through `sharedFolderName`: the tree names a node whose parent is missing by the joined
-    // path segments, not its own name.
-    parentName: sharedFolderName(node.node),
+    // Read off the tree's clones: each is named by its path below its parent in the tree — its own
+    // name, or "Platform/API" when the member can't see the folder in between, which keeps
+    // such a folder distinguishable from a same-named sibling.
+    parentName: node.node.name,
     cards: node.children.map(({ node: child, children }) => ({
       id: child.id,
-      name: sharedFolderName(child),
+      name: child.name,
       commands: sharedFolderRoute(scope, child),
       icon: "bwi-shared-folder",
       nestedCount: children.length,

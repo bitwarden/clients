@@ -26,7 +26,6 @@ import {
   VaultScopeType,
 } from "../../models/vault-scope";
 import { VaultNavService } from "../../services/vault-nav.service";
-import { sharedFolderName } from "../../utils/shared-folder-name";
 
 type TrailCrumb = {
   key: string;
@@ -122,11 +121,11 @@ export class VaultBreadcrumbsComponent {
     return ServiceUtils.getTreeNodeObjectFromList(this.collectionTree(), collectionId) ?? undefined;
   });
 
-  /** The selected folder's own name, without its parent path — see {@link sharedFolderName}. */
-  private readonly currentFolderName = computed(() => {
-    const node = this.sharedFolderNode()?.node;
-    return node ? sharedFolderName(node) : "";
-  });
+  /**
+   * The selected folder's name as the tree holds it: its own name, or its path below a parent the
+   * member can't see, which the trail would otherwise drop.
+   */
+  private readonly currentFolderName = computed(() => this.sharedFolderNode()?.node.name ?? "");
 
   /** Ancestors of the selected folder, from org root to immediate parent. Current folder excluded. */
   private readonly collectionBreadcrumbs = computed((): CollectionView[] => {
@@ -159,7 +158,8 @@ export class VaultBreadcrumbsComponent {
       ...this.collectionBreadcrumbs().map((folder): TrailCrumb => ({
         key: folder.id,
         icon: "bwi-shared-folder",
-        label: sharedFolderName(folder),
+        // A tree clone, so already named by its path below its parent in the tree.
+        label: folder.name,
         route: this.sharedFolderRoute(folder),
       })),
       this.currentCrumb("shared-folder", "bwi-shared-folder", this.currentFolderName()),

@@ -105,6 +105,20 @@ describe("resolveCardGridSource", () => {
       ]);
     });
 
+    it("names a child whose intermediate parent is hidden by its path below the folder in view", () => {
+      const source = resolveCardGridSource(sharedScope("eng" as CollectionId), {
+        collections: [
+          collection("eng", "Engineering"),
+          collection("api", "Engineering/Platform/API"),
+          collection("web", "Engineering/Product/Web"),
+        ],
+        folders: [],
+        ciphers: [],
+      });
+
+      expect(source?.cards.map((card) => card.name)).toEqual(["Platform/API", "Product/Web"]);
+    });
+
     it("resolves nothing for a vault scope that names no folder", () => {
       expect(
         resolveCardGridSource(sharedScope(), { collections, folders: [], ciphers: [] }),

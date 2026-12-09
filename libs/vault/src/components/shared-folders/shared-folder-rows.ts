@@ -8,7 +8,6 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 import { cipherInScope, VaultScope, VaultScopeType } from "../../models/vault-scope";
-import { sharedFolderName } from "../../utils/shared-folder-name";
 
 import { SharedFolderPermission } from "./shared-folder-permission";
 
@@ -17,7 +16,11 @@ export type SharedFolderRow = {
   id: CollectionId;
   organizationId: OrganizationId;
 
-  /** The folder's own name, without its parent path — see {@link sharedFolderName}. */
+  /**
+   * The folder's own name, without its parent path. A folder whose parent the member can't see
+   * keeps the path below that parent instead ("Engineering/Backend"), as nothing else in the table
+   * places it.
+   */
   name: string;
 
   permissions: SharedFolderPermission;
@@ -62,7 +65,7 @@ export type SharedFolderRowsParams = {
  *
  * Only top-level folders are listed. Nesting comes from {@link getNestedCollectionTree}, so a
  * folder whose parent the member can't see is listed at the top level, as in the drill-in's card
- * grid.
+ * grid, named by its path below the hidden parent so it can still be told apart.
  *
  * The organization's "My items" collection is left out: it's the member's own default collection
  * rather than a shared folder, and the side nav already offers it as its own destination.
@@ -77,10 +80,10 @@ export function sharedFolderRows({
     (collection) => collection.organizationId === organizationId && !collection.isDefaultCollection,
   );
 
-  // Keyed by id rather than read off the tree, whose nodes are clones renamed to their last path
-  // segment. Copied because the helper sorts its argument in place.
+  // Keyed by id rather than read off the tree, whose nodes are clones. Copied because the helper
+  // sorts its argument in place.
   const roots = getNestedCollectionTree([...sharedFolders]);
-  const nestedCounts = new Map(roots.map((root) => [root.node.id, root.children.length]));
+  const rootsById = new Map(roots.map((root) => [root.node.id, root]));
 
   // Each folder's top-level ancestor, or itself for a top-level folder.
   const rootOf = new Map<string, string>();
@@ -93,20 +96,28 @@ export function sharedFolderRows({
     rootOf.get(collectionId),
   );
 
-  return sharedFolders
-    .filter((collection) => nestedCounts.has(collection.id))
-    .map((collection) => ({
+  return sharedFolders.flatMap((collection): SharedFolderRow[] | SharedFolderRow => {
+    const root = rootsById.get(collection.id);
+    if (root == null) {
+      return [];
+    }
+
+    return {
       id: collection.id,
       organizationId: collection.organizationId,
-      name: sharedFolderName(collection),
+      // The tree's clone, not the collection, carries the name: its own name for a true top-level
+      // folder, or its path below the hidden parent ("Engineering/Backend") for one whose parent
+      // the member can't see.
+      name: root.node.name,
       permissions: sharedFolderPermission(collection, organization),
       items: itemCounts.get(collection.id) ?? 0,
-      nestedSharedFolders: nestedCounts.get(collection.id) ?? 0,
+      nestedSharedFolders: root.children.length,
       hasEnabledAccessRule: collection.hasEnabledAccessRule,
       canEdit: collection.canEdit(organization),
       canDelete: collection.canDelete(organization),
       collection,
-    }));
+    };
+  });
 }
 
 /**

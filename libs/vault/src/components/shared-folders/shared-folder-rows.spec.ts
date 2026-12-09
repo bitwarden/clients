@@ -90,7 +90,7 @@ describe("sharedFolderRows", () => {
     ]);
   });
 
-  it("lists a folder whose parent is missing at the top level, under its own name", () => {
+  it("lists a folder whose parent is missing at the top level, under its path below that parent", () => {
     const orphan = buildNestedCollection("deepest", "Top level/Next/Deeper/Deepest");
 
     const rows = sharedFolderRows({
@@ -103,11 +103,48 @@ describe("sharedFolderRows", () => {
     expect(rows).toEqual([
       expect.objectContaining({
         id: "deepest",
-        name: "Deepest",
+        name: "Top level/Next/Deeper/Deepest",
         nestedSharedFolders: 0,
         collection: orphan,
       }),
     ]);
+  });
+
+  it("keeps same-named folders under different hidden parents apart", () => {
+    const rows = sharedFolderRows({
+      organizationId,
+      organization: undefined,
+      collections: [
+        buildNestedCollection("sales", "Sales"),
+        buildNestedCollection("backend", "Engineering/Backend"),
+        buildNestedCollection("eng-reports", "Engineering/Reports"),
+        buildNestedCollection("finance-reports", "Finance/Reports"),
+      ],
+      ciphers: [],
+    });
+
+    expect(rows.map(({ id, name }) => ({ id, name }))).toEqual([
+      { id: "sales", name: "Sales" },
+      { id: "backend", name: "Engineering/Backend" },
+      { id: "eng-reports", name: "Engineering/Reports" },
+      { id: "finance-reports", name: "Finance/Reports" },
+    ]);
+  });
+
+  it("names a folder by its own name once its parent is visible", () => {
+    const rows = sharedFolderRows({
+      organizationId,
+      organization: undefined,
+      collections: [
+        buildNestedCollection("eng", "Engineering"),
+        buildNestedCollection("backend", "Engineering/Backend"),
+      ],
+      ciphers: [],
+    });
+
+    expect(
+      rows.map(({ id, name, nestedSharedFolders }) => ({ id, name, nestedSharedFolders })),
+    ).toEqual([{ id: "eng", name: "Engineering", nestedSharedFolders: 1 }]);
   });
 
   it("carries the collection each row was built from", () => {

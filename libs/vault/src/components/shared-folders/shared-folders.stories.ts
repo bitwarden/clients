@@ -392,6 +392,37 @@ export const Default: Story = {
   args: { folders: [...folders, ...nestedFolders] },
 };
 
+/**
+ * A member given access to nested folders but not to their parents: the parent is missing from
+ * the table, so each folder is listed under its path below it. Searching "Umbrella" narrows to
+ * that client's folders, and the two Website folders stay distinguishable.
+ */
+export const HiddenParents: Story = {
+  args: {
+    folders: [
+      { id: "col-1", name: "Marketing", permissions: SharedFolderPermission.Edit, items: 17 },
+      {
+        id: "col-2",
+        name: "Umbrella Corp/Website",
+        permissions: SharedFolderPermission.Edit,
+        items: 5,
+      },
+      {
+        id: "col-3",
+        name: "Umbrella Corp/Mobile app",
+        permissions: SharedFolderPermission.View,
+        items: 2,
+      },
+      {
+        id: "col-4",
+        name: "Stark Industries/Website",
+        permissions: SharedFolderPermission.EditExceptPass,
+        items: 4,
+      },
+    ],
+  },
+};
+
 export const PrivilegedControls: Story = {
   args: {
     folders: [
