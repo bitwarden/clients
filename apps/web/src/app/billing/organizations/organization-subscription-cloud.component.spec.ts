@@ -953,10 +953,19 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     const isDisabled = (button: HTMLButtonElement) =>
       button.getAttribute("aria-disabled") === "true";
 
-    it("shows the scheduled-update copy when subscriptionChangesBlocked", async () => {
+    const blockedCallout = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="subscription-changes-blocked-callout"]');
+
+    it("shows the scheduled-update copy in a warning callout when subscriptionChangesBlocked", async () => {
       await render({ subscriptionChangesBlocked: true });
 
-      expect(fixture.nativeElement.textContent).toContain("subscriptionChangesBlocked");
+      expect(blockedCallout()?.textContent).toContain("subscriptionChangesBlocked");
+    });
+
+    it("replaces the usual subscription copy with the callout when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(fixture.nativeElement.textContent).not.toContain("annualSubscriptionUserSeatsMessage");
     });
 
     it("is not blocked when no subscription is loaded", async () => {
@@ -1019,7 +1028,13 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       it("shows the usual subscription copy", async () => {
         await render({ subscriptionChangesBlocked: false });
 
-        expect(component.subscriptionDesc()).toBe("annualSubscriptionUserSeatsMessage");
+        expect(fixture.nativeElement.textContent).toContain("annualSubscriptionUserSeatsMessage");
+      });
+
+      it("does not show the blocked callout", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(blockedCallout()).toBeNull();
       });
 
       it("leaves the adjustment controls enabled", async () => {

@@ -144,7 +144,11 @@
         </p>
       }
 
-      <p bitTypography="body1">{{ subscriptionDesc() }}</p>
+      @if (subscriptionChangesBlocked()) {
+        <app-subscription-changes-blocked-callout />
+      } @else {
+        <p bitTypography="body1">{{ subscriptionDesc() }}</p>
+      }
 
       @if (canAdjustPasswordManagerSeats()) {
         <h3 bitTypography="h3" class="tw-mt-7">{{ "passwordManager" | i18n }}</h3>

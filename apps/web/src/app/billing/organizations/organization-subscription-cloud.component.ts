@@ -48,6 +48,7 @@ import {
   OffboardingSurveyDialogResultType,
   openOffboardingSurvey,
 } from "../shared/offboarding-survey.component";
+import { SubscriptionChangesBlockedCalloutComponent } from "../shared/subscription-changes-blocked-callout/subscription-changes-blocked-callout.component";
 
 import { AdjustSubscription } from "./adjust-subscription.component";
 import { BillingSyncApiKeyComponent } from "./billing-sync-api-key.component";
@@ -122,6 +123,7 @@ const SubscriptionStatusLabels: Record<string, string> = {
     PrivilegedControlsAdjustSubscriptionComponent,
     ErrorCardComponent,
     CalloutComponent,
+    SubscriptionChangesBlockedCalloutComponent,
     DatePipe,
     SvgComponent,
   ],
@@ -599,9 +601,6 @@ export class OrganizationSubscriptionCloudComponent {
     const org = this.organization();
     if (sub == null) {
       return "";
-    }
-    if (this.subscriptionChangesBlocked()) {
-      return this.i18nService.t("subscriptionChangesBlocked");
     }
     if (sub.planType === PlanType.Free) {
       return this.i18nService.t("subscriptionFreePlan", sub.seats.toString());

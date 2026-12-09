@@ -10,7 +10,7 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUpgradeRequest } from "@bitwarden/common/admin-console/models/request/organization-upgrade.request";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
+import { PlanInterval, PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -618,12 +618,105 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it("shows only the scheduled-update message when subscriptionChangesBlocked", () => {
+  const blockedCallout = (element: HTMLElement) =>
+    element.querySelector('[data-testid="subscription-changes-blocked-callout"]');
+
+  const submitButton = (element: HTMLElement) =>
+    element.querySelector("button[type='submit']") as HTMLButtonElement;
+
+  it("shows the scheduled-update warning when subscriptionChangesBlocked", () => {
     const element = render(true);
 
-    expect(element.textContent).toContain("subscriptionChangesBlocked");
-    expect(element.querySelector("bit-card")).toBeNull();
-    expect(element.querySelector("button[type='submit']")).toBeNull();
+    expect(blockedCallout(element)?.textContent).toContain("subscriptionChangesBlocked");
+  });
+
+  it("keeps the plan options visible when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    expect(element.querySelector("bit-card")).not.toBeNull();
+  });
+
+  it("marks every plan card disabled when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    const cards = Array.from(element.querySelectorAll("bit-card"));
+    expect(cards.map((card) => card.getAttribute("aria-disabled"))).toEqual(
+      cards.map(() => "true"),
+    );
+  });
+
+  it("disables the billing interval toggle when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    expect((element.querySelector("fieldset") as HTMLFieldSetElement).disabled).toBe(true);
+  });
+
+  it("shows the submit button disabled when subscriptionChangesBlocked", () => {
+    const element = render(true);
+
+    expect(submitButton(element).getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])(
+    "reports submit disabled=%s once the preview has loaded when subscriptionChangesBlocked=%s",
+    (expected, subscriptionChangesBlocked) => {
+      component.sub = { subscriptionChangesBlocked } as any;
+      (component as any).planChangeCart = { hasValue: () => true };
+
+      expect((component as any).isSubmitDisabled).toBe(expected);
+    },
+  );
+
+  // The payment section only renders for a paid tier.
+  const selectPaidTier = () =>
+    component.formGroup.controls.productTier.setValue(ProductTierType.Teams);
+
+  it("hides the change payment method link when subscriptionChangesBlocked", () => {
+    selectPaidTier();
+    component.paymentMethod = { type: "card", brand: "visa", last4: "4242" } as any;
+
+    const element = render(true);
+
+    expect(element.textContent).not.toContain("changePaymentMethod");
+  });
+
+  it("does not show the payment form when subscriptionChangesBlocked", () => {
+    selectPaidTier();
+    component.paymentMethod = null;
+
+    const element = render(true);
+
+    expect(element.querySelector("app-enter-payment-method")).toBeNull();
+  });
+
+  it("does not select a plan when subscriptionChangesBlocked", async () => {
+    component.sub = { subscriptionChangesBlocked: true } as any;
+    component.selectedPlan = component.currentPlan;
+
+    await (component as any).selectPlan(planCard);
+
+    expect(component.selectedPlan).toBe(component.currentPlan);
+  });
+
+  it("does not request a cost preview when subscriptionChangesBlocked", async () => {
+    component.sub = { subscriptionChangesBlocked: true } as any;
+    component.billingAddress = { country: "US", postalCode: "12345" } as any;
+
+    (component as any).refreshCostSummary();
+
+    expect((component as any).planChangeRequest()).toBeUndefined();
+  });
+
+  it("ignores billing interval changes when subscriptionChangesBlocked", async () => {
+    component.sub = { subscriptionChangesBlocked: true } as any;
+    component.selectedInterval = PlanInterval.Annually;
+
+    await component.updateInterval(PlanInterval.Monthly);
+
+    expect(component.selectedInterval).toBe(PlanInterval.Annually);
   });
 
   it("keeps the cancel button when subscriptionChangesBlocked", () => {
@@ -644,12 +737,54 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     expect(organizationApiService.upgrade).not.toHaveBeenCalled();
   });
 
-  it("renders plan options as today when not blocked", () => {
-    const element = render(false);
+  describe("renders as today when not blocked", () => {
+    it("does not show the blocked callout", () => {
+      const element = render(false);
 
-    expect(element.textContent).not.toContain("subscriptionChangesBlocked");
-    expect(element.querySelector("bit-card")).not.toBeNull();
-    expect(element.querySelector("button[type='submit']")).not.toBeNull();
+      expect(blockedCallout(element)).toBeNull();
+    });
+
+    it("leaves the plan cards selectable", () => {
+      const element = render(false);
+
+      expect(element.querySelector("bit-card")?.getAttribute("aria-disabled")).toBe("false");
+    });
+
+    it("leaves the billing interval toggle enabled", () => {
+      const element = render(false);
+
+      expect((element.querySelector("fieldset") as HTMLFieldSetElement).disabled).toBe(false);
+    });
+
+    it("shows the change payment method link", () => {
+      selectPaidTier();
+      component.paymentMethod = { type: "card", brand: "visa", last4: "4242" } as any;
+
+      const element = render(false);
+
+      expect(element.textContent).toContain("changePaymentMethod");
+    });
+
+    it("shows the payment form when no payment method is saved", () => {
+      selectPaidTier();
+      component.paymentMethod = null;
+
+      const element = render(false);
+
+      expect(element.querySelector("app-enter-payment-method")).not.toBeNull();
+    });
+
+    it("requests a cost preview for the selected plan", () => {
+      component.sub = { subscriptionChangesBlocked: false } as any;
+      component.billingAddress = { country: "US", postalCode: "12345" } as any;
+      component.selectedPlan = { type: PlanType.TeamsAnnually } as any;
+
+      (component as any).refreshCostSummary();
+
+      expect((component as any).planChangeRequest()).toEqual(
+        expect.objectContaining({ tier: "teams", cadence: "annually" }),
+      );
+    });
   });
 
   it.each([
