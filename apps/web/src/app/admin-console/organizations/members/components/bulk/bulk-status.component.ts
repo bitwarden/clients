@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
@@ -10,13 +10,19 @@ import {
 } from "@bitwarden/common/provider";
 import {
   AvatarModule,
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitTableV2Component,
   ButtonModule,
   CalloutModule,
+  defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogService,
-  TableModule,
+  IconModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -62,8 +68,17 @@ export type BulkStatusDialogData = {
   successfulMessage: string;
   /** Replaces the default "Bulk action status" title. */
   title?: string;
-  /** A line above the members, such as "1 didn't send | 1 sent". */
-  summary?: string;
+  /**
+   * A line above the members, such as "1 invite didn't send | 1 invite sent". Also labels the
+   * second column "Reason" rather than "Status", since only failed members are listed.
+   */
+  summary?: BulkStatusSummary;
+};
+
+/** How many members failed and succeeded, each already worded. `succeeded` is left out when none did. */
+export type BulkStatusSummary = {
+  failed: string;
+  succeeded?: string;
 };
 
 @Component({
@@ -74,11 +89,16 @@ export type BulkStatusDialogData = {
   imports: [
     AvatarIdPipe,
     AvatarModule,
+    BitCellComponent,
+    BitCellDefDirective,
+    BitColumnComponent,
+    BitHeaderCellComponent,
+    BitTableV2Component,
     ButtonModule,
     CalloutModule,
     DialogModule,
     I18nPipe,
-    TableModule,
+    IconModule,
     TypographyModule,
     UserNamePipe,
   ],
@@ -90,8 +110,10 @@ export class BulkStatusComponent {
 
   protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
   protected readonly summary = this.data.summary;
+  protected readonly statusHeader = this.data.summary ? "reason" : "status";
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
+  protected readonly table = defineTable<BulkStatusEntry>(computed(() => this.users() ?? []));
 
   constructor() {
     void this.showBulkStatus(this.data);
