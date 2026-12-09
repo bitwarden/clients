@@ -4,9 +4,39 @@ import { join, resolve } from "node:path";
 import { BrowserContext, CDPSession, Page, chromium, expect, test as base } from "@playwright/test";
 
 import { pruneVideo, videoDir } from "../artifacts";
-import { BROWSER_BUILD_DIR, CHROME_PROFILE_DIR, E2E_STATE_DIR } from "../paths";
+import {
+  BROWSER_BUILD_DIR,
+  CHROME_PROFILE_DIR,
+  E2E_STATE_DIR,
+  PROXY_CONTROL_SOCKET,
+} from "../paths";
 import { IS_DEV_SERVER } from "../server";
 import { skipOnboardingDialogs } from "../web/onboarding";
+
+import { FIREFOX_EXTENSION_ORIGIN, launchFirefox } from "./firefox/launch";
+
+/**
+ * Browser the extension runs in, one Playwright project each. Each needs its own extension
+ * build in BROWSER_BUILD_DIR, see the test:e2e:browser scripts.
+ */
+export const ExtensionBrowser = Object.freeze({
+  Chromium: "chromium",
+  Firefox: "firefox",
+} as const);
+export type ExtensionBrowser = (typeof ExtensionBrowser)[keyof typeof ExtensionBrowser];
+
+const contextBrowsers = new WeakMap<BrowserContext, ExtensionBrowser>();
+
+/** The browser of a context the `context` fixture launched. */
+export function extensionBrowserOf(context: BrowserContext): ExtensionBrowser {
+  const browser = contextBrowsers.get(context);
+
+  if (browser == null) {
+    throw new Error("The context was not launched by the browser fixture.");
+  }
+
+  return browser;
+}
 
 // A copy of the build whose manifest grants nativeMessaging, see `NativeMessaging.Granted`.
 const GRANTED_BUILD_DIR = resolve(E2E_STATE_DIR, "browser-build-native-messaging");
@@ -19,6 +49,8 @@ const ONBOARDING_TIMEOUT_MS = 60_000;
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
+// Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
+const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -64,7 +96,7 @@ function grantedBuild(): string {
   return GRANTED_BUILD_DIR;
 }
 
-async function launch(
+async function launchChromium(
   baseURL: string | undefined,
   recordVideoDir: string,
   nativeMessaging: NativeMessaging,
@@ -81,7 +113,12 @@ async function launch(
     // Lets suites that also drive the web vault use relative URLs in this context.
     baseURL,
     recordVideo: { dir: recordVideoDir },
-    env: { ...process.env, BITWARDEN_IPC_SOCKET_DIR: IPC_SOCKET_DIR },
+    env: {
+      ...process.env,
+      BITWARDEN_IPC_SOCKET_DIR: IPC_SOCKET_DIR,
+      // Inherited by the native messaging host Chromium spawns. Only the fake host reads it.
+      BW_E2E_PROXY_CONTROL: PROXY_CONTROL_SOCKET,
+    },
     args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
   });
 }
@@ -95,12 +132,26 @@ async function extensionId(context: BrowserContext): Promise<string> {
   return new URL(worker.url()).hostname;
 }
 
+/** The parts of a WebExtension manifest that the fixtures read. */
+export type ExtensionManifest = {
+  manifest_version: number;
+  // MV3 names the toolbar button `action`, MV2 `browser_action`.
+  action?: { default_popup?: string };
+  browser_action?: { default_popup?: string };
+  background?: { service_worker?: string; page?: string; scripts?: string[] };
+};
+
+/** The manifest of the extension build in BROWSER_BUILD_DIR. */
+export function extensionManifest(): ExtensionManifest {
+  return JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
+}
+
 function popupPath(): string {
-  const manifest = JSON.parse(readFileSync(join(BROWSER_BUILD_DIR, "manifest.json"), "utf8"));
-  const popup = manifest.action?.default_popup;
+  const { action, browser_action } = extensionManifest();
+  const popup = action?.default_popup ?? browser_action?.default_popup;
 
   if (popup == null) {
-    throw new Error("The extension manifest declares no action popup.");
+    throw new Error("The extension manifest declares no toolbar popup.");
   }
 
   return popup;
@@ -108,7 +159,12 @@ function popupPath(): string {
 
 /** URL of the extension popup, which Playwright can open as a full page. */
 export async function popupUrl(context: BrowserContext): Promise<string> {
-  return `${EXTENSION_SCHEME}${await extensionId(context)}/${popupPath()}`;
+  const origin =
+    extensionBrowserOf(context) === ExtensionBrowser.Firefox
+      ? FIREFOX_EXTENSION_ORIGIN
+      : `${EXTENSION_SCHEME}${await extensionId(context)}/`;
+
+  return `${origin}${popupPath()}`;
 }
 
 const REOPEN_TIMEOUT_MS = 30_000;
@@ -174,6 +230,27 @@ export async function watchShutdown(context: BrowserContext): Promise<() => Prom
 }
 
 /**
+ * {@link watchShutdown} for any browser. It lists the extension's workers over CDP, which only
+ * Chromium has; other browsers wait for `popup` to close: the restart closes every extension page.
+ */
+export async function watchRestart(
+  context: BrowserContext,
+  popup: Page,
+): Promise<() => Promise<void>> {
+  if (extensionBrowserOf(context) === ExtensionBrowser.Chromium) {
+    return watchShutdown(context);
+  }
+
+  const closed: Promise<void> = popup
+    .waitForEvent("close", { timeout: SERVICE_WORKER_TIMEOUT_MS })
+    .then((): void => {});
+  // Observed when the caller awaits it; this only keeps an early timeout from going unhandled.
+  closed.catch(() => {});
+
+  return () => closed;
+}
+
+/**
  * Opens the popup at `url` in `page` (a new tab by default) once the extension serves it
  * again. Resolve `url` with {@link popupUrl} before locking: the id lookup needs a running
  * extension.
@@ -205,8 +282,8 @@ export async function reopenPopup(
 
 /**
  * A fresh install walks through onboarding — the "make Bitwarden your default password
- * manager" prompt, then the intro carousel — before it offers the login page.
- * Also arms the handlers for the modals that open over the vault after login.
+ * manager" prompt, then the intro carousel or the welcome page — before it offers the login
+ * page. Also arms the handlers for the modals that open over the vault after login.
  */
 export async function reachLoginPage(page: Page) {
   await skipOnboardingDialogs(page);
@@ -217,12 +294,14 @@ export async function reachLoginPage(page: Page) {
   const carouselLogIn = page
     .locator("app-intro-carousel")
     .getByRole("button", { name: "Log in", exact: true });
+  const welcomePageLogIn = page.locator(WELCOME_PAGE_LOG_IN_BUTTON);
+  const steps = [skipDefaultPrompt, carouselLogIn, welcomePageLogIn];
 
   const deadline = Date.now() + ONBOARDING_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
     // Bootstrapping the popup runs state migrations, so each step takes a while to appear.
-    await expect(email.or(skipDefaultPrompt).or(carouselLogIn).first()).toBeVisible({
+    await expect(steps.reduce((any, step) => any.or(step), email).first()).toBeVisible({
       timeout: ONBOARDING_TIMEOUT_MS,
     });
 
@@ -230,7 +309,12 @@ export async function reachLoginPage(page: Page) {
       return;
     }
 
-    await ((await skipDefaultPrompt.isVisible()) ? skipDefaultPrompt : carouselLogIn).click();
+    for (const step of steps) {
+      if (await step.isVisible()) {
+        await step.click();
+        break;
+      }
+    }
   }
 
   throw new Error("The extension popup never reached the login page.");
@@ -238,15 +322,26 @@ export async function reachLoginPage(page: Page) {
 
 /** `popup` is the extension popup opened as a full page, which is how Playwright can drive it. */
 export const test = base.extend<{
+  extensionBrowser: ExtensionBrowser;
   nativeMessaging: NativeMessaging;
   context: BrowserContext;
   popup: Page;
 }>({
+  extensionBrowser: [ExtensionBrowser.Chromium, { option: true }],
   nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, nativeMessaging }, use, testInfo) => {
-    // Playwright traces this context itself: it comes from its instrumented `chromium`.
-    const context = await launch(baseURL, videoDir(testInfo), nativeMessaging);
-    await enableDeveloperMode(context);
+  context: async ({ baseURL, extensionBrowser, nativeMessaging }, use, testInfo) => {
+    // Playwright traces this context itself: it comes from its instrumented `chromium` or `firefox`.
+    let context: BrowserContext;
+    if (extensionBrowser === ExtensionBrowser.Firefox) {
+      if (nativeMessaging === NativeMessaging.Granted) {
+        throw new Error("Native messaging is not set up for Firefox.");
+      }
+      context = await launchFirefox(baseURL, videoDir(testInfo));
+    } else {
+      context = await launchChromium(baseURL, videoDir(testInfo), nativeMessaging);
+      await enableDeveloperMode(context);
+    }
+    contextBrowsers.set(context, extensionBrowser);
 
     await use(context);
 
