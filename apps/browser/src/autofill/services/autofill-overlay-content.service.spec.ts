@@ -555,6 +555,7 @@ describe("AutofillOverlayContentService", () => {
             autofillFieldData,
             pageDetailsMock,
           );
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
           autofillFieldElement.dispatchEvent(new Event("input"));
           await flushPromises();
 
@@ -576,11 +577,127 @@ describe("AutofillOverlayContentService", () => {
             autofillFieldData,
             pageDetailsMock,
           );
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
           autofillFieldElement.dispatchEvent(new Event("input"));
           await flushPromises();
 
           expect(sendExtensionMessageSpy).toHaveBeenCalledWith("updateFocusedFieldValue", {
             focusedFieldValue: "",
+          });
+        });
+
+        it("does not send the field value for a trusted input event without a preceding keydown on the field", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith("closeAutofillInlineMenu", {
+            overlayElement: AutofillOverlayElement.List,
+            forceCloseInlineMenu: true,
+          });
+        });
+
+        it("does not send the field value when the keydown was untrusted", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          jest.mocked(EventSecurity.isEventTrusted).mockReturnValueOnce(false);
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+        });
+
+        it("does not send the field value when the keydown was released before the input event", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keyup"));
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+        });
+
+        it("only qualifies one input event per keydown", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
+
+          expect(
+            autofillOverlayContentService["getKeyboardInputFilterableFieldValue"](
+              autofillFieldElement,
+              new Event("input"),
+            ),
+          ).toBe("test");
+          expect(
+            autofillOverlayContentService["getKeyboardInputFilterableFieldValue"](
+              autofillFieldElement,
+              new Event("input"),
+            ),
+          ).toBeUndefined();
+        });
+
+        it("filters by the field value captured when the input event was dispatched", async () => {
+          jest.useFakeTimers();
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "first";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          (autofillFieldElement as HTMLInputElement).value = "second";
+          autofillFieldElement.dispatchEvent(new KeyboardEvent("keydown"));
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          (autofillFieldElement as HTMLInputElement).value = "set-by-page";
+          jest.advanceTimersByTime(150);
+          jest.useRealTimers();
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith("updateFocusedFieldValue", {
+            focusedFieldValue: "second",
+          });
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith("updateFocusedFieldValue", {
+            focusedFieldValue: "set-by-page",
           });
         });
 
