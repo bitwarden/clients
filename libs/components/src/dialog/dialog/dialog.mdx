@@ -105,6 +105,54 @@ A back button and an icon tile can be used together. Put the back button first.
 
 <Canvas of={stories.BackButtonAndIconTile} />
 
+### Image
+
+Use an image header for moments where the visual carries the message, such as onboarding or plan
+changes. Don't use it for forms or routine confirmations.
+
+Add an `<img>` or `<bit-svg>` with `bitDialogHeaderImage` set to `short` (144px, the default) or
+`tall` (256px). The header then shows only the image and the close button. It has no title, so put
+the dialog's heading at the top of the content and mark it with `bitDialogTitleContainer`; that
+heading names the dialog for screen readers.
+
+```html
+<bit-dialog>
+  <img bitDialogHeaderImage="tall" src="upgrade.png" alt="" />
+  <div bitDialogContent>
+    <h2 bitDialogTitleContainer bitTypography="h3">{{ "upgradeToPremium" | i18n }}</h2>
+    …
+  </div>
+</bit-dialog>
+```
+
+The image fills the header without stretching and is cropped evenly from the center at narrower
+widths. Make it 752px wide (1504px at 2x) by 144px or 256px tall, and keep important content within
+the center 364px so nothing is cut off in small dialogs. Run the artwork to the edges with no border
+or padding of its own; the header adds the inset and rounded corners. Decorative images should have
+empty `alt` text.
+
+A `bit-svg` illustration is scaled to the header's height. One narrower than the dialog sits
+centered with space on either side; a wider one is cropped from the center like an image.
+
+<Canvas of={stories.ImageHeader} />
+<Canvas of={stories.ImageHeaderTall} />
+<Canvas of={stories.ImageHeaderSvg} />
+
+For anything more than a single image, such as an illustration on a background, put
+`bitDialogHeaderImage` on a container. It fills the same short or tall frame; lay out its content
+yourself.
+
+```html
+<div
+  bitDialogHeaderImage
+  class="tw-flex tw-items-center tw-justify-center tw-bg-bg-accent-primary-soft"
+>
+  <bit-svg [content]="illustration" class="tw-w-24" />
+</div>
+```
+
+<Canvas of={stories.ImageHeaderCustomContent} />
+
 ## Loading
 
 Similar to a page loading state, a Dialog that takes more than a few seconds to load should use a

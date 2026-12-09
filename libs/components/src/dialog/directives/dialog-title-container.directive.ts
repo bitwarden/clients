@@ -4,8 +4,16 @@ import { Directive, HostBinding, OnInit, Optional, input } from "@angular/core";
 // Increments for each instance of this component
 let nextId = 0;
 
+/**
+ * Names the dialog for assistive technology and takes focus when nothing else is autofocused. Put it
+ * on the heading at the top of the content when the dialog has an image header.
+ */
 @Directive({
   selector: "[bitDialogTitleContainer]",
+  host: {
+    tabindex: "-1",
+    class: "focus-visible:tw-outline-none",
+  },
 })
 export class DialogTitleContainerDirective implements OnInit {
   @HostBinding("id") id = `bit-dialog-title-${nextId++}`;

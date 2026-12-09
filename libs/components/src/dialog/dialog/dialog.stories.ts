@@ -2,6 +2,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angul
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
+import { BackgroundLeftIllustration, BusinessWelcome } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
 import { BadgeModule } from "../../badge";
@@ -12,10 +13,12 @@ import { IconButtonModule } from "../../icon-button";
 import { IconTileComponent } from "../../icon-tile";
 import { InputModule } from "../../input";
 import { SectionComponent, SectionHeaderComponent } from "../../section";
+import { SvgComponent } from "../../svg";
 import { TabsModule } from "../../tabs";
 import { TypographyModule } from "../../typography";
 import { I18nMockService } from "../../utils/i18n-mock.service";
 import { DialogModule } from "../dialog.module";
+import { DialogHeaderImageSize } from "../directives/dialog-header-image.directive";
 
 import { DialogComponent } from "./dialog.component";
 
@@ -30,6 +33,7 @@ export default {
         ButtonModule,
         IconButtonModule,
         IconTileComponent,
+        SvgComponent,
         TabsModule,
         NoopAnimationsModule,
         SectionComponent,
@@ -400,4 +404,69 @@ export const BackButton: HeaderStartStory = {
 export const BackButtonAndIconTile: HeaderStartStory = {
   ...HeaderStartTemplate,
   args: { ...HeaderStartTemplate.args, backButton: true, iconTile: true },
+};
+
+type ImageHeaderStory = StoryObj<DialogComponent & { imageSize: DialogHeaderImageSize }>;
+
+export const ImageHeader: ImageHeaderStory = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-dialog [dialogSize]="dialogSize" [disableAnimations]="disableAnimations">
+        <img [bitDialogHeaderImage]="imageSize" src="/new-experience/new-experience.light.png" alt="" />
+        <div bitDialogContent>
+          <h2 bitDialogTitleContainer bitTypography="h3">Welcome to Bitwarden</h2>
+          <p bitTypography="body1" class="tw-mb-0">Dialog body text goes here.</p>
+        </div>
+        <ng-container bitDialogFooter>
+          <button type="button" bitButton buttonType="primary">Get started</button>
+        </ng-container>
+      </bit-dialog>
+    `,
+  }),
+  args: {
+    dialogSize: "default",
+    imageSize: "short",
+  },
+};
+
+export const ImageHeaderTall: ImageHeaderStory = {
+  ...ImageHeader,
+  args: { ...ImageHeader.args, imageSize: "tall" },
+};
+
+export const ImageHeaderSvg: ImageHeaderStory = {
+  render: (args) => ({
+    props: { ...args, illustration: BackgroundLeftIllustration },
+    template: /*html*/ `
+      <bit-dialog [dialogSize]="dialogSize" [disableAnimations]="disableAnimations">
+        <bit-svg [bitDialogHeaderImage]="imageSize" [content]="illustration" />
+        <div bitDialogContent>
+          <h2 bitDialogTitleContainer bitTypography="h3">Welcome to Bitwarden</h2>
+          <p bitTypography="body1" class="tw-mb-0">Dialog body text goes here.</p>
+        </div>
+      </bit-dialog>
+    `,
+  }),
+  args: { ...ImageHeader.args },
+};
+
+export const ImageHeaderCustomContent: Story = {
+  render: (args) => ({
+    props: { ...args, illustration: BusinessWelcome },
+    template: /*html*/ `
+      <bit-dialog [dialogSize]="dialogSize" [disableAnimations]="disableAnimations">
+        <div bitDialogHeaderImage class="tw-flex tw-items-center tw-justify-center tw-bg-bg-accent-primary-soft">
+          <bit-svg [content]="illustration" class="tw-w-24" />
+        </div>
+        <div bitDialogContent>
+          <h2 bitDialogTitleContainer bitTypography="h3">Your free trial has ended</h2>
+          <p bitTypography="body1" class="tw-mb-0">Dialog body text goes here.</p>
+        </div>
+      </bit-dialog>
+    `,
+  }),
+  args: {
+    dialogSize: "default",
+  },
 };
