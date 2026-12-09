@@ -806,6 +806,49 @@ describe("RotationConfigEditComponent: add form", () => {
       ).toBe(true);
     });
 
+    describe("the account ID hint", () => {
+      const accountIdHint = (el: HTMLElement) =>
+        el
+          .querySelector("#rotation-config-edit_input_account-identity")
+          ?.closest("bit-form-field")
+          ?.querySelector("bit-hint")
+          ?.textContent?.trim();
+
+      it("is the generic hint before a target is picked", async () => {
+        const { fixture } = await ready({ template: "real" });
+
+        expect(accountIdHint(fixture.nativeElement)).toBe("pamRotationConfigUsernameHint");
+      });
+
+      it.each([
+        ["entra", "pamRotationDetailUsernameHintEntra"],
+        ["custom_script", "pamRotationDetailUsernameHintCustomScript"],
+        ["database", "pamRotationDetailUsernameHintDatabase"],
+        ["host_local_admin", "pamRotationDetailUsernameHintHost"],
+        ["active_directory", "pamRotationDetailUsernameHintDefault"],
+      ] as const)("follows the picked %s target", async (kind, key) => {
+        const system = targetSystem({ sealed: targetSystemSealedFields({ kind }) });
+        const { fixture, component } = await ready({ template: "real", targetSystems: [system] });
+
+        component.createForm.controls.targetSystemId.setValue(String(system.id));
+        fixture.detectChanges();
+
+        expect(accountIdHint(fixture.nativeElement)).toBe(key);
+      });
+
+      it("is the manual hint for a manual target", async () => {
+        const { fixture, component } = await ready({
+          template: "real",
+          targetSystems: [targetSystem(), manual],
+        });
+
+        component.createForm.controls.targetSystemId.setValue(String(manual.id));
+        fixture.detectChanges();
+
+        expect(accountIdHint(fixture.nativeElement)).toBe("pamRotationDetailUsernameHintManual");
+      });
+    });
+
     it("labels the schedule Due schedule for a manual target", async () => {
       const { fixture, component } = await ready({
         template: "real",

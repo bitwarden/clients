@@ -88,6 +88,22 @@ const SESSION_TERMINATION_LABEL_KEYS: Partial<Record<SessionTerminationOutcome, 
   [SessionTerminationOutcome.TermFailed]: "pamRotationSessionTerminationTermFailed",
 };
 
+/**
+ * The connector reports a `target_rejected` failure from the Database and host drivers as
+ * `target_rejected: error kind: <Kind>`, with the kind names from the access connector's
+ * `integrations/database/failure.rs` and `integrations/host/classify.rs`.
+ */
+const TARGET_REJECTED_KIND_LABEL_KEYS: ReadonlyMap<string, string> = new Map([
+  ["AccountNotFound", "pamRotationFailureCauseAccountNotFound"],
+  ["AccountMissingOrPasswordRejected", "pamRotationFailureCauseAccountMissingOrPasswordRejected"],
+  ["AdminAuthenticationFailed", "pamRotationFailureCauseInvalidCredentials"],
+  ["AdminAuthFailed", "pamRotationFailureCauseInvalidCredentials"],
+  ["HostKeyMismatch", "pamRotationFailureCauseHostKeyMismatch"],
+  ["PasswordPolicyRejected", "pamRotationFailureCausePasswordRejected"],
+  ["PermissionDenied", "pamRotationFailureCauseInsufficientRights"],
+  ["SudoDenied", "pamRotationFailureCauseInsufficientRights"],
+]);
+
 @Component({
   selector: "app-rotation-history",
   templateUrl: "./rotation-history.component.html",
@@ -413,10 +429,15 @@ export class RotationHistoryComponent {
     }
 
     const [errorCode] = failureReason.split(":", 1);
-    if (errorCode.trim().toLowerCase() === "target_unreachable") {
-      return "pamRotationFailureCauseTargetUnreachable";
+    switch (errorCode.trim().toLowerCase()) {
+      case "target_unreachable":
+        return "pamRotationFailureCauseTargetUnreachable";
+      case "target_rejected": {
+        const kind = /\berror kind:\s*(\w+)/i.exec(failureReason)?.[1] ?? "";
+        return TARGET_REJECTED_KIND_LABEL_KEYS.get(kind) ?? null;
+      }
+      default:
+        return null;
     }
-
-    return null;
   }
 }

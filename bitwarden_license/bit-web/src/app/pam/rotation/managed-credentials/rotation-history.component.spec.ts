@@ -215,6 +215,26 @@ describe("RotationHistoryComponent", () => {
         "target_unreachable: error kind: ConnectionRefused",
         "pamRotationFailureCauseTargetUnreachable",
       ],
+      ["target_rejected: error kind: AccountNotFound", "pamRotationFailureCauseAccountNotFound"],
+      [
+        "target_rejected: error kind: AccountMissingOrPasswordRejected",
+        "pamRotationFailureCauseAccountMissingOrPasswordRejected",
+      ],
+      [
+        "target_rejected: error kind: AdminAuthenticationFailed",
+        "pamRotationFailureCauseInvalidCredentials",
+      ],
+      ["target_rejected: error kind: AdminAuthFailed", "pamRotationFailureCauseInvalidCredentials"],
+      ["target_rejected: error kind: HostKeyMismatch", "pamRotationFailureCauseHostKeyMismatch"],
+      [
+        "target_rejected: error kind: PasswordPolicyRejected",
+        "pamRotationFailureCausePasswordRejected",
+      ],
+      [
+        "target_rejected: error kind: PermissionDenied",
+        "pamRotationFailureCauseInsufficientRights",
+      ],
+      ["target_rejected: error kind: SudoDenied", "pamRotationFailureCauseInsufficientRights"],
     ])("maps %s to %s", (failureReason, expected) => {
       setup([]);
       expect((component as any).failureCauseLabelKey(failureReason)).toBe(expected);
@@ -225,6 +245,9 @@ describe("RotationHistoryComponent", () => {
       ["target unreachable"],
       ["flaky target"],
       ["target_rejected"],
+      ["target_rejected: error kind: ServerReadOnly"],
+      ["target_rejected: error kind: constructor"],
+      ["verification_failed: error kind: AccountNotFound"],
     ])("returns null for %s", (failureReason) => {
       setup([]);
       expect((component as any).failureCauseLabelKey(failureReason)).toBeNull();
@@ -302,6 +325,20 @@ describe("RotationHistoryComponent", () => {
       expect(
         view.attempts.every(
           (a: any) => a.causeLabelKey === "pamRotationAttemptCauseTargetUnreachable",
+        ),
+      ).toBe(true);
+    });
+
+    it("explains a Database or host rejection in the Details column and on each attempt", () => {
+      setup([]);
+      const view = (component as any).toJobView(
+        failingJob("target_rejected: error kind: AccountNotFound"),
+      );
+      expect(view.details).toEqual({ key: "pamRotationFailureCauseAccountNotFound" });
+      expect(view.causeLabelKey).toBe("pamRotationFailureCauseAccountNotFound");
+      expect(
+        view.attempts.every(
+          (a: any) => a.causeLabelKey === "pamRotationFailureCauseAccountNotFound",
         ),
       ).toBe(true);
     });

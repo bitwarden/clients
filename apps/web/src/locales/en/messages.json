@@ -21491,6 +21491,12 @@
   "pamRotationFailureCauseAccountNotFound": {
     "message": "The target system could not find the account to rotate. Check the account identity on this managed credential, then rotate again."
   },
+  "pamRotationFailureCauseAccountMissingOrPasswordRejected": {
+    "message": "The database refused to change the password. The account may not exist, or the new password may break the database's password rules. Check the account identity and this credential's password policy, then rotate again."
+  },
+  "pamRotationFailureCauseHostKeyMismatch": {
+    "message": "The host's SSH key doesn't match the host key pinned in the access connector's settings for this target system. Confirm you're connecting to the right host, update the pinned key if it changed, then rotate again."
+  },
   "pamRotationFailureCauseDirectoryRefused": {
     "message": "The target system refused to make the change. This commonly means the new password broke a password rule, or the connection to the target system was not encrypted."
   },
