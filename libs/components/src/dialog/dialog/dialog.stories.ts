@@ -9,6 +9,7 @@ import { ButtonModule } from "../../button";
 import { CardComponent } from "../../card";
 import { FormFieldModule } from "../../form-field";
 import { IconButtonModule } from "../../icon-button";
+import { IconTileComponent } from "../../icon-tile";
 import { InputModule } from "../../input";
 import { SectionComponent, SectionHeaderComponent } from "../../section";
 import { TabsModule } from "../../tabs";
@@ -28,6 +29,7 @@ export default {
         BadgeModule,
         ButtonModule,
         IconButtonModule,
+        IconTileComponent,
         TabsModule,
         NoopAnimationsModule,
         SectionComponent,
@@ -44,6 +46,7 @@ export default {
           provide: I18nService,
           useFactory: () => {
             return new I18nMockService({
+              back: "Back",
               close: "Close",
               loading: "Loading",
               more: "More",
@@ -185,7 +188,11 @@ export const TabContent: Story = {
       <bit-dialog title="Tab Content Example" [background]="background" [dialogSize]="dialogSize" [disableAnimations]="disableAnimations">
         <span bitDialogContent>
           <bit-tab-group>
-              <bit-tab label="First Tab">First Tab Content</bit-tab>
+              <bit-tab label="First Tab">
+                @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; track i) {
+                  <p bitTypography="body1">First Tab Content {{ i }}</p>
+                }
+              </bit-tab>
               <bit-tab label="Second Tab">Second Tab Content</bit-tab>
               <bit-tab label="Third Tab">Third Tab Content</bit-tab>
           </bit-tab-group>
@@ -335,4 +342,62 @@ export const HeaderEnd: Story = {
     title: "Very Long Title That Should Be Truncated After Two Lines To Test Header End Slot",
     subtitle: "Subtitle",
   },
+};
+
+type HeaderStartStory = StoryObj<
+  DialogComponent & { title: string; backButton: boolean; iconTile: boolean }
+>;
+
+const HeaderStartTemplate: HeaderStartStory = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-dialog
+        [dialogSize]="dialogSize"
+        [title]="title"
+        [subtitle]="subtitle"
+        [disableAnimations]="disableAnimations">
+        @if (backButton) {
+          <button
+            slot="start"
+            type="button"
+            bitIconButton="bwi-angle-left"
+            buttonType="primaryGhost"
+            label="Back"></button>
+        }
+        @if (iconTile) {
+          <bit-icon-tile slot="start" icon="bwi-clock" />
+        }
+        <ng-container bitDialogHeaderEnd>
+          <span bitBadge variant="success">On</span>
+        </ng-container>
+        <ng-container bitDialogContent>Dialog body text goes here.</ng-container>
+      </bit-dialog>
+    `,
+  }),
+  args: {
+    dialogSize: "default",
+    title: "Heading",
+    subtitle: "Some helper text here",
+  },
+};
+
+export const IconTile: HeaderStartStory = {
+  ...HeaderStartTemplate,
+  args: { ...HeaderStartTemplate.args, iconTile: true },
+};
+
+export const IconTileWithoutSubtitle: HeaderStartStory = {
+  ...HeaderStartTemplate,
+  args: { ...IconTile.args, subtitle: undefined },
+};
+
+export const BackButton: HeaderStartStory = {
+  ...HeaderStartTemplate,
+  args: { ...HeaderStartTemplate.args, backButton: true },
+};
+
+export const BackButtonAndIconTile: HeaderStartStory = {
+  ...HeaderStartTemplate,
+  args: { ...HeaderStartTemplate.args, backButton: true, iconTile: true },
 };

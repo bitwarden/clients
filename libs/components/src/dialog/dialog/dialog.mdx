@@ -63,6 +63,48 @@ tooltip.
 
 <Canvas of={stories.LongTitle} />
 
+## Header
+
+The header shows the `title` and an optional `subtitle` on its own line below it. Content marked
+`bitDialogTitle` sits next to the title, and content marked `bitDialogHeaderEnd` sits before the
+close button.
+
+### Icon tile
+
+Add a `bit-icon-tile` with `slot="start"` to show it before the title. Don't set its size; the
+dialog sizes it to match the header. It's large and aligned to the top when the dialog has a
+subtitle, and base size and centred on the title when it doesn't.
+
+```html
+<bit-icon-tile slot="start" icon="bwi-clock" />
+```
+
+<Canvas of={stories.IconTile} />
+<Canvas of={stories.IconTileWithoutSubtitle} />
+
+### Back button
+
+For a multi-step dialog, add a back icon button with `slot="start"` on every step after the first.
+It returns the user to the previous step; the close button still exits the dialog. Stacked drawers
+show a back button automatically.
+
+```html
+<button
+  slot="start"
+  type="button"
+  bitIconButton="bwi-angle-left"
+  buttonType="primaryGhost"
+  [label]="'back' | i18n"
+  (click)="previousStep()"
+></button>
+```
+
+<Canvas of={stories.BackButton} />
+
+A back button and an icon tile can be used together. Put the back button first.
+
+<Canvas of={stories.BackButtonAndIconTile} />
+
 ## Loading
 
 Similar to a page loading state, a Dialog that takes more than a few seconds to load should use a
@@ -72,7 +114,9 @@ loading state.
 
 ## Tab Content
 
-Use tabs to separate related content within a dialog.
+Use tabs to separate related content within a dialog. Put the `bit-tab-group` in the dialog content;
+its tabs stay pinned below the header while the content scrolls. Avoid combining tabs with an icon
+tile.
 
 <Canvas of={stories.TabContent} />
 

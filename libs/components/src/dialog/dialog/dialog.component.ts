@@ -8,6 +8,7 @@ import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   effect,
   ElementRef,
   inject,
@@ -29,6 +30,7 @@ import { hasScrollableContent$ } from "../../utils/";
 import { hasScrolledFrom } from "../../utils/has-scrolled-from";
 import { DialogRef } from "../dialog-ref";
 import { DialogCloseDirective } from "../directives/dialog-close.directive";
+import { DialogHeaderIconTileDirective } from "../directives/dialog-header-icon-tile.directive";
 import { DialogTitleContainerDirective } from "../directives/dialog-title-container.directive";
 import { DrawerService } from "../drawer.service";
 import { DialogFooterDirective } from "../simple-dialog/simple-dialog.component";
@@ -82,6 +84,10 @@ export class DialogComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
+      const size = this.subtitle() ? "lg" : "base";
+      this.headerIconTiles().forEach(({ iconTile }) => iconTile.size.set(size));
+    });
+    effect(() => {
       if (!this.dialogRef?.isDrawer) {
         return;
       }
@@ -93,6 +99,10 @@ export class DialogComponent implements AfterViewInit {
 
   private readonly dialogHeader =
     viewChild.required<ElementRef<HTMLHeadingElement>>("dialogHeader");
+  /** Direct children only, so tiles inside the dialog content keep their own size. */
+  private readonly headerIconTiles = contentChildren(DialogHeaderIconTileDirective, {
+    descendants: false,
+  });
   private readonly scrollableBody = viewChild.required(CdkScrollable);
 
   /**
