@@ -316,9 +316,9 @@ describe("SshAgentSetupService", () => {
       const deps = makeDeps();
       const service = new SshAgentSetupService(deps);
       const plan = await service.getPlan();
-      // Long absolute paths are rejected before any work happens.
+      // Ids longer than the limit are rejected before any work happens, whatever the temp dir length.
       await expect(
-        service.apply(plan.planId, ["ssh-config", path.join(outside, "victim")]),
+        service.apply(plan.planId, ["ssh-config", path.join(outside, "a".repeat(64), "victim")]),
       ).rejects.toThrow();
       const payloads = [
         "/etc/passwd",
