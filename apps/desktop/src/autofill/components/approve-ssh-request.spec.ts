@@ -40,16 +40,63 @@ describe("ApproveSshRequestComponent", () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it("labels the app, key and action", async () => {
-    const el = await create();
-    const rows = el.querySelector("[data-testid='ssh-approval-details']")?.textContent ?? "";
+  const text = (el: HTMLElement, testId: string) =>
+    el.querySelector(`[data-testid='${testId}']`)?.textContent?.trim() ?? null;
 
-    expect(rows).toContain("sshkeyApprovalAppLabel");
-    expect(rows).toContain("ssh-keygen");
-    expect(rows).toContain("sshkeyApprovalKeyLabel");
-    expect(rows).toContain("Example deploy key");
-    expect(rows).toContain("sshkeyApprovalActionLabel");
-    expect(rows).toContain("sshActionSign");
+  it("shows the key, the requesting app and the action in separate cards", async () => {
+    const el = await create();
+
+    expect(text(el, "ssh-approval-key-name")).toBe("Example deploy key");
+    expect(text(el, "ssh-approval-app")).toBe("ssh-keygen");
+    expect(text(el, "ssh-approval-action")).toContain("sshActionSign");
+    expect(text(el, "ssh-approval-origin")).toContain("sshkeyApprovalLocalBadge");
+  });
+
+  it("shows the key type and fingerprint when they are known", async () => {
+    const el = await create({
+      publicKey: "ssh-ed25519 AAAAC3Nz example",
+      keyFingerprint: "SHA256:abc123",
+    });
+
+    expect(text(el, "ssh-approval-key-type")).toBe("Ed25519");
+    expect(text(el, "ssh-approval-key-fingerprint")).toBe("SHA256:abc123");
+  });
+
+  it("omits the key type and fingerprint when they are unknown", async () => {
+    const el = await create();
+
+    expect(el.querySelector("[data-testid='ssh-approval-key-type']")).toBeNull();
+    expect(el.querySelector("[data-testid='ssh-approval-key-fingerprint']")).toBeNull();
+  });
+
+  it("restores the request sentence for the action", async () => {
+    const el = await create({ action: "sshActionGitSign" });
+
+    expect(text(el, "ssh-approval-note")).toContain("sshkeyApprovalSummaryGitSign");
+  });
+
+  it("shows the host fingerprint in technical details only when there is one", async () => {
+    expect(
+      (await create()).querySelector("[data-testid='ssh-approval-technical-details']"),
+    ).toBeNull();
+    TestBed.resetTestingModule();
+    const el = await create({ hostFingerprint: "SHA256:host" });
+
+    expect(el.querySelector("[data-testid='ssh-approval-technical-details']")).not.toBeNull();
+    expect(text(el, "ssh-approval-host-fingerprint")).toBe("SHA256:host");
+  });
+
+  it("keeps initial focus on Don't allow", async () => {
+    const el = await create();
+
+    expect(
+      el.querySelector("[data-testid='ssh-approval-deny-button']")?.hasAttribute("cdkFocusInitial"),
+    ).toBe(true);
+    expect(
+      el
+        .querySelector("[data-testid='ssh-approval-authorize-button']")
+        ?.hasAttribute("cdkFocusInitial"),
+    ).toBe(false);
   });
 
   it("has a title and no warning when the request is local", async () => {
@@ -64,9 +111,29 @@ describe("ApproveSshRequestComponent", () => {
     const callout = el.querySelector("[data-testid='ssh-approval-forwarding-warning']");
 
     expect(callout?.textContent).toContain("sshkeyApprovalForwardingText");
+    expect(text(el, "ssh-approval-origin")).toContain("sshkeyApprovalForwardedBadge");
   });
 
   describe("open", () => {
+    it("passes the key and host details to the dialog", () => {
+      const dialogService = mock<DialogService>();
+
+      ApproveSshRequestComponent.open(dialogService, "Key", "App", true, "", {
+        keyFingerprint: "SHA256:k",
+        hostFingerprint: "SHA256:h",
+      });
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        ApproveSshRequestComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({
+            keyFingerprint: "SHA256:k",
+            hostFingerprint: "SHA256:h",
+          }),
+        }),
+      );
+    });
+
     it.each([
       ["git", "sshActionGitSign"],
       ["file", "sshActionSign"],

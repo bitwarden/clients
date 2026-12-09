@@ -430,6 +430,11 @@ export class SshAgentService implements OnDestroy {
         application,
         isAgentForwarding,
         namespace,
+        {
+          keyFingerprint: cipher.sshKey?.keyFingerprint,
+          publicKey: cipher.sshKey?.publicKey,
+          hostFingerprint,
+        },
       );
 
       if (await firstValueFrom(dialogRef.closed)) {

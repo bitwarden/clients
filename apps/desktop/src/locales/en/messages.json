@@ -8747,36 +8747,82 @@
     "description": "Title of the dialog that asks the user to allow an SSH key request."
   },
   "sshkeyApprovalForwardingTitle": {
-    "message": "Request from a remote device",
-    "description": "Callout title when the request comes from a remote device."
+    "message": "Agent forwarding request",
+    "description": "Callout title when the request comes from a remote device through SSH agent forwarding."
   },
   "sshkeyApprovalForwardingText": {
     "message": "A remote device you're logged in to sent this request. Only allow it if you expect it.",
     "description": "Callout text when the request comes from a remote device."
   },
-  "sshkeyApprovalAppLabel": {
-    "message": "App",
-    "description": "Label for the app that asks to use an SSH key."
+  "sshkeyApprovalCanDo": {
+    "message": "What the app can do",
+    "description": "Title of the SSH key approval card that says what the app will do with the key. Short noun phrase, used as a heading."
   },
-  "sshkeyApprovalKeyLabel": {
-    "message": "Key",
-    "description": "Label for the name of the SSH key."
+  "sshkeyApprovalForwardedBadge": {
+    "message": "Agent forwarding",
+    "description": "Badge on the app in the SSH key approval dialog when the request comes from a remote device through agent forwarding."
   },
-  "sshkeyApprovalActionLabel": {
-    "message": "Action",
-    "description": "Label for what the app wants to do with the key."
+  "sshkeyApprovalLocalBadge": {
+    "message": "This device",
+    "description": "Badge on the app in the SSH key approval dialog when the request comes from an app on this device."
+  },
+  "sshkeyApprovalHostFingerprint": {
+    "message": "Host fingerprint",
+    "description": "Label in the technical details of the SSH key approval dialog for the fingerprint of the server that the request is for."
+  },
+  "sshkeyApprovalSummaryLogin": {
+    "message": "$APP$ is requesting access to $KEY$ to sign in to a server.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign in to a server.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
+  },
+  "sshkeyApprovalSummaryGitSign": {
+    "message": "$APP$ is requesting access to $KEY$ to sign a git commit.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign a git commit.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
+  },
+  "sshkeyApprovalSummarySign": {
+    "message": "$APP$ is requesting access to $KEY$ to sign a message.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign a message.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
   },
   "sshActionLogin": {
     "message": "Sign in to a server",
-    "description": "Value for Action: the app wants to authenticate to a server."
+    "description": "What the app can do with the SSH key: sign in to a server."
   },
   "sshActionSign": {
     "message": "Sign a message",
-    "description": "Value for Action: the app wants to sign a message."
+    "description": "What the app can do with the SSH key: sign a message."
   },
   "sshActionGitSign": {
     "message": "Sign a git commit",
-    "description": "Value for Action: the app wants to sign a git commit."
+    "description": "What the app can do with the SSH key: sign a git commit."
   },
   "agentAccessRememberScopeCommand": {
     "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",

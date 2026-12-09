@@ -2,39 +2,153 @@
   [bitSubmit]="submit"
   [formGroup]="approveSshRequestForm"
   bit-dialog
-  dialogSize="small"
+  background="alt"
+  dialogSize="large"
   data-testid="ssh-approval-dialog"
 >
   <span bitDialogTitle>{{ "sshkeyApprovalTitle" | i18n }}</span>
-  <div bitDialogContent class="tw-flex tw-flex-col tw-gap-4">
+  <div bitDialogContent>
     @if (params.isAgentForwarding) {
     <bit-callout
       type="warning"
       [title]="'sshkeyApprovalForwardingTitle' | i18n"
-      class="tw-block [&>aside]:!tw-mb-0"
+      class="tw-mb-4"
       data-testid="ssh-approval-forwarding-warning"
     >
       {{ "sshkeyApprovalForwardingText" | i18n }}
     </bit-callout>
     }
-    <dl
-      class="tw-m-0 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-2"
-      bitTypography="body2"
-      data-testid="ssh-approval-details"
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="keyId">{{ "typeSshKey" | i18n }}</h3>
+    <bit-card
+      class="tw-mb-6"
+      role="group"
+      [attr.aria-labelledby]="keyId"
+      data-testid="ssh-approval-key"
     >
-      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalAppLabel" | i18n }}</dt>
-      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
-        {{ params.applicationName }}
-      </dd>
-      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalKeyLabel" | i18n }}</dt>
-      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
-        {{ params.cipherName }}
-      </dd>
-      <dt class="tw-text-fg-body-subtle">{{ "sshkeyApprovalActionLabel" | i18n }}</dt>
-      <dd class="tw-m-0 tw-break-words tw-font-medium tw-text-fg-heading">
-        {{ params.action | i18n }}
-      </dd>
-    </dl>
+      <div class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-center tw-gap-x-3">
+        <span
+          class="tw-flex tw-size-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background tw-text-muted"
+          aria-hidden="true"
+        >
+          <bit-icon name="bwi-key" />
+        </span>
+        <div class="tw-flex tw-min-w-0 tw-flex-col">
+          <div
+            bitTypography="body1"
+            class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-2 tw-gap-y-1"
+          >
+            <span
+              class="tw-min-w-0 tw-break-words tw-font-medium tw-text-main"
+              data-testid="ssh-approval-key-name"
+              >{{ params.cipherName }}</span
+            >
+            @if (keyType; as type) {
+            <span bitBadge size="small" variant="secondary" data-testid="ssh-approval-key-type"
+              >{{ type }}</span
+            >
+            }
+          </div>
+          @if (params.keyFingerprint; as fingerprint) {
+          <span
+            bitTypography="body2"
+            class="tw-break-all tw-font-mono tw-text-muted"
+            data-testid="ssh-approval-key-fingerprint"
+            >{{ fingerprint }}</span
+          >
+          }
+        </div>
+      </div>
+    </bit-card>
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="requesterId">
+      {{ "agentAccessRequestedBy" | i18n }}
+    </h3>
+    <bit-card
+      class="tw-mb-6"
+      role="group"
+      [attr.aria-labelledby]="requesterId"
+      data-testid="ssh-approval-requester"
+    >
+      <div class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-center tw-gap-x-3">
+        <span
+          class="tw-flex tw-size-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background tw-text-muted"
+          aria-hidden="true"
+        >
+          <bit-icon name="bwi-desktop" />
+        </span>
+        <div
+          bitTypography="body1"
+          class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-x-2 tw-gap-y-1"
+        >
+          <span
+            class="tw-min-w-0 tw-break-words tw-font-medium tw-text-main"
+            data-testid="ssh-approval-app"
+            >{{ params.applicationName }}</span
+          >
+          <span
+            bitBadge
+            size="small"
+            [variant]="params.isAgentForwarding ? 'warning' : 'secondary'"
+            data-testid="ssh-approval-origin"
+          >
+            {{ (params.isAgentForwarding ? "sshkeyApprovalForwardedBadge" :
+            "sshkeyApprovalLocalBadge") | i18n }}
+          </span>
+        </div>
+        @if (params.hostFingerprint; as hostFingerprint) {
+        <div class="tw-col-start-2 tw-mt-2 tw-min-w-0">
+          <button
+            type="button"
+            bitLink
+            bitTypography="body2"
+            class="tw-min-h-[24px] !tw-font-normal"
+            id="approve-ssh-request_button_technical-details"
+            data-testid="ssh-approval-technical-details"
+            [startIcon]="details.open() ? 'bwi-angle-down' : 'bwi-angle-right'"
+            [bitDisclosureTriggerFor]="details"
+          >
+            {{ "agentAccessTechnicalDetails" | i18n }}
+          </button>
+          <bit-disclosure #details class="tw-block">
+            <dl
+              bitTypography="body2"
+              class="tw-m-0 tw-mt-3 tw-border-0 tw-border-t tw-border-solid tw-border-secondary-300 tw-pt-3"
+              data-testid="ssh-approval-details"
+            >
+              <dt bitTypography="helper" class="tw-text-muted">
+                {{ "sshkeyApprovalHostFingerprint" | i18n }}
+              </dt>
+              <dd
+                class="tw-m-0 tw-break-all tw-font-mono"
+                data-testid="ssh-approval-host-fingerprint"
+              >
+                {{ hostFingerprint }}
+              </dd>
+            </dl>
+          </bit-disclosure>
+        </div>
+        }
+      </div>
+    </bit-card>
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="canDoId">{{ "sshkeyApprovalCanDo" | i18n }}</h3>
+    <bit-card role="group" [attr.aria-labelledby]="canDoId" data-testid="ssh-approval-action-card">
+      <div
+        bitTypography="body1"
+        class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-start tw-gap-x-3"
+        data-testid="ssh-approval-action"
+      >
+        <span class="tw-flex tw-h-6 tw-items-center tw-justify-center tw-text-muted">
+          <bit-icon [name]="actionIcon" aria-hidden="true" />
+        </span>
+        <span class="tw-min-w-0 tw-text-main">{{ params.action | i18n }}</span>
+      </div>
+    </bit-card>
+
+    <p bitTypography="body2" class="tw-m-0 tw-mt-4 tw-text-main" data-testid="ssh-approval-note">
+      {{ summaryKey | i18n: params.applicationName : params.cipherName }}
+    </p>
   </div>
   <ng-container bitDialogFooter>
     <button
