@@ -314,6 +314,7 @@ const mockBillingAccountProfileStateService: Partial<BillingAccountProfileStateS
 
 const mockShareLinkService: Partial<ShareLinkService> = {
   cipherCanBeShared$: () => of(false),
+  shareAvailability$: () => of("unavailable"),
 };
 
 const mockCipherArchiveService: Partial<CipherArchiveService> = {

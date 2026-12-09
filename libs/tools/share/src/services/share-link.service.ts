@@ -14,6 +14,9 @@ import {
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
+import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -42,6 +45,15 @@ import {
   RestrictedCipherPolicy,
 } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 import { PolicyType } from "@bitwarden/sdk-internal";
+
+/**
+ * Whether a vault item's share action is offered, and how:
+ * - `available`: the user can share the item.
+ * - `upgrade`: the item could be shared, but the user needs Premium first. The share action shows
+ *   with a Premium badge and opens the upgrade nudge.
+ * - `unavailable`: the share action is hidden.
+ */
+export type ShareAvailability = "available" | "upgrade" | "unavailable";
 
 /**
  * Represents an active share link created for a vault item.
@@ -226,8 +238,17 @@ export class ShareLinkService {
 
   /** Returns whether a cipher can be shared or not */
   cipherCanBeShared$(c: CipherViewLike | undefined): Observable<boolean> {
+    return this.shareAvailability$(c).pipe(map((availability) => availability === "available"));
+  }
+
+  /**
+   * Returns whether a cipher's share action is offered, and whether it needs a Premium upgrade
+   * first. See {@link ShareAvailability}.
+   */
+  shareAvailability$(c: CipherViewLike | undefined): Observable<ShareAvailability> {
     return combineLatest([
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
+      this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
       this.accountService.activeAccount$.pipe(
         getUserId,
         switchMap((userId) =>
@@ -251,57 +272,87 @@ export class ShareLinkService {
         switchMap((userId) => this.revealedCipherService.revealed$(userId)),
       ),
     ]).pipe(
-      map(([ffEnabled, hasPremium, organizations, sendControlsPolicies, collections, revealed]) => {
-        // Sharing feature must be enabled and, as a premium feature, accessible
-        if (!ffEnabled || !hasPremium) {
-          return false;
-        }
-        // Cannot be shared if the cipher is undefined, archived, deleted, an SSH key, or restricted
-        if (
-          !c ||
-          c.archivedDate ||
-          c.deletedDate ||
-          CipherViewLikeUtils.getType(c) === CipherType.SshKey ||
-          !RestrictedCipherPolicy.allows(
-            c,
-            RestrictedCipherAction.Share,
-            c.id == null ? undefined : revealed.get(c.id as CipherId),
-          )
-        ) {
-          return false;
-        }
-        // Look for any policy that doesn't allow Item-type Sends, doesn't allow the email auth
-        // they require, or disables the Send feature entirely; any of these preclude sharing
-        const policyDisablingItemSends = sendControlsPolicies.find(
-          (scp) =>
-            (scp.data.allowedSendTypes && !scp.data.allowedSendTypes.includes(SendType.Item)) ||
-            scp.data.whoCanAccess === WhoCanAccessType.PasswordProtected ||
-            scp.data.disableSend,
-        );
-        if (policyDisablingItemSends) {
-          return false;
-        }
-        // If the cipher belongs to an organization that allows admins/owners to access all collection items
-        // and the user is an admin/owner then they'll be able to see the item via the Admin Console but they
-        // won't have the permissions we look for below. Owners and admins are exempt from the Send Controls
-        // policy but custom users aren't, so we do this check after the policy check.
-        if (c.organizationId) {
-          const canEditAllOrgCiphers = organizations.some(
-            (org) => org.id === c.organizationId && org.canEditAllCiphers,
-          );
-          if (canEditAllOrgCiphers) {
-            return true;
+      map(
+        ([
+          ffEnabled,
+          upgradePathsEnabled,
+          hasPremium,
+          organizations,
+          sendControlsPolicies,
+          collections,
+          revealed,
+        ]): ShareAvailability => {
+          if (!ffEnabled) {
+            return "unavailable";
           }
-        }
-        // Lastly check that, if a cipher belongs to any collections,
-        // the user has edit-level access to at least one of them.
-        return (
-          c.collectionIds.length === 0 ||
-          c.collectionIds.some((cId) =>
-            collections.some((col) => col.id === cId && !col.readOnly && !col.hidePasswords),
-          )
-        );
-      }),
+          if (
+            !this.itemCanBeShared(c, organizations, sendControlsPolicies, collections, revealed)
+          ) {
+            return "unavailable";
+          }
+          // Sharing is a Premium feature. Free users see it with an upgrade nudge when the
+          // feature-based upgrade paths are enabled, and don't see it otherwise.
+          if (!hasPremium) {
+            return upgradePathsEnabled ? "upgrade" : "unavailable";
+          }
+          return "available";
+        },
+      ),
+    );
+  }
+
+  /** Whether the item itself can be shared by this user, before considering Premium. */
+  private itemCanBeShared(
+    c: CipherViewLike | undefined,
+    organizations: Organization[],
+    sendControlsPolicies: Policy[],
+    collections: CollectionView[],
+    revealed: ReadonlyMap<CipherId, CipherView>,
+  ): boolean {
+    // Cannot be shared if the cipher is undefined, archived, deleted, an SSH key, or restricted
+    if (
+      !c ||
+      c.archivedDate ||
+      c.deletedDate ||
+      CipherViewLikeUtils.getType(c) === CipherType.SshKey ||
+      !RestrictedCipherPolicy.allows(
+        c,
+        RestrictedCipherAction.Share,
+        c.id == null ? undefined : revealed.get(c.id as CipherId),
+      )
+    ) {
+      return false;
+    }
+    // Look for any policy that doesn't allow Item-type Sends, doesn't allow the email auth
+    // they require, or disables the Send feature entirely; any of these preclude sharing
+    const policyDisablingItemSends = sendControlsPolicies.find(
+      (scp) =>
+        (scp.data.allowedSendTypes && !scp.data.allowedSendTypes.includes(SendType.Item)) ||
+        scp.data.whoCanAccess === WhoCanAccessType.PasswordProtected ||
+        scp.data.disableSend,
+    );
+    if (policyDisablingItemSends) {
+      return false;
+    }
+    // If the cipher belongs to an organization that allows admins/owners to access all collection items
+    // and the user is an admin/owner then they'll be able to see the item via the Admin Console but they
+    // won't have the permissions we look for below. Owners and admins are exempt from the Send Controls
+    // policy but custom users aren't, so we do this check after the policy check.
+    if (c.organizationId) {
+      const canEditAllOrgCiphers = organizations.some(
+        (org) => org.id === c.organizationId && org.canEditAllCiphers,
+      );
+      if (canEditAllOrgCiphers) {
+        return true;
+      }
+    }
+    // Lastly check that, if a cipher belongs to any collections,
+    // the user has edit-level access to at least one of them.
+    return (
+      c.collectionIds.length === 0 ||
+      c.collectionIds.some((cId) =>
+        collections.some((col) => col.id === cId && !col.readOnly && !col.hidePasswords),
+      )
     );
   }
 }

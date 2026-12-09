@@ -18,7 +18,7 @@ import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { LogService } from "@bitwarden/logging";
-import { ShareLinkService } from "@bitwarden/tools-share";
+import { ShareAvailability, ShareLinkService } from "@bitwarden/tools-share";
 import { CopyCipherFieldService, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { VaultCipherRowComponent } from "./vault-cipher-row.component";
@@ -80,7 +80,7 @@ describe("VaultCipherRowComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: jest.fn().mockReturnValue(of(false)) },
+          useValue: { shareAvailability$: jest.fn().mockReturnValue(of("unavailable")) },
         },
       ],
     }).compileComponents();
@@ -161,6 +161,39 @@ describe("VaultCipherRowComponent", () => {
 
       const content = openOptionsMenuAndGetContent();
       expect(content).not.toContain("appcopyfield");
+    });
+  });
+
+  describe("#cipherOptions menu — Share via link", () => {
+    /** Opens the menu and returns the Share via link item, if shown. */
+    const openShareItem = (availability: ShareAvailability): HTMLElement | undefined => {
+      const shareLinkService = TestBed.inject(ShareLinkService) as unknown as {
+        shareAvailability$: jest.Mock;
+      };
+      shareLinkService.shareAvailability$.mockReturnValue(of(availability));
+      fixture.componentRef.setInput("cipher", createLoginCipher());
+      openOptionsMenuAndGetContent();
+      return Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLElement>("[bitMenuItem]"),
+      ).find((item) => item.textContent?.includes("shareViaLink"));
+    };
+
+    it("shows Share via link without the Premium badge when the user can share", () => {
+      const shareItem = openShareItem("available");
+
+      expect(shareItem).toBeDefined();
+      expect(shareItem?.querySelector("app-premium-badge")).toBeNull();
+    });
+
+    it("shows Share via link with the Premium badge when the user needs Premium", () => {
+      const shareItem = openShareItem("upgrade");
+
+      expect(shareItem).toBeDefined();
+      expect(shareItem?.querySelector("app-premium-badge")).not.toBeNull();
+    });
+
+    it("hides Share via link when the item can't be shared", () => {
+      expect(openShareItem("unavailable")).toBeUndefined();
     });
   });
 

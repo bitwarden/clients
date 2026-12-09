@@ -151,7 +151,7 @@ describe("ItemMoreOptionsComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useValue: { shareAvailability$: () => of("unavailable") },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -208,7 +208,10 @@ export default {
           provide: CipherService,
           useValue: () => {},
         },
-        { provide: ShareLinkService, useValue: { cipherCanBeShared$: () => of(false) } },
+        {
+          provide: ShareLinkService,
+          useValue: { shareAvailability$: () => of("unavailable") },
+        },
         {
           provide: VaultBatchBarService,
           useValue: {

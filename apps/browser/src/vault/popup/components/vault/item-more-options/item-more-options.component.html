@@ -52,8 +52,19 @@
         }
       }
       @if (!isLocked && allows(RestrictedCipherAction.Share)) {
-        <a bitMenuItem *appShareLinkMenuItem="cipher; let share = share" (click)="share()">
-          {{ "shareViaLink" | i18n }}
+        <a
+          bitMenuItem
+          *appShareLinkMenuItem="cipher; let share = share; let premiumRequired = premiumRequired"
+          (click)="share()"
+        >
+          <div class="tw-flex tw-flex-nowrap tw-items-center tw-gap-2">
+            {{ "shareViaLink" | i18n }}
+            @if (premiumRequired) {
+              <div aria-hidden>
+                <app-premium-badge></app-premium-badge>
+              </div>
+            }
+          </div>
         </a>
       }
       @if (canArchive$ | async) {

@@ -1,7 +1,9 @@
 import { inject, Injectable, Injector } from "@angular/core";
 
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
+import { SHARE_NUDGE_OPTIONS } from "../share-upgrade-nudge-options";
 import { SHARE_ITEM_PRESENTER, ShareItemPresenter } from "../tokens/share-item-presenter.token";
 import {
   SHARE_PASSWORD_REPROMPT,
@@ -52,5 +54,16 @@ export class ShareItemService {
     }
 
     await presenter.present(cipher);
+  }
+
+  /**
+   * Opens the Premium upgrade nudge for sharing. Used when a free user chooses a share entry point
+   * whose availability is `upgrade`. Does nothing if the user already has Premium.
+   */
+  async showUpgradeNudge(): Promise<void> {
+    // Resolved here for the same reason as the tokens in `share`: rendering a share entry point
+    // must not require it.
+    const nudgeService = this.injector.get<PremiumUpgradeNudgeService>(PremiumUpgradeNudgeService);
+    await nudgeService.hasPremiumOrShowUpgradeNudge(SHARE_NUDGE_OPTIONS);
   }
 }

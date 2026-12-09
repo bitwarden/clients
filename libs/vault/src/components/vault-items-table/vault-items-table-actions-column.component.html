@@ -55,7 +55,9 @@
                 [attr.id]="'vault-items-table_menu-item_' + rowAction.id + '-' + row.id"
                 [variant]="rowAction.variant ?? 'primary'"
                 (click)="
-                  featureBasedUpgradePaths() ? onArchiveUpgrade() : badge.promptForPremium($event)
+                  featureBasedUpgradePaths()
+                    ? onUpgrade(rowAction, row)
+                    : badge.promptForPremium($event)
                 "
               >
                 <bit-icon slot="start" fixedWidth [name]="rowAction.icon" />

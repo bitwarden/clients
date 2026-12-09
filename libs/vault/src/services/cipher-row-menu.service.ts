@@ -202,7 +202,12 @@ export class CipherRowMenuService {
         label: this.i18nService.t("shareViaLink"),
         icon: "bwi-share-link",
         run: (item) => void this.cipherShareAccess?.share(item),
-        show: (item) => this.cipherShareAccess?.canShare(item) ?? false,
+        show: (item) =>
+          (this.cipherShareAccess?.canShare(item) ||
+            this.cipherShareAccess?.requiresUpgrade(item)) ??
+          false,
+        premiumGated: (item) => this.cipherShareAccess?.requiresUpgrade(item) ?? false,
+        upgrade: (item) => this.cipherShareAccess?.share(item),
       },
       {
         id: "archive",

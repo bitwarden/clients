@@ -758,7 +758,7 @@ const buildProviders = (args: StoryArgs) => {
       // The rows' more-options menu hosts the share entry point, which asks whether the
       // item can be shared. Stubbed so the real service is not constructed.
       provide: ShareLinkService,
-      useValue: { cipherCanBeShared$: () => of(false) },
+      useValue: { shareAvailability$: () => of("unavailable") },
     },
   ];
 };

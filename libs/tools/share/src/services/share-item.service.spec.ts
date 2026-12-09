@@ -1,8 +1,10 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
+import { SHARE_NUDGE_OPTIONS } from "../share-upgrade-nudge-options";
 import { SHARE_ITEM_PRESENTER, ShareItemPresenter } from "../tokens/share-item-presenter.token";
 import {
   SHARE_PASSWORD_REPROMPT,
@@ -15,6 +17,7 @@ describe("ShareItemService", () => {
   let service: ShareItemService;
   let presenter: MockProxy<ShareItemPresenter>;
   let passwordReprompt: MockProxy<SharePasswordReprompt>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
 
   const cipher = Object.assign(new CipherView(), { id: "cipher-id", name: "item" });
 
@@ -22,12 +25,14 @@ describe("ShareItemService", () => {
     presenter = mock<ShareItemPresenter>();
     passwordReprompt = mock<SharePasswordReprompt>();
     passwordReprompt.passwordRepromptCheck.mockResolvedValue(true);
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
 
     TestBed.configureTestingModule({
       providers: [
         ShareItemService,
         { provide: SHARE_ITEM_PRESENTER, useValue: presenter },
         { provide: SHARE_PASSWORD_REPROMPT, useValue: passwordReprompt },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
       ],
     });
 
@@ -72,5 +77,17 @@ describe("ShareItemService", () => {
 
     await expect(TestBed.inject(ShareItemService).share(cipher)).rejects.toThrow();
     expect(presenter.present).not.toHaveBeenCalled();
+  });
+
+  describe("showUpgradeNudge", () => {
+    it("shows the Share upgrade nudge without starting the share flow", async () => {
+      await service.showUpgradeNudge();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        SHARE_NUDGE_OPTIONS,
+      );
+      expect(passwordReprompt.passwordRepromptCheck).not.toHaveBeenCalled();
+      expect(presenter.present).not.toHaveBeenCalled();
+    });
   });
 });
