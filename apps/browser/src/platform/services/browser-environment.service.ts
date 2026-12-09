@@ -1,7 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom } from "rxjs";
-
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { Region, RegionConfig } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -14,15 +12,16 @@ import { StateProvider } from "@bitwarden/common/platform/state";
 import { GroupPolicyEnvironment } from "../../admin-console/types/group-policy-environment";
 import { devFlagEnabled, devFlagValue } from "../flags";
 
-const MANAGED_URL_KEYS = [
-  "base",
-  "webVault",
-  "api",
-  "identity",
-  "icons",
-  "notifications",
-  "events",
-] as const;
+// Derived from the policy type so the type checker fails if a key is added there and not here.
+const MANAGED_URL_KEYS = Object.keys({
+  base: true,
+  webVault: true,
+  api: true,
+  identity: true,
+  icons: true,
+  notifications: true,
+  events: true,
+} satisfies Record<keyof GroupPolicyEnvironment, true>) as (keyof GroupPolicyEnvironment)[];
 
 export class BrowserEnvironmentService extends DefaultEnvironmentService {
   constructor(
@@ -41,26 +40,6 @@ export class BrowserEnvironmentService extends DefaultEnvironmentService {
       this.logService.error(e);
       return false;
     }
-  }
-
-  async settingsHaveChanged() {
-    if (!(await this.hasManagedEnvironment())) {
-      return false;
-    }
-
-    const managedEnv = await this.getManagedEnvironment();
-    const env = await firstValueFrom(this.environment$);
-    const urls = env.getUrls();
-
-    return (
-      managedEnv.base != urls.base ||
-      managedEnv.webVault != urls.webVault ||
-      managedEnv.api != urls.api ||
-      managedEnv.identity != urls.identity ||
-      managedEnv.icons != urls.icons ||
-      managedEnv.notifications != urls.notifications ||
-      managedEnv.events != urls.events
-    );
   }
 
   getManagedEnvironment(): Promise<GroupPolicyEnvironment> {
