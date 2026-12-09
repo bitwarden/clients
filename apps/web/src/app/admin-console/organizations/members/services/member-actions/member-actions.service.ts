@@ -50,11 +50,13 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
+  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
   OrganizationUsersManagementClient,
   OrganizationUserStatusType,
+  PasswordManagerClient,
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
@@ -276,7 +278,7 @@ export class MemberActionsService {
    */
   async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
     return await firstValueFrom(
-      this.withMembersManagementClient$((client) =>
+      this.withAccountRecoveryMemberClient$((client) =>
         client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
@@ -321,7 +323,7 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withMembersManagementClient$((client) =>
+        this.withAccountRecoveryMemberClient$((client) =>
           client.enroll_in_account_recovery(
             asUuid<SdkOrganizationId>(organizationId),
             verification,
@@ -584,12 +586,24 @@ export class MemberActionsService {
     );
   }
 
-  /**
-   * Runs an operation against the active user's organization users management SDK client, holding
-   * the client only for the duration of the operation. Keep this private.
-   */
   private withMembersManagementClient$<T>(
     operation: (client: OrganizationUsersManagementClient) => Promise<T>,
+  ): Observable<T> {
+    return this.withUserSdkClient$((sdk) => operation(sdk.organization_users_management()));
+  }
+
+  private withAccountRecoveryMemberClient$<T>(
+    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
+  ): Observable<T> {
+    return this.withUserSdkClient$((sdk) => operation(sdk.account_recovery_member()));
+  }
+
+  /**
+   * Runs an operation against the active user's SDK client, holding the client only for the
+   * duration of the operation. Keep this private.
+   */
+  private withUserSdkClient$<T>(
+    operation: (sdk: PasswordManagerClient) => Promise<T>,
   ): Observable<T> {
     return this.accountService.activeAccount$.pipe(
       getUserId,
@@ -597,7 +611,7 @@ export class MemberActionsService {
       switchMap((userId) => this.sdkService.userClient$(userId)),
       concatMap(async (sdk) => {
         using ref = sdk.take();
-        return await operation(ref.value.organization_users_management());
+        return await operation(ref.value);
       }),
     );
   }
