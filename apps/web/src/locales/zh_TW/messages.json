@@ -952,11 +952,11 @@
     "message": "Nest folder under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "無",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "資料夾名稱不可含有 / 。請移除 /。"
   },
   "folderNestingCalloutDesc": {
     "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
@@ -3116,7 +3116,7 @@
     "message": "匯入檔案"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "從 $VENDOR$ 選擇匯出檔案或複製並貼上檔案內容。我們會在匯入前解析及讓您預覽內容。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -3159,25 +3159,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "資料格式錯誤。請複製並貼上檔案資料。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "檔案格式錯誤。請檢查您的檔案並重試。"
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "匯入檔案為空檔案"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "加密金鑰與匯出時所用之金鑰不符。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "目前尚未支援匯入加密檔案。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "此檔案內含大量項目，因此未能一次過匯入。請將此分拆成較小檔案並重試。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "找不到符合「$VALUE$」的來源",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -3192,13 +3192,13 @@
     "message": "輸入有效的密碼。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "多因素驗證已取消。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多因素驗證失敗。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "找不到 LastPass 資料。"
   },
   "incorrectUsernameOrPasswordV2": {
     "message": "使用者名稱或密碼錯誤。"
@@ -3950,7 +3950,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH 金鑰",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
@@ -8573,7 +8573,7 @@
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "密碼被多次重用於多個登入資料中。",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
@@ -9347,10 +9347,10 @@
     "message": "新增緊急聯絡人"
   },
   "emergencyContactUpgradeTitle": {
-    "message": "Add a trusted contact as a backup"
+    "message": "新增一個可信任連絡人作備援"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+    "message": "指定一位可信任人士在你無法登入的緊急情況下，進入您的密碼庫。"
   },
   "designatedEmergencyContacts": {
     "message": "已指定為緊急聯絡人"
@@ -9756,16 +9756,16 @@
     "message": "為所有成員預設開啟桌面應用程式自動填寫。"
   },
   "desktopAppAutofillPolicyDrawerDesc": {
-    "message": "Turn on desktop app autofill by default for all members. You can set a keyboard shortcut and choose whether members must confirm before it fills. This feature is in beta."
+    "message": "為所有成員預設開啟桌面應用程式自動填寫。你可以設定一個鍵盤快速鍵，並選擇由哪位成員作最後確認。此功能仍處於 Beta 測試階段。"
   },
   "keyboardShortcut": {
     "message": "鍵盤快速鍵"
   },
   "appAutofillShortcut": {
-    "message": "App autofill shortcut"
+    "message": "應用程式自動填寫快速鍵"
   },
   "appAutofillShortcutDesc": {
-    "message": "Members can change this keyboard shortcut at any time."
+    "message": "成員可隨時更改此鍵盤快速鍵。"
   },
   "autotypeDefaultShortcutDesc": {
     "message": "使用 Bitwarden 預設快速鍵：$SHORTCUT$。",
@@ -13321,7 +13321,7 @@
     "description": "Upper limit of seats to allow through autoscaling"
   },
   "whatsIncluded": {
-    "message": "What's included"
+    "message": "包含了什麼"
   },
   "pricePerMember": {
     "message": "$COST$ per member",
@@ -13921,11 +13921,11 @@
     "message": "復原帳戶"
   },
   "recover": {
-    "message": "Recover",
+    "message": "復原",
     "description": "Button in a member's row that opens the account recovery dialog."
   },
   "recoverAccountForMember": {
-    "message": "Recover account for $NAME$",
+    "message": "復原 $NAME$ 的帳號",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -16865,7 +16865,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "與任何人安全地共享文字和檔案。您的資料將被端到端加密。"
   },
   "generatorNudgeTitle": {
     "message": "快速建立密碼"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "$ORGNAME$ collections",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "$ORGNAME$ shared folders",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "使用單一連結邀請整個團隊"
   },
@@ -22224,7 +22242,7 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "重新發送邀請",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
@@ -22312,15 +22330,15 @@
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "從組織中移除",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "確認 1 位成員",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "確認 $COUNT$ 位成員",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,11 +22348,11 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "為確保您的加密金鑰之完整性，請驗證各個使用者專屬的指紋短語以繼續。",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "確認成員",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
