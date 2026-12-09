@@ -25,6 +25,16 @@ function systemWithKind(
 }
 
 describe("targetSystemQualifierKey", () => {
+  it.each([
+    [TargetSystemKind.Entra, "pamTargetSystemTypeEntra"],
+    [TargetSystemKind.CustomScript, "pamTargetSystemTypeCustomScript"],
+    [TargetSystemKind.ActiveDirectory, "pamTargetSystemTypeActiveDirectory"],
+    [TargetSystemKind.Database, "pamTargetSystemTypeDatabase"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemTypeHostLocalAdmin"],
+  ])("names the %s integration by its own label", (kind, key) => {
+    expect(targetSystemQualifierKey(systemWithKind(kind))).toBe(key);
+  });
+
   it("uses the integration when there is one", () => {
     expect(targetSystemQualifierKey(systemWithKind(TargetSystemKind.Entra))).toBe(
       "pamTargetSystemTypeEntra",

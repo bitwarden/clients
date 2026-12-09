@@ -816,6 +816,43 @@ describe("TargetSystemEditComponent: create mode", () => {
     expect(request).toMatchObject({ supportsSessionTermination: true });
   });
 
+  it.each([TargetSystemKind.Database, TargetSystemKind.HostLocalAdmin])(
+    "submits kind %s with supportsSessionTermination=true even when the control is unchecked",
+    async (kind) => {
+      rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
+      jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+      const comp = fixture.componentInstance as unknown as {
+        createForm: { patchValue: (v: unknown) => void };
+        policyForm: { patchValue: (v: unknown) => void };
+        submitCreate: () => Promise<void>;
+      };
+      comp.createForm.patchValue({
+        name: "Orders",
+        method: TargetSystemMethod.Automatic,
+        kind,
+      });
+      comp.policyForm.patchValue({
+        minLength: 14,
+        maxLength: 64,
+        includeUppercase: true,
+        includeLowercase: true,
+        includeDigits: true,
+        includeSymbols: true,
+        supportsSessionTermination: false,
+      });
+      fixture.detectChanges();
+      await comp.submitCreate();
+
+      const request = rotationSdk.createTargetSystem.mock.calls[0]![1];
+      expect(request).toMatchObject({
+        method: "automatic",
+        kind,
+        supportsSessionTermination: true,
+      });
+    },
+  );
+
   it("submits supportsSessionTermination=false for Active Directory even when the control is checked", async () => {
     rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
     jest.spyOn(router, "navigate").mockResolvedValue(true);
@@ -1144,16 +1181,30 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     ]);
   });
 
-  it("offers Entra and a custom script as the only integrations", () => {
+  it("offers the integrations with a custom script last", () => {
     const { kindOptions } = fixture.componentInstance as unknown as {
       kindOptions: readonly { label: string }[];
     };
     expect(kindOptions.map((o) => o.label)).toEqual([
       "pamTargetSystemTypeEntra",
       "pamTargetSystemTypeActiveDirectory",
+      "pamTargetSystemTypeDatabase",
+      "pamTargetSystemTypeHostLocalAdmin",
       "pamTargetSystemTypeCustomScript",
     ]);
   });
+
+  it.each([TargetSystemKind.Database, TargetSystemKind.HostLocalAdmin])(
+    "shows Supported for %s, with no session-termination checkbox",
+    (kind) => {
+      patchKind(kind);
+      const el = fixture.nativeElement as HTMLElement;
+      const block = el.querySelector('[data-testid="target-system-edit-ending-sessions"]')!;
+      expect(block.textContent).toContain("pamTargetSystemSessionTerminationSupported");
+      expect(el.querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
+      expect(el.querySelector("#target-system-edit_session-termination-unsupported")).toBeNull();
+    },
+  );
 
   function patchKind(kind: TargetSystemKind): void {
     (
@@ -1644,6 +1695,55 @@ describe("TargetSystemEditComponent: Active Directory edit mode", () => {
     const comp = fixture.componentInstance as unknown as { kindLabelKey: () => string | null };
 
     expect(comp.kindLabelKey()).toBe("pamTargetSystemTypeActiveDirectory");
+  });
+});
+
+describe.each([
+  [TargetSystemKind.Database, "pamTargetSystemTypeDatabase"],
+  [TargetSystemKind.HostLocalAdmin, "pamTargetSystemTypeHostLocalAdmin"],
+])("TargetSystemEditComponent: %s edit mode", (kind, labelKey) => {
+  let fixture: ComponentFixture<TargetSystemEditComponent>;
+  let rotationSdk: ReturnType<typeof mock<RotationSdkService>>;
+
+  const system = makeSystem({
+    name: "Orders",
+    sealed: targetSystemSealedFields({ kind, supportsSessionTermination: true }),
+  });
+
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    rotationSdk = mock<RotationSdkService>();
+    rotationSdk.listTargetSystems.mockResolvedValue([system]);
+    rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
+    await setupEdit(rotationSdk);
+    fixture = TestBed.createComponent(TargetSystemEditComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  it("names the integration on the loaded system", () => {
+    const comp = fixture.componentInstance as unknown as { kindLabelKey: () => string | null };
+
+    expect(comp.kindLabelKey()).toBe(labelKey);
+  });
+
+  it("keeps supportsSessionTermination=true on save", async () => {
+    const comp = fixture.componentInstance as unknown as {
+      nameForm: { patchValue: (v: unknown) => void };
+      showRetainedTermination: () => boolean;
+      submitEdit: () => Promise<void>;
+    };
+
+    comp.nameForm.patchValue({ name: "Orders (EU)" });
+    await comp.submitEdit();
+
+    expect(rotationSdk.updateTargetSystem).toHaveBeenCalledWith(
+      ORG_ID,
+      system.id,
+      expect.objectContaining({ name: "Orders (EU)", kind, supportsSessionTermination: true }),
+    );
+    expect(comp.showRetainedTermination()).toBe(false);
   });
 });
 
