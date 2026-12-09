@@ -71,42 +71,30 @@
       >
         {{ noMasterPasswordWarning }}
       </bit-callout>
-      <!-- TODO: Replace the wrapper and header background with a bordered bit-table variant once UIF adds one. -->
-      <div class="tw-overflow-hidden tw-rounded-xl tw-border tw-border-solid tw-border-border-base">
-        <bit-table>
-          <ng-container header>
-            <tr class="tw-bg-bg-secondary">
-              <th bitCell>{{ "member" | i18n }}</th>
-              <th bitCell class="tw-w-1/2">{{ "details" | i18n }}</th>
-            </tr>
-          </ng-container>
-          <ng-template body>
-            @for (member of withoutMasterPassword; track member.id) {
-              <tr bitRow>
-                <td bitCell class="tw-max-w-0">
-                  <div class="tw-flex tw-items-center tw-gap-4">
-                    <bit-avatar
-                      size="sm"
-                      [text]="member | userName"
-                      [id]="member | avatarId"
-                      [color]="member.avatarColor"
-                    ></bit-avatar>
-                    @if (member.name) {
-                      <div class="tw-truncate" [title]="member.name + ' ' + member.email">
-                        {{ member.name }}
-                        <small class="tw-block tw-text-muted tw-truncate">{{ member.email }}</small>
-                      </div>
-                    } @else {
-                      <div class="tw-truncate" [title]="member.email">{{ member.email }}</div>
-                    }
-                  </div>
-                </td>
-                <td bitCell>{{ "noMasterPassword" | i18n }}</td>
-              </tr>
+      <bit-table-v2 [tableDef]="table">
+        <bit-column>
+          <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.member; let member">
+            <bit-avatar
+              slot="start"
+              size="sm"
+              [text]="member | userName"
+              [id]="member | avatarId"
+              [color]="member.avatarColor"
+            ></bit-avatar>
+            {{ member.name ?? member.email }}
+            @if (member.name) {
+              <span slot="secondary">{{ member.email }}</span>
             }
-          </ng-template>
-        </bit-table>
-      </div>
+          </bit-cell>
+        </bit-column>
+        <bit-column>
+          <bit-header-cell>{{ "details" | i18n }}</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.details">
+            {{ "noMasterPassword" | i18n }}
+          </bit-cell>
+        </bit-column>
+      </bit-table-v2>
     </div>
     <ng-container bitDialogFooter>
       <button

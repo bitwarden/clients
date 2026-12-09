@@ -265,7 +265,11 @@ export class MemberActionsService {
     );
   }
 
-  /** Removes the members from the organization in one request, as {@link bulkRevoke} does. */
+  /**
+   * Removes the members from the organization in one request (`DELETE users`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
   bulkRemove(
     organization: Organization,
     members: OrganizationUserView[],
@@ -275,7 +279,11 @@ export class MemberActionsService {
     );
   }
 
-  /** Deletes the members' accounts in one request, as {@link bulkRevoke} does. */
+  /**
+   * Deletes the members' accounts in one request (`DELETE users/delete-account`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
   bulkDelete(
     organization: Organization,
     members: OrganizationUserView[],
