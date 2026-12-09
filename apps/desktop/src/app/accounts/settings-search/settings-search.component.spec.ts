@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 
@@ -58,8 +59,8 @@ describe("SettingsSearchComponent", () => {
     fixture.detectChanges();
   }
 
-  function press(key: string) {
-    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+  function press(key: string, init: KeyboardEventInit = {}) {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
     input().dispatchEvent(event);
     fixture.detectChanges();
     return event;
@@ -194,6 +195,38 @@ describe("SettingsSearchComponent", () => {
     type("zzz");
     expect(press("Enter").defaultPrevented).toBe(true);
     expect(selected).toEqual([]);
+  });
+
+  it("resets the active option when the results shrink, so Enter selects the first result", () => {
+    const languageVisible = signal(true);
+    fixture.componentRef.setInput(
+      "isVisible",
+      (id: SettingsSearchEntryId) => id !== "language" || languageVisible(),
+    );
+    type("general");
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(input().getAttribute("aria-activedescendant")).toContain("language");
+
+    languageVisible.set(false);
+    fixture.detectChanges();
+    expect(input().getAttribute("aria-activedescendant")).toBeNull();
+    press("Enter");
+
+    expect(selected).toEqual([{ entry: ENTRIES[0], viaKeyboard: true }]);
+  });
+
+  it("ignores keys while an input method is composing text", () => {
+    type("the");
+
+    const enter = press("Enter", { isComposing: true });
+    const escape = press("Escape", { isComposing: true });
+
+    expect(selected).toEqual([]);
+    expect(enter.defaultPrevented).toBe(false);
+    expect(escape.defaultPrevented).toBe(false);
+    expect(input().value).toBe("the");
+    expect(options()).toHaveLength(1);
   });
 
   it("selects an option on click", () => {
