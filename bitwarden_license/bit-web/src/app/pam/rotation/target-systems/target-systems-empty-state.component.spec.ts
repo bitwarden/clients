@@ -41,6 +41,18 @@ describe("TargetSystemsEmptyStateComponent", () => {
     );
   });
 
+  it("gives each template button a test id ending in its key", () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const testIds = Array.from(
+      el.querySelectorAll<HTMLButtonElement>(
+        "[data-testid^='target-systems-empty-state-template-button-']",
+      ),
+    ).map((button) => button.dataset.testid);
+    expect(testIds).toEqual(
+      TEMPLATE_KEYS.map((key) => `target-systems-empty-state-template-button-${key}`),
+    );
+  });
+
   it.each(["database", "host-local-admin"] as TargetSystemTemplateKey[])(
     "emits useTemplate with the %s key when its button is clicked",
     (key) => {
