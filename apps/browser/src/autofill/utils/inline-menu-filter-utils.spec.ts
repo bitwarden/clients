@@ -20,8 +20,25 @@ describe("filterInlineMenuCiphersByEnteredValue", () => {
   const jamieNoUsername = createEntry("cipher-2", "Jamie shared", undefined);
   const entries = [janeWork, johnPersonal, jamieNoUsername];
 
-  it.each(["", "   "])("returns undefined when the entered value is %j", (enteredValue) => {
-    expect(filterInlineMenuCiphersByEnteredValue(entries, enteredValue, "en")).toBeUndefined();
+  it.each(["", "   ", "j", "ja", "  ja  ", "j\u{1F600}", "j😀"])(
+    "returns undefined when the entered value is %j",
+    (enteredValue) => {
+      expect(filterInlineMenuCiphersByEnteredValue(entries, enteredValue, "en")).toBeUndefined();
+    },
+  );
+
+  it("filters once the trimmed value has the minimum number of characters", () => {
+    expect(filterInlineMenuCiphersByEnteredValue(entries, "  jan  ", "en")).toStrictEqual([
+      janeWork,
+    ]);
+  });
+
+  it("counts a character outside the Basic Multilingual Plane as one character", () => {
+    const emojiEntry = createEntry("cipher-5", "Emoji", "j😀a@example.com");
+
+    expect(filterInlineMenuCiphersByEnteredValue([emojiEntry], "j😀a", "en")).toStrictEqual([
+      emojiEntry,
+    ]);
   });
 
   it("returns the entries whose username starts with the trimmed, case-insensitive value", () => {
