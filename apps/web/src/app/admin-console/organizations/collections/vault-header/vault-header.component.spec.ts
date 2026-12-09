@@ -18,7 +18,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { DialogService, SimpleDialogCloseType } from "@bitwarden/components";
-import { All, RoutedVaultFilterModel, Vfo1TerminologyService } from "@bitwarden/vault";
+import { All, RoutedVaultFilterModel } from "@bitwarden/vault";
 
 import { CollectionDialogTabType } from "../../shared/components/collection-dialog";
 
@@ -33,7 +33,6 @@ describe("VaultHeaderComponent", () => {
   let mockCollectionAdminService: MockProxy<CollectionAdminService>;
   let mockAccountService: ReturnType<typeof mockAccountServiceWith>;
   let router: Router;
-  let vfo1Enabled: boolean;
 
   const userId = "test-user-id" as UserId;
   const orgId = "org-1" as any;
@@ -102,22 +101,12 @@ describe("VaultHeaderComponent", () => {
     mockDialogService = mock<DialogService>();
     mockCollectionAdminService = mock<CollectionAdminService>();
     mockAccountService = mockAccountServiceWith(userId);
-    vfo1Enabled = false;
 
     mockI18nService.t.mockImplementation((key: string, ...args: any[]) => {
-      if (key === "orgNameCollections") {
-        return `${args[0]} collections`;
-      }
-      if (key === "orgNameSharedFolders") {
-        return `${args[0]} shared folders`;
-      }
       const map: Record<string, string> = {
-        collections: "Collections",
         sharedFolders: "Shared folders",
         unassigned: "Unassigned",
         upgradeOrganization: "Upgrade Organization",
-        freeOrgMaxCollectionReachedManageBilling: "Max collections reached (billing)",
-        freeOrgMaxCollectionReachedNoManageBilling: "Max collections reached",
         freeOrgMaxSharedFolderReachedManageBilling: "Max shared folders reached (billing)",
         freeOrgMaxSharedFolderReachedNoManageBilling: "Max shared folders reached",
         upgrade: "Upgrade",
@@ -134,17 +123,6 @@ describe("VaultHeaderComponent", () => {
         { provide: DialogService, useValue: mockDialogService },
         { provide: CollectionAdminService, useValue: mockCollectionAdminService },
         { provide: AccountService, useValue: mockAccountService },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: {
-            iconClass: (icon: string) => icon,
-            enabled: () => vfo1Enabled,
-            collectionQueryParams: (id: string | undefined) =>
-              vfo1Enabled
-                ? { sharedFolderId: id ?? null, collectionId: null }
-                : { collectionId: id ?? null, sharedFolderId: null },
-          },
-        },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -169,22 +147,6 @@ describe("VaultHeaderComponent", () => {
       expect((component as any).title()).toBe("Unassigned");
     });
 
-    it("returns '<OrgName> collections' when at org root with a named org", () => {
-      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
-      expect((component as any).title()).toBe("Acme Corp collections");
-    });
-
-    it("passes the org name to the translation instead of lowercasing the collections term", () => {
-      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
-      (component as any).title();
-      expect(mockI18nService.t).toHaveBeenCalledWith("orgNameCollections", "Acme Corp");
-    });
-
-    it("returns 'Collections' when org has no name", () => {
-      setInputs({ organization: makeOrg({ name: "" }) });
-      expect((component as any).title()).toBe("Collections");
-    });
-
     it("collection name takes priority over Unassigned filter", () => {
       setInputs({
         filter: { organizationId: orgId, collectionId: Unassigned },
@@ -193,30 +155,16 @@ describe("VaultHeaderComponent", () => {
       expect((component as any).title()).toBe("Special");
     });
 
-    it("titles the page with the shared folders term alone when the VFO1 flag is on", () => {
-      vfo1Enabled = true;
+    it("titles the org root page with the shared folders term alone", () => {
       setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
       expect((component as any).title()).toBe(mockI18nService.t("sharedFolders"));
     });
   });
 
-  describe("organizationBreadcrumb", () => {
-    it("returns '<OrgName> collections'", () => {
-      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
-      expect((component as any).organizationBreadcrumb()).toBe("Acme Corp collections");
-    });
-
-    it("returns '<OrgName> shared folders' when the VFO1 flag is on", () => {
-      vfo1Enabled = true;
-      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
-      expect((component as any).organizationBreadcrumb()).toBe("Acme Corp shared folders");
-    });
-  });
-
   describe("icon", () => {
-    it("returns 'bwi-collection-shared' when a collectionId is set", () => {
+    it("returns 'bwi-shared-folder' when a collectionId is set", () => {
       setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
-      expect((component as any).icon()).toBe("bwi-collection-shared");
+      expect((component as any).icon()).toBe("bwi-shared-folder");
     });
 
     it("returns undefined when no collectionId is set", () => {
@@ -242,29 +190,8 @@ describe("VaultHeaderComponent", () => {
     });
   });
 
-  describe("showFullNestingBreadcrumbs", () => {
-    it("is false when the VFO1 flag is off, leaving the legacy breadcrumbs in place", () => {
-      setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
-      expect((component as any).showFullNestingBreadcrumbs()).toBe(false);
-      expect((component as any).showBreadcrumbs()).toBe(true);
-    });
-
-    it("is true when the VFO1 flag is on and a collection is in view", () => {
-      vfo1Enabled = true;
-      setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
-      expect((component as any).showFullNestingBreadcrumbs()).toBe(true);
-    });
-
-    it("is false when the VFO1 flag is on but no collection is in view", () => {
-      vfo1Enabled = true;
-      setInputs({ filter: { organizationId: orgId } });
-      expect((component as any).showFullNestingBreadcrumbs()).toBe(false);
-    });
-  });
-
   describe("orgRootQueryParams", () => {
-    it("clears the shared folder param when the VFO1 flag is on", () => {
-      vfo1Enabled = true;
+    it("clears both the shared folder and collection params", () => {
       setInputs({});
       expect((component as any).orgRootQueryParams()).toEqual({
         collectionId: null,
@@ -545,8 +472,7 @@ describe("VaultHeaderComponent", () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it("shows the shared folder upgrade dialog content when the VFO1 flag is on", async () => {
-      vfo1Enabled = true;
+    it("shows the shared folder upgrade dialog content to a billing manager", async () => {
       const col1 = makeCollection("Col1", { id: "c1" as any });
       const col2 = makeCollection("Col2", { id: "c2" as any });
       mockCollectionAdminService.collectionAdminViews$.mockReturnValue(of([col1, col2]));
