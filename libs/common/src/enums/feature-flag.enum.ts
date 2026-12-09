@@ -26,7 +26,6 @@ export enum FeatureFlag {
   PM31088_MasterPasswordServiceEmitSalt = "pm-31088-master-password-service-emit-salt",
   PM34210_DesktopAddDevices = "pm-34210-desktop-add-devices",
   PM44303_EmergencyAccessSdkApi = "pm-44303-emergency-access-sdk-api",
-  PM48413_WebAuthnCredentialNotice = "pm-48413-webauthn-credential-notice",
 
   /* Autofill */
   FillAssistRuleFallback = "fill-assist-rule-fallback",
@@ -174,7 +173,6 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.PM31088_MasterPasswordServiceEmitSalt]: FALSE,
   [FeatureFlag.PM34210_DesktopAddDevices]: FALSE,
   [FeatureFlag.PM44303_EmergencyAccessSdkApi]: FALSE,
-  [FeatureFlag.PM48413_WebAuthnCredentialNotice]: FALSE,
 
   /* Billing */
   [FeatureFlag.PM29108_EnablePersonalDiscounts]: FALSE,
