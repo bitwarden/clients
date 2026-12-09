@@ -1,4 +1,4 @@
-import { firstValueFrom } from "rxjs";
+import { concatMap, firstValueFrom, take } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -17,13 +17,16 @@ import { SetPasswordRequest } from "@bitwarden/common/auth/models/request/set-pa
 import { UpdateTdeOffboardingPasswordRequest } from "@bitwarden/common/auth/models/request/update-tde-offboarding-password.request";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { assertNonNullish, assertTruthy } from "@bitwarden/common/auth/utils";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
   MasterPasswordAuthenticationData,
   MasterPasswordUnlockData,
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
@@ -35,6 +38,7 @@ import {
   KdfConfig,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { OrganizationId as SdkOrganizationId } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import {
@@ -59,6 +63,8 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     protected accountCryptographicStateService: AccountCryptographicStateService,
     protected ssoJitProvisionFinishService: SsoJitProvisionFinishService,
     protected unlockService: UnlockService,
+    protected configService: ConfigService,
+    protected sdkService: SdkService,
   ) {}
 
   async setInitialPasswordTdeOffboarding(
@@ -262,6 +268,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
         orgId,
         userId,
         userKey,
+        newPassword,
       );
     }
   }
@@ -287,7 +294,13 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     orgId: string,
     userId: UserId,
     userKey: UserKey,
+    masterPassword: string,
   ) {
+    if (await this.configService.getFeatureFlag(FeatureFlag.AccountRecoverySdk)) {
+      await this.enrollInAccountRecoveryWithSdk(orgId, userId, masterPassword);
+      return;
+    }
+
     const organizationKeys = await this.organizationApiService.getKeys(orgId);
 
     if (organizationKeys == null) {
@@ -318,6 +331,42 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
       orgId,
       userId,
       enrollmentRequest,
+    );
+  }
+
+  /**
+   * Enrolls the member into the organization's account recovery through the SDK, replacing the
+   * fetch of the organization public key, the encapsulation of the user key, and the enrollment
+   * POST that the flag-off path performs itself.
+   *
+   * Trust is `untrusted`: auto-enrollment happens as part of setting the initial password and
+   * shows the member no fingerprint prompt, so there is nothing for them to have confirmed. The
+   * SDK reserves this variant for exactly these V1 flows and it must not be used anywhere a
+   * fingerprint can be shown to the member.
+   *
+   * Verification is `masterPassword` with the plaintext password rather than the already-derived
+   * hash the flag-off path posts: the SDK derives the authentication hash itself from the member's
+   * KDF settings and salt, so handing it a hash would double-hash it.
+   */
+  private async enrollInAccountRecoveryWithSdk(
+    orgId: string,
+    userId: UserId,
+    masterPassword: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        concatMap(async (sdk) => {
+          using ref = sdk.take();
+          await ref.value
+            .organization_users_management()
+            .enroll_in_account_recovery(
+              asUuid<SdkOrganizationId>(orgId),
+              { masterPassword },
+              "untrusted",
+            );
+        }),
+        take(1),
+      ),
     );
   }
 }
