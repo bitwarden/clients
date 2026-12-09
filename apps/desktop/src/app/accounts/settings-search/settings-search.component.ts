@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -71,7 +72,6 @@ export class SettingsSearchComponent {
   protected readonly pages = SETTINGS_SEARCH_PAGES;
 
   protected readonly query = signal("");
-  protected readonly activeIndex = signal(-1);
   private readonly open = signal(false);
 
   private readonly hasQuery = computed(() => normalizeSettingsSearchText(this.query()).length > 0);
@@ -84,6 +84,9 @@ export class SettingsSearchComponent {
       this.isVisible(),
     );
   });
+
+  /** Resets when the results change, e.g. when a row is hidden, so it never points past the end. */
+  protected readonly activeIndex = linkedSignal({ source: this.results, computation: () => -1 });
 
   protected readonly panelOpen = computed(() => this.open() && this.hasQuery());
   protected readonly expanded = computed(() => this.panelOpen() && this.results().length > 0);
@@ -134,6 +137,10 @@ export class SettingsSearchComponent {
   }
 
   protected onKeydown(event: KeyboardEvent) {
+    // These keys confirm or cancel the text an input method (IME) is composing.
+    if (event.isComposing) {
+      return;
+    }
     const count = this.results().length;
     switch (event.key) {
       case "ArrowDown":
