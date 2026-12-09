@@ -215,6 +215,27 @@ describe("MemberActionConfirmDialogComponent", () => {
       },
     );
 
+    it("warns that removing a Key Connector member permanently deactivates their account", async () => {
+      const keyConnectorMember = member(OrganizationUserStatusType.Confirmed);
+      keyConnectorMember.usesKeyConnector = true;
+
+      await setup({ action: "remove", members: [keyConnectorMember], single: true });
+
+      expect(component["body"]).toBe("removeUserConfirmationKeyConnector");
+    });
+
+    it.each(["revoke", "delete"] as const)(
+      "keeps the usual body for %s of a Key Connector member",
+      async (action) => {
+        const keyConnectorMember = member(OrganizationUserStatusType.Confirmed);
+        keyConnectorMember.usesKeyConnector = true;
+
+        await setup({ action, members: [keyConnectorMember], single: true });
+
+        expect(component["body"]).not.toBe("removeUserConfirmationKeyConnector");
+      },
+    );
+
     it("has no warning for Delete without a master password", async () => {
       await setup({
         action: "delete",

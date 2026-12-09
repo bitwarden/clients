@@ -51,8 +51,11 @@ type ActionCopy = {
   title: [singular: string, plural: string];
   body: (count: number, organizationName: string) => Message;
   noMasterPasswordWarning?: [singular: string, plural: string];
-  /** Keys for the row menu's single-member dialog. Its body is the singular body above. */
-  single: { title: string; noMasterPasswordWarning?: string };
+  /**
+   * Keys for the row menu's single-member dialog. Its body is the singular body above, unless the
+   * member uses Key Connector and the action has a `keyConnectorBody`.
+   */
+  single: { title: string; noMasterPasswordWarning?: string; keyConnectorBody?: string };
   selfExcluded: string;
   button: string;
   icon: { name: BitwardenIcon; className: string };
@@ -90,6 +93,8 @@ const COPY: Record<MemberConfirmAction, ActionCopy> = {
     single: {
       title: "removeMember",
       noMasterPasswordWarning: "removeThisMemberNoMasterPasswordWarning",
+      // Removing a Key Connector member permanently deactivates their account.
+      keyConnectorBody: "removeUserConfirmationKeyConnector",
     },
     selfExcluded: "excludedCantRemoveSelf",
     button: "remove",
@@ -164,9 +169,7 @@ export class MemberActionConfirmDialogComponent {
   protected readonly title = this.params.single
     ? this.i18nService.t(this.copy.single.title)
     : this.counted(this.copy.title, this.params.members.length);
-  protected readonly body = this.i18nService.t(
-    ...this.copy.body(this.params.members.length, this.params.organizationName),
-  );
+  protected readonly body = this.bodyText();
   protected readonly noMasterPasswordWarning = this.noMasterPasswordWarningText();
   protected readonly selfExcludedMessage = this.copy.selfExcluded;
   protected readonly buttonLabel = this.copy.button;
@@ -178,6 +181,16 @@ export class MemberActionConfirmDialogComponent {
 
   protected cancel(): void {
     void this.dialogRef.close(false);
+  }
+
+  private bodyText(): string {
+    const keyConnectorBody = this.copy.single.keyConnectorBody;
+    if (this.params.single && keyConnectorBody && this.params.members[0]?.usesKeyConnector) {
+      return this.i18nService.t(keyConnectorBody);
+    }
+    return this.i18nService.t(
+      ...this.copy.body(this.params.members.length, this.params.organizationName),
+    );
   }
 
   /** The lock-out warning, or `undefined` when no member would be locked out. */
