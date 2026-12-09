@@ -57,6 +57,7 @@ describe("MemberActionsService", () => {
     reinvite: jest.Mock;
     get_organization_public_key_fingerprint: jest.Mock;
     enroll_in_account_recovery: jest.Mock;
+    recover_account: jest.Mock;
   };
   let disposeClient: jest.Mock;
 
@@ -84,6 +85,7 @@ describe("MemberActionsService", () => {
       reinvite: jest.fn(),
       get_organization_public_key_fingerprint: jest.fn(),
       enroll_in_account_recovery: jest.fn(),
+      recover_account: jest.fn(),
     };
     disposeClient = jest.fn();
     const clientRef = {
@@ -1100,6 +1102,50 @@ describe("MemberActionsService", () => {
       membersClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
       await service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c");
+
+      expect(disposeClient).toHaveBeenCalled();
+    });
+  });
+
+  describe("recoverAccount", () => {
+    const action = {
+      resetMasterPasswordAndTwoFactor: {
+        newMasterPassword: "new-master-password",
+        email: "member@example.com",
+      },
+    };
+
+    it("passes the organization, member and action to the SDK", async () => {
+      membersClient.recover_account.mockResolvedValue(undefined);
+
+      const result = await service.recoverAccount(organizationId, userIdToManage, action);
+
+      expect(result).toEqual({ success: true });
+      expect(membersClient.recover_account).toHaveBeenCalledWith(
+        organizationId,
+        userIdToManage,
+        action,
+      );
+      expect(sdkService.userClient$).toHaveBeenCalledWith(activeUserId);
+    });
+
+    it("reports a rejected recovery as a failure result rather than throwing", async () => {
+      membersClient.recover_account.mockRejectedValue(
+        sdkRequestFailure("Organization user is not enrolled in account recovery."),
+      );
+
+      const result = await service.recoverAccount(organizationId, userIdToManage, "resetTwoFactor");
+
+      expect(result).toEqual({
+        success: false,
+        error: "Organization user is not enrolled in account recovery.",
+      });
+    });
+
+    it("releases the SDK client after recovering", async () => {
+      membersClient.recover_account.mockResolvedValue(undefined);
+
+      await service.recoverAccount(organizationId, userIdToManage, "resetTwoFactor");
 
       expect(disposeClient).toHaveBeenCalled();
     });
