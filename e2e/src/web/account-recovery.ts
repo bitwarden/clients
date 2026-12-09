@@ -1,0 +1,276 @@
+import { randomUUID } from "node:crypto";
+
+import { expect, Page, request } from "@playwright/test";
+
+import { Account } from "../credentials";
+import { enableFlags, FeatureFlag } from "../feature-flags";
+import { LoginPage } from "../login";
+import { Play } from "../seeder/play";
+import {
+  OrganizationUserScene,
+  OrganizationUserStatusType,
+  OrganizationUserType,
+} from "../seeder/scenes/organization-user.scene";
+import { PlanType, SingleOrganizationScene } from "../seeder/scenes/single-organization.scene";
+import { seededAccount, SingleUserScene } from "../seeder/scenes/single-user.scene";
+import { UserLoginCipherScene } from "../seeder/scenes/user-login-cipher.scene";
+import { IS_DEV_SERVER, WEB_VAULT_URL } from "../server";
+
+import { skipOnboardingDialogs } from "./onboarding";
+
+const MEMBERS_OPTIONS_BUTTON = (organizationUserId: string) =>
+  `#members-v2_button_options-${organizationUserId}`;
+const MEMBERS_RECOVER_ACCOUNT_MENU_ITEM = (organizationUserId: string) =>
+  `#members-v2_menu-item_recover-account-${organizationUserId}`;
+const CURRENT_PASSWORD_INPUT = "#input-password-form_current-password";
+const NEW_PASSWORD_INPUT = "#input-password-form_new-password";
+const NEW_PASSWORD_CONFIRM_INPUT = "#input-password-form_new-password-confirm";
+const CHECK_FOR_BREACHES_CHECKBOX = "#input-password-form_check-for-breaches";
+const SAVE_BUTTON = "account-recovery-dialog-save-button";
+const LOGIN_EMAIL_INPUT = "login-email-input";
+const LOGIN_USERNAME = "login-username";
+
+/** Where the web vault sends a member whose master password an administrator set. */
+const CHANGE_PASSWORD_URL = /#\/change-password/;
+const CHANGE_PASSWORD_TIMEOUT_MS = 60_000;
+
+/**
+ * The web vault raises a lower PBKDF2 iteration count on login, which changes the master password
+ * unlock data while the test works with it.
+ */
+const KDF_ITERATIONS = 600_000;
+
+/** The server's `Bit.Core.AdminConsole.Enums.PolicyType`, which the public API reads as numbers. */
+const PolicyType = Object.freeze({
+  SingleOrg: 3,
+  ResetPassword: 8,
+} as const);
+type PolicyType = (typeof PolicyType)[keyof typeof PolicyType];
+
+/** The part of the SDK's `PasswordManagerClient` that a V2 upgrade calls. */
+type RotatingSdkClient = {
+  platform(): { load_flags(flags: Map<string, boolean>): Promise<void> };
+  user_crypto_management(): { rotate_user_keys(request: unknown): Promise<void> };
+};
+
+/** The page's automation driver, reduced to the `sdk` capability (libs/automation-driver). */
+type SdkAutomationWindow = {
+  bitwardenAutomationDriver: {
+    get(name: "sdk"): {
+      forUser(userId: string, fn: (client: RotatingSdkClient) => Promise<void>): Promise<void>;
+    };
+  };
+};
+
+export type AccountRecoveryOrganization = {
+  owner: Account;
+  organizationId: string;
+  organizationKeyB64: string;
+};
+
+export type AccountRecoveryMember = {
+  account: Account;
+  userId: string;
+  organizationUserId: string;
+  /** A login item in the member's individual vault, encrypted with the member's user key. */
+  item: { cipherId: string; username: string };
+};
+
+/**
+ * An organization on the Enterprise plan with the account recovery administration policy turned
+ * on, and its Owner.
+ */
+export async function seedAccountRecoveryOrganization(
+  play: Play,
+): Promise<AccountRecoveryOrganization> {
+  const owner = await play.scene(
+    new SingleUserScene({
+      email: "account-recovery-owner@example.com",
+      password: randomUUID(),
+      kdfIterations: KDF_ITERATIONS,
+    }),
+  );
+  const organization = await play.scene(
+    new SingleOrganizationScene({
+      ownerUserId: owner.result.userId,
+      planType: PlanType.EnterpriseAnnually,
+      name: "Account recovery org",
+      domain: "account-recovery.example.com",
+      seats: 5,
+    }),
+  );
+
+  // The SeederApi cannot turn on a policy yet, so the test turns it on through the public API.
+  // The account recovery administration policy requires the single organization policy.
+  const { organizationId, apiKey } = organization.result;
+  await enablePolicy(organizationId, apiKey, PolicyType.SingleOrg, {});
+  await enablePolicy(organizationId, apiKey, PolicyType.ResetPassword, {
+    autoEnrollEnabled: false,
+  });
+
+  return {
+    owner: seededAccount(owner),
+    organizationId,
+    organizationKeyB64: organization.result.organizationKeyB64,
+  };
+}
+
+/**
+ * A confirmed User of `organization` with a V1 user key, enrolled in account recovery, and a login
+ * item in the member's individual vault.
+ */
+export async function seedAccountRecoveryMember(
+  play: Play,
+  organization: AccountRecoveryOrganization,
+): Promise<AccountRecoveryMember> {
+  const user = await play.scene(
+    new SingleUserScene({
+      email: "account-recovery-member@example.com",
+      password: randomUUID(),
+      kdfIterations: KDF_ITERATIONS,
+    }),
+  );
+  const username = "account-recovery-member-login";
+  const item = await play.scene(
+    new UserLoginCipherScene({
+      userId: user.result.userId,
+      userKeyB64: user.result.decryptedKeyB64,
+      name: "Account recovery item",
+      username,
+    }),
+  );
+  const membership = await play.scene(
+    new OrganizationUserScene({
+      userId: user.result.userId,
+      organizationId: organization.organizationId,
+      organizationKeyB64: organization.organizationKeyB64,
+      organizationUserType: OrganizationUserType.User,
+      organizationUserStatusType: OrganizationUserStatusType.Confirmed,
+      userKeyB64: user.result.decryptedKeyB64,
+    }),
+  );
+
+  return {
+    account: seededAccount(user),
+    userId: user.result.userId,
+    organizationUserId: membership.result.organizationUserId,
+    item: { cipherId: item.result.cipherId, username },
+  };
+}
+
+async function enablePolicy(
+  organizationId: string,
+  apiKey: string,
+  type: PolicyType,
+  data: Record<string, unknown>,
+) {
+  const api = await request.newContext({ ignoreHTTPSErrors: IS_DEV_SERVER });
+  try {
+    const token = await api.post(`${WEB_VAULT_URL}/identity/connect/token`, {
+      form: {
+        grant_type: "client_credentials",
+        scope: "api.organization",
+        client_id: `organization.${organizationId}`,
+        client_secret: apiKey,
+      },
+    });
+    expect(token.ok(), await token.text()).toBe(true);
+    const { access_token } = await token.json();
+
+    const policy = await api.put(`${WEB_VAULT_URL}/api/public/policies/${type}`, {
+      headers: { Authorization: `Bearer ${access_token}` },
+      data: { enabled: true, data },
+    });
+    expect(policy.ok(), await policy.text()).toBe(true);
+  } finally {
+    await api.dispose();
+  }
+}
+
+/**
+ * Upgrades the logged-in member to user encryption V2 with a key rotation that creates a V2 upgrade
+ * token. The account recovery key keeps the V1 user key, until an Owner or Admin upgrades it.
+ *
+ * The web vault cannot do this: its key rotation dialog re-encapsulates the account recovery key
+ * and creates no V2 upgrade token, and the automatic V2 upgrade skips members enrolled in account
+ * recovery. So the test calls the SDK through the dev-only `sdk` automation capability, as the
+ * background V2 upgrade would. The server signs the member out afterwards.
+ */
+export async function upgradeToUserEncryptionV2(page: Page, member: AccountRecoveryMember) {
+  // `automationDriver` cannot pass the callback, which must run in the page.
+  await page.evaluate(
+    async ([userId, password]) => {
+      const sdk = (window as unknown as SdkAutomationWindow).bitwardenAutomationDriver.get("sdk");
+      await sdk.forUser(userId, async (client) => {
+        await client.platform().load_flags(new Map([["force-upgrade-v2-encryption", true]]));
+        await client.user_crypto_management().rotate_user_keys({
+          key_rotation_method: { Password: { password } },
+          trusted_emergency_access_public_keys: [],
+          trusted_organization_public_keys: [],
+          upgrade_token_action: "CreateIfNeeded",
+        });
+      });
+    },
+    [member.userId, member.account.password] as const,
+  );
+}
+
+/** Sets a new master password for `member` from the Members page of the logged-in Owner. */
+export async function recoverOrganizationMemberAccount(
+  page: Page,
+  organizationId: string,
+  member: AccountRecoveryMember,
+  newMasterPassword: string,
+) {
+  // The v2 table has template ids for its row menus; the default one has none.
+  await enableFlags(page, [FeatureFlag.MembersTableV2]);
+  await page.goto(`/#/organizations/${organizationId}/members`);
+
+  await page.locator(MEMBERS_OPTIONS_BUTTON(member.organizationUserId)).click();
+  await page.locator(MEMBERS_RECOVER_ACCOUNT_MENU_ITEM(member.organizationUserId)).click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await page.locator(NEW_PASSWORD_INPUT).fill(newMasterPassword);
+  await page.locator(NEW_PASSWORD_CONFIRM_INPUT).fill(newMasterPassword);
+  await page.getByTestId(SAVE_BUTTON).click();
+  await expect(dialog).toBeHidden();
+}
+
+/**
+ * Logs the member in with the master password an administrator set. The web vault then asks the
+ * member to change it, before it opens the vault.
+ */
+export async function logInAfterAccountRecovery(page: Page, account: Account) {
+  await skipOnboardingDialogs(page);
+  await page.goto("/");
+  await new LoginPage(page).logIn(account);
+  await page.waitForURL(CHANGE_PASSWORD_URL, { timeout: CHANGE_PASSWORD_TIMEOUT_MS });
+}
+
+/** Changes the master password on the page the web vault opens after account recovery. */
+export async function updateMasterPasswordAfterAccountRecovery(
+  page: Page,
+  currentMasterPassword: string,
+  newMasterPassword: string,
+) {
+  await page.locator(CURRENT_PASSWORD_INPUT).fill(currentMasterPassword);
+  await page.locator(NEW_PASSWORD_INPUT).fill(newMasterPassword);
+  await page.locator(NEW_PASSWORD_CONFIRM_INPUT).fill(newMasterPassword);
+  // The breach check calls an external service.
+  await page.locator(CHECK_FOR_BREACHES_CHECKBOX).uncheck();
+  // The submit button has neither a test id nor an id; Enter submits the form.
+  await page.locator(NEW_PASSWORD_CONFIRM_INPUT).press("Enter");
+
+  // A changed master password logs the member out.
+  await expect(page.getByTestId(LOGIN_EMAIL_INPUT)).toBeVisible({
+    timeout: CHANGE_PASSWORD_TIMEOUT_MS,
+  });
+}
+
+/** The username field of the member's item, opened through the vault's deep link. */
+export async function openItemUsername(page: Page, member: AccountRecoveryMember) {
+  await page.goto(`/#/vault?itemId=${member.item.cipherId}`);
+
+  return page.getByTestId(LOGIN_USERNAME);
+}
