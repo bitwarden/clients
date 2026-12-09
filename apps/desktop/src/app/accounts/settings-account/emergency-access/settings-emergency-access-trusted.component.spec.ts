@@ -250,7 +250,7 @@ describe("SettingsEmergencyAccessTrustedComponent", () => {
     await call("invite");
 
     expect(open).toHaveBeenCalledWith(dialogService, {
-      data: { name: null, emergencyAccessId: null, readOnly: false, simplified: true },
+      data: { name: undefined, emergencyAccessId: undefined, readOnly: false, simplified: true },
     });
     expect(emergencyAccessService.getEmergencyAccessTrusted).toHaveBeenCalledTimes(2);
   });
