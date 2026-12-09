@@ -1,4 +1,4 @@
-import { Observable, of, Subject } from "rxjs";
+import { firstValueFrom, Observable, of, Subject, toArray } from "rxjs";
 
 import type { CipherAccessStateView } from "../abstractions/access-lease";
 
@@ -150,6 +150,20 @@ describe("rereadOnLapse", () => {
       tickAt(ms);
     }
     expect(read$).toHaveBeenCalledTimes(14);
+  });
+
+  it("judges the first read by the given clock, not the wall clock", async () => {
+    const ticks$ = new Subject<number>();
+    const read = jest.fn(() => of(stateWithLease(NOW + 1_000)));
+
+    // The given clock is already past the end, so nothing waits on a tick.
+    const states = await firstValueFrom(
+      rereadOnLapse(read, ticks$, () => NOW + 2_000).pipe(toArray()),
+    );
+
+    expect(states).toHaveLength(1);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(ticks$.observed).toBe(false);
   });
 
   it("does not read again when nothing in the state lapses", () => {
