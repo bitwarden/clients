@@ -19537,10 +19537,10 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
+  "pamApprovalsEmptyDescription": {
     "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
+  "pamApprovalsEmptyTitle": {
     "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
