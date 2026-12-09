@@ -1,8 +1,8 @@
 import { DestroyRef, NgZone } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { Router } from "@angular/router";
+import { NavigationEnd, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { EMPTY, of } from "rxjs";
+import { EMPTY, of, Subject } from "rxjs";
 
 import { AccountDeletionDialogService } from "@bitwarden/angular/auth/account-deletion";
 import { DeviceTrustToastService } from "@bitwarden/angular/auth/services/device-trust-toast.service.abstraction";
@@ -66,6 +66,7 @@ describe("AppComponent (desktop)", () => {
   let configService: MockProxy<ConfigService>;
   let dialogService: MockProxy<DialogService>;
   let router: MockProxy<Router>;
+  let routerEvents$: Subject<unknown>;
   let authService: MockProxy<AuthService>;
   let messagingService: MockProxy<MessagingService>;
   let modalService: MockProxy<ModalService>;
@@ -90,7 +91,10 @@ describe("AppComponent (desktop)", () => {
     configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(false));
     dialogService = mock<DialogService>();
+    routerEvents$ = new Subject<unknown>();
     router = mock<Router>();
+    (router as any).url = "/vault";
+    (router as any).events = routerEvents$.asObservable();
     router.navigate.mockResolvedValue(true);
     authService = mock<AuthService>();
     messagingService = mock<MessagingService>();
@@ -212,6 +216,81 @@ describe("AppComponent (desktop)", () => {
       "Failed to handle the return from premium checkout",
       error,
     );
+  });
+
+  describe("navigateToRoute message", () => {
+    const route = "/pam/approvals";
+
+    beforeEach(() => {
+      router.navigateByUrl.mockResolvedValue(true);
+    });
+
+    it("navigates to an allowed route when the active user is unlocked", async () => {
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Unlocked);
+
+      await dispatchMessage({ command: "navigateToRoute", route });
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith(route);
+    });
+
+    it.each(["/vault", "/pam/approvals?x=1", "https://evil.example", undefined, 7])(
+      "refuses the route %p even though the main process should have",
+      async (bad) => {
+        authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Unlocked);
+
+        await dispatchMessage({ command: "navigateToRoute", route: bad });
+        await dispatchMessage({ command: "unlocked" });
+
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalled();
+      },
+    );
+
+    it("holds the route while locked and opens it once unlocked", async () => {
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Locked);
+
+      await dispatchMessage({ command: "navigateToRoute", route });
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+      await dispatchMessage({ command: "unlocked" });
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Unlocked);
+      await dispatchMessage({ command: "unlocked" });
+      expect(router.navigateByUrl).toHaveBeenCalledWith(route);
+
+      await dispatchMessage({ command: "unlocked" });
+      expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens the held route after the lock page's own navigation to the vault, not before", async () => {
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Locked);
+      await dispatchMessage({ command: "navigateToRoute", route });
+
+      // Real ordering: the unlock is broadcast while still on /lock, and the page navigates on after.
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Unlocked);
+      (router as any).url = "/lock";
+      const unlocked = dispatchMessage({ command: "unlocked" });
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+      (router as any).url = "/vault";
+      routerEvents$.next(new NavigationEnd(1, "/lock", "/vault"));
+      await unlocked;
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith(route);
+    });
+
+    it("drops a held route on logout", async () => {
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Locked);
+      await dispatchMessage({ command: "navigateToRoute", route });
+
+      await dispatchMessage({ command: "loggedOut" });
+      authService.getAuthStatus.mockResolvedValue(AuthenticationStatus.Unlocked);
+      await dispatchMessage({ command: "unlocked" });
+
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
   });
 
   describe("importVault message", () => {
