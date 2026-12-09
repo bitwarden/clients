@@ -20631,6 +20631,14 @@
     "message": "Active Directory",
     "description": "'Active Directory' is a product name and should not be translated."
   },
+  "pamTargetSystemTypeDatabase": {
+    "message": "Database",
+    "description": "A target system type: a PostgreSQL, MySQL or MariaDB database account whose password Bitwarden rotates."
+  },
+  "pamTargetSystemTypeHostLocalAdmin": {
+    "message": "Linux or Unix host",
+    "description": "A target system type: a local account on a Linux or Unix server whose password Bitwarden rotates over SSH. Windows is not included."
+  },
   "pamTargetSystemNameWithDetail": {
     "message": "$NAME$ ($DETAIL$)",
     "description": "A target system's name followed by the detail that tells it apart from another target system with the same name, such as its integration.",

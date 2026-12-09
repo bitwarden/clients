@@ -22,6 +22,8 @@ const KIND_LABEL_KEYS: Partial<Record<TargetSystemKind, string | null>> = {
   [TargetSystemKind.Entra]: "pamTargetSystemTypeEntra",
   [TargetSystemKind.CustomScript]: "pamTargetSystemTypeCustomScript",
   [TargetSystemKind.ActiveDirectory]: "pamTargetSystemTypeActiveDirectory",
+  [TargetSystemKind.Database]: "pamTargetSystemTypeDatabase",
+  [TargetSystemKind.HostLocalAdmin]: "pamTargetSystemTypeHostLocalAdmin",
   [TargetSystemKind.Unknown]: null,
 };
 

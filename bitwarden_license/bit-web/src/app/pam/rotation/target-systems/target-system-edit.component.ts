@@ -145,6 +145,8 @@ const SESSION_TERMINATION_CAPABILITY: Partial<
   [TargetSystemKind.Entra]: "always",
   [TargetSystemKind.CustomScript]: "operatorDeclared",
   [TargetSystemKind.ActiveDirectory]: "never",
+  [TargetSystemKind.Database]: "always",
+  [TargetSystemKind.HostLocalAdmin]: "always",
 };
 
 type PolicyControls = {
@@ -451,6 +453,8 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
   protected readonly kindOptions = [
     { value: TargetSystemKind.Entra, label: "pamTargetSystemTypeEntra" },
     { value: TargetSystemKind.ActiveDirectory, label: "pamTargetSystemTypeActiveDirectory" },
+    { value: TargetSystemKind.Database, label: "pamTargetSystemTypeDatabase" },
+    { value: TargetSystemKind.HostLocalAdmin, label: "pamTargetSystemTypeHostLocalAdmin" },
     { value: TargetSystemKind.CustomScript, label: "pamTargetSystemTypeCustomScript" },
   ] as const;
 
