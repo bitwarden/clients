@@ -34,7 +34,7 @@ import { DefaultBiometricStateService } from "@bitwarden/key-management";
 import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
 import { FlightRecorderLogRecorder } from "@bitwarden/logging";
 import { DefaultManagedSettingsService } from "@bitwarden/managed-settings";
-import { FlightRecorderClient } from "@bitwarden/sdk-internal";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   DefaultActiveUserStateProvider,
   DefaultDerivedStateProvider,
@@ -403,6 +403,7 @@ export class Main {
     this.mainDesktopAutotypeService = new MainDesktopAutotypeService(
       this.logService,
       this.windowMain,
+      this.ipcService,
     );
 
     app.on("will-quit", () => {
@@ -436,6 +437,14 @@ export class Main {
         // before `windowMain.init()`, so the renderer always finds main's IPC client and handlers ready.
         await this.sdkLoadService.loadAndInit();
         await this.ipcService.init();
+        // Collects the renderer's flight recorder events. Not flag-gated: the renderer checks the
+        // flag before forwarding.
+        try {
+          await enableFlightRecorderCollection(this.ipcService.client, "DesktopMain");
+        } catch (e) {
+          this.logService.error("[FlightRecorder] Failed to enable collection", e);
+        }
+        await this.mainDesktopAutotypeService.init();
 
         await this.windowMain.init(showWindow);
         this.ssoCookieMain.init(this.windowMain.session);
