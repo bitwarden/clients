@@ -283,6 +283,67 @@ describe("MemberAccessReportComponent", () => {
       );
       expect(open.mock.calls[0][1]?.data).toHaveProperty("readonly", false);
     });
+
+    describe("after the dialog closes", () => {
+      async function closeWith(result: MemberDialogResult) {
+        const { component } = await setup();
+        const reportService = TestBed.inject(
+          MemberAccessReportService,
+        ) as MockProxy<MemberAccessReportService>;
+        jest
+          .spyOn(EditMemberDialogComponent, "open")
+          .mockReturnValue({ closed: of(result) } as ReturnType<
+            typeof EditMemberDialogComponent.open
+          >);
+        const row = buildRow();
+        const other = { ...buildRow(), userGuid: "other-id" as Guid };
+        component["dataSource"].data = [row, other];
+        return { component, reportService, row, other };
+      }
+
+      afterEach(() => jest.restoreAllMocks());
+
+      it("removes the member's row on Deleted without reloading", async () => {
+        const { component, reportService, row, other } = await closeWith(
+          MemberDialogResult.Deleted,
+        );
+
+        await component.edit(row);
+
+        expect(component["dataSource"].data).toEqual([other]);
+        expect(reportService.refreshMemberAccessReportViewV2).not.toHaveBeenCalled();
+        expect(reportService.generateMemberAccessReportViewV2).not.toHaveBeenCalled();
+      });
+
+      it.each([MemberDialogResult.Saved, MemberDialogResult.Revoked, MemberDialogResult.Restored])(
+        "replaces only the member's row on %s",
+        async (result) => {
+          const { component, reportService, row, other } = await closeWith(result);
+          const updated = { ...row, collectionsCount: 5 };
+          reportService.refreshMemberAccessReportViewV2.mockResolvedValue(updated);
+
+          await component.edit(row);
+
+          expect(reportService.refreshMemberAccessReportViewV2).toHaveBeenCalledWith(
+            ORGANIZATION_ID,
+            row,
+          );
+          expect(component["dataSource"].data).toEqual([updated, other]);
+          expect(reportService.generateMemberAccessReportViewV2).not.toHaveBeenCalled();
+        },
+      );
+
+      it("reloads the report when the row cannot be rebuilt", async () => {
+        const { component, reportService, row } = await closeWith(MemberDialogResult.Saved);
+        reportService.refreshMemberAccessReportViewV2.mockResolvedValue(undefined);
+
+        await component.edit(row);
+
+        expect(reportService.generateMemberAccessReportViewV2).toHaveBeenCalledWith(
+          ORGANIZATION_ID,
+        );
+      });
+    });
   });
 
   describe("header", () => {

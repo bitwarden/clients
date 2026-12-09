@@ -68,6 +68,13 @@ interface MemberAccessEntry {
   cipherIds: ReadonlySet<string>;
 }
 
+/** What the last report load keeps, so one member's row can be rebuilt without a full reload. */
+interface MemberAccessReportCacheV2 {
+  organizationId: OrganizationId;
+  cipherIdsByCollection: Map<string, Set<string>>;
+  collectionIdsByGroup: Map<string, string[]>;
+}
+
 @Injectable({ providedIn: "root" })
 export class MemberAccessReportService {
   constructor(
@@ -84,6 +91,8 @@ export class MemberAccessReportService {
     private groupApiService: GroupApiService,
     private vfo1TerminologyService: Vfo1TerminologyService,
   ) {}
+
+  private reportCacheV2?: MemberAccessReportCacheV2;
   /**
    * Transforms user data into a MemberAccessReportView.
    *
@@ -322,19 +331,8 @@ export class MemberAccessReportService {
     return { collectionMap, organizationUserMap, groupMemberMap };
   }
 
-  /**
-   * Maps ciphers to members using frontend collection mapping (V2)
-   *
-   * Returns one entry per member, collection and access path. Entries for the same collection
-   * share that collection's cipher ID Set.
-   *
-   * @param ciphers - Array of cipher views
-   * @param orgData - Organization data containing collections, users, and groups
-   */
-  private _mapCiphersToMembersV2(
-    ciphers: CipherView[],
-    orgData: MemberAccessDataV2,
-  ): MemberAccessEntry[] {
+  /** Maps each collection ID to the IDs of the ciphers in it. */
+  private _mapCipherIdsByCollectionV2(ciphers: CipherView[]): Map<string, Set<string>> {
     const cipherIdsByCollection = new Map<string, Set<string>>();
     for (const cipher of ciphers) {
       // Skip placeholder/invalid IDs (matches V1 behavior)
@@ -350,7 +348,14 @@ export class MemberAccessReportService {
         cipherIds.add(cipher.id);
       }
     }
+    return cipherIdsByCollection;
+  }
 
+  /** Maps collection access to one entry per member, collection and access path. */
+  private _mapCiphersToMembersV2(
+    cipherIdsByCollection: Map<string, Set<string>>,
+    orgData: MemberAccessDataV2,
+  ): MemberAccessEntry[] {
     const entries: MemberAccessEntry[] = [];
     for (const collection of orgData.collectionMap.values()) {
       const cipherIds = cipherIdsByCollection.get(collection.id) ?? new Set<string>();
@@ -397,7 +402,7 @@ export class MemberAccessReportService {
     }
 
     this.logService.debug(
-      `[MemberAccessReportService V2] Mapped ${ciphers.length} ciphers to ${entries.length} access paths`,
+      `[MemberAccessReportService V2] Mapped ${cipherIdsByCollection.size} collections to ${entries.length} access paths`,
     );
 
     return entries;
@@ -455,7 +460,18 @@ export class MemberAccessReportService {
     this.logService.info(`[MemberAccessReport V2] Fetched ${ciphers.length} ciphers`);
 
     // Map ciphers to members
-    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData);
+    const cipherIdsByCollection = this._mapCipherIdsByCollectionV2(ciphers);
+    const accessEntries = this._mapCiphersToMembersV2(cipherIdsByCollection, orgData);
+
+    const collectionIdsByGroup = new Map<string, string[]>();
+    for (const collection of orgData.collectionMap.values()) {
+      for (const groupAccess of collection.groups) {
+        const collectionIds = collectionIdsByGroup.get(groupAccess.id) ?? [];
+        collectionIds.push(collection.id);
+        collectionIdsByGroup.set(groupAccess.id, collectionIds);
+      }
+    }
+    this.reportCacheV2 = { organizationId, cipherIdsByCollection, collectionIdsByGroup };
 
     // Aggregate by user
     const userAccessMap = new Map<
@@ -531,6 +547,71 @@ export class MemberAccessReportService {
   }
 
   /**
+   * Rebuilds one member's row from the last report load, after that member changed.
+   * Fetches only that member. Returns undefined when no report load is cached for the organization.
+   */
+  async refreshMemberAccessReportViewV2(
+    organizationId: OrganizationId,
+    row: MemberAccessReportViewV2,
+  ): Promise<MemberAccessReportViewV2 | undefined> {
+    const cache = this.reportCacheV2;
+    if (cache?.organizationId !== organizationId) {
+      return undefined;
+    }
+
+    const details = await this.organizationUserApiService.getOrganizationUser(
+      organizationId,
+      row.member.id,
+      { includeGroups: true },
+    );
+
+    const collectionIds = new Set(details.collections.map((c) => c.id));
+    const groupIds = new Set<string>();
+    for (const groupId of details.groups) {
+      // A group with no collections gives no access, so the full load does not count it either
+      const groupCollectionIds = cache.collectionIdsByGroup.get(groupId);
+      if (groupCollectionIds) {
+        groupIds.add(groupId);
+        groupCollectionIds.forEach((id) => collectionIds.add(id));
+      }
+    }
+
+    const itemIds = new Set<string>();
+    for (const collectionId of collectionIds) {
+      cache.cipherIdsByCollection.get(collectionId)?.forEach((id) => itemIds.add(id));
+    }
+
+    const previous = row.member;
+    const member = new OrganizationUserView({
+      id: previous.id,
+      userId: previous.userId,
+      email: previous.email,
+      name: previous.name,
+      avatarColor: previous.avatarColor,
+      type: details.type,
+      revocationReason: details.revocationReason,
+      status: details.status,
+      permissions: details.permissions,
+      claimedByOrganization: details.claimedByOrganization,
+    });
+    member.resetPasswordEnrolled = details.resetPasswordEnrolled;
+    member.twoFactorEnabled = previous.twoFactorEnabled;
+    member.usesKeyConnector = previous.usesKeyConnector;
+    member.hasMasterPassword = details.hasMasterPassword;
+    member.accessSecretsManager = details.accessSecretsManager;
+    member.accessPam = details.accessPam;
+    member.groups = details.groups;
+
+    return {
+      ...row,
+      collectionsCount: collectionIds.size,
+      groupsCount: groupIds.size,
+      itemsCount: itemIds.size,
+      member,
+    };
+  }
+
+  /**
    * Generate export items using V2 frontend mapping
    *
    * @param organizationId  The organization ID
@@ -544,7 +625,10 @@ export class MemberAccessReportService {
     const ciphers = await this._fetchCiphersWithTimeout(organizationId);
     // Let the page handle input between item decryption and the mapping
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData);
+    const accessEntries = this._mapCiphersToMembersV2(
+      this._mapCipherIdsByCollectionV2(ciphers),
+      orgData,
+    );
 
     // Pre-fetch i18n strings to avoid repeated lookups
     const twoFactorEnabledTrue = this.i18nService.t("memberAccessReportTwoFactorEnabledTrue");

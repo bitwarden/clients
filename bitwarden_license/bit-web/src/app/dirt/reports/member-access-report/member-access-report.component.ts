@@ -206,11 +206,24 @@ export class MemberAccessReportComponent implements OnInit {
     const result = await lastValueFrom(dialog.closed);
     switch (result) {
       case MemberDialogResult.Deleted:
+        this.dataSource.data = this.dataSource.data.filter((row) => row.userGuid !== user.userGuid);
+        return;
       case MemberDialogResult.Saved:
       case MemberDialogResult.Revoked:
-      case MemberDialogResult.Restored:
-        await this.load();
+      case MemberDialogResult.Restored: {
+        const updated = await this.reportService.refreshMemberAccessReportViewV2(
+          this.organizationId,
+          user,
+        );
+        if (updated == undefined) {
+          await this.load();
+          return;
+        }
+        this.dataSource.data = this.dataSource.data.map((row) =>
+          row.userGuid === user.userGuid ? updated : row,
+        );
         return;
+      }
     }
   };
 }
