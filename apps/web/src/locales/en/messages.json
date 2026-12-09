@@ -11513,6 +11513,9 @@
   "masterPassword": {
     "message": "Master password"
   },
+  "passkeys": {
+    "message": "Passkeys"
+  },
   "security": {
     "message": "Security"
   },
