@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom, map, of, shareReplay, switchMap } from "rxjs";
 
@@ -95,28 +95,41 @@ export class VaultItemCopyActionsComponent {
     return RestrictedCipherPolicy.revealedViewFor(cipher, this.revealed()) ?? cipher;
   });
 
-  constructor() {
-    effect(() => {
-      const cipher = this.cipher();
-      const cipherId = cipher.id as CipherId | undefined;
-      if (
-        cipherId != null &&
-        RestrictedCipherPolicy.isRestricted(cipher) &&
-        this.revealable().has(cipherId)
-      ) {
-        void this.revealLeased(cipherId);
-      }
-    });
-  }
+  /**
+   * A restricted cipher the user holds a live lease on, not yet revealed. Its stored copy has no
+   * copyable fields, so the row offers one button that reveals it; nothing is decrypted before
+   * the user asks.
+   */
+  protected readonly needsReveal = computed(() => {
+    const cipher = this.cipher();
+    const cipherId = cipher.id as CipherId | undefined;
+    return (
+      cipherId != null &&
+      RestrictedCipherPolicy.isRestricted(cipher) &&
+      this.revealable().has(cipherId) &&
+      RestrictedCipherPolicy.revealedViewFor(cipher, this.revealed()) == null
+    );
+  });
+
+  protected readonly revealing = signal(false);
 
   /**
-   * Reveals a restricted cipher the user holds a live lease on. The extension decrypts every live
-   * lease up front; the web reveals only on demand, which left the row's copy buttons disabled.
+   * Reveals the cipher the user holds a live lease on. The revealed view then replaces the stored
+   * copy in `displayCipher`, and the row shows its usual copy actions.
    */
-  private async revealLeased(cipherId: CipherId): Promise<void> {
-    const userId = await firstValueFrom(this.userId$);
-    if (userId != null) {
-      await this.revealedCipherService.getOrReveal(userId, cipherId);
+  protected async reveal(): Promise<void> {
+    const cipherId = this.cipher().id as CipherId | undefined;
+    if (cipherId == null || this.revealing()) {
+      return;
+    }
+    this.revealing.set(true);
+    try {
+      const userId = await firstValueFrom(this.userId$);
+      if (userId != null) {
+        await this.revealedCipherService.getOrReveal(userId, cipherId);
+      }
+    } finally {
+      this.revealing.set(false);
     }
   }
 

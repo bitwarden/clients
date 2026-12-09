@@ -133,23 +133,61 @@ describe("VaultItemCopyActionsComponent", () => {
       expect(component["displayCipher"]()).toBe(component.cipher());
     });
 
-    it("reveals the cipher when the user holds a live lease on it", async () => {
+    it("offers one reveal button for a leased cipher that is not revealed yet", () => {
       leasedIds$.next(new Set(["cipher-1" as CipherId]));
-
       fixture.detectChanges();
-      await fixture.whenStable();
 
-      expect(revealedCipherService.getOrReveal).toHaveBeenCalledWith(userId, "cipher-1");
+      expect(component["needsReveal"]()).toBe(true);
+      expect(fixture.debugElement.queryAll(By.css("button")).length).toBe(1);
     });
 
-    it("does not reveal a restricted cipher without a live lease", async () => {
+    it("reveals nothing until the user asks", async () => {
+      leasedIds$.next(new Set(["cipher-1" as CipherId]));
+
       fixture.detectChanges();
       await fixture.whenStable();
 
       expect(revealedCipherService.getOrReveal).not.toHaveBeenCalled();
     });
 
-    it("does not reveal a cipher that is not restricted", async () => {
+    it("reveals the cipher when the user clicks the reveal button", async () => {
+      leasedIds$.next(new Set(["cipher-1" as CipherId]));
+      fixture.detectChanges();
+
+      fixture.debugElement.query(By.css("button")).nativeElement.click();
+      await fixture.whenStable();
+
+      expect(revealedCipherService.getOrReveal).toHaveBeenCalledWith(userId, "cipher-1");
+    });
+
+    it("shows the loading state while the reveal runs", async () => {
+      let finish!: (view: CipherView | null) => void;
+      revealedCipherService.getOrReveal.mockReturnValue(
+        new Promise((resolve) => (finish = resolve)),
+      );
+      leasedIds$.next(new Set(["cipher-1" as CipherId]));
+      fixture.detectChanges();
+
+      const pending = component["reveal"]();
+      expect(component["revealing"]()).toBe(true);
+
+      finish(revealedView);
+      await pending;
+      expect(component["revealing"]()).toBe(false);
+    });
+
+    it("stops offering the reveal button once the cipher is revealed", () => {
+      leasedIds$.next(new Set(["cipher-1" as CipherId]));
+      revealed$.next(new Map([["cipher-1" as CipherId, revealedView]]));
+
+      expect(component["needsReveal"]()).toBe(false);
+    });
+
+    it("does not offer a reveal without a live lease", () => {
+      expect(component["needsReveal"]()).toBe(false);
+    });
+
+    it("does not offer a reveal for a cipher that is not restricted", () => {
       fixture.componentRef.setInput("cipher", {
         id: "cipher-1",
         type: CipherType.SecureNote,
@@ -158,10 +196,7 @@ describe("VaultItemCopyActionsComponent", () => {
       } as unknown as CipherViewLike);
       leasedIds$.next(new Set(["cipher-1" as CipherId]));
 
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      expect(revealedCipherService.getOrReveal).not.toHaveBeenCalled();
+      expect(component["needsReveal"]()).toBe(false);
     });
   });
 
