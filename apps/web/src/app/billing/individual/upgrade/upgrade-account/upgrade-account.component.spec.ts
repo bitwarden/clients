@@ -178,6 +178,15 @@ describe("UpgradeAccountComponent", () => {
       ]);
     });
 
+    it("gives the plan titles no bottom margin, so each tile centres on its title", () => {
+      const titleClasses = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title] h3"))
+        .map((h3) => h3.nativeElement.className);
+
+      expect(titleClasses).toHaveLength(2);
+      titleClasses.forEach((classes) => expect(classes).not.toContain("tw-mb-2"));
+    });
+
     it("renders both tiles as decorative", () => {
       const tiles = fixture.debugElement.queryAll(By.directive(IconTileComponent));
 
