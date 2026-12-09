@@ -69,7 +69,7 @@ import {
 } from "@bitwarden/components";
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
-import { featureFlagModes } from "@bitwarden/storybook";
+import { enabledFlags } from "@bitwarden/storybook";
 import {
   CoachmarkService,
   PasswordRepromptService,
@@ -933,11 +933,11 @@ const buildProviders = (args: StoryArgs) => {
 export default {
   title: "Browser/Vault/VaultComponent",
   component: VaultComponent,
+  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   parameters: {
-    // Snapshots every story twice: `vfo1-foundation` off (legacy header + grouped containers) and
-    // on (`app-vault-popup-list-table`).
+    // Mode name kept so existing "flag on" Chromatic baselines still match.
     chromatic: {
-      modes: featureFlagModes(FeatureFlag.VFO1Foundation),
+      modes: { "flag on": enabledFlags(FeatureFlag.VFO1Foundation) },
     },
   },
 } as Meta<VaultComponent>;
