@@ -55,7 +55,7 @@ describe("revealSettingsRow", () => {
     revealSettingsRow("settings-row-theme");
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: false });
 
-    revealSettingsRow("settings-row-theme", { focusVisible: true });
+    revealSettingsRow("settings-row-theme", true);
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: true });
   });
 
@@ -63,7 +63,7 @@ describe("revealSettingsRow", () => {
     const { sync } = renderRows();
     const focus = jest.spyOn(sync, "focus");
 
-    expect(revealSettingsRow("settings-row-sync", { focusVisible: true })).toBe(true);
+    expect(revealSettingsRow("settings-row-sync", true)).toBe(true);
 
     expect(sync.getAttribute("tabindex")).toBe("-1");
     expect(sync.classList).toContain("tw-outline-none");

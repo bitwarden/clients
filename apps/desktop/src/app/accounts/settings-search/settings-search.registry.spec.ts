@@ -10,16 +10,6 @@ import {
   withSettingsSearchOverrides,
 } from "./settings-search.registry";
 
-// New copy introduced with settings search. Remove a key from this set once it is in messages.json.
-const PENDING_I18N_KEYS = new Set([
-  "settingsSearchKeywordsTimeoutVfo1",
-  "settingsSearchKeywordsBiometricsVfo1",
-  "settingsSearchKeywordsThemeVfo1",
-  "settingsSearchKeywordsAutotypeVfo1",
-  "settingsSearchKeywordsScreenshotsVfo1",
-  "settingsSearchKeywordsHardwareAccelerationVfo1",
-]);
-
 const messages: Record<string, unknown> = JSON.parse(
   readFileSync(join(__dirname, "../../../locales/en/messages.json"), "utf8"),
 );
@@ -112,7 +102,7 @@ describe("settings search registry", () => {
       keys.add(page.scopeLabelKey);
     }
 
-    const missing = [...keys].filter((k) => !(k in messages) && !PENDING_I18N_KEYS.has(k));
+    const missing = [...keys].filter((k) => !(k in messages));
     expect(missing).toEqual([]);
   });
 

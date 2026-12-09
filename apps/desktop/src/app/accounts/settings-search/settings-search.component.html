@@ -66,9 +66,9 @@
           class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-text-fg-body-subtle"
           data-testid="settings-search-breadcrumb"
         >
-          {{ pages[result.page].scopeLabelKey | i18n }}
+          {{ pages[result.entry.page].scopeLabelKey | i18n }}
           <bit-icon name="bwi-angle-right" />
-          {{ pages[result.page].labelKey | i18n }}
+          {{ pages[result.entry.page].labelKey | i18n }}
         </span>
       </li>
     }

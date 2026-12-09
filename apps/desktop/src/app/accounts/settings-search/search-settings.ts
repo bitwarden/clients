@@ -1,7 +1,6 @@
 import {
   SETTINGS_SEARCH_PAGES,
   SettingsSearchEntry,
-  SettingsSearchPage,
   SettingsSearchTranslate,
   SettingsSearchVisibility,
 } from "./settings-search.registry";
@@ -19,12 +18,9 @@ export type SettingsSearchRank = (typeof SettingsSearchRank)[keyof typeof Settin
 
 export interface SettingsSearchResult {
   readonly entry: SettingsSearchEntry;
-  readonly page: SettingsSearchPage;
   readonly rank: SettingsSearchRank;
   /** Translated label, for display. */
   readonly label: string;
-  /** Translated description, for display. */
-  readonly description?: string;
 }
 
 /** Lower-cases text and strips diacritics so "Résumé" matches "resume". */
@@ -63,7 +59,6 @@ export function searchSettings(
     }
 
     const label = translate(entry.labelKey);
-    const description = entry.descriptionKey ? translate(entry.descriptionKey) : undefined;
     const pageInfo = SETTINGS_SEARCH_PAGES[entry.page];
 
     const normalizedLabel = normalizeSettingsSearchText(label);
@@ -77,7 +72,9 @@ export function searchSettings(
     ]
       .map(normalizeSettingsSearchText)
       .join("\n");
-    const descriptionHaystack = description ? normalizeSettingsSearchText(description) : "";
+    const descriptionHaystack = entry.descriptionKey
+      ? normalizeSettingsSearchText(translate(entry.descriptionKey))
+      : "";
 
     let descriptionOnlyTokens = 0;
     let matchesAll = true;
@@ -103,7 +100,7 @@ export function searchSettings(
       rank = SettingsSearchRank.LabelContains;
     }
 
-    matches.push({ entry, page: entry.page, rank, label, description, descriptionOnlyTokens });
+    matches.push({ entry, rank, label, descriptionOnlyTokens });
   }
 
   // Array.prototype.sort is stable, so equal ranks keep registry order.
