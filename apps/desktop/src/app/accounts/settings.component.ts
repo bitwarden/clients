@@ -557,7 +557,6 @@ export class SettingsComponent implements OnInit {
       )
       .subscribe();
 
-    // Keep the switch in step with the stored setting.
     this.desktopSettingsService.sshAgentEnabled$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => {
@@ -733,12 +732,10 @@ export class SettingsComponent implements OnInit {
 
   private async updateRequireMasterPasswordOnAppRestart(enabled: boolean, userId: UserId) {
     if (enabled) {
-      // Require master password or PIN on app restart
       const userKey = await this.getUserKey(userId);
       await this.biometricsService.deleteBiometricUnlockKeyForUser(userId);
       await this.biometricsService.setBiometricProtectedUnlockKeyForUser(userId, userKey);
     } else {
-      // Allow biometric unlock on app restart
       await this.enrollPersistentBiometricIfNeeded(userId);
     }
   }
@@ -958,7 +955,6 @@ export class SettingsComponent implements OnInit {
 
     const newShortcutArray = await firstValueFrom(dialogRef.closed);
 
-    // re-enable
     await this.desktopAutotypeMvpService.setAutotypeEnabledState(true);
 
     if (!newShortcutArray) {
@@ -997,7 +993,6 @@ export class SettingsComponent implements OnInit {
 
     const newShortcutArray = await firstValueFrom(dialogRef.closed);
 
-    // re-enable
     await this.desktopAutotypeService.setAutotypeEnabledState(true);
 
     if (!newShortcutArray) {
