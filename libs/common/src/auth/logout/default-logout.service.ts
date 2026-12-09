@@ -15,9 +15,9 @@ export class DefaultLogoutService implements LogoutService {
   ) {}
   async logout(userId: UserId, logoutReason: LogoutReason): Promise<NewActiveUser | undefined> {
     this.logService.info("Logging out user %s for reason: %s", userId, logoutReason);
-    // Dispose the SDK client before broadcasting logout, so nothing reacting to the logout
-    // can still use it.
-    this.sdkService.logout(userId);
+    // Clear the SDK client's keys before the user's state is cleared. The client itself stays
+    // available to logout cleanup.
+    await this.sdkService.lock(userId);
     this.messagingService.send("logout", { userId, logoutReason });
     return undefined;
   }

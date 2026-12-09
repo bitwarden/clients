@@ -70,15 +70,26 @@ describe("CliLogoutService", () => {
       );
     });
 
-    it("disposes the SDK client before it clears the user's keys and state", async () => {
+    it("locks the SDK client, without disposing it, before it clears the user's keys and state", async () => {
+      let locked = false;
+      let lockedBeforeClear = false;
+      sdkService.lock.mockImplementation(async () => {
+        await Promise.resolve();
+        locked = true;
+      });
+      keyService.clearKeys.mockImplementation(async () => {
+        lockedBeforeClear = locked;
+      });
+
       await sut.logout(userId, "userInitiated");
 
-      expect(sdkService.logout).toHaveBeenCalledWith(userId);
-      const sdkLogoutOrder = sdkService.logout.mock.invocationCallOrder[0];
-      expect(sdkLogoutOrder).toBeLessThan(keyService.clearKeys.mock.invocationCallOrder[0]);
-      expect(sdkLogoutOrder).toBeLessThan(
+      expect(sdkService.lock).toHaveBeenCalledWith(userId);
+      expect(lockedBeforeClear).toBe(true);
+      const sdkLockOrder = sdkService.lock.mock.invocationCallOrder[0];
+      expect(sdkLockOrder).toBeLessThan(
         stateEventRunnerService.handleEvent.mock.invocationCallOrder[0],
       );
+      expect(sdkService.logout).not.toHaveBeenCalled();
     });
 
     it("uploads events and clears keys, ciphers, and folders for the given user", async () => {
