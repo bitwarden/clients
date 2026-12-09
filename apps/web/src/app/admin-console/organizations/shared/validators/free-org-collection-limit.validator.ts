@@ -35,7 +35,9 @@ export function freeOrgCollectionLimitValidator(
 
         if (hasReachedLimit) {
           return {
-            cannotCreateCollections: { message: i18nService.t("cannotCreateCollection") },
+            cannotCreateCollections: {
+              message: i18nService.t("cannotCreateSharedFolder"),
+            },
           };
         }
 

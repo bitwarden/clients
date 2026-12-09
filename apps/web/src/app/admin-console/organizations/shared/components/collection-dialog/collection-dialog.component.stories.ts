@@ -11,10 +11,11 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
 
@@ -24,12 +25,24 @@ import { GroupApiService, GroupView } from "../../../core";
 import { CollectionDialogComponent } from "./collection-dialog.component";
 import { CollectionDialogParams, CollectionDialogTabType } from "./collection-dialog.models";
 
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
+
 const ORG_ID = "org-1" as OrganizationId;
 const COLLECTION_ID = "col-1" as CollectionId;
 const USER_ID = "user-1" as UserId;
 
 function mockOrganization(overrides: Partial<Organization> = {}): Organization {
-  return Object.assign(new Organization(), {
+  return buildTestOrganization({
     id: ORG_ID,
     name: "Acme Corp",
     useGroups: true,
@@ -104,12 +117,10 @@ const mockDialogService = {
 
 const mockToastService = { showToast: () => {} };
 
+const mockPlatformUtilsService = { copyToClipboard: () => {} };
+
 const mockAccountService = {
   activeAccount$: new BehaviorSubject({ id: USER_ID, email: "alice@example.com" }),
-};
-
-const mockConfigService = {
-  getFeatureFlag$: () => of(false),
 };
 
 const mockGroupApiService = {
@@ -146,7 +157,7 @@ export default {
         { provide: DialogService, useValue: mockDialogService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: ToastService, useValue: mockToastService },
-        { provide: ConfigService, useValue: mockConfigService },
+        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: GroupApiService, useValue: mockGroupApiService },
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
         { provide: CollectionService, useValue: mockCollectionService },

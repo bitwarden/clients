@@ -12,10 +12,7 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import {
-  CollectionAdminView,
-  CollectionView,
-} from "@bitwarden/common/admin-console/models/collections";
+import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -33,10 +30,6 @@ import {
   CollectionDialogTabType,
   openCollectionDialog,
 } from "../../shared/components/collection-dialog";
-import {
-  BulkCollectionsDialogComponent,
-  BulkCollectionsDialogResult,
-} from "../bulk-collections-dialog";
 
 import { VaultCollectionActionsService } from "./vault-collection-actions.service";
 import { VaultCollectionService } from "./vault-collection.service";
@@ -111,7 +104,7 @@ describe("VaultCollectionActionsService", () => {
     routedVaultFilterService = mock<RoutedVaultFilterService>();
     vaultCollectionService = mock<VaultCollectionService>();
 
-    i18nService.t.mockReturnValue("translated");
+    i18nService.t.mockImplementation((key: string) => key);
     apiService.deleteCollection.mockResolvedValue(undefined);
     collectionService.delete.mockResolvedValue(undefined);
     cipherService.clear.mockResolvedValue(undefined);
@@ -275,7 +268,7 @@ describe("VaultCollectionActionsService", () => {
       expect(router.navigate).toHaveBeenCalledWith(
         [],
         expect.objectContaining({
-          queryParams: { collectionId: "parent-col" },
+          queryParams: { sharedFolderId: "parent-col", collectionId: null },
         }),
       );
     });
@@ -377,7 +370,18 @@ describe("VaultCollectionActionsService", () => {
       await service.deleteCollection(collection);
 
       expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success" }),
+        expect.objectContaining({ variant: "success", message: "deletedSharedFolderId" }),
+      );
+    });
+
+    it("asks for confirmation with the shared folder key", async () => {
+      const collection = buildCollection();
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      await service.deleteCollection(collection);
+
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({ content: { key: "deleteSharedFolderConfirmation" } }),
       );
     });
 
@@ -402,7 +406,7 @@ describe("VaultCollectionActionsService", () => {
       expect(router.navigate).toHaveBeenCalledWith(
         [],
         expect.objectContaining({
-          queryParams: { collectionId: "parent-col" },
+          queryParams: { sharedFolderId: "parent-col", collectionId: null },
         }),
       );
     });
@@ -426,67 +430,6 @@ describe("VaultCollectionActionsService", () => {
       await service.deleteCollection(collection);
 
       expect(logService.error).toHaveBeenCalled();
-      expect(refreshEmitted).toBe(false);
-    });
-  });
-
-  describe("bulkEditCollectionAccess", () => {
-    it("shows error toast and returns early when no collections are provided", async () => {
-      await service.bulkEditCollectionAccess([], organization);
-
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "error" }),
-      );
-    });
-
-    it("shows permissions error when any collection cannot be edited", async () => {
-      const col = { canEdit: jest.fn().mockReturnValue(false) } as unknown as CollectionView;
-
-      await service.bulkEditCollectionAccess([col], organization);
-
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "error" }),
-      );
-    });
-
-    it("opens the bulk collections dialog with the correct params", async () => {
-      const col = { canEdit: jest.fn().mockReturnValue(true) } as unknown as CollectionView;
-      const openSpy = jest
-        .spyOn(BulkCollectionsDialogComponent, "open")
-        .mockReturnValue(makeDialogRef(undefined) as any);
-
-      await service.bulkEditCollectionAccess([col], organization);
-
-      expect(openSpy).toHaveBeenCalledWith(
-        dialogService,
-        expect.objectContaining({
-          data: expect.objectContaining({
-            collections: [col],
-            organizationId: ORG_ID,
-          }),
-        }),
-      );
-    });
-
-    it("emits on refresh$ when dialog result is Saved", async () => {
-      const col = { canEdit: jest.fn().mockReturnValue(true) } as unknown as CollectionView;
-      jest
-        .spyOn(BulkCollectionsDialogComponent, "open")
-        .mockReturnValue(makeDialogRef(BulkCollectionsDialogResult.Saved) as any);
-
-      await service.bulkEditCollectionAccess([col], organization);
-
-      expect(refreshEmitted).toBe(true);
-    });
-
-    it("does not emit on refresh$ when dialog is cancelled", async () => {
-      const col = { canEdit: jest.fn().mockReturnValue(true) } as unknown as CollectionView;
-      jest
-        .spyOn(BulkCollectionsDialogComponent, "open")
-        .mockReturnValue(makeDialogRef(undefined) as any);
-
-      await service.bulkEditCollectionAccess([col], organization);
-
       expect(refreshEmitted).toBe(false);
     });
   });

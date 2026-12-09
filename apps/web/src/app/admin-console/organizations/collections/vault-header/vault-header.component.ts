@@ -17,6 +17,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import {
+  BitwardenIcon,
   BreadcrumbsModule,
   DialogService,
   MenuModule,
@@ -24,13 +25,7 @@ import {
   SimpleDialogOptions,
   IconModule,
 } from "@bitwarden/components";
-import {
-  NewCipherMenuComponent,
-  All,
-  RoutedVaultFilterModel,
-  Vfo1IconPipe,
-  Vfo1TerminologyService,
-} from "@bitwarden/vault";
+import { NewCipherMenuComponent, All, RoutedVaultFilterModel } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { SharedModule } from "../../../../shared";
@@ -50,7 +45,6 @@ import { CollectionDialogTabType } from "../../shared/components/collection-dial
     JslibModule,
     NewCipherMenuComponent,
     IconModule,
-    Vfo1IconPipe,
   ],
 })
 export class VaultHeaderComponent {
@@ -59,7 +53,6 @@ export class VaultHeaderComponent {
   private readonly collectionAdminService = inject(CollectionAdminService);
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly All = All;
   protected readonly Unassigned = Unassigned;
@@ -103,8 +96,6 @@ export class VaultHeaderComponent {
   readonly openAddItemDialogEvent = output();
 
   protected readonly title = computed(() => {
-    const headerType = this.i18nService.t("collections").toLowerCase();
-
     const collection = this.collection();
     if (collection != null) {
       return collection.node.name;
@@ -114,20 +105,32 @@ export class VaultHeaderComponent {
       return this.i18nService.t("unassigned");
     }
 
-    return this.organization().name
-      ? `${this.organization().name} ${headerType}`
-      : this.i18nService.t("collections");
+    return this.i18nService.t("sharedFolders");
   });
 
-  protected readonly icon = computed(() =>
-    this.filter().collectionId !== undefined
-      ? this.vfo1TerminologyService.iconClass("bwi-collection-shared")
-      : "",
+  protected readonly icon = computed((): BitwardenIcon | undefined =>
+    this.filter().collectionId !== undefined ? "bwi-shared-folder" : undefined,
   );
 
+  /**
+   * Whether to show the full nesting trail: "Shared folders" (linking back to the organization's
+   * shared folders page), ancestors, then the collection in view as the final, non-linked crumb
+   * (which `bit-header` promotes to the page heading).
+   */
   protected readonly showBreadcrumbs = computed(
     () => this.filter().collectionId !== undefined && this.filter().collectionId !== All,
   );
+
+  /** Query params that return to the shared folders page, clearing any selected collection. */
+  protected readonly orgRootQueryParams = computed(() => this.collectionQueryParams(undefined));
+
+  /** Builds query params to navigate to a collection, clearing any stale `collectionId` param. */
+  protected collectionQueryParams(collectionId: string | undefined): {
+    sharedFolderId: string | null;
+    collectionId: null;
+  } {
+    return { sharedFolderId: collectionId ?? null, collectionId: null };
+  }
 
   /**
    * A list of collection filters that form a chain from the organization root to currently selected collection.
@@ -154,14 +157,12 @@ export class VaultHeaderComponent {
 
   private async showFreeOrgUpgradeDialog(): Promise<void> {
     const org = this.organization();
+    const contentKey = org.canEditSubscription
+      ? "freeOrgMaxSharedFolderReachedManageBilling"
+      : "freeOrgMaxSharedFolderReachedNoManageBilling";
     const orgUpgradeSimpleDialogOpts: SimpleDialogOptions = {
       title: this.i18nService.t("upgradeOrganization"),
-      content: this.i18nService.t(
-        org.canEditSubscription
-          ? "freeOrgMaxCollectionReachedManageBilling"
-          : "freeOrgMaxCollectionReachedNoManageBilling",
-        org.maxCollections,
-      ),
+      content: this.i18nService.t(contentKey, org.maxCollections ?? undefined),
       type: "primary",
     };
 

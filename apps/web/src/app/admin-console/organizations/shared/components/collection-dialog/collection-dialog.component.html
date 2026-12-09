@@ -1,16 +1,19 @@
 <form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="large">
   <span bitDialogTitle>
     @if (editMode) {
-      {{ (dialogReadonly ? "viewCollection" : "editCollection") | i18n }}
+      {{ (dialogReadonly ? "viewSharedFolder" : "editSharedFolder") | i18n }}
       @if (!loading()) {
         <span class="tw-text-sm tw-normal-case tw-text-muted">{{ collection()?.name }}</span>
       }
     }
     @if (!editMode) {
-      {{ (btnTextAddCreateFeatureFlag() ? "addCollection" : "newCollection") | i18n }}
+      {{ "addSharedFolder" | i18n }}
     }
   </span>
   <div bitDialogContent>
+    @if (editMode && accessRuleCallout) {
+      <ng-container *ngComponentOutlet="accessRuleCallout; inputs: { collection: collection() }" />
+    }
     @if (loading()) {
       <ng-container #spinner>
         <i class="bwi bwi-spinner bwi-lg bwi-spin" aria-hidden="true"></i>
@@ -18,7 +21,7 @@
     }
     @if (!loading()) {
       <bit-tab-group [selectedIndex]="tabIndex()" (selectedIndexChange)="tabIndex.set($event)">
-        <bit-tab label="{{ 'collectionInfo' | i18n }}">
+        <bit-tab label="{{ 'details' | i18n }}">
           <bit-form-field>
             <bit-label>{{ "name" | i18n }}</bit-label>
             <input bitInput appAutofocus formControlName="name" />
@@ -33,21 +36,14 @@
               </bit-select>
             </bit-form-field>
           }
-          @if (isExternalIdVisible) {
-            <bit-form-field>
-              <bit-label>{{ "externalId" | i18n }}</bit-label>
-              <input bitInput formControlName="externalId" readonly />
-              <bit-hint>{{ "externalIdDesc" | i18n }}</bit-hint>
-            </bit-form-field>
-          }
           <bit-form-field>
-            <bit-label>{{ "nestCollectionUnder" | i18n }}</bit-label>
+            <bit-label>{{ "nestSharedFolderUnder" | i18n }}</bit-label>
             <bit-select bitInput formControlName="parent">
-              <bit-option [value]="undefined" [label]="'noCollection' | i18n"> </bit-option>
+              <bit-option [value]="undefined" [label]="'noSharedFolder' | i18n"> </bit-option>
               @if (deletedParentName()) {
                 <bit-option
                   disabled
-                  [icon]="'bwi-collection-shared' | vfo1Icon"
+                  icon="bwi-shared-folder"
                   [value]="deletedParentName()"
                   label="{{ deletedParentName() }} ({{ 'deleted' | i18n }})"
                 >
@@ -55,7 +51,7 @@
               }
               @for (collection of nestOptions(); track collection) {
                 <bit-option
-                  [icon]="'bwi-collection-shared' | vfo1Icon"
+                  icon="bwi-shared-folder"
                   [value]="collection.name"
                   [label]="collection.name"
                 >
@@ -63,30 +59,53 @@
               }
             </bit-select>
           </bit-form-field>
+          @if (externalId(); as externalIdValue) {
+            <bit-form-field>
+              <bit-label>{{ "externalId" | i18n }}</bit-label>
+              <input
+                id="collection-dialog_input_external-id"
+                bitInput
+                type="text"
+                readonly
+                formControlName="externalId"
+              />
+              <button
+                id="collection-dialog_button_copy-external-id"
+                type="button"
+                bitSuffix
+                bitIconButton="bwi-clone"
+                showToast
+                [appCopyClick]="externalIdValue"
+                [valueLabel]="'externalId' | i18n"
+                [label]="'copyExternalId' | i18n"
+              ></button>
+              <bit-hint>{{ "externalIdDesc" | i18n }}</bit-hint>
+            </bit-form-field>
+          }
         </bit-tab>
         <bit-tab [label]="accessTabLabel">
           <div class="tw-mb-3">
             @if (dialogReadonly) {
-              <span>{{ "readOnlyCollectionAccess" | i18n }}</span>
+              <span>{{ "readOnlySharedFolderAccess" | i18n }}</span>
             }
             @if (!dialogReadonly) {
               @if (showAddAccessWarning()) {
                 <bit-callout
-                  title="{{ 'grantManageCollectionWarningTitle' | i18n }}"
+                  title="{{ 'grantManagePermissionsWarningTitle' | i18n }}"
                   type="warning"
                 >
-                  {{ "grantManageCollectionWarning" | i18n }}
+                  {{ "grantManagePermissionsWarning" | i18n }}
                 </bit-callout>
               }
               @if (organization()?.useGroups) {
-                <span>{{ "grantCollectionAccess" | i18n }}</span>
+                <span>{{ "grantSharedFolderAccess" | i18n }}</span>
               }
               @if (!organization()?.useGroups) {
-                <span>{{ "grantCollectionAccessMembersOnly" | i18n }}</span>
+                <span>{{ "grantSharedFolderAccessMembersOnly" | i18n }}</span>
               }
               @if (organization()?.allowAdminAccessToAllCollectionItems) {
                 <span>
-                  {{ " " + ("adminCollectionAccess" | i18n) }}
+                  {{ " " + ("adminSharedFolderAccess" | i18n) }}
                 </span>
               }
             }

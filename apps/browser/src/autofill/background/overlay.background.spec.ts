@@ -1,5 +1,5 @@
 import { mock, MockProxy, mockReset } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 import { map } from "rxjs/operators";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -25,6 +25,11 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ThemeType } from "@bitwarden/common/platform/enums";
+import {
+  IntraprocessMessageSender,
+  Message,
+  MessageListener,
+} from "@bitwarden/common/platform/messaging";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CloudEnvironment } from "@bitwarden/common/platform/services/default-environment.service";
 import { Fido2ActiveRequestManager } from "@bitwarden/common/platform/services/fido2/fido2-active-request-manager";
@@ -46,6 +51,7 @@ import { GeneratedCredential, GeneratorHistoryService } from "@bitwarden/generat
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { BrowserPlatformUtilsService } from "../../platform/services/platform-utils/browser-platform-utils.service";
+import { AutofillOutcome } from "../enums/autofill-outcome.enum";
 import {
   AutofillOverlayElement,
   AutofillOverlayPort,
@@ -54,7 +60,10 @@ import {
   MAX_SUB_FRAME_DEPTH,
   RedirectFocusDirection,
 } from "../enums/autofill-overlay.enum";
+import { AutofillOrchestrator, FillResult } from "../orchestration";
 import { AutofillService } from "../services/abstractions/autofill.service";
+import { CipherUse } from "../services/abstractions/fill-cipher-policy";
+import { DefaultFillCipherPolicy } from "../services/default-fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../services/inline-menu-field-qualification.service";
 import {
   createAutofillFieldMock,
@@ -65,6 +74,7 @@ import {
   createPortSpyMock,
 } from "../spec/autofill-mocks";
 import {
+  crossContextBoundary,
   flushPromises,
   sendMockExtensionMessage,
   sendPortMessage,
@@ -75,6 +85,12 @@ import {
   triggerWebRequestOnCompletedEvent,
 } from "../spec/testing-utils";
 
+import {
+  ADD_TO_LOCKED_VAULT_PENDING_NOTIFICATIONS,
+  LockedVaultPendingNotificationsData,
+  RETRY_SENDER,
+  RETRY_WHEN_UNLOCK_COMPLETED,
+} from "./abstractions/notification.background";
 import { ModifyLoginCipherFormData } from "./abstractions/overlay-notifications.background";
 import {
   FocusedFieldData,
@@ -97,6 +113,7 @@ describe("OverlayBackground", () => {
   let domainSettingsService: DomainSettingsService;
   let logService: MockProxy<LogService>;
   let cipherService: MockProxy<CipherService>;
+  let fillCipherPolicy: DefaultFillCipherPolicy;
   let autofillService: MockProxy<AutofillService>;
   let configService: MockProxy<ConfigService>;
   let activeAccountStatusMock$: BehaviorSubject<AuthenticationStatus>;
@@ -119,7 +136,12 @@ describe("OverlayBackground", () => {
   let totpService: MockProxy<TotpService>;
   let generatorService: MockProxy<CredentialGeneratorService>;
   let generatorHistoryService: MockProxy<GeneratorHistoryService>;
+  let autofillOrchestrator: MockProxy<AutofillOrchestrator>;
   let overlayBackground: OverlayBackground;
+  // A real channel rather than a mock: what is under test is that the class reads the
+  // channel's own messages, which no mocked listener would demonstrate.
+  let intraprocessMessageSender: IntraprocessMessageSender;
+  let externalMessages: Subject<Message<Record<string, unknown>>>;
   let portKeyForTabSpy: Record<number, string>;
   let pageDetailsForTabSpy: PageDetailsForTab;
   let subFrameOffsetsSpy: SubFrameOffsetsForTab;
@@ -159,6 +181,8 @@ describe("OverlayBackground", () => {
   }
 
   beforeEach(() => {
+    intraprocessMessageSender = new IntraprocessMessageSender();
+    externalMessages = new Subject<Message<Record<string, unknown>>>();
     configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(true));
     accountService = mockAccountServiceWith(mockUserId);
@@ -172,6 +196,10 @@ describe("OverlayBackground", () => {
 
     const authServiceForDomain = mock<AuthService>();
     authServiceForDomain.authStatusFor$.mockReturnValue(of(AuthenticationStatus.Unlocked));
+
+    // fillAssistPolicy$ (feeding resolvedEnableFillAssist$) subscribes to
+    // policyService.policiesByType$; default the mock to an empty stream.
+    policyService.policiesByType$.mockReturnValue(of([]));
 
     domainSettingsService = new DefaultDomainSettingsService(
       fakeStateProvider,
@@ -208,6 +236,7 @@ describe("OverlayBackground", () => {
     autofillSettingsService = mock<AutofillSettingsService>();
     autofillSettingsService.inlineMenuVisibility$ = inlineMenuVisibilityMock$;
     i18nService = mock<I18nService>();
+    i18nService.translationLocale = "en";
     platformUtilsService = mock<BrowserPlatformUtilsService>();
     enablePasskeysMock$ = new BehaviorSubject(true);
     vaultSettingsServiceMock = mock<VaultSettingsService>();
@@ -231,6 +260,13 @@ describe("OverlayBackground", () => {
     );
     generatorHistoryService = mock<GeneratorHistoryService>();
     generatorHistoryService.track.mockResolvedValue(null);
+    autofillOrchestrator = mock<AutofillOrchestrator>();
+    autofillOrchestrator.collectPageDetails.mockResolvedValue([]);
+    // The overlay routes fills through the orchestrator; default to a filled-without-TOTP outcome so
+    // handlers that destructure the result do not choke on the mock's undefined default.
+    autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+    fillCipherPolicy = new DefaultFillCipherPolicy(cipherService);
+    jest.spyOn(fillCipherPolicy, "ciphersForUrl");
     overlayBackground = new OverlayBackground(
       logService,
       cipherService,
@@ -249,6 +285,12 @@ describe("OverlayBackground", () => {
       accountService,
       generatorHistoryService,
       generatorService,
+      autofillOrchestrator,
+      configService,
+      intraprocessMessageSender,
+      // Wired as `MainBackground` wires it, so ingest tagging is exercised rather than faked.
+      new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+      fillCipherPolicy,
     );
     portKeyForTabSpy = overlayBackground["portKeyForTab"];
     pageDetailsForTabSpy = overlayBackground["pageDetailsForTab"];
@@ -420,6 +462,24 @@ describe("OverlayBackground", () => {
       expect(pageDetailsForTabSpy[tabId]).toBeUndefined();
       expect(portKeyForTabSpy[tabId]).toBeUndefined();
     });
+  });
+
+  describe("inline menu list port init message", () => {
+    it.each([true, false])(
+      "includes useLitComponents as %s when LitInlineMenuComponents is %s",
+      async (enabled) => {
+        overlayBackground.useLitInlineMenuComponents$ = of(enabled);
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            command: "initAutofillInlineMenuList",
+            useLitComponents: enabled,
+          }),
+        );
+      },
+    );
   });
 
   describe("when enableFillAssist is turned off", () => {
@@ -868,6 +928,76 @@ describe("OverlayBackground", () => {
         });
       });
 
+      describe("updateInlineMenuPosition sub frame offsets", () => {
+        let rebuildSubFrameOffsetsNextSpy: jest.SpyInstance;
+        let startUpdateInlineMenuPositionNextSpy: jest.SpyInstance;
+        let startInlineMenuFadeInNextSpy: jest.SpyInstance;
+
+        beforeEach(async () => {
+          await initOverlayElementPorts();
+          // Port setup posts its own position update; only assert on calls made by the test.
+          jest.mocked(buttonPortSpy.postMessage).mockClear();
+          rebuildSubFrameOffsetsNextSpy = jest.spyOn(
+            overlayBackground["rebuildSubFrameOffsets$"],
+            "next",
+          );
+          startUpdateInlineMenuPositionNextSpy = jest.spyOn(
+            overlayBackground["startUpdateInlineMenuPosition$"],
+            "next",
+          );
+          startInlineMenuFadeInNextSpy = jest.spyOn(
+            overlayBackground["startInlineMenuFadeIn$"],
+            "next",
+          );
+        });
+
+        it("positions and fades in the inline menu for a top frame field when the tab only has offsets for other frames", async () => {
+          const topFrameSender = mock<chrome.runtime.MessageSender>({ tab, frameId: topFrameId });
+          overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+            tabId,
+            frameId: topFrameId,
+          });
+          subFrameOffsetsSpy[tabId] = new Map([
+            [
+              middleFrameId,
+              { left: 2, top: 2, url: "https://middle-frame.com", parentFrameIds: [topFrameId] },
+            ],
+          ]);
+
+          await overlayBackground["updateInlineMenuPosition"](
+            topFrameSender,
+            AutofillOverlayElement.Button,
+          );
+
+          expect(rebuildSubFrameOffsetsNextSpy).not.toHaveBeenCalled();
+          expect(startUpdateInlineMenuPositionNextSpy).not.toHaveBeenCalled();
+          expect(buttonPortSpy.postMessage).toHaveBeenCalledWith(
+            expect.objectContaining({ command: "updateAutofillInlineMenuPosition" }),
+          );
+          expect(startInlineMenuFadeInNextSpy).toHaveBeenCalled();
+        });
+
+        it("rebuilds the sub frame offsets and retries when the focused frame's offsets are awaiting a rebuild", async () => {
+          overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+            tabId,
+            frameId: middleFrameId,
+          });
+          subFrameOffsetsSpy[tabId].set(middleFrameId, null);
+
+          await overlayBackground["updateInlineMenuPosition"](
+            sender,
+            AutofillOverlayElement.Button,
+          );
+
+          expect(rebuildSubFrameOffsetsNextSpy).toHaveBeenCalledWith(sender);
+          expect(startUpdateInlineMenuPositionNextSpy).toHaveBeenCalledWith(sender);
+          expect(buttonPortSpy.postMessage).not.toHaveBeenCalledWith(
+            expect.objectContaining({ command: "updateAutofillInlineMenuPosition" }),
+          );
+          expect(startInlineMenuFadeInNextSpy).not.toHaveBeenCalled();
+        });
+      });
+
       describe("triggerSubFrameFocusInRebuild", () => {
         it("triggers a rebuild of the sub frame and updates the inline menu position", async () => {
           const rebuildSubFrameOffsetsSpy = jest.spyOn(
@@ -1017,10 +1147,12 @@ describe("OverlayBackground", () => {
       await flushPromises();
 
       expect(BrowserApi.getTabFromCurrentWindowId).toHaveBeenCalled();
-      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalledWith(url, mockUserId, [
-        CipherType.Card,
-        CipherType.Identity,
-      ]);
+      expect(fillCipherPolicy.ciphersForUrl).toHaveBeenCalledWith(
+        url,
+        mockUserId,
+        CipherUse.UserFill,
+        { includeOtherTypes: [CipherType.Card, CipherType.Identity, CipherType.SshKey] },
+      );
       expect(cipherService.sortCiphersByLastUsedThenName).toHaveBeenCalled();
       expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
         new Map([
@@ -1040,7 +1172,11 @@ describe("OverlayBackground", () => {
       await flushPromises();
 
       expect(BrowserApi.getTabFromCurrentWindowId).toHaveBeenCalled();
-      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalledWith(url, mockUserId);
+      expect(fillCipherPolicy.ciphersForUrl).toHaveBeenCalledWith(
+        url,
+        mockUserId,
+        CipherUse.UserFill,
+      );
       expect(cipherService.sortCiphersByLastUsedThenName).toHaveBeenCalled();
       expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
         new Map([
@@ -1059,10 +1195,12 @@ describe("OverlayBackground", () => {
       await flushPromises();
 
       expect(BrowserApi.getTabFromCurrentWindowId).toHaveBeenCalled();
-      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalledWith(url, mockUserId, [
-        CipherType.Card,
-        CipherType.Identity,
-      ]);
+      expect(fillCipherPolicy.ciphersForUrl).toHaveBeenCalledWith(
+        url,
+        mockUserId,
+        CipherUse.UserFill,
+        { includeOtherTypes: [CipherType.Card, CipherType.Identity, CipherType.SshKey] },
+      );
       expect(cipherService.sortCiphersByLastUsedThenName).toHaveBeenCalled();
       expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
         new Map([
@@ -1085,6 +1223,7 @@ describe("OverlayBackground", () => {
         command: "updateAutofillInlineMenuListCiphers",
         showInlineMenuAccountCreation: false,
         showPasskeysLabels: false,
+        inlineMenuFilterIsActive: false,
         focusedFieldHasValue: false,
         ciphers: [
           {
@@ -1107,6 +1246,244 @@ describe("OverlayBackground", () => {
             type: CipherType.Login,
           },
         ],
+      });
+    });
+
+    describe("filtering the inline menu ciphers by the focused field value", () => {
+      const getFilteredIds = async () =>
+        (await overlayBackground["getInlineMenuCipherData"]()).map(({ id }) => id);
+
+      beforeEach(() => {
+        autofillSettingsService.filterInlineMenuByFieldValue$ = of(true);
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: tab.id });
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-0", loginCipher1],
+          ["inline-menu-cipher-1", loginCipher2],
+        ]);
+      });
+
+      it("shows every cipher when the field value is empty or whitespace", async () => {
+        overlayBackground["focusedFieldValue"] = "   ";
+
+        expect(await getFilteredIds()).toStrictEqual([
+          "inline-menu-cipher-0",
+          "inline-menu-cipher-1",
+        ]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("shows only ciphers whose username starts with the trimmed, case-insensitive value", async () => {
+        overlayBackground["focusedFieldValue"] = "  USERNAME-1 ";
+
+        expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(true);
+      });
+
+      it("lowercases with the translation locale", async () => {
+        i18nService.translationLocale = "tr";
+        const originalUsername = loginCipher2.login.username;
+        loginCipher2.login.username = "\u0131van";
+        overlayBackground["focusedFieldValue"] = "IVAN";
+
+        try {
+          // Turkish lowercases "I" to the dotless "\u0131", which a locale-unaware lowercase would not match.
+          expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-1"]);
+        } finally {
+          loginCipher2.login.username = originalUsername;
+        }
+      });
+
+      it("falls back to the cipher name when no username matches", async () => {
+        overlayBackground["focusedFieldValue"] = "NAME-3";
+
+        expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-1"]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(true);
+      });
+
+      it("does not consider cipher names when a username matches", async () => {
+        const originalName = loginCipher2.name;
+        loginCipher2.name = "username-1-other";
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        try {
+          expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
+        } finally {
+          loginCipher2.name = originalName;
+        }
+      });
+
+      it("does not match usernames or names that only contain the value", async () => {
+        overlayBackground["focusedFieldValue"] = "ame-1";
+
+        expect(await getFilteredIds()).toStrictEqual([]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(true);
+        expect(overlayBackground["currentInlineMenuCiphersCount"]).toBe(2);
+      });
+
+      it("shows every cipher when the setting is disabled", async () => {
+        autofillSettingsService.filterInlineMenuByFieldValue$ = of(false);
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        expect(await getFilteredIds()).toStrictEqual([
+          "inline-menu-cipher-0",
+          "inline-menu-cipher-1",
+        ]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("shows every cipher when the focused field is not filled by logins", async () => {
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          tabId: tab.id,
+          inlineMenuFillType: CipherType.Card,
+        });
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        await getFilteredIds();
+
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("shows every cipher after the user chooses to show all items", async () => {
+        overlayBackground["focusedFieldValue"] = "username-1";
+        overlayBackground["showAllInlineMenuItems"] = true;
+
+        expect(await getFilteredIds()).toStrictEqual([
+          "inline-menu-cipher-0",
+          "inline-menu-cipher-1",
+        ]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("does not apply a filter when there are no page-matched ciphers", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map();
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        expect(await getFilteredIds()).toStrictEqual([]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("keeps the typed value and show all state for the same field, and resets them for a different field", () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 2 });
+        const focusedFieldData = createFocusedFieldDataMock({ focusedFieldOpid: "field-1" });
+        overlayBackground["setFocusedFieldData"](
+          { command: "updateFocusedFieldData", focusedFieldData },
+          sender,
+        );
+        overlayBackground["showAllInlineMenuItems"] = true;
+        overlayBackground["focusedFieldValue"] = "user";
+
+        // Focused field data is re-sent for the same field on ArrowDown and repositioning.
+        overlayBackground["setFocusedFieldData"](
+          { command: "updateFocusedFieldData", focusedFieldData },
+          sender,
+        );
+        expect(overlayBackground["showAllInlineMenuItems"]).toBe(true);
+        expect(overlayBackground["focusedFieldValue"]).toBe("user");
+
+        overlayBackground["setFocusedFieldData"](
+          {
+            command: "updateFocusedFieldData",
+            focusedFieldData: { ...focusedFieldData, focusedFieldOpid: "field-2" },
+          },
+          sender,
+        );
+        expect(overlayBackground["showAllInlineMenuItems"]).toBe(false);
+        expect(overlayBackground["focusedFieldValue"]).toBe("");
+      });
+
+      it("resets the typed value when the same field opid is focused in a different frame", () => {
+        const focusedFieldData = createFocusedFieldDataMock({ focusedFieldOpid: "field-1" });
+        overlayBackground["setFocusedFieldData"](
+          { command: "updateFocusedFieldData", focusedFieldData },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 2 }),
+        );
+        overlayBackground["focusedFieldValue"] = "user";
+
+        overlayBackground["setFocusedFieldData"](
+          { command: "updateFocusedFieldData", focusedFieldData },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 3 }),
+        );
+
+        expect(overlayBackground["focusedFieldValue"]).toBe("");
+      });
+
+      it("keeps showing all items only while the field value is unchanged", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 2 });
+        jest.spyOn(overlayBackground as any, "senderFrameHasFocusedField").mockReturnValue(true);
+        overlayBackground["inlineMenuListPort"] = listPortSpy;
+        overlayBackground["focusedFieldValue"] = "user";
+        overlayBackground["showAllInlineMenuItems"] = true;
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: "user" },
+          sender,
+        );
+        expect(overlayBackground["showAllInlineMenuItems"]).toBe(true);
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: "user2" },
+          sender,
+        );
+        expect(overlayBackground["showAllInlineMenuItems"]).toBe(false);
+      });
+
+      it("returns to the filtered view when the field is cleared after show all items", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 2 });
+        jest.spyOn(overlayBackground as any, "senderFrameHasFocusedField").mockReturnValue(true);
+        overlayBackground["inlineMenuListPort"] = listPortSpy;
+        overlayBackground["focusedFieldValue"] = "user";
+        overlayBackground["showAllInlineMenuItems"] = true;
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: "" },
+          sender,
+        );
+
+        expect(overlayBackground["showAllInlineMenuItems"]).toBe(false);
+      });
+
+      it("stores the field value without refreshing the list while the list is closed", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 2 });
+        jest.spyOn(overlayBackground as any, "senderFrameHasFocusedField").mockReturnValue(true);
+        const updateListSpy = jest
+          .spyOn(overlayBackground as any, "updateInlineMenuListCiphers")
+          .mockResolvedValue(undefined);
+        overlayBackground["inlineMenuListPort"] = null;
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: "joh" },
+          sender,
+        );
+
+        expect(overlayBackground["focusedFieldValue"]).toBe("joh");
+        expect(updateListSpy).not.toHaveBeenCalled();
+      });
+
+      it("ignores a field value sent from a frame that does not have the focused field", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 3 });
+        jest.spyOn(overlayBackground as any, "senderFrameHasFocusedField").mockReturnValue(false);
+        overlayBackground["focusedFieldValue"] = "";
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: "joh" },
+          sender,
+        );
+
+        expect(overlayBackground["focusedFieldValue"]).toBe("");
+      });
+
+      it("ignores a non-string field value sent by the content script", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({ tab, frameId: 2 });
+        jest.spyOn(overlayBackground as any, "senderFrameHasFocusedField").mockReturnValue(true);
+        overlayBackground["inlineMenuListPort"] = listPortSpy;
+        overlayBackground["focusedFieldValue"] = "user";
+
+        await overlayBackground["updateFocusedFieldValue"](
+          { command: "updateFocusedFieldValue", focusedFieldValue: { toString: () => "x" } as any },
+          sender,
+        );
+
+        expect(overlayBackground["focusedFieldValue"]).toBe("");
       });
     });
 
@@ -1179,6 +1556,7 @@ describe("OverlayBackground", () => {
         command: "updateAutofillInlineMenuListCiphers",
         showInlineMenuAccountCreation: false,
         showPasskeysLabels: false,
+        inlineMenuFilterIsActive: false,
         focusedFieldHasValue: false,
         ciphers: [
           {
@@ -1217,6 +1595,7 @@ describe("OverlayBackground", () => {
           command: "updateAutofillInlineMenuListCiphers",
           showInlineMenuAccountCreation: true,
           showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
           focusedFieldHasValue: false,
           ciphers: [
             {
@@ -1258,6 +1637,7 @@ describe("OverlayBackground", () => {
           command: "updateAutofillInlineMenuListCiphers",
           showInlineMenuAccountCreation: true,
           showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
           focusedFieldHasValue: false,
           ciphers: [
             {
@@ -1330,6 +1710,7 @@ describe("OverlayBackground", () => {
           command: "updateAutofillInlineMenuListCiphers",
           showInlineMenuAccountCreation: true,
           showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
           focusedFieldHasValue: false,
           ciphers: [
             {
@@ -1370,6 +1751,7 @@ describe("OverlayBackground", () => {
           command: "updateAutofillInlineMenuListCiphers",
           showInlineMenuAccountCreation: true,
           showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
           focusedFieldHasValue: false,
           ciphers: [],
         });
@@ -1460,6 +1842,7 @@ describe("OverlayBackground", () => {
         ],
         showInlineMenuAccountCreation: false,
         showPasskeysLabels: true,
+        inlineMenuFilterIsActive: false,
         focusedFieldHasValue: false,
       });
     });
@@ -1527,6 +1910,7 @@ describe("OverlayBackground", () => {
         ],
         showInlineMenuAccountCreation: false,
         showPasskeysLabels: false,
+        inlineMenuFilterIsActive: false,
         focusedFieldHasValue: false,
       });
     });
@@ -1594,6 +1978,7 @@ describe("OverlayBackground", () => {
         ],
         showInlineMenuAccountCreation: false,
         showPasskeysLabels: false,
+        inlineMenuFilterIsActive: false,
         focusedFieldHasValue: false,
       });
     });
@@ -1774,6 +2159,57 @@ describe("OverlayBackground", () => {
         expect(openAddEditVaultItemPopoutSpy).toHaveBeenCalled();
       });
 
+      it("leaves the password out of a new login draft the fill cipher policy does not offer", async () => {
+        jest.spyOn(fillCipherPolicy, "canOfferSave").mockResolvedValueOnce(false);
+
+        sendMockExtensionMessage(
+          {
+            command: "autofillOverlayAddNewVaultItem",
+            addNewCipherType: CipherType.Login,
+            login: {
+              uri: "https://tacos.com",
+              hostname: "",
+              username: "username",
+              password: "revealed",
+            },
+          },
+          sender,
+        );
+        jest.advanceTimersByTime(100);
+        await flushPromises();
+
+        expect(fillCipherPolicy.canOfferSave).toHaveBeenCalledWith(
+          { uri: "https://tacos.com", username: "username", password: "revealed" },
+          expect.anything(),
+        );
+        const { cipher } = jest.mocked(cipherService.setAddEditCipherInfo).mock.calls[0][0];
+        expect(cipher.login.username).toBe("username");
+        expect(cipher.login.password).toBe("");
+        expect(openAddEditVaultItemPopoutSpy).toHaveBeenCalled();
+      });
+
+      it("keeps the password in a new login draft the fill cipher policy offers", async () => {
+        sendMockExtensionMessage(
+          {
+            command: "autofillOverlayAddNewVaultItem",
+            addNewCipherType: CipherType.Login,
+            login: {
+              uri: "https://tacos.com",
+              hostname: "",
+              username: "username",
+              password: "password",
+            },
+          },
+          sender,
+        );
+        jest.advanceTimersByTime(100);
+        await flushPromises();
+
+        const { cipher } = jest.mocked(cipherService.setAddEditCipherInfo).mock.calls[0][0];
+        expect(cipher.login.password).toBe("password");
+        expect(openAddEditVaultItemPopoutSpy).toHaveBeenCalled();
+      });
+
       it("creates a new card cipher", async () => {
         overlayBackground["currentAddNewItemData"].addNewCipherType = CipherType.Card;
 
@@ -1789,6 +2225,23 @@ describe("OverlayBackground", () => {
               expirationDate: "12/25",
               cvv: "123",
             },
+          },
+          sender,
+        );
+        jest.advanceTimersByTime(100);
+        await flushPromises();
+
+        expect(cipherService.setAddEditCipherInfo).toHaveBeenCalled();
+        expect(openAddEditVaultItemPopoutSpy).toHaveBeenCalled();
+      });
+
+      it("creates a blank SSH key cipher without captured page data", async () => {
+        overlayBackground["currentAddNewItemData"].addNewCipherType = CipherType.SshKey;
+
+        sendMockExtensionMessage(
+          {
+            command: "autofillOverlayAddNewVaultItem",
+            addNewCipherType: CipherType.SshKey,
           },
           sender,
         );
@@ -2218,6 +2671,7 @@ describe("OverlayBackground", () => {
           ciphers: [],
           showInlineMenuAccountCreation: true,
           showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
           focusedFieldHasValue: false,
         });
       });
@@ -3018,7 +3472,7 @@ describe("OverlayBackground", () => {
       });
 
       it("updates the inline menu button auth status", async () => {
-        sendMockExtensionMessage({ command: "unlockCompleted" });
+        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data: undefined as any });
         await flushPromises();
 
         expect(buttonPortSpy.postMessage).toHaveBeenCalledWith({
@@ -3029,20 +3483,22 @@ describe("OverlayBackground", () => {
 
       it("updates the overlay ciphers", async () => {
         const updateInlineMenuCiphersSpy = jest.spyOn(overlayBackground, "updateOverlayCiphers");
-        sendMockExtensionMessage({ command: "unlockCompleted" });
+        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data: undefined as any });
         await flushPromises();
 
         expect(updateInlineMenuCiphersSpy).toHaveBeenCalled();
       });
 
-      it("focuses the most recently focused field if a retry command is present in the message", async () => {
+      it("focuses the most recently focused field if the retained command is a retry", async () => {
         activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
         getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(createChromeTabMock({ id: 1 }));
-        sendMockExtensionMessage({
-          command: "unlockCompleted",
+        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, {
           data: {
-            commandToRetry: { message: { command: "openAutofillInlineMenu" } },
-          },
+            commandToRetry: {
+              message: { command: "openAutofillInlineMenu" },
+              [RETRY_SENDER]: { tab: createChromeTabMock({ id: 1 }) },
+            },
+          } as LockedVaultPendingNotificationsData,
         });
         await flushPromises();
 
@@ -3050,26 +3506,82 @@ describe("OverlayBackground", () => {
           command: "focusMostRecentlyFocusedField",
         });
       });
+
+      it("security: opens no inline menu when the sender did not survive leaving this context", async () => {
+        // The inline menu resolves its tab from the active window, so without a retained sender
+        // to focus first it would refocus a field on whichever tab happens to be active.
+        activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+        getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(createChromeTabMock({ id: 1 }));
+        const data = crossContextBoundary({
+          commandToRetry: {
+            message: { command: "openAutofillInlineMenu" },
+            [RETRY_SENDER]: { tab: createChromeTabMock({ id: 1 }) },
+          },
+          target: "overlay.background",
+        });
+
+        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data });
+        await flushPromises();
+
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(expect.any(Object), {
+          command: "focusMostRecentlyFocusedField",
+        });
+      });
+
+      it("still refreshes when the sender did not survive leaving this context", async () => {
+        // The only consumer that acts on a retry it cannot target: the auth status and cipher
+        // list are stale either way.
+        activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+        getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(createChromeTabMock({ id: 1 }));
+        const updateInlineMenuCiphersSpy = jest.spyOn(overlayBackground, "updateOverlayCiphers");
+        const data = crossContextBoundary({
+          commandToRetry: {
+            message: { command: "openAutofillInlineMenu" },
+            [RETRY_SENDER]: { tab: createChromeTabMock({ id: 1 }) },
+          },
+          target: "overlay.background",
+        });
+
+        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data });
+        await flushPromises();
+
+        expect(updateInlineMenuCiphersSpy).toHaveBeenCalledWith(true, false);
+      });
+
+      it("security: ignores a retry that arrived from another context", async () => {
+        const updateInlineMenuCiphersSpy = jest.spyOn(overlayBackground, "updateOverlayCiphers");
+
+        externalMessages.next({
+          command: RETRY_WHEN_UNLOCK_COMPLETED.command,
+          data: {
+            commandToRetry: { message: { command: "openAutofillInlineMenu" } },
+          },
+        } as unknown as Message<Record<string, unknown>>);
+        await flushPromises();
+
+        expect(updateInlineMenuCiphersSpy).not.toHaveBeenCalled();
+      });
     });
 
-    describe("extension messages that trigger an update of the inline menu ciphers", () => {
+    describe("cipher change messages", () => {
       const extensionMessages = [
         "doFullSync",
         "addedCipher",
         "addEditCipherSubmitted",
         "editedCipher",
         "deletedCipher",
+        "bgSaveCipher",
+        "updateOverlayCiphers",
       ];
 
       beforeEach(() => {
         jest.spyOn(overlayBackground, "updateOverlayCiphers").mockImplementation();
       });
 
-      extensionMessages.forEach((message) => {
-        it(`triggers an update of the overlay ciphers when the ${message} message is received`, () => {
-          sendMockExtensionMessage({ command: message });
-          expect(overlayBackground.updateOverlayCiphers).toHaveBeenCalled();
-        });
+      // `TabsBackground` refreshes the inline menu ciphers on `FillCipherPolicy.changed$`.
+      it.each(extensionMessages)("does not update the overlay ciphers for %s", (message) => {
+        sendMockExtensionMessage({ command: message });
+        expect(overlayBackground.updateOverlayCiphers).not.toHaveBeenCalled();
       });
     });
 
@@ -3288,10 +3800,25 @@ describe("OverlayBackground", () => {
           { command: "closeAutofillInlineMenu", overlayElement: undefined },
           { frameId: 0 },
         );
-        expect(openUnlockPopoutSpy).toHaveBeenCalledWith(sender.tab, {
-          commandToRetry: { message: { command: "openAutofillInlineMenu" }, sender },
-          target: "overlay.background",
-        });
+        // The retry is queued by the callback `openUnlockPopout` runs once the popout exists,
+        // so invoking it here is what proves the payload reaches the intraprocess channel.
+        expect(openUnlockPopoutSpy).toHaveBeenCalledWith(sender.tab, expect.any(Function));
+        const queued: unknown[] = [];
+        intraprocessMessageSender.messages$().subscribe((published) => queued.push(published));
+        openUnlockPopoutSpy.mock.calls[0][1]();
+
+        expect(queued).toEqual([
+          {
+            command: ADD_TO_LOCKED_VAULT_PENDING_NOTIFICATIONS.command,
+            data: {
+              commandToRetry: {
+                message: { command: "openAutofillInlineMenu" },
+                [RETRY_SENDER]: sender,
+              },
+              target: "overlay.background",
+            },
+          },
+        ]);
       });
 
       it("opens the inline menu if the user auth status is unlocked", async () => {
@@ -3349,10 +3876,10 @@ describe("OverlayBackground", () => {
           left: "1271px",
         });
         expect(buttonPosition).toEqual({
-          width: "34px",
-          height: "34px",
-          top: "317px",
-          left: "1271px",
+          width: "23px",
+          height: "23px",
+          top: "311px",
+          left: "1289px",
         });
       });
       it("sets button and menu width and position when multi-input totp field is focused", async () => {
@@ -3433,10 +3960,10 @@ describe("OverlayBackground", () => {
           left: "1042px",
         });
         expect(buttonPosition).toEqual({
-          width: "34px",
-          height: "34px",
-          top: "292px",
-          left: "2187px",
+          width: "23px",
+          height: "23px",
+          top: "286px",
+          left: "2204px",
         });
       });
     });
@@ -3620,7 +4147,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
-        expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
       });
 
       it("ignores the fill request if the tab does not contain any identified page details", async () => {
@@ -3632,7 +4159,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
-        expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
       });
 
       it("ignores the fill request if a master password reprompt is required", async () => {
@@ -3654,7 +4181,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).toHaveBeenCalledWith(cipher, sender.tab);
-        expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
       });
 
       it("autofills the selected cipher and moves it to the top of the front of the ciphers map", async () => {
@@ -3683,11 +4210,16 @@ describe("OverlayBackground", () => {
         });
         await flushPromises();
 
+        // The collect is routed through the orchestrator, not sent directly.
+        expect(autofillOrchestrator.collectPageDetails).toHaveBeenCalledWith(
+          sender.tab,
+          overlayBackground["focusedFieldData"]?.frameId,
+        );
         expect(autofillService.isPasswordRepromptRequired).toHaveBeenCalledWith(
           cipher2,
           sender.tab,
         );
-        expect(autofillService.doAutoFill).toHaveBeenCalledWith({
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith({
           tab: sender.tab,
           cipher: cipher2,
           pageDetails: [pageDetailsForTab],
@@ -3706,6 +4238,39 @@ describe("OverlayBackground", () => {
         );
       });
 
+      it("does not record last-used (reorder the ciphers map) when no fill occurs", async () => {
+        const cipher1 = mock<CipherView>({ id: "inline-menu-cipher-1" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher3 = mock<CipherView>({ id: "inline-menu-cipher-3" });
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-1", cipher1],
+          ["inline-menu-cipher-2", cipher2],
+          ["inline-menu-cipher-3", cipher3],
+        ]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Absent });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-2",
+          portKey,
+        });
+        await flushPromises();
+
+        // The fill was attempted, but a no-fill must not mark the cipher last-used, so order is kept.
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalled();
+        expect(overlayBackground["inlineMenuCiphers"].entries()).toStrictEqual(
+          new Map([
+            ["inline-menu-cipher-1", cipher1],
+            ["inline-menu-cipher-2", cipher2],
+            ["inline-menu-cipher-3", cipher3],
+          ]).entries(),
+        );
+      });
+
       it("copies the cipher's totp code to the clipboard after filling", async () => {
         const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
@@ -3716,7 +4281,11 @@ describe("OverlayBackground", () => {
         const copyToClipboardSpy = jest
           .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
           .mockImplementation();
-        autofillService.doAutoFill.mockResolvedValue("totp-code");
+        autofillOrchestrator.fillCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Filled,
+          totp: "totp-code",
+          canAutoCopyTotp: true,
+        });
 
         sendPortMessage(listMessageConnectorSpy, {
           command: "fillAutofillInlineMenuCipher",
@@ -3726,6 +4295,119 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(copyToClipboardSpy).toHaveBeenCalledWith("totp-code");
+      });
+
+      it("mitigates an absent fill by copying the cipher's totp code", async () => {
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        const copyToClipboardSpy = jest
+          .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
+          .mockImplementation();
+        const updateLastUsedSpy = jest.spyOn(
+          overlayBackground as any,
+          "updateLastUsedInlineMenuCipher",
+        );
+        // An absent fill is a failure the user's explicit choice of cipher lets us mitigate: the
+        // attempt still releases the code, so the request goes on to copy it.
+        autofillOrchestrator.fillCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Absent,
+          totp: "hidden-field-totp",
+          canAutoCopyTotp: true,
+        });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-2",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(copyToClipboardSpy).toHaveBeenCalledWith("hidden-field-totp");
+        // Last-used records a credential that was placed, and this attempt placed none.
+        expect(updateLastUsedSpy).not.toHaveBeenCalled();
+      });
+
+      it("copies nothing when the user's preference withholds auto-copy", async () => {
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        const copyToClipboardSpy = jest
+          .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
+          .mockImplementation();
+        // A released code is not licence to copy it: the preference decides, so reading `totp`
+        // directly rather than asking would copy against the user's wishes.
+        autofillOrchestrator.fillCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Filled,
+          totp: "withheld-totp",
+          canAutoCopyTotp: false,
+        });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-2",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(copyToClipboardSpy).not.toHaveBeenCalled();
+      });
+
+      it("security: copies nothing when the orchestrator denies the fill", async () => {
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        const copyToClipboardSpy = jest
+          .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
+          .mockImplementation();
+        // A denial terminates the request. The type gives the denied arm no `totp`, so this forces
+        // the shape the type forbids to prove the check is a runtime backstop and not only a
+        // compile-time one.
+        autofillOrchestrator.fillCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Denied,
+          totp: "must-not-copy",
+          canAutoCopyTotp: true,
+        } as unknown as FillResult);
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-2",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(copyToClipboardSpy).not.toHaveBeenCalled();
+      });
+
+      it("copies nothing when the attempt released no totp", async () => {
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        const copyToClipboardSpy = jest
+          .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
+          .mockImplementation();
+        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-2",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(copyToClipboardSpy).not.toHaveBeenCalled();
       });
 
       describe("triggering passkey authentication", () => {
@@ -3823,7 +4505,9 @@ describe("OverlayBackground", () => {
       });
 
       it("fills the current password fields exclusively when filling for a current password update", async () => {
-        globalThis.structuredClone = jest.fn((value) => value);
+        // JSON stands in for the real boundary because `structuredClone` is absent from this Jest environment.
+        // FIXME: Once the environment includes `structuredClone`, remove this assignment.
+        globalThis.structuredClone = jest.fn((value) => JSON.parse(JSON.stringify(value)));
         sendMockExtensionMessage(
           {
             command: "updateFocusedFieldData",
@@ -3865,7 +4549,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         pageDetails.fields = [currentPasswordField];
-        expect(autofillService.doAutoFill).toHaveBeenCalledWith(
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
           expect.objectContaining({
             pageDetails: [expect.objectContaining({ details: pageDetails })],
           }),
@@ -4067,7 +4751,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
         });
 
         it("skips filling when the page details for the tab are not set", () => {
@@ -4075,7 +4759,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
         });
 
         it("skips filling when the page details for the tab does not contain a value", () => {
@@ -4083,7 +4767,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
         });
       });
 
@@ -4103,7 +4787,7 @@ describe("OverlayBackground", () => {
         sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
         await flushPromises();
 
-        expect(autofillService.doAutoFill).toHaveBeenCalledWith({
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith({
           tab: sender.tab,
           cipher: expect.any(Object),
           pageDetails: [overlayBackground["pageDetailsForTab"][sender.tab.id].get(sender.frameId)],
@@ -4142,7 +4826,7 @@ describe("OverlayBackground", () => {
         sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
         await flushPromises();
 
-        const passedPageDetails = (autofillService.doAutoFill as jest.Mock).mock.calls[0][0]
+        const passedPageDetails = (autofillOrchestrator.fillCipher as jest.Mock).mock.calls[0][0]
           .pageDetails;
         const filteredOpids = passedPageDetails[0].details.fields
           .map((f: { opid: string }) => f.opid)

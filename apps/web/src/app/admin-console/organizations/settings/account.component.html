@@ -1,4 +1,13 @@
-<app-header></app-header>
+<app-header>
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="orgSettingsRoute()" icon="bwi-cog">{{
+      "settings" | i18n
+    }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "organizationInfo" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
+</app-header>
 <bit-container>
   <div *ngIf="loading">
     <i
@@ -56,24 +65,43 @@
     [bitSubmit]="submitCollectionManagement"
     [formGroup]="collectionManagementFormGroup"
   >
-    <h1 bitTypography="h1" class="tw-mt-16 tw-pb-2.5">{{ "collectionManagement" | i18n }}</h1>
-    <p bitTypography="body1">{{ "collectionManagementDescription" | i18n }}</p>
+    <h1 bitTypography="h1" class="tw-mt-16 tw-pb-2.5">
+      {{ "sharedFolderManagement" | i18n }}
+    </h1>
+    <p bitTypography="body1">
+      {{ "sharedFolderManagementDescription" | i18n }}
+      <a
+        bitLink
+        href="https://bitwarden.com/help/collection-management/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        {{ "learnMoreAboutSharedFolderManagement" | i18n }}
+        <bit-icon name="bwi-external-link"></bit-icon>
+      </a>
+    </p>
     <bit-form-control>
-      <bit-label>{{ "allowAdminAccessToAllCollectionItemsDescription" | i18n }}</bit-label>
+      <bit-label>
+        {{ "allowAdminAccessToAllSharedFoldersDescription" | i18n }}
+      </bit-label>
       <input type="checkbox" bitCheckbox formControlName="allowAdminAccessToAllCollectionItems" />
     </bit-form-control>
     <bit-form-control>
-      <bit-label>{{ "restrictCollectionCreationDescription" | i18n }}</bit-label>
+      <bit-label>
+        {{ "restrictSharedFolderCreationDescription" | i18n }}
+      </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitCollectionCreation" />
     </bit-form-control>
     <bit-form-control>
-      <bit-label>{{ "restrictCollectionDeletionDescription" | i18n }}</bit-label>
+      <bit-label>
+        {{ "restrictSharedFolderDeletionDescription" | i18n }}
+      </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitCollectionDeletion" />
     </bit-form-control>
     <bit-form-control>
       <bit-label>
         {{ "restrictItemDeletionDescriptionStart" | i18n }}
-        <span class="tw-italic">{{ "manageCollection" | i18n }}</span>
+        <span class="tw-italic">{{ "manage" | i18n }}</span>
         {{ "restrictItemDeletionDescriptionEnd" | i18n }}
       </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitItemDeletion" />

@@ -7,6 +7,14 @@ import { map, startWith, switchMap } from "rxjs";
 import { CheckboxModule, FormFieldModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+/** Collection-management control names, bound to `PermissionsApi` fields, mapped to their i18n keys. */
+const LABEL_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  manageAllCollections: "manageAllSharedFolders",
+  createNewCollections: "createNewSharedFolders",
+  editAnyCollection: "editAnySharedFolder",
+  deleteAnyCollection: "deleteAnySharedFolder",
+});
+
 @Component({
   selector: "app-nested-checkbox",
   templateUrl: "nested-checkbox.component.html",
@@ -17,6 +25,11 @@ import { I18nPipe } from "@bitwarden/ui-common";
 export class NestedCheckboxComponent {
   readonly parentId = input.required<string>();
   readonly checkboxes = input.required<FormGroup<Record<string, FormControl<boolean>>>>();
+
+  /** Returns the i18n key for a control name, falling back to the control name itself. */
+  protected labelKey(controlName: string): string {
+    return LABEL_KEYS[controlName] ?? controlName;
+  }
 
   protected readonly children = computed(() =>
     Object.entries(this.checkboxes().controls).filter(([key]) => key !== this.parentId()),

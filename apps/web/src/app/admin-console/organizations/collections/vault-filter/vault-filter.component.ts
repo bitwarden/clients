@@ -40,14 +40,15 @@ import {
   CipherStatus,
   CipherTypeFilter,
   VaultFilter,
-  Vfo1TerminologyService,
 } from "@bitwarden/vault";
+
+import { VaultFilterSharedModule } from "../../../../vault/individual-vault/vault-filter/shared/vault-filter-shared.module";
 
 @Component({
   selector: "app-organization-vault-filter",
   templateUrl: "./vault-filter.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [VaultFilterSharedModule],
 })
 export class VaultFilterComponent {
   private readonly vaultFilterService = inject(VaultFilterServiceAbstraction);
@@ -55,7 +56,6 @@ export class VaultFilterComponent {
   private readonly accountService = inject(AccountService);
   private readonly restrictedItemTypesService = inject(RestrictedItemTypesService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   readonly activeFilter = input<VaultFilter>(new VaultFilter());
   readonly searchText = model("");
@@ -105,7 +105,7 @@ export class VaultFilterComponent {
       return "searchDriversLicense";
     }
     if (filter.selectedCollectionNode?.node) {
-      return "searchCollection";
+      return "searchSharedFolder";
     }
     return "searchVault";
   }
@@ -161,16 +161,16 @@ export class VaultFilterComponent {
       data$: this.vaultFilterService.buildTypeTree(
         {
           id: "AllCollections",
-          name: "collections",
+          name: "sharedFolders",
           type: "all",
-          icon: this.vfo1TerminologyService.iconClass("bwi-collection-shared"),
+          icon: "bwi-shared-folder",
         },
         [
           {
             id: "AllCollections",
-            name: "Collections",
+            name: "Shared folders",
             type: "all",
-            icon: this.vfo1TerminologyService.iconClass("bwi-collection-shared"),
+            icon: "bwi-shared-folder",
           },
         ],
       ),

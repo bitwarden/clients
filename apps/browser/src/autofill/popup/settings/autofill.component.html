@@ -5,7 +5,7 @@
     </ng-container>
   </popup-header>
 
-  <div class="tw-bg-background-alt">
+  <div>
     @if (showSpotlightNudge$ | async) {
       @if (canOverrideBrowserAutofillSetting) {
         <div class="tw-mb-4">
@@ -127,6 +127,20 @@
             </a>
           </bit-hint>
         </bit-form-control>
+        @if (enableInlineMenu && filterInlineMenuByFieldValue() !== undefined) {
+          <bit-form-control class="tw-ml-5">
+            <input
+              bitCheckbox
+              id="inline-menu-filter-by-field-value"
+              type="checkbox"
+              [ngModel]="filterInlineMenuByFieldValue()"
+              (ngModelChange)="updateFilterInlineMenuByFieldValue($event)"
+            />
+            <bit-label for="inline-menu-filter-by-field-value">
+              {{ "filterInlineMenuByFieldValueLabel" | i18n }}
+            </bit-label>
+          </bit-form-control>
+        }
         <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
           <input
             bitCheckbox
@@ -152,6 +166,18 @@
           />
           <bit-label for="show-inline-menu-cards">
             {{ "showInlineMenuCardsLabel" | i18n }}
+          </bit-label>
+        </bit-form-control>
+        <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
+          <input
+            bitCheckbox
+            id="show-inline-menu-ssh-keys"
+            type="checkbox"
+            (change)="updateShowInlineMenuSshKeys()"
+            [(ngModel)]="showInlineMenuSshKeys"
+          />
+          <bit-label for="show-inline-menu-ssh-keys">
+            {{ "showInlineMenuSSHKeysLabel" | i18n }}
           </bit-label>
         </bit-form-control>
         <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
@@ -203,7 +229,7 @@
           <i
             appA11yTitle="{{ 'opensInANewWindow' | i18n }}"
             aria-hidden="true"
-            class="bwi bwi-fw bwi-external-link bwi-lg tw-text-muted"
+            class="bwi bwi-fw bwi-external-link bwi-lg tw-text-fg-body-subtle"
             slot="end"
           ></i>
         </button>
@@ -268,18 +294,46 @@
           <h2 bitTypography="h6">{{ "additionalOptions" | i18n }}</h2>
         </bit-section-header>
         <bit-card>
-          @if (fillAssistFeatureEnabled$ | async) {
+          <bit-form-control>
+            <input
+              formControlName="enableFillAssist"
+              bitCheckbox
+              id="fill-assist"
+              type="checkbox"
+            />
+            <bit-label for="fill-assist">
+              {{ "activateFillAssistV2" | i18n }}
+              <autofill-fill-assist-popover></autofill-fill-assist-popover>
+            </bit-label>
+          </bit-form-control>
+          @if (bitwardenAutofillAttributesSettingsAreAvailable) {
             <bit-form-control>
               <input
-                formControlName="enableFillAssist"
+                formControlName="honorBitwardenIgnoreAttribute"
                 bitCheckbox
-                id="fill-assist"
+                id="honor-bitwarden-ignore-attribute"
                 type="checkbox"
               />
-              <bit-label for="fill-assist">
-                {{ "activateFillAssist" | i18n }}
-                <autofill-fill-assist-popover></autofill-fill-assist-popover>
+              <bit-label for="honor-bitwarden-ignore-attribute">
+                {{ "honorDataBitwardenIgnoreAttributeLabel" | i18n }}
               </bit-label>
+              <bit-hint class="tw-text-sm">
+                {{ "honorDataBitwardenIgnoreAttributeHint" | i18n }}
+              </bit-hint>
+            </bit-form-control>
+            <bit-form-control>
+              <input
+                formControlName="honorBitwardenAutofillAttribute"
+                bitCheckbox
+                id="honor-bitwarden-autofill-attribute"
+                type="checkbox"
+              />
+              <bit-label for="honor-bitwarden-autofill-attribute">
+                {{ "honorDataBitwardenAutofillAttributeLabel" | i18n }}
+              </bit-label>
+              <bit-hint class="tw-text-sm">
+                {{ "honorDataBitwardenAutofillAttributeHint" | i18n }}
+              </bit-hint>
             </bit-form-control>
           }
           <bit-form-control>
