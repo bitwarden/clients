@@ -187,7 +187,7 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly supportsBiometric = signal(false);
   protected readonly showEnableAutotype = signal(false);
   protected readonly showEnableAutotypeGa = signal(false);
-  private readonly featureBasedUpgradePaths = toSignal(
+  protected readonly featureBasedUpgradePaths = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
     { initialValue: false },
   );
@@ -858,15 +858,10 @@ export class SettingsDialogComponent implements OnInit {
     await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
-  /** A free user's Autotype row with the rollout flag on: it carries the upgrade copy and opens the nudge. */
-  protected isAutotypeLocked(checkbox: AbstractControl): boolean {
-    return this.featureBasedUpgradePaths() && checkbox.disabled;
-  }
-
   protected async openAutotypeUpgradeNudge(checkbox: AbstractControl, event: MouseEvent) {
     // A click on the empty space beside the row's content lands on the row itself.
     const besideContent = event.target === event.currentTarget;
-    if (!this.isAutotypeLocked(checkbox) || besideContent) {
+    if (!this.featureBasedUpgradePaths() || checkbox.enabled || besideContent) {
       return;
     }
     await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(AUTOTYPE_NUDGE_OPTIONS);

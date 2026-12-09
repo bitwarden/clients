@@ -1404,6 +1404,7 @@ describe("SettingsDialogComponent", () => {
         gaEnabled: false,
         controlName: "enableAutotype",
         labelKey: "enableAutotypeShortcutPreview",
+        shortcut: "Ctrl + Alt + B",
         autotypeService: desktopAutotypeMvpService,
       } as const;
       const gaRow = {
@@ -1412,6 +1413,7 @@ describe("SettingsDialogComponent", () => {
         gaEnabled: true,
         controlName: "enableAutotypeGa",
         labelKey: "enableAutotypeGaShortcut",
+        shortcut: "Ctrl + Alt + G",
         autotypeService: desktopAutotypeService,
       } as const;
 
@@ -1460,6 +1462,13 @@ describe("SettingsDialogComponent", () => {
         return autotypeRow(controlName).querySelector("label");
       }
 
+      function autotypeRowLabel(controlName: string): string {
+        return autotypeRow(controlName)
+          .querySelector("bit-label")
+          .textContent.replace(/\s+/g, " ")
+          .trim();
+      }
+
       async function click(element: Element) {
         element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         await new Promise(process.nextTick);
@@ -1468,7 +1477,7 @@ describe("SettingsDialogComponent", () => {
 
       describe.each([mvpRow, gaRow])(
         "$row row",
-        ({ mvpEnabled, gaEnabled, controlName, labelKey, autotypeService }) => {
+        ({ mvpEnabled, gaEnabled, controlName, labelKey, shortcut, autotypeService }) => {
           describe("for a free user with the rollout flag on", () => {
             beforeEach(async () => {
               await renderAutotypeRow({
@@ -1517,11 +1526,10 @@ describe("SettingsDialogComponent", () => {
             });
 
             it("labels the row Enable app autofill and shows no shortcut", () => {
-              const row = autotypeRow(controlName);
-
-              expect(row.querySelector("bit-label").textContent).toContain("enableAppAutofill");
-              expect(row.querySelector("bit-label").textContent).not.toContain(labelKey);
-              expect(row.querySelector("code")).toBeNull();
+              expect(autotypeRowLabel(controlName)).toContain("enableAppAutofill");
+              expect(autotypeRowLabel(controlName)).not.toContain("enableAppAutofillShortcut");
+              expect(autotypeRowLabel(controlName)).not.toContain(labelKey);
+              expect(autotypeRow(controlName).querySelector("code")).toBeNull();
             });
 
             it("lets a click on the disabled checkbox fall through to the row", () => {
@@ -1531,22 +1539,42 @@ describe("SettingsDialogComponent", () => {
             });
           });
 
-          it("shows a Premium user no badge and lets a click on the label toggle the checkbox without the nudge", async () => {
-            await renderAutotypeRow({
-              mvpEnabled,
-              gaEnabled,
-              rolloutFlag$: of(true),
-              hasPremium$: of(true),
+          describe("for a Premium user with the rollout flag on", () => {
+            beforeEach(async () => {
+              await renderAutotypeRow({
+                mvpEnabled,
+                gaEnabled,
+                rolloutFlag$: of(true),
+                hasPremium$: of(true),
+              });
             });
-            const row = autotypeRow(controlName);
 
-            await click(row.querySelector("code"));
+            it("labels the row Enable app autofill with no shortcut or badge while it is off", () => {
+              const row = autotypeRow(controlName);
 
-            expect(row.querySelector("app-premium-badge *")).toBeNull();
-            expect(row.querySelector("bit-label").textContent).toContain(labelKey);
-            expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
-            expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledTimes(1);
-            expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
+              expect(autotypeRowLabel(controlName)).toBe("enableAppAutofill");
+              expect(row.querySelector("code")).toBeNull();
+              expect(row.querySelector("app-premium-badge *")).toBeNull();
+            });
+
+            it("turns on from a click on the row's content without the nudge", async () => {
+              await click(autotypeRowContent(controlName));
+
+              expect(
+                premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge,
+              ).not.toHaveBeenCalled();
+              expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledTimes(1);
+              expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
+            });
+
+            it("labels the row Enable app autofill shortcut with the shortcut once it is on", async () => {
+              await click(autotypeRowContent(controlName));
+
+              expect(autotypeRowLabel(controlName)).toBe(`enableAppAutofillShortcut ${shortcut}`);
+              expect(autotypeRow(controlName).querySelector("bit-hint").textContent).toContain(
+                "editShortcut",
+              );
+            });
           });
         },
       );
@@ -1566,13 +1594,19 @@ describe("SettingsDialogComponent", () => {
         },
       );
 
-      it("keeps today's label and shortcut while the rollout flag is off", async () => {
-        await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(false), hasPremium$: of(false) });
-        const row = autotypeRow(gaRow.controlName);
+      it.each([mvpRow, gaRow])(
+        "keeps today's label and shortcut on the $row row while the rollout flag is off",
+        async ({ mvpEnabled, gaEnabled, controlName, labelKey, shortcut }) => {
+          await renderAutotypeRow({
+            mvpEnabled,
+            gaEnabled,
+            rolloutFlag$: of(false),
+            hasPremium$: of(false),
+          });
 
-        expect(row.querySelector("bit-label").textContent).toContain(gaRow.labelKey);
-        expect(row.querySelector("code")).not.toBeNull();
-      });
+          expect(autotypeRowLabel(controlName)).toContain(`${labelKey} ${shortcut}`);
+        },
+      );
 
       it("keeps the Upgrade badge opening the existing Premium dialog while the rollout flag is off", async () => {
         await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(false), hasPremium$: of(false) });
@@ -1604,6 +1638,7 @@ describe("SettingsDialogComponent", () => {
 
       it("ships the row and nudge copy from the design", () => {
         expect(enMessages.enableAppAutofill.message).toBe("Enable app autofill");
+        expect(enMessages.enableAppAutofillShortcut.message).toBe("Enable app autofill shortcut:");
         expect(enMessages.autotypeUpgradeTitle.message).toBe("Log in to desktop apps instantly");
         expect(enMessages.autotypeUpgradeDescription.message).toBe(
           "With Premium, you can log in to desktop apps using autofill.",

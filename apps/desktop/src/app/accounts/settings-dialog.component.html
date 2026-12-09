@@ -155,11 +155,14 @@
             />
             <bit-label>
               <span class="tw-flex tw-items-center tw-gap-2">
-                @if (isAutotypeLocked(form.controls.enableAutotype)) {
-                  {{ "enableAppAutofill" | i18n }}
-                } @else {
+                @if (!featureBasedUpgradePaths()) {
                   {{ "enableAutotypeShortcutPreview" | i18n }}
                   <code>{{ form.value.autotypeShortcut }}</code>
+                } @else if (form.value.enableAutotype) {
+                  {{ "enableAppAutofillShortcut" | i18n }}
+                  <code>{{ form.value.autotypeShortcut }}</code>
+                } @else {
+                  {{ "enableAppAutofill" | i18n }}
                 }
                 <app-premium-badge />
               </span>
@@ -195,11 +198,14 @@
             />
             <bit-label>
               <span class="tw-flex tw-items-center tw-gap-2">
-                @if (isAutotypeLocked(form.controls.enableAutotypeGa)) {
-                  {{ "enableAppAutofill" | i18n }}
-                } @else {
+                @if (!featureBasedUpgradePaths()) {
                   {{ "enableAutotypeGaShortcut" | i18n }}
                   <code>{{ form.value.autotypeGaShortcut }}</code>
+                } @else if (form.value.enableAutotypeGa) {
+                  {{ "enableAppAutofillShortcut" | i18n }}
+                  <code>{{ form.value.autotypeGaShortcut }}</code>
+                } @else {
+                  {{ "enableAppAutofill" | i18n }}
                 }
                 <app-premium-badge />
               </span>

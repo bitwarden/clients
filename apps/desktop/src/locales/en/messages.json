@@ -6856,6 +6856,9 @@
   "enableAppAutofill": {
     "message": "Enable app autofill"
   },
+  "enableAppAutofillShortcut": {
+    "message": "Enable app autofill shortcut:"
+  },
   "autotypeUpgradeTitle": {
     "message": "Log in to desktop apps instantly"
   },
