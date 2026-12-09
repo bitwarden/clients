@@ -146,20 +146,20 @@ describe("UpgradeAccountComponent", () => {
       return card.query(By.directive(IconTileComponent)).componentInstance;
     }
 
-    it("shows a purple premium tile beside the Premium title", () => {
+    it("shows a subtle brand premium tile beside the Premium title", () => {
       const tile = tileInCard(0);
 
       expect(tile.icon()).toBe("bwi-premium");
-      expect(tile.variant()).toBe("purple");
+      expect(tile.variant()).toBe("brand");
       expect(tile.emphasis()).toBe("subtle");
       expect(tile.size()).toBe("sm");
     });
 
-    it("shows a bold teal family tile beside the Families title", () => {
+    it("shows a bold brand family tile beside the Families title", () => {
       const tile = tileInCard(1);
 
       expect(tile.icon()).toBe("bwi-family");
-      expect(tile.variant()).toBe("teal");
+      expect(tile.variant()).toBe("brand");
       expect(tile.emphasis()).toBe("bold");
       expect(tile.size()).toBe("sm");
     });
