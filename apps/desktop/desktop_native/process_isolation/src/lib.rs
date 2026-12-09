@@ -37,7 +37,7 @@ unsafe extern "C" fn unsetenv(name: *const c_char) -> i32 {
 }
 
 // Hooks the shared object being loaded into the process
-#[ctor::ctor]
+#[ctor::ctor(unsafe)]
 fn preload_init() {
     let pid = unsafe { libc::getpid() };
     info!(pid, "Enabling memory security for process.");
