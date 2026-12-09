@@ -2,6 +2,7 @@ import { firstValueFrom } from "rxjs";
 
 import { FakeAccountService, FakeStateProvider } from "@bitwarden/common/spec";
 
+import { AgentAccessPromptType } from "../../autofill/models/agent-access-setting";
 import { isDev } from "../../utils";
 
 import { DesktopSettingsService } from "./desktop-settings.service";
@@ -47,5 +48,44 @@ describe("DesktopSettingsService", () => {
         expect(await firstValueFrom(service.openAtLogin$)).toBe(stored);
       },
     );
+  });
+
+  describe("agent access", () => {
+    let service: DesktopSettingsService;
+
+    beforeEach(() => {
+      service = new DesktopSettingsService(stateProvider, false);
+    });
+
+    it("defaults to off and Always", async () => {
+      expect(await firstValueFrom(service.agentAccessEnabled$)).toBe(false);
+      expect(await firstValueFrom(service.agentAccessPromptBehavior$)).toBe(
+        AgentAccessPromptType.Always,
+      );
+    });
+
+    it("stores the switch globally and the prompt behavior per active user", () => {
+      const getGlobal = jest.spyOn(stateProvider, "getGlobal");
+      const getActive = jest.spyOn(stateProvider, "getActive");
+
+      new DesktopSettingsService(stateProvider, false);
+
+      expect(getGlobal.mock.calls.map(([key]) => key.key)).toContain("agentAccessEnabled");
+      expect(getActive.mock.calls.map(([key]) => key.key)).toContain("agentAccessPromptBehavior");
+      expect(getGlobal.mock.calls.map(([key]) => key.key)).not.toContain(
+        "agentAccessPromptBehavior",
+      );
+      expect(getActive.mock.calls.map(([key]) => key.key)).not.toContain("agentAccessEnabled");
+    });
+
+    it("persists the switch and the prompt behavior", async () => {
+      await service.setAgentAccessEnabled(true);
+      await service.setAgentAccessPromptBehavior(AgentAccessPromptType.RememberUntilLock);
+
+      expect(await firstValueFrom(service.agentAccessEnabled$)).toBe(true);
+      expect(await firstValueFrom(service.agentAccessPromptBehavior$)).toBe(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+    });
   });
 });

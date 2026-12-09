@@ -209,6 +209,20 @@ apps/desktop/src/autofill/services/desktop-autofill.service.ts  @bitwarden/team-
 apps/desktop/src/autofill/services/desktop-autofill.service.spec.ts  @bitwarden/team-skunkworks
 apps/desktop/src/autofill/services/desktop-fido2*               @bitwarden/team-skunkworks
 
+## Agent access (local apps and agents requesting items)
+apps/desktop/desktop_native/agent_access                        @bitwarden/team-skunkworks
+apps/desktop/desktop_native/bw_access                           @bitwarden/team-skunkworks
+apps/desktop/desktop_native/napi/src/agent_access.rs            @bitwarden/team-skunkworks
+apps/desktop/src/autofill/components/approve-agent-request*     @bitwarden/team-skunkworks
+apps/desktop/src/autofill/components/connect-agent*             @bitwarden/team-skunkworks
+apps/desktop/src/autofill/main/agent-request-broker*            @bitwarden/team-skunkworks
+apps/desktop/src/autofill/main/main-agent-access*               @bitwarden/team-skunkworks
+apps/desktop/src/autofill/models/agent-access-setting.ts        @bitwarden/team-skunkworks
+apps/desktop/src/autofill/models/agent-client-setup*            @bitwarden/team-skunkworks
+apps/desktop/src/autofill/models/agent-request.ts               @bitwarden/team-skunkworks
+apps/desktop/src/autofill/services/agent-access.service*        @bitwarden/team-skunkworks
+apps/desktop/src/autofill/services/agent-request-gate*          @bitwarden/team-skunkworks
+
 # DuckDuckGo integration
 apps/desktop/native-messaging-test-runner                        @bitwarden/team-desktop-native-dev
 apps/desktop/src/services/duckduckgo-message-handler.service.ts  @bitwarden/team-desktop-native-dev

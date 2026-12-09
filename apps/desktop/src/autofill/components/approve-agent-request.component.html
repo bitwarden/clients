@@ -1,0 +1,401 @@
+<form bit-dialog [formGroup]="form" background="alt" dialogSize="large">
+  <span bitDialogTitle data-testid="agent-request-title">{{ title.key | i18n: title.arg }}</span>
+  <div bitDialogContent>
+    @if (many) {
+      <h3 bitTypography="h6" class="tw-mb-2" [id]="chooseId">
+        {{ "agentAccessChooseLogin" | i18n }}
+      </h3>
+      <bit-radio-group
+        formControlName="cipherId"
+        [block]="true"
+        class="tw-mb-6"
+        role="radiogroup"
+        [attr.aria-labelledby]="chooseId"
+      >
+        <div class="tw-flex tw-flex-col tw-gap-2" data-testid="agent-request-candidates">
+          @for (candidate of candidates; track candidate.id) {
+            <label
+              class="tw-grid tw-cursor-pointer tw-grid-cols-[2.5rem_minmax(0,1fr)_auto] tw-items-center tw-gap-x-3 tw-rounded-lg tw-border tw-border-solid tw-bg-background tw-px-6 tw-py-3 hover:tw-bg-bg-secondary has-[:checked]:tw-border-primary-600 has-[:checked]:tw-ring-1 has-[:checked]:tw-ring-primary-600"
+              [ngClass]="
+                selected()?.id !== candidate.id
+                  ? 'tw-border-secondary-300 [html[class*=dark]_&]:tw-border-secondary-500'
+                  : ''
+              "
+              data-testid="agent-request-candidate"
+            >
+              <span
+                class="tw-flex tw-size-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background tw-text-muted"
+              >
+                <app-vault-icon [cipher]="candidate.cipher" />
+              </span>
+              <span class="tw-flex tw-min-w-0 tw-flex-col">
+                <span
+                  bitTypography="body1"
+                  class="tw-break-words tw-font-medium tw-text-main"
+                  [attr.title]="
+                    candidate.nameShortened ? ('agentAccessShortened' | i18n: maxItemLength) : null
+                  "
+                  >{{ candidate.name }}</span
+                >
+                @if (candidate.username) {
+                  <span
+                    bitTypography="body2"
+                    class="tw-break-all tw-text-muted"
+                    [attr.title]="
+                      candidate.usernameShortened
+                        ? ('agentAccessShortened' | i18n: maxItemLength)
+                        : null
+                    "
+                    >{{ candidate.username }}</span
+                  >
+                }
+                <span
+                  class="tw-mt-1 tw-flex tw-flex-wrap tw-gap-1"
+                  data-testid="agent-request-candidate-fields"
+                >
+                  @for (line of fieldsOf(candidate); track line.field) {
+                    <span
+                      bitBadge
+                      size="small"
+                      [variant]="line.sensitive ? 'warning' : 'secondary'"
+                    >
+                      {{ line.label }}
+                    </span>
+                  }
+                </span>
+              </span>
+              <input type="radio" bitRadio [value]="candidate.id" class="tw-m-0" />
+            </label>
+          }
+        </div>
+      </bit-radio-group>
+    } @else {
+      @if (selected(); as item) {
+        <h3 bitTypography="h6" class="tw-mb-2" [id]="loginId">{{ "typeLogin" | i18n }}</h3>
+        <bit-card
+          class="tw-mb-6"
+          role="group"
+          [attr.aria-labelledby]="loginId"
+          data-testid="agent-request-item"
+        >
+          <div class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-center tw-gap-x-3">
+            <span
+              class="tw-flex tw-size-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background tw-text-muted"
+            >
+              <app-vault-icon [cipher]="item.cipher" />
+            </span>
+            <div class="tw-flex tw-min-w-0 tw-flex-col">
+              <span
+                bitTypography="body1"
+                class="tw-break-words tw-font-medium tw-text-main"
+                [attr.title]="
+                  item.nameShortened ? ('agentAccessShortened' | i18n: maxItemLength) : null
+                "
+                >{{ item.name }}</span
+              >
+              @if (item.username) {
+                <span
+                  bitTypography="body2"
+                  class="tw-break-all tw-text-muted"
+                  [attr.title]="
+                    item.usernameShortened ? ('agentAccessShortened' | i18n: maxItemLength) : null
+                  "
+                  >{{ item.username }}</span
+                >
+              }
+            </div>
+          </div>
+        </bit-card>
+      }
+    }
+
+    @if (!app.verified) {
+      <bit-callout
+        type="warning"
+        class="tw-mb-6"
+        [title]="'agentAccessUnverifiedTitle' | i18n"
+        data-testid="agent-request-unverified-warning"
+      >
+        {{ "agentAccessUnverifiedWarning" | i18n }}
+      </bit-callout>
+    }
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="requesterId">
+      {{ "agentAccessRequestedBy" | i18n }}
+    </h3>
+    <bit-card
+      class="tw-mb-6"
+      role="group"
+      [attr.aria-labelledby]="requesterId"
+      data-testid="agent-request-requester"
+    >
+      <!-- Every card, and every row of the login chooser, uses this icon column (2.5rem) and text edge. -->
+      <div class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-center tw-gap-x-3">
+        <span
+          class="tw-flex tw-size-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background tw-text-muted"
+          aria-hidden="true"
+          [attr.data-testid]="app.logo ? 'agent-request-logo' : 'agent-request-icon'"
+        >
+          @if (app.logo; as logo) {
+            <bit-svg [content]="logo" class="tw-size-6 tw-text-main [&_svg]:tw-size-full" />
+          } @else {
+            <bit-icon name="bwi-desktop" />
+          }
+        </span>
+        <div class="tw-min-w-0">
+          <div
+            bitTypography="body1"
+            class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-2 tw-gap-y-1"
+            data-testid="agent-request-signer"
+          >
+            <span
+              class="tw-min-w-0 tw-break-words tw-font-medium tw-text-main"
+              [attr.title]="
+                app.nameShortened ? ('agentAccessShortened' | i18n: maxNameLength) : null
+              "
+              >{{ app.name }}</span
+            >
+            <span bitBadge size="small" [variant]="app.verified ? 'success' : 'warning'">
+              {{ (app.verified ? "agentAccessSigned" : "agentAccessNotVerified") | i18n }}
+            </span>
+          </div>
+          @if (app.verified) {
+            <div bitTypography="body2" class="tw-break-words tw-text-muted">
+              <span data-testid="agent-request-detail">{{ app.developer }}</span>
+              @if (app.via) {
+                <span aria-hidden="true"> · </span>
+              }
+              @if (app.via) {
+                <span data-testid="agent-request-via">{{ "agentAccessVia" | i18n: app.via }}</span>
+              }
+            </div>
+          }
+        </div>
+        <div class="tw-col-start-2 tw-mt-2 tw-min-w-0">
+          <button
+            type="button"
+            bitLink
+            bitTypography="body2"
+            class="tw-min-h-[24px] !tw-font-normal"
+            id="approve-agent-request_button_technical-details"
+            data-testid="agent-request-technical-details"
+            [startIcon]="details.open() ? 'bwi-angle-down' : 'bwi-angle-right'"
+            [bitDisclosureTriggerFor]="details"
+          >
+            {{ "agentAccessTechnicalDetails" | i18n }}
+          </button>
+          <bit-disclosure #details class="tw-block">
+            <dl
+              bitTypography="body2"
+              class="tw-m-0 tw-mt-3 tw-flex tw-flex-col tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-secondary-300 tw-pt-3"
+              data-testid="agent-request-details"
+            >
+              <div>
+                <dt bitTypography="helper" class="tw-text-muted">
+                  {{ "agentAccessSignature" | i18n }}
+                </dt>
+                <dd class="tw-m-0 tw-break-words" data-testid="agent-request-signature">
+                  {{ app.signature }}
+                </dd>
+              </div>
+              @if (app.path; as path) {
+                <div>
+                  <dt bitTypography="helper" class="tw-text-muted">
+                    {{ "agentAccessFileLocation" | i18n }}
+                  </dt>
+                  <dd class="tw-m-0 tw-flex tw-items-start tw-gap-1">
+                    <span
+                      class="tw-min-w-0 tw-break-words tw-font-mono"
+                      data-testid="agent-request-full-path"
+                    >
+                      @for (part of pathParts; track $index) {
+                        <span>{{ part }}<wbr /></span>
+                      }
+                    </span>
+                    <button
+                      type="button"
+                      bitIconButton="bwi-clone"
+                      buttonType="subtleGhost"
+                      size="small"
+                      class="tw-min-h-[24px] tw-flex-none -tw-my-1"
+                      id="approve-agent-request_button_copy-path"
+                      data-testid="agent-request-copy-path"
+                      [label]="'agentAccessCopyPath' | i18n"
+                      (click)="copyPath(path)"
+                    ></button>
+                  </dd>
+                </div>
+              }
+              <div>
+                <dt bitTypography="helper" class="tw-text-muted">
+                  {{ "agentAccessPrograms" | i18n }}
+                </dt>
+                <dd class="tw-m-0 tw-break-words tw-font-mono" data-testid="agent-request-programs">
+                  @for (part of programParts; track $index) {
+                    <span>{{ part }}<wbr /></span>
+                  }
+                </dd>
+              </div>
+            </dl>
+          </bit-disclosure>
+        </div>
+      </div>
+    </bit-card>
+
+    <h3 bitTypography="h6" class="tw-mb-2" [id]="getsId">
+      {{ "agentAccessWillGet" | i18n }}
+    </h3>
+    <bit-card role="group" [attr.aria-labelledby]="getsId" data-testid="agent-request-shares-card">
+      @if (selected()) {
+        <ul
+          class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-4 tw-p-0"
+          data-testid="agent-request-shares"
+        >
+          @for (line of shares(); track line.field) {
+            <li
+              bitTypography="body1"
+              class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-start tw-gap-x-3"
+              data-testid="agent-request-share"
+            >
+              <span class="tw-flex tw-h-6 tw-items-center tw-justify-center tw-text-muted">
+                <bit-icon [name]="line.icon" aria-hidden="true" />
+              </span>
+              <span class="tw-min-w-0">
+                <span class="tw-block tw-text-main">{{ line.label }}</span>
+                @if (isRun && line.variable) {
+                  <code class="tw-block tw-break-all tw-font-mono tw-text-sm tw-text-muted">{{
+                    line.variable
+                  }}</code>
+                }
+                @if (noteFor(line.field); as lineNote) {
+                  <span
+                    bitTypography="body2"
+                    class="tw-block tw-text-main"
+                    data-testid="agent-request-share-note"
+                    >{{ lineNote | i18n }}</span
+                  >
+                }
+              </span>
+            </li>
+          }
+          @if (website(); as site) {
+            <li
+              bitTypography="body1"
+              class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-start tw-gap-x-3"
+              data-testid="agent-request-website"
+            >
+              <span class="tw-flex tw-h-6 tw-items-center tw-justify-center tw-text-muted">
+                <bit-icon name="bwi-globe" aria-hidden="true" />
+              </span>
+              <span class="tw-min-w-0">
+                <span class="tw-block tw-text-main">{{ "website" | i18n }}</span>
+                <span class="tw-block tw-break-all tw-text-muted" bitTypography="body2">{{
+                  site
+                }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div
+          bitTypography="body1"
+          class="tw-text-muted"
+          [id]="hintId"
+          data-testid="agent-request-shares-hint"
+        >
+          {{ "agentAccessChooseLoginHint" | i18n }}
+        </div>
+      }
+
+      @if (commandSegments.length > 0) {
+        <div class="tw-mt-4">
+          <div
+            bitTypography="helper"
+            class="tw-mb-1 tw-text-muted"
+            data-testid="agent-request-command-tag"
+          >
+            {{ "agentAccessCommand" | i18n }}
+          </div>
+          <!-- The whole command is shown; shared variables are marked in bold and for screen readers. -->
+          <code
+            class="tw-block tw-max-h-32 tw-overflow-auto tw-whitespace-pre-wrap tw-break-all tw-rounded tw-bg-background-alt tw-px-3 tw-py-2 tw-font-mono tw-text-sm"
+            data-testid="agent-request-command"
+            tabindex="0"
+          >
+            @for (part of commandSegments; track $index) {
+              <span
+                [class.tw-font-bold]="part.variable"
+                [attr.data-variable]="part.variable ? '' : null"
+              >
+                @if (part.variable) {
+                  <span class="tw-sr-only">{{ "agentAccessSharedValue" | i18n }}</span>
+                }
+                @for (segment of part.segments; track $index) {
+                  <span>{{ segment }}<wbr /></span>
+                }
+              </span>
+            }
+          </code>
+        </div>
+      }
+
+      <div
+        class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-secondary-300 tw-pt-4"
+        role="group"
+        [attr.aria-labelledby]="durationId"
+        data-testid="agent-request-duration"
+      >
+        <h4 bitTypography="helper" class="tw-mb-2 tw-font-medium tw-text-muted" [id]="durationId">
+          {{ "agentAccessDuration" | i18n }}
+        </h4>
+        <p
+          bitTypography="body2"
+          class="tw-m-0 tw-text-main"
+          [class.tw-font-medium]="note().strong"
+          [id]="noteId"
+          data-testid="agent-request-note"
+          aria-live="polite"
+        >
+          {{ note().key | i18n: note().arg }}
+        </p>
+        @if (remembersOffered) {
+          <bit-form-control disableMargin class="tw-mt-3">
+            <input
+              type="checkbox"
+              bitCheckbox
+              formControlName="remember"
+              id="approve-agent-request_input_remember"
+            />
+            <bit-label>{{ "agentAccessRemember" | i18n }}</bit-label>
+          </bit-form-control>
+        }
+      </div>
+    </bit-card>
+  </div>
+  <ng-container bitDialogFooter>
+    <!-- Allow is never the submit button, and Don't allow takes the focus, so a stray Enter refuses. -->
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      id="approve-agent-request_button_allow"
+      data-testid="agent-request-allow"
+      [disabled]="!canApprove()"
+      [attr.aria-describedby]="selected() ? null : hintId"
+      (click)="approve()"
+    >
+      {{ "agentAccessAllow" | i18n }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      id="approve-agent-request_button_deny"
+      data-testid="agent-request-deny"
+      appAutofocus
+      (click)="deny()"
+    >
+      {{ "agentAccessDeny" | i18n }}
+    </button>
+  </ng-container>
+</form>

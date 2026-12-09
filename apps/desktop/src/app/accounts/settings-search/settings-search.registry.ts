@@ -34,6 +34,10 @@ export const SETTINGS_SEARCH_ENTRY_IDS = Object.freeze([
   "openAtLogin",
   "enableSshAgent",
   "sshAgentPromptBehavior",
+  "agentAccessUnavailable",
+  "enableAgentAccess",
+  "agentAccessConnect",
+  "agentAccessPromptBehavior",
   "duckDuckGoBrowserIntegration",
   "passkeyProvider",
   "autotype",
@@ -150,7 +154,7 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
   runInBackground: {
     page: "general",
     labelKey: "runInBackground",
-    descriptionKey: "runInBackgroundDescVfo1",
+    descriptionKey: "runInBackgroundDescAgentAccessVfo1",
     keywords: ["startupHeader"],
   },
   openAtLogin: {
@@ -170,6 +174,30 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
     labelKey: "sshAgentPromptBehaviorVfo1",
     descriptionKey: "sshAgentPromptBehaviorDesc",
     keywords: ["sshAgentHeader"],
+  },
+  agentAccessUnavailable: {
+    page: "integrations",
+    labelKey: "allowAgentAccess",
+    descriptionKey: "agentAccessUnavailableMacAppStore",
+    keywords: ["agentAccessHeader", "settingsSearchKeywordsAgentAccessVfo1"],
+  },
+  enableAgentAccess: {
+    page: "integrations",
+    labelKey: "allowAgentAccess",
+    descriptionKey: "allowAgentAccessDesc",
+    keywords: ["agentAccessHeader", "settingsSearchKeywordsAgentAccessVfo1"],
+  },
+  agentAccessConnect: {
+    page: "integrations",
+    labelKey: "agentAccessConnectAgent",
+    descriptionKey: "agentAccessConnectAgentDesc",
+    keywords: ["agentAccessHeader", "settingsSearchKeywordsAgentAccessVfo1"],
+  },
+  agentAccessPromptBehavior: {
+    page: "integrations",
+    labelKey: "agentAccessPromptBehavior",
+    descriptionKey: "agentAccessPromptBehaviorDesc",
+    keywords: ["agentAccessHeader", "settingsSearchKeywordsAgentAccessVfo1"],
   },
   duckDuckGoBrowserIntegration: {
     page: "integrations",
