@@ -11,8 +11,6 @@ import {
   PersonalSubscriptionPricingTierIds,
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrgKey } from "@bitwarden/common/types/key";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -61,7 +59,6 @@ export class PremiumOrgUpgradeService {
     private i18nService: I18nService,
     private encryptService: EncryptService,
     private syncService: SyncService,
-    private configService: ConfigService,
     private invoicePreviewService: InvoicePreviewService,
   ) {}
 
@@ -176,9 +173,8 @@ export class PremiumOrgUpgradeService {
   }> {
     const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId);
     const key = orgKey[0].encryptedString as string;
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const collection = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       orgKey[1],
     );
     const collectionCt = collection.encryptedString as string;

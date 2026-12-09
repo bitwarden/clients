@@ -23,40 +23,51 @@ Location: `libs/components/src/tw-theme.css`
 
 ### Semantic Foreground Tokens
 
-- **Neutral**: `fg-white`, `fg-dark`, `fg-contrast`, `fg-heading`, `fg-body`, `fg-body-subtle`,
-  `fg-inactive`
+- **Neutral**: `fg-white`, `fg-dark`, `fg-contrast`, `fg-contrast-strong`, `fg-heading`, `fg-body`,
+  `fg-body-subtle`, `fg-inactive`
 - **Brand**: `fg-brand-soft`, `fg-brand`, `fg-brand-strong`
 - **Status**: `fg-success`, `fg-success-strong`, `fg-danger`, `fg-danger-strong`, `fg-warning`,
   `fg-warning-strong`, `fg-sensitive`
 - **Accent**: `fg-accent-primary`, `fg-accent-secondary`, `fg-accent-tertiary` (with `-soft` and
   `-strong` variants)
+- **Decorative**: `fg-decorative-{hue}` and `fg-decorative-{hue}-bold` for brand, teal, green,
+  orange, red, purple, gray
 - Format: `--color-fg-{name}`
 
 ### Semantic Background Tokens
 
-- **Neutral**: `bg-white`, `bg-dark`, `bg-contrast`, `bg-contrast-strong`, `bg-primary`,
-  `bg-secondary`, `bg-tertiary`, `bg-quaternary`, `bg-gray`, `bg-inactive`
-- **Brand**: `bg-brand-softer`, `bg-brand-soft`, `bg-brand-medium`, `bg-brand`, `bg-brand-strong`
+- **Neutral**: `bg-white`, `bg-dark`, `bg-contrast`, `bg-contrast-soft`, `bg-contrast-strong`,
+  `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-quaternary`, `bg-gray`, `bg-gray-strong`,
+  `bg-inactive`
+- **Brand**: `bg-brand-softer`, `bg-brand-soft`, `bg-brand-medium`, `bg-brand`, `bg-brand-strong`,
+  `bg-brand-stronger`
 - **Status**: `bg-success-soft`, `bg-success-medium`, `bg-success`, `bg-success-strong`,
   `bg-danger-soft`, `bg-danger-medium`, `bg-danger`, `bg-danger-strong`, `bg-warning-soft`,
   `bg-warning-medium`, `bg-warning`, `bg-warning-strong`
 - **Accent**: `bg-accent-primary-soft`, `bg-accent-primary-medium`, `bg-accent-primary`,
-  `bg-accent-secondary-soft`, `bg-accent-secondary-medium`, `bg-accent-secondary`,
-  `bg-accent-tertiary-soft`, `bg-accent-tertiary-medium`, `bg-accent-tertiary`
-- **Special**: `bg-hover`, `bg-overlay`
+  `bg-accent-primary-strong`, `bg-accent-primary-stronger`, `bg-accent-secondary-soft`,
+  `bg-accent-secondary-medium`, `bg-accent-secondary`, `bg-accent-tertiary-soft`,
+  `bg-accent-tertiary-medium`, `bg-accent-tertiary`
+- **Special**: `bg-hover`, `bg-hover-contrast`, `bg-overlay`
+- **Avatar**: `bg-avatar-{hue}` and `bg-avatar-{hue}-hover` for brand, teal, coral, green, purple
+- **Decorative**: `bg-decorative-{hue}` and `bg-decorative-{hue}-bold` for brand, teal, green,
+  orange, red, purple, gray
 - Format: `--color-bg-{name}`
 
 ### Semantic Border Tokens
 
-- **Neutral**: `border-muted`, `border-light`, `border-base`, `border-strong`, `border-buffer`
+- **Neutral**: `border-muted`, `border-light`, `border-base`, `border-strong`, `border-stronger`,
+  `border-contrast`, `border-buffer`
 - **Brand**: `border-brand-soft`, `border-brand`, `border-brand-strong`
 - **Status**: `border-success-soft`, `border-success`, `border-success-strong`,
   `border-danger-soft`, `border-danger`, `border-danger-strong`, `border-warning-soft`,
   `border-warning`, `border-warning-strong`
-- **Accent**: `border-accent-primary-soft`, `border-accent-primary`,
-  `border-accent-primary-stronger`, `border-accent-secondary-soft`, `border-accent-secondary`,
+- **Accent**: `border-accent-primary-soft`, `border-accent-primary`, `border-accent-primary-strong`,
+  `border-accent-primary-dark`, `border-accent-secondary-soft`, `border-accent-secondary`,
   `border-accent-tertiary-soft`, `border-accent-tertiary`
-- **Focus**: `border-focus`
+- **Focus**: `border-focus`, `border-focus-contrast`
+- **Decorative**: `border-decorative-{hue}` and `border-decorative-{hue}-bold` for brand, teal,
+  green, orange, red, purple, gray
 - Format: `--color-border-{name}`
 
 ## Semantic Color Tokens
@@ -101,12 +112,14 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="white" primitiveColor="white" />
         <BackgroundCard name="dark" primitiveColor="gray-800" />
         <BackgroundCard name="contrast" primitiveColor="gray-800" />
+        <BackgroundCard name="contrast-soft" primitiveColor="gray-700" />
         <BackgroundCard name="contrast-strong" primitiveColor="gray-950" />
         <BackgroundCard name="primary" primitiveColor="white" />
         <BackgroundCard name="secondary" primitiveColor="gray-050" />
         <BackgroundCard name="tertiary" primitiveColor="gray-050" />
         <BackgroundCard name="quaternary" primitiveColor="gray-100" />
         <BackgroundCard name="gray" primitiveColor="gray-300" />
+        <BackgroundCard name="gray-strong" primitiveColor="gray-500" />
         <BackgroundCard name="inactive" primitiveColor="gray-100" />
       </div>
     </div>
@@ -119,6 +132,7 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="brand-medium" primitiveColor="brand-200" />
         <BackgroundCard name="brand" primitiveColor="brand-700" />
         <BackgroundCard name="brand-strong" primitiveColor="brand-800" />
+        <BackgroundCard name="brand-stronger" primitiveColor="brand-900" />
       </div>
     </div>
 
@@ -146,6 +160,8 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="accent-primary-soft" primitiveColor="teal-050" />
         <BackgroundCard name="accent-primary-medium" primitiveColor="teal-100" />
         <BackgroundCard name="accent-primary" primitiveColor="teal-400" />
+        <BackgroundCard name="accent-primary-strong" primitiveColor="teal-700" />
+        <BackgroundCard name="accent-primary-stronger" primitiveColor="teal-800" />
         <BackgroundCard name="accent-secondary-soft" primitiveColor="coral-050" />
         <BackgroundCard name="accent-secondary-medium" primitiveColor="coral-100" />
         <BackgroundCard name="accent-secondary" primitiveColor="coral-400" />
@@ -159,6 +175,7 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Hover</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BackgroundCard name="hover" primitiveColor="rgba" />
+        <BackgroundCard name="hover-contrast" primitiveColor="rgba" />
       </div>
     </div>
 
@@ -166,6 +183,42 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Overlay</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BackgroundCard name="overlay" primitiveColor="rgba" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Avatar</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BackgroundCard name="avatar-brand" primitiveColor="brand-700" />
+        <BackgroundCard name="avatar-brand-hover" primitiveColor="brand-800" />
+        <BackgroundCard name="avatar-teal" primitiveColor="teal-700" />
+        <BackgroundCard name="avatar-teal-hover" primitiveColor="teal-800" />
+        <BackgroundCard name="avatar-coral" primitiveColor="coral-700" />
+        <BackgroundCard name="avatar-coral-hover" primitiveColor="coral-800" />
+        <BackgroundCard name="avatar-green" primitiveColor="green-700" />
+        <BackgroundCard name="avatar-green-hover" primitiveColor="green-800" />
+        <BackgroundCard name="avatar-purple" primitiveColor="purple-700" />
+        <BackgroundCard name="avatar-purple-hover" primitiveColor="purple-800" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BackgroundCard name="decorative-brand" primitiveColor="brand-100" />
+        <BackgroundCard name="decorative-brand-bold" primitiveColor="brand-700" />
+        <BackgroundCard name="decorative-teal" primitiveColor="teal-100" />
+        <BackgroundCard name="decorative-teal-bold" primitiveColor="teal-700" />
+        <BackgroundCard name="decorative-green" primitiveColor="green-100" />
+        <BackgroundCard name="decorative-green-bold" primitiveColor="green-700" />
+        <BackgroundCard name="decorative-orange" primitiveColor="orange-100" />
+        <BackgroundCard name="decorative-orange-bold" primitiveColor="orange-700" />
+        <BackgroundCard name="decorative-red" primitiveColor="red-100" />
+        <BackgroundCard name="decorative-red-bold" primitiveColor="red-700" />
+        <BackgroundCard name="decorative-purple" primitiveColor="purple-100" />
+        <BackgroundCard name="decorative-purple-bold" primitiveColor="purple-700" />
+        <BackgroundCard name="decorative-gray" primitiveColor="gray-100" />
+        <BackgroundCard name="decorative-gray-bold" primitiveColor="gray-700" />
       </div>
     </div>
 
@@ -180,12 +233,14 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="white" primitiveColor="white" />
         <BackgroundCard name="dark" primitiveColor="gray-800" />
         <BackgroundCard name="contrast" primitiveColor="gray-050" />
+        <BackgroundCard name="contrast-soft" primitiveColor="gray-200" />
         <BackgroundCard name="contrast-strong" primitiveColor="gray-950" />
         <BackgroundCard name="primary" primitiveColor="gray-900" />
         <BackgroundCard name="secondary" primitiveColor="gray-800" />
         <BackgroundCard name="tertiary" primitiveColor="gray-950" />
         <BackgroundCard name="quaternary" primitiveColor="gray-950" />
         <BackgroundCard name="gray" primitiveColor="gray-600" />
+        <BackgroundCard name="gray-strong" primitiveColor="gray-400" />
         <BackgroundCard name="inactive" primitiveColor="gray-950" />
       </div>
     </div>
@@ -198,6 +253,7 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="brand-medium" primitiveColor="brand-800" />
         <BackgroundCard name="brand" primitiveColor="brand-400" />
         <BackgroundCard name="brand-strong" primitiveColor="brand-300" />
+        <BackgroundCard name="brand-stronger" primitiveColor="brand-100" />
       </div>
     </div>
 
@@ -225,6 +281,8 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
         <BackgroundCard name="accent-primary-soft" primitiveColor="teal-950" />
         <BackgroundCard name="accent-primary-medium" primitiveColor="teal-900" />
         <BackgroundCard name="accent-primary" primitiveColor="teal-400" />
+        <BackgroundCard name="accent-primary-strong" primitiveColor="teal-300" />
+        <BackgroundCard name="accent-primary-stronger" primitiveColor="teal-200" />
         <BackgroundCard name="accent-secondary-soft" primitiveColor="coral-950" />
         <BackgroundCard name="accent-secondary-medium" primitiveColor="coral-900" />
         <BackgroundCard name="accent-secondary" primitiveColor="coral-400" />
@@ -238,6 +296,7 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Hover</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BackgroundCard name="hover" primitiveColor="rgba" />
+        <BackgroundCard name="hover-contrast" primitiveColor="rgba" />
       </div>
     </div>
 
@@ -245,6 +304,42 @@ export const BackgroundCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Overlay</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BackgroundCard name="overlay" primitiveColor="rgba" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Avatar</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BackgroundCard name="avatar-brand" primitiveColor="brand-700" />
+        <BackgroundCard name="avatar-brand-hover" primitiveColor="brand-600" />
+        <BackgroundCard name="avatar-teal" primitiveColor="teal-700" />
+        <BackgroundCard name="avatar-teal-hover" primitiveColor="teal-600" />
+        <BackgroundCard name="avatar-coral" primitiveColor="coral-700" />
+        <BackgroundCard name="avatar-coral-hover" primitiveColor="coral-600" />
+        <BackgroundCard name="avatar-green" primitiveColor="green-700" />
+        <BackgroundCard name="avatar-green-hover" primitiveColor="green-600" />
+        <BackgroundCard name="avatar-purple" primitiveColor="purple-700" />
+        <BackgroundCard name="avatar-purple-hover" primitiveColor="purple-600" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BackgroundCard name="decorative-brand" primitiveColor="brand-900" />
+        <BackgroundCard name="decorative-brand-bold" primitiveColor="brand-600" />
+        <BackgroundCard name="decorative-teal" primitiveColor="teal-900" />
+        <BackgroundCard name="decorative-teal-bold" primitiveColor="teal-600" />
+        <BackgroundCard name="decorative-green" primitiveColor="green-900" />
+        <BackgroundCard name="decorative-green-bold" primitiveColor="green-600" />
+        <BackgroundCard name="decorative-orange" primitiveColor="orange-900" />
+        <BackgroundCard name="decorative-orange-bold" primitiveColor="orange-600" />
+        <BackgroundCard name="decorative-red" primitiveColor="red-900" />
+        <BackgroundCard name="decorative-red-bold" primitiveColor="red-600" />
+        <BackgroundCard name="decorative-purple" primitiveColor="purple-900" />
+        <BackgroundCard name="decorative-purple-bold" primitiveColor="purple-600" />
+        <BackgroundCard name="decorative-gray" primitiveColor="gray-800" />
+        <BackgroundCard name="decorative-gray-bold" primitiveColor="gray-600" />
       </div>
     </div>
 
@@ -280,6 +375,7 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
         <ForegroundCard name="white" primitiveColor="#ffffff" />
         <ForegroundCard name="dark" primitiveColor="gray-900" />
         <ForegroundCard name="contrast" primitiveColor="white" />
+        <ForegroundCard name="contrast-strong" primitiveColor="gray-200" />
         <ForegroundCard name="heading" primitiveColor="gray-900" />
         <ForegroundCard name="body" primitiveColor="gray-600" />
         <ForegroundCard name="body-subtle" primitiveColor="gray-500" />
@@ -324,6 +420,26 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
       </div>
     </div>
 
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <ForegroundCard name="decorative-brand" primitiveColor="brand-700" />
+        <ForegroundCard name="decorative-brand-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-teal" primitiveColor="teal-700" />
+        <ForegroundCard name="decorative-teal-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-green" primitiveColor="green-700" />
+        <ForegroundCard name="decorative-green-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-orange" primitiveColor="orange-600" />
+        <ForegroundCard name="decorative-orange-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-red" primitiveColor="red-700" />
+        <ForegroundCard name="decorative-red-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-purple" primitiveColor="purple-800" />
+        <ForegroundCard name="decorative-purple-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-gray" primitiveColor="gray-600" />
+        <ForegroundCard name="decorative-gray-bold" primitiveColor="white" />
+      </div>
+    </div>
+
   </div>
 
   <div class="theme_dark tw-bg-bg-primary tw-p-6 tw-rounded-lg">
@@ -335,6 +451,7 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
         <ForegroundCard name="white" primitiveColor="#ffffff" />
         <ForegroundCard name="dark" primitiveColor="gray-900" />
         <ForegroundCard name="contrast" primitiveColor="gray-900" />
+        <ForegroundCard name="contrast-strong" primitiveColor="gray-600" />
         <ForegroundCard name="heading" primitiveColor="gray-050" />
         <ForegroundCard name="body" primitiveColor="gray-200" />
         <ForegroundCard name="body-subtle" primitiveColor="gray-400" />
@@ -379,6 +496,26 @@ export const ForegroundCard = ({ name, primitiveColor }) => {
       </div>
     </div>
 
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <ForegroundCard name="decorative-brand" primitiveColor="brand-300" />
+        <ForegroundCard name="decorative-brand-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-teal" primitiveColor="teal-300" />
+        <ForegroundCard name="decorative-teal-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-green" primitiveColor="green-300" />
+        <ForegroundCard name="decorative-green-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-orange" primitiveColor="orange-300" />
+        <ForegroundCard name="decorative-orange-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-red" primitiveColor="red-200" />
+        <ForegroundCard name="decorative-red-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-purple" primitiveColor="purple-200" />
+        <ForegroundCard name="decorative-purple-bold" primitiveColor="white" />
+        <ForegroundCard name="decorative-gray" primitiveColor="gray-200" />
+        <ForegroundCard name="decorative-gray-bold" primitiveColor="white" />
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -413,6 +550,8 @@ export const BorderCard = ({ name, primitiveColor }) => {
         <BorderCard name="light" primitiveColor="gray-200" />
         <BorderCard name="base" primitiveColor="gray-200" />
         <BorderCard name="strong" primitiveColor="gray-300" />
+        <BorderCard name="stronger" primitiveColor="gray-800" />
+        <BorderCard name="contrast" primitiveColor="gray-050" />
         <BorderCard name="buffer" primitiveColor="gray-100" />
       </div>
     </div>
@@ -446,6 +585,8 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-200" />
         <BorderCard name="accent-primary" primitiveColor="teal-600" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-800" />
+        <BorderCard name="accent-primary-dark" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-200" />
         <BorderCard name="accent-secondary" primitiveColor="coral-600" />
         <BorderCard name="accent-tertiary-soft" primitiveColor="purple-200" />
@@ -457,6 +598,27 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Focus</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="focus" primitiveColor="#000000" />
+        <BorderCard name="focus-contrast" primitiveColor="white" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BorderCard name="decorative-brand" primitiveColor="brand-200" />
+        <BorderCard name="decorative-brand-bold" primitiveColor="brand-600" />
+        <BorderCard name="decorative-teal" primitiveColor="teal-200" />
+        <BorderCard name="decorative-teal-bold" primitiveColor="teal-600" />
+        <BorderCard name="decorative-green" primitiveColor="green-200" />
+        <BorderCard name="decorative-green-bold" primitiveColor="green-600" />
+        <BorderCard name="decorative-orange" primitiveColor="orange-200" />
+        <BorderCard name="decorative-orange-bold" primitiveColor="orange-600" />
+        <BorderCard name="decorative-red" primitiveColor="red-200" />
+        <BorderCard name="decorative-red-bold" primitiveColor="red-600" />
+        <BorderCard name="decorative-purple" primitiveColor="purple-200" />
+        <BorderCard name="decorative-purple-bold" primitiveColor="purple-600" />
+        <BorderCard name="decorative-gray" primitiveColor="gray-200" />
+        <BorderCard name="decorative-gray-bold" primitiveColor="gray-600" />
       </div>
     </div>
 
@@ -472,6 +634,8 @@ export const BorderCard = ({ name, primitiveColor }) => {
         <BorderCard name="light" primitiveColor="gray-700" />
         <BorderCard name="base" primitiveColor="gray-700" />
         <BorderCard name="strong" primitiveColor="gray-600" />
+        <BorderCard name="stronger" primitiveColor="gray-400" />
+        <BorderCard name="contrast" primitiveColor="gray-900" />
         <BorderCard name="buffer" primitiveColor="gray-900" />
       </div>
     </div>
@@ -505,6 +669,8 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="accent-primary-soft" primitiveColor="teal-800" />
         <BorderCard name="accent-primary" primitiveColor="teal-600" />
+        <BorderCard name="accent-primary-strong" primitiveColor="teal-200" />
+        <BorderCard name="accent-primary-dark" primitiveColor="teal-900" />
         <BorderCard name="accent-secondary-soft" primitiveColor="coral-800" />
         <BorderCard name="accent-secondary" primitiveColor="coral-500" />
         <BorderCard name="accent-tertiary-soft" primitiveColor="purple-800" />
@@ -516,6 +682,27 @@ export const BorderCard = ({ name, primitiveColor }) => {
       <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Focus</h4>
       <div class="tw-grid tw-grid-cols-1 tw-gap-2">
         <BorderCard name="focus" primitiveColor="#ffffff" />
+        <BorderCard name="focus-contrast" primitiveColor="black" />
+      </div>
+    </div>
+
+    <div class="sb-unstyled tw-mb-6">
+      <h4 class="sb-unstyled tw-mb-3 tw-text-base tw-font-semibold tw-text-fg-heading">Decorative</h4>
+      <div class="tw-grid tw-grid-cols-1 tw-gap-2">
+        <BorderCard name="decorative-brand" primitiveColor="brand-800" />
+        <BorderCard name="decorative-brand-bold" primitiveColor="brand-500" />
+        <BorderCard name="decorative-teal" primitiveColor="teal-800" />
+        <BorderCard name="decorative-teal-bold" primitiveColor="teal-500" />
+        <BorderCard name="decorative-green" primitiveColor="green-800" />
+        <BorderCard name="decorative-green-bold" primitiveColor="green-500" />
+        <BorderCard name="decorative-orange" primitiveColor="orange-800" />
+        <BorderCard name="decorative-orange-bold" primitiveColor="orange-500" />
+        <BorderCard name="decorative-red" primitiveColor="red-800" />
+        <BorderCard name="decorative-red-bold" primitiveColor="red-500" />
+        <BorderCard name="decorative-purple" primitiveColor="purple-800" />
+        <BorderCard name="decorative-purple-bold" primitiveColor="purple-500" />
+        <BorderCard name="decorative-gray" primitiveColor="gray-700" />
+        <BorderCard name="decorative-gray-bold" primitiveColor="gray-500" />
       </div>
     </div>
 

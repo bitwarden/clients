@@ -16,3 +16,10 @@ export const ATTACHMENTS_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
   ],
   checkoutFeatureNameKey: "attachmentsFeatureName",
 };
+
+export const TOTP_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "totpUpgradeTitle",
+  descriptionKey: "totpUpgradeDescription",
+  image: "totp",
+  checkoutFeatureNameKey: "totpFeatureName",
+};
