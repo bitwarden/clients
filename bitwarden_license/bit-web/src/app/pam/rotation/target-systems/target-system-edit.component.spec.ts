@@ -20,6 +20,7 @@ import {
   ToastService,
 } from "@bitwarden/components";
 
+import { enMessage } from "../../testing/en-messages";
 import { leaveThroughGuard } from "../../testing/unsaved-changes";
 import { CONFIG_QUERY_PARAM, THEN_CREDENTIAL, THEN_QUERY_PARAM } from "../create-flow";
 import type {
@@ -1254,6 +1255,23 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     ])("follows %s", (kind, hint) => {
       patchKind(kind);
       expect(systemTypeHint()).toBe(hint);
+    });
+
+    it.each(["pamTargetSystemSystemTypeDatabaseHint", "pamTargetSystemSystemTypeHostHint"])(
+      "%s says the server address lives on the access connector",
+      (key) => {
+        expect(enMessage(key)).toContain("address");
+      },
+    );
+
+    // A non-root SSH login needs NOPASSWD sudo on the host itself for every command the host
+    // driver runs, and every host target is sealed with session termination.
+    it("names the sudo rights the host needs for rotation and ending sessions", () => {
+      const hint = enMessage("pamTargetSystemSystemTypeHostHint");
+      expect(hint).toContain("On the host");
+      for (const command of ["chpasswd", "loginctl", "pkill"]) {
+        expect(hint).toContain(command);
+      }
     });
   });
 
