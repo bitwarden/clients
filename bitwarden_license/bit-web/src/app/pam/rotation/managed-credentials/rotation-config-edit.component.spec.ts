@@ -2380,14 +2380,20 @@ describe("RotationConfigEditComponent: managed credential detail", () => {
     it.each([
       ["entra", "pamRotationDetailUsernameHintEntra"],
       ["custom_script", "pamRotationDetailUsernameHintCustomScript"],
+      ["database", "pamRotationDetailUsernameHintDatabase"],
+      ["host_local_admin", "pamRotationDetailUsernameHintHost"],
+      ["active_directory", "pamRotationDetailUsernameHintDefault"],
       ["unknown", "pamRotationDetailUsernameHintDefault"],
     ] as const)("follows a %s target", async (kind, key) => {
-      const { component, fixture } = setup({
-        configId: configId("cfg-1"),
+      const fixture = await renderPage({
         targetSystems: [targetSystem({ sealed: targetSystemSealedFields({ kind }) })],
       });
-      await fixture.whenStable();
+      const component = fixture.componentInstance as unknown as { usernameHintKey: () => string };
       expect(component.usernameHintKey()).toBe(key);
+      const field = (fixture.nativeElement as HTMLElement)
+        .querySelector("#rotation-config-edit_input_account-identity-edit")
+        ?.closest("bit-form-field");
+      expect(field?.querySelector("bit-hint")?.textContent?.trim()).toBe(key);
     });
 
     it("is the manual hint for a manual credential", async () => {

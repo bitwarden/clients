@@ -570,6 +570,26 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
     endingSessionsHintKey(this.selectedKind()),
   );
 
+  /**
+   * What the System type field needs to say about the chosen kind. Database and host targets keep
+   * their engine, login and transport settings on the access connector, so the page has no fields
+   * for them.
+   */
+  protected readonly kindSystemTypeHintKey = computed(() => {
+    switch (this.selectedKind()) {
+      case TargetSystemKind.Database:
+        return "pamTargetSystemSystemTypeDatabaseHint";
+      case TargetSystemKind.HostLocalAdmin:
+        return "pamTargetSystemSystemTypeHostHint";
+      default:
+        return null;
+    }
+  });
+
+  protected readonly systemTypeHintKey = computed(
+    () => this.kindSystemTypeHintKey() ?? "pamTargetSystemSystemTypeHint",
+  );
+
   /** A custom script sealed as ending sessions, with the box unchecked on the edit page. */
   protected showSessionTerminationWithdrawn(): boolean {
     return (

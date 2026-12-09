@@ -1232,6 +1232,31 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     fixture.detectChanges();
   }
 
+  describe("the System type hint", () => {
+    function systemTypeHint(): string | undefined {
+      return (fixture.nativeElement as HTMLElement)
+        .querySelector("#target-system-edit_select_kind")
+        ?.closest("bit-form-field")
+        ?.querySelector("bit-hint")
+        ?.textContent?.trim();
+    }
+
+    it("is the general hint before a kind is chosen", () => {
+      expect(systemTypeHint()).toBe("pamTargetSystemSystemTypeHint");
+    });
+
+    it.each([
+      [TargetSystemKind.Entra, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.ActiveDirectory, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.CustomScript, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.Database, "pamTargetSystemSystemTypeDatabaseHint"],
+      [TargetSystemKind.HostLocalAdmin, "pamTargetSystemSystemTypeHostHint"],
+    ])("follows %s", (kind, hint) => {
+      patchKind(kind);
+      expect(systemTypeHint()).toBe(hint);
+    });
+  });
+
   it("hides the session-termination checkbox for native integrations", () => {
     const el = fixture.nativeElement as HTMLElement;
     patchKind(TargetSystemKind.Entra);
@@ -3209,6 +3234,28 @@ describe("TargetSystemEditComponent: seal status", () => {
       await render({ method: TargetSystemMethod.Manual, sealed: undefined });
 
       expect(component.showEditKindPicker()).toBe(false);
+    });
+
+    it.each([
+      [TargetSystemKind.Entra, null],
+      [TargetSystemKind.Database, "pamTargetSystemSystemTypeDatabaseHint"],
+      [TargetSystemKind.HostLocalAdmin, "pamTargetSystemSystemTypeHostHint"],
+    ])("adds what %s sets on the access connector to the unverified hint", async (kind, hint) => {
+      await render({ status: TargetSystemStatus.PendingSeal, sealed: undefined });
+      component.editKindControl.setValue(kind);
+      fixture.detectChanges();
+
+      const hints = el()
+        .querySelector("#target-system-edit_select_kind")!
+        .closest("bit-form-field")!
+        .querySelectorAll("bit-hint");
+      expect(hints).toHaveLength(1);
+      const text = hints[0].textContent!.replace(/\s+/g, " ").trim();
+      expect(text).toBe(
+        hint == null
+          ? "pamTargetSystemTypeUnverifiedHint"
+          : `pamTargetSystemTypeUnverifiedHint ${hint}`,
+      );
     });
 
     it("sends the picked kind on save, since there is no sealed value to resend", async () => {

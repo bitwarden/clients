@@ -533,6 +533,10 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
         return "pamRotationDetailUsernameHintEntra";
       case TargetSystemKind.CustomScript:
         return "pamRotationDetailUsernameHintCustomScript";
+      case TargetSystemKind.Database:
+        return "pamRotationDetailUsernameHintDatabase";
+      case TargetSystemKind.HostLocalAdmin:
+        return "pamRotationDetailUsernameHintHost";
       default:
         return "pamRotationDetailUsernameHintDefault";
     }

@@ -434,7 +434,7 @@
                     <bit-option [value]="opt.value" [label]="opt.label | i18n"></bit-option>
                   }
                 </bit-select>
-                <bit-hint>{{ "pamTargetSystemSystemTypeHint" | i18n }}</bit-hint>
+                <bit-hint>{{ systemTypeHintKey() | i18n }}</bit-hint>
               </bit-form-field>
 
               <div
@@ -626,7 +626,13 @@
                       <option [ngValue]="opt.value">{{ opt.label | i18n }}</option>
                     }
                   </select>
-                  <bit-hint>{{ "pamTargetSystemTypeUnverifiedHint" | i18n }}</bit-hint>
+                  <!-- One hint, because the form field describes its control by the first hint only. -->
+                  <bit-hint
+                    >{{ "pamTargetSystemTypeUnverifiedHint" | i18n }}
+                    @if (kindSystemTypeHintKey(); as kindHintKey) {
+                      {{ kindHintKey | i18n }}
+                    }
+                  </bit-hint>
                 </bit-form-field>
               } @else {
                 <div class="tw-mb-4" data-testid="target-system-edit-system-type">
