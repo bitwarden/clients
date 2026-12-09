@@ -1,0 +1,26 @@
+@if (certificates().length > 0 && !dismissed()) {
+  <bit-banner
+    id="certificate-expiry-banner"
+    variant="warning"
+    icon="bwi-shield"
+    (dismiss)="dismissed.set(true)"
+  >
+    <span class="tw-font-semibold">
+      {{ "certificatesExpiringTitle" | i18n: certificates().length }}
+    </span>
+    @for (certificate of certificates(); track certificate.id; let last = $last) {
+      <a
+        bitLink
+        linkType="secondary"
+        href="#"
+        appStopClick
+        (click)="certificateSelected.emit(certificate.id)"
+        >{{ certificate.name }}</a
+      >
+      ({{
+        (certificate.days <= 0 ? "certificateExpiredOn" : "certificateExpiresOn")
+          | i18n: (certificate.notAfter | date: "mediumDate")
+      }}){{ last ? "" : "," }}
+    }
+  </bit-banner>
+}

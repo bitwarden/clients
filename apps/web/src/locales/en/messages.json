@@ -22202,5 +22202,114 @@
         "example": "10"
       }
     }
+  },
+  "typeCertificate": {
+    "message": "Certificate"
+  },
+  "certificateDetails": {
+    "message": "Certificate details"
+  },
+  "certificate": {
+    "message": "Certificate"
+  },
+  "certificatePrivateKey": {
+    "message": "Private key"
+  },
+  "certificateChain": {
+    "message": "Certificate chain"
+  },
+  "certificateSubject": {
+    "message": "Subject"
+  },
+  "certificateIssuer": {
+    "message": "Issuer"
+  },
+  "certificateValidFrom": {
+    "message": "Valid from"
+  },
+  "certificateValidUntil": {
+    "message": "Valid until"
+  },
+  "certificateSerialNumber": {
+    "message": "Serial number"
+  },
+  "certificateNotRecognized": {
+    "message": "This is not a PEM certificate. Dates can't be read from it."
+  },
+  "copyCertificate": {
+    "message": "Copy certificate"
+  },
+  "certificateExpiredTitle": {
+    "message": "Certificate expired"
+  },
+  "certificateExpiredMessage": {
+    "message": "This certificate expired on $DATE$. Renew it and replace it here.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "certificateExpiringTitle": {
+    "message": "Certificate expiring soon"
+  },
+  "certificateExpiringMessage": {
+    "message": "This certificate expires in $DAYS$ days, on $DATE$.",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "10"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "certificateExpiresTomorrowMessage": {
+    "message": "This certificate expires tomorrow, on $DATE$.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "certificatesExpiringTitle": {
+    "message": "Certificates expired or expiring in the next 30 days: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "certificateExpiresOn": {
+    "message": "expires $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "certificateExpiredOn": {
+    "message": "expired $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "viewItemHeaderCertificate": {
+    "message": "View certificate"
+  },
+  "addItemHeaderCertificate": {
+    "message": "Add certificate"
+  },
+  "editItemHeaderCertificate": {
+    "message": "Edit certificate"
   }
 }

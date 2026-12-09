@@ -85,6 +85,7 @@ import { CipherViewComponent } from "../cipher-view/cipher-view.component";
 import { DecryptionFailureDialogComponent } from "../components/decryption-failure-dialog/decryption-failure-dialog.component";
 import { VaultViewPasswordHistoryService } from "../services/view-password-history.service";
 import { SHARE_ITEM_ENTRY_POINT } from "../tokens/share-item-entry-point.token";
+import { isCertificateCipher } from "../utils/certificate";
 import { deleteFailureMessageKey } from "../utils/delete-failure-message";
 
 export type VaultItemDialogMode = "view" | "form";
@@ -474,6 +475,8 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
         await this.dialogRef.close();
         return;
       }
+
+      this.updateTitle();
 
       this.collections = this.formConfig.collections.filter((c) =>
         this.cipher.collectionIds?.includes(c.id),
@@ -1057,7 +1060,11 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
         this.formConfig.mode === "edit" || this.formConfig.mode === "partial-edit" ? "edit" : "new";
     }
 
-    const fullTranslation = translation[mode][type];
+    const certificate =
+      isCertificateCipher(this.cipher) || this.formConfig?.initialValues?.certificate === true;
+    const fullTranslation = certificate
+      ? `${mode === "new" ? "add" : mode}ItemHeaderCertificate`
+      : translation[mode][type];
 
     this.title = this.i18nService.t(fullTranslation);
   }

@@ -58,6 +58,7 @@ export * from "./components/my-folders/my-folders.component";
 export { MyFolderBreadcrumbsComponent } from "./components/my-folders/my-folder-breadcrumbs.component";
 export { MyFolderMenuComponent } from "./components/my-folders/my-folder-menu.component";
 export * from "./components/add-item-grid/add-item-grid.component";
+export { CertificateExpiryBannerComponent } from "./components/certificate-expiry-banner/certificate-expiry-banner.component";
 export * from "./components/add-item-dialog/add-item-dialog.component";
 export * from "./components/carousel";
 export * from "./components/new-cipher-menu/new-cipher-menu.component";

@@ -34,12 +34,21 @@ import { SecurityTaskType, TaskService } from "@bitwarden/common/vault/tasks";
 import { CalloutModule, SearchModule, TypographyModule } from "@bitwarden/components";
 
 import { CIPHER_VIEW_BANNER, CipherViewBanner } from "../tokens/cipher-view-banner.token";
+import {
+  CERTIFICATE_EXPIRY_WARNING_DAYS,
+  daysUntil,
+  getCertificateData,
+  isCertificateCipher,
+  isCertificateField,
+  parseCertificate,
+} from "../utils/certificate";
 
 import { AdditionalOptionsComponent } from "./additional-options/additional-options.component";
 import { AttachmentsV2ViewComponent } from "./attachments/attachments-v2-view.component";
 import { AutofillOptionsViewComponent } from "./autofill-options/autofill-options-view.component";
 import { BankAccountViewComponent } from "./bank-account-sections/bank-account-view.component";
 import { CardDetailsComponent } from "./card-details/card-details-view.component";
+import { CertificateViewComponent } from "./certificate-sections/certificate-view.component";
 import { CustomFieldV2Component } from "./custom-fields/custom-fields-v2.component";
 import { DriversLicenseViewComponent } from "./drivers-license-sections/drivers-license-view.component";
 import { ItemDetailsV2Component } from "./item-details/item-details-v2.component";
@@ -69,6 +78,7 @@ import { ViewIdentitySectionsComponent } from "./view-identity-sections/view-ide
     BankAccountViewComponent,
     DriversLicenseViewComponent,
     PassportViewComponent,
+    CertificateViewComponent,
     ViewIdentitySectionsComponent,
     LoginCredentialsViewComponent,
     AutofillOptionsViewComponent,
@@ -276,6 +286,29 @@ export class CipherViewComponent {
       return false;
     }
     return isCardExpired(cipher.card);
+  });
+
+  readonly certificate = computed(() => isCertificateCipher(this.cipher()));
+
+  readonly showCustomFields = computed(() => {
+    const cipher = this.cipher();
+    if (!cipher?.hasFields) {
+      return false;
+    }
+    return !this.certificate() || cipher.fields.some((field) => !isCertificateField(field));
+  });
+
+  readonly certificateExpiry = computed(() => {
+    const cipher = this.cipher();
+    if (!this.certificate() || cipher.isDeleted) {
+      return null;
+    }
+    const info = parseCertificate(getCertificateData(cipher).certificate);
+    if (info == null) {
+      return null;
+    }
+    const days = daysUntil(info.notAfter);
+    return days <= CERTIFICATE_EXPIRY_WARNING_DAYS ? { days, notAfter: info.notAfter } : null;
   });
 
   readonly hasLogin = computed(() => {

@@ -1,5 +1,8 @@
 <vault-organization-user-notifications></vault-organization-user-notifications>
 <app-vault-banners [organizations]="organizations$ | async"></app-vault-banners>
+<vault-certificate-expiry-banner
+  (certificateSelected)="viewCipherById($event)"
+></vault-certificate-expiry-banner>
 
 <app-vault-header
   [filter]="filter"
@@ -8,6 +11,7 @@
   [canCreateCollections]="canCreateCollections"
   [collection]="selectedCollection"
   (onAddCipher)="addCipher($event)"
+  (onAddCertificate)="addCertificate()"
   (onAddCollection)="addCollection()"
   (onAddFolder)="addFolder()"
   (onEditCollection)="editCollection(selectedCollection.node, $event.tab)"

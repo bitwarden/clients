@@ -1,0 +1,108 @@
+<section class="tw-mb-5 bit-compact:tw-mb-4">
+  <bit-section-header>
+    <h2 bitTypography="h6">{{ "certificateDetails" | i18n }}</h2>
+  </bit-section-header>
+  <read-only-cipher-card>
+    @if (info(); as info) {
+      <bit-form-field>
+        <bit-label>{{ "certificateSubject" | i18n }}</bit-label>
+        <input readonly bitInput [value]="info.subject" aria-readonly="true" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "certificateIssuer" | i18n }}</bit-label>
+        <input readonly bitInput [value]="info.issuer" aria-readonly="true" />
+      </bit-form-field>
+      <div class="tw-flex tw-gap-4">
+        <bit-form-field class="tw-flex-1">
+          <bit-label>{{ "certificateValidFrom" | i18n }}</bit-label>
+          <input
+            readonly
+            bitInput
+            [value]="info.notBefore | date: 'mediumDate'"
+            aria-readonly="true"
+          />
+        </bit-form-field>
+        <bit-form-field class="tw-flex-1">
+          <bit-label>{{ "certificateValidUntil" | i18n }}</bit-label>
+          <input
+            readonly
+            bitInput
+            [value]="info.notAfter | date: 'mediumDate'"
+            aria-readonly="true"
+            data-testid="certificate-valid-until"
+          />
+        </bit-form-field>
+      </div>
+      <bit-form-field>
+        <bit-label>{{ "certificateSerialNumber" | i18n }}</bit-label>
+        <input
+          readonly
+          bitInput
+          [value]="info.serialNumber"
+          aria-readonly="true"
+          class="tw-font-mono"
+        />
+      </bit-form-field>
+    }
+    <bit-form-field>
+      <bit-label>{{ "certificate" | i18n }}</bit-label>
+      <textarea readonly bitInput rows="4" aria-readonly="true" class="tw-font-mono">{{
+        data().certificate
+      }}</textarea>
+      <button
+        bitIconButton="bwi-clone"
+        bitSuffix
+        type="button"
+        [label]="'copyCertificate' | i18n"
+        [appCopyClick]="data().certificate"
+        showToast
+        [valueLabel]="'certificate' | i18n"
+      ></button>
+    </bit-form-field>
+    @if (data().privateKey) {
+      <bit-form-field>
+        <bit-label>{{ "certificatePrivateKey" | i18n }}</bit-label>
+        @if (revealPrivateKey()) {
+          <textarea readonly bitInput rows="4" aria-readonly="true" class="tw-font-mono">{{
+            data().privateKey
+          }}</textarea>
+        } @else {
+          <input
+            readonly
+            bitInput
+            type="password"
+            [value]="data().privateKey"
+            aria-readonly="true"
+          />
+        }
+        @if (cipher().viewPassword) {
+          <button
+            bitSuffix
+            type="button"
+            bitIconButton
+            bitPasswordInputToggle
+            [toggled]="revealPrivateKey()"
+            (toggledChange)="revealPrivateKey.set($event)"
+          ></button>
+          <button
+            bitIconButton="bwi-clone"
+            bitSuffix
+            type="button"
+            [label]="'copyPrivateKey' | i18n"
+            [appCopyClick]="data().privateKey"
+            showToast
+            [valueLabel]="'certificatePrivateKey' | i18n"
+          ></button>
+        }
+      </bit-form-field>
+    }
+    @if (data().chain) {
+      <bit-form-field>
+        <bit-label>{{ "certificateChain" | i18n }}</bit-label>
+        <textarea readonly bitInput rows="4" aria-readonly="true" class="tw-font-mono">{{
+          data().chain
+        }}</textarea>
+      </bit-form-field>
+    }
+  </read-only-cipher-card>
+</section>

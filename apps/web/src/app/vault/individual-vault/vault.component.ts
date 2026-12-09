@@ -125,6 +125,7 @@ import {
   BULK_DELETE_DIALOG,
   openDeleteSharedFolderDialog,
   VaultOrganizationUserNotificationsComponent,
+  CertificateExpiryBannerComponent,
   Vfo1TerminologyService,
   VAULT_RENDERED_MARK,
   deleteFailureMessageKey,
@@ -185,6 +186,7 @@ function isEmptyStateType(map: EmptyStateMap, key: string | undefined): key is E
   templateUrl: "vault.component.html",
   imports: [
     VaultOrganizationUserNotificationsComponent,
+    CertificateExpiryBannerComponent,
     VaultHeaderComponent,
     VaultOnboardingComponent,
     VaultBannersComponent,
@@ -1095,7 +1097,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
    * Opens the add cipher dialog.
    * @param cipherType The type of cipher to add.
    */
-  async addCipher(cipherType?: CipherType) {
+  async addCipher(cipherType?: CipherType, certificate = false) {
     const type = cipherType ?? this.activeFilter.cipherType;
     const cipherFormConfig = await this.cipherFormConfigService.buildConfig("add", undefined, type);
     const collectionId =
@@ -1128,9 +1130,14 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       organizationId: organizationId as OrganizationId,
       collectionIds: [collectionId as CollectionId],
       folderId: this.activeFilter.folderId,
+      certificate,
     };
 
     await this.openVaultItemDialog("form", cipherFormConfig);
+  }
+
+  async addCertificate() {
+    await this.addCipher(CipherType.SecureNote, true);
   }
 
   async editCipher(cipher: CipherView | CipherListView, cloneMode?: boolean) {

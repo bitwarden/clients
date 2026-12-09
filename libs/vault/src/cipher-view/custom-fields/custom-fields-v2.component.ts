@@ -23,6 +23,7 @@ import {
 } from "@bitwarden/components";
 
 import { VaultAutosizeReadOnlyTextArea } from "../../directives/readonly-textarea.directive";
+import { isCertificateCipher, isCertificateField } from "../../utils/certificate";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -48,6 +49,12 @@ export class CustomFieldV2Component implements OnInit, OnChanges {
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input({ required: true }) cipher!: CipherView;
   fieldType = FieldType;
+
+  get fields() {
+    return isCertificateCipher(this.cipher)
+      ? this.cipher.fields.filter((field) => !isCertificateField(field))
+      : this.cipher.fields;
+  }
   fieldOptions: Map<number, LinkedMetadata> | undefined;
 
   /** Indexes of hidden fields that are revealed */

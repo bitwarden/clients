@@ -1,0 +1,70 @@
+<section [formGroup]="certificateForm" class="tw-mb-5 bit-compact:tw-mb-4">
+  <bit-section-header>
+    <h2 bitTypography="h6">{{ "certificateDetails" | i18n }}</h2>
+  </bit-section-header>
+  <bit-card>
+    <bit-form-field>
+      <bit-label>{{ "certificate" | i18n }}</bit-label>
+      <textarea
+        bitInput
+        rows="6"
+        formControlName="certificate"
+        class="tw-font-mono"
+        placeholder="-----BEGIN CERTIFICATE-----"
+        data-testid="certificate"
+      ></textarea>
+      @if (info(); as info) {
+        <bit-hint data-testid="certificate-info">
+          {{ info.subject }} · {{ "certificateValidUntil" | i18n }}
+          {{ info.notAfter | date: "mediumDate" }}
+        </bit-hint>
+      } @else if (certificateForm.controls.certificate.value) {
+        <bit-hint>{{ "certificateNotRecognized" | i18n }}</bit-hint>
+      }
+    </bit-form-field>
+
+    <bit-form-field>
+      <bit-label>{{ "certificatePrivateKey" | i18n }}</bit-label>
+      @if (revealPrivateKey()) {
+        <textarea
+          bitInput
+          rows="4"
+          formControlName="privateKey"
+          class="tw-font-mono"
+          placeholder="-----BEGIN PRIVATE KEY-----"
+          data-testid="certificate-private-key"
+        ></textarea>
+      } @else {
+        <input
+          bitInput
+          readonly
+          type="password"
+          [value]="certificateForm.controls.privateKey.value"
+          aria-readonly="true"
+        />
+      }
+      @if (viewPrivateKey()) {
+        <button
+          type="button"
+          bitIconButton
+          bitSuffix
+          bitPasswordInputToggle
+          data-testid="toggle-certificate-private-key"
+          [toggled]="revealPrivateKey()"
+          (toggledChange)="revealPrivateKey.set($event)"
+        ></button>
+      }
+    </bit-form-field>
+
+    <bit-form-field disableMargin>
+      <bit-label>{{ "certificateChain" | i18n }}</bit-label>
+      <textarea
+        bitInput
+        rows="4"
+        formControlName="chain"
+        class="tw-font-mono"
+        data-testid="certificate-chain"
+      ></textarea>
+    </bit-form-field>
+  </bit-card>
+</section>

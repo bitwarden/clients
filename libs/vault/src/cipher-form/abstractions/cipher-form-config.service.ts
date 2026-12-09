@@ -25,6 +25,7 @@ export type OptionalInitialValues = {
   username?: string;
   password?: string;
   name?: string;
+  certificate?: boolean;
   // Credit Card Information
   cardholderName?: string;
   number?: string;

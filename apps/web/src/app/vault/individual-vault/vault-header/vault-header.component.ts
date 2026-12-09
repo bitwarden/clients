@@ -105,6 +105,7 @@ export class VaultHeaderComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onAddCipher = new EventEmitter<CipherType | undefined>();
+  readonly onAddCertificate = output();
 
   /** Emits an event when the new collection button is clicked in the 'New' dropdown menu */
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals

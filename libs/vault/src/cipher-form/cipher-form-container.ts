@@ -10,6 +10,7 @@ import { AdditionalOptionsSectionComponent } from "./components/additional-optio
 import { AutofillOptionsComponent } from "./components/autofill-options/autofill-options.component";
 import { BankAccountSectionComponent } from "./components/bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./components/card-details-section/card-details-section.component";
+import { CertificateSectionComponent } from "./components/certificate-section/certificate-section.component";
 import { CustomFieldsComponent } from "./components/custom-fields/custom-fields.component";
 import { DriversLicenseSectionComponent } from "./components/drivers-license-section/drivers-license-section.component";
 import { IdentitySectionComponent } from "./components/identity/identity.component";
@@ -32,6 +33,7 @@ export type CipherForm = {
   bankAccountDetails?: BankAccountSectionComponent["bankAccountForm"];
   driversLicenseDetails?: DriversLicenseSectionComponent["driversLicenseForm"];
   passportDetails?: PassportSectionComponent["passportForm"];
+  certificateDetails?: CertificateSectionComponent["certificateForm"];
   customFields?: CustomFieldsComponent["customFieldsForm"];
 };
 
