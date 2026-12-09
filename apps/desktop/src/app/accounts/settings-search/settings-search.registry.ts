@@ -186,20 +186,14 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
   autotype: {
     page: "integrations",
     labelKey: "enableAutotypeShortcutPreviewVfo1",
-    keywords: [
-      "autotypeHeader",
-      "enableAutotypeShortcutDescription",
-      "settingsSearchKeywordsAutotypeVfo1",
-    ],
+    descriptionKey: "enableAutotypeShortcutDescription",
+    keywords: ["autotypeHeader", "settingsSearchKeywordsAutotypeVfo1"],
   },
   autotypeGa: {
     page: "integrations",
     labelKey: "enableAutotypeGaShortcut",
-    keywords: [
-      "autotypeHeader",
-      "enableAutotypeShortcutDescription",
-      "settingsSearchKeywordsAutotypeVfo1",
-    ],
+    descriptionKey: "enableAutotypeShortcutDescription",
+    keywords: ["autotypeHeader", "settingsSearchKeywordsAutotypeVfo1"],
   },
   allowScreenshots: {
     page: "advanced",

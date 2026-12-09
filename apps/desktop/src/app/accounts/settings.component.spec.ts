@@ -2,6 +2,7 @@ import { Location } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DebugElement,
   input,
   NO_ERRORS_SCHEMA,
@@ -422,7 +423,7 @@ describe("SettingsComponent", () => {
 
       expect(ids).toEqual(pageIds);
       const accountGroup: HTMLElement = fixture.nativeElement.querySelector(
-        "[aria-labelledby='settings-nav-account']",
+        "[aria-labelledby~='settings-nav-account']",
       );
       expect(
         Array.from(accountGroup.querySelectorAll("button")).map((button) =>
@@ -534,6 +535,41 @@ describe("SettingsComponent", () => {
       TestBed.tick();
 
       expect(document.activeElement?.id).toBe("settings-heading-vault");
+    });
+
+    it("names the active account under the account pages", async () => {
+      const account = await firstValueFrom(accountService.activeAccount$);
+      const email: HTMLElement = fixture.nativeElement.querySelector(
+        "[data-testid='settings-nav-account-email']",
+      );
+
+      expect(email.textContent?.trim()).toBe(account?.email);
+    });
+  });
+
+  describe("search", () => {
+    it("re-evaluates row visibility when a form value changes", async () => {
+      await component.ngOnInit();
+      const visible = computed(() => (component as any).isSearchVisible("sshAgentPromptBehavior"));
+      expect(visible()).toBe(false);
+
+      (component as any).form.controls.enableSshAgent.setValue(true);
+
+      expect(visible()).toBe(true);
+    });
+
+    it("labels the restart entry like its row, which depends on the PIN policy", async () => {
+      const labelKey = () =>
+        (component as any)
+          .searchEntries()
+          .find((e: { id: string }) => e.id === "requireMasterPasswordOnAppRestart").labelKey;
+      expect(labelKey()).toBe("requireMasterPasswordOrPinOnAppRestart");
+
+      policyService.policiesByType$.mockReturnValue(of([makePolicy(true)]));
+      const account = await firstValueFrom(accountService.activeAccount$);
+      accountService.activeAccountSubject.next(account);
+
+      expect(labelKey()).toBe("requireMasterPasswordOnAppRestart");
     });
   });
 
@@ -747,6 +783,7 @@ describe("SettingsComponent", () => {
 
       expect(logService.error).toHaveBeenCalled();
       expect((component as any).form.controls.pin.value).toBe(!update);
+      expect((component as any).formValue().pin).toBe(!update);
       expect(validationService.showError).toHaveBeenCalledWith(error);
       expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
     });

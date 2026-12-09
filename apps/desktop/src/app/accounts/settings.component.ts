@@ -1,5 +1,6 @@
 import { Location, NgTemplateOutlet } from "@angular/common";
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   Injector,
@@ -11,7 +12,7 @@ import {
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { FormBuilder, FormControl, ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { BehaviorSubject, EMPTY, combineLatest, firstValueFrom, from, fromEvent, of } from "rxjs";
 import { catchError, concatMap, filter, map, switchMap, timeout } from "rxjs/operators";
@@ -100,16 +101,15 @@ import {
 } from "./settings-search/settings-search.component";
 import {
   SETTINGS_SEARCH_ENTRIES,
-  SettingsSearchEntry,
   SettingsSearchEntryId,
   withSettingsSearchOverrides,
 } from "./settings-search/settings-search.registry";
 
 type SettingsPage = "security" | "vault" | "general" | "integrations" | "advanced";
 
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "settings.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   providers: [
     {
@@ -162,10 +162,21 @@ export class SettingsComponent implements OnInit {
     computation: (current, previous) => new Set([...(previous?.value ?? []), current]),
   });
 
-  protected readonly searchEntries: readonly SettingsSearchEntry[];
+  protected readonly searchEntries = computed(() =>
+    withSettingsSearchOverrides(SETTINGS_SEARCH_ENTRIES, {
+      unlockWithBiometrics:
+        this.isMac || this.isWindows || this.isLinux ? { labelKey: this.biometricText } : {},
+      requireMasterPasswordOnAppRestart: {
+        labelKey: this.pinEnabled()
+          ? "requireMasterPasswordOrPinOnAppRestart"
+          : "requireMasterPasswordOnAppRestart",
+      },
+      runInBackground: { descriptionKey: this.runInBackgroundDescKey },
+    }),
+  );
 
   protected readonly isSearchVisible = (id: SettingsSearchEntryId): boolean => {
-    const value = this.form.value;
+    const value = this.formValue();
     switch (id) {
       case "unlockWithPin":
         return !!(this.pinEnabled() || value.pin);
@@ -272,6 +283,7 @@ export class SettingsComponent implements OnInit {
   private readonly activeAccount = toSignal(this.accountService.activeAccount$, {
     requireSync: true,
   });
+  protected readonly currentUserEmail = computed(() => this.activeAccount()?.email);
   protected readonly currentUserId = computed(() => {
     const account = this.activeAccount();
     if (account == null) {
@@ -304,7 +316,10 @@ export class SettingsComponent implements OnInit {
   protected readonly lastSyncText = computed(() => {
     const last = this.lastSync();
     return last
-      ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(last)
+      ? new Intl.DateTimeFormat(this.i18nService.translationLocale, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(last)
       : this.i18nService.t("never");
   });
 
@@ -364,6 +379,8 @@ export class SettingsComponent implements OnInit {
     theme: [null as Theme | null],
     locale: [null as string | null],
   });
+  /** `form.value` as a signal. `emitEvent: false` writes skip it, so use `setWithoutSaving`. */
+  protected readonly formValue = signal(this.form.value);
 
   constructor() {
     this.isMac = this.platformUtilsService.getDevice() === DeviceType.MacOsDesktop;
@@ -382,11 +399,9 @@ export class SettingsComponent implements OnInit {
     // Cancels a pending search-result highlight timer when the settings view closes.
     this.destroyRef.onDestroy(clearSettingsRowHighlight);
 
-    this.searchEntries = withSettingsSearchOverrides(SETTINGS_SEARCH_ENTRIES, {
-      unlockWithBiometrics:
-        this.isMac || this.isWindows || this.isLinux ? { labelKey: this.biometricText } : {},
-      runInBackground: { descriptionKey: this.runInBackgroundDescKey },
-    });
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => this.formValue.set(value));
 
     const localeOptions: (Option<string> & { label: string })[] = [];
     this.i18nService.supportedTranslationLocales.forEach((locale) => {
@@ -493,6 +508,7 @@ export class SettingsComponent implements OnInit {
       },
       { emitEvent: false },
     );
+    this.formValue.set(this.form.value);
 
     if (this.isWindows) {
       this.billingAccountProfileStateService
@@ -580,12 +596,17 @@ export class SettingsComponent implements OnInit {
     this.destroyRef.onDestroy(() => clearInterval(timerId));
   }
 
+  private setWithoutSaving(control: FormControl<boolean>, value: boolean) {
+    control.setValue(value, { emitEvent: false });
+    this.formValue.set(this.form.value);
+  }
+
   private async updatePinHandler(value: boolean) {
     try {
       await this.updatePin(value);
     } catch (error) {
       this.logService.error("Error updating unlock with PIN: ", error);
-      this.form.controls.pin.setValue(!value, { emitEvent: false });
+      this.setWithoutSaving(this.form.controls.pin, !value);
       this.validationService.showError(error);
     } finally {
       this.messagingService.send("redrawMenu");
@@ -597,13 +618,13 @@ export class SettingsComponent implements OnInit {
       const dialogRef = SetPinComponent.open(this.dialogService);
 
       if (dialogRef == null) {
-        this.form.controls.pin.setValue(false, { emitEvent: false });
+        this.setWithoutSaving(this.form.controls.pin, false);
         return;
       }
 
       const pinSet = await firstValueFrom(dialogRef.closed);
       this.userHasPinSet.set(pinSet ?? false);
-      this.form.controls.pin.setValue(this.userHasPinSet(), { emitEvent: false });
+      this.setWithoutSaving(this.form.controls.pin, this.userHasPinSet());
     } else {
       const userId = this.currentUserId();
 
@@ -627,7 +648,7 @@ export class SettingsComponent implements OnInit {
       await this.updateBiometric(value);
     } catch (error) {
       this.logService.error("Error updating unlock with biometrics: ", error);
-      this.form.controls.biometric.setValue(false, { emitEvent: false });
+      this.setWithoutSaving(this.form.controls.biometric, false);
       // Keep the stored state in line with the form, e.g. when storing the key failed.
       const userId = this.currentUserId();
       await this.biometricStateService.setBiometricUnlockEnabled(false, userId);
@@ -645,7 +666,7 @@ export class SettingsComponent implements OnInit {
 
     const activeUserId = this.currentUserId();
     if (!enabled || !this.supportsBiometric()) {
-      this.form.controls.biometric.setValue(false, { emitEvent: false });
+      this.setWithoutSaving(this.form.controls.biometric, false);
       await this.biometricStateService.setBiometricUnlockEnabled(false, activeUserId);
       await this.biometricsService.deleteBiometricUnlockKeyForUser(activeUserId);
       await this.autoUnlockService.refreshAutoUnlockKey(activeUserId);
@@ -687,7 +708,7 @@ export class SettingsComponent implements OnInit {
       } else {
         // Awaited instead of emitted: the change handler deletes the biometric key before storing
         // it again, and running it in parallel races the validation below.
-        this.form.controls.requireMasterPasswordOnAppRestart.setValue(true, { emitEvent: false });
+        this.setWithoutSaving(this.form.controls.requireMasterPasswordOnAppRestart, true);
         await this.updateRequireMasterPasswordOnAppRestart(true, activeUserId);
       }
     } else if (this.isMac) {
@@ -708,7 +729,7 @@ export class SettingsComponent implements OnInit {
     const biometricSet =
       (await this.biometricsService.getBiometricsStatusForUser(activeUserId)) ===
       BiometricsStatus.Available;
-    this.form.controls.biometric.setValue(biometricSet, { emitEvent: false });
+    this.setWithoutSaving(this.form.controls.biometric, biometricSet);
     if (!biometricSet) {
       await this.biometricStateService.setBiometricUnlockEnabled(false, activeUserId);
     }
@@ -746,9 +767,7 @@ export class SettingsComponent implements OnInit {
       if (!(await this.biometricsService.hasPersistentKey(userId))) {
         const userKey = await this.getUserKey(userId);
         await this.biometricsService.enrollPersistent(userId, userKey);
-        this.form.controls.requireMasterPasswordOnAppRestart.setValue(false, {
-          emitEvent: false,
-        });
+        this.setWithoutSaving(this.form.controls.requireMasterPasswordOnAppRestart, false);
       }
     } catch (error) {
       this.logService.error("Error enrolling persistent biometric unlock: ", error);
@@ -917,7 +936,7 @@ export class SettingsComponent implements OnInit {
 
       if (!enabled) {
         await this.desktopSettingsService.setPreventScreenshots(false);
-        this.form.controls.allowScreenshots.setValue(true, { emitEvent: false });
+        this.setWithoutSaving(this.form.controls.allowScreenshots, true);
       }
     }
   }

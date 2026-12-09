@@ -71,6 +71,26 @@ describe("revealSettingsRow", () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true, focusVisible: false });
   });
 
+  it("removes the temporary tabindex and outline class once the row loses focus", () => {
+    const { sync } = renderRows();
+    revealSettingsRow("settings-row-sync");
+
+    sync.blur();
+
+    expect(sync.hasAttribute("tabindex")).toBe(false);
+    expect(sync.classList).not.toContain("tw-outline-none");
+  });
+
+  it("keeps a tabindex that the row already had", () => {
+    const { sync } = renderRows();
+    sync.setAttribute("tabindex", "0");
+    revealSettingsRow("settings-row-sync");
+
+    sync.blur();
+
+    expect(sync.getAttribute("tabindex")).toBe("0");
+  });
+
   it("highlights the row, fades it out and then removes every class it added", () => {
     const { theme } = renderRows();
 

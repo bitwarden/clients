@@ -1,5 +1,4 @@
-import { readFileSync } from "fs";
-import { join } from "path";
+import * as enMessages from "../../../locales/en/messages.json";
 
 import { searchSettings } from "./search-settings";
 import {
@@ -10,9 +9,7 @@ import {
   withSettingsSearchOverrides,
 } from "./settings-search.registry";
 
-const messages: Record<string, unknown> = JSON.parse(
-  readFileSync(join(__dirname, "../../../locales/en/messages.json"), "utf8"),
-);
+const messages: Record<string, unknown> = enMessages;
 
 describe("settings search registry", () => {
   it("has one entry per id, in id order", () => {
