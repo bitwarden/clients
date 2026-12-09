@@ -31,6 +31,7 @@ import {
 } from "@bitwarden/components";
 import type { CipherId } from "@bitwarden/sdk-internal";
 
+import { enMessage } from "../../testing/en-messages";
 import { leaveThroughGuard } from "../../testing/unsaved-changes";
 import { CONFIG_QUERY_PARAM, THEN_CREDENTIAL, THEN_QUERY_PARAM } from "../create-flow";
 import {
@@ -2394,6 +2395,15 @@ describe("RotationConfigEditComponent: managed credential detail", () => {
         .querySelector("#rotation-config-edit_input_account-identity-edit")
         ?.closest("bit-form-field");
       expect(field?.querySelector("bit-hint")?.textContent?.trim()).toBe(key);
+    });
+
+    // The host driver rotates any existing account, root included; only ending sessions refuses
+    // root and the connector's own login.
+    it("doesn't tell admins that root or the connector's login can't be rotated on a host", () => {
+      const hint = enMessage("pamRotationDetailUsernameHintHost");
+      expect(hint).not.toContain("can't use");
+      expect(hint).toContain("Sessions can't be ended for root");
+      expect(hint).toContain("lock it out");
     });
 
     it("is the manual hint for a manual credential", async () => {
