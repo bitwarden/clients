@@ -255,6 +255,16 @@ describe("HealthOverviewComponent", () => {
       expect(rendered.indexOf(button!)).toBe(rendered.length - 1);
     });
 
+    it("renders the upgrade button outside the category list rather than as a list row", async () => {
+      await initComponent(report(), true);
+
+      // bit-item draws a bordered, white list row; the design is a plain button.
+      const button = upgradeButton();
+      expect(button).not.toBeNull();
+      expect(button?.closest("bit-item")).toBeNull();
+      expect(button?.closest("bit-item-group")).toBeNull();
+    });
+
     it("emits upgrade when the button is pressed, leaving the launch to the Health tab root", async () => {
       await initComponent(report(), true);
       const emitted = jest.fn();
