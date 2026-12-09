@@ -4,7 +4,6 @@ import { join } from "node:path";
 
 import { DesktopSettings } from "../../src/desktop/settings";
 import { expect, SshRequestOrigin, test } from "../../src/desktop/ssh-agent";
-import { disableFlags, FeatureFlag } from "../../src/feature-flags";
 import { LoginPage } from "../../src/login";
 import { prepareKeys, SshKey, SshKeyType } from "../../src/ssh/keys";
 import { SshClient } from "../../src/ssh/ssh-client";
@@ -36,9 +35,6 @@ test.afterAll(() => {
 });
 
 test.beforeEach(async ({ app, window, agentSocket }) => {
-  // The redesigned vault's onboarding opens dialogs after login, over or under approvals.
-  await disableFlags(window, [FeatureFlag.VFO1Foundation]);
-
   const login = new LoginPage(window);
   await login.logIn();
   await login.waitForVault(VAULT_URL);

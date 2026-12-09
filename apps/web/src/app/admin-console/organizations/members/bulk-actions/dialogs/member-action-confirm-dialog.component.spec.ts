@@ -1,0 +1,188 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideNoopAnimations } from "@angular/platform-browser/animations";
+import { mock } from "jest-mock-extended";
+
+import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
+import { OrganizationUserType, RevocationReasonType } from "@bitwarden/common/admin-console/enums";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { Guid, UserId } from "@bitwarden/common/types/guid";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
+import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
+
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
+
+import {
+  MemberActionConfirmDialogComponent,
+  MemberActionConfirmParams,
+} from "./member-action-confirm-dialog.component";
+
+let nextId = 0;
+function member(
+  status: OrganizationUserStatusType,
+  hasMasterPassword = true,
+): OrganizationUserView {
+  nextId++;
+  const view = new OrganizationUserView({
+    id: `member-${nextId}` as Guid,
+    userId: `user-${nextId}` as UserId,
+    email: `member${nextId}@example.com`,
+    type: OrganizationUserType.User,
+    revocationReason: RevocationReasonType.Unknown,
+    status,
+    permissions: new PermissionsApi(),
+    avatarColor: "#175ddc",
+    name: `Member ${nextId}`,
+    claimedByOrganization: false,
+  });
+  view.hasMasterPassword = hasMasterPassword;
+  return view;
+}
+
+describe("MemberActionConfirmDialogComponent", () => {
+  let fixture: ComponentFixture<MemberActionConfirmDialogComponent>;
+  let component: MemberActionConfirmDialogComponent;
+  let dialogRef: { close: jest.Mock };
+
+  async function setup(params: Partial<MemberActionConfirmParams>) {
+    dialogRef = { close: jest.fn() };
+    const i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string, ...args: unknown[]) =>
+      args.length ? `${key}(${args.join(",")})` : key,
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [MemberActionConfirmDialogComponent],
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: {
+            action: "remove",
+            members: [],
+            selfExcluded: false,
+            organizationName: "Acme",
+            ...params,
+          },
+        },
+        { provide: DialogRef, useValue: dialogRef },
+        { provide: I18nService, useValue: i18nService },
+        { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
+        provideNoopAnimations(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MemberActionConfirmDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  const query = (selector: string): HTMLElement | null =>
+    fixture.nativeElement.querySelector(selector);
+
+  it("shows the simple layout with the plural copy when nothing needs listing", async () => {
+    await setup({
+      action: "revoke",
+      members: [
+        member(OrganizationUserStatusType.Confirmed),
+        member(OrganizationUserStatusType.Invited),
+      ],
+    });
+
+    expect(component["layout"]).toBe("simple");
+    expect(component["title"]).toBe("revokeAccessForMembersTitle(2)");
+    expect(component["body"]).toBe("revokeMembersConfirmBody(Acme)");
+    expect(query("bit-simple-dialog")).not.toBeNull();
+    expect(query("[data-testid=member-action-confirm-self-excluded]")).toBeNull();
+  });
+
+  it("names the organization in the singular Remove body", async () => {
+    await setup({ action: "remove", members: [member(OrganizationUserStatusType.Confirmed)] });
+
+    expect(component["title"]).toBe("removeMemberCountTitle");
+    expect(component["body"]).toBe("removeMemberConfirmBody(Acme)");
+  });
+
+  it("uses the singular copy for one member", async () => {
+    await setup({ action: "delete", members: [member(OrganizationUserStatusType.Confirmed)] });
+
+    expect(component["title"]).toBe("deleteMemberAccountCountTitle");
+    expect(component["body"]).toBe("deleteMemberAccountConfirmBody");
+  });
+
+  it("passes the count to the plural delete body", async () => {
+    await setup({
+      action: "delete",
+      members: [
+        member(OrganizationUserStatusType.Confirmed),
+        member(OrganizationUserStatusType.Revoked),
+      ],
+    });
+
+    expect(component["title"]).toBe("deleteMemberAccountsCountTitle(2)");
+    expect(component["body"]).toBe("deleteMemberAccountsConfirmBody(2)");
+  });
+
+  it("shows the own-account note when the admin was left out", async () => {
+    await setup({
+      action: "remove",
+      members: [member(OrganizationUserStatusType.Confirmed)],
+      selfExcluded: true,
+    });
+
+    expect(query("[data-testid=member-action-confirm-self-excluded]")?.textContent).toContain(
+      "excludedCantRemoveSelf",
+    );
+  });
+
+  it.each(["revoke", "remove"] as const)(
+    "lists Needs confirmation and Active members without a master password for %s",
+    async (action) => {
+      const accepted = member(OrganizationUserStatusType.Accepted, false);
+      const confirmed = member(OrganizationUserStatusType.Confirmed, false);
+      const invited = member(OrganizationUserStatusType.Invited, false);
+      const withPassword = member(OrganizationUserStatusType.Confirmed, true);
+      await setup({ action, members: [accepted, confirmed, invited, withPassword] });
+
+      expect(component["layout"]).toBe("full");
+      expect(component["withoutMasterPassword"]).toEqual([accepted, confirmed]);
+      expect(component["noMasterPasswordWarning"]).toBe(
+        `${action}MembersNoMasterPasswordWarning(2)`,
+      );
+      expect(query("bit-dialog")).not.toBeNull();
+      expect(
+        query("[data-testid=member-action-confirm-no-master-password-warning]")?.textContent,
+      ).toContain(`${action}MembersNoMasterPasswordWarning(2)`);
+    },
+  );
+
+  it("uses the singular warning for one member without a master password", async () => {
+    await setup({
+      action: "revoke",
+      members: [
+        member(OrganizationUserStatusType.Confirmed, false),
+        member(OrganizationUserStatusType.Confirmed, true),
+      ],
+    });
+
+    expect(component["noMasterPasswordWarning"]).toBe("revokeMemberNoMasterPasswordWarning");
+  });
+
+  it("never lists members without a master password for Delete", async () => {
+    await setup({
+      action: "delete",
+      members: [member(OrganizationUserStatusType.Confirmed, false)],
+    });
+
+    expect(component["layout"]).toBe("simple");
+    expect(component["withoutMasterPassword"]).toEqual([]);
+  });
+
+  it("closes with true on confirm and false on cancel", async () => {
+    await setup({ action: "remove", members: [member(OrganizationUserStatusType.Confirmed)] });
+
+    query("#member-action-confirm-dialog_button_confirm")!.click();
+    query("#member-action-confirm-dialog_button_cancel")!.click();
+
+    expect(dialogRef.close.mock.calls).toEqual([[true], [false]]);
+  });
+});
