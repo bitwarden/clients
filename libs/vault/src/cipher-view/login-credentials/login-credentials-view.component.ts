@@ -147,6 +147,7 @@ export class LoginCredentialsViewComponent implements OnChanges {
       }
     }),
   );
+  protected readonly isPremium = toSignal(this.isPremium$, { initialValue: false });
   showPasswordCount: boolean = false;
   passwordRevealed: boolean = false;
   totpCodeCopyObj: TotpCodeValues;
@@ -168,6 +169,15 @@ export class LoginCredentialsViewComponent implements OnChanges {
 
   protected get isOrgOwned(): boolean {
     return this.cipher.organizationId != null;
+  }
+
+  protected get calloutReplacesTotpField(): boolean {
+    return this.allowPremiumUpgradeCallout() && !this.isPremium() && !this.isOrgOwned;
+  }
+
+  protected get showPremiumBadge(): boolean {
+    const shouldShowCallout = this.upgradePathsFlagOn() && this.calloutReplacesTotpField;
+    return !this.isPremium() && !shouldShowCallout;
   }
 
   protected get showLoginCredentialsSection(): boolean {

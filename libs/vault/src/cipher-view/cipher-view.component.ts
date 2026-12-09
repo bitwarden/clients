@@ -143,7 +143,14 @@ export class CipherViewComponent {
    * such as a card shared with them through a Send)
    */
   readonly hideExpiredCardWarning = input<boolean>(false);
-  readonly allowPremiumUpgradeCallout = input<boolean>(false);
+
+  /**
+   * The TOTP upgrade callout shows only in views of the user's own items.
+   * Emergency-access and Send views show another person's item, so they hide it.
+   */
+  protected readonly showTotpUpgradeCallout = computed(
+    () => !this.emergencyAccessId() && !this.hasAnonymousPremium(),
+  );
 
   constructor(
     private organizationService: OrganizationService,

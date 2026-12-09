@@ -9,16 +9,13 @@ Object.defineProperty(window, "IntersectionObserver", {
   })),
 });
 
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, NEVER, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs/abstractions/event-collection.service";
@@ -38,7 +35,6 @@ import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/
 
 import { CipherFormConfig } from "../cipher-form";
 import { AttachmentDialogResult } from "../cipher-view/attachments/attachments-v2.component";
-import { CipherViewComponent } from "../cipher-view/cipher-view.component";
 
 import {
   VaultItemDialogComponent,
@@ -80,18 +76,6 @@ class TestVaultItemDialogComponent extends VaultItemDialogComponent {
   triggerFormReady() {
     this["_formReadySubject"].next();
   }
-}
-
-@Component({
-  selector: "app-cipher-view",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: "",
-})
-class StubCipherViewComponent {
-  readonly cipher = input.required<CipherView>();
-  readonly collections = input<CollectionView[] | undefined>(undefined);
-  readonly isAdminConsole = input(false);
-  readonly allowPremiumUpgradeCallout = input(false);
 }
 
 describe("VaultItemDialogComponent", () => {
@@ -184,10 +168,6 @@ describe("VaultItemDialogComponent", () => {
       ],
     })
       .overrideProvider(DialogService, { useValue: mockDialogService })
-      .overrideComponent(TestVaultItemDialogComponent, {
-        remove: { imports: [CipherViewComponent] },
-        add: { imports: [StubCipherViewComponent] },
-      })
       .compileComponents();
 
     fixture = TestBed.createComponent(TestVaultItemDialogComponent);
@@ -197,17 +177,6 @@ describe("VaultItemDialogComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
-  });
-
-  describe("cipher view", () => {
-    it("allows the TOTP upgrade callout", async () => {
-      await fixture.whenStable();
-      component.setTestCipher({ id: "c", type: CipherType.Login, collectionIds: [] } as any);
-      fixture.detectChanges();
-
-      const cipherView = fixture.debugElement.query(By.directive(StubCipherViewComponent));
-      expect(cipherView.componentInstance.allowPremiumUpgradeCallout()).toBe(true);
-    });
   });
 
   describe("dialog title", () => {
@@ -753,6 +722,41 @@ describe("VaultItemDialogComponent", () => {
 
       expect(cipherSaved).toHaveBeenCalledTimes(1);
       expect(cipherSaved).toHaveBeenCalledWith(savedCipherView);
+    });
+
+    it("skips the admin reload and admin mode when an Admin Console clone is saved to a personal vault", async () => {
+      (component as any)._originalFormMode = "clone";
+      component.setTestFormConfig({ isAdminConsole: true, admin: true });
+      const apiService = TestBed.inject(ApiService) as MockProxy<ApiService>;
+
+      const savedCipherView = {
+        id: "new-cipher-id",
+        organizationId: null,
+        collectionIds: [],
+      } as any;
+
+      await component["onCipherSaved"](savedCipherView);
+
+      expect(apiService.getCipherAdmin).not.toHaveBeenCalled();
+      expect(component["formConfig"].admin).toBe(false);
+    });
+
+    it("reloads from the admin endpoint when an Admin Console save stays in the organization", async () => {
+      (component as any)._originalFormMode = "clone";
+      component.setTestFormConfig({ isAdminConsole: true, admin: true });
+      const apiService = TestBed.inject(ApiService) as MockProxy<ApiService>;
+      apiService.getCipherAdmin.mockResolvedValue({ id: "new-cipher-id" } as any);
+
+      const savedCipherView = {
+        id: "new-cipher-id",
+        organizationId: "org-id",
+        collectionIds: [],
+      } as any;
+
+      await component["onCipherSaved"](savedCipherView);
+
+      expect(apiService.getCipherAdmin).toHaveBeenCalledWith("new-cipher-id");
+      expect(component["formConfig"].admin).toBe(true);
     });
   });
 
