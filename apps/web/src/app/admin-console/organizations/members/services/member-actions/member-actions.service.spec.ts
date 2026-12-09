@@ -822,6 +822,81 @@ describe("MemberActionsService", () => {
     });
   });
 
+  describe.each([
+    ["bulkRevoke", "revokeManyOrganizationUsers"],
+    ["bulkRemove", "removeManyOrganizationUsers"],
+    ["bulkDelete", "deleteManyOrganizationUsers"],
+  ] as const)("%s", (method, apiMethod) => {
+    const adminUserId = newGuid();
+    const organization = () => ({ ...mockOrganization, userId: adminUserId }) as Organization;
+    const orgUser = (userId = newGuid()) =>
+      Object.assign(Object.create(OrganizationUserView.prototype), {
+        id: newGuid(),
+        userId,
+      }) as OrganizationUserView;
+
+    it("sends every member except the admin and splits the response by outcome", async () => {
+      const self = orgUser(adminUserId);
+      const done = orgUser();
+      const skipped = orgUser();
+      organizationUserApiService[apiMethod].mockResolvedValue({
+        data: [
+          { id: done.id, error: "" },
+          { id: skipped.id, error: "Cannot act on an Owner" },
+        ],
+      } as any);
+
+      const result = await firstValueFrom(service[method](organization(), [self, done, skipped]));
+
+      expect(organizationUserApiService[apiMethod]).toHaveBeenCalledWith(organizationId, [
+        done.id,
+        skipped.id,
+      ]);
+      expect(result.successful.map((r) => r.id)).toEqual([done.id]);
+      expect(result.failed).toEqual([{ id: skipped.id, error: "Cannot act on an Owner" }]);
+      expect(organizationMetadataService.refreshMetadataCache).toHaveBeenCalled();
+    });
+
+    it("doesn't refresh the metadata cache when no member succeeded", async () => {
+      const skipped = orgUser();
+      organizationUserApiService[apiMethod].mockResolvedValue({
+        data: [{ id: skipped.id, error: "Cannot act on an Owner" }],
+      } as any);
+
+      await firstValueFrom(service[method](organization(), [skipped]));
+
+      expect(organizationMetadataService.refreshMetadataCache).not.toHaveBeenCalled();
+    });
+
+    it("fails every member sent with the message when the request is rejected", async () => {
+      const self = orgUser(adminUserId);
+      const owner = orgUser();
+      const other = orgUser();
+      const message = "Organization must have at least one confirmed owner.";
+      organizationUserApiService[apiMethod].mockRejectedValue(new ErrorResponse({ message }, 400));
+
+      const result = await firstValueFrom(service[method](organization(), [self, owner, other]));
+
+      expect(result.successful).toHaveLength(0);
+      expect(result.failed).toEqual([
+        { id: owner.id, error: message },
+        { id: other.id, error: message },
+      ]);
+    });
+
+    it("tracks processing until the request settles", async () => {
+      let resolve!: (value: any) => void;
+      organizationUserApiService[apiMethod].mockReturnValue(new Promise((r) => (resolve = r)));
+
+      const pending = firstValueFrom(service[method](organization(), [orgUser()]));
+      expect(service.isProcessing()).toBe(true);
+
+      resolve({ data: [] });
+      await pending;
+      expect(service.isProcessing()).toBe(false);
+    });
+  });
+
   describe("getConfirmKeys", () => {
     const keyBytes = (seed: number) => new Uint8Array([seed, seed + 1, seed + 2]);
     const b64 = (bytes: Uint8Array) => Utils.fromBufferToB64(bytes);
