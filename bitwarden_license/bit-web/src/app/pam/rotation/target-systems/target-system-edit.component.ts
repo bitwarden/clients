@@ -852,6 +852,18 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
           kind: TargetSystemKind.ActiveDirectory,
         });
         break;
+      case "database":
+        this.createForm.patchValue({
+          method: TargetSystemMethod.Automatic,
+          kind: TargetSystemKind.Database,
+        });
+        break;
+      case "host-local-admin":
+        this.createForm.patchValue({
+          method: TargetSystemMethod.Automatic,
+          kind: TargetSystemKind.HostLocalAdmin,
+        });
+        break;
       case "custom-script":
         this.createForm.patchValue({
           method: TargetSystemMethod.Automatic,

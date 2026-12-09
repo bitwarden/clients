@@ -20534,6 +20534,12 @@
   "pamTargetSystemTemplateActiveDirectorySummary": {
     "message": "Bitwarden automatically rotates a domain account password on an Active Directory server you run."
   },
+  "pamTargetSystemTemplateDatabaseSummary": {
+    "message": "Bitwarden automatically rotates a PostgreSQL, MySQL, or MariaDB account password."
+  },
+  "pamTargetSystemTemplateHostLocalAdminSummary": {
+    "message": "Bitwarden automatically rotates a local account password on a Linux or Unix server over SSH."
+  },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden automatically rotates the credential by running your script on a registered access connector."
   },

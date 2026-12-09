@@ -56,7 +56,8 @@ export type RotationTab = "managed-credentials" | "target-systems" | "access-con
  * Starts a target system from one of the starter templates the empty Target systems tab offers,
  * which picks its method and system type.
  */
-export type TargetSystemTemplate = "manual" | "entra" | "active-directory" | "custom-script";
+export type TargetSystemTemplate =
+  "manual" | "entra" | "active-directory" | "database" | "host-local-admin" | "custom-script";
 
 /**
  * The Admin Console's credential rotation pages, `/organizations/{id}/pam/rotation`: managed
