@@ -365,7 +365,7 @@ describe("SshAgentSetupDialogComponent", () => {
         ),
       ).toEqual([
         "sshAgentSetupChangeAddSshConfig",
-        "sshAgentSetupChangeReplaceShell",
+        "sshAgentSetupChangeOverrideShell",
         "sshAgentSetupChangeBlocked sshAgentSetupBlockedSymlink",
       ]);
     });
@@ -391,7 +391,7 @@ describe("SshAgentSetupDialogComponent", () => {
           ),
         ).toEqual([
           "sshAgentSetupChangeAddSshConfig|~/.ssh/config",
-          "sshAgentSetupChangeReplaceShell|~/.zshrc",
+          "sshAgentSetupChangeOverrideShell|~/.zshrc",
           "sshAgentSetupChangeBlocked|~/.bashrc sshAgentSetupBlockedSymlink",
         ]);
       });

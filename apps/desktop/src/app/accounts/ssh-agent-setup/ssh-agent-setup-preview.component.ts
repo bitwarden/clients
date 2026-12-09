@@ -36,8 +36,8 @@ const CHANGE_KEYS = {
     [SshAgentSetupStepKind.ShellProfile]: "sshAgentSetupChangeAddShell",
   },
   replace: {
-    [SshAgentSetupStepKind.SshConfigInclude]: "sshAgentSetupChangeReplaceSshConfig",
-    [SshAgentSetupStepKind.ShellProfile]: "sshAgentSetupChangeReplaceShell",
+    [SshAgentSetupStepKind.SshConfigInclude]: "sshAgentSetupChangeOverrideSshConfig",
+    [SshAgentSetupStepKind.ShellProfile]: "sshAgentSetupChangeOverrideShell",
   },
 } as const;
 

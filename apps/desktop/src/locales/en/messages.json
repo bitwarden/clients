@@ -8926,9 +8926,9 @@
     "message": "Terminal windows that are already open won't use Bitwarden. Open a new one.",
     "description": "Hint shown with a successful setup result. Terminal windows that were already open keep the old setting."
   },
-  "sshAgentSetupChangeReplaceSshConfig": {
-    "message": "Replace the IdentityAgent setting in $PATH$.",
-    "description": "Line in the list of changes shown when the SSH config already points to another agent. IdentityAgent is a setting name; do not translate it. The path is a file path such as ~/.ssh/config; do not translate it.",
+  "sshAgentSetupChangeOverrideSshConfig": {
+    "message": "Add an IdentityAgent setting to $PATH$ and keep your current one.",
+    "description": "Line in the list of changes shown when the SSH config already points to another agent. Bitwarden adds its own setting and leaves the existing one in place. IdentityAgent is a setting name; do not translate it. The path is a file path such as ~/.ssh/config; do not translate it.",
     "placeholders": {
       "path": {
         "content": "$1",
@@ -8936,9 +8936,9 @@
       }
     }
   },
-  "sshAgentSetupChangeReplaceShell": {
-    "message": "Replace SSH_AUTH_SOCK in $PATH$ for new terminals.",
-    "description": "Line in the list of changes shown when the shell profile already points to another agent. SSH_AUTH_SOCK is a variable name; do not translate it. The path is a file path such as ~/.zshrc; do not translate it.",
+  "sshAgentSetupChangeOverrideShell": {
+    "message": "Add SSH_AUTH_SOCK to $PATH$ for new terminals and keep your current setting.",
+    "description": "Line in the list of changes shown when the shell profile already points to another agent. Bitwarden adds its own setting and leaves the existing one in place. SSH_AUTH_SOCK is a variable name; do not translate it. The path is a file path such as ~/.zshrc; do not translate it.",
     "placeholders": {
       "path": {
         "content": "$1",
