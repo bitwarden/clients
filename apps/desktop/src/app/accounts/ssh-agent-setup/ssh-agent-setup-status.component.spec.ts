@@ -148,7 +148,6 @@ describe("SshAgentSetupStatusComponent", () => {
       await settle();
 
       expectSetupOpened(SshAgentSetupStartAt.Connect);
-      // Status is refreshed after the flow closes.
       expect(client.getStatus).toHaveBeenCalledTimes(2);
     });
 

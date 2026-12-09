@@ -4,7 +4,6 @@ import { SshAgentSetupEnvironment } from "../models/ssh-agent-setup";
 
 export type SshAgentStartErrorCode = NonNullable<SshAgentSetupEnvironment["startErrorCode"]>;
 
-/** Native SSH agent calls used by the setup flow. */
 export interface SshAgentNativeBridge {
   /** The address the agent binds (Unix socket path or Windows pipe name), or null if unknown. */
   getSocketAddress(): string | null;

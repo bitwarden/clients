@@ -152,7 +152,6 @@ export interface SshAgentVerifyDetails {
   overrideFile?: string;
   /** 1-based line of that assignment in `overrideFile`. */
   overrideLine?: number;
-  /** The Bitwarden agent address. */
   socketAddress?: string;
 }
 

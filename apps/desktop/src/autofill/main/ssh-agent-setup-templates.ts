@@ -100,7 +100,6 @@ function normalizeLine(line: string): string {
 }
 
 export interface ManagedBlockRange {
-  /** Index of the begin marker line. */
   start: number;
   /** Index of the end marker line (inclusive). */
   end: number;

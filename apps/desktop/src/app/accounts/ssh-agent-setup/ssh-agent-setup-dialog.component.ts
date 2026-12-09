@@ -154,7 +154,6 @@ export class SshAgentSetupDialogComponent {
   protected readonly environment = signal<SshAgentSetupEnvironment | null>(null);
   protected readonly plan = signal<SshAgentSetupPlan | null>(null);
   protected readonly attention = signal<SshAgentAttention | null>(null);
-  /** Bitwarden is relaunching, so the restart button waits. */
   protected readonly restarting = signal(false);
   /** The app could not relaunch itself, so the user has to quit and open it again. */
   protected readonly restartFailed = signal(false);
@@ -193,7 +192,6 @@ export class SshAgentSetupDialogComponent {
     this.toggleableSteps().filter((step) => isConflictStep(step)),
   );
 
-  /** Another SSH agent is set up, so the user chooses which one to use. */
   protected readonly hasConflict = computed(() => this.conflictSteps().length > 0);
 
   /**
@@ -360,7 +358,6 @@ export class SshAgentSetupDialogComponent {
     await this.runVerify();
   }
 
-  /** The primary button on the review view: apply, or close when there is nothing to apply. */
   protected async primary(): Promise<void> {
     if (this.nothingToChange()) {
       await this.close();
@@ -369,7 +366,6 @@ export class SshAgentSetupDialogComponent {
     }
   }
 
-  /** The user ran the commands themselves, so check the result. */
   protected async confirmGuided(): Promise<void> {
     await this.runVerify();
   }

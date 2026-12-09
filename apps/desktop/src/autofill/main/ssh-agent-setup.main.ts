@@ -122,7 +122,6 @@ export interface SshAgentSetupDeps {
   /** Current uid, or null on Windows. */
   uid: number | null;
   loginShell: SshSetupShell | null;
-  /** Snapshot of the few environment variables the planner reads. */
   env: { SSH_AUTH_SOCK?: string; ZDOTDIR?: string; XDG_CONFIG_HOME?: string };
   runtimeDir: string | null;
   hostname: string;
@@ -730,7 +729,6 @@ export class SshAgentSetupService implements SshAgentSetupApi {
       if (blockSocket === socket) {
         return this.simpleStep(id, kind, shown, SshAgentSetupStepStatus.AlreadyConfigured);
       }
-      // The socket address moved: replace our block in place.
       const { start, end } = scan.blocks[0];
       const updated = [...lines.slice(0, start), ...blockLines, ...lines.slice(end + 1)];
       return {

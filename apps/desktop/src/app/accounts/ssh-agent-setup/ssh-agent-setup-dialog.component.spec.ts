@@ -184,7 +184,6 @@ describe("SshAgentSetupDialogComponent", () => {
 
   const clean = (el: HTMLElement) => el.textContent?.replace(/\s+/g, " ").trim();
   const attentionBody = () => queryAll("[data-testid='ssh-agent-setup-attention-body']").map(clean);
-  /** Label and value of each technical detail. */
   const attentionFacts = () =>
     queryAll("[data-testid='ssh-agent-setup-technical-details'] dl > div").map((row) => [
       clean(row.querySelector("dt") as HTMLElement),

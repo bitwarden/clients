@@ -40,9 +40,7 @@ export interface SshAgentFact {
   value: string;
 }
 
-/** What the "needs attention" result shows. */
 export interface SshAgentAttention {
-  /** What is wrong, in a few words. */
   titleKey: string;
   /** Plain sentences that say what is wrong and what to do next. */
   body: SshAgentDetailLine[];

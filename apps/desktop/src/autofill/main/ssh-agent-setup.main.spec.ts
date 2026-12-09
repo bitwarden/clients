@@ -162,7 +162,6 @@ describe("SshAgentSetupService", () => {
       );
       expect(await mode(agentConf)).toBe(0o600);
       expect(await mode(path.join(home, ".ssh/bitwarden"))).toBe(0o700);
-      // Existing mode is preserved.
       expect(await mode(path.join(home, ".ssh/config"))).toBe(0o644);
     });
 
