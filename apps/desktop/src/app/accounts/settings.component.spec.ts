@@ -2013,7 +2013,7 @@ describe("SettingsComponent", () => {
   });
 
   describe("ssh agent switch", () => {
-    it("follows the stored setting when it changes elsewhere", async () => {
+    it("follows the setting when the SSH agent setup dialog turns it on", async () => {
       const enabled$ = new BehaviorSubject(false);
       desktopSettingsService.sshAgentEnabled$ = enabled$;
       await component.ngOnInit();
@@ -2160,6 +2160,15 @@ describe("SettingsComponent", () => {
       await component.ngOnInit();
 
       expect(component["isSearchVisible"]("agentAccessUnavailable")).toBeFalsy();
+    });
+
+    it("only offers the SSH client setup row in search while the SSH agent is on", async () => {
+      await component.ngOnInit();
+
+      component["form"].controls.enableSshAgent.setValue(false);
+      expect(component["isSearchVisible"]("sshAgentSetup")).toBe(false);
+      component["form"].controls.enableSshAgent.setValue(true);
+      expect(component["isSearchVisible"]("sshAgentSetup")).toBe(true);
     });
 
     it("only offers the prompt behavior and setup rows in search while the switch is on", async () => {

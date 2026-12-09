@@ -182,7 +182,7 @@ describe("searchSettings", () => {
       (key) => key,
       allVisible,
     );
-    expect(ids(results)).toEqual(["enableSshAgent", "sshAgentPromptBehavior"]);
+    expect(ids(results)).toEqual(["enableSshAgent", "sshAgentSetup", "sshAgentPromptBehavior"]);
     expect(results.every((r) => r.page === "integrations")).toBe(true);
   });
 });

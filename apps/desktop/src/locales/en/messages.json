@@ -759,17 +759,11 @@
   "enableSshAgentDesc": {
     "message": "Enable the SSH agent to sign SSH requests right from your Bitwarden vault."
   },
-  "enableSshAgentHelp": {
-    "message": "The SSH agent is a service targeted at developers that allows you to sign SSH requests directly from your Bitwarden vault."
-  },
   "sshAgentPromptBehavior": {
     "message": "Ask for authorization when using SSH agent"
   },
   "sshAgentPromptBehaviorDesc": {
     "message": "Choose how to handle SSH-agent authorization requests."
-  },
-  "sshAgentPromptBehaviorHelp": {
-    "message": "Remember SSH authorizations"
   },
   "sshAgentPromptBehaviorAlways": {
     "message": "Always"
@@ -6684,30 +6678,6 @@
   "deny": {
     "message": "Deny"
   },
-  "sshkeyApprovalTitle": {
-    "message": "Confirm SSH key usage"
-  },
-  "agentForwardingWarningTitle": {
-    "message": "Warning: Agent Forwarding"
-  },
-  "agentForwardingWarningText": {
-    "message": "This request comes from a remote device that you are logged into"
-  },
-  "sshkeyApprovalMessageInfix": {
-    "message": "is requesting access to"
-  },
-  "sshkeyApprovalMessageSuffix": {
-    "message": "in order to"
-  },
-  "sshActionLogin": {
-    "message": "authenticate to a server"
-  },
-  "sshActionSign": {
-    "message": "sign a message"
-  },
-  "sshActionGitSign": {
-    "message": "sign a git commit"
-  },
   "unknownApplication": {
     "message": "An application"
   },
@@ -8492,6 +8462,380 @@
     "message": "GPU, graphics, rendering",
     "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
   },
+  "sshAgentSetupStatusLabel": {
+    "message": "Use with ssh and git",
+    "description": "Label of the row that shows whether ssh and git on this device use the Bitwarden SSH agent. 'ssh' and 'git' are command names; do not translate."
+  },
+  "sshAgentSetupStatusChecking": {
+    "message": "Checking…",
+    "description": "Badge shown while the app checks whether ssh and git are set up to use the Bitwarden SSH agent."
+  },
+  "sshAgentSetupStatusNotSetUp": {
+    "message": "Not set up",
+    "description": "Badge: ssh and git on this device are not set up to use the Bitwarden SSH agent."
+  },
+  "sshAgentSetupStatusNotSetUpDesc": {
+    "message": "Use your vault keys with ssh and git.",
+    "description": "Description under the SSH client setup row when it is not set up."
+  },
+  "sshAgentSetupStatusSetUp": {
+    "message": "Set up",
+    "description": "Badge (state, not a button): ssh and git on this device use the Bitwarden SSH agent. Describes setup status, not whether the agent is running."
+  },
+  "sshAgentSetupStatusSetUpDesc": {
+    "message": "ssh and git use your vault keys.",
+    "description": "Description under the SSH client setup row when setup is complete."
+  },
+  "sshAgentSetupSetUpButton": {
+    "message": "Set up",
+    "description": "Button (verb) that opens the SSH agent setup flow."
+  },
+  "sshAgentSetupSwitchButton": {
+    "message": "Switch to Bitwarden",
+    "description": "Button that opens the SSH agent setup review when another SSH agent is configured. Also the title of that review."
+  },
+  "sshAgentSetupCheckAgainButton": {
+    "message": "Check again",
+    "description": "Button that re-runs the checks that confirm ssh and git use the Bitwarden SSH agent."
+  },
+  "sshAgentSetupRemoveButton": {
+    "message": "Remove setup",
+    "description": "Button that removes the SSH configuration lines Bitwarden added."
+  },
+  "sshAgentSetupRemoveTitle": {
+    "message": "Remove SSH setup?",
+    "description": "Title of the dialog that confirms removing the SSH configuration lines Bitwarden added."
+  },
+  "sshAgentSetupRemoveDesc": {
+    "message": "Bitwarden removes the lines it added. Your current agent, not Bitwarden's, stays on.",
+    "description": "Body of the dialog that confirms removing the SSH configuration lines Bitwarden added."
+  },
+  "sshAgentSetupRemovedToast": {
+    "message": "SSH setup removed",
+    "description": "Toast shown after the SSH configuration lines Bitwarden added were removed."
+  },
+  "sshAgentSetupTitle": {
+    "message": "Set up SSH agent",
+    "description": "Title of the SSH agent setup dialog."
+  },
+  "sshAgentSetupLinesToAdd": {
+    "message": "Lines to add to",
+    "description": "Screen reader text before a file path, introducing the lines that will be added to that file."
+  },
+  "sshAgentSetupGuidedCmdShellProfile": {
+    "message": "bash or zsh (~/.zshrc or ~/.bashrc)",
+    "description": "Describes the command that sets SSH_AUTH_SOCK for bash or zsh. File names are not translated."
+  },
+  "sshAgentSetupGuidedCmdGeneric": {
+    "message": "Run this in a terminal.",
+    "description": "Fallback description of a setup command the user runs themselves."
+  },
+  "sshAgentSetupCommand": {
+    "message": "Command",
+    "description": "Used in the toast '<value> copied' after copying a setup command."
+  },
+  "sshAgentSetupGuidedCmdFish": {
+    "message": "fish (~/.config/fish/config.fish)",
+    "description": "Describes the command that sets SSH_AUTH_SOCK for the fish shell. The file path is not translated."
+  },
+  "sshAgentSetupCurrentSetting": {
+    "message": "Current value in your terminal",
+    "description": "Caption above a value that comes from the user's terminal environment, not from a file. SSH_AUTH_SOCK is a variable name."
+  },
+  "sshAgentSetupCurrentSettingLine": {
+    "message": "Your current setting (line $LINE$). Bitwarden leaves it in place.",
+    "description": "Caption above the user's existing SSH agent setting in a file, with the line it is on now, before Bitwarden adds anything. Bitwarden does not remove it.",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "sshAgentSetupRestartApp": {
+    "message": "Restart Bitwarden",
+    "description": "Button that closes and reopens the Bitwarden app."
+  },
+  "sshAgentSetupAgentOffTitle": {
+    "message": "SSH agent is off",
+    "description": "Title of the info message shown when the user turned off the Bitwarden SSH agent in Settings."
+  },
+  "sshAgentSetupBlockedTitle": {
+    "message": "Bitwarden won't change $PATH$",
+    "description": "Title shown when Bitwarden refuses to change a file for safety reasons. A reason follows. The path is a file path such as ~/.ssh/config; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupBlockedGeneric": {
+    "message": "It isn't safe to change.",
+    "description": "Fallback reason a file won't be changed, shown after the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedSymlink": {
+    "message": "It's a shortcut to another file.",
+    "description": "Reason a file won't be changed: it is a symbolic link. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedOwner": {
+    "message": "Another user account owns it.",
+    "description": "Reason a file won't be changed: it is owned by a different user account. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedPermissions": {
+    "message": "Other user accounts can edit it.",
+    "description": "Reason a file won't be changed: other user accounts have permission to edit it. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedNotRegularFile": {
+    "message": "It isn't a normal text file.",
+    "description": "Reason a file won't be changed: it is a folder, device, or other special file. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedOutsideHome": {
+    "message": "It's outside your home folder.",
+    "description": "Reason a file won't be changed: it is not inside the user's home folder. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedTooLarge": {
+    "message": "It's too large to check safely.",
+    "description": "Reason a file won't be changed: it is unusually large. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedUnreadable": {
+    "message": "Bitwarden can't open it.",
+    "description": "Reason a file won't be changed: the app can't open it. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedUnsafeAgentAddress": {
+    "message": "The SSH agent's address has characters that aren't safe to add to this file.",
+    "description": "Reason a file won't be changed: the SSH agent's address contains characters that are unsafe to write. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedNoAgentAddress": {
+    "message": "The SSH agent isn't running yet.",
+    "description": "Reason a file won't be changed: the SSH agent has no address because it isn't running. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupBlockedEdited": {
+    "message": "The lines Bitwarden added were changed by hand. Bitwarden won't replace your edits.",
+    "description": "Reason a file won't be changed: someone edited the block of lines Bitwarden added earlier. Follows the title 'Bitwarden won't change <file>'."
+  },
+  "sshAgentSetupFileChangedTitle": {
+    "message": "Files changed during setup",
+    "description": "Title shown when one or more files changed after setup started."
+  },
+  "sshAgentSetupVerifyNoResponseTitle": {
+    "message": "SSH agent isn't running or responding",
+    "description": "Title of the error shown when the Bitwarden SSH agent doesn't answer the setup check."
+  },
+  "sshAgentSetupVerifySshOtherAgentTitle": {
+    "message": "Your SSH config uses another SSH agent",
+    "description": "Title shown when the SSH config points ssh and git to a different SSH agent."
+  },
+  "sshAgentSetupVerifySshNotConnectedTitle": {
+    "message": "Bitwarden isn't connected to ssh and git yet",
+    "description": "Title shown when the SSH config is not set up to use the Bitwarden SSH agent. 'ssh' and 'git' are command names; do not translate."
+  },
+  "sshAgentSetupVerifyShellNotConnectedTitle": {
+    "message": "New terminals aren't connected yet",
+    "description": "Title shown when new terminal windows are not set up to use the Bitwarden SSH agent."
+  },
+  "sshAgentSetupVerifyAllSetTitle": {
+    "message": "You're all set",
+    "description": "Title shown when the SSH setup check finds nothing to fix."
+  },
+  "sshAgentSetupVerifyAllSetDesc": {
+    "message": "Open a new terminal to use your vault keys.",
+    "description": "Supporting line on the success view."
+  },
+  "sshAgentSetupRemoveFailedToast": {
+    "message": "Couldn't remove all SSH setup. Select Remove setup to try again.",
+    "description": "Toast shown when removing the SSH configuration lines Bitwarden added failed. 'Remove setup' is the name of a button."
+  },
+  "sshAgentSetupChooseLead": {
+    "message": "Bitwarden will update these files so ssh and git use your vault keys.",
+    "description": "Lead sentence of the view where the user reviews the SSH setup. 'ssh' and 'git' are command names; do not translate."
+  },
+  "sshAgentSetupYourCurrentAgent": {
+    "message": "your current agent",
+    "description": "Used inside a sentence in place of the name of the SSH agent the user already uses, when the name is unknown."
+  },
+  "sshAgentSetupChoiceLabel": {
+    "message": "Which SSH agent do you want to use?",
+    "description": "Label of the radio group shown when another SSH agent is already set up. The options are Bitwarden or the agent they already use."
+  },
+  "sshAgentSetupChoiceBitwarden": {
+    "message": "Use Bitwarden",
+    "description": "Radio option: use the Bitwarden SSH agent for ssh and git."
+  },
+  "sshAgentSetupChoiceBitwardenHint": {
+    "message": "ssh and git use your vault keys instead of $AGENT$.",
+    "description": "Hint under the option to use Bitwarden. The placeholder is the name of the user's current SSH agent, or 'your current agent' when it is unknown. 'ssh' and 'git' are command names; do not translate.",
+    "placeholders": {
+      "agent": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "sshAgentSetupChoiceCurrent": {
+    "message": "Keep $AGENT$",
+    "description": "Radio option: keep the SSH agent the user already uses. The placeholder is the name of that agent, or 'your current agent' when it is unknown.",
+    "placeholders": {
+      "agent": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "sshAgentSetupChoiceCurrentHint": {
+    "message": "Bitwarden doesn't change any files.",
+    "description": "Hint under the option to keep the user's current SSH agent, when no file changes at all."
+  },
+  "sshAgentSetupChoiceCurrentHintOtherFiles": {
+    "message": "Bitwarden leaves your current setting as it is.",
+    "description": "Hint under the option to keep the user's current SSH agent, when Bitwarden still changes other files that have no other agent in them."
+  },
+  "sshAgentSetupNothingToChangeLead": {
+    "message": "Bitwarden doesn't need to change these files.",
+    "description": "Lead sentence of the review when no file will change, for example when the user keeps their current SSH agent. Replaces the lead that says Bitwarden will update the files."
+  },
+  "sshAgentSetupWhatWillChange": {
+    "message": "What will change",
+    "description": "Heading above a short list of the files that setup will change."
+  },
+  "sshAgentSetupChangeAddSshConfig": {
+    "message": "Update $PATH$ so ssh and git use your vault keys.",
+    "description": "Line in the list of changes. The path is the SSH config file such as ~/.ssh/config; do not translate it. 'ssh' and 'git' are command names; do not translate.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupChangeAddShell": {
+    "message": "Update $PATH$ so new terminals use your vault keys.",
+    "description": "Line in the list of changes. The path is a shell profile file such as ~/.zshrc; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.zshrc"
+      }
+    }
+  },
+  "sshAgentSetupChangeAlreadySetUp": {
+    "message": "No change needed in $PATH$.",
+    "description": "Line in the list of changes for a file that already has the Bitwarden setup. The path is a file path; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupChangeLeave": {
+    "message": "No change needed in $PATH$.",
+    "description": "Line in the list of changes for a file that Bitwarden will not change. The path is a file path; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupTechnicalDetails": {
+    "message": "Technical details",
+    "description": "Button that expands extra technical information about an error, such as an address or error code."
+  },
+  "sshkeyApprovalAllowTitle": {
+    "message": "Allow this SSH key",
+    "description": "Title of the dialog that asks the user to allow an SSH key request."
+  },
+  "sshkeyApprovalTitle": {
+    "message": "Confirm SSH key usage"
+  },
+  "sshkeyApprovalForwardingTitle": {
+    "message": "Agent forwarding request",
+    "description": "Callout title when the request comes from a remote device through SSH agent forwarding."
+  },
+  "sshkeyApprovalForwardingText": {
+    "message": "A remote device you're logged in to sent this request. Only allow it if you expect it.",
+    "description": "Callout text when the request comes from a remote device."
+  },
+  "sshkeyApprovalCanDo": {
+    "message": "What the app can do",
+    "description": "Title of the SSH key approval card that says what the app will do with the key. Short noun phrase, used as a heading."
+  },
+  "sshkeyApprovalForwardedBadge": {
+    "message": "Agent forwarding",
+    "description": "Badge on the app in the SSH key approval dialog when the request comes from a remote device through agent forwarding."
+  },
+  "sshkeyApprovalLocalBadge": {
+    "message": "This device",
+    "description": "Badge on the app in the SSH key approval dialog when the request comes from an app on this device."
+  },
+  "sshkeyApprovalHostFingerprint": {
+    "message": "Host fingerprint",
+    "description": "Label in the technical details of the SSH key approval dialog for the fingerprint of the server that the request is for."
+  },
+  "sshkeyApprovalSummaryLogin": {
+    "message": "$APP$ is requesting access to $KEY$ to sign in to a server.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign in to a server.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
+  },
+  "sshkeyApprovalSummaryGitSign": {
+    "message": "$APP$ is requesting access to $KEY$ to sign a git commit.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign a git commit.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
+  },
+  "sshkeyApprovalSummarySign": {
+    "message": "$APP$ is requesting access to $KEY$ to sign a message.",
+    "description": "Note under the SSH key approval dialog when an app wants to use the key to sign a message.",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "ssh"
+      },
+      "key": {
+        "content": "$2",
+        "example": "Work laptop key"
+      }
+    }
+  },
+  "sshkeyApprovalActionLogin": {
+    "message": "Sign in to a server",
+    "description": "What the app can do with the SSH key: sign in to a server."
+  },
+  "sshActionLogin": {
+    "message": "authenticate to a server"
+  },
+  "sshkeyApprovalActionSign": {
+    "message": "Sign a message",
+    "description": "What the app can do with the SSH key: sign a message."
+  },
+  "sshActionSign": {
+    "message": "sign a message"
+  },
+  "sshkeyApprovalActionGitSign": {
+    "message": "Sign a git commit",
+    "description": "What the app can do with the SSH key: sign a git commit."
+  },
+  "sshActionGitSign": {
+    "message": "sign a git commit"
+  },
   "agentAccessRememberScopeCommand": {
     "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
     "description": "Shown when the remember checkbox is checked and a command will run.",
@@ -8573,5 +8917,269 @@
   "agentAccessUnsupportedBody": {
     "message": "Install Bitwarden from bitwarden.com to connect agents.",
     "description": "One line under the Mac App Store title. Points to the Bitwarden version that supports agents."
+  },
+  "sshAgentSetupIntroDesc": {
+    "message": "Your SSH keys stay in your vault. When ssh, git, or another app needs a key, Bitwarden asks you to approve it first.",
+    "description": "Intro screen text explaining how the Bitwarden SSH agent works. 'ssh' and 'git' are command names; do not translate."
+  },
+  "sshAgentSetupVerifyOpenTerminal": {
+    "message": "Terminal windows that are already open won't use Bitwarden. Open a new one.",
+    "description": "Hint shown with a successful setup result. Terminal windows that were already open keep the old setting."
+  },
+  "sshAgentSetupChangeOverrideSshConfig": {
+    "message": "Add an IdentityAgent setting to $PATH$ and keep your current one.",
+    "description": "Line in the list of changes shown when the SSH config already points to another agent. Bitwarden adds its own setting and leaves the existing one in place. IdentityAgent is a setting name; do not translate it. The path is a file path such as ~/.ssh/config; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupChangeOverrideShell": {
+    "message": "Add SSH_AUTH_SOCK to $PATH$ for new terminals and keep your current setting.",
+    "description": "Line in the list of changes shown when the shell profile already points to another agent. Bitwarden adds its own setting and leaves the existing one in place. SSH_AUTH_SOCK is a variable name; do not translate it. The path is a file path such as ~/.zshrc; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.zshrc"
+      }
+    }
+  },
+  "sshAgentSetupDialogSetUpButton": {
+    "message": "Set up",
+    "description": "Button (verb) that starts the SSH agent setup, or applies the reviewed changes."
+  },
+  "sshAgentSetupWorking": {
+    "message": "Working on it…",
+    "description": "Shown with a spinner while Bitwarden loads, changes or checks the SSH setup."
+  },
+  "sshAgentSetupAttentionTitle": {
+    "message": "Setup needs attention",
+    "description": "Title of the single message shown when anything stops the SSH agent setup from finishing. Details follow under Technical details."
+  },
+  "sshAgentSetupAttentionLoadFailedTitle": {
+    "message": "Couldn't read your SSH setup",
+    "description": "Title of the message shown when Bitwarden could not read the SSH agent setup."
+  },
+  "sshAgentSetupAttentionStartAddressInUseTitle": {
+    "message": "Another app is using the SSH agent's address",
+    "description": "Title of the message shown when the Bitwarden SSH agent could not start because another program already uses its address."
+  },
+  "sshAgentSetupAttentionStartPermissionTitle": {
+    "message": "Bitwarden can't create the SSH agent's file",
+    "description": "Title of the message shown when the Bitwarden SSH agent could not start because of file permissions."
+  },
+  "sshAgentSetupAttentionStartBridgeTitle": {
+    "message": "Part of Bitwarden didn't start",
+    "description": "Title of the message shown when the part of the app that runs the SSH agent did not start."
+  },
+  "sshAgentSetupAttentionStartUnknownTitle": {
+    "message": "The SSH agent couldn't start",
+    "description": "Title of the message shown when the Bitwarden SSH agent failed to start for a reason Bitwarden doesn't know."
+  },
+  "sshAgentSetupAttentionShellOtherAgentTitle": {
+    "message": "Your shell profile uses another SSH agent",
+    "description": "Title of the message shown when a setting in the shell profile points new terminals to a different SSH agent."
+  },
+  "sshAgentSetupAttentionBlockedTitle": {
+    "message": "Bitwarden can't change your files",
+    "description": "Title of the message shown when Bitwarden refuses to change a file for safety reasons. The reason for each file follows."
+  },
+  "sshAgentSetupAttentionWriteFailedTitle": {
+    "message": "Bitwarden couldn't save your changes",
+    "description": "Title of the message shown when Bitwarden could not write a file."
+  },
+  "sshAgentSetupAttentionApplyFailedTitle": {
+    "message": "Setup didn't finish",
+    "description": "Title of the message shown when applying the SSH setup failed and it is not known which files changed."
+  },
+  "sshAgentSetupAttentionCheckFailedTitle": {
+    "message": "Couldn't check your setup",
+    "description": "Title of the message shown when the check that confirms the SSH setup could not run."
+  },
+  "sshAgentSetupAttentionRestartFailed": {
+    "message": "Bitwarden couldn't restart. Quit Bitwarden, then open it again.",
+    "description": "Shown after the user selects Restart Bitwarden and the app could not relaunch, for example in the Mac App Store version."
+  },
+  "sshAgentSetupFactError": {
+    "message": "Error",
+    "description": "Label in Technical details. The value that follows is a short error class such as address-in-use; it is not translated."
+  },
+  "sshAgentSetupFactAddress": {
+    "message": "Address",
+    "description": "Label in Technical details. The value that follows is the SSH agent's file path or pipe name."
+  },
+  "sshAgentSetupFactFile": {
+    "message": "File",
+    "description": "Label in Technical details. The value that follows is a file path such as ~/.zshrc."
+  },
+  "sshAgentSetupFactLine": {
+    "message": "Line",
+    "description": "Label in Technical details. The value that follows is a line number in a file."
+  },
+  "sshAgentSetupFactIdentityAgent": {
+    "message": "IdentityAgent in ~/.ssh/config",
+    "description": "Label in Technical details. IdentityAgent is a setting name and ~/.ssh/config is a file path; do not translate them. The value that follows is the agent the setting points to."
+  },
+  "sshAgentSetupStatusNeedsAttention": {
+    "message": "Needs review",
+    "description": "Badge: SSH setup on this device is incomplete, another SSH agent is in the way, or the app could not check the setup."
+  },
+  "sshAgentSetupStatusNeedsAttentionDesc": {
+    "message": "Your SSH setup has a problem. Select Switch to Bitwarden to see it.",
+    "description": "Description under the SSH client setup row when the setup needs review. 'Switch to Bitwarden' is the name of a button."
+  },
+  "sshAgentSetupChangeBlocked": {
+    "message": "Bitwarden won't change $PATH$.",
+    "description": "Line in the list of changes for a file that Bitwarden refuses to change for safety reasons. A sentence with the reason follows. The path is a file path such as ~/.zshrc; do not translate it.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.zshrc"
+      }
+    }
+  },
+  "sshAgentSetupGuidedLeadWindows": {
+    "message": "Run this in PowerShell as an administrator.",
+    "description": "Instruction at the top of the setup view on Windows, above the command the user copies and runs. PowerShell is a product name; do not translate it."
+  },
+  "sshAgentSetupGuidedLeadShell": {
+    "message": "Add the line for your shell to your shell profile.",
+    "description": "Instruction at the top of the setup view on macOS and Linux devices where the user runs the setup themselves. One line per shell follows."
+  },
+  "sshAgentSetupGuidedAboutWindows": {
+    "message": "This turns off the Windows OpenSSH agent for every app on this device so ssh and git use Bitwarden.",
+    "description": "Explains what the PowerShell command does. 'ssh' and 'git' are command names, and 'ssh-agent' is a Windows service name; do not translate them."
+  },
+  "sshAgentSetupGuidedAboutShell": {
+    "message": "This connects new terminals to the Bitwarden SSH agent.",
+    "description": "Explains what the shell profile line does and how to undo it."
+  },
+  "sshAgentSetupGuidedDoneButton": {
+    "message": "Check setup",
+    "description": "Button the user selects after running the setup command themselves. Bitwarden then checks the result."
+  },
+  "sshAgentSetupDetailLoadFailed": {
+    "message": "Select Try again. If this keeps happening, restart Bitwarden.",
+    "description": "Explanation shown when the SSH agent setup could not load. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailAgentOff": {
+    "message": "Turn on the SSH agent in Settings so ssh and git can use your vault keys, then select Try again.",
+    "description": "Explanation shown when the Bitwarden SSH agent is turned off. 'ssh' and 'git' are command names; do not translate them. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailStartAddressInUse": {
+    "message": "Quit the other app, then select Try again. If that doesn't help, select Restart Bitwarden.",
+    "description": "Explanation shown when the Bitwarden SSH agent could not start because another program uses its address. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailStartAddressInUseMas": {
+    "message": "Quit the other app, then select Try again. If that doesn't help, quit Bitwarden and open it again.",
+    "description": "Explanation shown in the Mac App Store app when the Bitwarden SSH agent could not start because another program uses its address. The app has no restart button there. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailStartPermission": {
+    "message": "Check the permissions of the folder that holds the agent's address, then select Try again.",
+    "description": "Explanation shown when the Bitwarden SSH agent could not start because of file permissions. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailStartBridge": {
+    "message": "Select Restart Bitwarden to start it again.",
+    "description": "Explanation shown when the part of the app that runs the SSH agent did not start. A Restart Bitwarden button may follow."
+  },
+  "sshAgentSetupDetailStartBridgeMas": {
+    "message": "Quit Bitwarden, then open it again to start it.",
+    "description": "Explanation shown in the Mac App Store app when the part of the app that runs the SSH agent did not start. The app has no restart button there."
+  },
+  "sshAgentSetupDetailStartUnknown": {
+    "message": "Select Try again. If this keeps happening, turn the SSH agent off and on in Settings.",
+    "description": "Explanation shown when the Bitwarden SSH agent failed to start for a reason Bitwarden doesn't know. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailNotResponding": {
+    "message": "ssh and git can't reach your vault keys. In Settings, turn the SSH agent off and on, then select Try again.",
+    "description": "Technical detail line shown when the Bitwarden SSH agent doesn't answer the setup check. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailSshOtherAgent": {
+    "message": "The IdentityAgent line in your SSH config points to a different agent. To use Bitwarden instead, select Try again and choose Bitwarden.",
+    "description": "Technical detail line shown when the SSH config points ssh and git to a different SSH agent. 'ssh' and 'git' are command names; do not translate them. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailShellOtherAgent": {
+    "message": "A line in your shell profile points to a different agent. Remove or change that line, open a new terminal window, then select Try again.",
+    "description": "Technical detail line shown when a setting in the shell profile points new terminals to a different SSH agent. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailNotConnected": {
+    "message": "Your SSH config doesn't use Bitwarden yet, so ssh and git commit signing can't use your vault keys. Select Try again to review the setup.",
+    "description": "Technical detail line shown when new terminals or ssh are not set up to use the Bitwarden SSH agent. 'ssh-add' is a command name; do not translate it. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailShellNotConnected": {
+    "message": "Your shell profile doesn't use Bitwarden yet, so new terminals can't use your vault keys. Select Try again to review the setup.",
+    "description": "Explanation shown when the check finds that new terminal windows are not set up to use the Bitwarden SSH agent. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailCheckFailed": {
+    "message": "Select Try again to run the check again.",
+    "description": "Explanation shown when the check that confirms the SSH setup could not run. 'Try again' is the name of a button."
+  },
+  "sshAgentSetupDetailFileChanged": {
+    "message": "$PATH$ changed after setup started, so Bitwarden didn't save it. Select Try again to review the new changes.",
+    "description": "Technical detail line shown when a file changed after setup started. The path is a file path such as ~/.ssh/config; do not translate it. 'Try again' is the name of a button.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupDetailWriteFailed": {
+    "message": "Bitwarden couldn't save $PATH$. Make sure the file isn't locked and your disk has space, then select Try again.",
+    "description": "Explanation shown when Bitwarden could not write a file for a reason it doesn't know. The path is a file path such as ~/.ssh/config; do not translate it. 'Try again' is the name of a button.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupDetailWriteReadOnly": {
+    "message": "$PATH$ is read-only. Make it writable, then select Try again.",
+    "description": "Explanation shown when Bitwarden could not write a file because it is read-only. The path is a file path such as ~/.ssh/config; do not translate it. 'Try again' is the name of a button.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupDetailWriteNoSpace": {
+    "message": "Your disk is full, so Bitwarden couldn't save $PATH$. Free up some space, then select Try again.",
+    "description": "Explanation shown when Bitwarden could not write a file because the disk is full. The path is a file path such as ~/.ssh/config; do not translate it. 'Try again' is the name of a button.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupDetailWritePermission": {
+    "message": "Your account doesn't have permission to change $PATH$. Check who owns the file, then select Try again.",
+    "description": "Explanation shown when Bitwarden could not write a file because of its permissions. The path is a file path such as ~/.ssh/config; do not translate it. 'Try again' is the name of a button.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "~/.ssh/config"
+      }
+    }
+  },
+  "sshAgentSetupDetailApplyFailed": {
+    "message": "Some files may not have changed. Select Try again to review them.",
+    "description": "Explanation shown when applying the SSH setup failed for an unknown reason. 'Try again' is the name of a button."
+  },
+  "role": {
+    "message": "Role",
+    "description": "Column heading for the user's role in an organization."
+  },
+  "status": {
+    "message": "Status",
+    "description": "Column heading for the status of an item, such as a sponsorship."
+  },
+  "code": {
+    "message": "Code",
+    "description": "Label for the input where the user enters the verification code received by email."
   }
 }
