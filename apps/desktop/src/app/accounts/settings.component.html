@@ -437,8 +437,8 @@
                         *ngTemplateOutlet="switchState; context: { on: form.value.runInBackground }"
                       />
                     </span>
-                    <bit-label>{{ runInBackgroundText }}</bit-label>
-                    <bit-hint>{{ runInBackgroundDescText }}</bit-hint>
+                    <bit-label>{{ "runInBackground" | i18n }}</bit-label>
+                    <bit-hint>{{ runInBackgroundDescKey | i18n }}</bit-hint>
                   </bit-form-control>
                 </div>
                 @if (showOpenAtLoginOption) {

@@ -10,10 +10,10 @@ import {
   linkedSignal,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { Router, RouterModule } from "@angular/router";
-import { BehaviorSubject, EMPTY, firstValueFrom, from, fromEvent, of } from "rxjs";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { Router } from "@angular/router";
+import { BehaviorSubject, EMPTY, combineLatest, firstValueFrom, from, fromEvent, of } from "rxjs";
 import { catchError, concatMap, filter, map, switchMap, timeout } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
@@ -57,6 +57,7 @@ import {
   CalloutModule,
   DialogModule,
   DialogService,
+  focusAfterRender,
   FormFieldModule,
   IconButtonModule,
   IconModule,
@@ -122,7 +123,6 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     CalloutModule,
     DialogModule,
     FormFieldModule,
-    FormsModule,
     ReactiveFormsModule,
     IconButtonModule,
     IconModule,
@@ -131,7 +131,6 @@ type SettingsPage = "security" | "vault" | "general" | "integrations" | "advance
     NgTemplateOutlet,
     PageComponent,
     DesktopHeaderComponent,
-    RouterModule,
     SegmentedCardComponent,
     SelectModule,
     SettingsSearchComponent,
@@ -205,7 +204,7 @@ export class SettingsComponent implements OnInit {
     // Hidden pages cannot take focus, so wait for the page to render first.
     afterNextRender(
       () => {
-        if (!revealSettingsRow(entry.rowId, { focusVisible: viaKeyboard })) {
+        if (!revealSettingsRow(entry.rowId, viaKeyboard)) {
           document.getElementById(`settings-heading-${entry.page}`)?.focus();
         }
       },
@@ -214,18 +213,10 @@ export class SettingsComponent implements OnInit {
   }
 
   private readonly injector = inject(Injector);
-  // Cancels a pending search-result highlight timer when the settings view closes.
-  private readonly clearRowHighlightOnDestroy =
-    inject(DestroyRef).onDestroy(clearSettingsRowHighlight);
 
   protected selectPage(id: SettingsPage) {
     this.page.set(id);
-    afterNextRender(
-      () => {
-        document.getElementById(`settings-heading-${id}`)?.focus();
-      },
-      { injector: this.injector },
-    );
+    focusAfterRender(this.injector, () => document.getElementById(`settings-heading-${id}`));
   }
 
   private readonly accountService = inject(AccountService);
@@ -269,8 +260,7 @@ export class SettingsComponent implements OnInit {
   protected readonly isMac: boolean;
   protected readonly showOpenAtLoginOption: boolean;
   protected readonly showDuckDuckGoIntegrationOption: boolean;
-  protected readonly runInBackgroundText: string;
-  protected readonly runInBackgroundDescText: string;
+  protected readonly runInBackgroundDescKey: string;
 
   protected readonly supportsBiometric = signal(false);
   protected readonly showEnableAutotype = signal(false);
@@ -282,7 +272,6 @@ export class SettingsComponent implements OnInit {
   private readonly activeAccount = toSignal(this.accountService.activeAccount$, {
     requireSync: true,
   });
-  protected readonly currentUserEmail = computed(() => this.activeAccount()?.email);
   protected readonly currentUserId = computed(() => {
     const account = this.activeAccount();
     if (account == null) {
@@ -307,7 +296,7 @@ export class SettingsComponent implements OnInit {
   private readonly syncService = inject(SyncService);
   protected readonly syncing = signal(false);
   private readonly lastSync = toSignal(
-    toObservable(this.activeAccount).pipe(
+    this.accountService.activeAccount$.pipe(
       switchMap((account) => (account == null ? of(null) : this.syncService.lastSync$(account.id))),
     ),
     { initialValue: null },
@@ -381,22 +370,22 @@ export class SettingsComponent implements OnInit {
     this.isLinux = this.platformUtilsService.getDevice() === DeviceType.LinuxDesktop;
     this.isWindows = this.platformUtilsService.getDevice() === DeviceType.WindowsDesktop;
 
-    this.runInBackgroundText = this.i18nService.t("runInBackground");
-    this.runInBackgroundDescText = this.i18nService.t(
-      this.isMac ? "runInBackgroundDescMacVfo1" : "runInBackgroundDescVfo1",
-    );
+    this.runInBackgroundDescKey = this.isMac
+      ? "runInBackgroundDescMacVfo1"
+      : "runInBackgroundDescVfo1";
 
     this.showOpenAtLoginOption = this.showAutostartSetting();
 
     // DuckDuckGo browser is only for macos initially
     this.showDuckDuckGoIntegrationOption = this.isMac;
 
+    // Cancels a pending search-result highlight timer when the settings view closes.
+    this.destroyRef.onDestroy(clearSettingsRowHighlight);
+
     this.searchEntries = withSettingsSearchOverrides(SETTINGS_SEARCH_ENTRIES, {
       unlockWithBiometrics:
         this.isMac || this.isWindows || this.isLinux ? { labelKey: this.biometricText } : {},
-      runInBackground: {
-        descriptionKey: this.isMac ? "runInBackgroundDescMacVfo1" : "runInBackgroundDescVfo1",
-      },
+      runInBackground: { descriptionKey: this.runInBackgroundDescKey },
     });
 
     const localeOptions: (Option<string> & { label: string })[] = [];
@@ -452,54 +441,58 @@ export class SettingsComponent implements OnInit {
         });
     }
 
-    this.userHasMasterPassword.set(await this.userVerificationService.hasMasterPassword());
+    const userId = this.currentUserId();
+    const [
+      hasMasterPassword,
+      pinSet,
+      biometric,
+      hasPersistentKey,
+      { preventScreenshots, autotypeShortcut, autotypeGaShortcut, locale, ...storedValues },
+    ] = await Promise.all([
+      this.userVerificationService.hasMasterPassword(),
+      this.pinService.isPinSet(userId),
+      this.vaultTimeoutSettingsService.isBiometricLockSet(userId),
+      this.biometricsService.hasPersistentKey(userId),
+      firstValueFrom(
+        combineLatest({
+          autoPromptBiometrics: this.biometricStateService.promptAutomatically$(userId),
+          clearClipboard: this.autofillSettingsService.clearClipboardDelay$,
+          minimizeOnCopyToClipboard: this.desktopSettingsService.minimizeOnCopy$,
+          enableFavicons: this.domainSettingsService.showFavicons$,
+          showQuickCopyActions: this.vaultCopyButtonsService.showQuickCopyActions$,
+          runInBackground: this.desktopSettingsService.runInBackground$,
+          openAtLogin: this.desktopSettingsService.openAtLogin$,
+          enableDuckDuckGoBrowserIntegration:
+            this.desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$,
+          enableHardwareAcceleration: this.desktopSettingsService.hardwareAcceleration$,
+          enableSshAgent: this.desktopSettingsService.sshAgentEnabled$,
+          sshAgentPromptBehavior: this.desktopSettingsService.sshAgentPromptBehavior$,
+          preventScreenshots: this.desktopSettingsService.preventScreenshots$,
+          enableAutotype: this.desktopAutotypeMvpService.autotypeEnabledUserSetting$,
+          autotypeShortcut: this.desktopAutotypeMvpService.autotypeKeyboardShortcut$,
+          enableAutotypeGa: this.desktopAutotypeService.autotypeEnabledUserSetting$,
+          autotypeGaShortcut: this.desktopAutotypeService.autotypeKeyboardShortcut$,
+          theme: this.themeStateService.selectedTheme$,
+          locale: this.i18nService.userSetLocale$,
+        }),
+      ),
+    ]);
+    this.userHasMasterPassword.set(hasMasterPassword);
+    this.userHasPinSet.set(pinSet);
 
-    this.userHasPinSet.set(await this.pinService.isPinSet(this.currentUserId()));
-
-    const initialValues = {
-      pin: this.userHasPinSet(),
-      biometric: await this.vaultTimeoutSettingsService.isBiometricLockSet(this.currentUserId()),
-      requireMasterPasswordOnAppRestart: !(await this.biometricsService.hasPersistentKey(
-        this.currentUserId(),
-      )),
-      autoPromptBiometrics: await firstValueFrom(
-        this.biometricStateService.promptAutomatically$(this.currentUserId()),
-      ),
-      clearClipboard: await firstValueFrom(this.autofillSettingsService.clearClipboardDelay$),
-      minimizeOnCopyToClipboard: await firstValueFrom(this.desktopSettingsService.minimizeOnCopy$),
-      enableFavicons: await firstValueFrom(this.domainSettingsService.showFavicons$),
-      showQuickCopyActions: await firstValueFrom(
-        this.vaultCopyButtonsService.showQuickCopyActions$,
-      ),
-      runInBackground: await firstValueFrom(this.desktopSettingsService.runInBackground$),
-      openAtLogin: await firstValueFrom(this.desktopSettingsService.openAtLogin$),
-      enableDuckDuckGoBrowserIntegration: await firstValueFrom(
-        this.desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$,
-      ),
-      enableHardwareAcceleration: await firstValueFrom(
-        this.desktopSettingsService.hardwareAcceleration$,
-      ),
-      enableSshAgent: await firstValueFrom(this.desktopSettingsService.sshAgentEnabled$),
-      sshAgentPromptBehavior: await firstValueFrom(
-        this.desktopSettingsService.sshAgentPromptBehavior$,
-      ),
-      allowScreenshots: !(await firstValueFrom(this.desktopSettingsService.preventScreenshots$)),
-      enableAutotype: await firstValueFrom(
-        this.desktopAutotypeMvpService.autotypeEnabledUserSetting$,
-      ),
-      autotypeShortcut: this.getFormattedAutotypeShortcutText(
-        (await firstValueFrom(this.desktopAutotypeMvpService.autotypeKeyboardShortcut$)) ?? [],
-      ),
-      enableAutotypeGa: await firstValueFrom(
-        this.desktopAutotypeService.autotypeEnabledUserSetting$,
-      ),
-      autotypeGaShortcut: this.getFormattedAutotypeShortcutText(
-        (await firstValueFrom(this.desktopAutotypeService.autotypeKeyboardShortcut$)) ?? [],
-      ),
-      theme: await firstValueFrom(this.themeStateService.selectedTheme$),
-      locale: (await firstValueFrom(this.i18nService.userSetLocale$)) ?? null,
-    };
-    this.form.setValue(initialValues, { emitEvent: false });
+    this.form.setValue(
+      {
+        ...storedValues,
+        pin: pinSet,
+        biometric,
+        requireMasterPasswordOnAppRestart: !hasPersistentKey,
+        allowScreenshots: !preventScreenshots,
+        autotypeShortcut: this.getFormattedAutotypeShortcutText(autotypeShortcut ?? []),
+        autotypeGaShortcut: this.getFormattedAutotypeShortcutText(autotypeGaShortcut ?? []),
+        locale: locale ?? null,
+      },
+      { emitEvent: false },
+    );
 
     if (this.isWindows) {
       this.billingAccountProfileStateService
@@ -612,7 +605,7 @@ export class SettingsComponent implements OnInit {
       this.userHasPinSet.set(pinSet ?? false);
       this.form.controls.pin.setValue(this.userHasPinSet(), { emitEvent: false });
     } else {
-      const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      const userId = this.currentUserId();
 
       // On Windows and Linux if a user turned off PIN without having a MP and has biometrics + require MP/PIN on restart enabled.
       if (
@@ -636,7 +629,7 @@ export class SettingsComponent implements OnInit {
       this.logService.error("Error updating unlock with biometrics: ", error);
       this.form.controls.biometric.setValue(false, { emitEvent: false });
       // Keep the stored state in line with the form, e.g. when storing the key failed.
-      const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      const userId = this.currentUserId();
       await this.biometricStateService.setBiometricUnlockEnabled(false, userId);
       this.validationService.showError(error);
     } finally {
@@ -650,7 +643,7 @@ export class SettingsComponent implements OnInit {
     // The bug should resolve itself once the angular issue is resolved.
     // See: https://github.com/angular/angular/issues/13063
 
-    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    const activeUserId = this.currentUserId();
     if (!enabled || !this.supportsBiometric()) {
       this.form.controls.biometric.setValue(false, { emitEvent: false });
       await this.biometricStateService.setBiometricUnlockEnabled(false, activeUserId);
@@ -764,7 +757,7 @@ export class SettingsComponent implements OnInit {
   }
 
   protected async updateAutoPromptBiometrics() {
-    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    const activeUserId = this.currentUserId();
     if (this.form.controls.autoPromptBiometrics.value) {
       await this.biometricStateService.setPromptAutomatically(true, activeUserId);
     } else {

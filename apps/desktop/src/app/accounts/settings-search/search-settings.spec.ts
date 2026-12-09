@@ -158,14 +158,12 @@ describe("searchSettings", () => {
     expect(isVisible).toHaveBeenCalledWith("theme");
   });
 
-  it("returns the page and translated label and description", () => {
+  it("returns the entry, rank and translated label", () => {
     const [result] = searchSettings(ENTRIES, "screenshots", translate, allVisible);
     expect(result).toEqual({
       entry: ENTRIES[3],
-      page: "advanced",
       rank: SettingsSearchRank.LabelContains,
       label: "Allow screenshots",
-      description: "Let other apps capture this window.",
     });
   });
 
@@ -183,6 +181,6 @@ describe("searchSettings", () => {
       allVisible,
     );
     expect(ids(results)).toEqual(["enableSshAgent", "sshAgentPromptBehavior"]);
-    expect(results.every((r) => r.page === "integrations")).toBe(true);
+    expect(results.every((r) => r.entry.page === "integrations")).toBe(true);
   });
 });

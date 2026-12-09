@@ -28,16 +28,7 @@ const FADE_CLASSES = [
 /** `focusVisible` is in the HTML spec and Chromium's FocusOptions but not yet in TypeScript's DOM lib. */
 type RevealFocusOptions = FocusOptions & { focusVisible?: boolean };
 
-export interface RevealSettingsRowOptions {
-  /**
-   * Whether the focused control should show its focus ring. Pass `true` when the reveal was
-   * keyboard initiated so keyboard users keep the standard indicator; pointer-initiated reveals
-   * rely on the row highlight instead. Engines without `focusVisible` support ignore it.
-   */
-  focusVisible?: boolean;
-}
-
-let activeHighlight: { row: HTMLElement; timers: ReturnType<typeof setTimeout>[] } | undefined;
+let activeHighlight: { row: HTMLElement; timer: ReturnType<typeof setTimeout> } | undefined;
 
 /**
  * Removes the current row highlight, if any, and cancels its timers. Call it when the settings
@@ -47,7 +38,7 @@ export function clearSettingsRowHighlight(): void {
   if (!activeHighlight) {
     return;
   }
-  activeHighlight.timers.forEach((timer) => clearTimeout(timer));
+  clearTimeout(activeHighlight.timer);
   activeHighlight.row.classList.remove(...HIGHLIGHT_CLASSES, ...FADE_CLASSES);
   activeHighlight = undefined;
 }
@@ -56,24 +47,19 @@ function highlightRow(row: HTMLElement): void {
   clearSettingsRowHighlight();
   row.classList.add(...FADE_CLASSES, ...HIGHLIGHT_CLASSES);
 
-  const highlight: { row: HTMLElement; timers: ReturnType<typeof setTimeout>[] } = {
+  const highlight = {
     row,
-    timers: [],
-  };
-  highlight.timers.push(
-    setTimeout(() => {
+    timer: setTimeout(() => {
       // Removing only the background lets the transition fade it out.
       row.classList.remove("tw-bg-bg-brand-softer");
-      highlight.timers.push(
-        setTimeout(() => {
-          row.classList.remove(...HIGHLIGHT_CLASSES, ...FADE_CLASSES);
-          if (activeHighlight === highlight) {
-            activeHighlight = undefined;
-          }
-        }, SETTINGS_ROW_HIGHLIGHT_FADE_MS),
-      );
+      highlight.timer = setTimeout(() => {
+        row.classList.remove(...HIGHLIGHT_CLASSES, ...FADE_CLASSES);
+        if (activeHighlight === highlight) {
+          activeHighlight = undefined;
+        }
+      }, SETTINGS_ROW_HIGHLIGHT_FADE_MS);
     }, SETTINGS_ROW_HIGHLIGHT_MS),
-  );
+  };
   activeHighlight = highlight;
 }
 
@@ -83,15 +69,13 @@ function highlightRow(row: HTMLElement): void {
  * after the row's page is no longer `[hidden]` (e.g. from `afterNextRender`), since hidden
  * elements cannot take focus.
  *
+ * Pass `focusVisible: true` for keyboard reveals, so the control keeps its focus ring.
+ *
  * @returns `false` when no element with `rowId` exists, so the caller can fall back to focusing
  * the page heading.
  */
-export function revealSettingsRow(
-  rowId: string,
-  options: RevealSettingsRowOptions = {},
-  root: Document = document,
-): boolean {
-  const row = root.getElementById(rowId);
+export function revealSettingsRow(rowId: string, focusVisible = false): boolean {
+  const row = document.getElementById(rowId);
   if (!row) {
     return false;
   }
@@ -99,13 +83,10 @@ export function revealSettingsRow(
   row.scrollIntoView?.({ block: "center" });
   highlightRow(row);
 
-  const focusOptions: RevealFocusOptions = {
-    preventScroll: true,
-    focusVisible: options.focusVisible ?? false,
-  };
   const control = row.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
   if (control) {
-    control.focus(focusOptions);
+    const controlFocusOptions: RevealFocusOptions = { preventScroll: true, focusVisible };
+    control.focus(controlFocusOptions);
     return true;
   }
 
@@ -114,7 +95,7 @@ export function revealSettingsRow(
     row.setAttribute("tabindex", "-1");
   }
   row.classList.add("tw-outline-none");
-  const rowFocusOptions: RevealFocusOptions = { ...focusOptions, focusVisible: false };
+  const rowFocusOptions: RevealFocusOptions = { preventScroll: true, focusVisible: false };
   row.focus(rowFocusOptions);
   return true;
 }

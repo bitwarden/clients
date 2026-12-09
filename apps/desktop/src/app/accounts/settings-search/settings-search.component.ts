@@ -77,12 +77,11 @@ export class SettingsSearchComponent {
   private readonly hasQuery = computed(() => normalizeSettingsSearchText(this.query()).length > 0);
 
   protected readonly results = computed(() => {
-    const isVisible = this.isVisible();
     return searchSettings(
       this.entries(),
       this.query(),
       (key) => this.i18nService.t(key),
-      (id) => isVisible(id),
+      this.isVisible(),
     );
   });
 
