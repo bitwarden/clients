@@ -1,4 +1,4 @@
-project_id_env: CROWDIN_PROJECT_ID
+ project_id_env: CROWDIN_PROJECT_ID
 api_token_env: CROWDIN_API_TOKEN
 preserve_hierarchy: true
 files:
@@ -10,7 +10,7 @@ files:
       two_letters_code:
         pt-PT: pt_PT
         pt-BR: pt_BR
-        zh-CN: zh_CN
+        zh-CN: z h_CN
         zh-TW: zh_TW
         en-GB: en_GB
         en-IN: en_IN
