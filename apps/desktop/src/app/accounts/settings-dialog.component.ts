@@ -858,8 +858,15 @@ export class SettingsDialogComponent implements OnInit {
     await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
-  protected async openAutotypeUpgradeNudge(checkbox: AbstractControl) {
-    if (!this.featureBasedUpgradePaths() || checkbox.enabled) {
+  /** A free user's Autotype row with the rollout flag on: it carries the upgrade copy and opens the nudge. */
+  protected isAutotypeLocked(checkbox: AbstractControl): boolean {
+    return this.featureBasedUpgradePaths() && checkbox.disabled;
+  }
+
+  protected async openAutotypeUpgradeNudge(checkbox: AbstractControl, event: MouseEvent) {
+    // A click on the empty space beside the row's content lands on the row itself.
+    const besideContent = event.target === event.currentTarget;
+    if (!this.isAutotypeLocked(checkbox) || besideContent) {
       return;
     }
     await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(AUTOTYPE_NUDGE_OPTIONS);

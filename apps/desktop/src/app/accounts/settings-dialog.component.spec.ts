@@ -1403,6 +1403,7 @@ describe("SettingsDialogComponent", () => {
         mvpEnabled: true,
         gaEnabled: false,
         controlName: "enableAutotype",
+        labelKey: "enableAutotypeShortcutPreview",
         autotypeService: desktopAutotypeMvpService,
       } as const;
       const gaRow = {
@@ -1410,6 +1411,7 @@ describe("SettingsDialogComponent", () => {
         mvpEnabled: false,
         gaEnabled: true,
         controlName: "enableAutotypeGa",
+        labelKey: "enableAutotypeGaShortcut",
         autotypeService: desktopAutotypeService,
       } as const;
 
@@ -1454,6 +1456,10 @@ describe("SettingsDialogComponent", () => {
           .nativeElement.closest("bit-form-control");
       }
 
+      function autotypeRowContent(controlName: string): HTMLElement {
+        return autotypeRow(controlName).querySelector("label");
+      }
+
       async function click(element: Element) {
         element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         await new Promise(process.nextTick);
@@ -1462,7 +1468,7 @@ describe("SettingsDialogComponent", () => {
 
       describe.each([mvpRow, gaRow])(
         "$row row",
-        ({ mvpEnabled, gaEnabled, controlName, autotypeService }) => {
+        ({ mvpEnabled, gaEnabled, controlName, labelKey, autotypeService }) => {
           describe("for a free user with the rollout flag on", () => {
             beforeEach(async () => {
               await renderAutotypeRow({
@@ -1493,13 +1499,29 @@ describe("SettingsDialogComponent", () => {
               });
             });
 
-            it("opens the Autotype nudge when the row is clicked and leaves the checkbox disabled", async () => {
-              await click(autotypeRow(controlName));
+            it("opens the Autotype nudge when the row's content is clicked and leaves the checkbox disabled", async () => {
+              await click(autotypeRowContent(controlName));
 
               expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(
                 1,
               );
               expect((component as any).form.controls[controlName].disabled).toBe(true);
+            });
+
+            it("does not open the Autotype nudge when the empty space beside the row's content is clicked", async () => {
+              await click(autotypeRow(controlName));
+
+              expect(
+                premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge,
+              ).not.toHaveBeenCalled();
+            });
+
+            it("labels the row Enable app autofill and shows no shortcut", () => {
+              const row = autotypeRow(controlName);
+
+              expect(row.querySelector("bit-label").textContent).toContain("enableAppAutofill");
+              expect(row.querySelector("bit-label").textContent).not.toContain(labelKey);
+              expect(row.querySelector("code")).toBeNull();
             });
 
             it("lets a click on the disabled checkbox fall through to the row", () => {
@@ -1521,6 +1543,7 @@ describe("SettingsDialogComponent", () => {
             await click(row.querySelector("code"));
 
             expect(row.querySelector("app-premium-badge *")).toBeNull();
+            expect(row.querySelector("bit-label").textContent).toContain(labelKey);
             expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
             expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledTimes(1);
             expect(autotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
@@ -1536,12 +1559,20 @@ describe("SettingsDialogComponent", () => {
         async ({ rolloutFlag$ }) => {
           await renderAutotypeRow({ ...gaRow, rolloutFlag$, hasPremium$: of(false) });
 
-          await click(autotypeRow(gaRow.controlName));
+          await click(autotypeRowContent(gaRow.controlName));
 
           expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
           expect(dialogService.open).not.toHaveBeenCalled();
         },
       );
+
+      it("keeps today's label and shortcut while the rollout flag is off", async () => {
+        await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(false), hasPremium$: of(false) });
+        const row = autotypeRow(gaRow.controlName);
+
+        expect(row.querySelector("bit-label").textContent).toContain(gaRow.labelKey);
+        expect(row.querySelector("code")).not.toBeNull();
+      });
 
       it("keeps the Upgrade badge opening the existing Premium dialog while the rollout flag is off", async () => {
         await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(false), hasPremium$: of(false) });
@@ -1571,7 +1602,8 @@ describe("SettingsDialogComponent", () => {
         expect(controls.enableAutotypeGa.enabled).toBe(true);
       });
 
-      it("ships the nudge copy from the design", () => {
+      it("ships the row and nudge copy from the design", () => {
+        expect(enMessages.enableAppAutofill.message).toBe("Enable app autofill");
         expect(enMessages.autotypeUpgradeTitle.message).toBe("Log in to desktop apps instantly");
         expect(enMessages.autotypeUpgradeDescription.message).toBe(
           "With Premium, you can log in to desktop apps using autofill.",

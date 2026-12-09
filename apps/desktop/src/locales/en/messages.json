@@ -6853,6 +6853,9 @@
   "editShortcut": {
     "message": "Edit shortcut"
   },
+  "enableAppAutofill": {
+    "message": "Enable app autofill"
+  },
   "autotypeUpgradeTitle": {
     "message": "Log in to desktop apps instantly"
   },
