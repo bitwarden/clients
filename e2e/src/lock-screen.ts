@@ -1,10 +1,10 @@
 import { expect, Locator, Page } from "@playwright/test";
 
 // Host of the shared lock screen (libs/key-management-ui), whatever the unlock method.
-const LOCK_SCREEN = "lock-screen";
-const MASTER_PASSWORD_INPUT = "lock-master-password-input";
-const MASTER_PASSWORD_UNLOCK_BUTTON = "lock-master-password-unlock-button";
-const PIN_INPUT = "lock-pin-input";
+export const LOCK_SCREEN = "lock-screen";
+export const MASTER_PASSWORD_INPUT = "lock-master-password-input";
+export const MASTER_PASSWORD_UNLOCK_BUTTON = "lock-master-password-unlock-button";
+export const PIN_INPUT = "lock-pin-input";
 const BIOMETRIC_UNLOCK_BUTTON = "lock-biometric-unlock-button";
 const BIOMETRIC_SWAP_BUTTON = "lock-biometric-swap-button";
 const UNLOCK_TIMEOUT_MS = 60_000;

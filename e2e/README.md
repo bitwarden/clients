@@ -111,6 +111,31 @@ Add a scene or query by subclassing `SceneTemplate` in `src/seeder/scenes/` or
 `QueryTemplate` in `src/seeder/queries/`, named after the server's class and typed after its
 `Request` and result.
 
+## Performance
+
+`tests/perf` times extension Open and Unlock (master password and PIN) to Vault Render Complete:
+a vault row on screen and the search field focused. It measures the real toolbar popup, which
+Playwright cannot attach to: an empty extension page opens it with `chrome.action.openPopup()`
+and reads it through `chrome.extension.getViews()`. Open time starts at the open request, so it
+includes Chrome creating the popup window. Keep the browser window in front: Chrome only opens
+the popup in a focused window. It runs apart from the browser suite, once per account:
+
+```
+E2E_ACCOUNT=perf-5k npm run test:e2e:perf
+```
+
+Seed each account with a server preset, then add it to `.debug/credentials.txt` under the
+section `E2E_ACCOUNT` names:
+
+```
+bits unstable dev seed individual.perf-5k
+```
+
+`E2E_PERF_RUNS` sets the runs per scenario (12 by default). `E2E_PERF_CPU_THROTTLE=4` slows the
+popup's CPU 4×, by throttling the main thread it shares with that extension page; Chromium cannot
+throttle the service worker, so it runs at full speed. Results land in
+`.debug/e2e/perf/<account>-<scenario>-<date>.json`, with every run's raw timings.
+
 ## SSH agent
 
 `tests/desktop/ssh-agent.e2e.ts` drives the desktop SSH agent with OpenSSH's own `ssh`,

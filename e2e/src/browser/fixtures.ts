@@ -66,7 +66,7 @@ function grantedBuild(): string {
 
 async function launch(
   baseURL: string | undefined,
-  recordVideoDir: string,
+  recordVideoDir: string | undefined,
   nativeMessaging: NativeMessaging,
 ): Promise<BrowserContext> {
   rmSync(CHROME_PROFILE_DIR, { recursive: true, force: true });
@@ -80,7 +80,7 @@ async function launch(
     ignoreHTTPSErrors: IS_DEV_SERVER,
     // Lets suites that also drive the web vault use relative URLs in this context.
     baseURL,
-    recordVideo: { dir: recordVideoDir },
+    recordVideo: recordVideoDir == null ? undefined : { dir: recordVideoDir },
     env: { ...process.env, BITWARDEN_IPC_SOCKET_DIR: IPC_SOCKET_DIR },
     args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
   });
@@ -243,9 +243,11 @@ export const test = base.extend<{
   popup: Page;
 }>({
   nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, nativeMessaging }, use, testInfo) => {
+  context: async ({ baseURL, nativeMessaging, video }, use, testInfo) => {
+    const videoMode = typeof video === "string" ? video : video.mode;
+    const recordVideoDir = videoMode === "off" ? undefined : videoDir(testInfo);
     // Playwright traces this context itself: it comes from its instrumented `chromium`.
-    const context = await launch(baseURL, videoDir(testInfo), nativeMessaging);
+    const context = await launch(baseURL, recordVideoDir, nativeMessaging);
     await enableDeveloperMode(context);
 
     await use(context);
