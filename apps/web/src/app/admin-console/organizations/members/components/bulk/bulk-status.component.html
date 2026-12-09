@@ -36,7 +36,7 @@
       </bit-column>
       <bit-column>
         <bit-header-cell>{{ (allFailed() ? "reason" : "status") | i18n }}</bit-header-cell>
-        <bit-cell *bitCellDef="table.columns.status; let row">
+        <bit-cell *bitCellDef="table.columns.status; let row" [truncate]="false">
           @if (row.error) {
             <bit-icon slot="start" name="bwi-error" class="tw-text-fg-danger"></bit-icon>
           }
