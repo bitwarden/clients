@@ -9,6 +9,8 @@ export const DEBUG_DIR = resolve(REPO_ROOT, ".debug");
 
 export const E2E_STATE_DIR = resolve(DEBUG_DIR, "e2e");
 export const CHROME_PROFILE_DIR = resolve(E2E_STATE_DIR, "chrome-profile");
+export const FIREFOX_PROFILE_DIR = resolve(E2E_STATE_DIR, "firefox-profile");
+export const PATCHED_FIREFOX_DIR = resolve(E2E_STATE_DIR, "playwright-firefox-patched");
 /**
  * The control socket the fake native messaging host connects back to; see src/shared/fake-host.ts.
  *
