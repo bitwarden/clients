@@ -295,7 +295,7 @@ export class SshAgentSetupService implements SshAgentSetupApi {
     if (configured === steps.length) {
       return SshAgentSetupOverallStatus.Configured;
     }
-    if (configured > 0 || steps.includes(SshAgentSetupStepStatus.Conflict)) {
+    if (configured > 0) {
       return SshAgentSetupOverallStatus.NeedsAttention;
     }
     return SshAgentSetupOverallStatus.NotConfigured;

@@ -1284,7 +1284,7 @@ describe("SshAgentSetupService", () => {
       });
     });
 
-    it("computes not-configured, needs-attention (partial or conflict), and configured", async () => {
+    it("computes not-configured, needs-attention (partly set up), and configured", async () => {
       const service = new SshAgentSetupService(makeDeps());
       expect(await service.getStatus()).toBe(SshAgentSetupOverallStatus.NotConfigured);
 
@@ -1300,7 +1300,20 @@ describe("SshAgentSetupService", () => {
       );
       await fs.mkdir(path.join(root, "run/.ssh"), { mode: 0o700 });
       await fs.writeFile(path.join(root, "run/.ssh/config"), "IdentityAgent /x\n", { mode: 0o600 });
-      expect(await conflicted.getStatus()).toBe(SshAgentSetupOverallStatus.NeedsAttention);
+      expect(await conflicted.getStatus()).toBe(SshAgentSetupOverallStatus.NotConfigured);
+    });
+
+    it("keeps needs-attention for a conflict once part of the setup is in place", async () => {
+      const service = new SshAgentSetupService(
+        makeDeps({ home: path.join(root, "run"), env: { SSH_AUTH_SOCK: "/x" }, loginShell: "zsh" }),
+      );
+      await fs.mkdir(path.join(root, "run/.ssh"), { mode: 0o700 });
+      await fs.writeFile(path.join(root, "run/.ssh/config"), "IdentityAgent /x\n", { mode: 0o600 });
+
+      const plan = await service.getPlan();
+      await service.apply(plan.planId, ["shell-zsh"]);
+
+      expect(await service.getStatus()).toBe(SshAgentSetupOverallStatus.NeedsAttention);
     });
 
     it("reports agent state, start error class and socket address", async () => {

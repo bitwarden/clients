@@ -57,7 +57,7 @@ export const SshAgentSetupOverallStatus = Object.freeze({
   /** Nothing is set up yet, or this device is set up by the user running commands themselves. */
   NotConfigured: "not-configured",
   Configured: "configured",
-  /** Set up only in part, or another agent is set up and in the way. */
+  /** Set up only in part. Another agent in the way with nothing set up by Bitwarden is NotConfigured. */
   NeedsAttention: "needs-attention",
 } as const);
 export type SshAgentSetupOverallStatus =
