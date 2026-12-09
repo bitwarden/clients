@@ -308,7 +308,7 @@ import {
   ManagedSettingsService,
 } from "@bitwarden/managed-settings";
 import { BackgroundSyncService } from "@bitwarden/platform/background-sync";
-import { FlightRecorderClient } from "@bitwarden/sdk-internal";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   ActiveUserStateProvider,
   DerivedStateProvider,
@@ -603,6 +603,12 @@ export default class MainBackground {
 
   changeLoginPasswordService: ChangeLoginPasswordService;
 
+  /**
+   * Whether {@link bootstrap} got through every startup step. The sync it defers by 500ms runs
+   * after this is set, so this says the extension is wired up, not that it holds server data.
+   */
+  initializationCompleted = false;
+
   onUpdatedRan: boolean;
   onReplacedRan: boolean;
   organizationUserService: OrganizationUserService;
@@ -896,7 +902,6 @@ export default class MainBackground {
     this.biometricsService = browserBiometricsService;
 
     this.keyService = new DefaultKeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -1124,7 +1129,6 @@ export default class MainBackground {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1554,6 +1558,7 @@ export default class MainBackground {
       this.syncService,
       this.accountService,
       this.revealedCipherService,
+      this.configService,
       this.logService,
     );
     this.fido2ActiveRequestManager = new Fido2ActiveRequestManager();
@@ -1920,6 +1925,13 @@ export default class MainBackground {
     // Shared unlock starts before auto unlock, so the peer's unlock hook reports the restored unlock.
     await this.ipcContentScriptManagerService.init();
     await this.ipcService.init();
+    // Collects the flight recorder events of extension pages. Not flag-gated: the pages check the
+    // flag before forwarding.
+    try {
+      await enableFlightRecorderCollection(this.ipcService.client, "BrowserBackground");
+    } catch (e) {
+      this.logService.error("[FlightRecorder] Failed to enable collection", e);
+    }
     await this.sharedUnlockPeerService.start();
 
     for (const userId of userIds) {
@@ -1976,6 +1988,7 @@ export default class MainBackground {
 
     await this.initOverlayAndTabsBackground();
     this.badgeService.startListening();
+    this.initializationCompleted = true;
 
     return new Promise<void>((resolve) => {
       setTimeout(async () => {
