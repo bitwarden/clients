@@ -24,7 +24,16 @@ import {
   elapsedLabel,
   selectedFilterStrings,
 } from "@bitwarden/bit-pam";
-import { AccessBadgeTickerService, TimestampPipe } from "@bitwarden/bit-pam-components";
+import {
+  AccessBadgeTickerService,
+  TimestampPipe,
+  HISTORY_STATUS_LABEL_KEYS,
+  HistoryResolver,
+  HistoryRow,
+  HistoryStatus,
+  toHistoryRow,
+  announcementHoldMs,
+} from "@bitwarden/bit-pam-components";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { asUuid } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
@@ -57,15 +66,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PamActivateRowDirective } from "../row-activation/activate-row.directive";
 
-import { announcementHoldMs } from "./announcement-hold";
 import { HistoryPageService } from "./history-page.service";
-import {
-  HISTORY_STATUS_LABEL_KEYS,
-  HistoryResolver,
-  HistoryRow,
-  HistoryStatus,
-  toHistoryRow,
-} from "./history-row";
 
 /** A History row with its Resolved label, which moves with the clock. */
 type HistoryTableRow = HistoryRow & { elapsed: ElapsedLabel };

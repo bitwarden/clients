@@ -13,6 +13,7 @@ import {
   AccessRequestView,
   ApprovalSdkService,
 } from "@bitwarden/bit-pam";
+import { AccessNameResolverService } from "@bitwarden/bit-pam-components";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -29,7 +30,6 @@ import {
   storyNames,
 } from "../testing/story-fixtures";
 
-import { AccessNameResolverService } from "./access-name-resolver.service";
 import { HistoryTabComponent } from "./history-tab.component";
 
 const names = storyNames();
