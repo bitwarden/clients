@@ -63,7 +63,6 @@ export interface SettingsSearchEntry {
  */
 export type SettingsSearchVisibility = (entryId: SettingsSearchEntryId) => boolean;
 
-/** Resolves an i18n key to display text. */
 export type SettingsSearchTranslate = (key: string) => string;
 
 type EntryDefinition = Omit<SettingsSearchEntry, "id" | "rowId">;
@@ -221,7 +220,6 @@ export function settingsSearchRowId(entryId: SettingsSearchEntryId): string {
   return `settings-row-${entryId}`;
 }
 
-/** Every setting row in the desktop Settings view, in page and template order. */
 export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] =
   SETTINGS_SEARCH_ENTRY_IDS.map((id) => ({
     id,

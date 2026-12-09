@@ -619,7 +619,6 @@ describe("SettingsComponent", () => {
           inputElement.nativeElement.querySelector("input[type='checkbox'][role='switch']"),
         ).not.toBeNull();
 
-        // Get text from the bit-label sibling within the same bit-form-control
         const formControlElement = closestFormControl(inputElement);
         const labelElement = formControlElement?.query(By.css("bit-label"));
         const textContent = labelElement?.nativeElement.textContent?.trim();
@@ -1518,7 +1517,6 @@ describe("SettingsComponent", () => {
 
   describe("desktop autotype", () => {
     it("autotype should be hidden on mac os", async () => {
-      // Set OS
       platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
 
       // Recreate component to apply the correct device
@@ -1529,22 +1527,18 @@ describe("SettingsComponent", () => {
       fixture.detectChanges();
       showPage("integrations");
 
-      // `enableAutotype` input shouldn't be found
       const enableAutotypeInput = fixture.debugElement.query(
         By.css("bit-switch[formControlName='enableAutotype']"),
       );
       expect(enableAutotypeInput).toBeNull();
 
-      // `showEnableAutotype` signal should be false
       expect((component as any).showEnableAutotype()).toBe(false);
 
-      // `enableAutotypeGa` input shouldn't be found
       const enableAutotypeGaInput = fixture.debugElement.query(
         By.css("bit-switch[formControlName='enableAutotypeGa']"),
       );
       expect(enableAutotypeGaInput).toBeNull();
 
-      // `showEnableAutotypeGa` signal should be false
       expect((component as any).showEnableAutotypeGa()).toBe(false);
     });
 
