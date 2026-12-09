@@ -23,7 +23,6 @@ import {
 import { PremiumBillingHistoryDialogComponent } from "./premium-billing-history-dialog.component";
 import { PremiumLicenseUploadDialogComponent } from "./premium-license-upload-dialog.component";
 
-/** Test access to the protected members the templates use. */
 type Exposed = {
   submit: () => Promise<void>;
   formGroup: { controls: Record<string, { setValue: (v: unknown) => void }>; invalid: boolean };

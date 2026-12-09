@@ -22,11 +22,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { isVerificationFilled } from "../verification-filled";
 
-/**
- * Permanently deletes every item and folder in the individual vault after user verification.
- * Desktop port of the individual-vault path of the web PurgeVaultComponent (organization purge
- * stays in the web Admin Console).
- */
 @Component({
   selector: "app-purge-vault-dialog",
   templateUrl: "purge-vault-dialog.component.html",

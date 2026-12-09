@@ -31,17 +31,13 @@ export type StorageAdjustment = (typeof StorageAdjustment)[keyof typeof StorageA
 export type AdjustPremiumStorageDialogParams =
   | {
       type: typeof StorageAdjustment.Add;
-      /** Additional GB already purchased on top of the plan's included storage. */
       purchased: number;
-      /** Most additional GB that can still be purchased. */
       maxAddable: number;
-      /** Annual price per additional GB. */
       pricePerGb: number;
     }
   | {
       type: typeof StorageAdjustment.Remove;
       purchased: number;
-      /** Most GB that can be removed without dropping below what is in use. */
       maxRemovable: number;
     };
 

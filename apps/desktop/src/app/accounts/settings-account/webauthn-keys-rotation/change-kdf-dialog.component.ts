@@ -40,8 +40,6 @@ function defaultKdfConfig(kdfType: KdfType): KdfConfig {
  * Picks the KDF algorithm and parameters, then hands off to the shared
  * {@link ChangeKdfConfirmationComponent}, which re-authenticates with the master password and asks
  * the SDK to change the KDF. No key derivation happens here.
- *
- * Desktop counterpart of the web ChangeKdfComponent form, laid out as a dialog for the settings page.
  */
 @Component({
   selector: "app-settings-webauthn-keys-rotation-change-kdf-dialog",

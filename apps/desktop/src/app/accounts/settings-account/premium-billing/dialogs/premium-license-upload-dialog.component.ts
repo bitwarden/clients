@@ -22,7 +22,6 @@ import { PremiumBillingDialogResult } from "./cancel-premium-subscription-dialog
 
 export const PREMIUM_LICENSE_FILE_NAME = "bitwarden_premium_license.json";
 
-/** Self-hosted only: uploads the Premium license file issued by the bitwarden.com account. */
 @Component({
   selector: "app-premium-license-upload-dialog",
   templateUrl: "premium-license-upload-dialog.component.html",

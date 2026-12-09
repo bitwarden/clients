@@ -60,7 +60,6 @@ describe("SettingsEmergencyAccessGranteeComponent", () => {
     fixture.detectChanges();
   }
 
-  /** Calls a protected template handler, as a click in the row menu would. */
   async function call(method: string, ...args: unknown[]) {
     await (component as any)[method](...args);
     fixture.detectChanges();

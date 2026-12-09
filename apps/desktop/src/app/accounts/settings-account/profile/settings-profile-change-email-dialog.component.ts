@@ -6,10 +6,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SETTINGS_WEB_CLIENT_ONLY_API } from "../web-client-only-api";
 
-/**
- * Hosts the shared change-email form (master password, then an emailed code) in a dialog.
- * ChangeEmailService comes from the shared jslib services module.
- */
 @Component({
   selector: "app-settings-profile-change-email-dialog",
   templateUrl: "settings-profile-change-email-dialog.component.html",

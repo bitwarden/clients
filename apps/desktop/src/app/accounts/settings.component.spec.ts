@@ -120,7 +120,6 @@ class MockSessionTimeoutSettingsComponent {
   readonly refreshTimeoutActionSettings = input<any>();
 }
 
-/** Account settings cards, replaced by empty stubs so this spec does not need their services. */
 const realAccountCards = [
   SettingsProfileDetailsComponent,
   SettingsProfileApiKeyComponent,

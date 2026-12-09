@@ -47,11 +47,6 @@ import {
 } from "./emergency-access-settings.helpers";
 import { SettingsEmergencyAccessVaultDialogComponent } from "./settings-emergency-access-vault-dialog.component";
 
-/**
- * "Designated as emergency contact" card: accounts that added the active user as an emergency
- * contact. Request access, view the grantor's vault and take over the grantor's account reuse
- * the shared emergency access service and dialogs that back the web vault.
- */
 @Component({
   selector: "app-settings-emergency-access-grantee",
   templateUrl: "settings-emergency-access-grantee.component.html",

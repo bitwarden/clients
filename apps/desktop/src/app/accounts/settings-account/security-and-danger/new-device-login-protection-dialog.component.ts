@@ -28,10 +28,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { isVerificationFilled } from "../verification-filled";
 
-/**
- * Turns new-device login protection (verification emails on login from a new device) on or off
- * after user verification. Desktop port of the web SetAccountVerifyDevicesDialogComponent.
- */
 @Component({
   selector: "app-new-device-login-protection-dialog",
   templateUrl: "new-device-login-protection-dialog.component.html",
@@ -57,7 +53,6 @@ export class NewDeviceLoginProtectionDialogComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
 
-  /** New-device verification defaults to on. */
   protected readonly verifyNewDeviceLogin = toSignal(
     this.accountService.accountVerifyNewDeviceLogin$,
     { initialValue: true },

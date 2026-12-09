@@ -26,11 +26,6 @@ export type SettingsEmergencyAccessVaultDialogData = Readonly<{
   grantorName: string;
 }>;
 
-/**
- * Read-only list of a grantor's vault items for an approved "View" emergency access. Desktop
- * counterpart of the web vault's emergency access view page; each item opens the shared
- * emergency view dialog.
- */
 @Component({
   selector: "app-settings-emergency-access-vault-dialog",
   templateUrl: "settings-emergency-access-vault-dialog.component.html",

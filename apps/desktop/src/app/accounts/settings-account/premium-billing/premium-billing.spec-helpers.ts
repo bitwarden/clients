@@ -21,7 +21,6 @@ export type BillingServiceHarness = {
   billingEnvironment$: BehaviorSubject<BillingEnvironment>;
 };
 
-/** A mocked billing service whose observables can be driven by the spec. */
 export function createBillingServiceHarness(
   state: Partial<PremiumState> = {},
   options: { storeBuild?: boolean; selfHost?: boolean; environment?: BillingEnvironment } = {},

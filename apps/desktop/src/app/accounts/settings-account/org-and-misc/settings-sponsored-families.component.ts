@@ -244,7 +244,6 @@ export class SettingsSponsoredFamiliesComponent {
     await this.refresh();
   };
 
-  /** Like the web vault, preselect the offer when there is exactly one to choose from. */
   private selectOnlyOrganization() {
     const organizations = this.redeemableOrganizations();
     if (organizations.length === 1 && this.form.controls.organizationId.value === "") {

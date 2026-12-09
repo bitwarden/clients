@@ -55,11 +55,6 @@ import {
   trustedContactStatusBadge,
 } from "./emergency-access-settings.helpers";
 
-/**
- * "Trusted emergency contacts" card: the people the active account has granted emergency
- * access to. Invite, edit, resend, confirm (with fingerprint verification), approve, reject and
- * remove reuse the shared emergency access service and dialogs that back the web vault.
- */
 @Component({
   selector: "app-settings-emergency-access-trusted",
   templateUrl: "settings-emergency-access-trusted.component.html",

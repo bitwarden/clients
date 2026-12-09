@@ -66,7 +66,6 @@ export class SettingsDomainRulesComponent implements OnInit {
   protected readonly globalDomains = signal<GlobalDomainRow[]>([]);
 
   protected readonly customDomains = new FormArray<FormControl<string>>([]);
-  /** One control per entry in `globalDomains`; `true` means the global rule is included. */
   protected readonly globalIncluded = new FormArray<FormControl<boolean>>([]);
 
   async ngOnInit() {
@@ -87,7 +86,6 @@ export class SettingsDomainRulesComponent implements OnInit {
     this.customDomains.markAsDirty();
   }
 
-  /** Copies a global rule into the custom list and excludes the global one, like the web vault. */
   protected customizeGlobalDomain(index: number) {
     const row = this.globalDomains()[index];
     if (row == null) {

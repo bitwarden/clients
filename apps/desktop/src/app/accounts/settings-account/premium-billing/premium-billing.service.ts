@@ -41,7 +41,6 @@ export const BillingEnvironment = Object.freeze({
 } as const);
 export type BillingEnvironment = (typeof BillingEnvironment)[keyof typeof BillingEnvironment];
 
-/** Cloud subscription endpoint, the one the web vault reads for the individual Premium page. */
 const CLOUD_SUBSCRIPTION_ENDPOINT = "/account/billing/subscription/preview";
 
 /** Message the server returns from the self-hosted-only license endpoint on any other server. */
@@ -100,7 +99,6 @@ export class DesktopPremiumBillingService {
 
   private readonly subscriptionVersion = new BehaviorSubject(0);
 
-  /** Emits whenever a change makes previously loaded subscription data stale. */
   readonly subscriptionVersion$: Observable<number> = this.subscriptionVersion.asObservable();
 
   readonly premiumState$: Observable<PremiumState> = this.accountService.activeAccount$.pipe(
@@ -146,7 +144,6 @@ export class DesktopPremiumBillingService {
       distinctUntilChanged(),
     );
 
-  /** Whether the configured server is self-hosted (see `billingEnvironment$`). */
   readonly selfHost$: Observable<boolean> = this.billingEnvironment$.pipe(
     map((kind) => kind === BillingEnvironment.SelfHosted),
     distinctUntilChanged(),
@@ -190,7 +187,6 @@ export class DesktopPremiumBillingService {
     this.invalidateSubscription();
   }
 
-  /** Sets the total purchased additional storage, in GB. The server charges or credits the difference. */
   async updateAdditionalStorage(additionalStorageGb: number): Promise<void> {
     await this.apiService.send(
       "PUT",
@@ -315,7 +311,6 @@ export class DesktopPremiumBillingService {
   }
 }
 
-/** Maps the cloud subscription preview onto the legacy response the Premium cards render. */
 export function previewToSubscription(preview: SubscriptionPreviewResponse): SubscriptionResponse {
   const iso = (date: Date | undefined) => (date == null ? undefined : date.toISOString());
   const endDate = preview.cancelAt ?? preview.canceled;

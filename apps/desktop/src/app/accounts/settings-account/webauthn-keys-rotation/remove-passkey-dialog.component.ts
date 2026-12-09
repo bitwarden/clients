@@ -28,10 +28,6 @@ export type RemovePasskeyDialogData = Readonly<{
   credential: WebauthnLoginCredentialView;
 }>;
 
-/**
- * Removes a log-in-with-passkey credential after user verification. Desktop port of the web
- * DeleteCredentialDialogComponent over the shared WebauthnLoginAdminService.
- */
 @Component({
   selector: "app-settings-webauthn-keys-rotation-remove-passkey-dialog",
   templateUrl: "remove-passkey-dialog.component.html",

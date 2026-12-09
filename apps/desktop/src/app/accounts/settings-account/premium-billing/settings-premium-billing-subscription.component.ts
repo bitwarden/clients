@@ -130,7 +130,6 @@ export class SettingsPremiumBillingSubscriptionComponent {
     this.subscription.error() != null ? null : (this.subscription.value() ?? null),
   );
 
-  /** Visible while eligible, except once the server confirms the account has no own subscription. */
   readonly available = computed(
     () =>
       this.eligible() &&

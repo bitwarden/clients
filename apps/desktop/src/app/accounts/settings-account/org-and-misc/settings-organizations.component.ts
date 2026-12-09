@@ -145,7 +145,6 @@ export class SettingsOrganizationsComponent {
       }));
   });
 
-  /** Only shown when the account belongs to at least one organization. */
   readonly available = computed(() => this.organizations().length > 0);
 
   protected async leave(org: Organization) {

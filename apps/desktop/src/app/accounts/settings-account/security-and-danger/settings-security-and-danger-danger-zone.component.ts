@@ -51,7 +51,6 @@ export class SettingsSecurityAndDangerDangerZoneComponent {
   protected readonly showPurgeVault = computed(() => !this.claimedByOrganization());
   protected readonly showDeleteAccount = computed(() => !this.claimedByOrganization());
 
-  /** The deauthorize sessions row is always shown, so the card always has content. */
   readonly available = computed(() => true);
 
   protected openDeauthorizeSessions(): void {

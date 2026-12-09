@@ -30,7 +30,6 @@ export function emergencyAccessAvailable$(
   );
 }
 
-/** Status badge for a contact in the "Trusted emergency contacts" list (same states as web). */
 export function trustedContactStatusBadge(
   status: EmergencyAccessStatusType,
 ): EmergencyAccessStatusBadge | null {
@@ -48,7 +47,6 @@ export function trustedContactStatusBadge(
   }
 }
 
-/** Status badge for a grantor in the "Designated as emergency contact" list (same states as web). */
 export function granteeStatusBadge(
   status: EmergencyAccessStatusType,
 ): EmergencyAccessStatusBadge | null {
@@ -66,7 +64,6 @@ export function granteeStatusBadge(
   }
 }
 
-/** i18n key for the access level of an emergency access relationship. */
 export function accessLevelKey(
   type: EmergencyAccessType,
 ): "emergencyAccessViewAccessVfo1" | "emergencyAccessTakeoverAccessVfo1" {

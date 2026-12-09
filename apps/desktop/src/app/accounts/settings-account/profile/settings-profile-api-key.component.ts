@@ -14,10 +14,6 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-/**
- * "API key" card on the account settings page. Viewing and rotating both go through the shared
- * API key dialog, which re-verifies the user before the key is shown or rotated.
- */
 @Component({
   selector: "app-settings-profile-api-key",
   templateUrl: "settings-profile-api-key.component.html",
@@ -31,7 +27,6 @@ export class SettingsProfileApiKeyComponent {
 
   private readonly account = toSignal(this.accountService.activeAccount$, { initialValue: null });
 
-  /** Every signed-in user has a personal API key, so the card is shown whenever an account is active. */
   readonly available = computed(() => this.account() != null);
 
   protected async viewApiKey(): Promise<void> {

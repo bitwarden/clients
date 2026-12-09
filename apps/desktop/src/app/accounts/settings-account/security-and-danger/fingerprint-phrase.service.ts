@@ -25,7 +25,6 @@ export class FingerprintPhraseService {
   private readonly dialogService = inject(DialogService);
   private readonly logService = inject(LogService);
 
-  /** The active user's fingerprint phrase words, or null when no public key is available. */
   async get(): Promise<string[] | null> {
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     const publicKey = await firstValueFrom(this.keyService.userPublicKey$(userId));

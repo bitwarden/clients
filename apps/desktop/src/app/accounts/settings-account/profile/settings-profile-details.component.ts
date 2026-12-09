@@ -93,7 +93,6 @@ export class SettingsProfileDetailsComponent implements OnInit {
 
   private readonly account = toSignal(this.accountService.activeAccount$, { initialValue: null });
 
-  /** The card is shown whenever an account is active. */
   readonly available = computed(() => this.account() != null);
 
   protected readonly email = computed(() => this.account()?.email ?? "");
@@ -105,7 +104,6 @@ export class SettingsProfileDetailsComponent implements OnInit {
 
   private readonly enteredName = toSignal(this.nameControl.valueChanges, { initialValue: "" });
 
-  /** Save is only offered when the trimmed name differs from the saved one. */
   protected readonly canSaveName = computed(
     () => this.enteredName().trim() !== this.savedName() && !this.saving(),
   );

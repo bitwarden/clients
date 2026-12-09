@@ -9,14 +9,12 @@ export type PremiumDateKind = (typeof PremiumDateKind)[keyof typeof PremiumDateK
 
 export type PremiumDate = { kind: PremiumDateKind; date: string; amount?: number };
 
-/** i18n key for each kind of date line, with the date as the single placeholder. */
 export const premiumDateKeys: Readonly<Record<PremiumDateKind, string>> = Object.freeze({
   [PremiumDateKind.Renews]: "premiumRenewsOnVfo1",
   [PremiumDateKind.Ends]: "premiumEndsOnVfo1",
   [PremiumDateKind.Expires]: "premiumExpiresOnVfo1",
 });
 
-/** True when a cloud subscription is still running but set to end at the period end. */
 export function isPendingCancellation(response: SubscriptionResponse | null): boolean {
   const subscription = response?.subscription;
   if (subscription == null) {
@@ -28,7 +26,6 @@ export function isPendingCancellation(response: SubscriptionResponse | null): bo
   );
 }
 
-/** True when the cloud subscription can no longer be reinstated or changed in place. */
 export function isTerminal(response: SubscriptionResponse | null): boolean {
   const status = response?.subscription?.status;
   return (

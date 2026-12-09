@@ -23,10 +23,6 @@ import { ChangePasswordDialogComponent } from "../../../../auth/password-managem
 import { FingerprintPhraseService } from "./fingerprint-phrase.service";
 import { NewDeviceLoginProtectionDialogComponent } from "./new-device-login-protection-dialog.component";
 
-/**
- * "Login and security" card on the account Security settings page: master password,
- * devices, fingerprint phrase and new-device login protection.
- */
 @Component({
   selector: "app-settings-security-and-danger-sign-in",
   templateUrl: "settings-security-and-danger-sign-in.component.html",
@@ -65,7 +61,6 @@ export class SettingsSecurityAndDangerSignInComponent {
     { initialValue: false },
   );
 
-  /** New-device verification defaults to on. */
   protected readonly verifyNewDeviceLogin = toSignal(
     this.accountService.accountVerifyNewDeviceLogin$,
     { initialValue: true },
@@ -78,7 +73,6 @@ export class SettingsSecurityAndDangerSignInComponent {
     { initialValue: null },
   );
 
-  /** The fingerprint phrase row is always shown, so the card always has content. */
   readonly available = computed(() => true);
 
   protected readonly changePassword = (): void => {
