@@ -748,22 +748,22 @@
     "message": "Enter password"
   },
   "sshAgentUnlockRequired": {
-    "message": "Unlock your vault to approve the SSH key request."
+    "message": "Please unlock your vault to approve the SSH key request."
   },
   "sshAgentUnlockTimeout": {
-    "message": "The SSH key request expired. Try again."
+    "message": "SSH key request timed out."
   },
   "enableSshAgent": {
     "message": "Enable SSH agent"
   },
   "enableSshAgentDesc": {
-    "message": "Sign SSH requests with keys from your vault."
+    "message": "Enable the SSH agent to sign SSH requests right from your Bitwarden vault."
   },
   "sshAgentPromptBehavior": {
     "message": "Ask for authorization when using SSH agent"
   },
   "sshAgentPromptBehaviorDesc": {
-    "message": "Choose when Bitwarden asks you to approve use of an SSH key."
+    "message": "Choose how to handle SSH-agent authorization requests."
   },
   "sshAgentPromptBehaviorAlways": {
     "message": "Always"
@@ -8742,9 +8742,12 @@
     "message": "Technical details",
     "description": "Button that expands extra technical information about an error, such as an address or error code."
   },
-  "sshkeyApprovalTitle": {
+  "sshkeyApprovalAllowTitle": {
     "message": "Allow this SSH key",
     "description": "Title of the dialog that asks the user to allow an SSH key request."
+  },
+  "sshkeyApprovalTitle": {
+    "message": "Confirm SSH key usage"
   },
   "sshkeyApprovalForwardingTitle": {
     "message": "Agent forwarding request",
@@ -8812,17 +8815,26 @@
       }
     }
   },
-  "sshActionLogin": {
+  "sshkeyApprovalActionLogin": {
     "message": "Sign in to a server",
     "description": "What the app can do with the SSH key: sign in to a server."
   },
-  "sshActionSign": {
+  "sshActionLogin": {
+    "message": "authenticate to a server"
+  },
+  "sshkeyApprovalActionSign": {
     "message": "Sign a message",
     "description": "What the app can do with the SSH key: sign a message."
   },
-  "sshActionGitSign": {
+  "sshActionSign": {
+    "message": "sign a message"
+  },
+  "sshkeyApprovalActionGitSign": {
     "message": "Sign a git commit",
     "description": "What the app can do with the SSH key: sign a git commit."
+  },
+  "sshActionGitSign": {
+    "message": "sign a git commit"
   },
   "agentAccessRememberScopeCommand": {
     "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
@@ -9169,9 +9181,5 @@
   "code": {
     "message": "Code",
     "description": "Label for the input where the user enters the verification code received by email."
-  },
-  "key": {
-    "message": "Key",
-    "description": "(Existing web key, needed in desktop by the shared two-step login dialogs in libs/angular/src/auth/two-factor-setup or the desktop Two-step login card. Copy verbatim from apps/web/src/locales/en/messages.json.)"
   }
 }

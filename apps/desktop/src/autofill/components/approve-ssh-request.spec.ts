@@ -21,7 +21,7 @@ describe("ApproveSshRequestComponent", () => {
             cipherName: "Example deploy key",
             applicationName: "ssh-keygen",
             isAgentForwarding: false,
-            action: "sshActionSign",
+            action: "sshkeyApprovalActionSign",
             ...params,
           },
         },
@@ -48,7 +48,7 @@ describe("ApproveSshRequestComponent", () => {
 
     expect(text(el, "ssh-approval-key-name")).toBe("Example deploy key");
     expect(text(el, "ssh-approval-app")).toBe("ssh-keygen");
-    expect(text(el, "ssh-approval-action")).toContain("sshActionSign");
+    expect(text(el, "ssh-approval-action")).toContain("sshkeyApprovalActionSign");
     expect(text(el, "ssh-approval-origin")).toContain("sshkeyApprovalLocalBadge");
   });
 
@@ -70,7 +70,7 @@ describe("ApproveSshRequestComponent", () => {
   });
 
   it("restores the request sentence for the action", async () => {
-    const el = await create({ action: "sshActionGitSign" });
+    const el = await create({ action: "sshkeyApprovalActionGitSign" });
 
     expect(text(el, "ssh-approval-note")).toContain("sshkeyApprovalSummaryGitSign");
   });
@@ -102,7 +102,7 @@ describe("ApproveSshRequestComponent", () => {
   it("has a title and no warning when the request is local", async () => {
     const el = await create();
 
-    expect(el.querySelector("[bitDialogTitle]")?.textContent).toContain("sshkeyApprovalTitle");
+    expect(el.querySelector("[bitDialogTitle]")?.textContent).toContain("sshkeyApprovalAllowTitle");
     expect(el.querySelector("[data-testid='ssh-approval-forwarding-warning']")).toBeNull();
   });
 
@@ -135,9 +135,9 @@ describe("ApproveSshRequestComponent", () => {
     });
 
     it.each([
-      ["git", "sshActionGitSign"],
-      ["file", "sshActionSign"],
-      ["", "sshActionLogin"],
+      ["git", "sshkeyApprovalActionGitSign"],
+      ["file", "sshkeyApprovalActionSign"],
+      ["", "sshkeyApprovalActionLogin"],
     ])("maps the %p namespace to %s", (namespace, key) => {
       const dialogService = mock<DialogService>();
 

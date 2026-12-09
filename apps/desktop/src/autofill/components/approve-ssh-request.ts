@@ -40,9 +40,9 @@ export interface ApproveSshRequestDetails {
 }
 
 const ACTION_DETAILS: Record<string, { icon: BitwardenIcon; summaryKey: string }> = {
-  sshActionLogin: { icon: "bwi-sign-in", summaryKey: "sshkeyApprovalSummaryLogin" },
-  sshActionGitSign: { icon: "bwi-pencil-square", summaryKey: "sshkeyApprovalSummaryGitSign" },
-  sshActionSign: { icon: "bwi-pencil-square", summaryKey: "sshkeyApprovalSummarySign" },
+  sshkeyApprovalActionLogin: { icon: "bwi-sign-in", summaryKey: "sshkeyApprovalSummaryLogin" },
+  sshkeyApprovalActionGitSign: { icon: "bwi-pencil-square", summaryKey: "sshkeyApprovalSummaryGitSign" },
+  sshkeyApprovalActionSign: { icon: "bwi-pencil-square", summaryKey: "sshkeyApprovalSummarySign" },
 };
 
 const KEY_TYPES: Record<string, string> = {
@@ -93,7 +93,7 @@ export class ApproveSshRequestComponent {
   ) {}
 
   private get actionDetails() {
-    return ACTION_DETAILS[this.params.action] ?? ACTION_DETAILS.sshActionLogin;
+    return ACTION_DETAILS[this.params.action] ?? ACTION_DETAILS.sshkeyApprovalActionLogin;
   }
 
   private static keyTypeOf(publicKey?: string): string | undefined {
@@ -115,11 +115,11 @@ export class ApproveSshRequestComponent {
     namespace: string,
     details: ApproveSshRequestDetails = {},
   ) {
-    let actioni18nKey = "sshActionLogin";
+    let actioni18nKey = "sshkeyApprovalActionLogin";
     if (namespace === "git") {
-      actioni18nKey = "sshActionGitSign";
+      actioni18nKey = "sshkeyApprovalActionGitSign";
     } else if (namespace != null && namespace != "") {
-      actioni18nKey = "sshActionSign";
+      actioni18nKey = "sshkeyApprovalActionSign";
     }
 
     return dialogService.open<boolean, ApproveSshRequestParams>(ApproveSshRequestComponent, {
