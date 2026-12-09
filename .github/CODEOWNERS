@@ -229,8 +229,6 @@ apps/browser/src/popup/components/extension-anon-layout-wrapper  @bitwarden/team
 apps/web/src/app/layouts                                         @bitwarden/team-ui-foundation
 
 ## QA / E2E test framework ##
-# QA co-owns all of e2e/. Any team-specific e2e/ entry below must also list @bitwarden/dept-qa
-# and @bitwarden/team-qa-coe-sdet, otherwise it removes QA ownership for that path (last matching line wins).
 e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 
 ## Key management team files ##
