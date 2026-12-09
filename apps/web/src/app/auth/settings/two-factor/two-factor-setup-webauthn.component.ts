@@ -4,7 +4,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
-import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
 import { TwoFactorProviderType } from "@bitwarden/common/auth/enums/two-factor-provider-type";
 import { WebAuthnChallengeResponse } from "@bitwarden/common/auth/models/response/web-authn-challenge.response";
 import { TwoFactorService, TwoFactorSetupDialogData } from "@bitwarden/common/auth/two-factor";
@@ -45,7 +44,7 @@ interface Key {
   name: string;
   configured: boolean;
   migrated?: boolean;
-  algorithm?: CoseAlgorithm | null;
+  needsReview?: boolean;
   removePromise: Promise<TwoFactorWebAuthnDeleteResponse> | null;
 }
 
@@ -297,7 +296,7 @@ export class TwoFactorSetupWebAuthnComponent extends TwoFactorSetupMethodBaseCom
         name: key.name,
         configured: true,
         migrated: key.migrated,
-        algorithm: key.algorithm,
+        needsReview: key.needsReview,
         removePromise: null,
       });
     }

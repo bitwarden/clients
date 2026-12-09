@@ -316,7 +316,7 @@ export class WebauthnLoginAdminService {
               credential.id,
               credential.name,
               credential.prfStatus,
-              credential.algorithm,
+              credential.needsReview,
             ),
         ),
       ),

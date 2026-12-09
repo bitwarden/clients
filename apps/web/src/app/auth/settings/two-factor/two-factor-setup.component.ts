@@ -55,10 +55,7 @@ import {
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared/shared.module";
-import {
-  hasWebauthnCredentialNotice,
-  WebauthnCredentialNoticeComponent,
-} from "../../shared/components/webauthn-credential-notice";
+import { WebauthnCredentialNoticeComponent } from "../../shared/components/webauthn-credential-notice";
 
 import { TwoFactorRecoveryComponent } from "./two-factor-recovery.component";
 import { TwoFactorSetupAuthenticatorComponent } from "./two-factor-setup-authenticator.component";
@@ -186,9 +183,7 @@ export class TwoFactorSetupComponent implements OnInit, OnDestroy {
       this.providers.forEach((p2) => {
         if (p.type === p2.type) {
           p2.enabled = p.enabled;
-          p2.noticeAlgorithm = p.enabled
-            ? (p.webAuthnKeyAlgorithms.find(hasWebauthnCredentialNotice) ?? null)
-            : null;
+          p2.needsReview = p.enabled && p.webAuthnKeysNeedReview;
         }
       });
     });
@@ -363,7 +358,7 @@ export class TwoFactorSetupComponent implements OnInit, OnDestroy {
           .subscribe((enabled: boolean) => {
             void webAuthnComp.close();
             this.updateStatus(enabled, TwoFactorProviderType.WebAuthn);
-            // Load the providers again so that the notice shows the algorithms of the keys after the change.
+            // Load the providers again so that the notice shows whether the keys need review after the change.
             void this.load();
           });
         break;

@@ -1,17 +1,15 @@
-import { CoseAlgorithm } from "@bitwarden/common/auth/enums/cose-algorithm";
-
 import { WebauthnLoginCredentialResponse } from "./webauthn-login-credential.response";
 
 describe("WebauthnLoginCredentialResponse", () => {
-  it.each(Object.values(CoseAlgorithm))("reads known algorithm %i", (algorithm) => {
-    const response = new WebauthnLoginCredentialResponse({ Algorithm: algorithm });
+  it("reads needsReview", () => {
+    const response = new WebauthnLoginCredentialResponse({ NeedsReview: true });
 
-    expect(response.algorithm).toBe(algorithm);
+    expect(response.needsReview).toBe(true);
   });
 
-  it.each([null, undefined, 3, "-7"])("reads %p as null", (algorithm) => {
-    const response = new WebauthnLoginCredentialResponse({ Algorithm: algorithm });
+  it.each([false, null, undefined, "true"])("reads %p as needsReview false", (needsReview) => {
+    const response = new WebauthnLoginCredentialResponse({ NeedsReview: needsReview });
 
-    expect(response.algorithm).toBeNull();
+    expect(response.needsReview).toBe(false);
   });
 });

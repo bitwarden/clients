@@ -24,7 +24,7 @@
             {{ k.name || ("unnamedKey" | i18n) }}
           </span>
           <app-webauthn-credential-notice
-            [algorithm]="k.algorithm"
+            [needsReview]="k.needsReview"
             [credentialName]="k.name || ('unnamedKey' | i18n)"
           ></app-webauthn-credential-notice>
           <ng-container *ngIf="k.configured && !$any(removeKeyBtn).loading">

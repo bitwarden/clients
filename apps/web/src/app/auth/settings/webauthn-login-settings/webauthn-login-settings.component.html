@@ -36,7 +36,7 @@
     <td class="tw-p-2 tw-pl-0 tw-font-medium" data-testid="passkey-name">
       {{ credential.name }}
       <app-webauthn-credential-notice
-        [algorithm]="credential.algorithm"
+        [needsReview]="credential.needsReview"
         [credentialName]="credential.name"
       ></app-webauthn-credential-notice>
     </td>
