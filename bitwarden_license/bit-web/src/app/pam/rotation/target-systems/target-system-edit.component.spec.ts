@@ -451,6 +451,21 @@ describe("TargetSystemEditComponent: create mode", () => {
     expect(value.kind).toBe(TargetSystemKind.ActiveDirectory);
   });
 
+  it.each([
+    ["database", TargetSystemKind.Database],
+    ["host-local-admin", TargetSystemKind.HostLocalAdmin],
+  ])(
+    "seeds Automatic and the matching kind from the ?template=%s query param",
+    async (template, kind) => {
+      TestBed.resetTestingModule();
+      const comp = await setupCreateWithTemplate(template);
+      const value = comp.createForm.getRawValue();
+
+      expect(value.method).toBe(TargetSystemMethod.Automatic);
+      expect(value.kind).toBe(kind);
+    },
+  );
+
   /** The managed-credential create page sends operators here when no target fits. */
   it("returns to the credential create page with the new target when ?then=managed-credential", async () => {
     TestBed.resetTestingModule();

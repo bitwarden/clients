@@ -21,15 +21,39 @@ describe("TargetSystemsEmptyStateComponent", () => {
     fixture.detectChanges();
   });
 
-  it("renders the hero create button and one button per template", () => {
+  const TEMPLATE_KEYS: TargetSystemTemplateKey[] = [
+    "manual",
+    "entra",
+    "active-directory",
+    "database",
+    "host-local-admin",
+    "custom-script",
+  ];
+
+  it("renders the hero create button and one button per template, in order", () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector("#target-systems-empty-state_button_create")).toBeTruthy();
-    (["manual", "entra", "active-directory", "custom-script"] as TargetSystemTemplateKey[]).forEach(
-      (key) => {
-        expect(el.querySelector(`#target-systems-empty-state_button_template-${key}`)).toBeTruthy();
-      },
+    const ids = Array.from(
+      el.querySelectorAll<HTMLButtonElement>("[id^='target-systems-empty-state_button_template-']"),
+    ).map((button) => button.id);
+    expect(ids).toEqual(
+      TEMPLATE_KEYS.map((key) => `target-systems-empty-state_button_template-${key}`),
     );
   });
+
+  it.each(["database", "host-local-admin"] as TargetSystemTemplateKey[])(
+    "emits useTemplate with the %s key when its button is clicked",
+    (key) => {
+      const spy = jest.fn();
+      fixture.componentInstance.useTemplate.subscribe(spy);
+      (
+        fixture.nativeElement.querySelector(
+          `#target-systems-empty-state_button_template-${key}`,
+        ) as HTMLButtonElement
+      ).click();
+      expect(spy).toHaveBeenCalledWith(key);
+    },
+  );
 
   it("emits useTemplate with the active-directory key, so the deep link is reachable from the UI", () => {
     const spy = jest.fn();
