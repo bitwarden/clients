@@ -48,6 +48,7 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+import { SubscriptionChangesBlockedCalloutComponent } from "@bitwarden/web-vault/app/billing/shared/subscription-changes-blocked-callout/subscription-changes-blocked-callout.component";
 
 import { GroupApiService, GroupDetailsView } from "../../../core";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -65,8 +66,8 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
 import { commaSeparatedEmails } from "../member-dialog/validators/comma-separated-emails.validator";
 import {
   getEmailBatchLimit,
+  hasSeatLimit,
   inputEmailLimitValidator,
-  isDynamicSeatPlan,
   isSeatConstrainedEmailBatch,
 } from "../member-dialog/validators/input-email-limit.validator";
 import { parseCommaSeparatedEmails } from "../member-dialog/validators/parse-comma-separated-emails";
@@ -81,6 +82,7 @@ export interface InviteMembersDialogParams {
   organizationId: string;
   isOnSecretsManagerStandalone: boolean;
   occupiedSeatCount: number;
+  subscriptionChangesBlocked: boolean;
   allOrganizationUsers: OrganizationUserView[];
   // TODO(guided-tour removal): delete this field along with the rest of the guided tour. See the
   // header comment in by-link-tab-tour.component.ts for the full removal checklist.
@@ -114,6 +116,7 @@ export interface InviteMembersDialogParams {
     RadioButtonModule,
     ReactiveFormsModule,
     SelectModule,
+    SubscriptionChangesBlockedCalloutComponent,
     TabsModule,
     IconModule,
   ],
@@ -236,11 +239,30 @@ export class InviteMembersDialogComponent {
   );
 
   protected readonly emailBatchLimit$: Observable<number> = this.organization$.pipe(
-    map((organization) => getEmailBatchLimit(organization, this.params.occupiedSeatCount)),
+    map((organization) =>
+      getEmailBatchLimit(
+        organization,
+        this.params.occupiedSeatCount,
+        this.params.subscriptionChangesBlocked,
+      ),
+    ),
   );
 
-  protected readonly isDynamicSeatPlan$: Observable<boolean> = this.organization$.pipe(
-    map((organization) => isDynamicSeatPlan(organization.productTierType)),
+  protected readonly hasSeatLimit$: Observable<boolean> = this.organization$.pipe(
+    map((organization) => hasSeatLimit(organization, this.params.subscriptionChangesBlocked)),
+  );
+
+  /**
+   * True when self-serve subscription changes are blocked and every seat is taken: no seats can be
+   * added, so nobody can be invited by email.
+   */
+  protected readonly noSeatsLeftWhileBlocked$: Observable<boolean> = this.organization$.pipe(
+    map(
+      (organization) =>
+        this.params.subscriptionChangesBlocked &&
+        organization.seats != null &&
+        this.params.occupiedSeatCount >= organization.seats,
+    ),
   );
 
   private readonly groups$: Observable<GroupDetailsView[]> = this.organization$.pipe(
@@ -284,14 +306,29 @@ export class InviteMembersDialogComponent {
     this.organization$.pipe(takeUntilDestroyed()).subscribe((organization) => {
       this.setFormValidators(organization);
     });
+
+    this.noSeatsLeftWhileBlocked$.pipe(takeUntilDestroyed()).subscribe((noSeatsLeft) => {
+      if (noSeatsLeft) {
+        this.formGroup.disable();
+        this.permissionsGroup.disable();
+      }
+    });
   }
 
   private setFormValidators(organization: Organization) {
-    const batchLimit = getEmailBatchLimit(organization, this.params.occupiedSeatCount);
+    const batchLimit = getEmailBatchLimit(
+      organization,
+      this.params.occupiedSeatCount,
+      this.params.subscriptionChangesBlocked,
+    );
     const seatConstrained = isSeatConstrainedEmailBatch(
       organization,
       this.params.occupiedSeatCount,
+      this.params.subscriptionChangesBlocked,
     );
+    const seatConstrainedMessageKey = this.params.subscriptionChangesBlocked
+      ? "tooManyEmailsForRemainingSeatsWhileBlocked"
+      : "tooManyEmailsForRemainingSeats";
 
     const emailsControlValidators = [
       Validators.required,
@@ -300,7 +337,7 @@ export class InviteMembersDialogComponent {
         batchLimit,
         (maxEmailsCount: number) =>
           this.i18nService.t(
-            seatConstrained ? "tooManyEmailsForRemainingSeats" : "tooManyEmails",
+            seatConstrained ? seatConstrainedMessageKey : "tooManyEmails",
             maxEmailsCount,
           ),
         this.params.allOrganizationUsers.map((u) => u.email),
@@ -363,6 +400,11 @@ export class InviteMembersDialogComponent {
   }
 
   readonly submit = async () => {
+    // A disabled form is never invalid, so the no-seats-left block needs its own check.
+    if (this.formGroup.disabled) {
+      return;
+    }
+
     this.formGroup.markAllAsTouched();
 
     if (this.formGroup.invalid) {

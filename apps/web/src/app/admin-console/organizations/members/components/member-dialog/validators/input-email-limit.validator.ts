@@ -26,11 +26,28 @@ export function isFixedSeatPlan(productTierType: ProductTierType): boolean {
 export const emailBatchLimit = 20;
 
 /**
+ * Returns true when the organization's seat count caps how many members it can invite. Fixed-seat
+ * plans always have a cap. Dynamic-seat plans normally add seats on demand, but can't while
+ * self-serve subscription changes are blocked, so their current seat count becomes the cap.
+ */
+export function hasSeatLimit(
+  organization: Organization,
+  subscriptionChangesBlocked: boolean = false,
+): boolean {
+  return (
+    isFixedSeatPlan(organization.productTierType) ||
+    (subscriptionChangesBlocked && organization.seats != null)
+  );
+}
+
+/**
  * Returns the maximum number of unique emails an admin may submit in a single invite operation.
  *
  * @remarks Business rules:
  * - Dynamic-seat plans (Teams, Enterprise, etc.) can auto-purchase seats on demand, so remaining
- *   seat count is irrelevant. These plans always allow up to 20 emails per batch.
+ *   seat count is irrelevant. These plans allow up to 20 emails per batch, unless self-serve
+ *   subscription changes are blocked; then no seats can be added and they are clamped like a
+ *   fixed-seat plan.
  * - Fixed-seat plans (Free, Families, TeamsStarter) have a hard seat cap encoded in
  *   `organization.seats`, so the limit is clamped to however many seats are still available.
  *   No per-plan overrides are needed here — the remaining-seats calculation handles every fixed
@@ -40,8 +57,12 @@ export const emailBatchLimit = 20;
  *   `existingEmails` ensures that re-inviting an already-accepted member is still permitted
  *   (no new seat is consumed) even when the org is at full capacity.
  */
-export function getEmailBatchLimit(organization: Organization, occupiedSeatCount: number): number {
-  if (isDynamicSeatPlan(organization.productTierType)) {
+export function getEmailBatchLimit(
+  organization: Organization,
+  occupiedSeatCount: number,
+  subscriptionChangesBlocked: boolean = false,
+): number {
+  if (!hasSeatLimit(organization, subscriptionChangesBlocked)) {
     return emailBatchLimit;
   }
 
@@ -58,8 +79,12 @@ export function getEmailBatchLimit(organization: Organization, occupiedSeatCount
 export function isSeatConstrainedEmailBatch(
   organization: Organization,
   occupiedSeatCount: number,
+  subscriptionChangesBlocked: boolean = false,
 ): boolean {
-  return getEmailBatchLimit(organization, occupiedSeatCount) < emailBatchLimit;
+  return (
+    getEmailBatchLimit(organization, occupiedSeatCount, subscriptionChangesBlocked) <
+    emailBatchLimit
+  );
 }
 
 function getUniqueInputEmails(control: AbstractControl, existingEmails: string[] = []): string[] {

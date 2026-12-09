@@ -68,6 +68,7 @@ export class MemberDialogManagerService {
         allOrganizationUsers: allUsers,
         occupiedSeatCount: billingMetadata?.organizationOccupiedSeats ?? 0,
         isOnSecretsManagerStandalone: billingMetadata?.isOnSecretsManagerStandalone ?? false,
+        subscriptionChangesBlocked: billingMetadata?.subscriptionChangesBlocked ?? false,
         showCoachMarks,
       },
     });

@@ -29,10 +29,16 @@ interface Harness {
   memberActionsService: MockProxy<MemberActionsService>;
 }
 
-async function createComponent(): Promise<Harness> {
+interface HarnessOptions {
+  seats?: number;
+  occupiedSeatCount?: number;
+  subscriptionChangesBlocked?: boolean;
+}
+
+async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
   const organization = buildTestOrganization({
     id: ORG_ID,
-    seats: 100,
+    seats: options.seats ?? 100,
     productTierType: ProductTierType.Enterprise,
     useGroups: false,
     useCustomPermissions: true,
@@ -56,7 +62,8 @@ async function createComponent(): Promise<Harness> {
   const params: InviteMembersDialogParams = {
     organizationId: ORG_ID,
     isOnSecretsManagerStandalone: false,
-    occupiedSeatCount: 0,
+    occupiedSeatCount: options.occupiedSeatCount ?? 0,
+    subscriptionChangesBlocked: options.subscriptionChangesBlocked ?? false,
     allOrganizationUsers: [],
   };
 
@@ -87,6 +94,20 @@ async function createComponent(): Promise<Harness> {
 /** Reaches past `protected` the way the template does, to drive the emails control. */
 function setEmails(component: InviteMembersDialogComponent, emails: string) {
   (component as any).formGroup.controls.emails.setValue(emails);
+}
+
+function emailsErrors(component: InviteMembersDialogComponent) {
+  return (component as any).formGroup.controls.emails.errors;
+}
+
+function formDisabled(component: InviteMembersDialogComponent): boolean {
+  return (component as any).formGroup.disabled;
+}
+
+function blockedCallout(fixture: ComponentFixture<InviteMembersDialogComponent>) {
+  return fixture.nativeElement.querySelector(
+    '[data-testid="subscription-changes-blocked-callout"]',
+  );
 }
 
 function invitedEmails(memberActionsService: MockProxy<MemberActionsService>): string[] {
@@ -140,6 +161,73 @@ describe("InviteMembersDialogComponent", () => {
       await component.submit();
 
       expect(memberActionsService.invite).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("when subscription changes are blocked", () => {
+    it("shows the blocked callout and disables the form when no seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).not.toBeNull();
+      expect(formDisabled(component)).toBe(true);
+    });
+
+    it("does not invite when no seats are left", async () => {
+      const { component, memberActionsService } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+      });
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(memberActionsService.invite).not.toHaveBeenCalled();
+    });
+
+    it("leaves the form enabled without the callout when seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).toBeNull();
+      expect(formDisabled(component)).toBe(false);
+    });
+
+    it("shows an inline error when more emails are entered than seats are left", async () => {
+      const { component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+
+      setEmails(component, "a@bitwarden.com, b@bitwarden.com, c@bitwarden.com");
+
+      expect(emailsErrors(component)?.tooManyEmails?.message).toBe(
+        "tooManyEmailsForRemainingSeatsWhileBlocked",
+      );
+    });
+  });
+
+  describe("when subscription changes are not blocked", () => {
+    it("leaves the form enabled without the callout when no seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: false,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).toBeNull();
+      expect(formDisabled(component)).toBe(false);
     });
   });
 });
