@@ -1,0 +1,107 @@
+@if (layout === "simple") {
+  <bit-simple-dialog>
+    <bit-icon bitDialogIcon [name]="icon.name" class="tw-text-3xl" [class]="icon.className" />
+    <span bitDialogTitle>{{ title }}</span>
+    <div bitDialogContent>
+      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded">{{ body }}</p>
+      @if (params.selfExcluded) {
+        <p
+          bitTypography="helper"
+          noMargin
+          class="tw-text-muted"
+          data-testid="member-action-confirm-self-excluded"
+        >
+          <bit-icon name="bwi-info-circle" />
+          {{ selfExcludedMessage | i18n }}
+        </p>
+      }
+    </div>
+    <ng-container bitDialogFooter>
+      <button
+        id="member-action-confirm-dialog_button_confirm"
+        bitButton
+        type="button"
+        buttonType="danger"
+        (click)="confirm()"
+      >
+        {{ buttonLabel | i18n }}
+      </button>
+      <button
+        id="member-action-confirm-dialog_button_cancel"
+        bitButton
+        type="button"
+        buttonType="secondary"
+        (click)="cancel()"
+      >
+        {{ "cancel" | i18n }}
+      </button>
+    </ng-container>
+  </bit-simple-dialog>
+} @else {
+  <bit-dialog dialogSize="large" [title]="title">
+    <div bitDialogContent>
+      <p bitTypography="body1">{{ body }}</p>
+      @if (params.selfExcluded) {
+        <p
+          bitTypography="helper"
+          class="tw-text-muted"
+          data-testid="member-action-confirm-self-excluded"
+        >
+          <bit-icon name="bwi-info-circle" />
+          {{ selfExcludedMessage | i18n }}
+        </p>
+      }
+      <bit-callout
+        type="warning"
+        [title]="null"
+        data-testid="member-action-confirm-no-master-password-warning"
+      >
+        {{ noMasterPasswordWarning }}
+      </bit-callout>
+      <bit-table-v2 [tableDef]="table">
+        <bit-column>
+          <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.member; let member">
+            <bit-avatar
+              slot="start"
+              size="sm"
+              [text]="member | userName"
+              [id]="member | avatarId"
+              [color]="member.avatarColor"
+            ></bit-avatar>
+            {{ member.name ?? member.email }}
+            @if (member.name) {
+              <span slot="secondary">{{ member.email }}</span>
+            }
+          </bit-cell>
+        </bit-column>
+        <bit-column>
+          <bit-header-cell>{{ "details" | i18n }}</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.details">
+            {{ "noMasterPassword" | i18n }}
+          </bit-cell>
+        </bit-column>
+      </bit-table-v2>
+    </div>
+    <ng-container bitDialogFooter>
+      <button
+        id="member-action-confirm-dialog_button_confirm"
+        bitButton
+        type="button"
+        buttonType="danger"
+        (click)="confirm()"
+      >
+        {{ buttonLabel | i18n }}
+      </button>
+      <button
+        id="member-action-confirm-dialog_button_cancel"
+        bitButton
+        type="button"
+        buttonType="secondary"
+        (click)="cancel()"
+      >
+        {{ "cancel" | i18n }}
+      </button>
+    </ng-container>
+  </bit-dialog>
+}
