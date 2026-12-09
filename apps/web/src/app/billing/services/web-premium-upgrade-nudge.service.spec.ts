@@ -7,6 +7,7 @@ import { PremiumUpgradeNudgeComponent } from "@bitwarden/angular/billing/compone
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -16,6 +17,7 @@ import { DialogService } from "@bitwarden/components";
 import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,
+  UnifiedUpgradeDialogStep,
 } from "../individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
 
 import { WebPremiumUpgradeNudgeService } from "./web-premium-upgrade-nudge.service";
@@ -126,14 +128,14 @@ describe("WebPremiumUpgradeNudgeService", () => {
       await upgrade();
     };
 
-    it("opens the in-app unified dialog for a cloud user", async () => {
+    it("opens the in-app unified dialog on the Premium payment step for a cloud user", async () => {
       await runUpgrade();
 
       expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
         data: {
           account,
-          planSelectionStepTitleOverride: "upgradeYourPlan",
-          hideContinueWithoutUpgradingButton: true,
+          initialStep: UnifiedUpgradeDialogStep.Payment,
+          selectedPlan: PersonalSubscriptionPricingTierIds.Premium,
         },
       });
       expect(router.navigate).not.toHaveBeenCalled();
