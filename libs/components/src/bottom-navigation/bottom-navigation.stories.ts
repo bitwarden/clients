@@ -16,10 +16,13 @@ import {
   VaultInactive,
 } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { I18nPipe } from "@bitwarden/ui-common";
 
+import { BerryComponent, BerryVariant } from "../berry";
 import { I18nMockService } from "../utils";
 
-import { BottomNavigationButton, BottomNavigationComponent } from "./bottom-navigation.component";
+import { BottomNavItemComponent } from "./bottom-nav-item.component";
+import { BottomNavigationComponent } from "./bottom-navigation.component";
 
 @Component({
   selector: "story-container",
@@ -45,40 +48,6 @@ class StoryPageComponent {
   name = "";
 }
 
-const navButtons = (showBerry = false): BottomNavigationButton[] => [
-  {
-    label: "vault",
-    page: "/tabs/vault",
-    icon: VaultInactive,
-    iconActive: VaultActive,
-  },
-  {
-    label: "generator",
-    page: "/tabs/generator",
-    icon: GeneratorInactive,
-    iconActive: GeneratorActive,
-  },
-  {
-    label: "send",
-    page: "/tabs/send",
-    icon: SendInactive,
-    iconActive: SendActive,
-  },
-  {
-    label: "health",
-    page: "/tabs/health",
-    icon: HealthInactive,
-    iconActive: HealthActive,
-  },
-  {
-    label: "settings",
-    page: "/tabs/settings",
-    icon: SettingsInactive,
-    iconActive: SettingsActive,
-    showBerry,
-  },
-];
-
 export default {
   title: "Component Library/Bottom Navigation",
   component: BottomNavigationComponent,
@@ -87,7 +56,10 @@ export default {
       imports: [
         CommonModule,
         RouterModule,
+        I18nPipe,
         BottomNavigationComponent,
+        BottomNavItemComponent,
+        BerryComponent,
         StoryContainerComponent,
         StoryPageComponent,
       ],
@@ -128,36 +100,75 @@ export default {
   ],
 } as Meta;
 
-type Story = StoryObj<BottomNavigationComponent>;
+type Story = StoryObj<BottomNavigationComponent & { berry?: BerryVariant }>;
+
+const navTemplate = /*html*/ `
+  <story-container>
+    <div class="tw-flex-1 tw-overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+    <bit-bottom-navigation>
+      <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+        {{ "vault" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/generator"
+        [icon]="GeneratorInactive"
+        [iconActive]="GeneratorActive"
+      >
+        {{ "generator" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/health" [icon]="HealthInactive" [iconActive]="HealthActive">
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/settings"
+        [icon]="SettingsInactive"
+        [iconActive]="SettingsActive"
+      >
+        @if (berry) {
+          <bit-berry type="status" [variant]="berry"></bit-berry>
+        }
+        {{ "settings" | i18n }}
+      </bit-bottom-nav-item>
+    </bit-bottom-navigation>
+  </story-container>`;
+
+const icons = {
+  VaultInactive,
+  VaultActive,
+  GeneratorInactive,
+  GeneratorActive,
+  SendInactive,
+  SendActive,
+  HealthInactive,
+  HealthActive,
+  SettingsInactive,
+  SettingsActive,
+};
 
 export const Default: Story = {
   render: (args) => ({
-    props: args,
-    template: /*html*/ `
-      <story-container>
-        <div class="tw-flex-1 tw-overflow-y-auto">
-          <router-outlet></router-outlet>
-        </div>
-        <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
-      </story-container>`,
+    props: { ...icons, ...args },
+    template: navTemplate,
   }),
-  args: {
-    navButtons: navButtons(),
-  },
 };
 
 export const WithBerry: Story = {
   render: (args) => ({
-    props: args,
-    template: /*html*/ `
-      <story-container>
-        <div class="tw-flex-1 tw-overflow-y-auto">
-          <router-outlet></router-outlet>
-        </div>
-        <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
-      </story-container>`,
+    props: { ...icons, ...args },
+    template: navTemplate,
   }),
+  argTypes: {
+    berry: {
+      options: ["primary", "subtle", "success", "warning", "danger", "accentPrimary", "contrast"],
+      control: { type: "select" },
+    },
+  },
   args: {
-    navButtons: navButtons(true),
+    berry: "danger",
   },
 };
