@@ -29,7 +29,12 @@ on:
       - '!*.txt'
       - '.github/workflows/build-browser.yml'
   workflow_call:
-    inputs: {}
+    inputs:
+      safari_only:
+        description: "Skip all non-Safari builds (Chrome, Firefox, Edge, Opera, source archives). Used by build-desktop.yml."
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       sdk_branch:
@@ -143,6 +148,7 @@ jobs:
   build-source:
     name: Build browser source - ${{matrix.license_type.readable}}
     runs-on: ubuntu-22.04
+    if: ${{ !inputs.safari_only }}
     needs:
       - setup
       - locales-test
@@ -157,7 +163,6 @@ jobs:
             readable: "commercial license"
     env:
       _BUILD_NUMBER: ${{ needs.setup.outputs.adj_build_number }}
-      _NODE_VERSION: ${{ needs.setup.outputs.node_version }}
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,18 +170,6 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           allow-unsafe-pr-checkout: true
-
-      - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
-          node-version: ${{ env._NODE_VERSION }}
-
-      - name: Print environment
-        run: |
-          node --version
-          npm --version
 
       - name: Build sources for reviewers
         env:
@@ -226,6 +219,7 @@ jobs:
   build:
     name: Build ${{ matrix.browser.name }} - ${{ matrix.license_type.readable }}
     runs-on: ubuntu-22.04
+    if: ${{ !inputs.safari_only }}
     needs:
       - setup
       - locales-test
@@ -294,7 +288,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -451,7 +445,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -629,7 +623,7 @@ jobs:
         uses: bitwarden/gh-actions/azure-logout@main
 
       - name: Upload Sources
-        uses: crowdin/github-action@8868a33591d21088edfc398968173a3b98d51706 # v2.16.2
+        uses: crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689 # v2.17.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CROWDIN_API_TOKEN: ${{ steps.retrieve-secrets.outputs.CROWDIN-API-TOKEN }}

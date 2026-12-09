@@ -97,7 +97,6 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
       this.providerUsersUserIdMap.set(u.userId, { name: name, email: u.email });
     });
 
-    // Used to personalize event copy with the client organization name.
     const providerOrganizations = await this.providerApiService.getProviderOrganizations(
       this.providerId,
     );

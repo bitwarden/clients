@@ -17,7 +17,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
-import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -31,7 +30,6 @@ import {
   MenuModule,
   ToastService,
 } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   ALL_ITEMS_SCOPE,
@@ -41,8 +39,7 @@ import {
   VaultScopeType,
 } from "@bitwarden/vault";
 
-import { OrganizationUserResetPasswordService } from "../../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { EnrollMasterPasswordReset } from "../../../../admin-console/organizations/users/enroll-master-password-reset.component";
+import { AccountRecoveryEnrollmentService } from "../../../../admin-console/organizations/members/services/account-recovery-enrollment/account-recovery-enrollment.service";
 import { LinkSsoService } from "../../../../auth/core/services";
 import { OptionsInput } from "../shared/components/vault-filter-section.component";
 
@@ -89,16 +86,14 @@ export class OrganizationOptionsComponent {
   private readonly organizationUserApiService = inject(OrganizationUserApiService);
   private readonly userDecryptionOptionsService = inject(UserDecryptionOptionsServiceAbstraction);
   private readonly dialogService = inject(DialogService);
-  private readonly resetPasswordService = inject(OrganizationUserResetPasswordService);
-  private readonly userVerificationService = inject(UserVerificationService);
   private readonly toastService = inject(ToastService);
   private readonly organizationService = inject(OrganizationService);
-  private readonly keyService = inject(KeyService);
   private readonly accountService = inject(AccountService);
   private readonly linkSsoService = inject(LinkSsoService);
   private readonly ssoLoginService = inject(SsoLoginServiceAbstraction);
   private readonly router = inject(Router);
   private readonly vaultBaseRoute = inject(VAULT_BASE_ROUTE);
+  private readonly accountRecoveryEnrollmentService = inject(AccountRecoveryEnrollmentService);
 
   /** TODO: remove with the VFO1Foundation flag, along with the legacy trigger button. */
   protected readonly legacyFilter = this.optionsInput$ != null;
@@ -227,20 +222,7 @@ export class OrganizationOptionsComponent {
 
   protected async toggleResetPasswordEnrollment(org: Organization) {
     if (!org.resetPasswordEnrolled) {
-      await EnrollMasterPasswordReset.open(
-        this.dialogService,
-        { organization: org },
-        this.resetPasswordService,
-        this.organizationUserApiService,
-        this.i18nService,
-        this.syncService,
-        this.logService,
-        this.userVerificationService,
-        this.toastService,
-        this.keyService,
-        this.accountService,
-        this.organizationApiService,
-      );
+      await this.accountRecoveryEnrollmentService.enroll(org);
       return;
     }
 

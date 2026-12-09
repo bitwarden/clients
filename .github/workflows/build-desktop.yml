@@ -226,14 +226,14 @@ jobs:
         uses: bitwarden/gh-actions/free-disk-space@main
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -421,14 +421,14 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -608,14 +608,14 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -1016,14 +1016,14 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -1368,7 +1368,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -1377,13 +1377,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.2'
+          python-version: '3.15.2'
 
       - name: Set up Node-gyp
         run: python -m pip install setuptools
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -1581,6 +1581,8 @@ jobs:
     needs: setup
     if: ${{ needs.setup.outputs.has_secrets == 'true' }}
     uses: ./.github/workflows/build-browser.yml
+    with:
+      safari_only: true
     secrets: inherit
     permissions:
       contents: write
@@ -1626,7 +1628,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -1635,13 +1637,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.2'
+          python-version: '3.15.2'
 
       - name: Set up Node-gyp
         run: python -m pip install setuptools
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -1935,7 +1937,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -1944,13 +1946,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.2'
+          python-version: '3.15.2'
 
       - name: Set up Node-gyp
         run: python -m pip install setuptools
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -2205,7 +2207,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -2214,13 +2216,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.2'
+          python-version: '3.15.2'
 
       - name: Set up Node-gyp
         run: python -m pip install setuptools
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             apps/desktop/desktop_native -> target
@@ -2356,13 +2358,6 @@ jobs:
           keyvault: gh-clients
           secrets: "APP-STORE-CONNECT-AUTH-KEY,APP-STORE-CONNECT-AUTH-ID,APP-STORE-CONNECT-TEAM-ISSUER"
 
-      - name: Retrieve Slack secret
-        id: retrieve-slack-secret
-        uses: bitwarden/gh-actions/get-keyvault-secrets@main
-        with:
-          keyvault: bitwarden-ci
-          secrets: "slack-webhook-alerts-deploy-qa"
-
       - name: Download Provisioning Profiles secrets
         env:
           ACCOUNT_NAME: bitwardenci
@@ -2495,34 +2490,157 @@ jobs:
           }
           EOF
 
-      - name: Deploy to TestFlight
+      # Upload only. Apple's processing takes 8-20 minutes, so macos-testflight waits for it and
+      # sets the "What to Test" text on a Linux runner. Passing --changelog here would make
+      # fastlane wait for the build to appear, which only happens once processing is nearly done.
+      - name: Upload to TestFlight
         id: testflight-deploy
         if: |
           github.event_name != 'pull_request_target'
           && (inputs.testflight_distribute || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
-        env:
-          APP_STORE_CONNECT_TEAM_ISSUER: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-TEAM-ISSUER }}
-          APP_STORE_CONNECT_AUTH_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
-          BRANCH: ${{ github.ref }}
-          VARIANT: ${{ matrix.variant }}
         run: |
-
-          GIT_CHANGE="$(git show -s --format=%s)"
-
-          BRANCH=$(echo "$BRANCH" | sed 's/refs\/heads\///')
-
-          CHANGELOG="[$VARIANT] $BRANCH: $GIT_CHANGE"
-
           fastlane pilot upload \
             --app_identifier "com.bitwarden.desktop" \
-            --changelog "$CHANGELOG" \
             --api_key_path "$HOME/secrets/appstoreconnect-fastlane.json" \
-            --pkg "$(find ./dist/mas-universal/Bitwarden*.pkg)"
+            --pkg "$(find ./dist/mas-universal/Bitwarden*.pkg)" \
+            --skip_waiting_for_build_processing true
+
+      # macos-testflight waits for both variants of this job, so it can't tell from `needs` which
+      # one uploaded. This record tells it, so one variant failing doesn't skip the other's processing.
+      - name: Record TestFlight upload
+        if: steps.testflight-deploy.outcome == 'success'
+        env:
+          _BUILD_NUMBER: ${{ needs.setup.outputs.build_number }}${{ matrix.build_number_suffix }}
+        run: |
+          jq -n --arg appVersion "$_PACKAGE_VERSION" --arg buildNumber "$_BUILD_NUMBER" \
+            '{appVersion: $appVersion, buildNumber: $buildNumber}' > dist/testflight-upload.json
+
+      - name: Upload TestFlight upload record
+        if: steps.testflight-deploy.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact_prefix }}testflight-upload.json
+          path: apps/desktop/dist/testflight-upload.json
+          if-no-files-found: error
+          overwrite: true
+
+  macos-testflight:
+    name: MacOS TestFlight Processing [${{ matrix.variant }}]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: oss
+            artifact_prefix: "oss-"
+            build_number_suffix: ""
+          - variant: bit
+            artifact_prefix: "bit-"
+            build_number_suffix: ".1"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    # !cancelled() lets each variant run when the other variant's App Store job failed. The first
+    # steps then skip the rest unless this variant's upload record exists.
+    if: |
+      !cancelled()
+      && needs.setup.outputs.has_secrets == 'true'
+      && github.event_name != 'pull_request_target'
+      && (inputs.testflight_distribute || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
+    needs:
+      - setup
+      - macos-package-mas
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Matches by pattern rather than name so a missing record downloads nothing instead of failing
+      # the step. Downloading from the same run doesn't need the actions: read permission, which
+      # build-desktop-target.yml doesn't grant when it calls this workflow.
+      - name: Download this variant's TestFlight upload record
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ matrix.artifact_prefix }}testflight-upload.json
+          path: ${{ runner.temp }}/testflight-upload
+          merge-multiple: true
+
+      - name: Read TestFlight upload record
+        id: upload-check
+        env:
+          _RECORD: ${{ runner.temp }}/testflight-upload/testflight-upload.json
+          _RECORD_NAME: ${{ matrix.artifact_prefix }}testflight-upload.json
+        run: |
+          if [[ -f "$_RECORD" ]]; then
+            app_version=$(jq -er '.appVersion' "$_RECORD")
+            build_number=$(jq -er '.buildNumber' "$_RECORD")
+            {
+              echo "uploaded=true"
+              echo "app_version=$app_version"
+              echo "build_number=$build_number"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "uploaded=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No $_RECORD_NAME in this run, so this variant wasn't uploaded to TestFlight. Skipping."
+          fi
+
+      - name: Check out repo
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.setup.outputs.node_version }}
+
+      - name: Log in to Azure
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: bitwarden/gh-actions/azure-login@main
+        with:
+          subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          client_id: ${{ secrets.AZURE_CLIENT_ID }}
+
+      - name: Get Azure Key Vault secrets
+        id: get-kv-secrets
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: gh-clients
+          secrets: "APP-STORE-CONNECT-AUTH-KEY,APP-STORE-CONNECT-AUTH-ID,APP-STORE-CONNECT-TEAM-ISSUER"
+
+      - name: Retrieve Slack secret
+        id: retrieve-slack-secret
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: bitwarden-ci
+          secrets: "slack-webhook-alerts-deploy-qa"
+
+      - name: Log out from Azure
+        if: steps.upload-check.outputs.uploaded == 'true'
+        uses: bitwarden/gh-actions/azure-logout@main
+
+      - name: Wait for processing and set What to Test
+        if: steps.upload-check.outputs.uploaded == 'true'
+        env:
+          ASC_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
+          ASC_ISSUER_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-TEAM-ISSUER }}
+          ASC_PRIVATE_KEY: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-KEY }}
+          BUNDLE_ID: com.bitwarden.desktop
+          APP_VERSION: ${{ steps.upload-check.outputs.app_version }}
+          BUILD_NUMBER: ${{ steps.upload-check.outputs.build_number }}
+          BRANCH: ${{ github.ref_name }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          COMMIT_SUBJECT="$(git show -s --format=%s)"
+          export WHATS_NEW="[$VARIANT] $BRANCH: $COMMIT_SUBJECT"
+          node apps/desktop/scripts/testflight-await-processing.mjs
 
       - name: Post message to a Slack channel
         id: slack-message
         if: |
-          github.event_name != 'pull_request_target'
+          steps.upload-check.outputs.uploaded == 'true'
           && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/hotfix-rc-desktop')
         uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
         with:
@@ -2535,13 +2653,11 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "Desktop client [${{ matrix.variant }}] v${{ env._PACKAGE_VERSION }} <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|build ${{ env.BUILD_NUMBER }}> success on *${{ github.ref_name }}*"
+                    "text": "Desktop client [${{ matrix.variant }}] v${{ steps.upload-check.outputs.app_version }} <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|build ${{ steps.upload-check.outputs.build_number }}> success on *${{ github.ref_name }}*"
                   }
                 }
               ]
             }
-        env:
-          BUILD_NUMBER: ${{ needs.setup.outputs.build_number }}${{ matrix.build_number_suffix }}
 
   crowdin-push:
     name: Crowdin Push
@@ -2580,7 +2696,7 @@ jobs:
         uses: bitwarden/gh-actions/azure-logout@main
 
       - name: Upload Sources
-        uses: crowdin/github-action@8868a33591d21088edfc398968173a3b98d51706 # v2.16.2
+        uses: crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689 # v2.17.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CROWDIN_API_TOKEN: ${{ steps.retrieve-secrets.outputs.CROWDIN-API-TOKEN }}
