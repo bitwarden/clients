@@ -1,0 +1,187 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-premium-billing-subscription-header">
+    <h3
+      id="settings-premium-billing-subscription-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "subscription" | i18n }}
+    </h3>
+    <bit-card-segmented>
+      <div
+        id="settings-row-subscription"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0">
+          <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+            <span bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+              {{ "premium" | i18n }}
+            </span>
+            @if (value()) {
+              <span
+                bitBadge
+                size="small"
+                [variant]="statusVariant()"
+                data-testid="subscription-status-badge"
+              >
+                {{ statusKey() | i18n }}
+              </span>
+            }
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="subscription-detail">
+            @if (loading()) {
+              {{ "loading" | i18n }}
+            } @else if (loadError()) {
+              {{ "premiumDetailsUnavailableVfo1" | i18n }}
+            } @else if (nextCharge(); as charge) {
+              @if (charge.amount != null) {
+                {{
+                  "nextChargeOnVfo1"
+                    | i18n: (charge.amount | currency: "$") : (charge.date | date: "mediumDate")
+                }}
+              } @else {
+                {{ "premiumRenewsOnVfo1" | i18n: (charge.date | date: "mediumDate") }}
+              }
+            } @else if (pendingCancellation()) {
+              {{ "subscriptionPendingCancellationDescVfo1" | i18n }}
+            } @else if (terminal()) {
+              {{ "subscriptionCanceledDescVfo1" | i18n }}
+            }
+          </div>
+        </div>
+        @if (loadError()) {
+          <button
+            type="button"
+            id="settings-premium-billing-subscription_button_retry"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            class="tw-shrink-0"
+            (click)="retry()"
+          >
+            {{ "tryAgain" | i18n }}
+          </button>
+        } @else if (pendingCancellation()) {
+          <button
+            type="button"
+            id="settings-premium-billing-subscription_button_reinstate"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            class="tw-shrink-0"
+            (click)="reinstateSubscription()"
+          >
+            {{ "reinstateSubscription" | i18n }}
+          </button>
+        } @else if (value() && !terminal()) {
+          <button
+            type="button"
+            id="settings-premium-billing-subscription_button_cancel"
+            bitButton
+            buttonType="dangerOutline"
+            size="small"
+            class="tw-shrink-0"
+            (click)="cancelSubscription()"
+          >
+            {{ "cancelSubscription" | i18n }}
+          </button>
+        }
+      </div>
+
+      @if (storage(); as s) {
+        <div
+          id="settings-row-storage"
+          class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+        >
+          <div class="tw-min-w-0">
+            <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+              {{ "storage" | i18n }}
+            </div>
+            <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="storage-detail">
+              {{ "storageUsedOfVfo1" | i18n: s.used : s.total }}
+            </div>
+          </div>
+          <div class="tw-flex tw-shrink-0 tw-gap-2">
+            <button
+              type="button"
+              id="settings-premium-billing-subscription_button_add-storage"
+              bitButton
+              buttonType="secondary"
+              size="small"
+              [disabled]="!canAddStorage()"
+              (click)="addStorage()"
+            >
+              {{ "addStorage" | i18n }}
+            </button>
+            <button
+              type="button"
+              id="settings-premium-billing-subscription_button_remove-storage"
+              bitButton
+              buttonType="secondary"
+              size="small"
+              [disabled]="!canRemoveStorage()"
+              (click)="removeStorage()"
+            >
+              {{ "removeStorage" | i18n }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <div
+        id="settings-row-paymentMethod"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "paymentMethod" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="payment-method-detail">
+            {{ paymentMethodText() }}
+          </div>
+          <span id="settings-premium-billing-payment-method-hint" class="tw-sr-only">
+            {{ "opensInBrowserVfo1" | i18n }}
+          </span>
+        </div>
+        <button
+          type="button"
+          id="settings-premium-billing-subscription_button_update-payment-method"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          class="tw-shrink-0"
+          endIcon="bwi-external-link"
+          aria-describedby="settings-premium-billing-payment-method-hint"
+          (click)="updatePaymentMethod()"
+        >
+          {{ "updatePaymentMethodInBrowserVfo1" | i18n }}
+        </button>
+      </div>
+
+      <div
+        id="settings-row-billingHistory"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "billingHistory" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "billingHistoryDescVfo1" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-premium-billing-subscription_button_billing-history"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          class="tw-shrink-0"
+          (click)="openBillingHistory()"
+        >
+          {{ "view" | i18n }}
+        </button>
+      </div>
+    </bit-card-segmented>
+  </div>
+}

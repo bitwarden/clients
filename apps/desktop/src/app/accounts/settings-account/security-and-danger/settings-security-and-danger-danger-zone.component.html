@@ -1,0 +1,84 @@
+<div role="group" aria-labelledby="settings-danger-zone-header">
+  <h3
+    id="settings-danger-zone-header"
+    bitTypography="h6"
+    class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-danger"
+  >
+    {{ "dangerZone" | i18n }}
+  </h3>
+  <bit-card-segmented>
+    <div
+      id="settings-row-deauthorizeSessions"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "deauthorizeSessions" | i18n }}
+        </div>
+        <div class="tw-text-sm tw-text-fg-body-subtle">
+          {{ "deauthorizeSessionsRowDescVfo1" | i18n }}
+        </div>
+      </div>
+      <button
+        type="button"
+        id="settings-danger-zone_button_deauthorize-sessions"
+        bitButton
+        buttonType="danger"
+        size="small"
+        (click)="openDeauthorizeSessions()"
+      >
+        {{ "deauthorizeSessions" | i18n }}
+      </button>
+    </div>
+    @if (showPurgeVault()) {
+      <div
+        id="settings-row-purgeVault"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0 tw-flex-1">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "purgeVault" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "purgeVaultRowDescVfo1" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-danger-zone_button_purge-vault"
+          bitButton
+          buttonType="danger"
+          size="small"
+          (click)="openPurgeVault()"
+        >
+          {{ "purgeVault" | i18n }}
+        </button>
+      </div>
+    }
+    @if (showDeleteAccount()) {
+      <div
+        id="settings-row-deleteAccount"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0 tw-flex-1">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "deleteAccount" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "deleteAccountRowDescVfo1" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-danger-zone_button_delete-account"
+          bitButton
+          buttonType="danger"
+          size="small"
+          [bitAction]="deleteAccount"
+        >
+          {{ "deleteAccount" | i18n }}
+        </button>
+      </div>
+    }
+  </bit-card-segmented>
+</div>

@@ -15,6 +15,7 @@ import {
 import { Router } from "@angular/router";
 import { combineLatest, firstValueFrom, map, Observable, Subject, takeUntil } from "rxjs";
 
+import { FreeFamiliesPolicyService } from "@bitwarden/angular/billing/sponsored-families/free-families-policy.service";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -42,7 +43,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../layouts/header/header.module";
-import { FreeFamiliesPolicyService } from "../services/free-families-policy.service";
 
 import { SponsoringOrgRowComponent } from "./sponsoring-org-row.component";
 

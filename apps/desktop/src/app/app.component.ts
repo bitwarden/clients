@@ -929,7 +929,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private async deleteAccount() {
-    await this.accountDeletionDialogService.openDeleteAccountFlow();
+    const simplified = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
+    await this.accountDeletionDialogService.openDeleteAccountFlow({ simplified });
   }
 
   private async processPendingAuthRequests() {

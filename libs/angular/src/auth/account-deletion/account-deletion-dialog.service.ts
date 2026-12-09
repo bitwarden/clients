@@ -8,7 +8,10 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { DialogService } from "@bitwarden/components";
 
-import { DeleteAccountDialogComponent } from "./delete-account-dialog/delete-account-dialog.component";
+import {
+  DeleteAccountDialogComponent,
+  DeleteAccountDialogData,
+} from "./delete-account-dialog/delete-account-dialog.component";
 
 @Injectable()
 export class AccountDeletionDialogService {
@@ -18,7 +21,7 @@ export class AccountDeletionDialogService {
     private dialogService: DialogService,
   ) {}
 
-  async openDeleteAccountFlow(): Promise<void> {
+  async openDeleteAccountFlow(dialogData?: DeleteAccountDialogData): Promise<void> {
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     const organizations = await firstValueFrom(this.organizationService.organizations$(userId));
 
@@ -71,7 +74,7 @@ export class AccountDeletionDialogService {
       }
     }
 
-    const dialogRef = DeleteAccountDialogComponent.open(this.dialogService);
+    const dialogRef = DeleteAccountDialogComponent.open(this.dialogService, dialogData);
     await lastValueFrom(dialogRef.closed);
   }
 }

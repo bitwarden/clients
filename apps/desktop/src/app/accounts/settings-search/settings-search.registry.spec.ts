@@ -175,6 +175,55 @@ describe("settings search registry", () => {
     });
   });
 
+  describe("account page search", () => {
+    // Searches the real English copy so keyword and label changes are covered.
+    const translate = (key: string) =>
+      (messages[key] as { message?: string } | undefined)?.message ?? key;
+    const search = (query: string) =>
+      searchSettings(SETTINGS_SEARCH_ENTRIES, query, translate, () => true).map((r) => r.entry);
+
+    it.each([
+      ["master", "changePassword", "security"],
+      ["avatar", "avatarColor", "account"],
+      ["api key", "apiKey", "security"],
+      ["emergency", "emergencyAccessTrusted", "emergencyAccess"],
+      ["emergency", "emergencyAccessGrantee", "emergencyAccess"],
+      ["premium", "premiumStatus", "premium"],
+      ["premium", "licenseFile", "premium"],
+      ["kdf", "kdfSettings", "security"],
+      ["fingerprint", "fingerprintPhrase", "security"],
+      ["delete account", "deleteAccount", "account"],
+      ["device", "newDeviceLoginProtection", "security"],
+      ["add contact", "emergencyAccessTrusted", "emergencyAccess"],
+      ["update license", "licenseFile", "premium"],
+      ["rotate", "apiKey", "security"],
+      ["two-step", "twoFactorWebVault", "security"],
+      ["passkey", "passkeyLogin", "security"],
+      ["change email", "changeEmail", "account"],
+      ["purge", "purgeVault", "account"],
+      ["deauthorize", "deauthorizeSessions", "account"],
+    ] as const)("finds %s -> %s on the %s page", (query, id, page) => {
+      const entry = search(query).find((e) => e.id === id);
+      expect(entry?.page).toBe(page);
+    });
+
+    it("ranks the entry whose label starts with the query first", () => {
+      expect(search("master")[0].id).toBe("changePassword");
+      expect(search("avatar")[0].id).toBe("avatarColor");
+      expect(search("fingerprint")[0].id).toBe("fingerprintPhrase");
+      expect(search("delete account")[0].id).toBe("deleteAccount");
+      expect(search("api key")[0].id).toBe("apiKey");
+    });
+
+    it("hides entries the host reports as not rendered", () => {
+      const hidden = (id: string) => id !== "changePassword";
+      const ids = searchSettings(SETTINGS_SEARCH_ENTRIES, "master", translate, hidden).map(
+        (r) => r.entry.id,
+      );
+      expect(ids).not.toContain("changePassword");
+    });
+  });
+
   it("only references i18n keys that exist in the desktop en messages", () => {
     const keys = new Set<string>();
     for (const entry of SETTINGS_SEARCH_ENTRIES) {

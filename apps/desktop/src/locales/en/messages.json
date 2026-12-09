@@ -3296,6 +3296,9 @@
   "deleteAccountDesc": {
     "message": "Proceed below to delete your account and all vault data."
   },
+  "deleteAccountDescSimplified": {
+    "message": "This will permanently delete your Bitwarden account and all personal vault data. This cannot be undone."
+  },
   "deleteAccountWarning": {
     "message": "Deleting your account is permanent. It cannot be undone."
   },
@@ -8462,6 +8465,58 @@
     "message": "GPU, graphics, rendering",
     "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
   },
+  "settingsSearchKeywordsProfileVfo1": {
+    "message": "Profile, display name, account details",
+    "description": "Comma-separated search synonyms for the profile details. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAvatarVfo1": {
+    "message": "Avatar, profile picture, initials, color",
+    "description": "Comma-separated search synonyms for the avatar color setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsDeauthorizeSessionsVfo1": {
+    "message": "Sign out everywhere, log out all devices, sessions",
+    "description": "Comma-separated search synonyms for the deauthorize sessions setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsPurgeVaultVfo1": {
+    "message": "Delete all items, empty vault, erase, clear",
+    "description": "Comma-separated search synonyms for the purge vault setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsDeleteAccountVfo1": {
+    "message": "Close account, remove account, erase, permanently",
+    "description": "Comma-separated search synonyms for the delete account setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsPremiumVfo1": {
+    "message": "Subscription, membership, upgrade, renew",
+    "description": "Comma-separated search synonyms for the premium membership row. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsPasswordVfo1": {
+    "message": "Password, change password, reset, credentials",
+    "description": "Comma-separated search synonyms for the change master password setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsNewDeviceVfo1": {
+    "message": "Device verification, 2FA, email code, login protection, unrecognized device",
+    "description": "Comma-separated search synonyms for the new device login protection setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTwoStepVfo1": {
+    "message": "2FA, MFA, authenticator, verification code, security key",
+    "description": "Comma-separated search synonyms for the two-step login note. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsPasskeyLoginVfo1": {
+    "message": "Passkey, WebAuthn, FIDO2, passwordless, security key",
+    "description": "Comma-separated search synonyms for the log in with passkey setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsKdfVfo1": {
+    "message": "KDF, Argon2id, PBKDF2, iterations, memory, parallelism, encryption",
+    "description": "Comma-separated search synonyms for the encryption key settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsApiKeyVfo1": {
+    "message": "Client ID, client secret, token, CLI, view, rotate",
+    "description": "Comma-separated search synonyms for the personal API key setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsEmergencyAccessVfo1": {
+    "message": "Trusted contacts, emergency contacts, grantee, takeover, add contact, family",
+    "description": "Comma-separated search synonyms for the emergency access settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
   "sshAgentSetupStatusLabel": {
     "message": "Use with ssh and git",
     "description": "Label of the row that shows whether ssh and git on this device use the Bitwarden SSH agent. 'ssh' and 'git' are command names; do not translate."
@@ -8918,6 +8973,10 @@
     "message": "Install Bitwarden from bitwarden.com to connect agents.",
     "description": "One line under the Mac App Store title. Points to the Bitwarden version that supports agents."
   },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to the account you're using now.",
+    "description": "Helper text shown on a settings page to explain that its settings apply only to the account that is currently logged in."
+  },
   "sshAgentSetupIntroDesc": {
     "message": "Your SSH keys stay in your vault. When ssh, git, or another app needs a key, Bitwarden asks you to approve it first.",
     "description": "Intro screen text explaining how the Bitwarden SSH agent works. 'ssh' and 'git' are command names; do not translate."
@@ -9170,16 +9229,1310 @@
     "message": "Some files may not have changed. Select Try again to review them.",
     "description": "Explanation shown when applying the SSH setup failed for an unknown reason. 'Try again' is the name of a button."
   },
+  "designatedEmergencyContactsDescVfo1": {
+    "message": "People who added you as their emergency contact. Request access here when you need it.",
+    "description": "Description row in the desktop Settings card that lists accounts which designated the user as an emergency contact."
+  },
+  "accessLevel": {
+    "message": "Access level",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "addEmergencyContact": {
+    "message": "Add emergency contact",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "approveAccessConfirmation": {
+    "message": "Are you sure you want to approve emergency access? This will allow $USER$ to $ACTION$ your account.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "user": {
+        "content": "$1",
+        "example": "John Smith"
+      },
+      "action": {
+        "content": "$2",
+        "example": "View"
+      }
+    }
+  },
+  "confirmUser": {
+    "message": "Confirm user",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "designatedEmergencyContacts": {
+    "message": "People who added you as emergency contact",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "dontAskFingerprintAgain": {
+    "message": "Never prompt to verify fingerprint phrases for invited users (not recommended)",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "editEmergencyContact": {
+    "message": "Edit emergency contact",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "editedUserId": {
+    "message": "Edited user $ID$.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "emergencyAccessDesc": {
+    "message": "Grant and manage emergency access for trusted contacts. Trusted contacts may request access to either view or takeover your account in case of an emergency.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "emergencyAccessOwnerWarning": {
+    "message": "You are an owner of one or more organizations. If you give takeover access to an emergency contact, they will be able to use all your permissions as owner after a takeover.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "emergencyAccessRecoveryApproved": {
+    "message": "Emergency access approved",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "emergencyAccessRecoveryInitiated": {
+    "message": "Emergency access initiated",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "emergencyApproved": {
+    "message": "Emergency access approved",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "emergencyRejected": {
+    "message": "Emergency access rejected",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "fingerprintEnsureIntegrityVerify": {
+    "message": "To ensure the integrity of your encryption keys, please verify the user's fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "grantorDetailsNotFound": {
+    "message": "Grantor details not found",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "hasBeenConfirmed": {
+    "message": "$USER$ confirmed.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "user": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "hasBeenReinvited": {
+    "message": "$USER$ reinvited",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "user": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "inviteEmergencyContact": {
+    "message": "Add emergency contact",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "inviteEmergencyContactDesc": {
+    "message": "Add a new emergency contact for your vault. If they do not have a Bitwarden account, they'll be prompted to create one.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "invited": {
+    "message": "Invited",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "invitedUsers": {
+    "message": "User(s) invited",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "learnMoreAboutUserAccess": {
+    "message": "Learn more about user access",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "needsConfirmation": {
+    "message": "Needs confirmation",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "noGrantedAccess": {
+    "message": "No one has added you as their emergency contact yet.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "noTrustedContacts": {
+    "message": "You have not added any emergency contacts yet, invite a trusted contact to get started.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "passwordResetFor": {
+    "message": "Password reset for $USER$. You can now login using the new password.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "user": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "reject": {
+    "message": "Reject",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "removeUserConfirmation": {
+    "message": "Are you sure you want to remove this user?",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "removedUserId": {
+    "message": "Removed user $ID$.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "requestAccess": {
+    "message": "Request Access",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "requestAccessConfirmation": {
+    "message": "Are you sure you want to request emergency access? You will be provided access after $WAITTIME$ day(s) or whenever the user manually approves the request.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "waittime": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "requestSent": {
+    "message": "Emergency access requested for $USER$. We'll notify you by email when it's possible to continue.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings.",
+    "placeholders": {
+      "user": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
+  "resendInvitation": {
+    "message": "Resend invitation",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "takeover": {
+    "message": "Takeover",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "takeoverDesc": {
+    "message": "Can reset your account with a new master password.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "userAccess": {
+    "message": "Access",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "viewDesc": {
+    "message": "Can view all items in your personal vault only.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "waitTime": {
+    "message": "Wait time for access",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "waitTimeDesc": {
+    "message": "Time required before this person can get access to your vault after an emergency. You can manually approve access anytime.",
+    "description": "Existing web vault key, copied unchanged for the shared emergency access UI now used by desktop Settings."
+  },
+  "active": {
+    "message": "Active",
+    "description": "Status label for a sponsorship or item that is currently active."
+  },
+  "addCustomDomain": {
+    "message": "Add custom domain",
+    "description": "Button label that adds another custom equivalent domain entry on the domain rules page."
+  },
+  "admin": {
+    "message": "Admin",
+    "description": "Role name shown in the organization table for an organization administrator."
+  },
+  "cannotSponsorSelf": {
+    "message": "You cannot redeem for the active account. Enter a different email.",
+    "description": "Error shown when a user tries to redeem a Families sponsorship offer for the same account they are logged in with."
+  },
+  "customDomainX": {
+    "message": "Custom domain $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "2"
+      }
+    },
+    "description": "Label for a custom equivalent domain input. $INDEX$ is the position number of the entry in the list."
+  },
+  "customEqDomains": {
+    "message": "Custom equivalent domains",
+    "description": "Heading for the list of equivalent domains that the user defines on the domain rules page."
+  },
+  "domainRules": {
+    "message": "Domain rules",
+    "description": "Title of the page where users manage which domains are treated as equivalent for login matching."
+  },
+  "domainRulesDesc": {
+    "message": "If you have the same login across multiple different website domains, you can mark the website as equivalent. Global domains are ones already created for you by Bitwarden.",
+    "description": "Explanation on the domain rules page of what equivalent domains are and why they are useful."
+  },
+  "domainsUpdated": {
+    "message": "Domains saved",
+    "description": "Toast shown after the domain rules were saved successfully."
+  },
+  "emailSent": {
+    "message": "Email sent",
+    "description": "Toast title shown after an email, such as a sponsorship invitation, was sent successfully."
+  },
+  "familiesSponsoringOrgSelect": {
+    "message": "Which Free Families offer would you like to redeem?",
+    "description": "Question above a selection of sponsoring organizations when the user has more than one Free Families offer to redeem."
+  },
+  "globalEqDomains": {
+    "message": "Global equivalent domains",
+    "description": "Heading for the list of equivalent domains that Bitwarden provides by default on the domain rules page."
+  },
+  "newCustomDomainDesc": {
+    "message": "Enter a list of domains separated by commas. Only base domains are allowed. Do not enter subdomains. For example, enter google.com instead of www.google.com. You can also enter androidapp://package.name to associate an android app with other website domains.",
+    "description": "Instructions for entering a custom equivalent domain list. Domains are separated by commas, and only base domains are accepted."
+  },
+  "organizations": {
+    "message": "Organizations",
+    "description": "Column or heading label for the organizations a user belongs to."
+  },
+  "recipient": {
+    "message": "Recipient",
+    "description": "Column heading for the email address that received a sponsorship offer."
+  },
+  "reclaimedFreePlan": {
+    "message": "Reclaimed free plan",
+    "description": "Status label for a Free Families plan that was reclaimed by the sponsoring organization."
+  },
+  "redeem": {
+    "message": "Redeem",
+    "description": "Button label that redeems a Free Families sponsorship offer."
+  },
+  "removeSponsorship": {
+    "message": "Remove sponsorship",
+    "description": "Button and dialog title for removing a Families sponsorship."
+  },
+  "requestRemoved": {
+    "message": "Removed (awaiting sync)",
+    "description": "Status label for a sponsorship that was removed but is still waiting to sync. The text in parentheses clarifies the pending state."
+  },
+  "requested": {
+    "message": "Requested",
+    "description": "Status label for a sponsorship offer that was requested but not yet accepted."
+  },
+  "resendEmail": {
+    "message": "Resend email",
+    "description": "Button label that sends a sponsorship invitation email again."
+  },
+  "resendEmailLabel": {
+    "message": "Resend sponsorship email to $NAME$ sponsorship",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My Sponsorship Name"
+      }
+    },
+    "description": "Accessible label for the button that resends a sponsorship invitation email. $NAME$ is the name of the sponsorship."
+  },
+  "revokeAccountMessage": {
+    "message": "Revoke account $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My Sponsorship Name"
+      }
+    },
+    "description": "Accessible label for the button that removes a sponsorship. $NAME$ is the name of the sponsorship."
+  },
+  "revokeSponsorshipAcceptedWithPriceConfirmation": {
+    "message": "If you remove $EMAIL$, the sponsorship for this Family plan will end and the saved payment method will be charged $PRICE$ + applicable tax on $DATE$. You will not be able to redeem a new sponsorship until $DATE$. Are you sure you want to continue?",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "sponsored@organization.com"
+      },
+      "price": {
+        "content": "$2",
+        "example": "$40"
+      },
+      "date": {
+        "content": "$3",
+        "example": "12/10/2024"
+      }
+    },
+    "description": "Confirmation text shown before removing an accepted Families sponsorship. $EMAIL$ is the sponsored user's email address, $PRICE$ is the amount that will be charged, and $DATE$ is the date of the charge and of when a new sponsorship can be redeemed."
+  },
+  "revokeWhenExpired": {
+    "message": "Expires $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "12/31/2020"
+      }
+    },
+    "description": "Text showing when a sponsorship expires. $DATE$ is the expiration date."
+  },
+  "revoked": {
+    "message": "Revoked",
+    "description": "Status label for a sponsorship that was removed."
+  },
   "role": {
     "message": "Role",
     "description": "Column heading for the user's role in an organization."
+  },
+  "sent": {
+    "message": "Sent",
+    "description": "Status label for a sponsorship invitation that was sent but not yet accepted."
+  },
+  "sponsoredFamilies": {
+    "message": "Free Bitwarden Families",
+    "description": "Title of the page for redeeming and managing a Free Bitwarden Families plan."
+  },
+  "sponsoredFamiliesEligibleV2": {
+    "message": "You and your family are eligible for a Sponsored Families Plan at no additional cost to you. Redeem this plan with your personal email to keep your data secure and separate from your Bitwarden work account.",
+    "description": "Message telling the user they are eligible for a sponsored Families plan through their organization."
+  },
+  "sponsoredFamiliesEmail": {
+    "message": "Enter your personal email to redeem Bitwarden Families",
+    "description": "Instructions above the input for the personal email address used to redeem a Free Families offer."
+  },
+  "sponsoredFamiliesIncludeMessageV2": {
+    "message": "The Bitwarden Families plan includes",
+    "description": "Lead-in sentence that introduces the list of features included in the Bitwarden Families plan."
+  },
+  "sponsoredFamiliesLeaveCopy": {
+    "message": "If you remove an offer or are removed from the sponsoring organization, your Families sponsorship will expire at the next renewal date.",
+    "description": "Warning that explains what happens to the Families plan if the offer is removed or the user leaves the sponsoring organization."
+  },
+  "sponsoredFamiliesPremiumAccess": {
+    "message": "Premium access for up to 6 users",
+    "description": "Feature bullet in the Families plan list describing Premium access for up to 6 users."
+  },
+  "sponsoredFamiliesSharedFoldersForFamilyMembers": {
+    "message": "Shared folders for family members",
+    "description": "Feature bullet in the Families plan list describing shared folders for family members."
+  },
+  "sponsoringOrg": {
+    "message": "Sponsoring organization",
+    "description": "Column heading for the organization that sponsors a Families plan."
+  },
+  "sponsorshipCreated": {
+    "message": "Sponsorship created",
+    "description": "Toast shown after a Families sponsorship was created successfully."
   },
   "status": {
     "message": "Status",
     "description": "Column heading for the status of an item, such as a sponsorship."
   },
+  "unlinkSso": {
+    "message": "Unlink SSO",
+    "description": "Button label and dialog title for unlinking single sign-on (SSO) from an organization."
+  },
+  "unlinkSsoConfirmation": {
+    "message": "Are you sure you want to unlink SSO for this organization?",
+    "description": "Confirmation question shown before unlinking single sign-on (SSO) from an organization."
+  },
+  "unlinkedSso": {
+    "message": "Unlinked SSO.",
+    "description": "Toast shown after single sign-on (SSO) was unlinked from an organization."
+  },
+  "updatedRevokeSponsorshipConfirmationForSentSponsorship": {
+    "message": "If you remove $EMAIL$, the sponsorship for this Family plan cannot be redeemed. Are you sure you want to continue?",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "sponsored@organization.com"
+      }
+    },
+    "description": "Confirmation text shown before removing a sponsorship that was sent but not yet accepted. $EMAIL$ is the invited user's email address."
+  },
+  "user": {
+    "message": "User",
+    "description": "Column heading or label for a user."
+  },
+  "removeCustomDomainVfo1": {
+    "message": "Remove custom domain $NUMBER$",
+    "description": "Accessible label for the remove button next to a custom equivalent domain in desktop Settings.",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "customizeDomainVfo1": {
+    "message": "Customize $DOMAINS$",
+    "description": "Accessible label for the button that copies a global equivalent domain rule into the custom list in desktop Settings.",
+    "placeholders": {
+      "domains": {
+        "content": "$1",
+        "example": "google.com, gmail.com"
+      }
+    }
+  },
+  "orgMembershipAwaitingConfirmationVfo1": {
+    "message": "Awaiting confirmation",
+    "description": "Status badge in the desktop Settings organizations list when the user accepted an invite but an admin has not confirmed the membership yet."
+  },
+  "organizationOptionsVfo1": {
+    "message": "Options for $ORGANIZATION$",
+    "description": "Accessible label for the options menu button on an organization row in desktop Settings.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Inc."
+      }
+    }
+  },
+  "addStorage": {
+    "message": "Add storage",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "additionalDetails": {
+    "message": "Additional details",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "adjustedStorage": {
+    "message": "Adjusted $AMOUNT$ GB of storage.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "billingHistory": {
+    "message": "Billing history",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "cancelConfirmation": {
+    "message": "Are you sure you want to cancel? You will lose access to all of this subscription's features at the end of this billing cycle.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "cancelSubscription": {
+    "message": "Cancel subscription",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "cancelSurveyOtherPlaceholder": {
+    "message": "Describe your reason for canceling",
+    "description": "Label and placeholder for the text area shown when 'Other' is selected in the cancel survey."
+  },
+  "canceled": {
+    "message": "Canceled",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "canceledSubscription": {
+    "message": "Subscription canceled",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "chargeNoun": {
+    "message": "Charge",
+    "description": "Noun. A charge from a payment method."
+  },
+  "chargesStatement": {
+    "message": "Any charges will appear on your statement as $STATEMENT_NAME$.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings.",
+    "placeholders": {
+      "statement_name": {
+        "content": "$1",
+        "example": "BITWARDEN"
+      }
+    }
+  },
+  "completeCancellation": {
+    "message": "Complete cancellation",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "downloadInvoice": {
+    "message": "Download invoice",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "gbStorageAdd": {
+    "message": "GB of storage to add",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "gbStorageRemove": {
+    "message": "GB of storage to remove",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "invoiceNumber": {
+    "message": "Invoice #$NUMBER$",
+    "description": "ex. Invoice #79C66F0-0001",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "79C66F0-0001"
+      }
+    }
+  },
+  "invoices": {
+    "message": "Invoices",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "licenseFile": {
+    "message": "License file",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "licenseFileDesc": {
+    "message": "Your license file will be named something like $FILE_NAME$",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings.",
+    "placeholders": {
+      "file_name": {
+        "content": "$1",
+        "example": "bitwarden_premium_license.json"
+      }
+    }
+  },
+  "licenseUploadSuccess": {
+    "message": "Successfully uploaded license",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "loadMore": {
+    "message": "Load more",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "missingFeatures": {
+    "message": "Missing features",
+    "description": "An option for the offboarding survey shown when a user cancels their subscription."
+  },
+  "movingToAnotherTool": {
+    "message": "Moving to another tool",
+    "description": "An option for the offboarding survey shown when a user cancels their subscription."
+  },
+  "noPaidInvoices": {
+    "message": "No paid invoices.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "noTransactions": {
+    "message": "No transactions.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "noUnpaidInvoices": {
+    "message": "No unpaid invoices.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "notUsingEnough": {
+    "message": "Not using enough",
+    "description": "An option for the offboarding survey shown when a user cancels their subscription."
+  },
+  "paid": {
+    "message": "Paid",
+    "description": "Past tense status of an invoice. ex. Paid or unpaid."
+  },
+  "paymentMethod": {
+    "message": "Payment method",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "pendingCancellation": {
+    "message": "Pending cancellation",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "refundNoun": {
+    "message": "Refund",
+    "description": "Noun. A refunded payment that was charged."
+  },
+  "reinstateConfirmation": {
+    "message": "Are you sure you want to remove the pending cancellation request and reinstate your subscription?",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "reinstateSubscription": {
+    "message": "Reinstate subscription",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "reinstated": {
+    "message": "The subscription has been reinstated.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "removeStorage": {
+    "message": "Remove storage",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "selectCancellationReason": {
+    "message": "Select a reason for canceling",
+    "description": "Used as a form field label for a select input on the offboarding survey."
+  },
+  "storage": {
+    "message": "Storage",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "storageAddNote": {
+    "message": "Adding storage will result in adjustments to your billing totals and immediately charge your payment method on file. The first charge will be prorated for the remainder of the current billing cycle.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "subscription": {
+    "message": "Subscription",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "switchToFreePlan": {
+    "message": "Switching to free plan",
+    "description": "An option for the offboarding survey shown when a user cancels their subscription."
+  },
+  "tooDifficultToUse": {
+    "message": "Too difficult to use",
+    "description": "An option for the offboarding survey shown when a user cancels their subscription."
+  },
+  "transactions": {
+    "message": "Transactions",
+    "description": "Payment/credit transactions."
+  },
+  "unpaid": {
+    "message": "Unpaid",
+    "description": "Past tense status of an invoice. ex. Paid or unpaid."
+  },
+  "updateLicense": {
+    "message": "Update license",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "uploadLicense": {
+    "message": "Upload license",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "viewInvoice": {
+    "message": "View invoice",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "whenYouRemoveStorage": {
+    "message": "When you remove storage, you will receive a prorated account credit that will automatically go toward your next bill.",
+    "description": "Copied unchanged from the web vault for the desktop Premium and Subscription settings."
+  },
+  "premiumNotActiveVfo1": {
+    "message": "Not active",
+    "description": "Badge on the desktop Settings Premium card when the account has no Premium."
+  },
+  "premiumPersonalDescVfo1": {
+    "message": "Your Premium plan is active.",
+    "description": "Premium status detail when no renewal or expiration date is known."
+  },
+  "premiumFromOrganizationVfo1": {
+    "message": "Provided by an organization you belong to.",
+    "description": "Premium status detail when Premium comes from an organization, not the user's own subscription."
+  },
+  "premiumFreePlanDescVfo1": {
+    "message": "You're using the free plan.",
+    "description": "Premium status detail for accounts without Premium."
+  },
+  "premiumRenewsOnVfo1": {
+    "message": "Renews on $DATE$",
+    "description": "Premium renewal date.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2027"
+      }
+    }
+  },
+  "premiumEndsOnVfo1": {
+    "message": "Ends on $DATE$",
+    "description": "Date a cancelled Premium subscription stops.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2027"
+      }
+    }
+  },
+  "premiumExpiresOnVfo1": {
+    "message": "Expires on $DATE$",
+    "description": "Premium or license expiration date.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2027"
+      }
+    }
+  },
+  "premiumDetailsUnavailableVfo1": {
+    "message": "Subscription details couldn't be loaded.",
+    "description": "Error shown in a Premium or Subscription settings row when the server request fails."
+  },
+  "upgradePremiumDescVfo1": {
+    "message": "Get advanced two-step login, file attachments, emergency access, and more.",
+    "description": "Description next to the Upgrade to Premium button in desktop Settings."
+  },
+  "nextChargeOnVfo1": {
+    "message": "Next charge: $AMOUNT$ on $DATE$",
+    "description": "Upcoming invoice amount and date for the Premium subscription.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "$10.00"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Jan 15, 2027"
+      }
+    }
+  },
+  "subscriptionPendingCancellationDescVfo1": {
+    "message": "Your subscription is set to cancel at the end of the billing period.",
+    "description": "Subscription row detail when cancellation is pending."
+  },
+  "subscriptionCanceledDescVfo1": {
+    "message": "Your subscription has ended.",
+    "description": "Subscription row detail once the subscription is canceled or unpaid."
+  },
+  "storageUsedOfVfo1": {
+    "message": "$USED$ of $TOTAL$ GB used",
+    "description": "Encrypted file storage usage.",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "200 MB"
+      },
+      "total": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "cardEndingInVfo1": {
+    "message": "$BRAND$ ending in $LAST4$",
+    "description": "Masked card payment method.",
+    "placeholders": {
+      "brand": {
+        "content": "$1",
+        "example": "Visa"
+      },
+      "last4": {
+        "content": "$2",
+        "example": "4242"
+      }
+    }
+  },
+  "bankAccountEndingInVfo1": {
+    "message": "$BANK$ account ending in $LAST4$",
+    "description": "Masked bank account payment method.",
+    "placeholders": {
+      "bank": {
+        "content": "$1",
+        "example": "Chase"
+      },
+      "last4": {
+        "content": "$2",
+        "example": "6789"
+      }
+    }
+  },
+  "payPalAccountVfo1": {
+    "message": "PayPal ($EMAIL$)",
+    "description": "PayPal payment method with the account email.",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "noPaymentMethodVfo1": {
+    "message": "No payment method on file",
+    "description": "Payment method row when none is saved."
+  },
+  "paymentMethodUnavailableVfo1": {
+    "message": "Payment method couldn't be loaded.",
+    "description": "Error in the payment method row."
+  },
+  "updatePaymentMethodInBrowserVfo1": {
+    "message": "Update in browser",
+    "description": "Button that opens the web vault payment page in the system browser. Card and PayPal entry cannot run inside the desktop app."
+  },
+  "opensInBrowserVfo1": {
+    "message": "Opens in your web browser",
+    "description": "Screen reader hint for buttons that leave the desktop app."
+  },
+  "billingHistoryDescVfo1": {
+    "message": "Invoices and transactions for your Premium subscription.",
+    "description": "Description of the Billing history row."
+  },
+  "billingHistoryUnavailableVfo1": {
+    "message": "Billing history couldn't be loaded.",
+    "description": "Error in the billing history dialog."
+  },
+  "premiumLicenseHeaderVfo1": {
+    "message": "License",
+    "description": "Group header for the self-hosted Premium license card."
+  },
+  "premiumLicenseUploadDescVfo1": {
+    "message": "Upload the Premium license file from your bitwarden.com account to unlock Premium on this server.",
+    "description": "License row detail for self-hosted users without Premium."
+  },
+  "getLicenseInBrowserVfo1": {
+    "message": "Get license",
+    "description": "Button that opens the bitwarden.com subscription page in the browser to download a license file."
+  },
+  "licenseUploadFailedVfo1": {
+    "message": "The license file couldn't be uploaded. Check that it's a valid Premium license and try again.",
+    "description": "Error toast when uploading a self-hosted Premium license fails."
+  },
+  "avatarColorVfo1": {
+    "message": "Avatar color",
+    "description": "Label for the settings row where the user picks the color of their account avatar."
+  },
+  "avatarColorDescVfo1": {
+    "message": "Choose the color used for your account avatar.",
+    "description": "Helper text under the Avatar color row in account settings."
+  },
+  "profileLoadErrorVfo1": {
+    "message": "Your profile could not be loaded.",
+    "description": "Error shown in the Profile settings card when the account profile request fails. A Try again button follows."
+  },
+  "personalApiKeyVfo1": {
+    "message": "Personal API key",
+    "description": "Title of the row in the API key settings card for the user's own API key (used to sign in to the Bitwarden CLI)."
+  },
+  "accountIsOwnedMessage": {
+    "message": "This account is owned by $ORGANIZATIONNAME$",
+    "placeholders": {
+      "organizationName": {
+        "content": "$1",
+        "example": "Organization"
+      }
+    },
+    "description": "Message shown when the account is owned by an organization that manages it. $ORGANIZATIONNAME$ is the name of that organization."
+  },
+  "accountUpdated": {
+    "message": "Account saved",
+    "description": "Toast shown after account details were saved successfully."
+  },
+  "apiKeyRotateDesc": {
+    "message": "Rotating the API key will invalidate the previous key. You can rotate your API key if you believe that the current key is no longer safe to use.",
+    "description": "Explanation in the rotate API key dialog that the old key stops working and that the key can be rotated if it may be compromised."
+  },
+  "avatarUpdated": {
+    "message": "Avatar updated",
+    "description": "Toast shown after the avatar color was saved successfully."
+  },
+  "blue": {
+    "message": "Blue",
+    "description": "Name of the blue color option in the avatar color picker."
+  },
+  "changeEmail": {
+    "message": "Change email",
+    "description": "Title of the dialog and label of the button for changing the account email address."
+  },
+  "changeEmailDesc": {
+    "message": "We have emailed a verification code to $EMAIL$. Please check your email for this code and enter it below to finalize the email address change.",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "john.smith@example.com"
+      }
+    },
+    "description": "Instructions in the change email dialog after a verification code was sent. $EMAIL$ is the new email address."
+  },
+  "changeEmailTwoFactorWarning": {
+    "message": "Proceeding will change your account email address. It will not change the email address used for two-step login authentication. You can change this email address in the two-step login settings.",
+    "description": "Warning in the change email dialog that the email change does not affect the address used for two-step login and what that means."
+  },
+  "checkInboxForVerification": {
+    "message": "Check your email inbox for a verification link.",
+    "description": "Message telling the user to look for a verification link in their email inbox."
+  },
   "code": {
     "message": "Code",
     "description": "Label for the input where the user enters the verification code received by email."
+  },
+  "coral": {
+    "message": "Coral",
+    "description": "Name of the coral color option in the avatar color picker."
+  },
+  "customColor": {
+    "message": "Custom Color",
+    "description": "Label for the option in the avatar color picker that lets the user choose their own color."
+  },
+  "customizeAvatar": {
+    "message": "Customize avatar",
+    "description": "Title of the dialog for choosing the color of the account avatar."
+  },
+  "emailChanged": {
+    "message": "Email saved",
+    "description": "Toast shown after the account email address was changed successfully."
+  },
+  "emailVerified": {
+    "message": "Account email verified",
+    "description": "Toast shown after the account email address was verified successfully."
+  },
+  "green": {
+    "message": "Green",
+    "description": "Name of the green color option in the avatar color picker."
+  },
+  "logBackIn": {
+    "message": "Please log back in.",
+    "description": "Message telling the user to log in again, shown after an action that ended their session."
+  },
+  "loggedOutWarning": {
+    "message": "Proceeding will log you out of your current session, requiring you to log back in. Active sessions on other devices may continue to remain active for up to one hour.",
+    "description": "Warning that proceeding will log the user out of the current session and that other devices can stay logged in for up to one hour."
+  },
+  "newEmail": {
+    "message": "New email",
+    "description": "Label for the input where the user enters their new email address."
+  },
+  "oauth2ClientCredentials": {
+    "message": "OAuth 2.0 Client Credentials",
+    "description": "'OAuth 2.0' is a programming protocol. It should probably not be translated."
+  },
+  "pickAnAvatarColor": {
+    "message": "Pick an avatar color.",
+    "description": "Instruction above the color options in the avatar dialog."
+  },
+  "purple": {
+    "message": "Purple",
+    "description": "Name of the purple color option in the avatar color picker."
+  },
+  "rotateApiKey": {
+    "message": "Rotate API key",
+    "description": "Title of the dialog and label of the button that rotates the API key."
+  },
+  "sendEmail": {
+    "message": "Send email",
+    "description": "Button label that sends an email, such as a verification code."
+  },
+  "teal": {
+    "message": "Teal",
+    "description": "Name of the teal color option in the avatar color picker."
+  },
+  "userApiKeyDesc": {
+    "message": "Your API key can be used to authenticate in the Bitwarden CLI.",
+    "description": "Explanation in the API key dialog of what the API key can be used for, such as signing in to the Bitwarden command line interface."
+  },
+  "userApiKeyWarning": {
+    "message": "Your API key is an alternative authentication mechanism. It should be kept secret.",
+    "description": "Security warning in the API key dialog that the key is an alternative way to authenticate and must be kept secret."
+  },
+  "verifyEmail": {
+    "message": "Verify email",
+    "description": "Button label that starts email verification for the account."
+  },
+  "verifyEmailDesc": {
+    "message": "Verify your account's email address to unlock access to all features.",
+    "description": "Explanation that verifying the email address unlocks access to all features."
+  },
+  "viewApiKey": {
+    "message": "View API key",
+    "description": "Button label and dialog title for viewing the account API key."
+  },
+  "signInAndSecurityVfo1": {
+    "message": "Login and security",
+    "description": "Group header on the desktop Security settings page for master password, devices, fingerprint phrase and new-device login protection."
+  },
+  "changeMasterPasswordDescVfo1": {
+    "message": "Change the password you use to log in and unlock your vault.",
+    "description": "Description for the master password row in desktop Security settings."
+  },
+  "devicesDescVfo1": {
+    "message": "See the devices logged in to your account and remove any you do not recognize.",
+    "description": "Description for the devices row in desktop Security settings."
+  },
+  "manageDevicesVfo1": {
+    "message": "Manage devices",
+    "description": "Button in desktop Security settings that opens the list of devices logged in to the account."
+  },
+  "fingerprintPhraseDescVfo1": {
+    "message": "A unique phrase used to confirm your identity when sharing keys with an organization or emergency contact.",
+    "description": "Description for the fingerprint phrase row in desktop Security settings."
+  },
+  "newDeviceLoginProtectionTitleVfo1": {
+    "message": "New device login protection",
+    "description": "Row title in desktop Security settings for the setting that emails a verification code when logging in from a new device."
+  },
+  "newDeviceLoginProtectionDescVfo1": {
+    "message": "Get a verification email when you log in from a new device.",
+    "description": "Description for the new device login protection row in desktop Security settings."
+  },
+  "deauthorizeSessionsRowDescVfo1": {
+    "message": "Log out of Bitwarden on every device, including this one.",
+    "description": "Description for the deauthorize sessions row in the desktop Security settings danger zone."
+  },
+  "purgeVaultRowDescVfo1": {
+    "message": "Permanently delete all items and folders in your individual vault.",
+    "description": "Description for the purge vault row in the desktop Security settings danger zone."
+  },
+  "deleteAccountRowDescVfo1": {
+    "message": "Permanently delete your account and all vault data.",
+    "description": "Description for the delete account row in the desktop Security settings danger zone."
+  },
+  "dangerZone": {
+    "message": "Danger zone",
+    "description": "Group header for irreversible account actions in desktop Security settings."
+  },
+  "newDeviceLoginProtection": {
+    "message": "New device login",
+    "description": "Title of the dialog that turns new device login protection on or off."
+  },
+  "turnOffNewDeviceLoginProtection": {
+    "message": "Turn off new device login protection",
+    "description": "Button that opens the dialog to turn off new device login protection."
+  },
+  "turnOnNewDeviceLoginProtection": {
+    "message": "Turn on new device login protection",
+    "description": "Button that opens the dialog to turn on new device login protection."
+  },
+  "turnOffNewDeviceLoginProtectionModalDesc": {
+    "message": "With this off, Bitwarden will no longer send verification emails when you login from a new device.",
+    "description": "Body text of the dialog that turns off new device login protection."
+  },
+  "turnOnNewDeviceLoginProtectionModalDesc": {
+    "message": "Proceed below to have Bitwarden send you verification emails when you login from a new device.",
+    "description": "Body text of the dialog that turns on new device login protection."
+  },
+  "turnOffNewDeviceLoginProtectionWarning": {
+    "message": "Without verification, anyone with your master password could access your account from any device. Set up two-step login to protect your account.",
+    "description": "Warning shown when turning off new device login protection without two-step login."
+  },
+  "accountNewDeviceLoginProtectionSaved": {
+    "message": "New device login protection changes saved",
+    "description": "Toast after new device login protection is changed."
+  },
+  "disable": {
+    "message": "Turn off",
+    "description": "Submit button that turns a setting off."
+  },
+  "enable": {
+    "message": "Turn on",
+    "description": "Submit button that turns a setting on."
+  },
+  "deauthorizeSessions": {
+    "message": "Deauthorize sessions",
+    "description": "Title and button for logging out of every device."
+  },
+  "deauthorizeSessionsDesc": {
+    "message": "If you think your account is logged in on a device that isn't yours, like a public computer, you can deauthorize all devices you have previously used. This will also clear all previously remembered two-step login sessions.",
+    "description": "Body text of the deauthorize sessions dialog."
+  },
+  "deauthorizeSessionsWarning": {
+    "message": "You'll be logged out of your current session immediately, but active sessions on other devices could be active for up to an hour.",
+    "description": "Warning in the deauthorize sessions dialog."
+  },
+  "sessionsDeauthorized": {
+    "message": "All sessions deauthorized",
+    "description": "Toast title after all sessions are deauthorized."
+  },
+  "purgeVault": {
+    "message": "Purge vault",
+    "description": "Title and button for deleting every item in the individual vault."
+  },
+  "purgeVaultDesc": {
+    "message": "This will permanently delete all personal items and folders in your My vault. This cannot be undone.",
+    "description": "Body text of the purge vault dialog."
+  },
+  "vaultPurged": {
+    "message": "Vault purged.",
+    "description": "Toast after the vault is purged."
+  },
+  "settingsPasskeyLoginWebVaultOnlyVfo1": {
+    "message": "Passkeys for logging in are managed in the web vault.",
+    "description": "Desktop Settings: note on the Log in with passkey card when the account has no passkeys and the desktop app cannot create one."
+  },
+  "manageInWebVaultVfo1": {
+    "message": "Manage in web vault",
+    "description": "Desktop Settings: button that opens the web vault in the browser for an action desktop cannot perform itself, such as managing two-step login or removing a passkey."
+  },
+  "twoStepLoginWebVaultOnlyVfo1": {
+    "message": "Two-step login is set up and managed in the web vault.",
+    "description": "Desktop Settings > Security > Two-step login card: explains that providers and the recovery code are managed in the web vault, because the server only accepts these requests from the web app."
+  },
+  "settingsPasskeyCreateUnavailableVfo1": {
+    "message": "Adding passkeys and setting up passkey encryption isn't available in the desktop app yet.",
+    "description": "Helper text under the disabled New passkey button in desktop Settings, Log in with passkey card."
+  },
+  "settingsPasskeyEncryptionAvailableVfo1": {
+    "message": "Can be used for encryption",
+    "description": "Status shown for a passkey that supports encryption but does not use it yet."
+  },
+  "settingsEncryptionKeyHeaderVfo1": {
+    "message": "Encryption key",
+    "description": "Group header for the encryption key settings and key rotation card in desktop Settings."
+  },
+  "settingsChangeVfo1": {
+    "message": "Change",
+    "description": "Button that opens a dialog to change a setting."
+  },
+  "settingsKdfChangeWarningVfo1": {
+    "message": "Other devices may be logged out and need you to log in again with your master password.",
+    "description": "Warning in the change encryption key settings (KDF) dialog."
+  },
+  "settingsRotateKeyUnavailableVfo1": {
+    "message": "Key rotation isn't available for this account yet.",
+    "description": "Helper text under the disabled Rotate key button in desktop Settings."
+  },
+  "loginWithPasskeyInfo": {
+    "message": "Use a generated passkey that will automatically log you in without a password. Biometrics, like facial recognition or fingerprint, or another FIDO2 security method will verify your identity.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "usedForEncryption": {
+    "message": "Used for encryption",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encryptionNotSupported": {
+    "message": "Encryption not supported",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "enablePasskeyEncryption": {
+    "message": "Set up encryption",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "removePasskeyInfo": {
+    "message": "If all passkeys are removed, you will be unable to log into new devices without your master password.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "newPasskey": {
+    "message": "New passkey",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "passkeyLimitReachedInfo": {
+    "message": "Passkey limit reached. Remove a passkey to add another.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "ssoLoginIsRequired": {
+    "message": "SSO login is required",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encKeySettings": {
+    "message": "Encryption key settings",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encryptionKeySettingsHowShouldWeEncryptYourData": {
+    "message": "Select how Bitwarden encrypts your vault data. All options are secure, but stronger methods offer better protection, especially against brute-force attacks.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encryptionKeySettingsIncreaseImproveSecurity": {
+    "message": "Changing the default will improve security, but your vault might take longer to unlock.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "rotateAccountEncryptionKey": {
+    "message": "Rotate account encryption key",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "rotateAccountEncryptionKeyDescription": {
+    "message": "Rotating your account's encryption key generates a new encryption key that is used to re-encrypt all vault data. You should consider rotating your encryption key if your account has been compromised.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "rotateKey": {
+    "message": "Rotate key",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "kdfIterations": {
+    "message": "KDF iterations",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "kdfMemory": {
+    "message": "KDF memory (MB)",
+    "description": "Memory refers to computer memory (RAM). MB is short for megabytes."
+  },
+  "kdfParallelism": {
+    "message": "KDF parallelism",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "algorithm": {
+    "message": "Algorithm",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "kdfIterationRecommends": {
+    "message": "This default is recommended.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encryptionKeySettingsAlgorithmPopoverPBKDF2": {
+    "message": "This well-tested encryption method is recommended for most users.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encryptionKeySettingsAlgorithmPopoverArgon2Id": {
+    "message": "Argon2id offers stronger protection against modern attacks. Best for advanced users with powerful devices.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "updateYourEncryptionSettings": {
+    "message": "Update your encryption settings",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "encKeySettingsChanged": {
+    "message": "Encryption key settings saved",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "rotateAccountEncryptionDialogDescription": {
+    "message": "Generate a new key and re-encrypt all vault data. This is recommended if you believe your account may have been compromised.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "rotateAccountEncryptionCallout": {
+    "message": "You'll be logged out and prompted to re-authenticate. To avoid data corruption, do not close your browser until the process is complete.",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "accountEncryptionKeyRotated": {
+    "message": "Account encryption key rotated",
+    "description": "Copied verbatim from the web vault messages.json; used by shared or ported settings UI."
+  },
+  "emergencyAccessLoggedOutWarning": {
+    "message": "Proceeding will log $NAME$ out of their current session, requiring them to log back in. Active sessions on other devices may continue to remain active for up to one hour.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    },
+    "description": "Warning in the emergency access takeover dialog that the grantor will be logged out. $NAME$ is the name of the grantor, whose master password is changed."
+  },
+  "currentEmail": {
+    "message": "Current email",
+    "description": "Label for the read-only field that shows the account's existing email address in the change email dialog."
+  },
+  "update": {
+    "message": "Update",
+    "description": "Primary button that saves an update, such as uploading a new license file."
+  },
+  "rotate": {
+    "message": "Rotate",
+    "description": "Primary button in the rotate API key dialog."
+  },
+  "settingsNavPlanVfo1": {
+    "message": "Plan",
+    "description": "Navigation label and page title for the Premium and billing settings page in desktop Settings."
+  },
+  "settingsPlanDescVfo1": {
+    "message": "View and manage your plan details.",
+    "description": "Subtitle under the Plan page title in desktop Settings."
+  },
+  "premiumNextChargeVfo1": {
+    "message": "Your next charge is for $AMOUNT$ USD due on $DATE$.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "$19.80"
+      },
+      "date": {
+        "content": "$2",
+        "example": "December 4, 2027"
+      }
+    },
+    "description": "Premium status detail with the amount and date of the next charge."
+  },
+  "emergencyAccessHelpCenterPrefixVfo1": {
+    "message": "Visit our Help Center for",
+    "description": "Text before the link to the emergency access help page. The link text follows it and a period ends the sentence."
+  },
+  "emergencyAccessHelpCenterLinkVfo1": {
+    "message": "more details about emergency access",
+    "description": "Link text to the emergency access help page, shown after 'Visit our Help Center for'."
+  },
+  "emergencyAccessViewAccessVfo1": {
+    "message": "View access",
+    "description": "Access level text under an emergency contact when they can only view the vault."
+  },
+  "emergencyAccessTakeoverAccessVfo1": {
+    "message": "Takeover access",
+    "description": "Access level text under an emergency contact when they can take over the account."
   }
 }

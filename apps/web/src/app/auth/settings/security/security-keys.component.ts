@@ -1,6 +1,7 @@
 import { Component, inject } from "@angular/core";
 import { firstValueFrom, map } from "rxjs";
 
+import { ApiKeyComponent } from "@bitwarden/angular/auth/profile";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DialogService } from "@bitwarden/components";
@@ -9,8 +10,6 @@ import { ChangeKdfModule } from "../../../key-management/change-kdf/change-kdf.m
 import { KeyRotationComponent } from "../../../key-management/key-rotation/key-rotation.component";
 import { SecurityKeysComponentService } from "../../../key-management/services/security-keys-component.service";
 import { SharedModule } from "../../../shared";
-
-import { ApiKeyComponent } from "./api-key.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection

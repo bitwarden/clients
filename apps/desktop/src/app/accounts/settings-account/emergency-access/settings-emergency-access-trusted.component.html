@@ -1,0 +1,200 @@
+@if (available()) {
+  <div role="group" class="tw-mb-8" aria-labelledby="settings-emergency-access-trusted-header">
+    <h3
+      id="settings-emergency-access-trusted-header"
+      bitTypography="h6"
+      class="tw-mb-3 tw-flex tw-items-center tw-gap-2 tw-px-1 tw-font-semibold tw-text-fg-heading"
+    >
+      {{ "trustedEmergencyContacts" | i18n }}
+      @if (!storeBuild) {
+        <app-premium-badge />
+      }
+    </h3>
+    <bit-card-segmented>
+      <div class="tw-p-4" id="settings-row-emergencyAccessTrusted">
+        <div class="tw-flex tw-items-start tw-justify-between tw-gap-4">
+          <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
+            <span
+              id="settings-emergency-access-trusted-desc"
+              class="tw-text-sm tw-text-fg-body-subtle"
+            >
+              {{ "emergencyAccessDesc" | i18n }}
+              {{ "emergencyAccessHelpCenterPrefixVfo1" | i18n }}
+              <a
+                bitLink
+                id="settings-emergency-access-trusted_link_learn-more"
+                href="https://bitwarden.com/help/emergency-access/"
+                target="_blank"
+                rel="noreferrer"
+                >{{ "emergencyAccessHelpCenterLinkVfo1" | i18n }}</a
+              >.
+            </span>
+          </div>
+          <button
+            type="button"
+            id="settings-emergency-access-trusted_button_add"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            class="tw-shrink-0 tw-whitespace-nowrap"
+            aria-describedby="settings-emergency-access-trusted-desc"
+            [disabled]="!canAccessPremium()"
+            [bitAction]="invite"
+            data-testid="settings-emergency-access-add"
+          >
+            {{ "addEmergencyContact" | i18n }}
+          </button>
+        </div>
+        @if (organizationOwner()) {
+          <bit-callout
+            type="warning"
+            [title]="'warning' | i18n"
+            class="tw-mt-4 tw-block"
+            data-testid="settings-emergency-access-owner-warning"
+          >
+            {{ "emergencyAccessOwnerWarning" | i18n }}
+          </bit-callout>
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="tw-p-4" data-testid="settings-emergency-access-trusted-loading">
+          <bit-icon name="bwi-spinner" class="bwi-spin tw-text-fg-body-subtle" />
+          <span class="tw-sr-only">{{ "loading" | i18n }}</span>
+        </div>
+      } @else if (loadFailed()) {
+        <div class="tw-p-4" data-testid="settings-emergency-access-trusted-error">
+          <bit-callout type="danger" [title]="null">{{ "errorOccurred" | i18n }}</bit-callout>
+          <button
+            type="button"
+            id="settings-emergency-access-trusted_button_retry"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            class="tw-mt-4"
+            [bitAction]="reload"
+          >
+            {{ "tryAgain" | i18n }}
+          </button>
+        </div>
+      } @else {
+        @for (row of rows(); track row.contact.id; let i = $index) {
+          <div
+            class="tw-flex tw-items-center tw-gap-4 tw-p-4"
+            data-testid="settings-emergency-access-trusted-contact"
+          >
+            <bit-avatar
+              [text]="row.displayName"
+              [id]="row.contact.granteeId"
+              [color]="row.contact.avatarColor"
+              size="sm"
+            />
+            <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
+              <span class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+                <span
+                  [id]="'settings-emergency-access-trusted-email-' + i"
+                  bitTypography="body2"
+                  class="tw-truncate tw-font-medium tw-text-fg-heading"
+                  >{{ row.contact.email }}</span
+                >
+                @if (row.statusBadge; as badge) {
+                  <span bitBadge size="small" [variant]="badge.variant">{{
+                    badge.labelKey | i18n
+                  }}</span>
+                }
+              </span>
+              <span
+                class="tw-truncate tw-text-xs tw-text-fg-body-subtle"
+                data-testid="settings-emergency-access-trusted-access"
+              >
+                @if (row.contact.name) {
+                  {{ row.contact.name }} &bull;
+                }
+                {{ row.accessLevelKey | i18n }}
+              </span>
+            </div>
+            <button
+              type="button"
+              [id]="'settings-emergency-access-trusted_button_options-' + i"
+              bitIconButton="bwi-ellipsis-v"
+              buttonType="subtleGhost"
+              size="small"
+              [label]="'options' | i18n"
+              [attr.aria-describedby]="'settings-emergency-access-trusted-email-' + i"
+              [bitMenuTriggerFor]="trustedContactOptions"
+            ></button>
+            <bit-menu #trustedContactOptions>
+              <button
+                type="button"
+                bitMenuItem
+                [id]="'settings-emergency-access-trusted_button_edit-' + i"
+                (click)="edit(row.contact)"
+              >
+                <bit-icon name="bwi-pencil-square" class="bwi-fw" />
+                {{ "edit" | i18n }}
+              </button>
+              @if (row.canResend) {
+                <button
+                  type="button"
+                  bitMenuItem
+                  [id]="'settings-emergency-access-trusted_button_resend-' + i"
+                  (click)="reinvite(row.contact)"
+                >
+                  <bit-icon name="bwi-envelope" class="bwi-fw" />
+                  {{ "resendInvitation" | i18n }}
+                </button>
+              }
+              @if (row.canConfirm) {
+                <button
+                  type="button"
+                  bitMenuItem
+                  [id]="'settings-emergency-access-trusted_button_confirm-' + i"
+                  (click)="confirm(row.contact)"
+                >
+                  <bit-icon name="bwi-check" class="bwi-fw" />
+                  {{ "confirm" | i18n }}
+                </button>
+              }
+              @if (row.canApprove) {
+                <button
+                  type="button"
+                  bitMenuItem
+                  [id]="'settings-emergency-access-trusted_button_approve-' + i"
+                  (click)="approve(row.contact)"
+                >
+                  <bit-icon name="bwi-check" class="bwi-fw" />
+                  {{ "approve" | i18n }}
+                </button>
+              }
+              @if (row.canReject) {
+                <button
+                  type="button"
+                  bitMenuItem
+                  [id]="'settings-emergency-access-trusted_button_reject-' + i"
+                  (click)="reject(row.contact)"
+                >
+                  <bit-icon name="bwi-close" class="bwi-fw" />
+                  {{ "reject" | i18n }}
+                </button>
+              }
+              <button
+                type="button"
+                bitMenuItem
+                variant="danger"
+                [id]="'settings-emergency-access-trusted_button_remove-' + i"
+                (click)="remove(row.contact)"
+              >
+                <bit-icon name="bwi-trash" class="bwi-fw" />
+                {{ "remove" | i18n }}
+              </button>
+            </bit-menu>
+          </div>
+        } @empty {
+          <div class="tw-p-4" data-testid="settings-emergency-access-trusted-empty">
+            <span class="tw-text-sm tw-text-fg-body-subtle">{{ "noTrustedContacts" | i18n }}</span>
+          </div>
+        }
+      }
+    </bit-card-segmented>
+  </div>
+}

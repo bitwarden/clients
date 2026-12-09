@@ -1,0 +1,90 @@
+<form
+  [formGroup]="form"
+  [bitSubmit]="submit"
+  bit-dialog
+  dialogSize="default"
+  [title]="'encKeySettings' | i18n"
+>
+  <ng-container bitDialogContent>
+    <p bitTypography="body1">{{ "encryptionKeySettingsHowShouldWeEncryptYourData" | i18n }}</p>
+    <bit-callout type="warning" data-testid="change-kdf-warning">
+      {{ "encryptionKeySettingsIncreaseImproveSecurity" | i18n }}
+      {{ "settingsKdfChangeWarningVfo1" | i18n }}
+    </bit-callout>
+
+    <bit-form-field>
+      <bit-label>{{ "algorithm" | i18n }}</bit-label>
+      <bit-select id="change-kdf-dialog_select_algorithm" formControlName="kdf">
+        @for (option of kdfOptions(); track option.value) {
+          <bit-option [value]="option.value" [label]="option.name" />
+        }
+      </bit-select>
+      @if (isArgon2()) {
+        <bit-hint>{{ "encryptionKeySettingsAlgorithmPopoverArgon2Id" | i18n }}</bit-hint>
+      } @else {
+        <bit-hint>{{ "encryptionKeySettingsAlgorithmPopoverPBKDF2" | i18n }}</bit-hint>
+      }
+    </bit-form-field>
+
+    <bit-form-field>
+      <bit-label>{{ "kdfIterations" | i18n }}</bit-label>
+      <input
+        id="change-kdf-dialog_input_iterations"
+        bitInput
+        type="number"
+        formControlName="iterations"
+        [min]="isArgon2() ? ARGON2_ITERATIONS.min : PBKDF2_ITERATIONS.min"
+        [max]="isArgon2() ? ARGON2_ITERATIONS.max : PBKDF2_ITERATIONS.max"
+      />
+      @if (!isArgon2()) {
+        <bit-hint>{{ "kdfIterationRecommends" | i18n }}</bit-hint>
+      }
+    </bit-form-field>
+
+    @if (isArgon2()) {
+      <bit-form-field>
+        <bit-label>{{ "kdfMemory" | i18n }}</bit-label>
+        <input
+          id="change-kdf-dialog_input_memory"
+          bitInput
+          type="number"
+          formControlName="memory"
+          [min]="ARGON2_MEMORY.min"
+          [max]="ARGON2_MEMORY.max"
+        />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "kdfParallelism" | i18n }}</bit-label>
+        <input
+          id="change-kdf-dialog_input_parallelism"
+          bitInput
+          type="number"
+          formControlName="parallelism"
+          [min]="ARGON2_PARALLELISM.min"
+          [max]="ARGON2_PARALLELISM.max"
+        />
+      </bit-form-field>
+    }
+  </ng-container>
+  <ng-container bitDialogFooter>
+    <button
+      type="submit"
+      id="change-kdf-dialog_button_save"
+      bitButton
+      bitFormButton
+      buttonType="primary"
+    >
+      {{ "save" | i18n }}
+    </button>
+    <button
+      type="button"
+      id="change-kdf-dialog_button_cancel"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

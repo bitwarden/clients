@@ -4,6 +4,10 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import {
+  EmergencyAccessAddEditComponent,
+  EmergencyAccessService,
+} from "@bitwarden/angular/auth/emergency-access";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
@@ -24,9 +28,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 
 import * as enMessages from "../../../../locales/en/messages.json";
 import { HeaderModule } from "../../../layouts/header/header.module";
-import { EmergencyAccessService } from "../../emergency-access";
 
-import { EmergencyAccessAddEditComponent } from "./emergency-access-add-edit.component";
 import { EmergencyAccessComponent } from "./emergency-access.component";
 
 const EMERGENCY_CONTACT_NUDGE_OPTIONS = {

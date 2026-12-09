@@ -1,0 +1,42 @@
+<form
+  [formGroup]="form"
+  [bitSubmit]="submit"
+  bit-dialog
+  dialogSize="default"
+  [title]="'deauthorizeSessions' | i18n"
+>
+  <ng-container bitDialogContent>
+    <p bitTypography="body1">{{ "deauthorizeSessionsDesc" | i18n }}</p>
+    <bit-callout type="warning" [title]="null">{{
+      "deauthorizeSessionsWarning" | i18n
+    }}</bit-callout>
+    <app-user-verification-form-input
+      formControlName="verification"
+      name="verification"
+      [confirmMasterPassword]="true"
+      [(invalidSecret)]="invalidSecret"
+    />
+  </ng-container>
+  <ng-container bitDialogFooter>
+    <button
+      type="submit"
+      id="deauthorize-sessions-dialog_button_submit"
+      bitButton
+      bitFormButton
+      buttonType="danger"
+      [disabled]="!isVerificationFilled(form.value.verification)"
+    >
+      {{ "deauthorizeSessions" | i18n }}
+    </button>
+    <button
+      type="button"
+      id="deauthorize-sessions-dialog_button_close"
+      bitButton
+      bitFormButton
+      buttonType="secondary"
+      bitDialogClose
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

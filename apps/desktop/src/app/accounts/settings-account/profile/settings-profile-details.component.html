@@ -1,0 +1,166 @@
+<div role="group" aria-labelledby="settings-profile-details-header">
+  <h3
+    id="settings-profile-details-header"
+    bitTypography="h6"
+    class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+  >
+    {{ "profile" | i18n }}
+  </h3>
+  <bit-card-segmented>
+    @if (!emailVerified()) {
+      <div
+        id="settings-row-verifyEmail"
+        class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+      >
+        <div class="tw-min-w-0 tw-flex-1">
+          <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+            {{ "verifyEmail" | i18n }}
+          </div>
+          <div class="tw-text-sm tw-text-fg-body-subtle">
+            {{ "verifyEmailDesc" | i18n }}
+          </div>
+        </div>
+        <button
+          type="button"
+          id="settings-profile-details_button_send-verification-email"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          [bitAction]="sendVerificationEmail"
+        >
+          {{ "sendEmail" | i18n }}
+        </button>
+      </div>
+    }
+
+    @if (managingOrganization(); as organization) {
+      <div class="tw-p-4" data-testid="settings-profile-claimed-notice">
+        <bit-callout type="info" [title]="null">
+          {{ "accountIsOwnedMessage" | i18n: organization.name }}
+          <a
+            bitLink
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="claimedAccountsHelpUrl"
+            id="settings-profile-details_link_claimed-accounts-help"
+          >
+            {{ "learnMore" | i18n }}
+          </a>
+        </bit-callout>
+      </div>
+    }
+
+    <div id="settings-row-profileName" class="tw-flex tw-items-end tw-gap-4 tw-p-4">
+      <div class="tw-min-w-0 tw-flex-1">
+        @if (loading()) {
+          <bit-icon
+            name="bwi-spinner"
+            class="bwi-spin tw-text-fg-body-subtle"
+            [ariaLabel]="'loading' | i18n"
+          ></bit-icon>
+        } @else if (loadFailed()) {
+          <div class="tw-flex tw-items-center tw-justify-between tw-gap-4">
+            <span class="tw-text-sm tw-text-fg-danger" data-testid="settings-profile-load-error">
+              {{ "profileLoadErrorVfo1" | i18n }}
+            </span>
+            <button
+              type="button"
+              id="settings-profile-details_button_retry"
+              bitButton
+              buttonType="secondary"
+              size="small"
+              [bitAction]="loadProfile"
+            >
+              {{ "tryAgain" | i18n }}
+            </button>
+          </div>
+        } @else {
+          <bit-form-field disableMargin>
+            <bit-label>{{ "name" | i18n }}</bit-label>
+            <input
+              id="settings-profile-details_input_name"
+              bitInput
+              type="text"
+              autocomplete="name"
+              [attr.maxlength]="maxNameLength"
+              [formControl]="nameControl"
+              (keydown.enter)="onNameEnter($event)"
+            />
+          </bit-form-field>
+        }
+      </div>
+      @if (!loading() && !loadFailed()) {
+        <button
+          type="button"
+          id="settings-profile-details_button_save-name"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          [disabled]="!canSaveName()"
+          [bitAction]="saveName"
+        >
+          {{ "save" | i18n }}
+        </button>
+      }
+    </div>
+
+    <div
+      id="settings-row-changeEmail"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "email" | i18n }}
+        </div>
+        <div class="tw-truncate tw-text-sm tw-text-fg-body-subtle" data-testid="settings-email">
+          {{ email() }}
+        </div>
+      </div>
+      @if (hasMasterPassword()) {
+        <button
+          type="button"
+          id="settings-profile-details_button_change-email"
+          bitButton
+          buttonType="secondary"
+          size="small"
+          (click)="openChangeEmail()"
+        >
+          {{ "changeEmail" | i18n }}
+        </button>
+      }
+    </div>
+
+    <div
+      id="settings-row-avatarColor"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+    >
+      <bit-avatar
+        [text]="avatarText()"
+        [id]="profile()?.id"
+        [color]="avatarColor() ?? undefined"
+        size="lg"
+        aria-hidden="true"
+        data-testid="settings-profile-avatar"
+      ></bit-avatar>
+      <div class="tw-min-w-0 tw-flex-1">
+        <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+          {{ "avatarColorVfo1" | i18n }}
+        </div>
+        <div class="tw-text-sm tw-text-fg-body-subtle">
+          {{ "avatarColorDescVfo1" | i18n }}
+        </div>
+      </div>
+      <button
+        type="button"
+        id="settings-profile-details_button_customize-avatar"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        [disabled]="profile() == null"
+        (click)="openChangeAvatar()"
+      >
+        {{ "customize" | i18n }}
+      </button>
+    </div>
+  </bit-card-segmented>
+</div>

@@ -6,6 +6,10 @@ import { Subject, merge } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { DeviceManagementComponentServiceAbstraction } from "@bitwarden/angular/auth/device-management/device-management-component.service.abstraction";
+import {
+  EmergencyAccessApiService,
+  EmergencyAccessService,
+} from "@bitwarden/angular/auth/emergency-access";
 import { SetInitialPasswordService } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.service.abstraction";
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
 import {
@@ -853,6 +857,8 @@ const safeProviders: SafeProvider[] = [
     useExisting: DesktopShareItemPresenter,
     deps: [],
   }),
+  safeProvider(EmergencyAccessApiService),
+  safeProvider(EmergencyAccessService),
 ];
 
 @NgModule({

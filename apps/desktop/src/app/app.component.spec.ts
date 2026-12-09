@@ -65,6 +65,7 @@ describe("AppComponent (desktop)", () => {
   let authRequestAnsweringService: MockProxy<AuthRequestAnsweringService>;
   let logService: MockProxy<LogService>;
   let configService: MockProxy<ConfigService>;
+  let accountDeletionDialogService: MockProxy<AccountDeletionDialogService>;
   let dialogService: MockProxy<DialogService>;
   let router: MockProxy<Router>;
   let authService: MockProxy<AuthService>;
@@ -88,6 +89,7 @@ describe("AppComponent (desktop)", () => {
     authRequestAnsweringService = mock<AuthRequestAnsweringService>();
     logService = mock<LogService>();
     configService = mock<ConfigService>();
+    accountDeletionDialogService = mock<AccountDeletionDialogService>();
     configService.getFeatureFlag$.mockReturnValue(of(false));
     dialogService = mock<DialogService>();
     router = mock<Router>();
@@ -158,7 +160,7 @@ describe("AppComponent (desktop)", () => {
           mock<AuthRequestServiceAbstraction>(),
           authRequestAnsweringService,
           mock<SsoLoginServiceAbstraction>(),
-          mock<AccountDeletionDialogService>(),
+          accountDeletionDialogService,
           premiumCheckoutPendingService,
           mock<BillingAccountProfileStateService>(),
           accountSwitcherService,
@@ -252,6 +254,29 @@ describe("AppComponent (desktop)", () => {
 
       expect(router.navigate).toHaveBeenCalledWith(["/settings"]);
       expect(dialogService.open).not.toHaveBeenCalledWith(SettingsDialogComponent);
+    });
+  });
+
+  describe("deleteAccount message", () => {
+    it("opens the standard delete account flow when the VFO1 foundation flag is off", async () => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      await dispatchMessage({ command: "deleteAccount" });
+
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
+      expect(accountDeletionDialogService.openDeleteAccountFlow).toHaveBeenCalledWith({
+        simplified: false,
+      });
+    });
+
+    it("opens the simplified delete account flow when the VFO1 foundation flag is on", async () => {
+      configService.getFeatureFlag.mockResolvedValue(true);
+
+      await dispatchMessage({ command: "deleteAccount" });
+
+      expect(accountDeletionDialogService.openDeleteAccountFlow).toHaveBeenCalledWith({
+        simplified: true,
+      });
     });
   });
 

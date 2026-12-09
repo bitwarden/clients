@@ -152,7 +152,9 @@
 
 <ng-template #masterPasswordFormField>
   <bit-form-field disableMargin>
-    <bit-label>{{ "masterPass" | i18n }}</bit-label>
+    <bit-label>{{
+      (confirmMasterPassword() ? "confirmMasterPassword" : "masterPass") | i18n
+    }}</bit-label>
     <input
       bitInput
       id="masterPassword"
@@ -163,6 +165,6 @@
       appInputVerbatim
     />
     <button type="button" bitIconButton bitSuffix bitPasswordInputToggle></button>
-    <bit-hint>{{ "confirmIdentity" | i18n }}</bit-hint>
+    <bit-hint *ngIf="!confirmMasterPassword()">{{ "confirmIdentity" | i18n }}</bit-hint>
   </bit-form-field>
 </ng-template>
