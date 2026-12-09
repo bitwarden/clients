@@ -1773,6 +1773,7 @@ describe("TargetSystemsTabComponent table", () => {
     const row = el.querySelector("bit-table-v2 bit-row")!;
 
     expect(text(row.querySelectorAll('[role="cell"]')[4])).toBe(labelKey);
+    expect(text(row.querySelector('[data-testid="target-systems-tab-type-cell"]')!)).toBe(labelKey);
   });
 
   it("shows a dash for the count while the managed credentials are unread", async () => {

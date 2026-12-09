@@ -94,6 +94,7 @@
       buttonType="primary"
       [bitAction]="submitEdit"
       id="target-system-edit_button_save"
+      data-testid="target-system-edit-save-button"
     >
       {{ "save" | i18n }}
     </button>
@@ -120,6 +121,7 @@
       buttonType="primary"
       [bitAction]="submitCreate"
       id="target-system-edit_button_save"
+      data-testid="target-system-edit-save-button"
     >
       {{ "save" | i18n }}
     </button>
@@ -397,6 +399,7 @@
                 bitInput
                 type="text"
                 id="target-system-edit_input_name"
+                data-testid="target-system-edit-name-input"
                 formControlName="name"
                 [placeholder]="'pamTargetSystemNamePlaceholder' | i18n"
               />
@@ -559,6 +562,7 @@
                 bitInput
                 type="text"
                 id="target-system-edit_input_name"
+                data-testid="target-system-edit-name-input"
                 formControlName="name"
                 required
               />
