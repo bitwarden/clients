@@ -15,6 +15,7 @@ import {
   InitUserCryptoRequest,
   PasswordManagerClient,
   PlatformClient,
+  PublicKeyEncryptionAlgorithm,
   PureCrypto,
   UnsignedSharedKey,
 } from "@bitwarden/sdk-internal";
@@ -63,8 +64,10 @@ class TestSdkLoadService extends SdkLoadService {
 /** A V1 account whose keys the SDK generates, so the tests need no stored vectors. */
 class TestAccount {
   readonly userKey = PureCrypto.make_user_key_aes256_cbc_hmac();
-  private readonly privateKey = PureCrypto.rsa_generate_keypair();
-  private readonly publicKey = PureCrypto.rsa_extract_public_key(this.privateKey);
+  private readonly privateKey = PureCrypto.make_public_key_encryption_private_key(
+    PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+  );
+  private readonly publicKey = PureCrypto.derive_public_key_encryption_public_key(this.privateKey);
 
   get userKeyB64(): string {
     return Utils.fromBufferToB64(this.userKey);
@@ -76,7 +79,10 @@ class TestAccount {
       userId: asUuid(userId),
       accountCryptographicState: {
         V1: {
-          private_key: PureCrypto.wrap_decapsulation_key(this.privateKey, userKey) as EncString,
+          private_key: PureCrypto.wrap_public_key_encryption_private_key(
+            this.privateKey,
+            userKey,
+          ) as EncString,
         },
       },
       method: { decryptedKey: { decrypted_user_key: Utils.fromBufferToB64(userKey) } },
