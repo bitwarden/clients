@@ -1,5 +1,3 @@
-//! Lifecycle of the agent listener.
-
 use std::sync::Arc;
 
 use anyhow::Result;

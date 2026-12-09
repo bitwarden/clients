@@ -32,7 +32,6 @@ unsafe extern "C" {
     ) -> i32;
 }
 
-/// `kSecCSSigningInformation`.
 const SIGNING_INFORMATION: u32 = 1 << 1;
 /// `errSecCSReqFailed`: the signature is valid but doesn't meet the requirement.
 const REQ_FAILED: i32 = -67050;
