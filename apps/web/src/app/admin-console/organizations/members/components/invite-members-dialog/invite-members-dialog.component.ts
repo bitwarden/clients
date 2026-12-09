@@ -77,6 +77,11 @@ import { revokedEmailsValidator } from "../member-dialog/validators/revoked-emai
 import { ByLinkTabTourComponent } from "./by-link-tab-tour.component";
 import { ByLinkTabComponent } from "./by-link-tab.component";
 
+interface EmailLanguageOption {
+  name: string;
+  value: string;
+}
+
 export interface InviteMembersDialogParams {
   organizationId: string;
   isOnSecretsManagerStandalone: boolean;
@@ -152,6 +157,20 @@ export class InviteMembersDialogComponent {
     { initialValue: false },
   );
 
+  protected readonly localizedEmailsEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.LocalizedMailerEmails),
+    { initialValue: false },
+  );
+
+  /** Languages the invitation email can be requested in: the languages the app is translated to. */
+  protected readonly emailLanguageOptions: EmailLanguageOption[] =
+    this.i18nService.supportedTranslationLocales
+      .map((locale) => {
+        const localeName = this.i18nService.localeNames.get(locale);
+        return { name: localeName ? `${locale} - ${localeName}` : locale, value: locale };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
   protected byLinkTabDirty(): boolean {
     return this.byLinkTab()?.form.dirty ?? false;
   }
@@ -180,6 +199,8 @@ export class InviteMembersDialogComponent {
     accessSecretsManager: this.params.isOnSecretsManagerStandalone,
     access: [[] as AccessItemValue[]],
     groups: [[] as AccessItemValue[]],
+    // Defaults to the inviting member's current app language.
+    emailCulture: this.i18nService.translationLocale,
   });
 
   protected readonly permissionsGroup = this.formBuilder.group({
@@ -346,6 +367,9 @@ export class InviteMembersDialogComponent {
       accessSecretsManager,
       permissions,
       collections,
+      emailCulture: this.localizedEmailsEnabled()
+        ? (this.formGroup.value.emailCulture ?? undefined)
+        : undefined,
     });
 
     const result = await this.memberActionsService.invite(organizationId, request);

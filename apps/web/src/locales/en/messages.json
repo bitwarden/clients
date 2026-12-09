@@ -4482,6 +4482,12 @@
   "languageDesc": {
     "message": "Change the language used by the web vault."
   },
+  "invitationEmailLanguage": {
+    "message": "Invitation email language"
+  },
+  "invitationEmailLanguageDesc": {
+    "message": "Used for the invitation email. Reminders and resent invitations are sent in the default language."
+  },
   "showIconsChangePasswordUrls": {
     "message": "Show website icons and retrieve change password URLs"
   },

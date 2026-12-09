@@ -262,6 +262,7 @@ import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/
 import { SdkClientFactory } from "@bitwarden/common/platform/abstractions/sdk/sdk-client-factory";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { ServerCultureSyncService } from "@bitwarden/common/platform/abstractions/server-culture-sync.service";
 import { StateService as StateServiceAbstraction } from "@bitwarden/common/platform/abstractions/state.service";
 import { AbstractStorageService } from "@bitwarden/common/platform/abstractions/storage.service";
 import { SystemService } from "@bitwarden/common/platform/abstractions/system.service";
@@ -290,6 +291,7 @@ import { DefaultAvailableRegionsService } from "@bitwarden/common/platform/servi
 import { DefaultBroadcasterService } from "@bitwarden/common/platform/services/default-broadcaster.service";
 import { DefaultEnvironmentService } from "@bitwarden/common/platform/services/default-environment.service";
 import { DefaultGovModeService } from "@bitwarden/common/platform/services/default-gov-mode.service";
+import { DefaultServerCultureSyncService } from "@bitwarden/common/platform/services/default-server-culture-sync.service";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { FileUploadService } from "@bitwarden/common/platform/services/file-upload/file-upload.service";
 import { MigrationBuilderService } from "@bitwarden/common/platform/services/migration-builder.service";
@@ -844,6 +846,19 @@ const safeProviders: SafeProvider[] = [
     provide: AvatarServiceAbstraction,
     useClass: AvatarService,
     deps: [ApiServiceAbstraction, StateProvider],
+  }),
+  safeProvider({
+    provide: ServerCultureSyncService,
+    useClass: DefaultServerCultureSyncService,
+    deps: [
+      AccountServiceAbstraction,
+      AuthServiceAbstraction,
+      I18nServiceAbstraction,
+      ConfigService,
+      ApiServiceAbstraction,
+      StateProvider,
+      LogService,
+    ],
   }),
   safeProvider({
     provide: LogService,
