@@ -1293,20 +1293,23 @@ describe("OverlayBackground", () => {
         }
       });
 
-      it("falls back to the cipher name when no username matches", async () => {
+      it("shows ciphers whose name starts with the value", async () => {
         overlayBackground["focusedFieldValue"] = "NAME-3";
 
         expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-1"]);
         expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(true);
       });
 
-      it("does not consider cipher names when a username matches", async () => {
+      it("shows ciphers matched by username and ciphers matched by name together", async () => {
         const originalName = loginCipher2.name;
         loginCipher2.name = "username-1-other";
         overlayBackground["focusedFieldValue"] = "username-1";
 
         try {
-          expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
+          expect(await getFilteredIds()).toStrictEqual([
+            "inline-menu-cipher-0",
+            "inline-menu-cipher-1",
+          ]);
         } finally {
           loginCipher2.name = originalName;
         }

@@ -51,16 +51,16 @@ describe("filterInlineMenuCiphersByEnteredValue", () => {
     expect(filterInlineMenuCiphersByEnteredValue(entries, "doe", "en")).toStrictEqual([]);
   });
 
-  it("falls back to the cipher name when no username matches", () => {
+  it("returns the entries whose name starts with the value", () => {
     expect(filterInlineMenuCiphersByEnteredValue(entries, "work", "en")).toStrictEqual([janeWork]);
   });
 
-  it("does not consider cipher names when a username matches", () => {
+  it("returns entries matched by username and entries matched by name together", () => {
     const janeNamedEntry = createEntry("cipher-3", "jane's other login", "other@example.com");
 
     expect(
-      filterInlineMenuCiphersByEnteredValue([janeWork, janeNamedEntry], "jane", "en"),
-    ).toStrictEqual([janeWork]);
+      filterInlineMenuCiphersByEnteredValue([janeWork, janeNamedEntry, johnPersonal], "jane", "en"),
+    ).toStrictEqual([janeWork, janeNamedEntry]);
   });
 
   it("matches the name of a cipher without a username", () => {

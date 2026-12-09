@@ -19,8 +19,7 @@ function normalizeForMatching(value: string, locale?: string): string {
 
 /**
  * Narrows inline menu cipher entries by a value the user entered. Returns the entries whose
- * login username starts with the value or, when no username matches, the entries whose name
- * starts with it. Never adds entries.
+ * login username or name starts with the value. Never adds entries.
  *
  * @param inlineMenuCipherEntries - The page-matched inline menu cipher entries, keyed by inline menu cipher id.
  * @param enteredValue - The value entered in the focused field.
@@ -43,12 +42,7 @@ export function filterInlineMenuCiphersByEnteredValue(
   const valueMatches = (cipherValue: string | undefined) =>
     !!cipherValue && normalizeForMatching(cipherValue, locale).startsWith(normalizedEnteredValue);
 
-  const usernameMatches = inlineMenuCipherEntries.filter(([, cipher]) =>
-    valueMatches(cipher.login?.username),
+  return inlineMenuCipherEntries.filter(
+    ([, cipher]) => valueMatches(cipher.login?.username) || valueMatches(cipher.name),
   );
-  if (usernameMatches.length) {
-    return usernameMatches;
-  }
-
-  return inlineMenuCipherEntries.filter(([, cipher]) => valueMatches(cipher.name));
 }
