@@ -232,12 +232,31 @@ describe("exportToCSVChunks", () => {
 
   afterEach(() => {
     (papa.unparse as jest.Mock).mockReset();
+    jest.restoreAllMocks();
   });
 
   it("should write the same CSV as exportToCSV when the data spans several chunks", async () => {
     const chunks = await exportToCSVChunks(data, headers, 2);
 
     expect(chunks.join("")).toBe(exportToCSV(data, headers));
+  });
+
+  it("should yield to the browser between chunks when the page is visible", async () => {
+    jest.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+
+    await exportToCSVChunks(data, headers, 2);
+
+    expect(setTimeoutSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("should not yield between chunks when the page is hidden", async () => {
+    jest.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+
+    await exportToCSVChunks(data, headers, 2);
+
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
   });
 
   it("should return no chunks when there is no data", async () => {
