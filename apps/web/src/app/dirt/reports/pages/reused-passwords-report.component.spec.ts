@@ -8,7 +8,6 @@ import { of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
@@ -42,8 +41,6 @@ class MockHeaderComponent {}
 class MockBitContainerComponent {}
 
 describe("ReusedPasswordsReportComponent", () => {
-  const configService = mock<ConfigService>();
-
   let component: ReusedPasswordsReportComponent;
   let fixture: ComponentFixture<ReusedPasswordsReportComponent>;
   let organizationService: MockProxy<OrganizationService>;
@@ -57,7 +54,6 @@ describe("ReusedPasswordsReportComponent", () => {
     organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(of([]));
     syncServiceMock = mock<SyncService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -102,10 +98,6 @@ describe("ReusedPasswordsReportComponent", () => {
         {
           provide: I18nService,
           useValue: mock<I18nService>(),
-        },
-        {
-          provide: ConfigService,
-          useValue: configService,
         },
         {
           provide: CipherFormConfigService,
@@ -165,8 +157,7 @@ describe("ReusedPasswordsReportComponent", () => {
     expect(syncServiceMock.fullSync).toHaveBeenCalledWith(false);
   });
 
-  it("should render the current page breadcrumb when the VFO1 feature flag is enabled", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+  it("should render the current page breadcrumb", async () => {
     const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
     i18nService.t.mockImplementation((key) => key);
 
