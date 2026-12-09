@@ -35,7 +35,7 @@ export class PasswordSettingsComponent implements OnInit {
     );
 
     if (!userHasMasterPassword) {
-      await this.router.navigate(["/settings/security/two-factor"]);
+      await this.router.navigate(["/settings/security"]);
       return;
     }
   }

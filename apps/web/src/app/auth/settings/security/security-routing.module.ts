@@ -5,7 +5,7 @@ import { DeviceManagementComponent } from "@bitwarden/angular/auth/device-manage
 import { hasPasswordGuard } from "@bitwarden/angular/auth/guards";
 
 import { SessionTimeoutComponent } from "../../../key-management/session-timeout/session-timeout.component";
-import { AuthWebRoute, AuthWebRouteSegment } from "../../constants/auth-web-route.constant";
+import { AuthWebRouteSegment } from "../../constants/auth-web-route.constant";
 import { TwoFactorSetupComponent } from "../two-factor/two-factor-setup.component";
 
 import { PasskeySettingsComponent } from "./passkey-settings/passkey-settings.component";
@@ -33,7 +33,7 @@ const routes: Routes = [
       {
         path: AuthWebRouteSegment.Passkeys,
         component: PasskeySettingsComponent,
-        canActivate: [hasPasswordGuard([`/${AuthWebRoute.TwoFactorSettings}`])],
+        canActivate: [hasPasswordGuard(["/settings/security"])],
         data: { titleId: "passkeys" },
       },
       {
