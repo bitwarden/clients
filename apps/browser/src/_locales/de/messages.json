@@ -13,8 +13,8 @@
     "message": "Bitwarden Passwort-Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Bitwarden schützt alle deine Passwörter, Passkeys und vertrauliche Informationen - egal, wo du bist.",
+  "extDescV2": {
+    "message": "Passwörter und Passkeys überall sicher speichern, teilen und automatisch ausfüllen.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -437,20 +437,20 @@
     "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Social/Foren"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Ordner verschachteln unter"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Keinem",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Gelöscht)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -703,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Suche zurücksetzen"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Strg",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Befehl",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Zum Löschen hier klicken oder die Esc-Taste drücken.",
@@ -2306,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Vorschläge zum Auto-Ausfüllen in Formularfeldern anzeigen"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Vorschläge nach eingegebenen Feldwerten filtern"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Wie schützt Bitwarden deine Daten vor Phishing?"
@@ -5235,6 +5250,10 @@
     "message": "Neuer Eintrag",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Alle Einträge anzeigen",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Neuen Tresor-Eintrag hinzufügen",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5992,6 +6011,103 @@
   },
   "filePasswordInvalid": {
     "message": "Gib ein gültiges Dateipasswort ein."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Ungültiges Datei-Passwort."
+  },
+  "importPasteContent": {
+    "message": "Inhalt einfügen"
+  },
+  "importFileLabel": {
+    "message": "Datei importieren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "Hilfeseite"
+  },
+  "importPasteContentRequired": {
+    "message": "Füge den Text ein, den du importieren möchtest."
+  },
+  "importFileRequired": {
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
+  },
+  "importFileStructureInvalid": {
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
+  },
+  "importFileEmpty": {
+    "message": "Die Importdatei ist leer"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
+  },
+  "importTooMuchData": {
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
+  },
+  "noSourcesMatch": {
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifaktor-Authentifizierung abgebrochen."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Keine LastPass-Daten gefunden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Falscher Benutzername oder Passwort."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
@@ -9006,23 +9122,23 @@
     "message": "Auf Standard zurücksetzen"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Popup-Anmeldeaufforderungen des Browsers ausfüllen",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Popup-Anmeldeaufforderungen ausfüllen",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "Wenn diese Einstellung aktiviert ist, verwendet der Browser deine Zugangsdaten nach dem ersten Ausfüllen möglicherweise erneut, ohne dich dazu aufzufordern.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Erfahre mehr über das Ausfüllen von Popup-Anmeldeaufforderungen (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Bei $ORIGIN$ anmelden",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9032,7 +9148,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "Wähle die Zugangsdaten für $ORIGIN$ aus",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9042,7 +9158,7 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Stattdessen den Browser verwenden",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
@@ -9253,6 +9369,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Die Zugriffsregel dieser Zugangsdaten erlaubt keine Anfragen aus deinem aktuellen Netzwerk oder zu diesem Zeitpunkt."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Jemand anderes verwendet diese Zugangsdaten",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Du kannst den Zugriff anfragen, dadurch werden diese Zugangsdaten jedoch nicht für dich reserviert."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Du kannst mit dem Zugriff starten, sobald die andere Person fertig ist."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Du kannst den Zugriff anfragen, sobald die andere Person fertig ist."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Einsatzbereit"

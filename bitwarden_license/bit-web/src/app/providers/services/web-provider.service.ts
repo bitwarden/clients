@@ -5,8 +5,6 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/request/organization-keys.request";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { PlanType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   ProviderApiServiceAbstraction,
@@ -29,7 +27,6 @@ export class WebProviderService {
     private i18nService: I18nService,
     private encryptService: EncryptService,
     private providerApiService: ProviderApiServiceAbstraction,
-    private configService: ConfigService,
   ) {}
 
   async addOrganizationToProvider(
@@ -71,9 +68,8 @@ export class WebProviderService {
     const [publicKey, encryptedPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(organizationKey);
 
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const encryptedCollectionName = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       organizationKey,
     );
 
