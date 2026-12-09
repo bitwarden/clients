@@ -165,3 +165,22 @@ export { DefaultAccessEventService } from "./services/default-access-event.servi
 export { DefaultAccessRefreshService } from "./services/default-access-refresh.service";
 export { DefaultLeasingErrorService } from "./services/default-leasing-error.service";
 export { callerOrganizations$, unlicensedForPam } from "./services/pam-membership";
+export {
+  diffPamState,
+  emptyPamSnapshot,
+  nextLeaseBoundaryMs,
+} from "./notifications/pam-notification-diff";
+export type {
+  PamLeasePhase,
+  PamNotificationDiff,
+  PamNotificationEvent,
+  PamNotificationEventKind,
+  PamNotificationInput,
+  PamNotificationSnapshot,
+} from "./notifications/pam-notification-diff";
+export {
+  groupPamNotificationEvents,
+  pamNotificationRoute,
+} from "./notifications/pam-notification-routes";
+export type { PamNotificationGroup } from "./notifications/pam-notification-routes";
+export { PamNotificationSink } from "./notifications/pam-notification-sink";
