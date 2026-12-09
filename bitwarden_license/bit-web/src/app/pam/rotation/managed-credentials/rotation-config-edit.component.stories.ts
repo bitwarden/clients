@@ -22,7 +22,7 @@ import { DAY, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import type { AccessConnector, RotationConfigDetailView } from "../rotation";
-import { QuartzSchedulePreset } from "../rotation";
+import { QuartzSchedulePreset, TargetSystemKind } from "../rotation";
 import { RotationSdkService } from "../rotation-sdk.service";
 import {
   CIPHER_ID,
@@ -40,6 +40,7 @@ import {
   rotationJob,
   sysId,
   targetSystem,
+  targetSystemSealedFields,
 } from "../testing/rotation-builders";
 import { atUrl } from "../testing/story-helpers";
 
@@ -307,6 +308,35 @@ export const HeaderMenuRotating: Story = {
 export const FailedTimedOut: Story = editStory(
   withConfig({}, [rotationJob({ status: "timed_out", attempts: [] })]),
 );
+
+/** The account's username hint as a target of `kind` states it. */
+function editOnKindStory(kind: TargetSystemKind, name: string): Story {
+  return {
+    decorators: [
+      atUrl(EDIT_URL),
+      applicationConfig({
+        providers: [
+          {
+            provide: RotationSdkService,
+            useValue: rotationSdkFor(
+              [targetSystem({ name, sealed: targetSystemSealedFields({ kind }) })],
+              withConfig({ targetSystemName: name }),
+            ),
+          },
+        ],
+      }),
+    ],
+  };
+}
+
+/** On a database target, the username hint names a role or user@host. */
+export const EditOnDatabase: Story = editOnKindStory(
+  TargetSystemKind.Database,
+  "Orders PostgreSQL",
+);
+
+/** On a Linux or Unix host target, the username hint names a local account. */
+export const EditOnHost: Story = editOnKindStory(TargetSystemKind.HostLocalAdmin, "Build servers");
 
 export const NotConnectedNoConnector: Story = editStory(withConfig({}), []);
 

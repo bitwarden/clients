@@ -21158,6 +21158,12 @@
   "pamRotationDetailUsernameHintCustomScript": {
     "message": "The value your script uses to identify the account, for example its username."
   },
+  "pamRotationDetailUsernameHintDatabase": {
+    "message": "On PostgreSQL, the role name. On MySQL and MariaDB, user or user@host. Without a host, it means any host."
+  },
+  "pamRotationDetailUsernameHintHost": {
+    "message": "The local account name on the host, for example svc-app. You can't use root or the access connector's own login."
+  },
   "pamRotationDetailUsernameHintManual": {
     "message": "The account's username on the target system, for your records. Bitwarden doesn't use it to rotate."
   },
@@ -21765,6 +21771,12 @@
   },
   "pamTargetSystemSystemTypeHint": {
     "message": "Tells the access connector how to change passwords on this system."
+  },
+  "pamTargetSystemSystemTypeDatabaseHint": {
+    "message": "For PostgreSQL, MySQL, and MariaDB. Set the database engine, admin login, and TLS on the access connector, not here."
+  },
+  "pamTargetSystemSystemTypeHostHint": {
+    "message": "For Linux and Unix hosts only. Windows isn't supported. Set the SSH login, pinned host key, and sudo access for chpasswd on the access connector, not here."
   },
   "pamTargetSystemEndingSessions": {
     "message": "Ending sessions"
