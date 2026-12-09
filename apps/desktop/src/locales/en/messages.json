@@ -2486,9 +2486,15 @@
     "message": "Keep Bitwarden running in the background"
   },
   "runInBackgroundDescVfo1": {
+    "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
+  },
+  "runInBackgroundDescAgentAccessVfo1": {
     "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent, agent access, or browser integration."
   },
   "runInBackgroundDescMacVfo1": {
+    "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent or browser integration."
+  },
+  "runInBackgroundDescMacAgentAccessVfo1": {
     "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent, agent access, or browser integration."
   },
   "runInBackgroundDesc": {
@@ -8567,17 +8573,5 @@
   "agentAccessUnsupportedBody": {
     "message": "Install Bitwarden from bitwarden.com to connect agents.",
     "description": "One line under the Mac App Store title. Points to the Bitwarden version that supports agents."
-  },
-  "role": {
-    "message": "Role",
-    "description": "Column heading for the user's role in an organization."
-  },
-  "status": {
-    "message": "Status",
-    "description": "Column heading for the status of an item, such as a sponsorship."
-  },
-  "code": {
-    "message": "Code",
-    "description": "Label for the input where the user enters the verification code received by email."
   }
 }

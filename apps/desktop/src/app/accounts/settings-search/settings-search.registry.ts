@@ -154,7 +154,7 @@ const DEFINITIONS: Readonly<Record<SettingsSearchEntryId, EntryDefinition>> = {
   runInBackground: {
     page: "general",
     labelKey: "runInBackground",
-    descriptionKey: "runInBackgroundDescVfo1",
+    descriptionKey: "runInBackgroundDescAgentAccessVfo1",
     keywords: ["startupHeader"],
   },
   openAtLogin: {

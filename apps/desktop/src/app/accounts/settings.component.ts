@@ -413,7 +413,7 @@ export class SettingsComponent implements OnInit {
 
     this.runInBackgroundText = this.i18nService.t("runInBackground");
     this.runInBackgroundDescText = this.i18nService.t(
-      this.isMac ? "runInBackgroundDescMacVfo1" : "runInBackgroundDescVfo1",
+      this.isMac ? "runInBackgroundDescMacAgentAccessVfo1" : "runInBackgroundDescAgentAccessVfo1",
     );
 
     this.showOpenAtLoginOption = this.showAutostartSetting();
@@ -425,7 +425,9 @@ export class SettingsComponent implements OnInit {
       unlockWithBiometrics:
         this.isMac || this.isWindows || this.isLinux ? { labelKey: this.biometricText } : {},
       runInBackground: {
-        descriptionKey: this.isMac ? "runInBackgroundDescMacVfo1" : "runInBackgroundDescVfo1",
+        descriptionKey: this.isMac
+          ? "runInBackgroundDescMacAgentAccessVfo1"
+          : "runInBackgroundDescAgentAccessVfo1",
       },
     });
 
