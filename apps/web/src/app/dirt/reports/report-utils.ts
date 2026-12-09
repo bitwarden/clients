@@ -90,7 +90,10 @@ export async function exportToCSVChunks<T>(
   for (let start = 0; start < data.length; start += chunkSize) {
     if (start > 0) {
       chunks.push("\r\n");
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      // A hidden tab has no input to serve and throttles timers to about one per second
+      if (!document.hidden) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
     chunks.push(exportToCSV(data.slice(start, start + chunkSize), headers, start === 0));
   }
