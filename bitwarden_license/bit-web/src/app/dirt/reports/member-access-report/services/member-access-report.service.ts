@@ -65,7 +65,7 @@ interface MemberCipherAccess {
 /** One member's access to one collection through one path (direct or a group). */
 interface MemberAccessEntry {
   access: MemberCipherAccess;
-  cipherIds: Set<string>;
+  cipherIds: ReadonlySet<string>;
 }
 
 /** What the last report load keeps, so one member's row can be rebuilt without a full reload. */
