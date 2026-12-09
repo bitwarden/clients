@@ -162,8 +162,8 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
   protected async edit(contact: GranteeEmergencyAccess | null) {
     const dialogRef = EmergencyAccessAddEditComponent.open(this.dialogService, {
       data: {
-        name: contact == null ? null : this.userNamePipe.transform(contact),
-        emergencyAccessId: contact?.id ?? null,
+        name: contact == null ? undefined : this.userNamePipe.transform(contact),
+        emergencyAccessId: contact?.id,
         readOnly: !this.canAccessPremium(),
         simplified: true,
       },
@@ -182,7 +182,6 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
       await this.emergencyAccessService.reinvite(contact.id);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("hasBeenReinvited", contact.email),
       });
     });
@@ -221,7 +220,6 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
       this.setStatus(contact, EmergencyAccessStatusType.Confirmed);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("hasBeenConfirmed", this.userNamePipe.transform(contact)),
       });
     });
@@ -247,7 +245,6 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
       this.setStatus(contact, EmergencyAccessStatusType.RecoveryApproved);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("emergencyApproved", displayName),
       });
     });
@@ -259,7 +256,6 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
       this.setStatus(contact, EmergencyAccessStatusType.Confirmed);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("emergencyRejected", this.userNamePipe.transform(contact)),
       });
     });
@@ -281,7 +277,6 @@ export class SettingsEmergencyAccessTrustedComponent implements OnInit {
       this.contacts.update((list) => list.filter((c) => c.id !== contact.id));
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("removedUserId", displayName),
       });
     });

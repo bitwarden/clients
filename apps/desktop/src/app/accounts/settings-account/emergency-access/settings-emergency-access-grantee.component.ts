@@ -132,7 +132,6 @@ export class SettingsEmergencyAccessGranteeComponent implements OnInit {
       this.setStatus(grantor, EmergencyAccessStatusType.RecoveryInitiated);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("requestSent", displayName),
       });
     });
@@ -190,7 +189,6 @@ export class SettingsEmergencyAccessGranteeComponent implements OnInit {
       this.grantors.update((list) => list.filter((g) => g.id !== grantor.id));
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t("removedUserId", displayName),
       });
     });

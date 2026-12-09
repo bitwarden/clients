@@ -32,9 +32,9 @@ import { EmergencyAccessService } from "../services/emergency-access.service";
 
 export type EmergencyAccessAddEditDialogData = {
   /** display name of the account requesting emergency access */
-  name: string;
+  name?: string;
   /** traces a unique emergency request  */
-  emergencyAccessId: string;
+  emergencyAccessId?: string;
   /** A boolean indicating whether the emergency access request is in read-only mode (true for view-only, false for editing). */
   readOnly: boolean;
   /** Drops the access help link, moves the wait time description into a tooltip and labels the add button "Add". */
