@@ -6,7 +6,7 @@
   [title]="'deleteAccount' | i18n"
 >
   <ng-container bitDialogContent>
-    <p bitTypography="body1">{{ "deleteAccountDesc" | i18n }}</p>
+    <p bitTypography="body1">{{ (data?.simplified ? "deleteAccountDescSimplified" : "deleteAccountDesc") | i18n }}</p>
     @if (!data?.simplified) {
       <bit-callout type="warning">{{ "deleteAccountWarning" | i18n }}</bit-callout>
     }

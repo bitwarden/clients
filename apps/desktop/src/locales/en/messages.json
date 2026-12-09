@@ -3294,6 +3294,9 @@
     "message": "Delete account"
   },
   "deleteAccountDesc": {
+    "message": "Proceed below to delete your account and all vault data."
+  },
+  "deleteAccountDescSimplified": {
     "message": "This will permanently delete your Bitwarden account and all personal vault data. This cannot be undone."
   },
   "deleteAccountWarning": {
