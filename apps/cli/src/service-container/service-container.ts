@@ -608,7 +608,6 @@ export class ServiceContainer {
     );
 
     this.keyService = new KeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -750,7 +749,6 @@ export class ServiceContainer {
       this.keyGenerationService,
       this.sendStateProvider,
       this.encryptService,
-      this.sdkService,
       this.sendDecryptionService,
     );
 
@@ -897,7 +895,6 @@ export class ServiceContainer {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,

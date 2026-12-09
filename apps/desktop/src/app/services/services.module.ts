@@ -128,6 +128,7 @@ import { CipherSdkService } from "@bitwarden/common/vault/abstractions/cipher-sd
 import { CipherService as CipherServiceAbstraction } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherFileUploadService as CipherFileUploadServiceAbstraction } from "@bitwarden/common/vault/abstractions/file-upload/cipher-file-upload.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { COPY_CLICK_LISTENER, DialogService, ToastService } from "@bitwarden/components";
 import { GeneratorServicesModule } from "@bitwarden/generator-components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
@@ -430,7 +431,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       StateServiceAbstraction,
       EncryptService,
-      CryptoFunctionServiceAbstraction,
       MessagingServiceAbstraction,
       EncryptedMessageHandlerService,
       DialogService,
@@ -446,7 +446,6 @@ const safeProviders: SafeProvider[] = [
     provide: KeyServiceAbstraction,
     useClass: DefaultKeyService,
     deps: [
-      CryptoFunctionServiceAbstraction,
       EncryptService,
       PlatformUtilsServiceAbstraction,
       LogService,
@@ -513,7 +512,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       LogService,
       CipherServiceAbstraction,
-      ConfigService,
       Fido2AuthenticatorServiceAbstraction,
       AccountService,
       AuthService,
@@ -569,6 +567,8 @@ const safeProviders: SafeProvider[] = [
       Fido2UserInterfaceServiceAbstraction,
       SyncService,
       AccountService,
+      RevealedCipherService,
+      ConfigService,
       LogService,
     ],
   }),
@@ -617,6 +617,8 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       SsoJitProvisionFinishService,
       UnlockService,
+      ConfigService,
+      SdkService,
     ],
   }),
   safeProvider({

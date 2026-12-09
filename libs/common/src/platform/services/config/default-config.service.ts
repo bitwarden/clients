@@ -220,7 +220,7 @@ export class DefaultConfigService implements ConfigService {
   checkServerMeetsVersionRequirement$(minimumRequiredServerVersion: SemVer) {
     return this.serverConfig$.pipe(
       map((serverConfig) => {
-        if (serverConfig == null) {
+        if (serverConfig == null || serverConfig.version == null) {
           return false;
         }
         const serverVersion = new SemVer(serverConfig.version);
@@ -319,7 +319,10 @@ export class DefaultConfigService implements ConfigService {
 
     // Emit communication config so subscribers (e.g. ServerCommunicationConfigService) can persist it
     const communicationConfig: ServerCommunicationConfig =
-      bootstrap?.type === "ssoCookieVendor" && vaultUrl != null
+      bootstrap?.type === "ssoCookieVendor" &&
+      vaultUrl != null &&
+      bootstrap.cookieName != null &&
+      bootstrap.cookieDomain != null
         ? {
             bootstrap: {
               type: "ssoCookieVendor",
@@ -331,6 +334,13 @@ export class DefaultConfigService implements ConfigService {
             },
           }
         : { bootstrap: { type: "direct" } };
+
+    if (bootstrap?.type === "ssoCookieVendor" && communicationConfig.bootstrap.type === "direct") {
+      this.logService.warning(
+        "ssoCookieVendor bootstrap is missing required fields; falling back to direct",
+      );
+    }
+
     this.serverCommunicationConfigSubject.next(communicationConfig);
   }
 }

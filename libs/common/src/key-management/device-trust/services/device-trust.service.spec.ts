@@ -14,21 +14,18 @@ import {
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   CsprngArray,
   EncryptionType,
   EncryptService,
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../../spec/fake-account-service";
 import { FakeStateProvider } from "../../../../spec/fake-state-provider";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { DevicesApiServiceAbstraction } from "../../../auth/abstractions/devices-api.service.abstraction";
-import { DeviceType } from "../../../enums";
-import { ListResponse } from "../../../models/response/list.response";
 import { AppIdService } from "../../../platform/abstractions/app-id.service";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
@@ -51,7 +48,6 @@ import {
 describe("deviceTrustService", () => {
   let deviceTrustService: DeviceTrustService;
 
-  const cryptoFunctionService = mock<CryptoFunctionService>();
   const keyService = mock<KeyService>();
   const encryptService = mock<EncryptService>();
   const appIdService = mock<AppIdService>();
@@ -367,7 +363,8 @@ describe("deviceTrustService", () => {
       const mockDeviceId = "mockDeviceId";
 
       let makeDeviceKeySpy: jest.SpyInstance;
-      let rsaGenerateKeyPairSpy: jest.SpyInstance;
+      let generateKeyPairSpy: jest.SpyInstance;
+      let derivePublicKeySpy: jest.SpyInstance;
       let cryptoSvcRsaEncryptSpy: jest.SpyInstance;
       let encryptServiceWrapDecapsulationKeySpy: jest.SpyInstance;
       let encryptServiceWrapEncapsulationKeySpy: jest.SpyInstance;
@@ -410,9 +407,13 @@ describe("deviceTrustService", () => {
           .spyOn(deviceTrustService as any, "makeDeviceKey")
           .mockResolvedValue(mockDeviceKey);
 
-        rsaGenerateKeyPairSpy = jest
-          .spyOn(cryptoFunctionService, "rsaGenerateKeyPair")
-          .mockResolvedValue(mockDeviceRsaKeyPair);
+        generateKeyPairSpy = jest
+          .spyOn(PureCrypto, "make_public_key_encryption_private_key")
+          .mockReturnValue(mockDeviceRsaKeyPair[1]);
+
+        derivePublicKeySpy = jest
+          .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+          .mockReturnValue(mockDeviceRsaKeyPair[0]);
 
         cryptoSvcRsaEncryptSpy = jest
           .spyOn(encryptService, "encapsulateKeyUnsigned")
@@ -446,7 +447,9 @@ describe("deviceTrustService", () => {
         const response = await deviceTrustService.trustDevice(mockUserId);
 
         expect(makeDeviceKeySpy).toHaveBeenCalledTimes(1);
-        expect(rsaGenerateKeyPairSpy).toHaveBeenCalledTimes(1);
+        expect(generateKeyPairSpy).toHaveBeenCalledTimes(1);
+        expect(generateKeyPairSpy).toHaveBeenCalledWith(PublicKeyEncryptionAlgorithm.RsaOaepSha1);
+        expect(derivePublicKeySpy).toHaveBeenCalledTimes(1);
         expect(keyService.userKey$).toHaveBeenCalledTimes(1);
 
         expect(cryptoSvcRsaEncryptSpy).toHaveBeenCalledTimes(1);
@@ -490,11 +493,6 @@ describe("deviceTrustService", () => {
           method: "makeDeviceKey",
           spy: () => makeDeviceKeySpy,
           errorText: "makeDeviceKey error",
-        },
-        {
-          method: "rsaGenerateKeyPair",
-          spy: () => rsaGenerateKeyPairSpy,
-          errorText: "rsaGenerateKeyPair error",
         },
         {
           method: "rsaEncrypt",
@@ -654,115 +652,6 @@ describe("deviceTrustService", () => {
         expect(setDeviceKeySpy).toHaveBeenCalledWith(mockUserId, null);
       });
     });
-
-    describe("getRotatedData", () => {
-      let fakeNewUserKey: UserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
-      let fakeOldUserKey: UserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
-      const userId: UserId = Utils.newGuid() as UserId;
-
-      it("throws an error when a null user id is passed in", async () => {
-        await expect(
-          deviceTrustService.getRotatedData(fakeOldUserKey, fakeNewUserKey, null),
-        ).rejects.toThrow("UserId is required. Cannot get rotated data.");
-      });
-
-      it("throws an error when a null old user key is passed in", async () => {
-        await expect(
-          deviceTrustService.getRotatedData(null, fakeNewUserKey, userId),
-        ).rejects.toThrow("Old user key is required. Cannot get rotated data.");
-      });
-
-      it("throws an error when a null new user key is passed in", async () => {
-        await expect(
-          deviceTrustService.getRotatedData(fakeOldUserKey, null, userId),
-        ).rejects.toThrow("New user key is required. Cannot get rotated data.");
-      });
-
-      it("untrusts devices that failed to decrypt", async () => {
-        const deviceResponse = {
-          id: "id",
-          userId: "",
-          name: "",
-          identifier: "",
-          type: DeviceType.Android,
-          creationDate: "",
-          revisionDate: "",
-          isTrusted: true,
-        };
-        devicesApiService.getDevices.mockResolvedValue(
-          new ListResponse(
-            {
-              data: [deviceResponse],
-            },
-            DeviceResponse,
-          ),
-        );
-        encryptService.decryptBytes.mockResolvedValue(null);
-        encryptService.encryptString.mockResolvedValue(new EncString("test_encrypted_data"));
-        encryptService.encapsulateKeyUnsigned.mockResolvedValue(
-          new EncString("test_encrypted_data"),
-        );
-
-        const fakeOldUserKeyData = new Uint8Array(64);
-        fakeOldUserKeyData.fill(5, 0, 1);
-        fakeOldUserKey = new SymmetricCryptoKey(fakeOldUserKeyData) as UserKey;
-        const fakeNewUserKeyData = new Uint8Array(64);
-        fakeNewUserKeyData.fill(1, 0, 1);
-        fakeNewUserKey = new SymmetricCryptoKey(fakeNewUserKeyData) as UserKey;
-
-        await deviceTrustService.getRotatedData(fakeOldUserKey, fakeNewUserKey, userId);
-
-        expect(devicesApiService.untrustDevices).toHaveBeenCalledWith(["id"]);
-      });
-
-      it("returns the expected data when all required parameters are provided", async () => {
-        const deviceResponse = {
-          id: "",
-          userId: "",
-          name: "",
-          identifier: "",
-          type: DeviceType.Android,
-          creationDate: "",
-          revisionDate: "",
-          isTrusted: true,
-        };
-        devicesApiService.getDevices.mockResolvedValue(
-          new ListResponse(
-            {
-              data: [deviceResponse],
-            },
-            DeviceResponse,
-          ),
-        );
-        encryptService.unwrapEncapsulationKey.mockResolvedValue(new Uint8Array(64));
-        encryptService.wrapEncapsulationKey.mockResolvedValue(new EncString("test_encrypted_data"));
-        encryptService.encapsulateKeyUnsigned.mockResolvedValue(
-          new EncString("test_encrypted_data"),
-        );
-
-        const fakeOldUserKeyData = new Uint8Array(64);
-        fakeOldUserKeyData.fill(5, 0, 1);
-        fakeOldUserKey = new SymmetricCryptoKey(fakeOldUserKeyData) as UserKey;
-
-        const fakeNewUserKeyData = new Uint8Array(64);
-        fakeNewUserKeyData.fill(1, 0, 1);
-        fakeNewUserKey = new SymmetricCryptoKey(fakeNewUserKeyData) as UserKey;
-
-        const result = await deviceTrustService.getRotatedData(
-          fakeOldUserKey,
-          fakeNewUserKey,
-          userId,
-        );
-
-        expect(result).toEqual([
-          {
-            deviceId: "",
-            encryptedUserKey: "test_encrypted_data",
-            encryptedPublicKey: "test_encrypted_data",
-          },
-        ]);
-      });
-    });
   });
 
   // Helpers
@@ -776,7 +665,6 @@ describe("deviceTrustService", () => {
     userDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(decryptionOptions);
 
     return new DeviceTrustService(
-      cryptoFunctionService,
       keyService,
       encryptService,
       appIdService,
