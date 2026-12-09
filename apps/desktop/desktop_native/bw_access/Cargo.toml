@@ -25,7 +25,7 @@ tokio = { workspace = true, features = [
     "time",
 ] }
 
-[dev-dependencies]
+[target.'cfg(unix)'.dev-dependencies]
 async-trait = { workspace = true }
 serial_test = { workspace = true }
 

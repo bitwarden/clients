@@ -35,8 +35,10 @@ windows = { workspace = true, features = [
     "Win32_System_Threading",
 ] }
 
-[dev-dependencies]
+[target.'cfg(unix)'.dev-dependencies]
 serial_test = { workspace = true }
+
+[dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
 
 [lints]
