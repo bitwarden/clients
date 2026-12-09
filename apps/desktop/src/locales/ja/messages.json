@@ -956,7 +956,7 @@
     "message": "編集"
   },
   "editInfo": {
-    "message": "Edit info"
+    "message": "情報を編集"
   },
   "editAccess": {
     "message": "Edit access"
@@ -4660,7 +4660,7 @@
     "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "インポート中"
   },
   "importingDescription": {
     "message": "This process may take a few minutes."
@@ -5462,7 +5462,7 @@
     "message": "無効なファイルパスワードです。"
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "コンテンツを貼り付け"
   },
   "importFileLabel": {
     "message": "ファイルをインポート"
@@ -5493,7 +5493,7 @@
     "message": "Add the text you want to import."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "アップロードする $TYPES$ ファイルを選択してください。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5517,7 +5517,7 @@
     "message": "File formatted incorrectly. Check your file and try again."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "インポートファイルが空です"
   },
   "importEncryptionKeyMismatch": {
     "message": "Encryption key does not match the key used to export."
@@ -5538,22 +5538,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "正しいパスワードを入力してください。"
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "正しいパスワードを入力してください。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "多要素認証がキャンセルされました。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多要素認証に失敗しました。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "LastPass データが見つかりません。"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "ユーザー名またはパスワードが正しくありません。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "アップロードされたファイルはパスワードで保護されています。続行するにはパスワードを入力してください。"
@@ -5820,7 +5820,7 @@
     "message": "正しいサインインアドレスを入力してください。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "1Password Emergency Kit で確認してください。"
   },
   "secretKeyIsRequired": {
     "message": "秘密鍵が必要です。"
@@ -5862,7 +5862,7 @@
     "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "暗号化キーの転送"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
     "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
