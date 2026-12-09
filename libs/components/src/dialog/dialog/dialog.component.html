@@ -3,18 +3,18 @@
 @let widthClass = width() ?? "";
 <!-- A tab strip pins under the header and draws its own border, so the header's is hidden. -->
 <section
-  class="tw-flex tw-w-full tw-flex-col tw-self-center tw-overflow-hidden tw-border tw-border-solid tw-border-secondary-100 tw-bg-background tw-text-main [&:has(bit-tab-header)>header]:tw-border-transparent"
+  class="tw-flex tw-w-full tw-flex-col tw-self-center tw-overflow-hidden tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-text-fg-heading [&:has(bit-tab-header)>header]:tw-border-transparent"
   [ngClass]="[
     widthClass,
-    isDrawer ? 'tw-h-full tw-border-t-0' : 'tw-rounded-t-xl md:tw-rounded-xl tw-shadow-lg',
+    isDrawer ? 'tw-h-full tw-border-t-0' : 'tw-rounded-t-2xl md:tw-rounded-2xl tw-shadow-lg',
   ]"
   cdkTrapFocus
 >
   @if (headerImage(); as image) {
     <header class="tw-relative tw-p-2">
-      <!-- The dialog's 12px radius minus its 1px border and the 8px inset, so the corners nest evenly. -->
+      <!-- The dialog's 16px radius minus its 1px border and the 8px inset, so the corners nest evenly. -->
       <div
-        class="tw-flex tw-overflow-hidden tw-rounded-[calc(theme(borderRadius.xl)-theme(spacing.2)-1px)]"
+        class="tw-flex tw-overflow-hidden tw-rounded-[calc(theme(borderRadius.2xl)-theme(spacing.2)-1px)]"
         [ngClass]="image.size() === 'tall' ? 'tw-h-64' : 'tw-h-36'"
       >
         <ng-content select="[bitDialogHeaderImage]"></ng-content>
@@ -43,7 +43,7 @@
         'tw-py-4': isDrawer,
         'tw-items-start': subtitle(),
         'tw-items-center': !subtitle(),
-        'tw-border-secondary-100': showHeaderBorder,
+        'tw-border-border-base': showHeaderBorder,
         'tw-border-transparent': !showHeaderBorder,
       }"
     >
@@ -69,7 +69,7 @@
         data-testid="bit-dialog-title"
         bitTypography="h3"
         noMargin
-        class="tw-flex-1 tw-min-w-0 tw-text-main tw-mb-0 tw-break-words"
+        class="tw-flex-1 tw-min-w-0 tw-mb-0 tw-break-words"
         #dialogHeader
       >
         <span class="tw-line-clamp-2">
@@ -105,8 +105,8 @@
     class="tw-relative tw-flex-1 tw-flex tw-flex-col tw-overflow-hidden"
     [ngClass]="{
       'tw-min-h-60': loading(),
-      'tw-bg-background': background() === 'default',
-      'tw-bg-background-alt': background() === 'alt',
+      'tw-bg-bg-primary': background() === 'default',
+      'tw-bg-bg-secondary': background() === 'alt',
     }"
   >
     @if (loading()) {
@@ -116,7 +116,7 @@
     }
     <div
       cdkScrollable
-      class="tw-py-2 tw-ps-6 tw-pe-6 has-[bit-tab-header]:tw-pt-0 [&_bit-tab-header]:tw-sticky [&_bit-tab-header]:tw-top-0 [&_bit-tab-header]:tw-z-10 [&_bit-tab-header]:tw-bg-background [&_bit-tab-header]:-tw-mx-6 [&_bit-tab-header]:tw-px-6 [&_bit-tab-header]:tw-pt-1"
+      class="tw-py-2 tw-ps-6 tw-pe-6 has-[bit-tab-header]:tw-pt-0 [&_bit-tab-header]:tw-sticky [&_bit-tab-header]:tw-top-0 [&_bit-tab-header]:tw-z-10 [&_bit-tab-header]:tw-bg-bg-primary [&_bit-tab-header]:-tw-mx-6 [&_bit-tab-header]:tw-px-6 [&_bit-tab-header]:tw-pt-1"
       [ngClass]="{
         'tw-pb-4': !hasFooter(),
         'tw-overflow-y-auto': !loading(),
@@ -137,12 +137,12 @@
       class="tw-border-0 tw-border-t tw-border-solid"
       [ngClass]="{
         'tw-border-transparent': !showFooterBorder,
-        'tw-border-secondary-100': showFooterBorder,
+        'tw-border-border-base': showFooterBorder,
       }"
       data-chromatic="ignore"
     ></div>
     <footer
-      class="tw-flex tw-flex-row tw-items-center tw-gap-2 tw-bg-background tw-py-5 tw-ps-6 tw-pe-4"
+      class="tw-flex tw-flex-row tw-items-center tw-gap-2 tw-bg-bg-primary tw-py-5 tw-ps-6 tw-pe-4"
       [ngClass]="{
         'tw-px-6 tw-py-4': isDrawer,
         'tw-p-4 has-[[biticonbutton]]:tw-pe-2': !isDrawer,
