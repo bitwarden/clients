@@ -3,7 +3,7 @@ import * as forge from "node-forge";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { UnsignedPublicKey } from "../types/key-types";
@@ -159,13 +159,15 @@ export class WebCryptoFunctionService implements CryptoFunctionService {
 
   async rsaExtractPublicKey(privateKey: Uint8Array): Promise<UnsignedPublicKey> {
     await SdkLoadService.Ready;
-    return PureCrypto.rsa_extract_public_key(privateKey) as UnsignedPublicKey;
+    return PureCrypto.derive_public_key_encryption_public_key(privateKey) as UnsignedPublicKey;
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async rsaGenerateKeyPair(_length: 2048): Promise<[UnsignedPublicKey, Uint8Array]> {
     await SdkLoadService.Ready;
-    const privateKey = PureCrypto.rsa_generate_keypair();
+    const privateKey = PureCrypto.make_public_key_encryption_private_key(
+      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+    );
     const publicKey = await this.rsaExtractPublicKey(privateKey);
     return [publicKey, privateKey];
   }
