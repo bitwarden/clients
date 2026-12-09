@@ -2077,6 +2077,9 @@
   "insertU2f": {
     "message": "Insert your security key into your computer's USB port. If it has a button, touch it."
   },
+  "recoveryCodeTitle": {
+    "message": "Recovery code"
+  },
   "authenticatorAppTitle": {
     "message": "Authenticator app"
   },
