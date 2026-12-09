@@ -84,6 +84,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   private userFilledFields: Record<string, FillableFormFieldElement> | null = {};
   private focusableElements: FocusableElement[] = [];
   private mostRecentlyFocusedField: ElementWithOpId<FormFieldElement> | null = null;
+  /** The field that received a trusted keydown whose input event has not yet been handled. */
+  private keyboardInputFormFieldElement: ElementWithOpId<FormFieldElement> | null = null;
   private focusedFieldData: FocusedFieldData | null = null;
   private closeInlineMenuOnRedirectTimeout: number | NodeJS.Timeout | null = null;
   private focusInlineMenuListTimeout: number | NodeJS.Timeout | null = null;
@@ -222,8 +224,10 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     this.formFieldElements.forEach((_autofillField, formFieldElement) => {
       this.removeCachedFormFieldEventListeners(formFieldElement);
       formFieldElement.removeEventListener(EVENTS.BLUR, this.handleFormFieldBlurEvent);
+      formFieldElement.removeEventListener(EVENTS.KEYDOWN, this.handleFormFieldKeydownEvent);
       formFieldElement.removeEventListener(EVENTS.KEYUP, this.handleFormFieldKeyupEventAsListener);
     });
+    this.clearKeyboardInputFormFieldElement();
     this.clearFocusInlineMenuListTimeout();
     this.clearCloseInlineMenuOnRedirectTimeout();
 
@@ -460,6 +464,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     }
 
     formFieldElement.addEventListener(EVENTS.BLUR, this.handleFormFieldBlurEvent);
+    formFieldElement.addEventListener(EVENTS.KEYDOWN, this.handleFormFieldKeydownEvent);
     formFieldElement.addEventListener(EVENTS.KEYUP, this.handleFormFieldKeyupEventAsListener);
     formFieldElement.addEventListener(
       EVENTS.CLICK,
@@ -777,11 +782,13 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    * is currently focused.
    */
   private handleFormFieldBlurEvent = () => {
+    this.clearKeyboardInputFormFieldElement();
     void this.updateIsFieldCurrentlyFocused(false);
     void this.sendExtensionMessage("checkAutofillInlineMenuFocused");
   };
 
   private handleFormFieldKeyupEventAsListener: EventListener = (e) => {
+    this.clearKeyboardInputFormFieldElement();
     void this.handleFormFieldKeyupEvent(e as globalThis.KeyboardEvent);
   };
 
@@ -852,13 +859,20 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    */
   private handleFormFieldInputEvent = (formFieldElement: ElementWithOpId<FormFieldElement>) => {
     const debouncedFormFieldInput = debounce(
-      (event: Event) => this.triggerFormFieldInput(formFieldElement, event),
+      (filterableFieldValue: string | undefined) =>
+        this.triggerFormFieldInput(formFieldElement, filterableFieldValue),
       100,
       true,
     );
     const memoIndex = this.getFormFieldHandlerMemoIndex(formFieldElement, EVENTS.INPUT);
 
-    return this.useEventHandlersMemo(debouncedFormFieldInput, memoIndex);
+    // The filterable value is captured when the event is dispatched, because the debounced
+    // call can run later, after page script has had the opportunity to change the field value.
+    return this.useEventHandlersMemo(
+      (event: Event) =>
+        debouncedFormFieldInput(this.getKeyboardInputFilterableFieldValue(formFieldElement, event)),
+      memoIndex,
+    );
   };
 
   /**
@@ -867,13 +881,13 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    * vault item. It also acts to remove the inline menu list while the user is typing.
    *
    * @param formFieldElement - The form field element that triggered the input event.
-   * @param event - The input event. The field value is only shared with the background for events
-   * that originated from the user agent, so page script cannot drive the inline menu filter by
-   * setting field values or dispatching synthetic events.
+   * @param filterableFieldValue - The field value to filter the inline menu by, captured when the
+   * input event was dispatched. `undefined` when the input does not qualify for filtering (see
+   * `getKeyboardInputFilterableFieldValue`), in which case the inline menu list is closed.
    */
   private async triggerFormFieldInput(
     formFieldElement: ElementWithOpId<FormFieldElement>,
-    event: Event,
+    filterableFieldValue: string | undefined,
   ) {
     if (!elementIsFillableFormField(formFieldElement)) {
       return;
@@ -887,10 +901,6 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
 
-    const isTrustedEvent = EventSecurity.isEventTrusted(event);
-    const filterableFieldValue = isTrustedEvent
-      ? this.getFilterableFieldValue(formFieldElement)
-      : undefined;
     if (filterableFieldValue !== undefined) {
       await this.sendExtensionMessage("updateFocusedFieldValue", {
         focusedFieldValue: filterableFieldValue,
@@ -1482,8 +1492,9 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     if (!(formFieldElement instanceof Element)) {
       return;
     }
+    const filterableFieldValue = this.getKeyboardInputFilterableFieldValue(formFieldElement, event);
     this.handleHiddenElementFallbackEvent(formFieldElement);
-    await this.triggerFormFieldInput(formFieldElement, event);
+    await this.triggerFormFieldInput(formFieldElement, filterableFieldValue);
   };
 
   /**
@@ -1558,9 +1569,55 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   }
 
   /**
+   * Gets the value to filter the inline menu by for an input event, consuming the pending
+   * keyboard input on the field. Returns undefined unless the input event is trusted and
+   * follows a trusted keydown on the same field.
+   *
+   * @param formFieldElement - The form field element that received the input event.
+   * @param event - The input event.
+   */
+  private getKeyboardInputFilterableFieldValue(
+    formFieldElement: ElementWithOpId<FormFieldElement>,
+    event: Event,
+  ): string | undefined {
+    const isKeyboardInput =
+      EventSecurity.isEventTrusted(event) &&
+      this.keyboardInputFormFieldElement === formFieldElement;
+    this.keyboardInputFormFieldElement = null;
+
+    if (!isKeyboardInput) {
+      return undefined;
+    }
+
+    return this.getFilterableFieldValue(formFieldElement);
+  }
+
+  /**
+   * Records a trusted keydown on a form field so the input event it produces qualifies the
+   * field value for inline menu filtering.
+   *
+   * @param event - The keydown event.
+   */
+  private handleFormFieldKeydownEvent = (event: Event) => {
+    if (!EventSecurity.isEventTrusted(event)) {
+      return;
+    }
+
+    this.keyboardInputFormFieldElement = event.target as ElementWithOpId<FormFieldElement>;
+  };
+
+  /**
+   * Clears the pending keyboard input so a keydown that produced no input event
+   * (for example, a modifier key) does not qualify a later input event.
+   */
+  private clearKeyboardInputFormFieldElement() {
+    this.keyboardInputFormFieldElement = null;
+  }
+
+  /**
    * Gets the value of a username/email field that is filled by login ciphers. Returns
    * undefined unless inline menu filtering is enabled, so the value is not shared otherwise.
-   * Callers must only use this in response to a trusted user event.
+   * Callers must only use this in response to keyboard input (see `getKeyboardInputFilterableFieldValue`).
    *
    * @param formFieldElement - The form field element to get the value of.
    */
