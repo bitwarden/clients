@@ -17,6 +17,20 @@ export abstract class LogService {
   }
 
   /**
+   * Resolves with whether the attached recorder records, once that has been decided
+   * (see {@link enableRecorder}). Resolves `false` if no recorder is attached.
+   *
+   * Stays pending until the decision is made, which may be never (for example when the
+   * server config can't be fetched), so don't await it on startup or another critical path.
+   *
+   * This only says whether logs are recorded, not that they are safe to log: everything
+   * written still goes to the console and, on desktop, to the log file.
+   */
+  recorderEnabled(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
+  /**
    * Helper wrapper around `performance.measure` to log a measurement. Should also debug-log the data.
    *
    * @param start Start time of the measurement.

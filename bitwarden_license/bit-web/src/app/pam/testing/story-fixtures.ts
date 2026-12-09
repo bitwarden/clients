@@ -110,6 +110,7 @@ export function provideStoryLogService() {
       error: noop,
       write: noop,
       enableRecorder: noop,
+      recorderEnabled: () => Promise.resolve(false),
       measure: () => ({}) as PerformanceMeasure,
       mark: () => ({}) as PerformanceMark,
       startMeasurement: () => new Measurement(() => ({}) as PerformanceMeasure),

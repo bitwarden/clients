@@ -242,6 +242,47 @@ describe("FlightRecorderLogRecorder", () => {
     });
   });
 
+  describe("whenDecided", () => {
+    let undecided: FlightRecorderLogRecorder;
+    let rejectUndecided: (reason: unknown) => void;
+    let decided: jest.Mock;
+
+    beforeEach(() => {
+      undecided = new FlightRecorderLogRecorder(
+        new Promise<FlightRecorderClient>((_, reject) => {
+          rejectUndecided = reject;
+        }),
+      );
+      decided = jest.fn();
+      void undecided.whenDecided().then(decided);
+    });
+
+    it("stays pending until the flag is known", async () => {
+      await settle();
+
+      expect(decided).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])("resolves with the first decision (%s)", async (enabled) => {
+      undecided.setEnabled(enabled);
+      undecided.setEnabled(!enabled);
+      await settle();
+
+      expect(decided).toHaveBeenCalledTimes(1);
+      expect(decided).toHaveBeenCalledWith(enabled);
+    });
+
+    it("resolves false when the SDK fails to load", async () => {
+      rejectUndecided(new Error("load failed"));
+      await settle();
+      undecided.setEnabled(true);
+      await settle();
+
+      expect(decided).toHaveBeenCalledTimes(1);
+      expect(decided).toHaveBeenCalledWith(false);
+    });
+  });
+
   it("records the configured target", async () => {
     const targeted = new FlightRecorderLogRecorder(Promise.resolve(mockClient), "background");
     targeted.setEnabled(true);
