@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 
 import {
+  Browser,
   ElectronApplication,
   Page,
   _electron,
@@ -70,11 +71,21 @@ async function launch(
 }
 
 /**
+ * The DevTools connection that `reloadedWindow` opened last.
+ *
+ * After the next reload, that connection points at a page that no longer exists. If it is left
+ * open, the test's teardown fails, so `reloadedWindow` closes it before it opens a new one.
+ */
+let devToolsConnection: Browser | undefined;
+
+/**
  * The app window's renderer after a process reload. The reload crashes the renderer before
  * reloading it, and Playwright never follows a crashed page, so reconnect over DevTools.
  */
 export async function reloadedWindow(): Promise<Page> {
+  await devToolsConnection?.close();
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${REMOTE_DEBUGGING_PORT}`);
+  devToolsConnection = browser;
   let window: Page | undefined;
 
   await expect
@@ -112,6 +123,7 @@ export const test = base.extend<{
 
     await stopTrace(app.context(), testInfo);
     await app.close();
+    devToolsConnection = undefined;
     pruneVideo(testInfo);
   },
   window: async ({ app }, use) => {

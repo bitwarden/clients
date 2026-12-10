@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 
 import { RestrictedView } from "@bitwarden/assets/svg";
 import { ButtonModule, StatusLockupComponent } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { SharedModule } from "../../../shared";
 import { CollectionDialogTabType } from "../shared/components/collection-dialog";
@@ -11,12 +10,10 @@ import { CollectionDialogTabType } from "../shared/components/collection-dialog"
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "collection-access-restricted",
-  imports: [SharedModule, ButtonModule, StatusLockupComponent, Vfo1I18nPipe],
+  imports: [SharedModule, ButtonModule, StatusLockupComponent],
   template: `<bit-status-lockup class="tw-mt-2 tw-block">
     <bit-svg slot="graphic" [content]="icon"></bit-svg>
-    <span slot="title" class="tw-block">{{
-      "youDoNotHavePermissions" | vfo1I18n: "youDoNotHavePermissionsSharedFolder"
-    }}</span>
+    <span slot="title" class="tw-block">{{ "youDoNotHavePermissionsSharedFolder" | i18n }}</span>
     <button
       *ngIf="canEditCollection"
       slot="button"
@@ -26,7 +23,7 @@ import { CollectionDialogTabType } from "../shared/components/collection-dialog"
       type="button"
     >
       <i aria-hidden="true" class="bwi bwi-pencil-square"></i>
-      {{ "editCollection" | vfo1I18n: "editSharedFolder" }}
+      {{ "editSharedFolder" | i18n }}
     </button>
     <button
       *ngIf="!canEditCollection && canViewCollectionInfo"
