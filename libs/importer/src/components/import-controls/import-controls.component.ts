@@ -860,6 +860,10 @@ export class ImportControlsComponent {
     // never touched by an upload.
     let previousFile: File | null = null;
     this.formGroup.controls.file.valueChanges.pipe(takeUntilDestroyed()).subscribe((file) => {
+      // bit-file-upload touches before it sets the value, so the handler above undid that touch.
+      if (file != null) {
+        this.formGroup.controls.file.markAsTouched();
+      }
       this.filePasswordRequested.set(false);
       const current = this.formGroup.controls.formatChoice.value;
       const keepCurrent =
@@ -1085,6 +1089,7 @@ export class ImportControlsComponent {
       this.primaryModeOverride.set("manual");
       this.directStep.set("intro");
       // touched survives disable/enable; clear it to avoid a stale error.
+      this.continueAttempted.set(false);
       this.formGroup.controls.file.markAsUntouched();
       this.formGroup.controls.fileContents.markAsUntouched();
     });
