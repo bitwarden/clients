@@ -9,20 +9,35 @@
 
   <div bitDialogContent>
     {{ data.message | i18n }}
-    <bit-table>
-      <ng-container header>
-        <tr>
-          <th bitCell>{{ data.columnTitle | i18n }}</th>
-          <th bitCell>{{ "error" | i18n }}</th>
-        </tr>
-      </ng-container>
-      <ng-template body>
-        <tr bitRow *ngFor="let detail of data.details">
-          <td bitCell>{{ detail.name }}</td>
-          <td bitCell>{{ detail.errorMessage }}</td>
-        </tr>
-      </ng-template>
-    </bit-table>
+    @if (tableV2Enabled()) {
+      <bit-table-v2>
+        <bit-header-row>
+          <bit-header-cell>{{ data.columnTitle | i18n }}</bit-header-cell>
+          <bit-header-cell>{{ "error" | i18n }}</bit-header-cell>
+        </bit-header-row>
+        @for (detail of data.details; track $index) {
+          <bit-row>
+            <bit-cell [truncate]="false">{{ detail.name }}</bit-cell>
+            <bit-cell [truncate]="false">{{ detail.errorMessage }}</bit-cell>
+          </bit-row>
+        }
+      </bit-table-v2>
+    } @else {
+      <bit-table>
+        <ng-container header>
+          <tr>
+            <th bitCell>{{ data.columnTitle | i18n }}</th>
+            <th bitCell>{{ "error" | i18n }}</th>
+          </tr>
+        </ng-container>
+        <ng-template body>
+          <tr bitRow *ngFor="let detail of data.details">
+            <td bitCell>{{ detail.name }}</td>
+            <td bitCell>{{ detail.errorMessage }}</td>
+          </tr>
+        </ng-template>
+      </bit-table>
+    }
   </div>
 
   <ng-container bitDialogFooter>

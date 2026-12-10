@@ -1,6 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import {
   combineLatestWith,
@@ -18,6 +19,8 @@ import {
   ServiceAccountService,
   ServiceAccountView,
 } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -33,6 +36,12 @@ import { AccessTokenCreateDialogComponent } from "./dialogs/access-token-create-
   standalone: false,
 })
 export class AccessTokenComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   accessTokens$: Observable<AccessTokenView[]>;
 
   private destroy$ = new Subject<void>();

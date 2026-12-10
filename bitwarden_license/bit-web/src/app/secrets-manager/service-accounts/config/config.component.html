@@ -42,12 +42,21 @@
     <h2 slot="summary" class="tw-mb-0" bitTypography="h2" noMargin>{{ "projectIds" | i18n }}</h2>
     <p *ngIf="!hasProjects" class="tw-mt-6">{{ "projectsNoItemsTitle" | i18n }}</p>
     <p *ngIf="hasProjects" class="tw-mt-4">{{ "projectsAccessedByMachineAccount" | i18n }}</p>
-    <sm-projects-list
-      class="tw-mt-8"
-      *ngIf="hasProjects"
-      [showMenus]="false"
-      [projects]="projects"
-    ></sm-projects-list>
+    @if (tableV2Enabled()) {
+      <sm-projects-list-v2
+        class="tw-mt-8"
+        *ngIf="hasProjects"
+        [showMenus]="false"
+        [projects]="projects"
+      ></sm-projects-list-v2>
+    } @else {
+      <sm-projects-list
+        class="tw-mt-8"
+        *ngIf="hasProjects"
+        [showMenus]="false"
+        [projects]="projects"
+      ></sm-projects-list>
+    }
   </div>
 </div>
 <div *ngIf="loading" class="tw-items-center tw-justify-center tw-pt-64 tw-text-center">

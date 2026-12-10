@@ -1,5 +1,8 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DialogRef, DIALOG_DATA } from "@bitwarden/components";
 
 export interface BulkConfirmationDetails {
@@ -30,6 +33,12 @@ export enum BulkConfirmationResult {
   standalone: false,
 })
 export class BulkConfirmationDialogComponent implements OnInit {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   constructor(
     public dialogRef: DialogRef,
     @Inject(DIALOG_DATA) public data: BulkConfirmationDetails,
