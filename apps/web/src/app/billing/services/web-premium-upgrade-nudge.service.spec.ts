@@ -7,6 +7,7 @@ import { PremiumUpgradeNudgeComponent } from "@bitwarden/angular/billing/compone
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -16,6 +17,7 @@ import { DialogService } from "@bitwarden/components";
 import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,
+  UnifiedUpgradeDialogStep,
 } from "../individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
 
 import { WebPremiumUpgradeNudgeService } from "./web-premium-upgrade-nudge.service";
@@ -96,20 +98,9 @@ describe("WebPremiumUpgradeNudgeService", () => {
     const result = await service.hasPremiumOrShowUpgradeNudge(options);
 
     expect(result).toBe(false);
-    expect(nudgeOpen).toHaveBeenCalledWith(
-      dialogService,
-      { data: { options, upgrade: expect.any(Function) } },
-      undefined,
-    );
-  });
-
-  it("passes onDismissed to the nudge as its own argument, not in the dialog data", async () => {
-    const onDismissed = jest.fn();
-
-    await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
-
-    expect(nudgeOpen.mock.calls[0][2]).toBe(onDismissed);
-    expect(Object.keys(nudgeOpen.mock.calls[0][1].data).sort()).toEqual(["options", "upgrade"]);
+    expect(nudgeOpen).toHaveBeenCalledWith(dialogService, {
+      data: { options, upgrade: expect.any(Function) },
+    });
   });
 
   it("rejects without returning true when the Premium read errors", async () => {
@@ -131,29 +122,29 @@ describe("WebPremiumUpgradeNudgeService", () => {
   });
 
   describe("upgrade handler", () => {
-    const runUpgrade = async (): Promise<boolean> => {
+    const runUpgrade = async () => {
       await service.hasPremiumOrShowUpgradeNudge(options);
-      const upgrade = nudgeOpen.mock.calls[0][1].data.upgrade as () => Promise<boolean>;
-      return upgrade();
+      const upgrade = nudgeOpen.mock.calls[0][1].data.upgrade as () => Promise<void>;
+      await upgrade();
     };
 
-    it("opens the in-app unified dialog for a cloud user and reports the upgrade as started", async () => {
-      await expect(runUpgrade()).resolves.toBe(true);
+    it("opens the in-app unified dialog on the Premium payment step for a cloud user", async () => {
+      await runUpgrade();
 
       expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
         data: {
           account,
-          planSelectionStepTitleOverride: "upgradeYourPlan",
-          hideContinueWithoutUpgradingButton: true,
+          initialStep: UnifiedUpgradeDialogStep.Payment,
+          selectedPlan: PersonalSubscriptionPricingTierIds.Premium,
         },
       });
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it("routes to the subscription page for a self-hosted deployment and reports the upgrade as started", async () => {
+    it("routes to the subscription page for a self-hosted deployment", async () => {
       platformUtilsService.isSelfHost.mockReturnValue(true);
 
-      await expect(runUpgrade()).resolves.toBe(true);
+      await runUpgrade();
 
       expect(router.navigate).toHaveBeenCalledWith(["settings/subscription/premium"]);
       expect(unifiedOpen).not.toHaveBeenCalled();

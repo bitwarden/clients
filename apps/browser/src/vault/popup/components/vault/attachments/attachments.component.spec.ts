@@ -17,8 +17,9 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { ButtonComponent, ToastService } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
@@ -59,6 +60,7 @@ describe("AttachmentsComponent", () => {
   const back = jest.fn().mockResolvedValue(undefined);
 
   const mockUserId = Utils.newGuid() as UserId;
+  const revealedCipherService = mock<RevealedCipherService>();
   let accountService: FakeAccountService;
   let logService: MockProxy<LogService>;
   let toastService: MockProxy<ToastService>;
@@ -72,6 +74,8 @@ describe("AttachmentsComponent", () => {
     back.mockReset().mockResolvedValue(undefined);
     navigate.mockReset().mockResolvedValue(true);
     queryParams.next({ cipherId: "5555-444-3333" });
+    revealedCipherService.isRevealed.mockReset().mockReturnValue(false);
+    revealedCipherService.refresh.mockReset().mockResolvedValue();
     accountService = mockAccountServiceWith(mockUserId);
     logService = mock<LogService>();
     toastService = mock<ToastService>();
@@ -113,6 +117,7 @@ describe("AttachmentsComponent", () => {
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: CipherAuthorizationService, useValue: mock<CipherAuthorizationService>() },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
       ],
     })
       .overrideComponent(AttachmentsComponent, {
@@ -440,4 +445,44 @@ describe("AttachmentsComponent", () => {
       });
     });
   });
+
+  describe("when the cipher is revealed", () => {
+    const cipherId = "5555-444-3333" as CipherId;
+
+    beforeEach(() => {
+      revealedCipherService.isRevealed.mockReturnValue(true);
+    });
+
+    it("refreshes the revealed copy before navigating back after an upload", fakeAsync(() => {
+      createComponent();
+      revealedCipherService.refresh.mockImplementation(async () => {
+        expect(back).not.toHaveBeenCalled();
+      });
+
+      cipherAttachment.onUploadSuccess.emit();
+      tick();
+
+      expect(revealedCipherService.isRevealed).toHaveBeenCalledWith(mockUserId, cipherId);
+      expect(revealedCipherService.refresh).toHaveBeenCalledWith(mockUserId, cipherId);
+      expect(back).toHaveBeenCalledTimes(1);
+    }));
+
+    it("refreshes the revealed copy after a removal", fakeAsync(() => {
+      createComponent();
+      cipherAttachment.onRemoveSuccess.emit();
+      tick();
+
+      expect(revealedCipherService.refresh).toHaveBeenCalledWith(mockUserId, cipherId);
+      expect(back).not.toHaveBeenCalled();
+    }));
+  });
+
+  it("does not refresh a cipher that is not revealed", fakeAsync(() => {
+    createComponent();
+    cipherAttachment.onUploadSuccess.emit();
+    cipherAttachment.onRemoveSuccess.emit();
+    tick();
+
+    expect(revealedCipherService.refresh).not.toHaveBeenCalled();
+  }));
 });

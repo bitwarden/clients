@@ -8,6 +8,7 @@ import { catchError, combineLatest, first, firstValueFrom, map, of, switchMap } 
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import {
   PremiumUpgradeNudgeOptions,
@@ -18,6 +19,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { ButtonModule, ToastService } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
 
@@ -67,6 +69,7 @@ export class AttachmentsComponent implements OnInit {
   private readonly i18nService = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly revealedCipherService = inject(RevealedCipherService);
 
   private returnToEdit = false;
 
@@ -128,6 +131,22 @@ export class AttachmentsComponent implements OnInit {
   /** Navigate the user back to the edit screen after uploading an attachment */
   async navigateBack() {
     await this.popupRouterCacheService.back(true);
+  }
+
+  async onUploadSuccess() {
+    await this.refreshRevealedCopy();
+    await this.navigateBack();
+  }
+
+  /**
+   * Re-reads the revealed copy of a leased cipher, which the item view and edit form show and an
+   * attachment change does not update.
+   */
+  async refreshRevealedCopy() {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    if (this.revealedCipherService.isRevealed(userId, this.cipherId)) {
+      await this.revealedCipherService.refresh(userId, this.cipherId);
+    }
   }
 
   private async navigateBackFromNudge(): Promise<void> {
