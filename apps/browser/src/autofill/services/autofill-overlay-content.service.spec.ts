@@ -2132,7 +2132,7 @@ describe("AutofillOverlayContentService", () => {
 
         jest
           .spyOn(autofillOverlayContentService as any, "getFormFieldData")
-          .mockResolvedValue(formFieldData);
+          .mockReturnValue(formFieldData);
 
         sendMockExtensionMessage({
           command: "generatedPasswordModifyLogin",
