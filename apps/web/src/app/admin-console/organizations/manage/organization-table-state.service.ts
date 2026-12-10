@@ -9,6 +9,8 @@ import {
   UserKeyDefinition,
 } from "@bitwarden/state";
 
+import { MemberFilters } from "../members/members-v2/members-filter";
+
 /** A table's filter/sort/search view. */
 export type TableViewState = {
   /** Ids of the shared folders selected in the filter menu. */
@@ -20,10 +22,20 @@ export type TableViewState = {
   sortDirection?: "asc" | "desc";
 };
 
+/** The members table's view. */
+export type MembersTableViewState = Pick<TableViewState, "sortColumn" | "sortDirection"> & {
+  /** The table's search and filter chip values, keyed by chip `key`. */
+  filters?: MemberFilters;
+  /** The paginator's page size. */
+  pageSize?: number;
+};
+
 type OrganizationTables = {
   groups?: TableViewState;
-  members?: TableViewState;
+  members?: MembersTableViewState;
 };
+
+type OrganizationTable = keyof OrganizationTables;
 
 type OrganizationTablesByOrg = Record<string, OrganizationTables>;
 
@@ -41,11 +53,11 @@ export class OrganizationTableStateService {
   private readonly stateProvider = inject(StateProvider, { optional: true });
   private readonly logService = inject(LogService, { optional: true });
 
-  state$(
+  state$<K extends OrganizationTable>(
     userId: UserId,
     organizationId: OrganizationId,
-    table: keyof OrganizationTables,
-  ): Observable<TableViewState> {
+    table: K,
+  ): Observable<NonNullable<OrganizationTables[K]>> {
     if (this.stateProvider == null) {
       return of({});
     }
@@ -54,11 +66,11 @@ export class OrganizationTableStateService {
       .state$.pipe(map((byOrg) => byOrg?.[organizationId]?.[table] ?? {}));
   }
 
-  async save(
+  async save<K extends OrganizationTable>(
     userId: UserId,
     organizationId: OrganizationId,
-    table: keyof OrganizationTables,
-    state: TableViewState,
+    table: K,
+    state: NonNullable<OrganizationTables[K]>,
   ): Promise<void> {
     if (this.stateProvider == null) {
       return;

@@ -85,13 +85,13 @@ describe("OrganizationTableStateService", () => {
 
     it("keeps each table's view separate within the same organization", async () => {
       await service.save(userId, orgId, "groups", { search: "engineering" });
-      await service.save(userId, orgId, "members", { search: "design" });
+      await service.save(userId, orgId, "members", { filters: { search: "design" } });
 
       expect(await firstValueFrom(service.state$(userId, orgId, "groups"))).toEqual({
         search: "engineering",
       });
       expect(await firstValueFrom(service.state$(userId, orgId, "members"))).toEqual({
-        search: "design",
+        filters: { search: "design" },
       });
     });
 
