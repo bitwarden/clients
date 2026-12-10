@@ -1,0 +1,29 @@
+<bit-dialog>
+  <span bitDialogTitle>{{ "passkeyReviewPromptTitle" | i18n }}</span>
+  <div bitDialogContent>
+    <p>
+      {{ "passkeyReviewPromptDesc" | i18n }}
+      <a bitLink [href]="helpUrl" target="_blank" rel="noreferrer" endIcon="bwi-external-link">
+        {{ "learnMore" | i18n }}
+      </a>
+    </p>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      [bitDialogClose]="PasskeyReviewPromptResult.Review"
+    >
+      {{ "reviewPasskeys" | i18n }}
+    </button>
+    <button
+      type="button"
+      bitButton
+      buttonType="secondary"
+      [bitDialogClose]="PasskeyReviewPromptResult.RemindLater"
+    >
+      {{ "remindMeLater" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

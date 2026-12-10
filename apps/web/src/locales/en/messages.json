@@ -22328,5 +22328,17 @@
   "reason": {
     "message": "Reason",
     "description": "Column header for why an action failed for a member"
+  },
+  "passkeyReviewPromptTitle": {
+    "message": "Review your passkeys"
+  },
+  "passkeyReviewPromptDesc": {
+    "message": "Your account has a passkey that uses older encryption. It still works, but you should replace it."
+  },
+  "reviewPasskeys": {
+    "message": "Review passkeys"
+  },
+  "remindMeLater": {
+    "message": "Remind me later"
   }
 }

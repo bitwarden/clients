@@ -9680,5 +9680,17 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "passkeyReviewPromptTitle": {
+    "message": "Review your passkeys"
+  },
+  "passkeyReviewPromptDesc": {
+    "message": "Your account has a passkey that uses older encryption. It still works, but you should replace it."
+  },
+  "reviewPasskeys": {
+    "message": "Review passkeys"
+  },
+  "remindMeLater": {
+    "message": "Remind me later"
   }
 }

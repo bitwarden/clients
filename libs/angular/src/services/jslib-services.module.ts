@@ -1,5 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import { Dialog as CdkDialog } from "@angular/cdk/dialog";
 import { APP_INITIALIZER, ErrorHandler, Injector, LOCALE_ID, NgModule } from "@angular/core";
 import { Router } from "@angular/router";
 import { Subject } from "rxjs";
@@ -131,6 +132,12 @@ import {
   NoopOrganizationInviteService,
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
+import {
+  DefaultPasskeyReviewApiService,
+  DefaultPasskeyReviewService,
+  PasskeyReviewApiService,
+  PasskeyReviewService,
+} from "@bitwarden/common/auth/passkey-review";
 import {
   DefaultPasswordPreloginService,
   PasswordPreloginApiService,
@@ -473,6 +480,12 @@ import {
 import { AccountDeletionDialogService } from "../auth/account-deletion";
 import { DefaultDeviceManagementComponentService } from "../auth/device-management/default-device-management-component.service";
 import { DeviceManagementComponentServiceAbstraction } from "../auth/device-management/device-management-component.service.abstraction";
+import {
+  DefaultPasskeyReviewNavigationService,
+  DefaultPasskeyReviewPromptService,
+  PasskeyReviewNavigationService,
+  PasskeyReviewPromptService,
+} from "../auth/passkey-review";
 import {
   ChangePasswordService,
   DefaultChangePasswordService,
@@ -2184,6 +2197,43 @@ const safeProviders: SafeProvider[] = [
     provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
     useFactory: (encryptedMigrationsScheduler: EncryptedMigrationsSchedulerService) => () => {},
     deps: [EncryptedMigrationsSchedulerService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: PasskeyReviewApiService,
+    useClass: DefaultPasskeyReviewApiService,
+    deps: [ApiServiceAbstraction],
+  }),
+  safeProvider({
+    provide: PasskeyReviewService,
+    useClass: DefaultPasskeyReviewService,
+    deps: [PasskeyReviewApiService, StateProvider, LogService],
+  }),
+  safeProvider({
+    provide: PasskeyReviewNavigationService,
+    useClass: DefaultPasskeyReviewNavigationService,
+    deps: [EnvironmentService, PlatformUtilsServiceAbstraction],
+  }),
+  safeProvider({
+    provide: PasskeyReviewPromptService,
+    useClass: DefaultPasskeyReviewPromptService,
+    deps: [
+      AccountServiceAbstraction,
+      AuthServiceAbstraction,
+      SyncService,
+      ConfigService,
+      PasskeyReviewService,
+      PasskeyReviewNavigationService,
+      DialogService,
+      CdkDialog,
+      LogService,
+      Router,
+    ],
+  }),
+  safeProvider({
+    provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
+    useFactory: (passkeyReviewPromptService: PasskeyReviewPromptService) => () => {},
+    deps: [PasskeyReviewPromptService],
     multi: true,
   }),
   safeProvider({
