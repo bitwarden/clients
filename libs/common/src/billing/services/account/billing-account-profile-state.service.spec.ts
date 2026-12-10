@@ -342,6 +342,17 @@ describe("BillingAccountProfileStateService", () => {
         });
       });
 
+      it("does not write when the premium fields are unchanged and no end date is stored", async () => {
+        userBillingAccountProfileState.nextState({
+          hasPremiumPersonally: false,
+          hasPremiumFromAnyOrganization: false,
+        });
+
+        await sut.setHasPremium(false, false, userId);
+
+        expect(userBillingAccountProfileState.nextMock).not.toHaveBeenCalled();
+      });
+
       it("stores the trial end date a sync passes", async () => {
         userBillingAccountProfileState.nextState({
           hasPremiumPersonally: false,
