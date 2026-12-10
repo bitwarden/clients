@@ -17,10 +17,11 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { BitFieldContainerDirective, IconButtonModule, IconModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { SETTINGS_PAGE_GROUPS, SettingsPageId, getSettingsPage } from "../settings-pages";
+
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
 import {
   SETTINGS_SEARCH_ENTRIES,
-  SETTINGS_SEARCH_PAGES,
   SettingsSearchEntry,
   SettingsSearchEntryId,
   SettingsSearchVisibility,
@@ -69,7 +70,6 @@ export class SettingsSearchComponent {
 
   private readonly instanceId = nextId++;
   protected readonly listboxId = `settings-search-listbox-${this.instanceId}`;
-  protected readonly pages = SETTINGS_SEARCH_PAGES;
 
   protected readonly query = signal("");
   private readonly open = signal(false);
@@ -110,6 +110,14 @@ export class SettingsSearchComponent {
     }
     return this.i18nService.t("settingsSearchResultCountVfo1", count);
   });
+
+  protected breadcrumb(pageId: SettingsPageId): { groupLabelKey: string; pageLabelKey: string } {
+    const page = getSettingsPage(pageId);
+    return {
+      groupLabelKey: SETTINGS_PAGE_GROUPS[page.group].labelKey,
+      pageLabelKey: page.labelKey,
+    };
+  }
 
   protected optionId(entryId: SettingsSearchEntryId): string {
     return `settings-search-option-${this.instanceId}-${entryId}`;

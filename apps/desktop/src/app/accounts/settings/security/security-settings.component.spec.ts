@@ -1,87 +1,40 @@
-import { Location } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DebugElement,
-  input,
-  NO_ERRORS_SCHEMA,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DebugElement, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of } from "rxjs";
-
-// Passthrough page and header components so the page content renders without the app shell
-@Component({
-  selector: "bit-page",
-  standalone: true,
-  template: "<ng-content></ng-content>",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockPageComponent {}
-
-@Component({
-  selector: "app-header",
-  standalone: true,
-  template: "<ng-content></ng-content>",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockHeaderComponent {}
+import { firstValueFrom, of } from "rxjs";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
-import { ClearClipboardDelay } from "@bitwarden/common/autofill/constants";
-import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
-import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { DeviceType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { ThemeType } from "@bitwarden/common/platform/enums";
-import { MessageSender } from "@bitwarden/common/platform/messaging";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { SyncService } from "@bitwarden/common/platform/sync";
-import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { PolicyId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { PageComponent, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components";
 import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { AutoUnlockService } from "@bitwarden/unlock";
-import { VaultCopyButtonsService } from "@bitwarden/vault";
 
-import { SetPinComponent } from "../../auth/components/set-pin.component";
-import { SshAgentPromptType } from "../../autofill/models/ssh-agent-setting";
-import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
-import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
-import { DesktopAutotypeMvpService } from "../../autofill/services/desktop-autotype-mvp.service";
-import { DesktopAutotypeService } from "../../autofill/services/desktop-autotype.service";
-import { DesktopBiometricsService } from "../../key-management/biometrics/desktop.biometrics.service";
-import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
-import { DesktopHeaderComponent } from "../layout/header/desktop-header.component";
-import { NativeMessagingManifestService } from "../services/native-messaging-manifest.service";
+import { SetPinComponent } from "../../../../auth/components/set-pin.component";
+import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 
-import { SettingsComponent } from "./settings.component";
+import { SecuritySettingsComponent } from "./security-settings.component";
 
 @Component({
   selector: "bit-session-timeout-settings",
-  standalone: true,
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -99,7 +52,7 @@ const makePolicy = (enabled: boolean) =>
     revisionDate: new Date().toISOString(),
   });
 
-/** Walks up from a switch to its owning `bit-form-control` (the switch and state text are wrapped in a span). */
+/** Walks up from a switch to its owning `bit-form-control`. */
 function closestFormControl(el: DebugElement): DebugElement | null {
   let current: DebugElement | null = el.parent;
   while (current && current.name !== "bit-form-control") {
@@ -108,10 +61,9 @@ function closestFormControl(el: DebugElement): DebugElement | null {
   return current;
 }
 
-describe("SettingsComponent", () => {
-  let component: SettingsComponent;
-  let fixture: ComponentFixture<SettingsComponent>;
-  let originalIpc: any;
+describe("SecuritySettingsComponent", () => {
+  let component: SecuritySettingsComponent;
+  let fixture: ComponentFixture<SecuritySettingsComponent>;
 
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
@@ -119,11 +71,6 @@ describe("SettingsComponent", () => {
   const biometricStateService = mock<BiometricStateService>();
   const policyService = mock<PolicyService>();
   const i18nService = mock<I18nService>();
-  const autofillSettingsServiceAbstraction = mock<AutofillSettingsServiceAbstraction>();
-  const desktopSettingsService = mock<DesktopSettingsService>();
-  const domainSettingsService = mock<DomainSettingsService>();
-  const desktopAutofillSettingsService = mock<DesktopAutofillSettingsService>();
-  const themeStateService = mock<ThemeStateService>();
   const pinServiceAbstraction = mock<PinServiceAbstraction>();
   const desktopBiometricsService = mock<DesktopBiometricsService>();
   const platformUtilsService = mock<PlatformUtilsService>();
@@ -133,150 +80,59 @@ describe("SettingsComponent", () => {
   const keyService = mock<KeyService>();
   const autoUnlockService = mock<AutoUnlockService>();
   const dialogService = mock<DialogService>();
-  const desktopAutotypeMvpService = mock<DesktopAutotypeMvpService>();
-  const desktopAutotypeService = mock<DesktopAutotypeService>();
-  const desktopAutofillService = mock<DesktopAutofillService>();
-  const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
-  const configService = mock<ConfigService>();
   const userVerificationService = mock<UserVerificationService>();
-  const vaultCopyButtonsService = mock<VaultCopyButtonsService>();
-  const syncService = mock<SyncService>();
-  const router = mock<Router>();
-  const location = mock<Location>();
-
-  /** Pages are created the first time they are shown, so tests showing a page's controls visit it first. */
-  const showPage = (id: string) => {
-    (component as any).page.set(id);
-    fixture.detectChanges();
-  };
 
   const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
+
+  /**
+   * The component reads the device while it is constructed. macOS is the default because it
+   * skips the Windows/Linux handling of the app restart requirement.
+   */
+  const createComponent = (device: DeviceType = DeviceType.MacOsDesktop) => {
+    platformUtilsService.getDevice.mockReturnValue(device);
+    fixture = TestBed.createComponent(SecuritySettingsComponent);
+    component = fixture.componentInstance;
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    originalIpc = (global as any).ipc;
-    (global as any).ipc = {
-      auth: {
-        loginRequest: jest.fn(),
-      },
-      platform: {
-        isDev: false,
-        isWindowsStore: false,
-        isSnapStore: false,
-        powermonitor: {
-          isLockMonitorAvailable: async () => false,
-        },
-      },
-    };
-
-    i18nService.supportedTranslationLocales = [];
     i18nService.t.mockImplementation((key: string) => key);
 
-    await TestBed.configureTestingModule({
-      imports: [],
-      providers: [
-        {
-          provide: AutofillSettingsServiceAbstraction,
-          useValue: autofillSettingsServiceAbstraction,
-        },
-        { provide: AccountService, useValue: accountService },
-        { provide: BiometricStateService, useValue: biometricStateService },
-        { provide: ConfigService, useValue: configService },
-        {
-          provide: DesktopAutofillSettingsService,
-          useValue: desktopAutofillSettingsService,
-        },
-        { provide: DesktopBiometricsService, useValue: desktopBiometricsService },
-        { provide: DesktopSettingsService, useValue: desktopSettingsService },
-        { provide: DomainSettingsService, useValue: domainSettingsService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: LogService, useValue: logService },
-        { provide: MessageSender, useValue: mock<MessageSender>() },
-        {
-          provide: NativeMessagingManifestService,
-          useValue: mock<NativeMessagingManifestService>(),
-        },
-        { provide: KeyService, useValue: keyService },
-        { provide: AutoUnlockService, useValue: autoUnlockService },
-        { provide: PinServiceAbstraction, useValue: pinServiceAbstraction },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
-        { provide: SyncService, useValue: syncService },
-        { provide: Router, useValue: router },
-        { provide: Location, useValue: location },
-        { provide: PolicyService, useValue: policyService },
-        { provide: StateService, useValue: mock<StateService>() },
-        { provide: ThemeStateService, useValue: themeStateService },
-        { provide: UserVerificationService, useValue: userVerificationService },
-        { provide: VaultTimeoutSettingsService, useValue: vaultTimeoutSettingsService },
-        { provide: ValidationService, useValue: validationService },
-        { provide: MessagingService, useValue: messagingService },
-        { provide: ToastService, useValue: mock<ToastService>() },
-        { provide: DesktopAutotypeMvpService, useValue: desktopAutotypeMvpService },
-        { provide: DesktopAutotypeService, useValue: desktopAutotypeService },
-        { provide: DesktopAutofillService, useValue: desktopAutofillService },
-        { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        { provide: VaultCopyButtonsService, useValue: vaultCopyButtonsService },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
-
-    TestBed.overrideComponent(SettingsComponent, {
-      add: {
-        imports: [MockSessionTimeoutSettingsComponent, MockPageComponent, MockHeaderComponent],
-        providers: [
-          {
-            provide: DialogService,
-            useValue: dialogService,
-          },
-        ],
-      },
-      remove: {
-        imports: [SessionTimeoutSettingsComponent, PageComponent, DesktopHeaderComponent],
-        providers: [DialogService],
-      },
+    TestBed.overrideComponent(SecuritySettingsComponent, {
+      add: { imports: [MockSessionTimeoutSettingsComponent] },
+      remove: { imports: [SessionTimeoutSettingsComponent] },
     });
 
-    // Mocks must be set up before fixture.detectChanges() because pinEnabled is
-    // defined at class level and toSignal() subscribes during construction.
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AccountService, useValue: accountService },
+        { provide: AutoUnlockService, useValue: autoUnlockService },
+        { provide: BiometricStateService, useValue: biometricStateService },
+        { provide: DesktopBiometricsService, useValue: desktopBiometricsService },
+        { provide: DialogService, useValue: dialogService },
+        { provide: I18nService, useValue: i18nService },
+        { provide: KeyService, useValue: keyService },
+        { provide: LogService, useValue: logService },
+        { provide: MessagingService, useValue: messagingService },
+        { provide: PinServiceAbstraction, useValue: pinServiceAbstraction },
+        { provide: PlatformUtilsService, useValue: platformUtilsService },
+        { provide: PolicyService, useValue: policyService },
+        { provide: UserVerificationService, useValue: userVerificationService },
+        { provide: ValidationService, useValue: validationService },
+        { provide: VaultTimeoutSettingsService, useValue: vaultTimeoutSettingsService },
+      ],
+    }).compileComponents();
+
+    // Set before the component is created: toSignal() subscribes during construction.
     desktopBiometricsService.hasPersistentKey.mockResolvedValue(false);
     vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(false);
     biometricStateService.promptAutomatically$.mockReturnValue(of(false));
-    autofillSettingsServiceAbstraction.clearClipboardDelay$ = of(null);
-    desktopSettingsService.minimizeOnCopy$ = of(false);
-    desktopSettingsService.runInBackground$ = of(false);
-    desktopSettingsService.openAtLogin$ = of(false);
-    desktopSettingsService.hardwareAcceleration$ = of(false);
-    desktopSettingsService.sshAgentEnabled$ = of(false);
-    desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.Always);
-    desktopSettingsService.preventScreenshots$ = of(false);
-    domainSettingsService.showFavicons$ = of(false);
-    desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$ = of(false);
-    themeStateService.selectedTheme$ = of(ThemeType.System);
-    i18nService.userSetLocale$ = of("en");
     pinServiceAbstraction.isPinSet.mockResolvedValue(false);
     policyService.policiesByType$.mockReturnValue(of([null]));
-    desktopAutotypeMvpService.autotypeEnabledUserSetting$ = of(false);
-    desktopAutotypeMvpService.autotypeKeyboardShortcut$ = of(["Control", "Alt", "B"]);
-    desktopAutotypeService.autotypeEnabledUserSetting$ = of(false);
-    desktopAutotypeService.autotypeKeyboardShortcut$ = of(["Control", "Alt", "G"]);
-    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-    configService.getFeatureFlag$.mockReturnValue(of(false));
-    vaultCopyButtonsService.showQuickCopyActions$ = of(false);
-    syncService.lastSync$.mockReturnValue(of(null));
-    desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-      registered: false,
-      enabled: false,
-    });
 
-    fixture = TestBed.createComponent(SettingsComponent);
-    component = fixture.componentInstance;
+    createComponent();
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    (global as any).ipc = originalIpc;
   });
 
   it("pin enabled when RemoveUnlockWithPin policy is not set", async () => {
@@ -285,7 +141,7 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
 
-    expect((component as any).pinEnabled()).toBe(true);
+    expect((component as any).pinAllowedByPolicy()).toBe(true);
   });
 
   it("pin enabled when RemoveUnlockWithPin policy is disabled", async () => {
@@ -294,7 +150,7 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
 
-    expect((component as any).pinEnabled()).toBe(true);
+    expect((component as any).pinAllowedByPolicy()).toBe(true);
   });
 
   it("pin disabled when RemoveUnlockWithPin policy is enabled", async () => {
@@ -306,7 +162,7 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
 
-    expect((component as any).pinEnabled()).toBe(false);
+    expect((component as any).pinAllowedByPolicy()).toBe(false);
   });
 
   it("pin visible when RemoveUnlockWithPin policy is not set", async () => {
@@ -315,7 +171,6 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
     fixture.detectChanges();
-    showPage("security");
 
     const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
     expect(pinInputElement).not.toBeNull();
@@ -330,7 +185,6 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
     fixture.detectChanges();
-    showPage("security");
 
     const pinSwitch = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
     expect(pinSwitch).not.toBeNull();
@@ -345,7 +199,6 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
     fixture.detectChanges();
-    showPage("security");
 
     const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
     expect(pinInputElement).not.toBeNull();
@@ -362,7 +215,6 @@ describe("SettingsComponent", () => {
 
     await component.ngOnInit();
     fixture.detectChanges();
-    showPage("security");
 
     const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
     expect(pinInputElement).not.toBeNull();
@@ -376,201 +228,26 @@ describe("SettingsComponent", () => {
     const policy = makePolicy(true);
     policyService.policiesByType$.mockReturnValue(of([policy]));
 
-    // Re-trigger pinEnabled by re-emitting the active account so toSignal()
-    // picks up the new policiesByType$ mock value.
+    // Re-emit the active account so pinAllowedByPolicy picks up the new policiesByType$ mock.
     const account = await firstValueFrom(accountService.activeAccount$);
     accountService.activeAccountSubject.next(account);
 
     await component.ngOnInit();
     fixture.detectChanges();
-    showPage("security");
 
     const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
     expect(pinInputElement).toBeNull();
   });
 
-  it("runs the favicon save handler once, after the form value has changed", async () => {
-    await component.ngOnInit();
-    fixture.detectChanges();
-    showPage("general");
+  it("labels the restart entry like its row, which depends on the PIN policy", async () => {
+    const labelKey = () => (component as any).requireMasterPasswordOnAppRestartLabelKey();
+    expect(labelKey()).toBe("requireMasterPasswordOrPinOnAppRestart");
 
-    const seen: unknown[] = [];
-    const saveSpy = jest.spyOn(component as any, "saveFavicons").mockImplementation(async () => {
-      seen.push((component as any).form.value.enableFavicons);
-    });
+    policyService.policiesByType$.mockReturnValue(of([makePolicy(true)]));
+    const account = await firstValueFrom(accountService.activeAccount$);
+    accountService.activeAccountSubject.next(account);
 
-    const input: HTMLInputElement = fixture.debugElement
-      .query(By.css("bit-switch[formControlName='enableFavicons']"))
-      .nativeElement.querySelector("input[role='switch']");
-    const before = input.checked;
-    input.click();
-    fixture.detectChanges();
-
-    expect(saveSpy).toHaveBeenCalledTimes(1);
-    expect(seen).toEqual([!before]);
-  });
-
-  describe("navigation", () => {
-    const navButton = (id: string): HTMLButtonElement =>
-      fixture.nativeElement.querySelector(`#settings_button_nav-${id}`);
-
-    const pageIds = ["security", "vault", "general", "integrations", "advanced"];
-
-    it("lists the account scope pages first, in order, then the device pages", () => {
-      const ids = Array.from(
-        fixture.nativeElement.querySelectorAll("nav button") as NodeListOf<HTMLButtonElement>,
-      ).map((button) => button.id.replace("settings_button_nav-", ""));
-
-      expect(ids).toEqual(pageIds);
-      const accountGroup: HTMLElement = fixture.nativeElement.querySelector(
-        "[aria-labelledby~='settings-nav-account']",
-      );
-      expect(
-        Array.from(accountGroup.querySelectorAll("button")).map((button) =>
-          button.id.replace("settings_button_nav-", ""),
-        ),
-      ).toEqual(["security", "vault"]);
-    });
-
-    it("marks only the active page with aria-current", () => {
-      expect(navButton("security").getAttribute("aria-current")).toBe("page");
-      pageIds
-        .filter((id) => id !== "security")
-        .forEach((id) => expect(navButton(id).getAttribute("aria-current")).toBeNull());
-
-      navButton("vault").click();
-      fixture.detectChanges();
-
-      expect(navButton("vault").getAttribute("aria-current")).toBe("page");
-      expect(navButton("security").getAttribute("aria-current")).toBeNull();
-    });
-
-    const pageOf = (id: string): HTMLElement | null =>
-      fixture.nativeElement.querySelector(`#settings-heading-${id}`)?.parentElement ?? null;
-
-    it("creates only the initial page when Settings opens", () => {
-      expect(pageOf("security")).not.toBeNull();
-      pageIds
-        .filter((id) => id !== "security")
-        .forEach((id) => {
-          expect(pageOf(id)).toBeNull();
-          expect(fixture.nativeElement.querySelector(`#settings-heading-${id}`)).toBeNull();
-        });
-    });
-
-    it("creates a page the first time it is shown", () => {
-      navButton("general").click();
-      fixture.detectChanges();
-
-      expect(pageOf("general")).not.toBeNull();
-      // Pages that were never shown are still not created.
-      expect(pageOf("vault")).toBeNull();
-      expect(pageOf("advanced")).toBeNull();
-    });
-
-    it("keeps a visited page alive instead of re-creating it on the next visit", () => {
-      const securityPage = pageOf("security");
-      const timeoutRow = fixture.nativeElement.querySelector("#settings-row-sessionTimeout");
-      expect(timeoutRow).not.toBeNull();
-
-      navButton("vault").click();
-      fixture.detectChanges();
-      expect(pageOf("security")).toBe(securityPage);
-      expect(pageOf("security")!.hidden).toBe(true);
-
-      navButton("security").click();
-      fixture.detectChanges();
-      expect(pageOf("security")).toBe(securityPage);
-      expect(fixture.nativeElement.querySelector("#settings-row-sessionTimeout")).toBe(timeoutRow);
-      expect(pageOf("security")!.hidden).toBe(false);
-    });
-
-    it("creates the page when it is changed programmatically", () => {
-      (component as any).page.set("advanced");
-      fixture.detectChanges();
-
-      expect(pageOf("advanced")).not.toBeNull();
-      expect(pageOf("advanced")!.hidden).toBe(false);
-      expect(pageOf("general")).toBeNull();
-    });
-
-    it("shows only the selected page and hides the other visited pages", () => {
-      expect(pageOf("security")!.hidden).toBe(false);
-
-      navButton("vault").click();
-      fixture.detectChanges();
-
-      expect(pageOf("vault")!.hidden).toBe(false);
-      expect(pageOf("security")!.hidden).toBe(true);
-    });
-
-    it("keeps form controls of pages that were never shown in the form", () => {
-      const controls = (component as any).form.controls;
-      ["pin", "enableFavicons", "enableSshAgent", "theme", "locale"].forEach((name) =>
-        expect(controls[name]).toBeDefined(),
-      );
-    });
-
-    it("gives every page a focusable h2 and its scope line", () => {
-      const scopeDesc: Record<string, string> = {
-        security: "settingsScopeSecurityDesc",
-        vault: "settingsScopeVaultDesc",
-      };
-      Object.entries(scopeDesc).forEach(([id, desc]) => {
-        showPage(id);
-        const heading: HTMLElement = fixture.nativeElement.querySelector(`#settings-heading-${id}`);
-        expect(heading.tagName).toBe("H2");
-        expect(heading.getAttribute("tabindex")).toBe("-1");
-        expect(heading.nextElementSibling?.textContent?.trim()).toBe(desc);
-      });
-    });
-
-    it("moves focus to the new page heading when a page is selected", () => {
-      // Focus only works on elements attached to the document.
-      document.body.appendChild(fixture.nativeElement);
-      expect(document.activeElement?.id).not.toBe("settings-heading-vault");
-
-      navButton("vault").click();
-      fixture.detectChanges();
-      TestBed.tick();
-
-      expect(document.activeElement?.id).toBe("settings-heading-vault");
-    });
-
-    it("names the active account under the account pages", async () => {
-      const account = await firstValueFrom(accountService.activeAccount$);
-      const email: HTMLElement = fixture.nativeElement.querySelector(
-        "[data-testid='settings-nav-account-email']",
-      );
-
-      expect(email.textContent?.trim()).toBe(account?.email);
-    });
-  });
-
-  describe("search", () => {
-    it("re-evaluates row visibility when a form value changes", async () => {
-      await component.ngOnInit();
-      const visible = computed(() => (component as any).isSearchVisible("sshAgentPromptBehavior"));
-      expect(visible()).toBe(false);
-
-      (component as any).form.controls.enableSshAgent.setValue(true);
-
-      expect(visible()).toBe(true);
-    });
-
-    it("labels the restart entry like its row, which depends on the PIN policy", async () => {
-      const labelKey = () =>
-        (component as any)
-          .searchEntries()
-          .find((e: { id: string }) => e.id === "requireMasterPasswordOnAppRestart").labelKey;
-      expect(labelKey()).toBe("requireMasterPasswordOrPinOnAppRestart");
-
-      policyService.policiesByType$.mockReturnValue(of([makePolicy(true)]));
-      const account = await firstValueFrom(accountService.activeAccount$);
-      accountService.activeAccountSubject.next(account);
-
-      expect(labelKey()).toBe("requireMasterPasswordOnAppRestart");
-    });
+    expect(labelKey()).toBe("requireMasterPasswordOnAppRestart");
   });
 
   describe("biometrics enabled", () => {
@@ -582,11 +259,7 @@ describe("SettingsComponent", () => {
 
     describe("windows desktop", () => {
       beforeEach(() => {
-        platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
-
-        // Recreate component to apply the correct device
-        fixture = TestBed.createComponent(SettingsComponent);
-        component = fixture.componentInstance;
+        createComponent(DeviceType.WindowsDesktop);
       });
 
       test.each([true, false])(
@@ -594,7 +267,6 @@ describe("SettingsComponent", () => {
         async (policyEnabled) => {
           const policy = makePolicy(policyEnabled);
           policyService.policiesByType$.mockReturnValue(of([policy]));
-          platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
           pinServiceAbstraction.isPinSet.mockResolvedValue(true);
 
           const account = await firstValueFrom(accountService.activeAccount$);
@@ -602,7 +274,6 @@ describe("SettingsComponent", () => {
 
           await component.ngOnInit();
           fixture.detectChanges();
-          showPage("security");
 
           const textNodes = checkRequireMasterPasswordOnAppRestartElement(fixture);
 
@@ -624,7 +295,6 @@ describe("SettingsComponent", () => {
 
           await component.ngOnInit();
           fixture.detectChanges();
-          showPage("security");
 
           checkRequireMasterPasswordOnAppRestartElement(fixture);
         });
@@ -634,7 +304,6 @@ describe("SettingsComponent", () => {
 
           await component.ngOnInit();
           fixture.detectChanges();
-          showPage("security");
 
           const requireMasterPasswordOnAppRestartInput = fixture.debugElement.query(
             By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
@@ -644,7 +313,7 @@ describe("SettingsComponent", () => {
       });
 
       function checkRequireMasterPasswordOnAppRestartElement(
-        fix: ComponentFixture<SettingsComponent>,
+        fix: ComponentFixture<SecuritySettingsComponent>,
       ) {
         const inputElement = fix.debugElement.query(
           By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
@@ -664,21 +333,12 @@ describe("SettingsComponent", () => {
 
     describe("mac desktop", () => {
       beforeEach(() => {
-        platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
-
-        // Recreate component to apply the correct device
-        fixture = TestBed.createComponent(SettingsComponent);
-        component = fixture.componentInstance;
-      });
-
-      afterEach(() => {
-        platformUtilsService.getDevice.mockReset();
+        createComponent(DeviceType.MacOsDesktop);
       });
 
       it("renders the auto prompt child setting as its own row after the Touch ID row without a pseudo-heading hint", async () => {
         await component.ngOnInit();
         fixture.detectChanges();
-        showPage("security");
 
         const parent = fixture.debugElement.query(
           By.css("bit-switch[formControlName='biometric']"),
@@ -711,15 +371,7 @@ describe("SettingsComponent", () => {
 
     describe("linux desktop", () => {
       beforeEach(() => {
-        platformUtilsService.getDevice.mockReturnValue(DeviceType.LinuxDesktop);
-
-        // Recreate component to apply the correct device
-        fixture = TestBed.createComponent(SettingsComponent);
-        component = fixture.componentInstance;
-      });
-
-      afterEach(() => {
-        platformUtilsService.getDevice.mockReset();
+        createComponent(DeviceType.LinuxDesktop);
       });
 
       it("displays require MP on app restart checkbox with hint and warning callout when unchecked", async () => {
@@ -727,7 +379,6 @@ describe("SettingsComponent", () => {
 
         await component.ngOnInit();
         fixture.detectChanges();
-        showPage("security");
 
         const input = fixture.debugElement.query(
           By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
@@ -758,7 +409,6 @@ describe("SettingsComponent", () => {
 
         await component.ngOnInit();
         fixture.detectChanges();
-        showPage("security");
 
         expect(
           fixture.debugElement.query(
@@ -831,6 +481,7 @@ describe("SettingsComponent", () => {
       describe("when windows biometric v2 feature flag is enabled", () => {
         beforeEach(() => {
           keyService.userKey$.mockReturnValue(of(mockUserKey));
+          createComponent(DeviceType.WindowsDesktop);
         });
 
         test.each([false, true])(
@@ -839,7 +490,6 @@ describe("SettingsComponent", () => {
             desktopBiometricsService.hasPersistentKey.mockResolvedValue(enrolled);
 
             await component.ngOnInit();
-            (component as any).isWindows = true;
             (component as any).form.controls.requireMasterPasswordOnAppRestart.setValue(true, {
               emitEvent: false,
             });
@@ -952,7 +602,6 @@ describe("SettingsComponent", () => {
             desktopBiometricsService.hasPersistentKey.mockResolvedValue(false);
 
             await component.ngOnInit();
-            (component as any).isWindows = true;
             (component as any).form.controls.requireMasterPasswordOnAppRestart.setValue(
               requireMasterPasswordOnAppRestart,
               { emitEvent: false },
@@ -974,14 +623,13 @@ describe("SettingsComponent", () => {
       describe("on linux", () => {
         beforeEach(() => {
           keyService.userKey$.mockReturnValue(of(mockUserKey));
+          createComponent(DeviceType.LinuxDesktop);
         });
 
         const setUpUserWithoutMasterPassword = async () => {
           desktopBiometricsService.hasPersistentKey.mockResolvedValue(false);
 
           await component.ngOnInit();
-          (component as any).isWindows = false;
-          (component as any).isLinux = true;
           (component as any).form.controls.requireMasterPasswordOnAppRestart.setValue(true, {
             emitEvent: false,
           });
@@ -1043,10 +691,18 @@ describe("SettingsComponent", () => {
     });
 
     describe("when updating to true", () => {
-      beforeEach(async () => {
+      /** Creates the component for `device` when given, then initializes it with biometric support. */
+      const initWithBiometricSupport = async (device?: DeviceType) => {
+        if (device != null) {
+          createComponent(device);
+        }
         await component.ngOnInit();
         (component as any).supportsBiometric.set(true);
         keyService.userKey$.mockReturnValue(of(mockUserKey));
+      };
+
+      beforeEach(async () => {
+        await initWithBiometricSupport();
       });
 
       it("calls services to clear biometrics when supportsBiometric is false", async () => {
@@ -1111,11 +767,8 @@ describe("SettingsComponent", () => {
       });
 
       describe("windows test cases", () => {
-        beforeEach(() => {
-          platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
-          keyService.userKey$.mockReturnValue(of(mockUserKey));
-          (component as any).isWindows = true;
-          (component as any).isLinux = false;
+        beforeEach(async () => {
+          await initWithBiometricSupport(DeviceType.WindowsDesktop);
 
           desktopBiometricsService.getBiometricsStatus.mockResolvedValue(
             BiometricsStatus.Available,
@@ -1276,14 +929,11 @@ describe("SettingsComponent", () => {
 
       // Touch ID always persists the key, so the enrolled key id must be recorded.
       it("enrolls the persistent biometric key on mac", async () => {
-        keyService.userKey$.mockReturnValue(of(mockUserKey));
+        await initWithBiometricSupport(DeviceType.MacOsDesktop);
         desktopBiometricsService.getBiometricsStatus.mockResolvedValue(BiometricsStatus.Available);
         desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
           BiometricsStatus.Available,
         );
-        component["isWindows"] = false;
-        component["isLinux"] = false;
-        component["isMac"] = true;
 
         await (component as any).updateBiometricHandler(true);
 
@@ -1297,15 +947,12 @@ describe("SettingsComponent", () => {
       // The key stored before enrollment still unlocks, so a failed enrollment is not fatal.
       it("keeps biometric unlock enabled when enrollment fails on mac", async () => {
         const enrollmentError = new Error("Touch ID unavailable");
-        keyService.userKey$.mockReturnValue(of(mockUserKey));
+        await initWithBiometricSupport(DeviceType.MacOsDesktop);
         desktopBiometricsService.getBiometricsStatus.mockResolvedValue(BiometricsStatus.Available);
         desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
           BiometricsStatus.Available,
         );
         desktopBiometricsService.enrollPersistent.mockRejectedValue(enrollmentError);
-        component["isWindows"] = false;
-        component["isLinux"] = false;
-        component["isMac"] = true;
 
         await (component as any).updateBiometricHandler(true);
 
@@ -1318,13 +965,12 @@ describe("SettingsComponent", () => {
       });
 
       it("handles linux case", async () => {
+        await initWithBiometricSupport(DeviceType.LinuxDesktop);
         desktopBiometricsService.getBiometricsStatus.mockResolvedValue(BiometricsStatus.Available);
         desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
           BiometricsStatus.Available,
         );
 
-        (component as any).isWindows = false;
-        (component as any).isLinux = true;
         await (component as any).updateBiometricHandler(true);
 
         expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenCalledWith(
@@ -1342,10 +988,8 @@ describe("SettingsComponent", () => {
       });
 
       describe("linux test cases", () => {
-        beforeEach(() => {
-          keyService.userKey$.mockReturnValue(of(mockUserKey));
-          (component as any).isWindows = false;
-          (component as any).isLinux = true;
+        beforeEach(async () => {
+          await initWithBiometricSupport(DeviceType.LinuxDesktop);
 
           desktopBiometricsService.getBiometricsStatus.mockResolvedValue(
             BiometricsStatus.Available,
@@ -1386,13 +1030,12 @@ describe("SettingsComponent", () => {
 
       // The status check fails while the key is deleted, which unchecks the box (PM-45438).
       it.each([
-        { platform: "windows", isWindows: true, isLinux: false },
-        { platform: "linux", isWindows: false, isLinux: true },
+        { platform: "windows", device: DeviceType.WindowsDesktop },
+        { platform: "linux", device: DeviceType.LinuxDesktop },
       ])(
         "checks the biometrics status only after the key is deleted and stored again on $platform",
-        async ({ isWindows, isLinux }) => {
-          (component as any).isWindows = isWindows;
-          (component as any).isLinux = isLinux;
+        async ({ device }) => {
+          await initWithBiometricSupport(device);
           (component as any).userHasMasterPassword.set(true);
           desktopBiometricsService.getBiometricsStatus.mockResolvedValue(
             BiometricsStatus.Available,
@@ -1533,7 +1176,7 @@ describe("SettingsComponent", () => {
 
     describe("when updating to false on linux", () => {
       beforeEach(() => {
-        (component as any).isLinux = true;
+        createComponent(DeviceType.LinuxDesktop);
       });
 
       it("enrolls persistent biometric if not already enrolled", async () => {
@@ -1549,569 +1192,6 @@ describe("SettingsComponent", () => {
           false,
         );
       });
-    });
-  });
-
-  describe("desktop autotype", () => {
-    it("autotype should be hidden on mac os", async () => {
-      platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
-
-      // Recreate component to apply the correct device
-      fixture = TestBed.createComponent(SettingsComponent);
-      component = fixture.componentInstance;
-
-      await component.ngOnInit();
-      fixture.detectChanges();
-      showPage("integrations");
-
-      const enableAutotypeInput = fixture.debugElement.query(
-        By.css("bit-switch[formControlName='enableAutotype']"),
-      );
-      expect(enableAutotypeInput).toBeNull();
-
-      expect((component as any).showEnableAutotype()).toBe(false);
-
-      const enableAutotypeGaInput = fixture.debugElement.query(
-        By.css("bit-switch[formControlName='enableAutotypeGa']"),
-      );
-      expect(enableAutotypeGaInput).toBeNull();
-
-      expect((component as any).showEnableAutotypeGa()).toBe(false);
-    });
-
-    describe("flag-driven visibility on windows", () => {
-      function mockAutotypeFlags(mvpEnabled: boolean, gaEnabled: boolean) {
-        configService.getFeatureFlag$.mockImplementation((flag) => {
-          if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
-            return of(gaEnabled);
-          }
-          if (flag === FeatureFlag.WindowsDesktopAutotype) {
-            return of(mvpEnabled);
-          }
-          return of(false);
-        });
-      }
-
-      beforeEach(() => {
-        // `isWindows` is captured in the constructor, so the device must be set before
-        // the component is created.
-        platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
-
-        fixture = TestBed.createComponent(SettingsComponent);
-        component = fixture.componentInstance;
-      });
-
-      it("shows the enable autotype control when the MVP flag is enabled", async () => {
-        mockAutotypeFlags(true, false);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotype()).toBe(true);
-        expect(
-          fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotype']")),
-        ).not.toBeNull();
-      });
-
-      it("hides the enable autotype control when the feature flag is disabled", async () => {
-        // The top-level `beforeEach` already mocks every feature flag as false.
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotype()).toBe(false);
-        expect(
-          fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotype']")),
-        ).toBeNull();
-      });
-
-      it("hides the enable autotype control when only the GA flag is enabled", async () => {
-        mockAutotypeFlags(false, true);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotype()).toBe(false);
-      });
-
-      it("hides the enable autotype control when both the MVP and GA flags are enabled", async () => {
-        mockAutotypeFlags(true, true);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotype()).toBe(false);
-      });
-
-      it("shows the enable autotype GA control when the GA flag is enabled", async () => {
-        mockAutotypeFlags(false, true);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotypeGa()).toBe(true);
-        expect(
-          fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotypeGa']")),
-        ).not.toBeNull();
-      });
-
-      it("hides the enable autotype GA control when the feature flag is disabled", async () => {
-        // The top-level `beforeEach` already mocks every feature flag as false.
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-        expect(
-          fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotypeGa']")),
-        ).toBeNull();
-      });
-
-      it("hides the enable autotype GA control when only the MVP flag is enabled", async () => {
-        mockAutotypeFlags(true, false);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-      });
-
-      it("hides the enable autotype GA control when both the MVP and GA flags are enabled", async () => {
-        mockAutotypeFlags(true, true);
-        await component.ngOnInit();
-        fixture.detectChanges();
-        showPage("integrations");
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-      });
-    });
-
-    describe("saveEnableAutotypeGa", () => {
-      it("saves the enable autotype GA setting through the GA service", async () => {
-        await component.ngOnInit();
-        (component as any).form.controls.enableAutotypeGa.enable();
-        (component as any).form.controls.enableAutotypeGa.setValue(true);
-
-        await (component as any).saveEnableAutotypeGa();
-
-        expect(desktopAutotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
-        expect(desktopAutotypeMvpService.setAutotypeEnabledState).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe("passkey provider setting", () => {
-    // Registered components listen for window focus, so destroy them to keep tests independent.
-    afterEach(() => fixture.destroy());
-
-    function createComponent(deviceType: DeviceType) {
-      // `isMac` is captured in the constructor, so the device must be set before the component is
-      // created.
-      platformUtilsService.getDevice.mockReturnValue(deviceType);
-      fixture = TestBed.createComponent(SettingsComponent);
-      component = fixture.componentInstance;
-    }
-
-    /** Runs `ngOnInit` once, through change detection, and renders the result. */
-    async function init() {
-      (component as any).page.set("integrations");
-      fixture.detectChanges();
-      await new Promise(process.nextTick);
-      fixture.detectChanges();
-    }
-
-    const passkeyProviderSetting = () =>
-      fixture.debugElement.query(By.css('[aria-labelledby="passkey-provider-label"]'));
-
-    const manageInSystemSettingsLink = () =>
-      passkeyProviderSetting().query(By.css("button[bitButton]"));
-
-    it("is visible when the app is registered", async () => {
-      createComponent(DeviceType.MacOsDesktop);
-      desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled: true,
-      });
-
-      await init();
-
-      expect(passkeyProviderSetting()).not.toBeNull();
-    });
-
-    it("is not visible when the app is not registered", async () => {
-      createComponent(DeviceType.MacOsDesktop);
-
-      await init();
-
-      expect(passkeyProviderSetting()).toBeNull();
-    });
-
-    it.each([
-      [true, "turnedOn"],
-      [false, "turnedOff"],
-    ])("shows the status when enabled is %s", async (enabled, status) => {
-      createComponent(DeviceType.MacOsDesktop);
-      desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled,
-      });
-
-      await init();
-
-      expect(passkeyProviderSetting().nativeElement.textContent).toContain(status);
-      expect(
-        passkeyProviderSetting()
-          .query(By.css("[data-testid='settings-passkey-provider-state']"))
-          .nativeElement.textContent.trim(),
-      ).toBe(status);
-      expect(manageInSystemSettingsLink().nativeElement.textContent).toContain(
-        "manageInSystemSettings",
-      );
-      expect(passkeyProviderSetting().query(By.css("bit-switch"))).toBeNull();
-    });
-
-    it("calls managePasskeyProvider once when the button is clicked", async () => {
-      await createRegisteredComponent(true);
-      const manage = jest.spyOn(component as any, "managePasskeyProvider");
-
-      manageInSystemSettingsLink().nativeElement.click();
-      await new Promise(process.nextTick);
-
-      expect(manage).toHaveBeenCalledTimes(1);
-      expect(desktopAutofillService.openCredentialProviderSettings).toHaveBeenCalledTimes(1);
-    });
-
-    it("refreshes the status when the window regains focus", async () => {
-      createComponent(DeviceType.MacOsDesktop);
-      desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled: false,
-      });
-      desktopAutofillService.getPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled: true,
-      });
-      await init();
-
-      window.dispatchEvent(new Event("focus"));
-      await new Promise(process.nextTick);
-      fixture.detectChanges();
-
-      expect(passkeyProviderSetting().nativeElement.textContent).toContain("turnedOn");
-    });
-
-    it("keeps refreshing the status on focus after a refresh fails", async () => {
-      createComponent(DeviceType.MacOsDesktop);
-      desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled: false,
-      });
-      desktopAutofillService.getPasskeyProviderState
-        .mockRejectedValueOnce(new Error("IPC failed"))
-        .mockResolvedValueOnce({ registered: true, enabled: true });
-      await init();
-
-      window.dispatchEvent(new Event("focus"));
-      await new Promise(process.nextTick);
-      window.dispatchEvent(new Event("focus"));
-      await new Promise(process.nextTick);
-      fixture.detectChanges();
-
-      expect(logService.error).toHaveBeenCalledWith(
-        "Failed to refresh passkey provider state",
-        expect.any(Error),
-      );
-      expect(passkeyProviderSetting().nativeElement.textContent).toContain("turnedOn");
-    });
-
-    async function createRegisteredComponent(enabled: boolean) {
-      createComponent(DeviceType.MacOsDesktop);
-      desktopAutofillService.refreshPasskeyProviderState.mockResolvedValue({
-        registered: true,
-        enabled,
-      });
-      await init();
-    }
-
-    it("asks to turn on Bitwarden when it is off", async () => {
-      await createRegisteredComponent(false);
-      desktopAutofillService.requestEnableCredentialProvider.mockResolvedValue(true);
-
-      manageInSystemSettingsLink().nativeElement.click();
-      await new Promise(process.nextTick);
-      fixture.detectChanges();
-
-      expect(passkeyProviderSetting().nativeElement.textContent).toContain("turnedOn");
-      expect(desktopAutofillService.openCredentialProviderSettings).not.toHaveBeenCalled();
-    });
-
-    it("opens the system settings when the OS cannot ask to turn on Bitwarden", async () => {
-      await createRegisteredComponent(false);
-      desktopAutofillService.requestEnableCredentialProvider.mockResolvedValue(undefined);
-
-      manageInSystemSettingsLink().nativeElement.click();
-      await new Promise(process.nextTick);
-
-      expect(desktopAutofillService.openCredentialProviderSettings).toHaveBeenCalled();
-    });
-
-    it("describes the link with a hint that it may open the system settings", async () => {
-      await createRegisteredComponent(false);
-
-      const describedBy: string =
-        manageInSystemSettingsLink().nativeElement.getAttribute("aria-describedby");
-      const descriptions = describedBy
-        .split(" ")
-        .map((id) => fixture.nativeElement.querySelector(`#${id}`).textContent);
-
-      expect(descriptions).toContainEqual(expect.stringContaining("mayOpenSystemSettings"));
-    });
-
-    it("opens the system settings when Bitwarden is on", async () => {
-      await createRegisteredComponent(true);
-
-      manageInSystemSettingsLink().nativeElement.click();
-      await new Promise(process.nextTick);
-
-      expect(desktopAutofillService.requestEnableCredentialProvider).not.toHaveBeenCalled();
-      expect(desktopAutofillService.openCredentialProviderSettings).toHaveBeenCalled();
-    });
-  });
-
-  describe("DuckDuckGo integration", () => {
-    afterEach(() => fixture.destroy());
-
-    function render(deviceType: DeviceType) {
-      // `showDuckDuckGoIntegrationOption` is captured in the constructor, so the device must be set
-      // before the component is created.
-      platformUtilsService.getDevice.mockReturnValue(deviceType);
-      fixture = TestBed.createComponent(SettingsComponent);
-      (fixture.componentInstance as any).page.set("integrations");
-      fixture.detectChanges();
-    }
-
-    const row = (): HTMLElement | null =>
-      fixture.nativeElement.querySelector("#settings-row-duckDuckGoBrowserIntegration");
-
-    it("toggles the DuckDuckGo form control from the switch on macOS", () => {
-      render(DeviceType.MacOsDesktop);
-      const ddgComponent = fixture.componentInstance as any;
-      const saveSpy = jest
-        .spyOn(ddgComponent, "saveDdgBrowserIntegration")
-        .mockResolvedValue(undefined);
-
-      const input: HTMLInputElement = row()!.querySelector(
-        "bit-switch[formControlName='enableDuckDuckGoBrowserIntegration'] input[role='switch']",
-      )!;
-      const before = ddgComponent.form.value.enableDuckDuckGoBrowserIntegration;
-      input.click();
-      fixture.detectChanges();
-
-      expect(ddgComponent.form.value.enableDuckDuckGoBrowserIntegration).toBe(!before);
-      expect(saveSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not show the DuckDuckGo setting on other platforms", () => {
-      render(DeviceType.WindowsDesktop);
-
-      expect(row()).toBeNull();
-    });
-  });
-
-  describe("switch state text", () => {
-    const stateTexts = () =>
-      fixture.debugElement
-        .queryAll(By.css("bit-switch[formControlName='showQuickCopyActions']"))
-        .map((el) =>
-          closestFormControl(el)
-            ?.query(By.css("[data-testid='settings-switch-state']"))
-            ?.nativeElement.textContent?.trim(),
-        );
-
-    test.each([
-      [true, "turnedOn"],
-      [false, "turnedOff"],
-    ])("shows the visible state text for a control set to %s", async (stored, text) => {
-      vaultCopyButtonsService.showQuickCopyActions$ = of(stored);
-
-      await component.ngOnInit();
-      fixture.detectChanges();
-      showPage("general");
-
-      expect(stateTexts()).toEqual([text]);
-    });
-
-    it("updates the state text when the control value changes", async () => {
-      vaultCopyButtonsService.showQuickCopyActions$ = of(false);
-      await component.ngOnInit();
-      fixture.detectChanges();
-      showPage("general");
-      expect(stateTexts()).toEqual(["turnedOff"]);
-
-      component.form.controls.showQuickCopyActions.setValue(true);
-      fixture.detectChanges();
-
-      expect(stateTexts()).toEqual(["turnedOn"]);
-    });
-  });
-
-  describe("quick copy actions", () => {
-    it("renders the quick copy actions checkbox", async () => {
-      await component.ngOnInit();
-      fixture.detectChanges();
-      showPage("general");
-
-      const showQuickCopyActionsInput = fixture.debugElement.query(
-        By.css("bit-switch[formControlName='showQuickCopyActions']"),
-      );
-      expect(showQuickCopyActionsInput).not.toBeNull();
-      expect(
-        showQuickCopyActionsInput.nativeElement.querySelector(
-          "input[type='checkbox'][role='switch']",
-        ),
-      ).not.toBeNull();
-    });
-
-    test.each([true, false])(
-      "initializes the form control from the stored setting when it is %s",
-      async (stored) => {
-        vaultCopyButtonsService.showQuickCopyActions$ = of(stored);
-
-        await component.ngOnInit();
-
-        expect(component["form"].controls.showQuickCopyActions.value).toBe(stored);
-      },
-    );
-
-    test.each([true, false])("saves the new value when set to %s", async (value) => {
-      await component.ngOnInit();
-
-      component["form"].controls.showQuickCopyActions.setValue(value);
-      await component.saveQuickCopyActions();
-
-      expect(vaultCopyButtonsService.setShowQuickCopyActions).toHaveBeenLastCalledWith(value);
-    });
-  });
-
-  describe("clearClipboard valueChanges", () => {
-    it("saves the new clear clipboard value when changed", async () => {
-      await component.ngOnInit();
-
-      component["form"].controls.clearClipboard.setValue(ClearClipboardDelay.ThirtySeconds);
-
-      expect(autofillSettingsServiceAbstraction.setClearClipboardDelay).toHaveBeenLastCalledWith(
-        ClearClipboardDelay.ThirtySeconds,
-      );
-    });
-  });
-
-  describe("sshAgentPromptBehavior valueChanges", () => {
-    it("saves the new ssh agent prompt behavior value when changed", async () => {
-      await component.ngOnInit();
-
-      component["form"].controls.sshAgentPromptBehavior.setValue(SshAgentPromptType.Never);
-
-      expect(desktopSettingsService.setSshAgentPromptBehavior).toHaveBeenLastCalledWith(
-        SshAgentPromptType.Never,
-      );
-    });
-  });
-
-  describe("ssh agent switch", () => {
-    it("follows the stored setting when it changes elsewhere", async () => {
-      const enabled$ = new BehaviorSubject(false);
-      desktopSettingsService.sshAgentEnabled$ = enabled$;
-      await component.ngOnInit();
-      expect(component["form"].value.enableSshAgent).toBe(false);
-
-      enabled$.next(true);
-
-      expect(component["form"].value.enableSshAgent).toBe(true);
-    });
-
-    it("does not save again when the setting it just saved comes back", async () => {
-      const enabled$ = new BehaviorSubject(false);
-      desktopSettingsService.sshAgentEnabled$ = enabled$;
-      await component.ngOnInit();
-      desktopSettingsService.setSshAgentEnabled.mockClear();
-
-      component["form"].controls.enableSshAgent.setValue(true);
-      await component["saveSshAgent"]();
-      enabled$.next(true);
-
-      expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe("theme valueChanges", () => {
-    it("saves the new theme value when changed", async () => {
-      await component.ngOnInit();
-
-      component["form"].controls.theme.setValue(ThemeType.Dark);
-
-      expect(themeStateService.setSelectedTheme).toHaveBeenLastCalledWith(ThemeType.Dark);
-    });
-  });
-
-  describe("locale valueChanges", () => {
-    it("saves the new locale value when changed", async () => {
-      await component.ngOnInit();
-
-      component["form"].controls.locale.setValue("fr");
-
-      expect(i18nService.setLocale).toHaveBeenLastCalledWith("fr");
-    });
-  });
-
-  describe("syncNow", () => {
-    it("forces a full sync and shows a success toast", async () => {
-      syncService.fullSync.mockResolvedValue(true);
-      i18nService.t.mockImplementation((key: string) => key);
-
-      await (component as any).syncNow();
-
-      expect(syncService.fullSync).toHaveBeenCalledWith(true, true);
-      expect(platformUtilsService.showToast).toHaveBeenCalledWith("success", "", "syncingComplete");
-      expect((component as any).syncing()).toBe(false);
-    });
-
-    it("shows an error toast and stops loading when the sync fails", async () => {
-      syncService.fullSync.mockRejectedValue(new Error("boom"));
-      i18nService.t.mockImplementation((key: string) => key);
-
-      await (component as any).syncNow();
-
-      expect(platformUtilsService.showToast).toHaveBeenCalledWith("error", "", "syncingFailed");
-      expect((component as any).syncing()).toBe(false);
-    });
-  });
-
-  describe("close", () => {
-    const createFresh = () => {
-      const f = TestBed.createComponent(SettingsComponent);
-      f.detectChanges();
-      return f;
-    };
-
-    it("goes back when the user came from another page in the app", () => {
-      (router as any).currentNavigation = jest.fn().mockReturnValue({ previousNavigation: {} });
-
-      const f = createFresh();
-      f.debugElement.query(By.css("[data-testid='settings-close']")).nativeElement.click();
-
-      expect(location.back).toHaveBeenCalled();
-      expect(router.navigate).not.toHaveBeenCalled();
-    });
-
-    it("falls back to the vault when settings was the first navigation", () => {
-      (router as any).currentNavigation = jest.fn().mockReturnValue(null);
-      router.navigate.mockResolvedValue(true);
-
-      const f = createFresh();
-      f.debugElement.query(By.css("[data-testid='settings-close']")).nativeElement.click();
-
-      expect(router.navigate).toHaveBeenCalledWith(["/vault"]);
-      expect(location.back).not.toHaveBeenCalled();
     });
   });
 });

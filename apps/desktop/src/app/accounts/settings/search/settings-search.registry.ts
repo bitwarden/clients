@@ -1,20 +1,4 @@
-/** Pages of the desktop Settings view, matching the `page()` signal in `SettingsComponent`. */
-export type SettingsSearchPage = "security" | "vault" | "general" | "integrations" | "advanced";
-
-export interface SettingsSearchPageInfo {
-  /** i18n key of the page name shown in the Settings nav. */
-  readonly labelKey: string;
-  /** i18n key of the nav group the page belongs to (e.g. "Account settings"). */
-  readonly scopeLabelKey: string;
-}
-
-export const SETTINGS_SEARCH_PAGES: Readonly<Record<SettingsSearchPage, SettingsSearchPageInfo>> = {
-  security: { labelKey: "security", scopeLabelKey: "settingsNavAccount" },
-  vault: { labelKey: "vault", scopeLabelKey: "settingsNavAccount" },
-  general: { labelKey: "general", scopeLabelKey: "settingsNavDevice" },
-  integrations: { labelKey: "integrationsHeader", scopeLabelKey: "settingsNavDevice" },
-  advanced: { labelKey: "advancedHeader", scopeLabelKey: "settingsNavDevice" },
-};
+import { SettingsPageId } from "../settings-pages";
 
 /** Every searchable setting row, in page and template order (this order is the tiebreak order of results). */
 export const SETTINGS_SEARCH_ENTRY_IDS = Object.freeze([
@@ -46,7 +30,7 @@ export type SettingsSearchEntryId = (typeof SETTINGS_SEARCH_ENTRY_IDS)[number];
 
 export interface SettingsSearchEntry {
   readonly id: SettingsSearchEntryId;
-  readonly page: SettingsSearchPage;
+  readonly page: SettingsPageId;
   /** i18n key of the row's visible label. */
   readonly labelKey: string;
   /** i18n key of the row's visible description, if any. */

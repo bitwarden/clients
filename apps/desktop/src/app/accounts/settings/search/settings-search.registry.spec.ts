@@ -1,10 +1,10 @@
-import * as enMessages from "../../../locales/en/messages.json";
+import * as enMessages from "../../../../locales/en/messages.json";
+import { SETTINGS_PAGE_GROUPS, SETTINGS_PAGES } from "../settings-pages";
 
 import { searchSettings } from "./search-settings";
 import {
   SETTINGS_SEARCH_ENTRIES,
   SETTINGS_SEARCH_ENTRY_IDS,
-  SETTINGS_SEARCH_PAGES,
   settingsSearchRowId,
   withSettingsSearchOverrides,
 } from "./settings-search.registry";
@@ -28,7 +28,7 @@ describe("settings search registry", () => {
 
   it("covers every page", () => {
     const pages = new Set(SETTINGS_SEARCH_ENTRIES.map((e) => e.page));
-    expect([...pages].sort()).toEqual(Object.keys(SETTINGS_SEARCH_PAGES).sort());
+    expect([...pages].sort()).toEqual(SETTINGS_PAGES.map((p) => p.id).sort());
   });
 
   it("puts the SSH agent settings on the integrations page", () => {
@@ -94,9 +94,12 @@ describe("settings search registry", () => {
       }
       entry.keywords?.forEach((k) => keys.add(k));
     }
-    for (const page of Object.values(SETTINGS_SEARCH_PAGES)) {
+    for (const page of SETTINGS_PAGES) {
       keys.add(page.labelKey);
-      keys.add(page.scopeLabelKey);
+      keys.add(page.descriptionKey);
+    }
+    for (const group of Object.values(SETTINGS_PAGE_GROUPS)) {
+      keys.add(group.labelKey);
     }
 
     const missing = [...keys].filter((k) => !(k in messages));

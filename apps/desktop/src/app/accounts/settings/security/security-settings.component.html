@@ -1,0 +1,65 @@
+<form [formGroup]="form">
+  @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
+    <app-settings-group [heading]="'unlockMethodsHeader' | i18n">
+      @if (showUnlockWithPin()) {
+        <div id="settings-row-unlockWithPin" class="tw-p-4">
+          <bit-form-control disableMargin>
+            <bit-switch formControlName="pin" data-testid="settings-pin-checkbox" />
+            <bit-label>{{ "unlockWithPin" | i18n }}</bit-label>
+          </bit-form-control>
+        </div>
+      }
+
+      @if (showUnlockWithBiometrics()) {
+        <div id="settings-row-unlockWithBiometrics" class="tw-p-4">
+          <bit-form-control disableMargin>
+            <bit-switch formControlName="biometric" data-testid="settings-biometric-checkbox" />
+            <bit-label>{{ biometricLabelKey() | i18n }}</bit-label>
+          </bit-form-control>
+        </div>
+      }
+
+      @if (showRequireMasterPasswordOnAppRestart()) {
+        <div
+          id="settings-row-requireMasterPasswordOnAppRestart"
+          class="tw-p-4"
+          data-testid="settings-biometric-child-row"
+        >
+          <bit-form-control disableMargin>
+            <bit-switch formControlName="requireMasterPasswordOnAppRestart" />
+            <bit-label>{{ requireMasterPasswordOnAppRestartLabelKey() | i18n }}</bit-label>
+            <bit-hint>{{ "requireMasterPasswordOnAppRestartDescVfo1" | i18n }}</bit-hint>
+          </bit-form-control>
+
+          @if (!formValue().requireMasterPasswordOnAppRestart) {
+            <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
+              {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
+            </bit-callout>
+          }
+        </div>
+      }
+
+      @if (showAutoPromptBiometrics()) {
+        <div
+          id="settings-row-autoPromptBiometrics"
+          class="tw-p-4"
+          data-testid="settings-biometric-child-row"
+        >
+          <bit-form-control disableMargin>
+            <bit-switch
+              formControlName="autoPromptBiometrics"
+              (change)="updateAutoPromptBiometrics()"
+            />
+            <bit-label>{{ "autoPromptTouchId" | i18n }}</bit-label>
+          </bit-form-control>
+        </div>
+      }
+    </app-settings-group>
+  }
+</form>
+
+<app-settings-group [heading]="'sessionTimeoutHeader' | i18n">
+  <div id="settings-row-sessionTimeout" class="tw-p-4">
+    <bit-session-timeout-settings [refreshTimeoutActionSettings]="refreshTimeoutSettings$" />
+  </div>
+</app-settings-group>

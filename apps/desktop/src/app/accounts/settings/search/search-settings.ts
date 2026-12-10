@@ -1,5 +1,6 @@
+import { SETTINGS_PAGE_GROUPS, getSettingsPage } from "../settings-pages";
+
 import {
-  SETTINGS_SEARCH_PAGES,
   SettingsSearchEntry,
   SettingsSearchTranslate,
   SettingsSearchVisibility,
@@ -59,7 +60,7 @@ export function searchSettings(
     }
 
     const label = translate(entry.labelKey);
-    const pageInfo = SETTINGS_SEARCH_PAGES[entry.page];
+    const page = getSettingsPage(entry.page);
 
     const normalizedLabel = normalizeSettingsSearchText(label);
     // Label, keywords, and page names are deliberate search surface; descriptions are prose that
@@ -67,8 +68,8 @@ export function searchSettings(
     const primaryHaystack = [
       normalizedLabel,
       ...(entry.keywords ?? []).map(translate),
-      translate(pageInfo.labelKey),
-      translate(pageInfo.scopeLabelKey),
+      translate(page.labelKey),
+      translate(SETTINGS_PAGE_GROUPS[page.group].labelKey),
     ]
       .map(normalizeSettingsSearchText)
       .join("\n");
