@@ -289,6 +289,32 @@ describe("SendDetailsComponent", () => {
         expect(authType.value).toBe(AuthType.None);
       });
 
+      it("keeps showing the previous choice after a free user clicks the Specific people row", () => {
+        const created = createFor(false);
+        const authTypeSelect = created.debugElement
+          .query(By.css("bit-select[formControlName=authType]"))
+          .injector.get(SelectComponent);
+
+        authTypeSelect.select().open();
+        created.detectChanges();
+        const specificPeople = Array.from(
+          document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"),
+        ).find((row) => row.textContent?.includes("specificPeople"));
+        expect(specificPeople).toBeDefined();
+        specificPeople!.click();
+        created.detectChanges();
+
+        expect(mockPremiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+        expect(created.componentInstance.sendDetailsForm.controls.authType.value).toBe(
+          AuthType.None,
+        );
+        expect(
+          created.nativeElement
+            .querySelector("bit-select[formControlName=authType] [data-testid=bit-select-value]")
+            ?.textContent?.trim(),
+        ).toBe("noAuth");
+      });
+
       it("lets a Premium user pick Specific people", () => {
         const created = createFor(true);
         const authType = created.componentInstance.sendDetailsForm.controls.authType;

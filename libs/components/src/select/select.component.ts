@@ -185,6 +185,13 @@ export class SelectComponent<T> implements ControlValueAccessor {
   protected onChange(option: Option<T> | null) {
     this.selectedValue.set(option?.value);
     this.notifyOnChange()?.(option?.value);
+
+    // The form can refuse the choice by writing a different value back while it's being notified.
+    // ng-select already shows the clicked option and won't re-read an `[ngModel]` that ends up
+    // unchanged, so show the value the form kept.
+    if (this.selectedValue() !== option?.value) {
+      this.select().writeValue(this.selectedOption() ?? null);
+    }
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */
