@@ -1,11 +1,14 @@
 import { CurrencyPipe } from "@angular/common";
-import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { catchError, map, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -113,8 +116,20 @@ export class PremiumTrialHubComponent {
         account ? this.billingAccountProfileStateService.premiumTrial$(account.id) : of(null),
       ),
     ),
-    { initialValue: null },
+    // `undefined` until the trial has been read, so that "no trial" is not mistaken for it.
+    { initialValue: undefined },
   );
+
+  constructor() {
+    // The hub describes an active trial, so it closes once the trial ends or is no longer the
+    // user's, as after a purchase.
+    effect(() => {
+      const trial = this.trial();
+      if (trial !== undefined && trial?.status !== PremiumTrialStatus.Active) {
+        void this.dialogRef.close();
+      }
+    });
+  }
 
   /** "Day 5 of 30 · No payment required". Empty when there is no trial to describe. */
   protected readonly subtitle = computed(() => {

@@ -138,6 +138,25 @@ describe("PremiumTrialHubComponent", () => {
     expect(subtitle).not.toContain("premiumTrialHubSubtitle");
   });
 
+  it("closes when the trial ends while it is open", async () => {
+    await render();
+    expect(dialogRef.close).not.toHaveBeenCalled();
+
+    trial$.next({ ...trialWith(1), status: PremiumTrialStatus.Ended, daysRemaining: 0 });
+    fixture.detectChanges();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+  });
+
+  it("closes when the user no longer has a trial, as after a purchase", async () => {
+    await render();
+
+    trial$.next(null);
+    fixture.detectChanges();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+  });
+
   it("lists the three top features and what else is included", async () => {
     await render();
 
