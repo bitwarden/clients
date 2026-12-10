@@ -275,12 +275,6 @@ describe("UpgradePaymentComponent", () => {
 
   describe("submit — Premium success toast", () => {
     function createSubmittable() {
-      fixture.destroy();
-      fixture = TestBed.createComponent(UpgradePaymentComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput("selectedPlanId", PersonalSubscriptionPricingTierIds.Premium);
-      fixture.componentRef.setInput("account", mockAccount);
-
       jest.spyOn(component as any, "isFormValid").mockReturnValue(true);
       (component as any).selectedPlan.set({
         tier: PersonalSubscriptionPricingTierIds.Premium,
