@@ -8,7 +8,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { MenuComponent, MenuModule } from "@bitwarden/components";
 
 import { ShareItemService } from "../../services/share-item.service";
-import { ShareLinkService } from "../../services/share-link.service";
+import { ShareAvailability, ShareLinkService } from "../../services/share-link.service";
 
 import { ShareLinkMenuItemDirective } from "./share-link-menu-item.directive";
 
@@ -19,8 +19,15 @@ class HostBase {
 /** Stands in for a menu item, without the menu, so the item renders into the DOM. */
 @Component({
   template: `
-    <button type="button" *appShareLinkMenuItem="cipher; let share = share" (click)="share()">
+    <button
+      type="button"
+      *appShareLinkMenuItem="cipher; let share = share; let premiumRequired = premiumRequired"
+      (click)="share()"
+    >
       share via link
+      @if (premiumRequired) {
+        <span data-testid="premium-badge">Premium</span>
+      }
     </button>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,12 +56,12 @@ class PlainHostComponent extends HostBase {}
 class MenuHostComponent extends HostBase {}
 
 describe("ShareLinkMenuItemDirective", () => {
-  let canBeShared: BehaviorSubject<boolean>;
+  let availability: BehaviorSubject<ShareAvailability>;
   let shareItemService: MockProxy<ShareItemService>;
 
   async function render<T extends HostBase>(host: Type<T>): Promise<ComponentFixture<T>> {
     const shareLinkService = mock<ShareLinkService>();
-    shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+    shareLinkService.shareAvailability$.mockReturnValue(availability.asObservable());
 
     await TestBed.configureTestingModule({
       imports: [host],
@@ -70,7 +77,7 @@ describe("ShareLinkMenuItemDirective", () => {
   }
 
   beforeEach(() => {
-    canBeShared = new BehaviorSubject(true);
+    availability = new BehaviorSubject<ShareAvailability>("available");
     shareItemService = mock<ShareItemService>();
   });
 
@@ -87,7 +94,7 @@ describe("ShareLinkMenuItemDirective", () => {
     it("renders nothing when the cipher cannot be shared, so hosts need no condition", async () => {
       const fixture = await render(PlainHostComponent);
 
-      canBeShared.next(false);
+      availability.next("unavailable");
       fixture.detectChanges();
 
       expect(button(fixture)).toBeNull();
@@ -100,6 +107,46 @@ describe("ShareLinkMenuItemDirective", () => {
       await fixture.whenStable();
 
       expect(shareItemService.share).toHaveBeenCalledWith(fixture.componentInstance.cipher);
+    });
+
+    it("doesn't show the Premium badge when the user can share", async () => {
+      const fixture = await render(PlainHostComponent);
+
+      expect(fixture.debugElement.query(By.css("[data-testid=premium-badge]"))).toBeNull();
+    });
+
+    describe("when the user needs Premium to share", () => {
+      beforeEach(() => availability.next("upgrade"));
+
+      it("renders the item with the Premium badge", async () => {
+        const fixture = await render(PlainHostComponent);
+
+        expect(button(fixture)).not.toBeNull();
+        expect(fixture.debugElement.query(By.css("[data-testid=premium-badge]"))).not.toBeNull();
+      });
+
+      it("opens the upgrade nudge instead of the share flow when activated", async () => {
+        const fixture = await render(PlainHostComponent);
+
+        button(fixture).nativeElement.click();
+        await fixture.whenStable();
+
+        expect(shareItemService.showUpgradeNudge).toHaveBeenCalled();
+        expect(shareItemService.share).not.toHaveBeenCalled();
+      });
+
+      it("switches to sharing once the user has Premium", async () => {
+        const fixture = await render(PlainHostComponent);
+
+        availability.next("available");
+        fixture.detectChanges();
+        button(fixture).nativeElement.click();
+        await fixture.whenStable();
+
+        expect(fixture.debugElement.query(By.css("[data-testid=premium-badge]"))).toBeNull();
+        expect(shareItemService.share).toHaveBeenCalledWith(fixture.componentInstance.cipher);
+        expect(shareItemService.showUpgradeNudge).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -122,7 +169,7 @@ describe("ShareLinkMenuItemDirective", () => {
     it("leaves the menu's other items alone when the item is hidden", async () => {
       const fixture = await render(MenuHostComponent);
 
-      canBeShared.next(false);
+      availability.next("unavailable");
       fixture.detectChanges();
 
       expect(menu(fixture).menuItems().length).toBe(1);

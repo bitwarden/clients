@@ -8,6 +8,7 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -36,16 +37,18 @@ function cipher(overrides: Partial<CipherView> = {}): CipherView {
 describe("ShareLinkService", () => {
   let organizationService: MockProxy<OrganizationService>;
   let revealedCipherService: MockProxy<RevealedCipherService>;
+  let configService: MockProxy<ConfigService>;
+  let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let service: ShareLinkService;
 
   beforeEach(() => {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
 
-    const configService = mock<ConfigService>();
+    configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(true));
 
-    const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
+    billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
 
     organizationService = mock<OrganizationService>();
@@ -109,6 +112,52 @@ describe("ShareLinkService", () => {
       );
 
       expect(await firstValueFrom(service.cipherCanBeShared$(revealedView))).toBe(false);
+    });
+  });
+
+  describe("shareAvailability$", () => {
+    /** Sets the item-sharing and feature-based upgrade path flags independently. */
+    function setFlags({ sharing = true, upgradePaths = true } = {}) {
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePaths : sharing),
+      );
+    }
+
+    function setPremium(hasPremium: boolean) {
+      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(hasPremium));
+    }
+
+    it("is available for a Premium user", async () => {
+      expect(await firstValueFrom(service.shareAvailability$(cipher()))).toBe("available");
+    });
+
+    it("asks a free user to upgrade when feature-based upgrade paths are enabled", async () => {
+      setPremium(false);
+
+      expect(await firstValueFrom(service.shareAvailability$(cipher()))).toBe("upgrade");
+      expect(await firstValueFrom(service.cipherCanBeShared$(cipher()))).toBe(false);
+    });
+
+    it("hides sharing from a free user when feature-based upgrade paths are disabled", async () => {
+      setPremium(false);
+      setFlags({ upgradePaths: false });
+
+      expect(await firstValueFrom(service.shareAvailability$(cipher()))).toBe("unavailable");
+    });
+
+    it("doesn't ask a free user to upgrade for an item that can't be shared anyway", async () => {
+      setPremium(false);
+
+      expect(
+        await firstValueFrom(service.shareAvailability$(cipher({ type: CipherType.SshKey }))),
+      ).toBe("unavailable");
+    });
+
+    it("is unavailable for everyone when item sharing is disabled", async () => {
+      setPremium(false);
+      setFlags({ sharing: false });
+
+      expect(await firstValueFrom(service.shareAvailability$(cipher()))).toBe("unavailable");
     });
   });
 });

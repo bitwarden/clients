@@ -114,7 +114,7 @@ describe("VaultCipherRowComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useValue: { shareAvailability$: () => of("unavailable") },
         },
       ],
     }).compileComponents();
@@ -350,7 +350,7 @@ describe("VaultCipherRowComponent", () => {
           { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
           {
             provide: ShareLinkService,
-            useValue: { cipherCanBeShared$: () => of(false) },
+            useValue: { shareAvailability$: () => of("unavailable") },
           },
           {
             provide: VaultCopyButtonsService,
@@ -358,7 +358,7 @@ describe("VaultCipherRowComponent", () => {
           },
           {
             provide: ShareLinkService,
-            useValue: { cipherCanBeShared$: () => of(false) },
+            useValue: { shareAvailability$: () => of("unavailable") },
           },
           ...(provideBadge
             ? [{ provide: VAULT_ROW_LEASE_BADGE, useValue: TestLeaseBadgeComponent }]

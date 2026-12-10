@@ -421,8 +421,44 @@ describe("CipherRowMenuService", () => {
 
     it("hides when the cipher cannot be shared", () => {
       cipherShareAccess.canShare.mockReturnValue(false);
+      cipherShareAccess.requiresUpgrade.mockReturnValue(false);
 
       expect(show("shareViaLink", makeCipher())).toBe(false);
+    });
+
+    it("isn't premium-gated when the cipher can be shared", () => {
+      const action = service
+        .getRowActions([], { edit: () => {}, clone: () => {}, assignToCollections: () => {} })
+        .find((a) => a.id === "shareViaLink");
+
+      expect(action?.premiumGated?.(makeCipher())).toBe(false);
+    });
+
+    describe("when the user needs Premium to share", () => {
+      beforeEach(() => {
+        cipherShareAccess.canShare.mockReturnValue(false);
+        cipherShareAccess.requiresUpgrade.mockReturnValue(true);
+      });
+
+      it("shows with the Premium badge", () => {
+        const action = service
+          .getRowActions([], { edit: () => {}, clone: () => {}, assignToCollections: () => {} })
+          .find((a) => a.id === "shareViaLink");
+
+        expect(action?.show?.(makeCipher())).toBe(true);
+        expect(action?.premiumGated?.(makeCipher())).toBe(true);
+      });
+
+      it("hands the upgrade to share access, which opens the Share nudge", () => {
+        const cipher = makeCipher();
+        const action = service
+          .getRowActions([], { edit: () => {}, clone: () => {}, assignToCollections: () => {} })
+          .find((a) => a.id === "shareViaLink");
+
+        void action?.upgrade?.(cipher);
+
+        expect(cipherShareAccess.share).toHaveBeenCalledWith(cipher);
+      });
     });
 
     it("hides when no share access is provided", () => {

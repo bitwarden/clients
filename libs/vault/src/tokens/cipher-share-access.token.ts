@@ -13,7 +13,17 @@ export interface CipherShareAccess {
    */
   canShare(cipher: CipherViewLike): boolean;
 
-  /** Opens the client's share flow for the item. */
+  /**
+   * Whether the item could be shared but the user needs Premium first. The menu then shows the
+   * share action with a Premium badge. Synchronous and `false` until resolved, like
+   * {@link canShare}.
+   */
+  requiresUpgrade(cipher: CipherViewLike): boolean;
+
+  /**
+   * Opens the client's share flow for the item, or the Premium upgrade nudge when
+   * {@link requiresUpgrade} is true for it.
+   */
   share(cipher: CipherViewLike): Promise<void>;
 }
 

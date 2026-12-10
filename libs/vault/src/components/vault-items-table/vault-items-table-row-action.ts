@@ -44,6 +44,12 @@ export type VaultItemsTableRowAction<C extends CipherViewLike> = {
    */
   premiumGated?: (item: C) => boolean;
 
+  /**
+   * Opens the action's own upgrade nudge for a {@link premiumGated} item when feature-based upgrade
+   * paths are enabled. Omit to use the Archive upgrade nudge.
+   */
+  upgrade?: (item: C) => void | Promise<void>;
+
   /** Menu item styling, passed straight to `bitMenuItem`. Defaults to `"primary"`. */
   variant?: "primary" | "danger";
 };

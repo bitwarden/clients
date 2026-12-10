@@ -358,6 +358,31 @@ describe("VaultItemsTableActionsColumnComponent", () => {
         expect(document.querySelectorAll("[bitMenuItem]")).toHaveLength(0);
       },
     );
+
+    it("opens the action's own upgrade nudge instead of the archive one when it has one", async () => {
+      const run = jest.fn();
+      const upgrade = jest.fn();
+      const cipher = loginCipher();
+      host.ciphers.set([cipher]);
+      host.rowActions.set([
+        {
+          id: "shareViaLink",
+          label: "Share via link",
+          icon: "bwi-share-link",
+          premiumGated: () => true,
+          run,
+          upgrade,
+        },
+      ]);
+      fixture.detectChanges();
+
+      openMenu(0)[0].click();
+      await fixture.whenStable();
+
+      expect(upgrade).toHaveBeenCalledWith(expect.objectContaining({ id: cipher.id }));
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      expect(run).not.toHaveBeenCalled();
+    });
   });
 
   describe("disabled actions", () => {

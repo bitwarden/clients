@@ -6,13 +6,13 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { CipherShareAccessService } from "./cipher-share-access.service";
 import { ShareItemService } from "./share-item.service";
-import { ShareLinkService } from "./share-link.service";
+import { ShareAvailability, ShareLinkService } from "./share-link.service";
 
 describe("CipherShareAccessService", () => {
   let service: CipherShareAccessService;
   let shareLinkService: MockProxy<ShareLinkService>;
   let shareItemService: MockProxy<ShareItemService>;
-  let canBeShared: BehaviorSubject<boolean>;
+  let availability: BehaviorSubject<ShareAvailability>;
 
   const cipher = Object.assign(new CipherView(), { id: "cipher-id", name: "item" });
 
@@ -20,9 +20,9 @@ describe("CipherShareAccessService", () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve));
 
   beforeEach(() => {
-    canBeShared = new BehaviorSubject(true);
+    availability = new BehaviorSubject<ShareAvailability>("available");
     shareLinkService = mock<ShareLinkService>();
-    shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+    shareLinkService.shareAvailability$.mockReturnValue(availability.asObservable());
     shareItemService = mock<ShareItemService>();
 
     TestBed.configureTestingModule({
@@ -43,11 +43,11 @@ describe("CipherShareAccessService", () => {
       expect(service.canShare(cipher)).toBe(true);
     });
 
-    it("reflects the latest answer from cipherCanBeShared$", async () => {
+    it("reflects the latest answer from shareAvailability$", async () => {
       service.canShare(cipher);
       await settle();
 
-      canBeShared.next(false);
+      availability.next("unavailable");
 
       expect(service.canShare(cipher)).toBe(false);
     });
@@ -58,7 +58,7 @@ describe("CipherShareAccessService", () => {
       service.canShare(other);
       await settle();
 
-      expect(shareLinkService.cipherCanBeShared$).toHaveBeenCalledTimes(2);
+      expect(shareLinkService.shareAvailability$).toHaveBeenCalledTimes(2);
     });
 
     it("subscribes once per cipher, however often it is read", async () => {
@@ -68,7 +68,7 @@ describe("CipherShareAccessService", () => {
       service.canShare(cipher);
       await settle();
 
-      expect(shareLinkService.cipherCanBeShared$).toHaveBeenCalledTimes(1);
+      expect(shareLinkService.shareAvailability$).toHaveBeenCalledTimes(1);
     });
 
     it("stops watching the least-recently-read cipher once the cap is exceeded", async () => {
@@ -82,7 +82,7 @@ describe("CipherShareAccessService", () => {
       service.canShare(ciphers[0]);
       await settle();
 
-      expect(shareLinkService.cipherCanBeShared$).toHaveBeenCalledTimes(202);
+      expect(shareLinkService.shareAvailability$).toHaveBeenCalledTimes(202);
     });
 
     it("keeps a cipher that was read recently when the cap is exceeded", async () => {
@@ -101,7 +101,7 @@ describe("CipherShareAccessService", () => {
       // Still watched, so reading it again does not subscribe a second time: 200 + overflow = 201.
       service.canShare(ciphers[0]);
       await settle();
-      expect(shareLinkService.cipherCanBeShared$).toHaveBeenCalledTimes(201);
+      expect(shareLinkService.shareAvailability$).toHaveBeenCalledTimes(201);
     });
 
     it("is false for a cipher without an id", async () => {
@@ -110,7 +110,42 @@ describe("CipherShareAccessService", () => {
       expect(service.canShare(unsaved)).toBe(false);
       await settle();
 
-      expect(shareLinkService.cipherCanBeShared$).not.toHaveBeenCalled();
+      expect(shareLinkService.shareAvailability$).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("requiresUpgrade", () => {
+    it("is false until the share check has resolved", async () => {
+      availability.next("upgrade");
+
+      expect(service.requiresUpgrade(cipher)).toBe(false);
+      await settle();
+
+      expect(service.requiresUpgrade(cipher)).toBe(true);
+    });
+
+    it("is true only when the user needs Premium to share", async () => {
+      availability.next("upgrade");
+      service.requiresUpgrade(cipher);
+      await settle();
+
+      expect(service.requiresUpgrade(cipher)).toBe(true);
+      expect(service.canShare(cipher)).toBe(false);
+    });
+
+    it("is false when the item can be shared", async () => {
+      service.requiresUpgrade(cipher);
+      await settle();
+
+      expect(service.requiresUpgrade(cipher)).toBe(false);
+    });
+
+    it("is false when the item can't be shared at all", async () => {
+      availability.next("unavailable");
+      service.requiresUpgrade(cipher);
+      await settle();
+
+      expect(service.requiresUpgrade(cipher)).toBe(false);
     });
   });
 
@@ -119,6 +154,18 @@ describe("CipherShareAccessService", () => {
       await service.share(cipher);
 
       expect(shareItemService.share).toHaveBeenCalledWith(cipher);
+      expect(shareItemService.showUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    it("opens the upgrade nudge instead of sharing when the user needs Premium", async () => {
+      availability.next("upgrade");
+      service.requiresUpgrade(cipher);
+      await settle();
+
+      await service.share(cipher);
+
+      expect(shareItemService.showUpgradeNudge).toHaveBeenCalled();
+      expect(shareItemService.share).not.toHaveBeenCalled();
     });
   });
 });

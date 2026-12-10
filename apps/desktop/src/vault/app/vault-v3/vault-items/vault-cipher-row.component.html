@@ -133,11 +133,17 @@
       <button
         bitMenuItem
         type="button"
-        *appShareLinkMenuItem="cipher(); let share = share"
+        *appShareLinkMenuItem="cipher(); let share = share; let premiumRequired = premiumRequired"
         (click)="share()"
       >
         <bit-icon name="bwi-share-link" fixedWidth />
         {{ "shareViaLink" | i18n }}
+        @if (premiumRequired) {
+          <!-- Hide app-premium badge from accessibility tools as it results in a button within a button -->
+          <div slot="end" class="-tw-mt-0.5" aria-hidden>
+            <app-premium-badge></app-premium-badge>
+          </div>
+        }
       </button>
       @if (showArchiveButton()) {
         @if (userCanArchive()) {

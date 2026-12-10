@@ -139,7 +139,15 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
     void action.run(item);
   }
 
-  protected async onArchiveUpgrade(): Promise<void> {
+  /**
+   * Opens the upgrade nudge for a premium-gated action: the action's own nudge when it has one,
+   * otherwise the Archive nudge.
+   */
+  protected async onUpgrade(rowAction: VaultItemsTableRowAction<C>, row: C): Promise<void> {
+    if (rowAction.upgrade) {
+      await rowAction.upgrade(row);
+      return;
+    }
     await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
   }
 

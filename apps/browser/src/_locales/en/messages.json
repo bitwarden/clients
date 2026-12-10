@@ -9060,6 +9060,12 @@
     "message": "Share via link",
     "description": "Menu option to share a vault item via a shareable link"
   },
+  "shareUpgradeTitle": {
+    "message": "Share items securely with a link"
+  },
+  "shareUpgradeDescription": {
+    "message": "Send a vault item to anyone with a secure link that expires automatically, without giving them access to your vault."
+  },
   "itemSendTitle": {
     "message": "Share for vault item $ITEM$",
     "placeholders": {
