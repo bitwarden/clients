@@ -85,11 +85,7 @@ export class PremiumTrialHubComponent {
     },
   ];
 
-  /**
-   * Health has its own availability rules (a feature flag, and no organization above Free or
-   * Families), separate from the trial. Its route guard turns away anyone who fails them, so the
-   * hub only offers Health to users who can open it.
-   */
+  /** Mirrors the Health route guard, so the hub only offers Health to users who can open it. */
   private readonly healthEnabled = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) =>
