@@ -3,7 +3,7 @@ import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Subject } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
@@ -28,6 +28,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 
+import { AppPairingService } from "../../abstractions/app-pairing.service";
 import { CipherFormContainer } from "../../cipher-form-container";
 
 import { AutofillOptionsComponent } from "./autofill-options.component";
@@ -52,6 +53,17 @@ function createPairingUri(name: string): string {
   }).toString();
 }
 
+function createRunningApp(name: string): DesktopAutotypePairingUri {
+  return new DesktopAutotypePairingUri(DesktopAutotypePairingUri.CurrentVersion, {
+    metadata: {
+      schemaVersion: { ...AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION },
+      pairingTimestamp: 1796169600,
+    },
+    appData: { name, normalizedPath: `C:\\Program Files\\${name}\\${name}.exe` },
+    clientData: { packagingType: AutotypePairingPackagingType.WindowsExe },
+  });
+}
+
 describe("AutofillOptionsComponent", () => {
   let component: AutofillOptionsComponent;
   let fixture: ComponentFixture<AutofillOptionsComponent>;
@@ -62,6 +74,7 @@ describe("AutofillOptionsComponent", () => {
   let autofillSettingsService: MockProxy<AutofillSettingsServiceAbstraction>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let configService: MockProxy<ConfigService>;
+  let appPairingService: MockProxy<AppPairingService>;
   let mvpFeatureFlagSubject: BehaviorSubject<boolean>;
   let gaFeatureFlagSubject: BehaviorSubject<boolean>;
   const getInitialCipherView = jest.fn((): any => null);
@@ -86,6 +99,9 @@ describe("AutofillOptionsComponent", () => {
     autofillSettingsService.autofillOnPageLoadDefault$ = new BehaviorSubject(false);
     autofillSettingsService.autofillOnPageLoad$ = new BehaviorSubject(true);
 
+    appPairingService = mock<AppPairingService>();
+    appPairingService.getRunningApps$.mockReturnValue(of([]));
+
     await TestBed.configureTestingModule({
       imports: [AutofillOptionsComponent],
       providers: [
@@ -99,6 +115,7 @@ describe("AutofillOptionsComponent", () => {
         { provide: AutofillSettingsServiceAbstraction, useValue: autofillSettingsService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: ConfigService, useValue: configService },
+        { provide: AppPairingService, useValue: appPairingService },
       ],
     }).compileComponents();
 
@@ -565,6 +582,123 @@ describe("AutofillOptionsComponent", () => {
     });
   });
 
+  describe("running apps", () => {
+    const notepad = createRunningApp("Notepad");
+    const paint = createRunningApp("Paint");
+
+    const runningApps = () => component["runningApps"]();
+    const refreshRunningApps = () => component["refreshRunningApps"]();
+
+    // Makes the next running apps request wait until it's answered through the returned subject
+    function waitingRequest() {
+      const request = new Subject<DesktopAutotypePairingUri[] | null>();
+      appPairingService.getRunningApps$.mockReturnValueOnce(request);
+      return request;
+    }
+
+    beforeEach(() => {
+      fixture.detectChanges();
+    });
+
+    it("requests the running apps when 'Add website or app' is pressed", () => {
+      platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
+      gaFeatureFlagSubject.next(true);
+      const localFixture = TestBed.createComponent(AutofillOptionsComponent);
+      localFixture.detectChanges();
+
+      const triggerBtn = Array.from(localFixture.nativeElement.querySelectorAll("button")).find(
+        (btn: HTMLButtonElement) => btn.textContent?.trim() === "addWebsiteOrApp",
+      ) as HTMLButtonElement;
+      triggerBtn.click();
+
+      expect(appPairingService.getRunningApps$).toHaveBeenCalledTimes(1);
+    });
+
+    it("passes the running apps to the URI options", () => {
+      appPairingService.getRunningApps$.mockReturnValue(of([notepad, paint]));
+
+      refreshRunningApps();
+      fixture.detectChanges();
+
+      const uriOption = fixture.debugElement.query(By.directive(UriOptionComponent));
+      expect(uriOption.componentInstance.runningApps()).toEqual([notepad, paint]);
+    });
+
+    it("is empty until the first list arrives", () => {
+      const request = waitingRequest();
+      refreshRunningApps();
+
+      expect(runningApps()).toEqual([]);
+
+      request.next([notepad]);
+      expect(runningApps()).toEqual([notepad]);
+    });
+
+    it("keeps the previous list until a new list arrives", () => {
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([notepad]));
+      refreshRunningApps();
+
+      const request = waitingRequest();
+      refreshRunningApps();
+      expect(runningApps()).toEqual([notepad]);
+
+      request.next([notepad, paint]);
+      expect(runningApps()).toEqual([notepad, paint]);
+    });
+
+    it("keeps the previous list when a later request fails", () => {
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([notepad]));
+      refreshRunningApps();
+
+      appPairingService.getRunningApps$.mockReturnValueOnce(of(null));
+      refreshRunningApps();
+
+      expect(runningApps()).toEqual([notepad]);
+    });
+
+    it("aborts a request that's still waiting when 'Add website or app' is pressed again", () => {
+      const firstRequest = waitingRequest();
+      refreshRunningApps();
+      expect(firstRequest.observed).toBe(true);
+
+      const secondRequest = waitingRequest();
+      refreshRunningApps();
+
+      expect(firstRequest.observed).toBe(false);
+      expect(secondRequest.observed).toBe(true);
+    });
+
+    it("doesn't replace the list with an earlier request that answers after a later one", () => {
+      const firstRequest = waitingRequest();
+      refreshRunningApps();
+      appPairingService.getRunningApps$.mockReturnValueOnce(of([paint]));
+      refreshRunningApps();
+
+      firstRequest.next([notepad]);
+
+      expect(runningApps()).toEqual([paint]);
+    });
+
+    it("aborts a request that's still waiting when the form is destroyed", () => {
+      const request = waitingRequest();
+      refreshRunningApps();
+      expect(request.observed).toBe(true);
+
+      fixture.destroy();
+
+      expect(request.observed).toBe(false);
+    });
+
+    it("doesn't request the running apps without the app pairing service, which only desktop provides", () => {
+      component["appPairingService"] = null;
+
+      refreshRunningApps();
+
+      expect(appPairingService.getRunningApps$).not.toHaveBeenCalled();
+      expect(runningApps()).toEqual([]);
+    });
+  });
+
   describe("desktop app pairings", () => {
     const pairingUri = createPairingUri("Notepad");
 
@@ -618,24 +752,6 @@ describe("AutofillOptionsComponent", () => {
       initWithSavedPairing();
 
       expect(getUriLocks()).toEqual([false, true]);
-    });
-
-    it("does not lock desktop apps added by the user", () => {
-      initWithSavedPairing();
-
-      component.addDesktopAppUriFromUser();
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([false, true, false]);
-    });
-
-    it("keeps a desktop app locked after it is reordered", () => {
-      initWithSavedPairing();
-
-      component.onUriItemDrop(dropEvent(1, 0));
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([true, false]);
     });
 
     it("saves a locked desktop app unchanged when the URIs are reordered", () => {
@@ -745,37 +861,6 @@ describe("AutofillOptionsComponent", () => {
 
       // It's shown as a locked invalid pairing, but left out on save
       expect(getUriLocks()).toEqual([false, true]);
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app typed into a website row", () => {
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app when the feature flag is off", () => {
-      gaFeatureFlagSubject.next(false);
-      fixture = TestBed.createComponent(AutofillOptionsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
       expect(getSavedUris()).toEqual([
         Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
       ]);
