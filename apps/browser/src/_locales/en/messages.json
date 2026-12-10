@@ -9634,11 +9634,30 @@
     "message": "Trial ended",
     "description": "Shown on a chip after a free trial of Premium has ended."
   },
+  "premiumTrialChipDaysLabel": {
+    "message": "Premium trial, $COUNT$ days left",
+    "description": "Read by screen readers for the chip that shows the days left in a free trial of Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialChipOneDayLabel": {
+    "message": "Premium trial, 1 day left",
+    "description": "Read by screen readers for the chip when one day is left in a free trial of Premium."
+  },
+  "premiumTrialChipEndedLabel": {
+    "message": "Premium trial ended",
+    "description": "Read by screen readers for the chip after a free trial of Premium has ended."
+  },
   "premiumTrialHubTitle": {
     "message": "Bitwarden Premium trial"
   },
   "premiumTrialHubSubtitle": {
     "message": "Day $DAY$ of $TOTAL$ · No payment required",
+    "description": "Shown under the title of the Premium trial hub. DAY is the current day of the trial and TOTAL is its length in days.",
     "placeholders": {
       "day": {
         "content": "$1",
@@ -9650,11 +9669,16 @@
       }
     }
   },
+  "premiumTrialNoPaymentRequired": {
+    "message": "No payment required",
+    "description": "Shown under the title of the Premium trial hub when the day of the trial cannot be worked out."
+  },
   "premiumTrialTopFeatures": {
     "message": "Top Premium features"
   },
   "premiumTrialHealthReports": {
-    "message": "Health reports"
+    "message": "Health reports",
+    "description": "A feature in a list. 'Health' refers to the health of the user's passwords, not medical health."
   },
   "premiumTrialHealthReportsDesc": {
     "message": "Check for weak, reused, or exposed passwords."
@@ -9666,7 +9690,8 @@
     "message": "Share an item with anyone for a limited time."
   },
   "premiumTrialSendFiles": {
-    "message": "Send files"
+    "message": "Send files",
+    "description": "A feature in a list. 'Send' is the verb; the feature is Bitwarden Send, used to send files."
   },
   "premiumTrialSendFilesDesc": {
     "message": "Send an uploaded file securely to another person."
@@ -9696,6 +9721,7 @@
   },
   "premiumTrialKeepPremiumPerMonth": {
     "message": "Keep Premium – $PRICE$ / month",
+    "description": "Button that starts a Premium subscription. PRICE is the monthly price, with its currency symbol.",
     "placeholders": {
       "price": {
         "content": "$1",

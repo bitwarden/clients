@@ -5,8 +5,10 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
@@ -53,8 +55,6 @@ describe("PremiumTrialEndedDialogComponent", () => {
     i18nService.t.mockImplementation((key, ...args) =>
       [key, ...args.filter((a) => a != null && a !== "")].join(":"),
     );
-    const billingApiService = mock<BillingApiServiceAbstraction>();
-    billingApiService.getPremiumPlan.mockResolvedValue({ seat: { price: 19.8 } } as any);
 
     await TestBed.configureTestingModule({
       imports: [PremiumTrialEndedDialogComponent],
@@ -62,7 +62,19 @@ describe("PremiumTrialEndedDialogComponent", () => {
         // The simple dialog fades in.
         provideNoopAnimations(),
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
-        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: {
+            getPersonalSubscriptionPricingTiers$: () =>
+              of([
+                {
+                  id: PersonalSubscriptionPricingTierIds.Premium,
+                  passwordManager: { annualPrice: 19.8 },
+                },
+              ]),
+          },
+        },
+        { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
         { provide: CipherService, useValue: { cipherViews$: () => ciphers$ } },
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: i18nService },

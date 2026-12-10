@@ -30,8 +30,14 @@ describe("PremiumTrialChipComponent", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
 
   const chip = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-chip"]'));
 
@@ -64,6 +70,10 @@ describe("PremiumTrialChipComponent", () => {
     dialogService = mock<DialogService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it("takes no space when the user has no trial to show", async () => {
@@ -101,6 +111,9 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain(`premiumTrialDaysRemaining:${days}`);
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe(
+      `premiumTrialChipDaysLabel:${days}`,
+    );
   });
 
   it("uses the singular label on the last day", async () => {
@@ -109,6 +122,7 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain("premiumTrialOneDayRemaining");
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe("premiumTrialChipOneDayLabel");
   });
 
   it("says the trial ended once it has", async () => {
@@ -117,6 +131,7 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain("premiumTrialEnded");
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe("premiumTrialChipEndedLabel");
   });
 
   it("disappears as soon as the trial no longer applies, such as after a purchase", async () => {
@@ -139,7 +154,6 @@ describe("PremiumTrialChipComponent", () => {
 
     expect(open).toHaveBeenCalledWith(dialogService);
     expect(premiumTrialEndPromptService.openTrialEnded).not.toHaveBeenCalled();
-    open.mockRestore();
   });
 
   it("opens the trial-ended prompt once the trial has ended", async () => {
@@ -148,10 +162,10 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     chip().nativeElement.click();
+    await fixture.whenStable();
 
     expect(premiumTrialEndPromptService.openTrialEnded).toHaveBeenCalledWith("user-1");
     expect(open).not.toHaveBeenCalled();
-    open.mockRestore();
   });
 
   it("takes no space once the ended trial no longer wants attention", async () => {

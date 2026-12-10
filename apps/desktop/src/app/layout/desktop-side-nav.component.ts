@@ -1,13 +1,8 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { of, switchMap } from "rxjs";
 
-import {
-  PremiumTrialChipComponent,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { NavigationModule, SideNavService, SideNavVariant } from "@bitwarden/components";
@@ -30,22 +25,6 @@ import { AccountSwitcherV2Component } from "../../auth/components/account-switch
 export class DesktopSideNavComponent {
   readonly variant = input<SideNavVariant>("primary");
   protected readonly sideNavService = inject(SideNavService);
-
-  private readonly accountService = inject(AccountService);
-  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
-
-  /**
-   * Whether the trial chip has anything to show: during a reverse Premium trial, and for a few
-   * days after it ends until the user chooses the Free plan.
-   */
-  protected readonly hasPremiumTrial = toSignal(
-    this.accountService.activeAccount$.pipe(
-      switchMap((account) =>
-        account ? this.premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
-      ),
-    ),
-    { initialValue: false },
-  );
 
   /**
    * Whether the side-nav footer account switcher should render. It replaces the legacy header

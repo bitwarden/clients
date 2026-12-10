@@ -2,9 +2,12 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
+import { of } from "rxjs";
 
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
@@ -24,15 +27,25 @@ describe("PremiumTrialReminderDialogComponent", () => {
     i18nService.t.mockImplementation((key, ...args) =>
       [key, ...args.filter((a) => a != null && a !== "")].join(":"),
     );
-    const billingApiService = mock<BillingApiServiceAbstraction>();
-    billingApiService.getPremiumPlan.mockResolvedValue({ seat: { price: 19.8 } } as any);
 
     await TestBed.configureTestingModule({
       imports: [PremiumTrialReminderDialogComponent],
       providers: [
         // The simple dialog fades in.
         provideNoopAnimations(),
-        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: {
+            getPersonalSubscriptionPricingTiers$: () =>
+              of([
+                {
+                  id: PersonalSubscriptionPricingTierIds.Premium,
+                  passwordManager: { annualPrice: 19.8 },
+                },
+              ]),
+          },
+        },
+        { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
         { provide: DIALOG_DATA, useValue: { daysRemaining: 5 } },
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: i18nService },
