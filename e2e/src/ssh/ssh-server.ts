@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { runOrThrow } from "../process";
 
-import { SshKey, SshKeyType } from "./keys";
+import { keygenArgs, SshKey, SshKeyType } from "./keys";
 
 export const SSH_HOST = "127.0.0.1";
 
@@ -56,7 +56,7 @@ export class SshServer {
     hostKeyType: SshKeyType = SshKeyType.Ed25519,
   ): Promise<SshServer> {
     const hostKey = join(dir, `ssh_host_${hostKeyType}_key`);
-    await runOrThrow("ssh-keygen", ["-q", "-t", hostKeyType, "-N", "", "-f", hostKey]);
+    await runOrThrow("ssh-keygen", ["-q", ...keygenArgs(hostKeyType), "-N", "", "-f", hostKey]);
 
     const authorizedKeysFile = join(dir, `authorized_keys_${hostKeyType}`);
     writeFileSync(authorizedKeysFile, authorizedKeys.map((key) => key.publicKey).join("\n") + "\n");
