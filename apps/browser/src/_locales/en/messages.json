@@ -9657,6 +9657,7 @@
   },
   "premiumTrialHubSubtitle": {
     "message": "Day $DAY$ of $TOTAL$ · No payment required",
+    "description": "Shown under the title of the Premium trial hub. DAY is the current day of the trial and TOTAL is its length in days.",
     "placeholders": {
       "day": {
         "content": "$1",
@@ -9676,7 +9677,8 @@
     "message": "Top Premium features"
   },
   "premiumTrialHealthReports": {
-    "message": "Health reports"
+    "message": "Health reports",
+    "description": "A feature in a list. 'Health' refers to the health of the user's passwords, not medical health."
   },
   "premiumTrialHealthReportsDesc": {
     "message": "Check for weak, reused, or exposed passwords."
@@ -9688,7 +9690,8 @@
     "message": "Share an item with anyone for a limited time."
   },
   "premiumTrialSendFiles": {
-    "message": "Send files"
+    "message": "Send files",
+    "description": "A feature in a list. 'Send' is the verb; the feature is Bitwarden Send, used to send files."
   },
   "premiumTrialSendFilesDesc": {
     "message": "Send an uploaded file securely to another person."
@@ -9711,6 +9714,7 @@
   },
   "premiumTrialKeepPremiumPerMonth": {
     "message": "Keep Premium – $PRICE$ / month",
+    "description": "Button that starts a Premium subscription. PRICE is the monthly price, with its currency symbol.",
     "placeholders": {
       "price": {
         "content": "$1",
