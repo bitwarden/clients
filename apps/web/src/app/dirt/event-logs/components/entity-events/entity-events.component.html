@@ -1,7 +1,6 @@
-<bit-dialog dialogSize="large" [loading]="loading">
+<bit-dialog [subtitle]="name" dialogSize="large" [loading]="loading">
   <span bitDialogTitle>
     {{ "eventLogs" | i18n }}
-    <small class="tw-text-muted" *ngIf="name">{{ name }}</small>
   </span>
   <div bitDialogContent>
     <form [formGroup]="filterFormGroup" [bitSubmit]="refreshEvents">
