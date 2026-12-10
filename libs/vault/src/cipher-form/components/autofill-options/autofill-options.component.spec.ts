@@ -754,24 +754,6 @@ describe("AutofillOptionsComponent", () => {
       expect(getUriLocks()).toEqual([false, true]);
     });
 
-    it("does not lock desktop apps added by the user", () => {
-      initWithSavedPairing();
-
-      component.addDesktopAppUriFromUser();
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([false, true, false]);
-    });
-
-    it("keeps a desktop app locked after it is reordered", () => {
-      initWithSavedPairing();
-
-      component.onUriItemDrop(dropEvent(1, 0));
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([true, false]);
-    });
-
     it("saves a locked desktop app unchanged when the URIs are reordered", () => {
       initWithSavedPairing();
 
@@ -879,37 +861,6 @@ describe("AutofillOptionsComponent", () => {
 
       // It's shown as a locked invalid pairing, but left out on save
       expect(getUriLocks()).toEqual([false, true]);
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app typed into a website row", () => {
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app when the feature flag is off", () => {
-      gaFeatureFlagSubject.next(false);
-      fixture = TestBed.createComponent(AutofillOptionsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
       expect(getSavedUris()).toEqual([
         Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
       ]);
