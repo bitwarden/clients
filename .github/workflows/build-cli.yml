@@ -42,6 +42,13 @@ on:
         required: false
         type: string
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: build-cli-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     working-directory: apps/cli

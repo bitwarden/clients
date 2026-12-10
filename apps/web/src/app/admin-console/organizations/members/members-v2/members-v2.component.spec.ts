@@ -31,6 +31,10 @@ import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import {
+  MembersTableViewState,
+  OrganizationTableStateService,
+} from "../../manage/organization-table-state.service";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
 import {
@@ -82,6 +86,7 @@ describe("MembersV2Component", () => {
   let memberExportService: MockProxy<MemberExportService>;
   let validationService: MockProxy<ValidationService>;
   let needsConfirmationCountService: MockProxy<NeedsConfirmationCountService>;
+  let tableState: MockProxy<OrganizationTableStateService>;
   const billingMetadata = {} as OrganizationBillingMetadataResponse;
 
   async function setup(
@@ -92,8 +97,13 @@ describe("MembersV2Component", () => {
       accessNames = new Map<string, string>(),
       pamFlag = false,
       resetPasswordPolicyEnabled = false,
+      storedView = {} as MembersTableViewState,
     } = {},
   ) {
+    tableState = mock<OrganizationTableStateService>();
+    tableState.state$.mockReturnValue(of(storedView));
+    tableState.save.mockResolvedValue();
+
     memberService = mock<OrganizationMembersService>();
     memberService.loadMembers.mockResolvedValue({ users: members, accessNames });
 
@@ -165,6 +175,7 @@ describe("MembersV2Component", () => {
         { provide: UserNamePipe, useValue: userNamePipe },
         { provide: ConfigService, useValue: configService },
         { provide: NeedsConfirmationCountService, useValue: needsConfirmationCountService },
+        { provide: OrganizationTableStateService, useValue: tableState },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -818,13 +829,13 @@ describe("MembersV2Component", () => {
     it("seeds the table's search from ?search=", async () => {
       await setup({}, [], { search: "alice" });
 
-      expect(component.initialFilters).toEqual({ search: "alice" });
+      expect(component.initialFilters()).toEqual({ search: "alice" });
     });
 
     it("seeds no search without ?search=", async () => {
       await setup({}, []);
 
-      expect(component.initialFilters).toEqual({});
+      expect(component.initialFilters()).toEqual({});
     });
 
     it("opens the event log for a confirmed member, then drops the plain keys", async () => {
@@ -1339,6 +1350,91 @@ describe("MembersV2Component", () => {
       await component.resetPassword(enrolled, organization);
 
       expect(memberService.loadMembers).not.toHaveBeenCalled();
+    });
+  });
+  describe("remembered view", () => {
+    const storedView: MembersTableViewState = {
+      filters: { search: "alice", status: [OrganizationUserStatusType.Invited] },
+      sortColumn: "status",
+      sortDirection: "desc",
+      pageSize: 50,
+    };
+
+    it("reads this organization's remembered members view", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(tableState.state$).toHaveBeenCalledWith(USER_ID, ORG_ID, "members");
+    });
+
+    it("seeds the table's search and filters from the remembered view", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(component.initialFilters()).toEqual({
+        search: "alice",
+        status: [OrganizationUserStatusType.Invited],
+      });
+    });
+
+    it("restores the remembered sort and page size", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(component.sort()).toEqual({ column: "status", direction: "desc" });
+      expect(component.pageSize()).toBe(50);
+    });
+
+    it("ignores a remembered sort on a column the table doesn't have", async () => {
+      await setup({}, [], {}, { storedView: { sortColumn: "options", sortDirection: "desc" } });
+
+      expect(component.sort()).toEqual({ direction: "asc" });
+    });
+
+    it.each([
+      ["a members.* param", { "members.role": "2" }],
+      ["an Event Logs deep link", { viewEvents: "confirmed" }],
+    ])("doesn't layer the remembered view over a URL with %s", async (_, queryParams) => {
+      await setup({}, [], queryParams, { storedView });
+
+      expect(component.initialFilters()).toEqual({});
+      expect(component.sort()).toEqual({ direction: "asc" });
+      expect(component.pageSize()).toBe(10);
+    });
+
+    it("remembers the table's view when the page is left", async () => {
+      await setup({}, []);
+      component.lastFilterValues.set({ search: "bob", role: [OrganizationUserType.Admin] });
+      component.sort.set({ column: "name", direction: "desc" });
+      component.pageSize.set(25);
+
+      fixture.destroy();
+
+      expect(tableState.save).toHaveBeenCalledWith(USER_ID, ORG_ID, "members", {
+        filters: { search: "bob", role: [OrganizationUserType.Admin] },
+        sortColumn: "name",
+        sortDirection: "desc",
+        pageSize: 25,
+      });
+    });
+
+    it("keeps the remembered search over one from an Event Logs deep link", async () => {
+      await setup({}, [], { search: "carol" }, { storedView });
+      component.lastFilterValues.set({ search: "carol" });
+
+      fixture.destroy();
+
+      expect(tableState.save).toHaveBeenCalledWith(
+        USER_ID,
+        ORG_ID,
+        "members",
+        expect.objectContaining({ filters: { search: "alice" } }),
+      );
+    });
+
+    it("saves nothing if the table never rendered", async () => {
+      await setup({}, []);
+
+      fixture.destroy();
+
+      expect(tableState.save).not.toHaveBeenCalled();
     });
   });
 });
