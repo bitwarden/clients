@@ -132,6 +132,7 @@ export const LongTitle: Story = {
   args: {
     dialogSize: "small",
     title: "Incredibly_Super_Long_Title_That_Should_Be_Truncated",
+    subtitle: "Incredibly_Super_Long_Subtitle_That_Should_Also_Be_Truncated_After_Two_Lines",
   },
 };
 
@@ -140,6 +141,7 @@ export const LongTitleSentence: Story = {
   args: {
     dialogSize: "small",
     title: "Very Long Sentence That Should Be Truncated After Two Lines",
+    subtitle: "A long subtitle sentence that should also be truncated after two lines of text",
   },
 };
 
