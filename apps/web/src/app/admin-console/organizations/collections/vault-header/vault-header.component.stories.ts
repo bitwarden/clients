@@ -22,7 +22,11 @@ import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
-import { CoachmarkService, RoutedVaultFilterModel } from "@bitwarden/vault";
+import {
+  CoachmarkService,
+  NewItemTypesAnnouncementService,
+  RoutedVaultFilterModel,
+} from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 
@@ -182,6 +186,12 @@ const mockCoachmarkService: Partial<CoachmarkService> = {
   completeTour: () => Promise.resolve(),
 };
 
+/** Keeps the new item types coachmark closed without wiring up its nudge and state deps */
+const mockNewItemTypesAnnouncementService: Partial<NewItemTypesAnnouncementService> = {
+  coachmarkCopy$: of(null),
+  dismissCoachmark: () => Promise.resolve(),
+};
+
 export default {
   title: "Admin Console/Organizations/Collections/Vault Header",
   component: VaultHeaderComponent,
@@ -201,6 +211,10 @@ export default {
         { provide: DialogService, useValue: mockDialogService },
         { provide: RestrictedItemTypesService, useValue: mockRestrictedItemTypesService },
         { provide: CoachmarkService, useValue: mockCoachmarkService },
+        {
+          provide: NewItemTypesAnnouncementService,
+          useValue: mockNewItemTypesAnnouncementService,
+        },
       ],
     }),
     applicationConfig({
