@@ -48,8 +48,8 @@ export abstract class BillingAccountProfileStateService {
    * Emits `true` when the user can use premium features: either `hasPremiumPersonally` or
    * `hasPremiumFromAnyOrganization` is `true`, or the user is in an active reverse Premium trial.
    *
-   * Use this to gate features. To decide whether to offer an upgrade, use
-   * {@link hasPremiumFromPaidOrOrganization$} instead, so the offer stays visible during a trial.
+   * Use this to gate features. Upgrade badges and nudges follow it too, so they are hidden during
+   * a trial. To let a trial user start a purchase, use {@link hasPremiumFromPaidOrOrganization$}.
    */
   abstract hasPremiumFromAnySource$(userId: UserId): Observable<boolean>;
 
@@ -57,7 +57,8 @@ export abstract class BillingAccountProfileStateService {
    * Emits `true` when either `hasPremiumPersonally` or `hasPremiumFromAnyOrganization` is `true`.
    * A reverse Premium trial does not count.
    *
-   * Use this to decide whether the user still has something to buy (upgrade badges and prompts).
+   * Use this where a trial user must still be able to buy premium, such as the upgrade prompt.
+   * Upgrade badges and nudges do not read it.
    * To gate features, use {@link hasPremiumFromAnySource$}.
    */
   abstract hasPremiumFromPaidOrOrganization$(userId: UserId): Observable<boolean>;
@@ -73,17 +74,14 @@ export abstract class BillingAccountProfileStateService {
   /**
    * Sets the user's premium status fields upon every full sync, either from their personal
    * subscription to premium, or an organization they're a part of that grants them premium.
-   * Leaves the stored reverse Premium trial end date as it is.
+   *
+   * A full sync also passes `premiumTrialEndDate`, the date the user's reverse Premium trial ends,
+   * or `null` when the server reports no trial. When it is omitted, the stored date is kept.
    */
   abstract setHasPremium(
     hasPremiumPersonally: boolean,
     hasPremiumFromAnyOrganization: boolean,
     userId: UserId,
+    premiumTrialEndDate?: Date | null,
   ): Promise<void>;
-
-  /**
-   * Sets the date the user's reverse Premium trial ends, upon every full sync. Pass `null` when the
-   * server reports no trial. Leaves the stored premium status fields as they are.
-   */
-  abstract setPremiumTrialEndDate(premiumTrialEndDate: Date | null, userId: UserId): Promise<void>;
 }

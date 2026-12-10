@@ -57,8 +57,7 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
   }
 
   hasPremiumFromAnySource$(userId: UserId): Observable<boolean> {
-    // Derived from a single read of the stored profile, so a change to it can never surface as a
-    // momentary wrong value between two separately-updating sources.
+    // Derived from a single read of the stored profile, which a sync writes in one update.
     return this.stateProvider.getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION).state$.pipe(
       map((profile): true | number | null =>
         hasPaidOrOrganizationPremium(profile) ? true : trialEndTime(profile),
@@ -97,37 +96,29 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
     hasPremiumPersonally: boolean,
     hasPremiumFromAnyOrganization: boolean,
     userId: UserId,
+    premiumTrialEndDate?: Date | null,
   ): Promise<void> {
+    // Login and push notifications call this without knowing the trial end date, so it is only
+    // replaced when one is passed.
+    const endDate = (state: BillingAccountProfile | null): string | null =>
+      premiumTrialEndDate === undefined
+        ? (state?.premiumTrialEndDate ?? null)
+        : (premiumTrialEndDate?.toISOString() ?? null);
     await this.stateProvider.getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION).update(
       (state) => {
         return {
-          // Keep the trial end date: login and push notifications call this without knowing it.
           ...state,
           hasPremiumPersonally: hasPremiumPersonally,
           hasPremiumFromAnyOrganization: hasPremiumFromAnyOrganization,
+          premiumTrialEndDate: endDate(state),
         };
       },
       {
         shouldUpdate: (state) =>
           state == null ||
           state.hasPremiumFromAnyOrganization !== hasPremiumFromAnyOrganization ||
-          state.hasPremiumPersonally !== hasPremiumPersonally,
-      },
-    );
-  }
-
-  async setPremiumTrialEndDate(premiumTrialEndDate: Date | null, userId: UserId): Promise<void> {
-    const endDate = premiumTrialEndDate?.toISOString() ?? null;
-    await this.stateProvider.getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION).update(
-      (state) => {
-        return {
-          hasPremiumPersonally: state?.hasPremiumPersonally ?? false,
-          hasPremiumFromAnyOrganization: state?.hasPremiumFromAnyOrganization ?? false,
-          premiumTrialEndDate: endDate,
-        };
-      },
-      {
-        shouldUpdate: (state) => (state?.premiumTrialEndDate ?? null) !== endDate,
+          state.hasPremiumPersonally !== hasPremiumPersonally ||
+          (state.premiumTrialEndDate ?? null) !== endDate(state),
       },
     );
   }

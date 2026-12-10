@@ -176,14 +176,14 @@ describe("BillingAccountProfileStateService", () => {
 
       it("switches to false when the trial ends, without a sync", () => {
         userBillingAccountProfileState.nextState(
-          trialProfile({ premiumTrialEndDate: daysFromNow(2) }),
+          trialProfile({ premiumTrialEndDate: daysFromNow(30) }),
         );
         const emissions: boolean[] = [];
         const subscription = sut
           .hasPremiumFromAnySource$(userId)
           .subscribe((v) => emissions.push(v));
 
-        jest.advanceTimersByTime(2 * MS_PER_DAY - 1);
+        jest.advanceTimersByTime(30 * MS_PER_DAY - 1);
         expect(emissions).toEqual([true]);
 
         jest.advanceTimersByTime(1);
@@ -209,7 +209,7 @@ describe("BillingAccountProfileStateService", () => {
     });
 
     describe("hasPremiumFromPaidOrOrganization$", () => {
-      it("returns false during an active trial, so upgrade offers stay visible", async () => {
+      it("returns false during an active trial, so a trial user can start a purchase", async () => {
         userBillingAccountProfileState.nextState(trialProfile());
 
         expect(await firstValueFrom(sut.hasPremiumFromPaidOrOrganization$(userId))).toBe(false);
@@ -299,49 +299,8 @@ describe("BillingAccountProfileStateService", () => {
       });
     });
 
-    describe("setPremiumTrialEndDate", () => {
-      it("stores the end date and keeps the premium fields", async () => {
-        userBillingAccountProfileState.nextState({
-          hasPremiumPersonally: false,
-          hasPremiumFromAnyOrganization: true,
-        });
-        const endDate = new Date(daysFromNow(30));
-
-        await sut.setPremiumTrialEndDate(endDate, userId);
-
-        expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
-          hasPremiumPersonally: false,
-          hasPremiumFromAnyOrganization: true,
-          premiumTrialEndDate: endDate.toISOString(),
-        });
-      });
-
-      it("clears the end date when the server reports no trial", async () => {
-        userBillingAccountProfileState.nextState(trialProfile());
-
-        await sut.setPremiumTrialEndDate(null, userId);
-
-        expect(await firstValueFrom(sut.premiumTrial$(userId))).toBeNull();
-        expect(await firstValueFrom(sut.hasPremiumFromAnySource$(userId))).toBe(false);
-      });
-
-      it("stores the end date when there is no state yet", async () => {
-        userBillingAccountProfileState.nextState(null);
-        const endDate = new Date(daysFromNow(30));
-
-        await sut.setPremiumTrialEndDate(endDate, userId);
-
-        expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
-          hasPremiumPersonally: false,
-          hasPremiumFromAnyOrganization: false,
-          premiumTrialEndDate: endDate.toISOString(),
-        });
-      });
-    });
-
     describe("setHasPremium", () => {
-      it("keeps the stored trial end date", async () => {
-        // Login and push notifications call setHasPremium without knowing the trial end date.
+      it("keeps the stored trial end date when none is passed", async () => {
         const endDate = daysFromNow(12);
         userBillingAccountProfileState.nextState(trialProfile({ premiumTrialEndDate: endDate }));
 
@@ -352,6 +311,61 @@ describe("BillingAccountProfileStateService", () => {
           hasPremiumFromAnyOrganization: false,
           premiumTrialEndDate: endDate,
         });
+      });
+
+      it("stores the trial end date a sync passes", async () => {
+        userBillingAccountProfileState.nextState({
+          hasPremiumPersonally: false,
+          hasPremiumFromAnyOrganization: true,
+        });
+        const endDate = new Date(daysFromNow(30));
+
+        await sut.setHasPremium(false, true, userId, endDate);
+
+        expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
+          hasPremiumPersonally: false,
+          hasPremiumFromAnyOrganization: true,
+          premiumTrialEndDate: endDate.toISOString(),
+        });
+      });
+
+      it("clears the trial end date when a sync reports no trial", async () => {
+        userBillingAccountProfileState.nextState(trialProfile());
+
+        await sut.setHasPremium(false, false, userId, null);
+
+        expect(await firstValueFrom(sut.premiumTrial$(userId))).toBeNull();
+        expect(await firstValueFrom(sut.hasPremiumFromAnySource$(userId))).toBe(false);
+      });
+
+      it("stores the trial end date when there is no state yet", async () => {
+        userBillingAccountProfileState.nextState(null);
+        const endDate = new Date(daysFromNow(30));
+
+        await sut.setHasPremium(false, false, userId, endDate);
+
+        expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
+          hasPremiumPersonally: false,
+          hasPremiumFromAnyOrganization: false,
+          premiumTrialEndDate: endDate.toISOString(),
+        });
+      });
+
+      it("never reports no premium when a user in a trial leaves their organization", async () => {
+        userBillingAccountProfileState.nextState({
+          hasPremiumPersonally: false,
+          hasPremiumFromAnyOrganization: true,
+          premiumTrialEndDate: null,
+        });
+        const emissions: boolean[] = [];
+        const subscription = sut
+          .hasPremiumFromAnySource$(userId)
+          .subscribe((v) => emissions.push(v));
+
+        await sut.setHasPremium(false, false, userId, new Date(daysFromNow(10)));
+
+        expect(emissions).toEqual([true]);
+        subscription.unsubscribe();
       });
     });
   });

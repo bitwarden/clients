@@ -411,9 +411,9 @@ describe("DefaultSyncService", () => {
       it("stores the trial end date the server reports", async () => {
         await syncWithProfile({ premiumTrialEndDate: "2027-01-31T08:30:00Z" });
 
-        expect(billingAccountProfileStateService.setPremiumTrialEndDate).toHaveBeenCalledWith(
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(
           new Date("2027-01-31T08:30:00Z"),
-          user1,
         );
       });
 
@@ -423,10 +423,8 @@ describe("DefaultSyncService", () => {
       ])("clears the stored trial end date when the server %s", async (_, profile) => {
         await syncWithProfile(profile);
 
-        expect(billingAccountProfileStateService.setPremiumTrialEndDate).toHaveBeenCalledWith(
-          null,
-          user1,
-        );
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
       });
     });
 
