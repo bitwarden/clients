@@ -1,13 +1,18 @@
 import { CurrencyPipe } from "@angular/common";
-import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
-import { catchError, from, map, of, switchMap } from "rxjs";
+import { catchError, map, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   BitwardenIcon,
@@ -23,9 +28,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial-hub-features";
 
-/** The length of a reverse Premium trial, used to show "Day n of 30". */
-export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
-
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium
  * features worth trying first, what else is included, and how to keep premium.
@@ -39,13 +41,14 @@ export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
-  private readonly billingApiService = inject(BillingApiServiceAbstraction);
   private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
+  private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
 
   /** Supplied by the host app, which knows its own routes and which features this user can open. */
   protected readonly topFeatures = toSignal(
@@ -68,26 +71,45 @@ export class PremiumTrialHubComponent {
         account ? this.billingAccountProfileStateService.premiumTrial$(account.id) : of(null),
       ),
     ),
-    { initialValue: null },
+    // `undefined` until the trial has been read, so that "no trial" is not mistaken for it.
+    { initialValue: undefined },
   );
 
-  /** "Day 5 of 30 · No payment required". Empty when there is no trial to describe. */
+  constructor() {
+    // The hub describes an active trial, so it closes once the trial ends or is no longer the
+    // user's, as after a purchase.
+    effect(() => {
+      const trial = this.trial();
+      if (trial !== undefined && trial?.status !== PremiumTrialStatus.Active) {
+        void this.dialogRef.close();
+      }
+    });
+  }
+
+  /** "Day 5 of 30 · No payment required". `null` when there is no trial to describe. */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
-      return "";
+      return null;
     }
-    const day = Math.min(
-      PREMIUM_TRIAL_LENGTH_DAYS,
-      Math.max(1, PREMIUM_TRIAL_LENGTH_DAYS - trial.daysRemaining + 1),
-    );
-    return this.i18nService.t("premiumTrialHubSubtitle", day, PREMIUM_TRIAL_LENGTH_DAYS);
+    const lengthDays = trial.lengthDays;
+    if (lengthDays == null) {
+      return this.i18nService.t("premiumTrialNoPaymentRequired");
+    }
+    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining + 1));
+    return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
   });
 
   /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */
   private readonly monthlyPrice = toSignal(
-    from(this.billingApiService.getPremiumPlan()).pipe(
-      map((plan) => this.currencyPipe.transform(plan.seat.price / 12, "USD", "symbol", "1.2-2")),
+    this.subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
+      map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
+      map((tier) => tier?.passwordManager.annualPrice),
+      map((annualPrice) =>
+        annualPrice == null
+          ? null
+          : this.currencyPipe.transform(annualPrice / 12, "USD", "symbol", "1.2-2"),
+      ),
       // The hub is still useful without the price, so a failed lookup only drops it from the button.
       catchError(() => of(null)),
     ),
@@ -96,9 +118,12 @@ export class PremiumTrialHubComponent {
 
   protected readonly keepPremiumLabel = computed(() => {
     const price = this.monthlyPrice();
-    return price == null
-      ? this.i18nService.t("premiumTrialKeepPremium")
-      : this.i18nService.t("premiumTrialKeepPremiumPerMonth", price);
+    if (price == null) {
+      return this.i18nService.t("premiumTrialKeepPremium");
+    }
+    // A "$1" in a substitution crashes the Safari extension, as in `premium-v2.component.ts`.
+    const safePrice = this.platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
+    return this.i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
   });
 
   static open(dialogService: DialogService) {
