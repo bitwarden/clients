@@ -37,10 +37,12 @@ import {
 
 import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import { BulkStatusSummary } from "../components/bulk/bulk-status.component";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
+import { BulkAddProduct } from "./dialogs/bulk-add-to-product-dialog.component";
 import { MemberConfirmAction } from "./dialogs/member-action-confirm-dialog.component";
 
 export type MemberBulkAction =
@@ -56,11 +58,13 @@ export type MemberBulkAction =
 
 /** The wording of one action's outcome, for the toast and the failure dialog. */
 type ResultCopy = {
-  /** The toast, and the succeeded half of the failure dialog's summary. */
   success: (count: number) => string;
   failureTitle: (failed: number) => string;
-  /** The failed half of the failure dialog's summary. Defaults to {@link failureTitle}. */
-  failureSummary?: (failed: number) => string;
+  /**
+   * The failure dialog's counts. Defaults to {@link failureTitle} for the failed count and
+   * {@link success} for the succeeded count.
+   */
+  failureSummary?: (failed: number, succeeded: number) => BulkStatusSummary;
 };
 
 /** Who an action applies to and how it shows in the bar. */
@@ -235,14 +239,13 @@ export class MembersBulkActionsBarComponent {
           this.resolvePlural("memberNotRevokedTitle", "membersNotRevokedTitle", failed),
       },
     },
-    // Add to Secrets Manager and Add to Privileged Controls are wired in a later ticket of this
-    // stack; until then they show but do nothing.
     {
       kind: "direct",
       action: "addToSecretsManager",
       labelKey: "addToSecretsManager",
       icon: "bwi-cog",
       canPerformAction: (member, org) => member.canAddToSecretsManager(org),
+      run: () => this.addToProduct("secretsManager"),
     },
     {
       kind: "direct",
@@ -251,6 +254,7 @@ export class MembersBulkActionsBarComponent {
       icon: "bwi-key",
       canPerformAction: (member, org) => member.canAddToPrivilegedControls(org),
       isEnabled: () => this.pamFlagEnabled(),
+      run: () => this.addToProduct("privilegedControls"),
     },
     {
       kind: "destructive",
@@ -419,6 +423,31 @@ export class MembersBulkActionsBarComponent {
   }
 
   /**
+   * Lists the members for the admin to approve, then gives them access to the product. Cancelling
+   * sends nothing and keeps the selection.
+   */
+  private async addToProduct(product: BulkAddProduct): Promise<void> {
+    const organization = this.organization();
+    const members = this.limitToMaxChecked(this.selectedInTableOrder());
+    const approved = await this.memberDialogManager.openBulkAddToProductDialog({
+      product,
+      members,
+    });
+    if (!approved) {
+      return;
+    }
+
+    const ids = members.map((member) => member.id);
+    await this.runAction(
+      members,
+      product === "secretsManager"
+        ? this.memberActionsService.bulkEnableSecretsManager(organization, ids)
+        : this.memberActionsService.bulkEnablePam(organization, ids),
+      this.addToProductCopy(this.i18nService.t(product)),
+    );
+  }
+
+  /**
    * Confirms Revoke, Remove or Delete, then sends it. The admin's own account is left out: the
    * dialog counts one fewer member and says why, and nothing is sent for it.
    */
@@ -474,10 +503,9 @@ export class MembersBulkActionsBarComponent {
         members.filter((member) => failedIds.has(member.id)),
         result.failed,
         copy.failureTitle(result.failed.length),
-        {
-          failed: (copy.failureSummary ?? copy.failureTitle)(result.failed.length),
-          succeeded:
-            result.successful.length > 0 ? copy.success(result.successful.length) : undefined,
+        copy.failureSummary?.(result.failed.length, result.successful.length) ?? {
+          failed: copy.failureTitle(result.failed.length),
+          succeeded: copy.success(result.successful.length),
         },
       );
     }
@@ -530,19 +558,47 @@ export class MembersBulkActionsBarComponent {
     success: (count) => this.resolvePlural("inviteSentToast", "invitesSentToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("inviteDidNotSendTitle", "invitesDidNotSendTitle", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("inviteDidNotSendCount", "invitesDidNotSendCount", failed),
+      succeeded: this.resolvePlural("inviteSentCount", "invitesSentCount", succeeded),
+    }),
   };
 
   private readonly confirmCopy: ResultCopy = {
     success: (count) => this.resolvePlural("memberConfirmedToast", "membersConfirmedToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("memberNotConfirmedTitle", "membersNotConfirmedTitle", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("memberNotConfirmedCount", "membersNotConfirmedCount", failed),
+      succeeded: this.resolvePlural("memberConfirmedCount", "membersConfirmedCount", succeeded),
+    }),
   };
+
+  /** Add to Secrets Manager and Add to Privileged Controls, with the product's name filled in. */
+  private addToProductCopy(productName: string): ResultCopy {
+    return {
+      success: (count) =>
+        count === 1
+          ? this.i18nService.t("memberAddedToProductToast", productName)
+          : this.i18nService.t("membersAddedToProductToast", count.toString(), productName),
+      failureTitle: (failed) =>
+        failed === 1
+          ? this.i18nService.t("memberNotAddedToProductTitle", productName)
+          : this.i18nService.t("membersNotAddedToProductTitle", failed.toString(), productName),
+      failureSummary: (failed, succeeded) => ({
+        failed: this.resolvePlural("memberNotAddedCount", "membersNotAddedCount", failed),
+        succeeded: this.resolvePlural("memberAddedCount", "membersAddedCount", succeeded),
+      }),
+    };
+  }
 
   private readonly restoreCopy: ResultCopy = {
     success: (count) => this.resolvePlural("memberRestoredToast", "membersRestoredToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("memberAccessNotRestoredTitle", "membersAccessNotRestoredTitle", failed),
-    failureSummary: (failed) =>
-      this.resolvePlural("memberNotRestoredSummary", "membersNotRestoredCountSummary", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("memberNotRestoredCount", "membersNotRestoredCount", failed),
+      succeeded: this.resolvePlural("memberRestoredCount", "membersRestoredCount", succeeded),
+    }),
   };
 }

@@ -14,6 +14,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import { BulkAddToProductDialogComponent } from "../../bulk-actions/dialogs/bulk-add-to-product-dialog.component";
 import { MemberActionConfirmDialogComponent } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
@@ -290,6 +291,30 @@ describe("MemberDialogManagerService", () => {
       dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
 
       await expect(service.openBulkConfirmFingerprintDialog(rows())).resolves.toBe(false);
+    });
+  });
+
+  describe("openBulkAddToProductDialog", () => {
+    it("opens the dialog with the product and members and resolves true on Add members", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const approved = await service.openBulkAddToProductDialog({
+        product: "secretsManager",
+        members: [mockUser],
+      });
+
+      expect(dialogService.open).toHaveBeenCalledWith(BulkAddToProductDialogComponent, {
+        data: { product: "secretsManager", members: [mockUser] },
+      });
+      expect(approved).toBe(true);
+    });
+
+    it.each([false, undefined])("resolves false when closed with %s", async (closedWith) => {
+      dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
+
+      await expect(
+        service.openBulkAddToProductDialog({ product: "privilegedControls", members: [mockUser] }),
+      ).resolves.toBe(false);
     });
   });
 
