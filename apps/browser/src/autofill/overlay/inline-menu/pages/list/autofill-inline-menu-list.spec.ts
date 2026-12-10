@@ -485,6 +485,29 @@ describe("AutofillInlineMenuList", () => {
         ).toBeNull();
       });
 
+      it("renders the Lit loader when a cipher fetched on fill is filled", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1, { fetchedOnFill: true })];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleFillCipher } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        handleFillCipher(ciphers[0], new Event("click"));
+
+        expect(ActionButton).toHaveBeenCalledWith(
+          expect.objectContaining({
+            isLoading: true,
+            dataTestId: "inline-menu-cipher-loading-button",
+          }),
+        );
+      });
+
       it("views a cipher from the Lit cipher list", async () => {
         const ciphers = [createAutofillOverlayCipherDataMock(1)];
         postWindowMessage(
@@ -1275,6 +1298,56 @@ describe("AutofillInlineMenuList", () => {
             fillCipherButton.dispatchEvent(new Event("click"));
 
             expect(autofillInlineMenuList["inlineMenuListContainer"]).toMatchSnapshot();
+          });
+
+          it("displays a `Loading` indicator when a cipher fetched on fill is filled", async () => {
+            postWindowMessage(
+              createInitAutofillInlineMenuListMessageMock({
+                ciphers: [createAutofillOverlayCipherDataMock(1, { fetchedOnFill: true })],
+                portKey,
+              }),
+            );
+            await flushPromises();
+
+            autofillInlineMenuList["inlineMenuListContainer"]
+              .querySelector(".fill-cipher-button")
+              .dispatchEvent(new Event("click"));
+
+            const container = autofillInlineMenuList["inlineMenuListContainer"];
+            expect(container.querySelector(".cipher-loading-indicator")).not.toBeNull();
+            expect(container.querySelector(".fill-cipher-button")).toBeNull();
+            expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+              expect.objectContaining({
+                command: "fillAutofillInlineMenuCipher",
+                inlineMenuCipherId: "1",
+                usePasskey: false,
+              }),
+              expectedOrigin,
+            );
+          });
+
+          it("replaces the `Loading` indicator with the ciphers the background sends", async () => {
+            postWindowMessage(
+              createInitAutofillInlineMenuListMessageMock({
+                ciphers: [createAutofillOverlayCipherDataMock(1, { fetchedOnFill: true })],
+                portKey,
+              }),
+            );
+            await flushPromises();
+            autofillInlineMenuList["inlineMenuListContainer"]
+              .querySelector(".fill-cipher-button")
+              .dispatchEvent(new Event("click"));
+
+            postWindowMessage({
+              command: "updateAutofillInlineMenuListCiphers",
+              ciphers: [createAutofillOverlayCipherDataMock(1, { fetchedOnFill: true })],
+              token: "test-token",
+            });
+            await flushPromises();
+
+            const container = autofillInlineMenuList["inlineMenuListContainer"];
+            expect(container.querySelector(".cipher-loading-indicator")).toBeNull();
+            expect(container.querySelector(".fill-cipher-button")).not.toBeNull();
           });
         });
 

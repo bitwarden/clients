@@ -491,21 +491,16 @@ describe("VaultPopupListTableService", () => {
         return latestRows().find((r) => r._section === "allItems")!.actions;
       };
 
-      it("never autofills, even in the autofill section where a normal row would", async () => {
+      it("views on click, even in the autofill section, and leaves autofill to the menu", async () => {
         currentTabIsOnBlocklist$.next(false);
 
         expect(autofillRow()).toMatchObject({ primaryAutofill: true });
         expect(gatedAutofillRow()).toMatchObject({
           primaryAutofill: false,
           showFillOnHover: false,
-          showAutofillInMenu: false,
+          showAutofillInMenu: true,
           titleKey: expect.stringMatching(/^viewItemTitle/),
         });
-      });
-
-      it("offers no copy actions", async () => {
-        expect(sectionRow("allItems")).toMatchObject({ showCopyActions: true });
-        expect(gatedAllItemsRow()).toMatchObject({ showCopyActions: false });
       });
 
       it("never offers launch", async () => {

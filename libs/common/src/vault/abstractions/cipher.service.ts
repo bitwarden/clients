@@ -135,6 +135,16 @@ export abstract class CipherService {
     /** When true, will override the match strategy for the cipher if it is Never. */
     overrideNeverMatchStrategy?: true,
   ): Promise<C[]>;
+  /**
+   * Like {@link filterCiphersForUrl}, but keeps only restricted ciphers, matched on the URIs their
+   * restricted copy keeps. Only for surfaces that offer a restricted cipher the user may reveal.
+   */
+  abstract filterRestrictedCiphersForUrl<C extends CipherViewLike = CipherView>(
+    ciphers: C[],
+    url: string,
+    includeOtherTypes?: CipherType[],
+    defaultMatch?: UriMatchStrategySetting,
+  ): Promise<C[]>;
   abstract getAllFromApiForOrganization(
     organizationId: string,
     includeMemberItems?: boolean,

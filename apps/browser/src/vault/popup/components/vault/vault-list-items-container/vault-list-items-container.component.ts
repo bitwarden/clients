@@ -25,11 +25,13 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { RestrictedCipherPolicy } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 import {
   ButtonModule,
   CompactModeService,
@@ -87,6 +89,7 @@ import { ItemMoreOptionsComponent } from "../item-more-options/item-more-options
 export class VaultListItemsContainerComponent {
   private compactModeService = inject(CompactModeService);
   private vaultPopupSectionService = inject(VaultPopupSectionService);
+  private revealedCipherService = inject(RevealedCipherService);
   protected CipherViewLikeUtils = CipherViewLikeUtils;
 
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
@@ -330,16 +333,21 @@ export class VaultListItemsContainerComponent {
   }
 
   async doAutofill(cipher: PopupCipherViewLike) {
-    if (!CipherViewLikeUtils.isCipherListView(cipher)) {
+    if (
+      !CipherViewLikeUtils.isCipherListView(cipher) &&
+      !RestrictedCipherPolicy.isRestricted(cipher)
+    ) {
       await this.vaultPopupAutofillService.doAutofill(cipher);
       return;
     }
 
-    // When only the `CipherListView` is available, fetch the full cipher details
+    // When only the `CipherListView` is available, fetch the full cipher details. A restricted
+    // cipher has none stored; it fills only once revealed, which a live lease allows.
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const cipherView = await firstValueFrom(
-      this.cipherService.cipherView$(activeUserId, uuidAsString(cipher.id!) as CipherId),
-    );
+    const cipherId = uuidAsString(cipher.id!) as CipherId;
+    const cipherView = RestrictedCipherPolicy.isRestricted(cipher)
+      ? await this.revealedCipherService.getOrReveal(activeUserId, cipherId)
+      : await firstValueFrom(this.cipherService.cipherView$(activeUserId, cipherId));
 
     if (!cipherView) {
       return;

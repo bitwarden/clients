@@ -14,8 +14,11 @@ export type LeasedCipherEntry = {
   leaseId: string;
   /** ISO timestamp the lease ends. */
   notAfter: string;
-  /** Encrypted full copy. */
-  cipher: CipherData;
+  /**
+   * Encrypted full copy. Absent until the user first uses the item on this device, since each
+   * fetch is audited as a use.
+   */
+  cipher?: CipherData;
 };
 
 export type LeasedCipherState = {
@@ -35,8 +38,12 @@ export const LEASED_CIPHERS = new UserKeyDefinition<LeasedCipherState>(
       }
       const leases: Record<string, LeasedCipherEntry> = {};
       for (const [cipherId, entry] of Object.entries(obj.leases)) {
-        if (entry?.cipher != null) {
-          leases[cipherId] = { ...entry, cipher: CipherData.fromJSON(entry.cipher) };
+        if (entry != null) {
+          leases[cipherId] = {
+            leaseId: entry.leaseId,
+            notAfter: entry.notAfter,
+            cipher: entry.cipher == null ? undefined : CipherData.fromJSON(entry.cipher),
+          };
         }
       }
       return { refreshedAt: obj.refreshedAt, leases };
@@ -57,8 +64,8 @@ export function liveLeasedCiphers(leases: LeasedCiphers | undefined, nowMs: numb
 }
 
 /**
- * The user's live copies. Re-emits as each lease lapses, since natural expiry sends no push, but
- * not for a rewrite that changes no copy.
+ * The user's live leases, with their copies where fetched. Re-emits as each lease lapses, since
+ * natural expiry sends no push, but not for a rewrite that changes no entry.
  */
 export function liveLeases$(
   stateProvider: StateProvider,
@@ -92,7 +99,7 @@ function sameEntries(a: LeasedCiphers, b: LeasedCiphers): boolean {
         b[id] != null &&
         a[id].leaseId === b[id].leaseId &&
         a[id].notAfter === b[id].notAfter &&
-        a[id].cipher.revisionDate === b[id].cipher.revisionDate,
+        a[id].cipher?.revisionDate === b[id].cipher?.revisionDate,
     )
   );
 }

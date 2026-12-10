@@ -38,6 +38,7 @@ import { SafeInjectionToken, SafeProvider, safeProvider } from "@bitwarden/ui-co
 import {
   CIPHER_VIEW_BANNER,
   ITEM_DETAILS_BADGE,
+  REVEALABLE_CIPHERS,
   VAULT_ITEM_FILTER,
   VAULT_ROW_ACTIONS,
 } from "@bitwarden/vault";
@@ -55,14 +56,23 @@ import { VaultRowAccessIconComponent } from "./vault-row-access/vault-row-access
 export function providePam(): SafeProvider[] {
   return [
     safeProvider({
-      provide: RevealedCipherService,
+      provide: PopupRevealedCipherService,
       useClass: PopupRevealedCipherService,
       deps: [StateProvider, AuthService, CipherService, MessageSender, LogService, NgZone],
     }),
     safeProvider({
+      provide: RevealedCipherService,
+      useExisting: PopupRevealedCipherService,
+    }),
+    // Leased items the user has not used yet offer copy, fill and edit; each fetches when it runs.
+    safeProvider({
+      provide: REVEALABLE_CIPHERS,
+      useExisting: PopupRevealedCipherService,
+    }),
+    safeProvider({
       provide: FillCipherPolicy,
       useClass: PamFillCipherPolicy,
-      deps: [CipherService, RevealedCipherService],
+      deps: [CipherService, PopupRevealedCipherService],
     }),
     safeProvider({
       // The popup receives no pushes, so it asks the background to re-read on open.

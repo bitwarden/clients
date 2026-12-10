@@ -66,9 +66,7 @@ export interface VaultRowActions {
   showFillOnHover: boolean;
   /** Show the launch-in-new-tab button (still gated on the cipher being launchable). */
   showLaunch: boolean;
-  /** Show the quick copy actions. */
-  showCopyActions: boolean;
-  /** Offer "Autofill" in the more-options menu. */
+  /** Offer "Autofill" in the more-options menu, where the menu still checks the cipher can fill. */
   showAutofillInMenu: boolean;
   /** Offer "View" in the more-options menu. */
   showViewInMenu: boolean;
@@ -294,7 +292,7 @@ export class VaultPopupListTableService {
   ): VaultRowActions {
     const isAutofill = section === "autofill";
     // The list swaps a revealed view in for its restricted row, so a restricted row has nothing
-    // revealed: the server withholds its credentials.
+    // revealed yet. A click views it; the copy actions and the menu reveal it when the user may.
     const gated = RestrictedCipherPolicy.isRestricted(cipher as CipherViewLike);
 
     // Whether clicking the row autofills: the autofill section fills unless the URI is blocked.
@@ -307,8 +305,7 @@ export class VaultPopupListTableService {
       primaryAutofill,
       showFillOnHover: primaryAutofill,
       showLaunch: !isAutofill && !gated,
-      showCopyActions: !gated,
-      showAutofillInMenu: !gated && !primaryAutofill,
+      showAutofillInMenu: !primaryAutofill,
       showViewInMenu: primaryAutofill,
       // Name the login's username field in the label when it has one.
       titleKey: login?.username != null ? `${titleBase}WithField` : titleBase,

@@ -6,6 +6,9 @@ import { BrowserRevealedCipherService } from "../pam/browser-revealed-cipher.ser
 import { PamFillCipherPolicy } from "../pam/pam-fill-cipher-policy";
 
 export default class MainBackground {
+  /** Built by the OSS background below; the fill policy also needs its leased ids. */
+  private revealedCipherService?: BrowserRevealedCipherService;
+
   private ossMain = new OssMainBackground({
     revealedCipherService: ({
       stateProvider,
@@ -14,15 +17,15 @@ export default class MainBackground {
       messageSender,
       logService,
     }) =>
-      new BrowserRevealedCipherService(
+      (this.revealedCipherService = new BrowserRevealedCipherService(
         stateProvider,
         authService,
         cipherService,
         messageSender,
         logService,
-      ),
-    fillCipherPolicy: ({ cipherService, revealedCipherService }) =>
-      new PamFillCipherPolicy(cipherService, revealedCipherService),
+      )),
+    fillCipherPolicy: ({ cipherService }) =>
+      new PamFillCipherPolicy(cipherService, this.revealedCipherService!),
   });
 
   private pamLeaseRefreshService = new PamLeaseRefreshService(

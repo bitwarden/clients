@@ -2,6 +2,7 @@ import { firstValueFrom } from "rxjs";
 
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 
 import { LEASED_CIPHERS, liveLeases$ } from "./leased-cipher.state";
 import { at, leaseEntry, NOW, seedLeases } from "./leased-cipher.state.spec-util";
@@ -16,6 +17,23 @@ describe("LEASED_CIPHERS", () => {
 
   it("clears on lock and logout", () => {
     expect(LEASED_CIPHERS.clearOn).toEqual(["lock", "logout"]);
+  });
+
+  it("keeps a lease whose cipher has not been fetched yet", () => {
+    const state = LEASED_CIPHERS.deserializer({
+      refreshedAt: NOW,
+      leases: {
+        unused: { leaseId: "lease-unused", notAfter: at(60_000) },
+        used: { leaseId: "lease-used", notAfter: at(60_000), cipher: { id: "used" } },
+      },
+    } as any);
+
+    expect(state?.leases.unused).toEqual({
+      leaseId: "lease-unused",
+      notAfter: at(60_000),
+      cipher: undefined,
+    });
+    expect(state?.leases.used.cipher).toBeInstanceOf(CipherData);
   });
 });
 

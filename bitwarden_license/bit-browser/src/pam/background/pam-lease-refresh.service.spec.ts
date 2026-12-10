@@ -1,7 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, map, of, Subject, Subscription } from "rxjs";
 
-import { AccessLeaseSdkService } from "@bitwarden/bit-pam";
+import { AccessLeaseSdkService, type AccessLeaseId } from "@bitwarden/bit-pam";
 import { BrowserTaskSchedulerService } from "@bitwarden/browser/platform/services/abstractions/browser-task-scheduler.service";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -26,7 +26,14 @@ import type { AccessLeaseView } from "@bitwarden/sdk-internal";
 
 import { PAM_REFRESH_LEASES } from "../lease-messages";
 import { LEASED_CIPHERS } from "../leased-cipher.state";
-import { at, IN_AN_HOUR, leaseEntry, NOW, seedLeases } from "../leased-cipher.state.spec-util";
+import {
+  at,
+  IN_AN_HOUR,
+  leaseEntry,
+  NOW,
+  seedLeases,
+  unusedLeaseEntry,
+} from "../leased-cipher.state.spec-util";
 
 import { PamLeaseRefreshService } from "./pam-lease-refresh.service";
 
@@ -118,7 +125,7 @@ describe("PamLeaseRefreshService", () => {
   });
 
   describe("refresh", () => {
-    it("stores a full copy for each live active lease of the user", async () => {
+    it("stores each live active lease of the user without fetching its cipher", async () => {
       accessLeaseSdkService.listMyLeases.mockResolvedValue([
         lease("live"),
         lease("lapsed", { notAfter: at(-1) }),
@@ -131,21 +138,63 @@ describe("PamLeaseRefreshService", () => {
       expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledWith(userId);
       expect(await storedIds()).toEqual(["live"]);
       expect(state?.leases.live).toMatchObject({ leaseId: "lease-live", notAfter: IN_AN_HOUR });
-      expect(state?.leases.live.cipher).toBeInstanceOf(CipherData);
+      expect(state?.leases.live.cipher).toBeUndefined();
       expect(state?.refreshedAt).toBe(NOW);
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
     });
 
-    it("skips a cipher whose details are still partial", async () => {
+    it("fetches a full copy only of the ciphers asked for", async () => {
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("used"), lease("unused")]);
+
+      await service.refresh(userId, ["used", "unleased"]);
+
+      const state = await stored();
+      expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+      expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("used");
+      expect(state?.leases.used.cipher).toBeInstanceOf(CipherData);
+      expect(state?.leases.unused.cipher).toBeUndefined();
+      expect(await storedIds()).toEqual(["used", "unused"]);
+    });
+
+    it("keeps the lease without a copy when the cipher is still partial", async () => {
       accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("gated")]);
       apiService.getFullCipherDetails.mockResolvedValue({
         id: "gated",
         partialData: "{}",
       } as CipherResponse);
 
+      await service.refresh(userId, ["gated"]);
+
+      expect(await storedIds()).toEqual(["gated"]);
+      expect((await stored())?.leases.gated.cipher).toBeUndefined();
+    });
+
+    it("keeps a held copy through an extension of its lease", async () => {
+      await seedLeases(stateProvider, userId, [leaseEntry("kept")]);
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([
+        lease("kept", { notAfter: at(2 * 60 * 60 * 1000) }),
+      ]);
+
       await service.refresh(userId);
 
-      expect((await stored())?.leases).toEqual({});
+      const entry = (await stored())?.leases.kept;
+      expect(entry?.notAfter).toBe(at(2 * 60 * 60 * 1000));
+      expect(entry?.cipher).toBeInstanceOf(CipherData);
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+    });
+
+    it("drops a held copy when a new lease replaces its lease", async () => {
+      await seedLeases(stateProvider, userId, [leaseEntry("kept")]);
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([
+        lease("kept", { id: "lease-new" as unknown as AccessLeaseId }),
+      ]);
+
+      await service.refresh(userId);
+
+      const entry = (await stored())?.leases.kept;
+      expect(entry?.leaseId).toBe("lease-new");
+      expect(entry?.cipher).toBeUndefined();
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
     });
 
     it("reuses a held copy and drops copies whose lease ended", async () => {
@@ -228,7 +277,7 @@ describe("PamLeaseRefreshService", () => {
 
       expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
       expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("kept");
-      expect((await stored())?.leases.kept.cipher.revisionDate).toBe(at(0));
+      expect((await stored())?.leases.kept.cipher?.revisionDate).toBe(at(0));
     });
 
     it("re-fetches a held copy when the popup asks for its cipher", async () => {
@@ -254,6 +303,19 @@ describe("PamLeaseRefreshService", () => {
       await awaitAsync();
 
       expect(await storedIds()).toEqual(["new"]);
+    });
+
+    it("does not fetch a leased cipher the user has not used when it is edited", async () => {
+      await seedLeases(stateProvider, userId, [unusedLeaseEntry("unused")]);
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("unused")]);
+      subscription = service.start();
+      await awaitAsync();
+
+      push(NotificationType.SyncCipherUpdate, { id: "unused" });
+      await awaitAsync();
+
+      expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
     });
 
     it("ignores an edit push for a cipher it holds no copy of", async () => {

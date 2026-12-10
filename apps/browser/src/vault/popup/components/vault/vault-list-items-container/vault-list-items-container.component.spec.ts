@@ -2,13 +2,15 @@ import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
-import { mock } from "jest-mock-extended";
+import { mock, mockReset } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CompactModeService, DialogService } from "@bitwarden/components";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -49,6 +51,8 @@ describe("VaultListItemsContainerComponent", () => {
     enabled$: of(false),
   };
 
+  const revealedCipherService = mock<RevealedCipherService>();
+
   const vaultPopupSectionService = {
     getOpenDisplayStateForSection: jest.fn().mockReturnValue(() => true),
     updateSectionOpenStoredState: jest.fn(),
@@ -56,6 +60,7 @@ describe("VaultListItemsContainerComponent", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockReset(revealedCipherService);
     currentTabIsOnBlocklist$.next(false);
 
     await TestBed.configureTestingModule({
@@ -67,6 +72,7 @@ describe("VaultListItemsContainerComponent", () => {
         { provide: I18nService, useValue: { t: (k: string) => k } },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "UserId" }) } },
         { provide: CipherService, useValue: mock<CipherService>() },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: PasswordRepromptService, useValue: mock<PasswordRepromptService>() },
       ],
@@ -145,6 +151,28 @@ describe("VaultListItemsContainerComponent", () => {
       fixture.detectChanges();
 
       expect(component.canAutofill()).toBe(true);
+    });
+
+    describe("doAutofill for a restricted cipher", () => {
+      const restricted = { ...mockCipher, id: "leased", partial: true } as PopupCipherViewLike;
+
+      it("reveals it first, then fills the revealed view", async () => {
+        const revealed = Object.assign(new CipherView(), { id: "leased" });
+        revealedCipherService.getOrReveal.mockResolvedValue(revealed);
+
+        await component.doAutofill(restricted);
+
+        expect(revealedCipherService.getOrReveal).toHaveBeenCalledWith("UserId", "leased");
+        expect(vaultPopupAutofillService.doAutofill).toHaveBeenCalledWith(revealed);
+      });
+
+      it("fills nothing when it cannot be revealed", async () => {
+        revealedCipherService.getOrReveal.mockResolvedValue(null);
+
+        await component.doAutofill(restricted);
+
+        expect(vaultPopupAutofillService.doAutofill).not.toHaveBeenCalled();
+      });
     });
 
     it("should not autofill on select for non-autofill list items", () => {

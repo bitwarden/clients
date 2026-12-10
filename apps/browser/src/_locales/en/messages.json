@@ -159,6 +159,10 @@
   "copyUri": {
     "message": "Copy URI"
   },
+  "showCopyOptions": {
+    "message": "Show copy options",
+    "description": "Label for a button on a vault item the user has temporary access to. Loading the item records an access, so its copy buttons appear only after this is pressed."
+  },
   "copyUsername": {
     "message": "Copy username"
   },

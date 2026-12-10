@@ -6,7 +6,10 @@ import {
   distinctUntilChanged,
   filter,
   firstValueFrom,
+  from,
+  ignoreElements,
   map,
+  merge,
   Observable,
   of,
   switchMap,
@@ -21,9 +24,11 @@ import { StateProvider } from "@bitwarden/common/platform/state";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { RestrictedCipherPolicy } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
+import type { RevealableCiphers } from "@bitwarden/vault";
 
 import { PAM_REFRESH_LEASES } from "./lease-messages";
 import {
@@ -42,13 +47,25 @@ type Entry = { view: CipherView; endsAt: number };
 /**
  * Serves the leased copies that the background's `PamLeaseRefreshService` keeps in session memory
  * state. Each process decrypts them into its own memory. The worker and the popup each run one.
+ *
+ * A leased cipher has no copy until the user first uses it on this device, since the server audits
+ * each fetch as a use. {@link revealable$} names every leased cipher, used or not, and
+ * {@link getOrReveal} fetches one.
  */
-export class BrowserRevealedCipherService implements RevealedCipherService {
+export class BrowserRevealedCipherService implements RevealedCipherService, RevealableCiphers {
   /** Null until the first decryption ends, so a new process does not read an empty map. */
   private readonly entries$ = new BehaviorSubject<ReadonlyMap<
     UserId,
     ReadonlyMap<CipherId, Entry>
   > | null>(null);
+
+  /** The ciphers being revealed in this process, by user. */
+  private readonly inFlight$ = new BehaviorSubject<ReadonlyMap<UserId, ReadonlySet<CipherId>>>(
+    new Map(),
+  );
+
+  /** Each reveal in flight, by user and cipher, so concurrent callers share one fetch. */
+  private readonly pending = new Map<string, Promise<CipherView | null>>();
 
   constructor(
     private readonly stateProvider: StateProvider,
@@ -95,6 +112,22 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
     );
   }
 
+  /** The ciphers under a live lease, whether or not their copy is fetched yet. */
+  revealable$(userId: UserId): Observable<ReadonlySet<CipherId>> {
+    return liveLeases$(this.stateProvider, userId).pipe(
+      map((live) => new Set(Object.keys(live) as CipherId[])),
+      distinctUntilChanged((a, b) => a.size === b.size && [...a].every((id) => b.has(id))),
+    );
+  }
+
+  /** The ciphers this process is revealing now, until their view is ready or the reveal fails. */
+  revealing$(userId: UserId): Observable<ReadonlySet<CipherId>> {
+    return this.inFlight$.pipe(
+      map((all) => all.get(userId) ?? new Set<CipherId>()),
+      distinctUntilChanged((a, b) => a.size === b.size && [...a].every((id) => b.has(id))),
+    );
+  }
+
   isRevealed(userId: UserId, cipherId: CipherId): boolean {
     return this.get(userId, cipherId) != null;
   }
@@ -109,22 +142,83 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
     if (live != null) {
       return live;
     }
-    await this.requestRefresh(userId, cipherId);
-    return this.readView(userId, cipherId);
+    return this.reveal(userId, cipherId);
   }
 
   async refresh(userId: UserId, cipherId: CipherId): Promise<void> {
     await this.requestRefresh(userId, cipherId);
   }
 
+  /**
+   * Opening an item is a use, so this fetches its copy while it is leased, including a lease that
+   * starts while the item is open.
+   */
   displayView$(userId: UserId, storedView: CipherView): Observable<CipherView> {
     if (!RestrictedCipherPolicy.isRestricted(storedView)) {
       return of(storedView);
     }
-    return this.revealed$(userId).pipe(
-      map((revealed) => revealed.get(storedView.id as CipherId) ?? storedView),
+    const cipherId = storedView.id as CipherId;
+    // Read off the state, not the decrypted views, which lag a write and would fetch twice.
+    const reveal$ = liveLeases$(this.stateProvider, userId).pipe(
+      map((live) => live[cipherId] != null && live[cipherId].cipher == null),
+      distinctUntilChanged(),
+      filter((unused) => unused),
+      concatMap(() => from(this.reveal(userId, cipherId))),
+      ignoreElements(),
+    );
+    const view$ = this.revealed$(userId).pipe(
+      map((revealed) => revealed.get(cipherId) ?? storedView),
       distinctUntilChanged(),
     );
+    return merge(reveal$, view$);
+  }
+
+  /**
+   * Asks the background for the cipher's copy and returns its view. Each fetch is audited as a use,
+   * so callers that ask while one is in flight share it.
+   */
+  private reveal(userId: UserId, cipherId: CipherId): Promise<CipherView | null> {
+    const key = `${userId}/${cipherId}`;
+    const pending = this.pending.get(key);
+    if (pending != null) {
+      return pending;
+    }
+    const reveal = this.fetchView(userId, cipherId).finally(() => this.pending.delete(key));
+    this.pending.set(key, reveal);
+    return reveal;
+  }
+
+  /**
+   * Counts as revealing until this process's views hold the cipher too, so a reader never falls
+   * back to the restricted copy in between.
+   */
+  private async fetchView(userId: UserId, cipherId: CipherId): Promise<CipherView | null> {
+    this.track(userId, cipherId, true);
+    try {
+      await this.requestRefresh(userId, cipherId);
+      const view = await this.readView(userId, cipherId);
+      if (view != null) {
+        await firstValueFrom(
+          this.revealed$(userId).pipe(
+            filter((revealed) => revealed.has(cipherId)),
+            timeout({ first: REFRESH_WAIT_MS, with: () => of(null) }),
+          ),
+        );
+      }
+      return view;
+    } finally {
+      this.track(userId, cipherId, false);
+    }
+  }
+
+  private track(userId: UserId, cipherId: CipherId, revealing: boolean): void {
+    const userInFlight = new Set(this.inFlight$.value.get(userId));
+    if (revealing) {
+      userInFlight.add(cipherId);
+    } else {
+      userInFlight.delete(cipherId);
+    }
+    this.inFlight$.next(new Map(this.inFlight$.value).set(userId, userInFlight));
   }
 
   /** Asks the background to re-read the leases, then waits for its write or gives up. */
@@ -144,7 +238,9 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
   private async readView(userId: UserId, cipherId: CipherId): Promise<CipherView | null> {
     const state = await firstValueFrom(this.stateProvider.getUser(userId, LEASED_CIPHERS).state$);
     const entry = liveLeasedCiphers(state?.leases, Date.now())[cipherId];
-    return entry == null ? null : ((await this.decrypt(userId, cipherId, entry))?.view ?? null);
+    return entry?.cipher == null
+      ? null
+      : ((await this.decrypt(userId, cipherId, entry.cipher, entry.notAfter))?.view ?? null);
   }
 
   private async decryptAll(
@@ -152,8 +248,11 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
     live: Record<string, LeasedCipherEntry>,
   ): Promise<ReadonlyMap<CipherId, Entry>> {
     const entries = await Promise.all(
-      Object.entries(live).map(async ([cipherId, entry]) => {
-        const decrypted = await this.decrypt(userId, cipherId as CipherId, entry);
+      Object.entries(live).map(async ([cipherId, { cipher, notAfter }]) => {
+        const decrypted =
+          cipher == null
+            ? null
+            : await this.decrypt(userId, cipherId as CipherId, cipher, notAfter);
         return decrypted == null ? null : ([cipherId as CipherId, decrypted] as const);
       }),
     );
@@ -164,14 +263,15 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
   private async decrypt(
     userId: UserId,
     cipherId: CipherId,
-    entry: LeasedCipherEntry,
+    cipher: CipherData,
+    notAfter: string,
   ): Promise<Entry | null> {
     try {
-      const view = await this.cipherService.decrypt(new Cipher(entry.cipher), userId);
+      const view = await this.cipherService.decrypt(new Cipher(cipher), userId);
       if (view?.id !== cipherId || view.partial !== false) {
         return null;
       }
-      return { view, endsAt: Date.parse(entry.notAfter) };
+      return { view, endsAt: Date.parse(notAfter) };
     } catch (error) {
       this.logService.error(`[PAM] Failed to decrypt a leased cipher: ${error}`);
       return null;

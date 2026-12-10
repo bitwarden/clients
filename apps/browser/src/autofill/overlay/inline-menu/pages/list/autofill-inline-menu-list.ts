@@ -1401,7 +1401,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
         this.triggerFillCipherClickEvent(cipher, usePasskey);
       },
-      `${cipher.id}-fill-cipher-button-click-handler-${usePasskey ? "passkey" : ""}`,
+      `${cipher.id}-fill-cipher-button-click-handler-${usePasskey ? "passkey" : ""}${cipher.fetchedOnFill ? "-fetched" : ""}`,
     );
   };
 
@@ -1414,6 +1414,8 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   private triggerFillCipherClickEvent = (cipher: InlineMenuCipherData, usePasskey: boolean) => {
     if (usePasskey) {
       this.createPasskeyAuthenticatingLoader();
+    } else if (cipher.fetchedOnFill) {
+      this.createCipherLoadingIndicator();
     }
 
     this.postMessageToParent({
@@ -1891,35 +1893,62 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    */
   private createPasskeyAuthenticatingLoader() {
     this.isPasskeyAuthInProgress = true;
+    this.renderLoadingIndicator(
+      "authenticating",
+      "passkey-authenticating-loader",
+      "inline-menu-passkey-authenticating",
+    );
+
+    globalThis.setTimeout(() => {
+      this.isPasskeyAuthInProgress = false;
+      this.postMessageToParent({ command: "checkAutofillInlineMenuButtonFocused" });
+    }, 4000);
+  }
+
+  /**
+   * Creates an indicator for the user that the picked cipher is being fetched before it fills.
+   * The menu closes once it fills; a new list of ciphers replaces the indicator otherwise.
+   */
+  private createCipherLoadingIndicator() {
+    this.renderLoadingIndicator(
+      "loading",
+      "cipher-loading-indicator",
+      "inline-menu-cipher-loading",
+    );
+  }
+
+  /**
+   * Replaces the list with a spinner and a label.
+   *
+   * @param translationKey - The label's translation key
+   * @param className - The class of the element built without Lit
+   * @param dataTestId - The test ID of the container built with Lit
+   */
+  private renderLoadingIndicator(translationKey: string, className: string, dataTestId: string) {
     this.resetInlineMenuContainer();
 
     if (this.useLitComponents) {
       this.renderLit(
         InlineMenuContainer({
           theme: this.theme,
-          dataTestId: "inline-menu-passkey-authenticating",
+          dataTestId,
           children: ActionButton({
-            buttonText: this.getTranslation("authenticating"),
+            buttonText: this.getTranslation(translationKey),
             isLoading: true,
             theme: this.theme,
             handleClick: () => {},
-            dataTestId: "inline-menu-passkey-authenticating-button",
+            dataTestId: `${dataTestId}-button`,
           }),
         }),
       );
-    } else {
-      const passkeyAuthenticatingLoader = globalThis.document.createElement("div");
-      passkeyAuthenticatingLoader.classList.add("passkey-authenticating-loader");
-      passkeyAuthenticatingLoader.textContent = this.getTranslation("authenticating");
-      passkeyAuthenticatingLoader.appendChild(buildSvgDomElement(spinnerIcon));
-
-      this.inlineMenuListContainer.append(passkeyAuthenticatingLoader);
+      return;
     }
 
-    globalThis.setTimeout(() => {
-      this.isPasskeyAuthInProgress = false;
-      this.postMessageToParent({ command: "checkAutofillInlineMenuButtonFocused" });
-    }, 4000);
+    const loader = globalThis.document.createElement("div");
+    loader.classList.add(className);
+    loader.textContent = this.getTranslation(translationKey);
+    loader.appendChild(buildSvgDomElement(spinnerIcon));
+    this.inlineMenuListContainer.append(loader);
   }
 
   /**

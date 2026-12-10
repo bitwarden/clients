@@ -216,9 +216,7 @@
             [label]="'launchWebsiteForName' | i18n: row.cipher.name"
           ></button>
         }
-        @if (row.actions.showCopyActions) {
-          <app-item-copy-actions [cipher]="row.cipher"></app-item-copy-actions>
-        }
+        <app-item-copy-actions [cipher]="row.cipher"></app-item-copy-actions>
         <app-item-more-options
           [cipher]="row.cipher"
           [showAutofill]="row.actions.showAutofillInMenu"

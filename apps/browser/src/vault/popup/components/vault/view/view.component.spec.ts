@@ -27,7 +27,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { ChangeLoginPasswordService } from "@bitwarden/common/vault/abstractions/change-login-password.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherRiskService } from "@bitwarden/common/vault/abstractions/cipher-risk.service";
@@ -48,6 +48,8 @@ import {
   ArchiveCipherUtilitiesService,
   CopyCipherFieldService,
   PasswordRepromptService,
+  REVEALABLE_CIPHERS,
+  RevealableCiphers,
 } from "@bitwarden/vault";
 
 import { BrowserApi } from "../../../../../platform/browser/browser-api";
@@ -131,9 +133,14 @@ describe("ViewComponent", () => {
 
   const cipherArchiveService = mock<CipherArchiveService>();
   const revealedCipherService = mock<RevealedCipherService>();
+  let revealable$: BehaviorSubject<ReadonlySet<CipherId>>;
+  let revealing$: BehaviorSubject<ReadonlySet<CipherId>>;
 
   beforeEach(async () => {
     revealedCipherService.displayView$.mockImplementation((_userId, stored) => of(stored));
+    revealedCipherService.getOrReveal.mockReset();
+    revealable$ = new BehaviorSubject<ReadonlySet<CipherId>>(new Set());
+    revealing$ = new BehaviorSubject<ReadonlySet<CipherId>>(new Set());
     mockCipherService.cipherViews$.mockClear();
     mockCipherService.deleteWithServer.mockClear();
     mockCipherService.softDeleteWithServer.mockClear();
@@ -157,6 +164,13 @@ describe("ViewComponent", () => {
       providers: [
         { provide: Router, useValue: { navigate: mockNavigate } },
         { provide: RevealedCipherService, useValue: revealedCipherService },
+        {
+          provide: REVEALABLE_CIPHERS,
+          useValue: {
+            revealable$: () => revealable$,
+            revealing$: () => revealing$,
+          } satisfies RevealableCiphers,
+        },
         { provide: CipherService, useValue: mockCipherService },
         { provide: LogService, useValue: mock<LogService>() },
         {
@@ -545,6 +559,37 @@ describe("ViewComponent", () => {
       expect(
         edit!.nativeElement.disabled || edit!.nativeElement.getAttribute("aria-disabled"),
       ).toBeTruthy();
+    }));
+
+    it("shows the page spinner while the cipher the route names is revealed", fakeAsync(() => {
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+      expect(component["revealing"]()).toBe(false);
+
+      revealing$.next(new Set([mockCipher.id as CipherId]));
+
+      expect(component["revealing"]()).toBe(true);
+    }));
+
+    it("reveals a cipher the user may reveal now before running the load action", fakeAsync(() => {
+      revealable$.next(new Set([mockCipher.id as CipherId]));
+      revealedCipherService.getOrReveal.mockResolvedValue(revealed);
+
+      params$.next({ action: COPY_PASSWORD_ID, cipherId: mockCipher.id });
+      flush();
+
+      expect(revealedCipherService.getOrReveal).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCipher.id,
+      );
+      expect(copy).toHaveBeenCalledWith("test-password", "password", revealed);
+    }));
+
+    it("does not reveal for a load action when the user may not reveal now", fakeAsync(() => {
+      params$.next({ action: COPY_PASSWORD_ID, cipherId: mockCipher.id });
+      flush();
+
+      expect(revealedCipherService.getOrReveal).not.toHaveBeenCalled();
     }));
 
     it("falls back to the stored view in place when the reveal ends", fakeAsync(() => {
