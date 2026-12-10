@@ -78,7 +78,8 @@ import { MyFoldersComponent } from "../vault/app/my-folders/my-folders.component
 import { SharedFoldersComponent } from "../vault/app/shared-folders/shared-folders.component";
 import { VaultComponent } from "../vault/app/vault-v3/vault.component";
 
-import { SettingsComponent } from "./accounts/settings.component";
+import { SettingsLayoutComponent } from "./accounts/settings/settings-layout.component";
+import { SETTINGS_ROUTES } from "./accounts/settings/settings.routes";
 import { DesktopLayoutComponent } from "./layout/desktop-layout.component";
 import { ImportShellDesktopComponent } from "./tools/import/import-shell-desktop.component";
 import { unsavedSendEditsGuard } from "./tools/send/guards/unsaved-send-edits.guard";
@@ -579,8 +580,9 @@ export const routes: Routes = [
               .getFeatureFlag$(FeatureFlag.VFO1Foundation)
               .pipe(map((flagValue) => flagValue === true)),
         ],
-        component: SettingsComponent,
+        component: SettingsLayoutComponent,
         data: { pageTitle: { key: "settings" } } satisfies RouteDataProperties,
+        children: SETTINGS_ROUTES,
       },
       {
         path: "import",
