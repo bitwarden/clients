@@ -10,6 +10,18 @@ export type BillingAccountProfile = {
    * was not given a trial.
    */
   premiumTrialEndDate?: string | null;
+  /**
+   * ISO 8601 date the user's reverse Premium trial started, which is when the account was created.
+   * Absent or `null` when the user was not given a trial or the date is not known.
+   */
+  premiumTrialStartDate?: string | null;
+};
+
+/** The dates of a user's reverse Premium trial, as a full sync reports them. */
+export type PremiumTrialDates = {
+  endDate: Date;
+  /** When the trial started. The server starts it when the account is created. */
+  startDate: Date | null;
 };
 
 export const PremiumTrialStatus = Object.freeze({
@@ -29,6 +41,11 @@ export type PremiumTrial = {
   status: PremiumTrialStatus;
   /** Days left in the trial, rounded up. `0` once the trial has ended. */
   daysRemaining: number;
+  /**
+   * The length of the trial in days, from its start to its end. `null` when the start date is not
+   * known.
+   */
+  lengthDays: number | null;
 };
 
 export abstract class BillingAccountProfileStateService {
@@ -48,8 +65,8 @@ export abstract class BillingAccountProfileStateService {
    * Emits `true` when the user can use premium features: either `hasPremiumPersonally` or
    * `hasPremiumFromAnyOrganization` is `true`, or the user is in an active reverse Premium trial.
    *
-   * Use this to gate features. To decide whether to offer an upgrade, use
-   * {@link hasPremiumFromPaidOrOrganization$} instead, so the offer stays visible during a trial.
+   * Use this to gate features. Upgrade badges and nudges follow it too, so they are hidden during
+   * a trial. To let a trial user start a purchase, use {@link hasPremiumFromPaidOrOrganization$}.
    */
   abstract hasPremiumFromAnySource$(userId: UserId): Observable<boolean>;
 
@@ -57,7 +74,8 @@ export abstract class BillingAccountProfileStateService {
    * Emits `true` when either `hasPremiumPersonally` or `hasPremiumFromAnyOrganization` is `true`.
    * A reverse Premium trial does not count.
    *
-   * Use this to decide whether the user still has something to buy (upgrade badges and prompts).
+   * Use this where a trial user must still be able to buy premium, such as the upgrade prompt.
+   * Upgrade badges and nudges do not read it.
    * To gate features, use {@link hasPremiumFromAnySource$}.
    */
   abstract hasPremiumFromPaidOrOrganization$(userId: UserId): Observable<boolean>;
@@ -73,17 +91,14 @@ export abstract class BillingAccountProfileStateService {
   /**
    * Sets the user's premium status fields upon every full sync, either from their personal
    * subscription to premium, or an organization they're a part of that grants them premium.
-   * Leaves the stored reverse Premium trial end date as it is.
+   *
+   * A full sync also passes `premiumTrial`, the dates of the user's reverse Premium trial, or
+   * `null` when the server reports no trial. When it is omitted, the stored dates are kept.
    */
   abstract setHasPremium(
     hasPremiumPersonally: boolean,
     hasPremiumFromAnyOrganization: boolean,
     userId: UserId,
+    premiumTrial?: PremiumTrialDates | null,
   ): Promise<void>;
-
-  /**
-   * Sets the date the user's reverse Premium trial ends, upon every full sync. Pass `null` when the
-   * server reports no trial. Leaves the stored premium status fields as they are.
-   */
-  abstract setPremiumTrialEndDate(premiumTrialEndDate: Date | null, userId: UserId): Promise<void>;
 }
