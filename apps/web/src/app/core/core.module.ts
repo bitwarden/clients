@@ -14,6 +14,7 @@ import {
 } from "@bitwarden/admin-console/common";
 import { DefaultLoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/default-login-via-webauthn-component.service";
 import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn-component.service";
+import { PasskeyReviewNavigationService } from "@bitwarden/angular/auth/passkey-review";
 import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
 import { SetInitialPasswordService } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.service.abstraction";
 import { RegistrationFinishService as RegistrationFinishServiceAbstraction } from "@bitwarden/angular/auth/registration";
@@ -189,6 +190,7 @@ import {
   WebDeepLinkRedirectService,
   WebLoginComponentService,
   WebLoginDecryptionOptionsService,
+  WebPasskeyReviewNavigationService,
   WebRegistrationFinishService,
   WebSetInitialPasswordService,
   WebTwoFactorAuthDuoComponentService,
@@ -227,6 +229,11 @@ const safeProviders: SafeProvider[] = [
     provide: DeepLinkRedirectService,
     useClass: WebDeepLinkRedirectService,
     deps: [RouterService],
+  }),
+  safeProvider({
+    provide: PasskeyReviewNavigationService,
+    useClass: WebPasskeyReviewNavigationService,
+    deps: [Router],
   }),
   // Web-only override of the shared noop binding. Only web has routes that
   // populate invite state or drive the accept flows; other clients use the noop.
