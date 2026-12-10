@@ -168,6 +168,12 @@ describe("BillingAccountProfileStateService", () => {
         expect(await firstValueFrom(sut.hasPremiumFromAnySource$(userId))).toBe(false);
       });
 
+      it("returns false when there is no state", async () => {
+        userBillingAccountProfileState.nextState(null);
+
+        expect(await firstValueFrom(sut.hasPremiumFromAnySource$(userId))).toBe(false);
+      });
+
       it("returns false when the stored trial end date is not a date", async () => {
         userBillingAccountProfileState.nextState(trialProfile({ premiumTrialEndDate: "nonsense" }));
 
