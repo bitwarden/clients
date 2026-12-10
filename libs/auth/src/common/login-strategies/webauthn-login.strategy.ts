@@ -6,6 +6,7 @@ import { WebAuthnLoginTokenRequest } from "@bitwarden/common/auth/models/request
 import { IdentityTokenResponse } from "@bitwarden/common/auth/models/response/identity-token.response";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { WebAuthnLoginCredentials } from "../models/domain/login-credentials";
@@ -82,6 +83,7 @@ export class WebAuthnLoginStrategy extends LoginStrategy<WebAuthnLoginStrategyDa
       const userKey = await this.encryptService.decapsulateKeyUnsigned(
         webAuthnPrfOption.encryptedUserKey,
         privateKey,
+        UnsignedSharedKeyNamespace.RotateableKeySet,
       );
 
       if (userKey) {

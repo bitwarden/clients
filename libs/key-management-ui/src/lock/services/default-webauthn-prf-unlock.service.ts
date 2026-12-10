@@ -12,7 +12,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { PrfKey, UserKey } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
-import { WebAuthnPrfUnlockOption } from "@bitwarden/sdk-internal";
+import { UnsignedSharedKeyNamespace, WebAuthnPrfUnlockOption } from "@bitwarden/sdk-internal";
 import { StateProvider } from "@bitwarden/state";
 
 import { WebAuthnPrfUnlockService } from "./webauthn-prf-unlock.service";
@@ -109,6 +109,7 @@ export class DefaultWebAuthnPrfUnlockService implements WebAuthnPrfUnlockService
     const userKey = await this.encryptService.decapsulateKeyUnsigned(
       new EncString(prfOption.encryptedUserKey),
       privateKey,
+      UnsignedSharedKeyNamespace.RotateableKeySet,
     );
 
     if (!userKey) {

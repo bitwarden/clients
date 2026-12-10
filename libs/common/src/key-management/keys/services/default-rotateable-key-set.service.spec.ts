@@ -7,6 +7,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { Utils } from "../../../platform/misc/utils";
 import { RotateableKeySet } from "../models/rotateable-key-set";
@@ -64,6 +65,7 @@ describe("DefaultRotateableKeySetService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         userKey,
         Utils.fromB64ToArray("publicKey"),
+        UnsignedSharedKeyNamespace.RotateableKeySet,
       );
       expect(encryptService.wrapEncapsulationKey).toHaveBeenCalledWith(
         Utils.fromB64ToArray("publicKey"),

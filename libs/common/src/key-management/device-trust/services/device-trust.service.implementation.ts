@@ -11,7 +11,11 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
@@ -173,7 +177,11 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
       deviceKeyEncryptedDevicePrivateKey,
     ] = await Promise.all([
       // Encrypt user key with the DevicePublicKey
-      this.encryptService.encapsulateKeyUnsigned(userKey, devicePublicKey),
+      this.encryptService.encapsulateKeyUnsigned(
+        userKey,
+        devicePublicKey,
+        UnsignedSharedKeyNamespace.RotateableKeySet,
+      ),
 
       // Encrypt devicePublicKey with user key
       this.encryptService.wrapEncapsulationKey(devicePublicKey, userKey),
@@ -291,6 +299,7 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
       const userKey = await this.encryptService.decapsulateKeyUnsigned(
         new EncString(encryptedUserKey.encryptedString),
         devicePrivateKey,
+        UnsignedSharedKeyNamespace.RotateableKeySet,
       );
 
       return userKey as UserKey;
