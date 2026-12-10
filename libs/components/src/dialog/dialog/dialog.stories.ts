@@ -92,7 +92,7 @@ export const Default: Story = {
     props: args,
     template: /*html*/ `
       <bit-dialog [dialogSize]="dialogSize" [title]="title" [subtitle]="subtitle" [loading]="loading" [disableAnimations]="disableAnimations">
-        <ng-container bitDialogTitle>
+        <ng-container bitDialogHeaderEnd>
           <span bitBadge variant="success">Foobar</span>
         </ng-container>
 
