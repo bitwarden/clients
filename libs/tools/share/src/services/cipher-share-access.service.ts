@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
+import { toObservable } from "@angular/core/rxjs-interop";
 import {
   BehaviorSubject,
   combineLatest,
@@ -72,6 +73,7 @@ export class CipherShareAccessService implements CipherShareAccess {
   }
 
   readonly userCanShare = computed(() => this.shareLinkService.userCanShare());
+  private readonly userCanShare$ = toObservable(this.userCanShare);
 
   readonly SHARE_UPGRADE_NUDGE_CONFIG = this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG;
 
@@ -91,17 +93,13 @@ export class CipherShareAccessService implements CipherShareAccess {
     const subscription = combineLatest([
       feed.pipe(switchMap((c) => this.shareLinkService.cipherCanBeShared$(c))),
       this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      this.userCanShare$,
     ])
       .pipe(
-        map(([cipherCanBeShared, featureBasedUpgrades]) => {
-          if (!cipherCanBeShared) {
-            return false;
-          }
-          if (!featureBasedUpgrades && !this.userCanShare()) {
-            return false;
-          }
-          return true;
-        }),
+        map(
+          ([cipherCanBeShared, featureBasedUpgrades, userCanShare]) =>
+            cipherCanBeShared && (featureBasedUpgrades || userCanShare),
+        ),
         distinctUntilChanged(),
       )
       .subscribe((canShare) =>
