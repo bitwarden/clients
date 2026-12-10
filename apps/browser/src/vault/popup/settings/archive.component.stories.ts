@@ -111,8 +111,8 @@ function buildProviders(premiumTrial: PremiumTrial | null) {
           premiumTrialEndedArchiveDesc:
             "To regain access to your archive, upgrade to Premium. If you edit details for an archived item before upgrading, it'll be moved back into your vault.",
           upgradeToPremium: "Upgrade to Premium",
-          viewItemTitle: (name: string) => `View item - ${name}`,
-          moreOptionsTitle: (name: string) => `More options - ${name}`,
+          viewItemTitle: "View item - __$1__",
+          moreOptionsTitle: "More options - __$1__",
           options: "Options",
           attachments: "Attachments",
           edit: "Edit",
