@@ -124,3 +124,30 @@ export const WithFilteredUsers: Story = {
     template: `<member-bulk-status></member-bulk-status>`,
   }),
 };
+
+/**
+ * The bulk action bar's failure dialog: only the failed members, under a title and a summary of
+ * how many failed and succeeded.
+ */
+export const FailuresWithSummary: Story = {
+  render: () => ({
+    moduleMetadata: {
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: {
+            users: [mockUsers[0]],
+            filteredUsers: [mockUsers[0]],
+            request: Promise.resolve([
+              { id: "user-1", error: "Cannot remove member accounts claimed by the organization." },
+            ]),
+            successfulMessage: "",
+            title: "1 member wasn't removed",
+            summary: { failed: "1 member wasn't removed", succeeded: "1 member removed from org" },
+          },
+        },
+      ],
+    },
+    template: `<member-bulk-status></member-bulk-status>`,
+  }),
+};
