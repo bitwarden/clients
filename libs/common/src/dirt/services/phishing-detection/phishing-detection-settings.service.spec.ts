@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, Subject } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Subject, throwError } from "rxjs";
 
 import { LogService } from "@bitwarden/logging";
 
@@ -188,6 +188,16 @@ describe("PhishingDetectionSettingsService", () => {
       status: PremiumTrialStatus.Ended,
       daysRemaining: 0,
     });
+
+    await expect(getAccess()).resolves.toBe(false);
+  });
+
+  it("returns false when the Premium trial cannot be read and the user has no other access", async () => {
+    mockBillingService.premiumTrial$.mockReturnValue(throwError(() => new Error("no state")));
+    activeAccountSubject.next(account);
+    featureFlagSubject.next(true);
+    organizationsSubject.next([]);
+    premiumStatusSubject.next(false);
 
     await expect(getAccess()).resolves.toBe(false);
   });
