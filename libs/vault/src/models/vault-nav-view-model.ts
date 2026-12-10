@@ -37,8 +37,8 @@ export interface VaultsNavViewModel {
    * Ordered vault items: personal vault first, then orgs alphabetically; personal is omitted under
    * `organizationDataOwnership` once the user holds no active personal items — until those are
    * migrated, it stays so they remain reachable. Presentation: "All items" when `length > 1`;
-   * "Vaults" header when `length > 1 && !organizationDataOwnership`; the personal vault renders as
-   * a plain item, orgs as groups.
+   * "Vaults" header when `length > 1` and the personal vault is listed (always so without
+   * `organizationDataOwnership`); the personal vault renders as a plain item, orgs as groups.
    */
   vaults: readonly VaultNavItemViewModel[];
 
