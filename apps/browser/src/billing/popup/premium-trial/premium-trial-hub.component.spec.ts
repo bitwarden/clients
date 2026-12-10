@@ -108,6 +108,7 @@ describe("PremiumTrialHubComponent", () => {
     [30, 1],
     [26, 5],
     [1, 30],
+    [31, 1],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
