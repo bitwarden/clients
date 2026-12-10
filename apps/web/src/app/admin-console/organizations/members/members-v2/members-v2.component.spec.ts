@@ -852,8 +852,18 @@ describe("MembersV2Component", () => {
       });
     });
 
-    it("doesn't open the event log for a member who isn't confirmed", async () => {
+    it("opens the event log for a member who isn't confirmed", async () => {
       await setup({}, [invited], { viewEvents: "invited" });
+
+      expect(memberDialogManager.openEventsDialog).toHaveBeenCalledWith(
+        invited,
+        component.organization(),
+      );
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't open the event log for an unknown member", async () => {
+      await setup({}, [confirmed], { viewEvents: "unknown" });
 
       expect(memberDialogManager.openEventsDialog).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledTimes(1);
