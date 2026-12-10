@@ -1,7 +1,7 @@
 import { expect, Page } from "@playwright/test";
 
 /** Settings page that hosts the "Log in with passkey" section. */
-const SETTINGS_URL = "/#/settings/security/password";
+const SETTINGS_URL = "/#/settings/security/passkeys";
 
 const MASTER_PASSWORD_INPUT = "user-verification-master-password-input";
 const ENABLE_BUTTON = "passkey-enable-button";

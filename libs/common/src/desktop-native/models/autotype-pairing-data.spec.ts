@@ -2,6 +2,8 @@ import {
   AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION,
   AutotypePairingData,
   AutotypePairingPackagingType,
+  hasSchemaVersion,
+  hasSupportedSchemaVersion,
   isAutotypePairingData,
   isAutotypePairingPackagingType,
 } from "./autotype-pairing-data";
@@ -209,5 +211,106 @@ describe("isAutotypePairingData", () => {
     ["clientData", (d) => (d.clientData = "windows-exe")],
   ])("returns false when %s is not an object", (_, modify) => {
     expect(isAutotypePairingData(createModifiedPairingData(modify))).toBe(false);
+  });
+});
+
+describe("hasSchemaVersion", () => {
+  it.each([
+    [0, 0, 0],
+    [0, 1, 0],
+    [1, 0, 0],
+    [1, 2, 3],
+    [2, 0, 0],
+    [10, 0, 0],
+  ])("returns true for data of the schema version %p.%p.%p", (major, minor, patch) => {
+    const data = createModifiedPairingData(
+      (d) => (d.metadata.schemaVersion = { major, minor, patch }),
+    );
+
+    expect(hasSchemaVersion(data)).toBe(true);
+  });
+
+  it("returns true for a later major version without checking the rest of the data", () => {
+    const data = { metadata: { schemaVersion: { major: 2 } }, unknown: "layout" };
+
+    expect(hasSchemaVersion(data)).toBe(true);
+  });
+
+  it.each<[string, PairingDataModification]>([
+    ["a string", (d) => (d.metadata.schemaVersion.major = "2")],
+    ["not an integer", (d) => (d.metadata.schemaVersion.major = 2.5)],
+    ["negative", (d) => (d.metadata.schemaVersion.major = -1)],
+    ["missing", (d) => delete d.metadata.schemaVersion.major],
+  ])("returns false when the major version is %s", (_, modify) => {
+    expect(hasSchemaVersion(createModifiedPairingData(modify))).toBe(false);
+  });
+
+  it.each<[string, PairingDataModification]>([
+    ["metadata", (d) => delete d.metadata],
+    ["metadata.schemaVersion", (d) => delete d.metadata.schemaVersion],
+  ])("returns false when %s is missing", (_, modify) => {
+    expect(hasSchemaVersion(createModifiedPairingData(modify))).toBe(false);
+  });
+
+  it.each([null, undefined, "data", 2, []])("returns false for the value %p", (value) => {
+    expect(hasSchemaVersion(value)).toBe(false);
+  });
+});
+
+describe("hasSupportedSchemaVersion", () => {
+  it.each([
+    [1, 0, 0],
+    [1, 2, 3],
+  ])("returns true for data of the supported schema version %p.%p.%p", (major, minor, patch) => {
+    const data = createModifiedPairingData(
+      (d) => (d.metadata.schemaVersion = { major, minor, patch }),
+    );
+
+    expect(hasSupportedSchemaVersion(data)).toBe(true);
+  });
+
+  it("returns true for invalid data of the supported major version", () => {
+    const data = createModifiedPairingData((d) => (d.appData.name = ""));
+
+    expect(hasSupportedSchemaVersion(data)).toBe(true);
+  });
+
+  it.each([
+    [0, 0, 0],
+    [0, 1, 0],
+    [2, 0, 0],
+    [10, 0, 0],
+  ])("returns false for data of the schema version %p.%p.%p", (major, minor, patch) => {
+    const data = createModifiedPairingData(
+      (d) => (d.metadata.schemaVersion = { major, minor, patch }),
+    );
+
+    expect(hasSupportedSchemaVersion(data)).toBe(false);
+  });
+
+  it("returns false for a later major version without checking the rest of the data", () => {
+    const data = { metadata: { schemaVersion: { major: 2 } }, unknown: "layout" };
+
+    expect(hasSupportedSchemaVersion(data)).toBe(false);
+  });
+
+  it.each<[string, PairingDataModification]>([
+    ["a string", (d) => (d.metadata.schemaVersion.major = "1")],
+    ["not an integer", (d) => (d.metadata.schemaVersion.major = 1.5)],
+    ["negative", (d) => (d.metadata.schemaVersion.major = -1)],
+    ["missing", (d) => delete d.metadata.schemaVersion.major],
+  ])("returns false when the major version is %s", (_, modify) => {
+    expect(hasSupportedSchemaVersion(createModifiedPairingData(modify))).toBe(false);
+  });
+
+  it.each<[string, PairingDataModification]>([
+    ["metadata", (d) => delete d.metadata],
+    ["metadata.schemaVersion", (d) => delete d.metadata.schemaVersion],
+  ])("returns false when %s is missing", (_, modify) => {
+    expect(hasSupportedSchemaVersion(createModifiedPairingData(modify))).toBe(false);
+  });
+
+  it.each([null, undefined, "data", 2, []])("returns false for the value %p", (value) => {
+    expect(hasSupportedSchemaVersion(value)).toBe(false);
   });
 });
