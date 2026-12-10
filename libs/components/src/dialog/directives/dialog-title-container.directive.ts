@@ -1,5 +1,5 @@
 import { CdkDialogContainer, DialogRef } from "@angular/cdk/dialog";
-import { Directive, HostBinding, OnInit, Optional, input } from "@angular/core";
+import { Directive, HostBinding, OnInit, Optional } from "@angular/core";
 
 // Increments for each instance of this component
 let nextId = 0;
@@ -17,8 +17,6 @@ let nextId = 0;
 })
 export class DialogTitleContainerDirective implements OnInit {
   @HostBinding("id") id = `bit-dialog-title-${nextId++}`;
-
-  readonly simple = input(false);
 
   constructor(@Optional() private dialogRef: DialogRef<any>) {}
 

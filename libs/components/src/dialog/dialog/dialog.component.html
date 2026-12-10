@@ -37,7 +37,7 @@
   } @else {
     @let showHeaderBorder = bodyHasScrolledFrom().top;
     <header
-      class="tw-flex tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-ps-6 tw-pe-4 has-[>div:first-child>[biticonbutton]:first-child]:tw-ps-2 has-[>div:first-child>[biticonbutton]:last-child]:tw-gap-2"
+      class="tw-flex tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-ps-6 tw-pe-4"
       [ngClass]="{
         'tw-py-3': !isDrawer,
         'tw-py-4': isDrawer,
@@ -49,7 +49,7 @@
     >
       <!-- With a subtitle, tiles top-align and icon buttons shift up to centre on the title line. -->
       <div
-        class="tw-flex tw-gap-2 empty:tw-hidden"
+        class="tw-flex tw-gap-2 empty:tw-hidden has-[>[biticonbutton]:first-child]:-tw-ms-4 has-[>[biticonbutton]:last-child]:-tw-me-2"
         [ngClass]="subtitle() ? 'tw-items-start [&>[biticonbutton]]:-tw-mt-1' : 'tw-items-center'"
       >
         @if (isStacked()) {
