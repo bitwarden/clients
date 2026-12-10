@@ -21,6 +21,12 @@ export const BILLING_ACCOUNT_PROFILE_KEY_DEFINITION = new UserKeyDefinition<Bill
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * The longest the trial countdown waits before looking at the clock again. Timers pause while a
+ * machine sleeps, so a longer wait could leave the days remaining stale after it wakes.
+ */
+const MAX_TRIAL_RECHECK_MS = 60 * 60 * 1000;
+
 function hasPaidOrOrganizationPremium(profile: BillingAccountProfile | null): boolean {
   return profile?.hasPremiumFromAnyOrganization === true || profile?.hasPremiumPersonally === true;
 }
@@ -89,6 +95,12 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
       map((profile) => trialEndTime(profile)),
       distinctUntilChanged(),
       switchMap((endTime) => (endTime == null ? of(null) : this.trialUntil$(new Date(endTime)))),
+      distinctUntilChanged(
+        (a, b) =>
+          a?.endDate.getTime() === b?.endDate.getTime() &&
+          a?.status === b?.status &&
+          a?.daysRemaining === b?.daysRemaining,
+      ),
     );
   }
 
@@ -135,13 +147,12 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
       }
 
       const daysRemaining = Math.ceil(msRemaining / MS_PER_DAY);
-      // Never more than one day, which also keeps the delay well inside the largest timeout a
-      // JavaScript timer supports (about 24.8 days).
       const msUntilNextChange = msRemaining - (daysRemaining - 1) * MS_PER_DAY;
+      const msUntilRecheck = Math.min(msUntilNextChange, MAX_TRIAL_RECHECK_MS);
 
       return concat(
         of({ endDate, status: PremiumTrialStatus.Active, daysRemaining }),
-        timer(msUntilNextChange).pipe(switchMap(() => this.trialUntil$(endDate))),
+        timer(msUntilRecheck).pipe(switchMap(() => this.trialUntil$(endDate))),
       );
     });
   }

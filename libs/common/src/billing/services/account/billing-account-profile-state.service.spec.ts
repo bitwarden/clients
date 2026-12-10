@@ -284,6 +284,35 @@ describe("BillingAccountProfileStateService", () => {
         subscription.unsubscribe();
       });
 
+      it("catches up within an hour when the clock jumps ahead, as after the machine sleeps", () => {
+        userBillingAccountProfileState.nextState(
+          trialProfile({ premiumTrialEndDate: daysFromNow(10) }),
+        );
+        const emissions: (PremiumTrial | null)[] = [];
+        const subscription = sut.premiumTrial$(userId).subscribe((v) => emissions.push(v));
+        const hasPremium: boolean[] = [];
+        const premiumSubscription = sut
+          .hasPremiumFromAnySource$(userId)
+          .subscribe((v) => hasPremium.push(v));
+
+        // Timers do not run while a machine sleeps, so only the clock moves.
+        jest.setSystemTime(now.getTime() + 12 * MS_PER_DAY);
+        expect(emissions.map((t) => [t?.status, t?.daysRemaining])).toEqual([
+          [PremiumTrialStatus.Active, 10],
+        ]);
+
+        jest.advanceTimersByTime(60 * 60 * 1000);
+
+        expect(emissions.map((t) => [t?.status, t?.daysRemaining])).toEqual([
+          [PremiumTrialStatus.Active, 10],
+          [PremiumTrialStatus.Ended, 0],
+        ]);
+        expect(hasPremium).toEqual([true, false]);
+
+        subscription.unsubscribe();
+        premiumSubscription.unsubscribe();
+      });
+
       it("emits null as soon as the user buys premium mid-trial", () => {
         userBillingAccountProfileState.nextState(trialProfile());
         const emissions: (PremiumTrial | null)[] = [];
