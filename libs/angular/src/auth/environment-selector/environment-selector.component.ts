@@ -60,24 +60,22 @@ export class EnvironmentSelectorComponent {
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
 
+  /** The Region type, for referencing in the HTML template. */
+  protected readonly Region = Region;
+
+  /** The text to show before the environment name. */
   readonly label = input<EnvironmentSelectorLabel>("accessing");
 
   /** Shows the environment as plain text, without letting the user change it. */
   readonly isReadOnly = input(false, { transform: booleanAttribute });
 
-  readonly environmentSource = input<EnvironmentSelectorSource>("global");
-
-  /**
-   * Explains why the read-only environment can't be changed. Shown as a tooltip on hover and
-   * keyboard focus. Only applies to a read-only selector.
-   */
+  /** An optional tooltip shown over a read-only selector on hover or keyboard focus. */
   readonly readOnlyTooltip = input<string>();
 
   /** The `id` for the environment button, for QA automation. */
   readonly triggerId = input<string>();
 
-  protected readonly Region = Region;
-
+  /** Whether to show self-hosted as an option in the menu. Depends on the client. */
   protected readonly showSelfHostedOption =
     this.environmentSelectorComponentService.showSelfHostedOption;
 
@@ -86,9 +84,8 @@ export class EnvironmentSelectorComponent {
     () => this.isReadOnly() || this.environmentSelectorComponentService.canChangeEnvironment,
   );
 
-  protected readonly availableRegions = toSignal(this.availableRegionsService.availableRegions$, {
-    initialValue: [],
-  });
+  /** The environment observable to source from. */
+  readonly environmentSource = input<EnvironmentSelectorSource>("global");
 
   private readonly environment = toSignal(
     toObservable(this.environmentSource).pipe(
@@ -99,6 +96,10 @@ export class EnvironmentSelectorComponent {
       ),
     ),
   );
+
+  protected readonly availableRegions = toSignal(this.availableRegionsService.availableRegions$, {
+    initialValue: [],
+  });
 
   /** The selected cloud region, or `undefined` when the environment is self-hosted. */
   protected readonly selectedRegion = computed(() => {
@@ -118,14 +119,13 @@ export class EnvironmentSelectorComponent {
       : this.i18nService.t("selfHostedServer");
   });
 
-  protected async toggle(option: Region) {
+  protected async select(option: Region) {
     if (option === Region.SelfHosted) {
       const dialogResult = await SelfHostedEnvConfigDialogComponent.open(this.dialogService);
 
       if (dialogResult) {
         this.toastService.showToast({
           variant: "success",
-          title: "",
           message: this.i18nService.t("environmentSaved"),
         });
       }
