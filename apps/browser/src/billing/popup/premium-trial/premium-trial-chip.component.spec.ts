@@ -31,8 +31,14 @@ describe("PremiumTrialChipComponent", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
 
   const chip = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-chip"]'));
 

@@ -36,6 +36,7 @@ describe("PremiumTrialHubComponent", () => {
     endDate: new Date("2027-01-31T08:30:00.000Z"),
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
 
   const text = () => fixture.nativeElement.textContent as string;
@@ -104,6 +105,26 @@ describe("PremiumTrialHubComponent", () => {
     expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
       `premiumTrialHubSubtitle:${day}:30`,
     );
+  });
+
+  it("follows the length of the trial the server gave", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: 14 });
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      "premiumTrialHubSubtitle:5:14",
+    );
+  });
+
+  it("leaves out the day of the trial when its length is not known", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: null });
+
+    await render();
+
+    const subtitle = byTestId("premium-trial-hub-day").nativeElement.textContent;
+    expect(subtitle).toContain("premiumTrialNoPaymentRequired");
+    expect(subtitle).not.toContain("premiumTrialHubSubtitle");
   });
 
   it("lists the three top features and what else is included", async () => {

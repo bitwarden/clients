@@ -24,11 +24,13 @@ const activeTrial = (daysRemaining: number): PremiumTrial => ({
   endDate: END_DATE,
   status: PremiumTrialStatus.Active,
   daysRemaining,
+  lengthDays: 30,
 });
 const endedTrial: PremiumTrial = {
   endDate: END_DATE,
   status: PremiumTrialStatus.Ended,
   daysRemaining: 0,
+  lengthDays: 30,
 };
 
 /** Each story provides its own trial in a child injector, so stories stay isolated on the Docs page. */
@@ -49,6 +51,7 @@ const i18n = () =>
     premiumTrialEnded: "Trial ended",
     premiumTrialHubTitle: "Bitwarden Premium trial",
     premiumTrialHubSubtitle: "Day __$1__ of __$2__ · No payment required",
+    premiumTrialNoPaymentRequired: "No payment required",
     premiumTrialTopFeatures: "Top Premium features",
     premiumTrialHealthReports: "Health reports",
     premiumTrialHealthReportsDesc: "Check for weak, reused, or exposed passwords.",

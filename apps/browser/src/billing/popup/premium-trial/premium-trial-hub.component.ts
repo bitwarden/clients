@@ -25,9 +25,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 import { BrowserPremiumUpgradePromptService } from "../services/browser-premium-upgrade-prompt.service";
 
-/** The length of a reverse Premium trial, used to show "Day n of 30". */
-export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
-
 type TopFeature = {
   titleKey: string;
   descriptionKey: string;
@@ -124,11 +121,12 @@ export class PremiumTrialHubComponent {
     if (trial == null) {
       return "";
     }
-    const day = Math.min(
-      PREMIUM_TRIAL_LENGTH_DAYS,
-      Math.max(1, PREMIUM_TRIAL_LENGTH_DAYS - trial.daysRemaining + 1),
-    );
-    return this.i18nService.t("premiumTrialHubSubtitle", day, PREMIUM_TRIAL_LENGTH_DAYS);
+    const lengthDays = trial.lengthDays;
+    if (lengthDays == null) {
+      return this.i18nService.t("premiumTrialNoPaymentRequired");
+    }
+    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining + 1));
+    return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
   });
 
   /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */

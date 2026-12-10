@@ -9650,6 +9650,10 @@
       }
     }
   },
+  "premiumTrialNoPaymentRequired": {
+    "message": "No payment required",
+    "description": "Shown under the title of the Premium trial hub when the day of the trial cannot be worked out."
+  },
   "premiumTrialTopFeatures": {
     "message": "Top Premium features"
   },
