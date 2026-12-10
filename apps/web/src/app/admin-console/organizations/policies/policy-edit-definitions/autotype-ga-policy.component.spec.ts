@@ -42,9 +42,8 @@ describe("DesktopAutotypeGaPolicy", () => {
     expect(policy.showDescription).toBe(false);
   });
 
-  it("requires the Single organization policy as a prerequisite", () => {
-    expect(policy.prerequisiteKey).toBe("requireSingleOrganizationPolicy");
-    expect(policy.prerequisiteKeyVfo1).toBe("requireSingleOrganizationPolicyVfo1");
+  it("requires the Single organization membership policy as a prerequisite", () => {
+    expect(policy.prerequisiteKey).toBe("requireSingleOrganizationPolicyVfo1");
   });
 
   describe("display$", () => {
