@@ -7,7 +7,11 @@ import { FakeAccountService, FakeStateProvider, mockAccountServiceWith } from ".
 import { OrganizationService } from "../../../admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "../../../admin-console/models/domain/organization";
 import { Account, AccountService } from "../../../auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "../../../billing/abstractions";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "../../../billing/abstractions";
 import { ProductTierType } from "../../../billing/enums";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "../../../platform/abstractions/platform-utils.service";
@@ -27,6 +31,7 @@ describe("PhishingDetectionSettingsService", () => {
   let activeAccountSubject: BehaviorSubject<Account | null>;
   let featureFlagSubject: BehaviorSubject<boolean>;
   let premiumStatusSubject: BehaviorSubject<boolean>;
+  let premiumTrialSubject: BehaviorSubject<PremiumTrial | null>;
   let organizationsSubject: BehaviorSubject<Organization[]>;
 
   let service: PhishingDetectionSettingsService;
@@ -66,6 +71,7 @@ describe("PhishingDetectionSettingsService", () => {
     activeAccountSubject = new BehaviorSubject<Account | null>(null);
     featureFlagSubject = new BehaviorSubject<boolean>(false);
     premiumStatusSubject = new BehaviorSubject<boolean>(false);
+    premiumTrialSubject = new BehaviorSubject<PremiumTrial | null>(null);
     organizationsSubject = new BehaviorSubject<Organization[]>([]);
 
     // Default implementations for required functions
@@ -74,6 +80,7 @@ describe("PhishingDetectionSettingsService", () => {
 
     mockBillingService = mock<BillingAccountProfileStateService>();
     mockBillingService.hasPremiumPersonally$.mockReturnValue(premiumStatusSubject.asObservable());
+    mockBillingService.premiumTrial$.mockReturnValue(premiumTrialSubject.asObservable());
 
     mockConfigService = mock<ConfigService>();
     mockConfigService.getFeatureFlag$.mockReturnValue(featureFlagSubject.asObservable());
@@ -155,6 +162,34 @@ describe("PhishingDetectionSettingsService", () => {
     premiumStatusSubject.next(true);
 
     await expect(getAccess()).resolves.toBe(true);
+  });
+
+  it("returns true when feature flag is enabled and user is in an active Premium trial", async () => {
+    activeAccountSubject.next(account);
+    featureFlagSubject.next(true);
+    organizationsSubject.next([]);
+    premiumStatusSubject.next(false);
+    premiumTrialSubject.next({
+      endDate: new Date(),
+      status: PremiumTrialStatus.Active,
+      daysRemaining: 12,
+    });
+
+    await expect(getAccess()).resolves.toBe(true);
+  });
+
+  it("returns false when the user's Premium trial has ended", async () => {
+    activeAccountSubject.next(account);
+    featureFlagSubject.next(true);
+    organizationsSubject.next([]);
+    premiumStatusSubject.next(false);
+    premiumTrialSubject.next({
+      endDate: new Date(),
+      status: PremiumTrialStatus.Ended,
+      daysRemaining: 0,
+    });
+
+    await expect(getAccess()).resolves.toBe(false);
   });
 
   it("returns true when feature flag is enabled and user is in a Family Organization", async () => {
