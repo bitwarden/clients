@@ -263,7 +263,7 @@ describe("SendDetailsComponent", () => {
 
       it("opens the upgrade dialog and keeps the previous choice when a free user picks it", () => {
         const created = createFor(false);
-        const authType = created.componentInstance.sendDetailsForm.get("authType");
+        const authType = created.componentInstance.sendDetailsForm.controls.authType;
 
         authType.setValue(AuthType.Email);
 
@@ -273,7 +273,7 @@ describe("SendDetailsComponent", () => {
 
       it("lets a Premium user pick Specific people", () => {
         const created = createFor(true);
-        const authType = created.componentInstance.sendDetailsForm.get("authType");
+        const authType = created.componentInstance.sendDetailsForm.controls.authType;
 
         authType.setValue(AuthType.Email);
 
