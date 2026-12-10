@@ -119,7 +119,6 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
     await this.stateProvider.getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION).update(
       (state) => {
         return {
-          ...state,
           hasPremiumPersonally: hasPremiumPersonally,
           hasPremiumFromAnyOrganization: hasPremiumFromAnyOrganization,
           premiumTrialEndDate: endDate(state),
