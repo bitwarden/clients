@@ -176,14 +176,14 @@ describe("BillingAccountProfileStateService", () => {
 
       it("switches to false when the trial ends, without a sync", () => {
         userBillingAccountProfileState.nextState(
-          trialProfile({ premiumTrialEndDate: daysFromNow(30) }),
+          trialProfile({ premiumTrialEndDate: daysFromNow(29.5) }),
         );
         const emissions: boolean[] = [];
         const subscription = sut
           .hasPremiumFromAnySource$(userId)
           .subscribe((v) => emissions.push(v));
 
-        jest.advanceTimersByTime(30 * MS_PER_DAY - 1);
+        jest.advanceTimersByTime(29.5 * MS_PER_DAY - 1);
         expect(emissions).toEqual([true]);
 
         jest.advanceTimersByTime(1);
