@@ -16,13 +16,12 @@ import {
   BitHeaderCellComponent,
   BitTableV2Component,
   ButtonModule,
-  CalloutModule,
   defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogService,
-  IconModule,
+  IconComponent,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -68,17 +67,13 @@ export type BulkStatusDialogData = {
   successfulMessage: string;
   /** Replaces the default "Bulk action status" title. */
   title?: string;
-  /**
-   * A line above the members, such as "1 invite didn't send | 1 invite sent". Also labels the
-   * second column "Reason" rather than "Status", since only failed members are listed.
-   */
+  /** The counts above the members, such as "1 invite didn't send" and "1 invite sent". */
   summary?: BulkStatusSummary;
 };
 
-/** How many members failed and succeeded, each already worded. `succeeded` is left out when none did. */
 export type BulkStatusSummary = {
   failed: string;
-  succeeded?: string;
+  succeeded: string;
 };
 
 @Component({
@@ -95,10 +90,9 @@ export type BulkStatusSummary = {
     BitHeaderCellComponent,
     BitTableV2Component,
     ButtonModule,
-    CalloutModule,
     DialogModule,
     I18nPipe,
-    IconModule,
+    IconComponent,
     TypographyModule,
     UserNamePipe,
   ],
@@ -110,10 +104,18 @@ export class BulkStatusComponent {
 
   protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
   protected readonly summary = this.data.summary;
-  protected readonly statusHeader = this.data.summary ? "reason" : "status";
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
-  protected readonly table = defineTable<BulkStatusEntry>(computed(() => this.users() ?? []));
+
+  protected readonly table = defineTable<BulkStatusEntry, "member" | "status">(
+    computed(() => this.users() ?? []),
+  );
+
+  /** Every row failed, so the column explains why rather than reporting an outcome. */
+  protected readonly allFailed = computed(() => {
+    const users = this.users() ?? [];
+    return users.length > 0 && users.every((entry) => entry.error);
+  });
 
   constructor() {
     void this.showBulkStatus(this.data);

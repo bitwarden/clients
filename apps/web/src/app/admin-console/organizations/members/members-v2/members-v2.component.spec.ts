@@ -853,8 +853,18 @@ describe("MembersV2Component", () => {
       });
     });
 
-    it("doesn't open the event log for a member who isn't confirmed", async () => {
+    it("opens the event log for a member who isn't confirmed", async () => {
       await setup({}, [invited], { viewEvents: "invited" });
+
+      expect(memberDialogManager.openEventsDialog).toHaveBeenCalledWith(
+        invited,
+        component.organization(),
+      );
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't open the event log for an unknown member", async () => {
+      await setup({}, [confirmed], { viewEvents: "unknown" });
 
       expect(memberDialogManager.openEventsDialog).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledTimes(1);
@@ -1193,6 +1203,7 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.Invite,
           MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
@@ -1202,6 +1213,7 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.ResendInvite,
           MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
@@ -1211,13 +1223,19 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.Confirm,
           MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
       ],
       [
         OrganizationUserStatusType.Revoked,
-        [MemberRowAction.Restore, MemberRowAction.Edit, MemberRowAction.Remove],
+        [
+          MemberRowAction.Restore,
+          MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
+          MemberRowAction.Remove,
+        ],
       ],
     ])("shows status %s its own actions first", async (status, expected) => {
       expect(await menuFor(view(status))).toEqual(expected);
@@ -1248,7 +1266,7 @@ describe("MembersV2Component", () => {
           view(OrganizationUserStatusType.Revoked, { type: OrganizationUserType.Owner }),
           admin,
         ),
-      ).toEqual([MemberRowAction.Edit]);
+      ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
     });
 
     it.each([OrganizationUserType.Admin, OrganizationUserType.Owner])(
