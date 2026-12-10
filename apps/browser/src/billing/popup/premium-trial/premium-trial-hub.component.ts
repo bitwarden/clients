@@ -8,6 +8,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   BitwardenIcon,
@@ -57,6 +58,7 @@ export class PremiumTrialHubComponent {
   private readonly dialogRef = inject(DialogRef);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly i18nService = inject(I18nService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
 
@@ -141,9 +143,12 @@ export class PremiumTrialHubComponent {
 
   protected readonly keepPremiumLabel = computed(() => {
     const price = this.monthlyPrice();
-    return price == null
-      ? this.i18nService.t("premiumTrialKeepPremium")
-      : this.i18nService.t("premiumTrialKeepPremiumPerMonth", price);
+    if (price == null) {
+      return this.i18nService.t("premiumTrialKeepPremium");
+    }
+    // A "$1" in a substitution crashes the Safari extension, as in `premium-v2.component.ts`.
+    const safePrice = this.platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
+    return this.i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
   });
 
   static open(dialogService: DialogService) {

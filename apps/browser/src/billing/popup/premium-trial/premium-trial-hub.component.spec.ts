@@ -13,6 +13,7 @@ import {
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
 import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
@@ -29,6 +30,7 @@ describe("PremiumTrialHubComponent", () => {
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
   let healthEnabled$: BehaviorSubject<boolean>;
+  let isSafari = false;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -57,6 +59,7 @@ describe("PremiumTrialHubComponent", () => {
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: I18nService, useValue: i18nService },
+        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
@@ -78,6 +81,7 @@ describe("PremiumTrialHubComponent", () => {
   }
 
   beforeEach(() => {
+    isSafari = false;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     billingApiService = mock<BillingApiServiceAbstraction>();
@@ -151,6 +155,16 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
       "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
+  });
+
+  it("escapes the dollar sign in the price on Safari", async () => {
+    isSafari = true;
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
+      "premiumTrialKeepPremiumPerMonth:$$1.65",
     );
   });
 
