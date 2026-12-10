@@ -62,6 +62,8 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PamActivateRowDirective } from "../row-activation/activate-row.directive";
+
 import { announcementHoldMs } from "./announcement-hold";
 import {
   MyAccessLeaseRow,
@@ -103,6 +105,7 @@ type MyRequestsFilterValues = { search?: unknown; collection?: unknown; status?:
   templateUrl: "./my-requests-tab.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PamActivateRowDirective,
     ReactiveFormsModule,
     RouterModule,
     AccessStateBadgeComponent,
@@ -150,9 +153,6 @@ export class MyRequestsTabComponent {
   protected readonly searchControl = new FormControl<string>("", { nonNullable: true });
 
   private readonly allPending = toSignal(this.myAccess.pendingRows$, {
-    initialValue: [] as MyAccessRequestRow[],
-  });
-  private readonly allExtensions = toSignal(this.myAccess.extensionRows$, {
     initialValue: [] as MyAccessRequestRow[],
   });
   private readonly allLeases = toSignal(this.myAccess.leases$, {
@@ -221,7 +221,7 @@ export class MyRequestsTabComponent {
   /** Every distinct collection present across the caller's rows, for the Collection filter. */
   protected readonly collectionOptions = computed<FilterOption[]>(() => {
     const byId = new Map<string, string>();
-    for (const row of [...this.allPending(), ...this.allExtensions(), ...this.allLeases()]) {
+    for (const row of [...this.allPending(), ...this.allLeases()]) {
       if (row.collectionName != null && !byId.has(row.collectionId)) {
         byId.set(row.collectionId, row.collectionName);
       }
@@ -237,7 +237,7 @@ export class MyRequestsTabComponent {
    */
   protected readonly collectionCounts = computed<ReadonlyMap<string, number>>(() => {
     const counts = new Map<string, number>();
-    for (const row of [...this.allPending(), ...this.allExtensions(), ...this.allLeases()]) {
+    for (const row of [...this.allPending(), ...this.allLeases()]) {
       counts.set(row.collectionId, (counts.get(row.collectionId) ?? 0) + 1);
     }
     return counts;
@@ -261,7 +261,7 @@ export class MyRequestsTabComponent {
   protected readonly readyBadge: AccessBadgeState = { kind: "ready" };
 
   protected readonly myRequestRows = computed<MyRequestRow[]>(() =>
-    buildMyRequestRows(this.allLeases(), this.allPending(), this.allExtensions()),
+    buildMyRequestRows(this.allLeases(), this.allPending()),
   );
 
   /** Whether the tab holds anything at all, before any filter narrows it. */

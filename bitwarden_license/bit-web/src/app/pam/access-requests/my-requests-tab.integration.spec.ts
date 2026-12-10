@@ -161,7 +161,7 @@ describe("MyRequestsTabComponent (through the real MyAccessService)", () => {
   function rowIds(): (string | null)[] {
     return Array.from(
       host().querySelectorAll<HTMLElement>(
-        '[data-testid^="my-access-lease-"], [data-testid^="my-access-request-"], [data-testid^="my-access-extension-"]',
+        '[data-testid^="my-access-lease-"], [data-testid^="my-access-request-"]',
       ),
     ).map((el) => el.getAttribute("data-testid"));
   }

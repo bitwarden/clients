@@ -128,6 +128,7 @@ import { CipherSdkService } from "@bitwarden/common/vault/abstractions/cipher-sd
 import { CipherService as CipherServiceAbstraction } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherFileUploadService as CipherFileUploadServiceAbstraction } from "@bitwarden/common/vault/abstractions/file-upload/cipher-file-upload.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { COPY_CLICK_LISTENER, DialogService, ToastService } from "@bitwarden/components";
 import { GeneratorServicesModule } from "@bitwarden/generator-components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
@@ -163,6 +164,7 @@ import {
 } from "@bitwarden/tools-share";
 import { LockService, UnlockService } from "@bitwarden/unlock";
 import {
+  AppPairingService,
   CIPHER_SHARE_ACCESS,
   CipherFormGenerationService,
   DefaultSshImportPromptService,
@@ -186,6 +188,7 @@ import {
 import { DesktopLoginComponentService } from "../../auth/login/desktop-login-component.service";
 import { DesktopAuthRequestAnsweringService } from "../../auth/services/auth-request-answering/desktop-auth-request-answering.service";
 import { DesktopTwoFactorAuthDuoComponentService } from "../../auth/services/desktop-two-factor-auth-duo-component.service";
+import { DesktopAppPairingService } from "../../autofill/services/desktop-app-pairing.service";
 import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
 import { DesktopAutotypeGaPolicyService } from "../../autofill/services/desktop-autotype-ga-policy.service";
@@ -221,7 +224,6 @@ import {
 import { ServerCommunicationConfigService } from "../../platform/services/server-communication-config/server-communication-config.service";
 import { fromIpcMessaging } from "../../platform/utils/from-ipc-messaging";
 import { fromIpcSystemTheme } from "../../platform/utils/from-ipc-system-theme";
-import { BiometricMessageHandlerService } from "../../services/biometric-message-handler.service";
 import { DesktopCredentialGenerationService } from "../../services/desktop-cipher-form-generator.service";
 import { DesktopCopyListenerService } from "../../services/desktop-copy-listener.service";
 import { DesktopDeviceManagementComponentService } from "../../services/desktop-device-management-component.service";
@@ -250,6 +252,11 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: CipherFormGenerationService,
     useClass: DesktopCredentialGenerationService,
+    deps: [],
+  }),
+  safeProvider({
+    provide: AppPairingService,
+    useClass: DesktopAppPairingService,
     deps: [],
   }),
   safeProvider({
@@ -298,7 +305,6 @@ const safeProviders: SafeProvider[] = [
     multi: true,
   }),
   safeProvider(NativeMessagingService),
-  safeProvider(BiometricMessageHandlerService),
   safeProvider(DialogService),
   safeProvider({
     provide: APP_INITIALIZER as SafeInjectionToken<() => void>,
@@ -432,7 +438,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       StateServiceAbstraction,
       EncryptService,
-      CryptoFunctionServiceAbstraction,
       MessagingServiceAbstraction,
       EncryptedMessageHandlerService,
       DialogService,
@@ -448,7 +453,6 @@ const safeProviders: SafeProvider[] = [
     provide: KeyServiceAbstraction,
     useClass: DefaultKeyService,
     deps: [
-      CryptoFunctionServiceAbstraction,
       EncryptService,
       PlatformUtilsServiceAbstraction,
       LogService,
@@ -515,7 +519,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       LogService,
       CipherServiceAbstraction,
-      ConfigService,
       Fido2AuthenticatorServiceAbstraction,
       AccountService,
       AuthService,
@@ -571,6 +574,8 @@ const safeProviders: SafeProvider[] = [
       Fido2UserInterfaceServiceAbstraction,
       SyncService,
       AccountService,
+      RevealedCipherService,
+      ConfigService,
       LogService,
     ],
   }),
@@ -619,6 +624,8 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       SsoJitProvisionFinishService,
       UnlockService,
+      ConfigService,
+      SdkService,
     ],
   }),
   safeProvider({

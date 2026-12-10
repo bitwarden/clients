@@ -191,23 +191,23 @@ apps/desktop/src/autofill/components/approve-ssh-request.html  @bitwarden/team-d
 apps/desktop/src/autofill/components/approve-ssh-request.ts    @bitwarden/team-desktop-native-dev  @bitwarden/wg-ssh-keys
 
 ## Native Passkey files
-apps/desktop/desktop_native/autofill_provider                   @bitwarden/team-skunkworks
-apps/desktop/desktop_native/core/src/autofill                   @bitwarden/team-skunkworks
-apps/desktop/desktop_native/napi/src/autofill.rs                @bitwarden/team-skunkworks
-apps/desktop/desktop_native/napi/src/passkey_authenticator.rs   @bitwarden/team-skunkworks
-apps/desktop/desktop_native/napi/src/passkey_authenticator_internal  @bitwarden/team-skunkworks
-apps/desktop/desktop_native/objc/src/native/autofill            @bitwarden/team-skunkworks
-apps/desktop/desktop_native/win_webauthn                        @bitwarden/team-skunkworks
-apps/desktop/desktop_native/windows_plugin_authenticator        @bitwarden/team-skunkworks
-apps/desktop/macos                                              @bitwarden/team-skunkworks
-apps/desktop/src/autofill/desktop-autofill.preload.ts           @bitwarden/team-skunkworks
-apps/desktop/src/autofill/main/main-desktop-autofill*           @bitwarden/team-skunkworks
-apps/desktop/src/autofill/modal/credentials                     @bitwarden/team-skunkworks
-apps/desktop/src/autofill/models/autofill-*                     @bitwarden/team-skunkworks
-apps/desktop/src/autofill/models/ipc-handler.type.ts            @bitwarden/team-skunkworks
-apps/desktop/src/autofill/services/desktop-autofill.service.ts  @bitwarden/team-skunkworks
-apps/desktop/src/autofill/services/desktop-autofill.service.spec.ts  @bitwarden/team-skunkworks
-apps/desktop/src/autofill/services/desktop-fido2*               @bitwarden/team-skunkworks
+apps/desktop/desktop_native/autofill_provider                   @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/core/src/autofill                   @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/napi/src/autofill.rs                @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/napi/src/passkey_authenticator.rs   @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/napi/src/passkey_authenticator_internal  @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/objc/src/native/autofill            @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/win_webauthn                        @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/desktop_native/windows_plugin_authenticator        @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/macos                                              @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/desktop-autofill.preload.ts           @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/main/main-desktop-autofill*           @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/modal/credentials                     @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/models/autofill-*                     @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/models/ipc-handler.type.ts            @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/services/desktop-autofill.service.ts  @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/services/desktop-autofill.service.spec.ts  @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+apps/desktop/src/autofill/services/desktop-fido2*               @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
 
 # DuckDuckGo integration
 apps/desktop/native-messaging-test-runner                        @bitwarden/team-desktop-native-dev
@@ -229,9 +229,19 @@ apps/browser/src/popup/components/extension-anon-layout-wrapper  @bitwarden/team
 apps/web/src/app/layouts                                         @bitwarden/team-ui-foundation
 
 ## Key management team files ##
-e2e                                               @bitwarden/team-key-management-dev
 .github/workflows/test-e2e-usdev.yml              @bitwarden/team-key-management-dev
 .github/workflows/test-e2e-usdev-changes.yml      @bitwarden/team-key-management-dev
+e2e/tests/browser/login                           @bitwarden/team-key-management-dev
+e2e/tests/browser/pin                             @bitwarden/team-key-management-dev
+e2e/tests/desktop/biometric-unlock.e2e.ts         @bitwarden/team-key-management-dev
+e2e/tests/desktop/login                           @bitwarden/team-key-management-dev
+e2e/tests/desktop/pin                             @bitwarden/team-key-management-dev
+e2e/tests/desktop/ssh-agent.e2e.ts                @bitwarden/team-key-management-dev
+e2e/tests/shared/browser-desktop                  @bitwarden/team-key-management-dev
+e2e/tests/shared/passkey-unlock.e2e.ts            @bitwarden/team-key-management-dev
+e2e/tests/shared/web-browser                      @bitwarden/team-key-management-dev
+e2e/tests/web/login                               @bitwarden/team-key-management-dev
+e2e/tests/web/passkey.e2e.ts                      @bitwarden/team-key-management-dev
 apps/desktop/src/key-management                   @bitwarden/team-key-management-dev
 apps/web/src/app/key-management                   @bitwarden/team-key-management-dev
 apps/browser/src/key-management                   @bitwarden/team-key-management-dev
@@ -249,6 +259,9 @@ libs/node  @bitwarden/team-key-management-dev
 apps/desktop/desktop_native/biometric/                          @bitwarden/team-key-management-dev
 apps/desktop/desktop_native/napi/src/biometrics.rs              @bitwarden/team-key-management-dev
 apps/desktop/desktop_native/secure_memory/                      @bitwarden/team-key-management-dev
+apps/desktop/desktop_native/process_isolation/                  @bitwarden/team-key-management-dev
+apps/desktop/desktop_native/core/src/process_isolation/         @bitwarden/team-key-management-dev
+apps/desktop/desktop_native/napi/src/processisolations.rs       @bitwarden/team-key-management-dev
 apps/desktop/src/services/native-messaging.service.ts           @bitwarden/team-key-management-dev
 apps/browser/src/background/nativeMessaging.background.ts       @bitwarden/team-key-management-dev
 apps/desktop/src/services/biometric-message-handler.service.ts  @bitwarden/team-key-management-dev
@@ -275,18 +288,18 @@ apps/cli/src/locales/en/messages.json
 apps/desktop/src/locales/en/messages.json
 apps/web/src/locales/en/messages.json
 
-## BRE team owns these workflows ##
-.github/workflows/retrieve-current-desktop-rollout.yml  @bitwarden/dept-bre
-.github/workflows/version-auto-bump-desktop.yml         @bitwarden/dept-bre
-.github/workflows/version-auto-bump-desktop-signal.yml  @bitwarden/dept-bre
-.github/workflows/publish-cli.yml                       @bitwarden/dept-bre
+## Release Tooling team owns these workflows ##
+.github/workflows/retrieve-current-desktop-rollout.yml  @bitwarden/team-release-tooling
+.github/workflows/version-auto-bump-desktop.yml         @bitwarden/team-release-tooling
+.github/workflows/version-auto-bump-desktop-signal.yml  @bitwarden/team-release-tooling
+.github/workflows/publish-cli.yml                       @bitwarden/team-release-tooling
 
 ## Docker-related files
-**/Dockerfile          @bitwarden/team-appsec  @bitwarden/dept-bre
-**/*.Dockerfile        @bitwarden/team-appsec  @bitwarden/dept-bre
-**/*.dockerignore      @bitwarden/team-appsec  @bitwarden/dept-bre
-**/docker-compose.yml  @bitwarden/team-appsec  @bitwarden/dept-bre
-**/entrypoint.sh       @bitwarden/team-appsec  @bitwarden/dept-bre
+**/Dockerfile          @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/*.Dockerfile        @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/*.dockerignore      @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/docker-compose.yml  @bitwarden/team-appsec  @bitwarden/team-build-tooling
+**/entrypoint.sh       @bitwarden/team-appsec  @bitwarden/team-build-tooling
 
 ## Overrides
 # For the time being platform owns tsconfig and jest config
@@ -300,7 +313,7 @@ apps/web/src/locales/en/messages.json
 apps/desktop/native-messaging-test-runner/package-lock.json  @bitwarden/team-platform-dev
 
 # Claude related files
-.claude/                           @bitwarden/team-ai-sme
+.claude/                           @bitwarden/team-ai-sme @bitwarden/tech-leads
 .github/workflows/respond.yml      @bitwarden/team-ai-sme
 .github/workflows/review-code.yml  @bitwarden/team-ai-sme
 .github/workflows/sdlc-sdk-update-evaluate.yml  @bitwarden/team-ai-sme @bitwarden/team-platform-dev

@@ -15,10 +15,13 @@ import {
   switchMap,
   take,
   tap,
+  throwError,
 } from "rxjs";
 
 import {
   OrganizationUserApiService,
+  OrganizationUserBulkPublicKeyResponse,
+  OrganizationUserBulkResponse,
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
@@ -32,6 +35,7 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
@@ -41,10 +45,14 @@ import {
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
+  AccountRecoveryEnrollmentVerification,
+  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
@@ -59,6 +67,8 @@ import { MemberDialogManagerService } from "../member-dialog-manager/member-dial
 
 import {
   BulkActionResult,
+  ConfirmKey,
+  ConfirmKeys,
   MemberActionResult,
   OrganizationUserBulkResult,
   REQUESTS_PER_BATCH,
@@ -76,6 +86,8 @@ export class MemberActionsService {
   private apiService = inject(ApiService);
   private dialogService = inject(DialogService);
   private legacyCompatKeyService = inject(LegacyCompatKeyService);
+  private keyService = inject(KeyService);
+  private encryptService = inject(EncryptService);
   private logService = inject(LogService);
   private orgManagementPrefs = inject(OrganizationManagementPreferencesService);
   private userNamePipe = inject(UserNamePipe);
@@ -173,7 +185,7 @@ export class MemberActionsService {
   }
 
   reinviteUser(organization: Organization, userId: string): Observable<MemberActionResult> {
-    return this.withMembersClient$((client) =>
+    return this.withMembersManagementClient$((client) =>
       client.reinvite(
         asUuid<SdkOrganizationId>(organization.id),
         asUuid<OrganizationUserId>(userId),
@@ -202,7 +214,7 @@ export class MemberActionsService {
    * the whole call, because seats are reserved once for the entire set.
    */
   bulkSendInvite(organization: Organization, userIds: string[]): Observable<BulkActionResult> {
-    return this.withMembersClient$((client) =>
+    return this.withMembersManagementClient$((client) =>
       client.send_staged_invites(
         asUuid<SdkOrganizationId>(organization.id),
         userIds.map((id) => asUuid<OrganizationUserId>(id)),
@@ -215,6 +227,93 @@ export class MemberActionsService {
         }
       }),
       catchError((error: unknown) => of(this.failAll(userIds, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
+   * Restores revoked members in one request. The server reports each member's outcome, so a member
+   * it skipped (for example, one who breaks the single organization policy) fails on its own row.
+   * A request rejected as a whole, such as one that hits the seat limit, fails every member.
+   */
+  bulkRestore(organization: Organization, userIds: string[]): Observable<BulkActionResult> {
+    return this.organizationUserService.bulkRestoreUsers(organization, userIds).pipe(
+      take(1),
+      map((response) =>
+        partitionResults(response.data.map((row) => ({ id: row.id, error: row.error }))),
+      ),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(userIds, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
+   * Revokes the members in one request (`PUT revoke`). The admin's own id is never sent, so the
+   * admin gets no result row. The server reports each member's outcome; a request rejected as a
+   * whole fails every member sent.
+   */
+  bulkRevoke(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.revokeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Removes the members from the organization in one request (`DELETE users`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
+  bulkRemove(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.removeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Deletes the members' accounts in one request (`DELETE users/delete-account`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
+  bulkDelete(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.deleteManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Sends every member except the admin themselves, since the server rejects acting on your own
+   * account, then partitions the per-member rows.
+   */
+  private bulkOrganizationUserAction(
+    organization: Organization,
+    members: OrganizationUserView[],
+    send: (ids: string[]) => Promise<ListResponse<OrganizationUserBulkResponse>>,
+  ): Observable<BulkActionResult> {
+    const ids = members.filter((member) => !member.isSelf(organization)).map((member) => member.id);
+    return defer(() => send(ids)).pipe(
+      map((response) =>
+        partitionResults(response.data.map((row) => ({ id: row.id, error: row.error }))),
+      ),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(ids, error))),
       this.trackProcessing(),
     );
   }
@@ -237,12 +336,194 @@ export class MemberActionsService {
     }
   }
 
+  /**
+   * The fingerprint phrase of the organization's public key, for the member to verify before they
+   * enroll in account recovery. The words are already joined with `-`.
+   *
+   * Errors are thrown rather than returned as a {@link MemberActionResult}: there is no phrase
+   * to show the member if this fails, and enrollment must not continue without one.
+   */
+  async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
+    return await firstValueFrom(
+      this.withAccountRecoveryMemberClient$((client) =>
+        client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
+      ),
+    );
+  }
+
+  /**
+   * Fetches the members' public keys and works out each one's fingerprint phrase, for the admin to
+   * verify before {@link bulkConfirm}. A member without a usable key (no row, a null key, or a key
+   * the fingerprint can't be made from) is returned in `withoutKey` as "No public key available".
+   * If the keys can't be fetched at all, every member is returned in `withoutKey` with the error.
+   */
+  getConfirmKeys(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<ConfirmKeys> {
+    return defer(() => this.loadConfirmKeys(organization, members)).pipe(
+      catchError((error: unknown) =>
+        of<ConfirmKeys>({
+          withKey: [],
+          withoutKey: this.failAll(
+            members.map((member) => member.id),
+            error,
+          ).failed,
+        }),
+      ),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
+   * Encapsulates the member's user key to the organization's public key and posts the enrollment.
+   *
+   * `fingerprintPhrase` is the phrase the member confirmed, from
+   * {@link getAccountRecoveryFingerprint}. The SDK re-derives the phrase from the key it is about
+   * to encapsulate to and refuses if they differ, so a key swapped between the two calls cannot be
+   * enrolled against.
+   */
+  async enrollInAccountRecovery(
+    organizationId: OrganizationId,
+    verification: AccountRecoveryEnrollmentVerification,
+    fingerprintPhrase: string,
+  ): Promise<MemberActionResult> {
+    try {
+      await firstValueFrom(
+        this.withAccountRecoveryMemberClient$((client) =>
+          client.enroll_in_account_recovery(
+            asUuid<SdkOrganizationId>(organizationId),
+            verification,
+            { manuallyTrustedFingerprint: { fingerprintPhrase } },
+          ),
+        ),
+      );
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: this.sdkErrorMessage(error) };
+    }
+  }
+
+  /**
+   * Confirms the members in one request, wrapping the org key with the exact public key bytes each
+   * member's fingerprint phrase was made from. The request also carries the encrypted default
+   * collection name. If the org key can't be loaded or any wrap fails, nothing is sent and every
+   * member fails.
+   */
+  bulkConfirm(organization: Organization, withKey: ConfirmKey[]): Observable<BulkActionResult> {
+    if (withKey.length === 0) {
+      return of(new BulkActionResult());
+    }
+
+    const ids = withKey.map((entry) => entry.id);
+    return defer(() => this.wrapOrgKeyForEach(organization, withKey)).pipe(
+      catchError((error: unknown) => {
+        this.logService.error(`Bulk confirm: couldn't wrap the organization key. ${error}`);
+        return throwError(() => this.i18nService.t("unexpectedError"));
+      }),
+      concatMap((userIdsWithKeys) =>
+        this.organizationUserService.bulkConfirmUsers(organization, userIdsWithKeys),
+      ),
+      take(1),
+      map((response) =>
+        partitionResults(response.data.map((row) => ({ id: row.id, error: row.error }))),
+      ),
+      catchError((error: unknown) => of(this.failAll(ids, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  private async loadConfirmKeys(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Promise<ConfirmKeys> {
+    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    const response = await this.organizationUserApiService.postOrganizationUsersPublicKey(
+      organization.id,
+      members.map((member) => member.id),
+      activeUserId,
+    );
+    const rows = new Map(response.data.map((row) => [row.id, row]));
+
+    const confirmKeys = await Promise.all(
+      members.map((member) => this.toConfirmKey(rows.get(member.id))),
+    );
+
+    const result: ConfirmKeys = { withKey: [], withoutKey: [] };
+    members.forEach((member, i) => {
+      const confirmKey = confirmKeys[i];
+      if (confirmKey != null) {
+        result.withKey.push(confirmKey);
+      } else {
+        result.withoutKey.push({
+          id: member.id,
+          error: this.i18nService.t("noPublicKeyAvailable"),
+        });
+      }
+    });
+    return result;
+  }
+
+  /** The member's key and fingerprint phrase, or `undefined` when there's no usable key. */
+  private async toConfirmKey(
+    row: OrganizationUserBulkPublicKeyResponse | undefined,
+  ): Promise<ConfirmKey | undefined> {
+    if (row?.key == null || row.key === "") {
+      return undefined;
+    }
+    try {
+      const publicKey = Utils.fromB64ToArray(row.key);
+      const fingerprint = await this.legacyCompatKeyService.getFingerprint(row.userId, publicKey);
+      if (fingerprint == null || fingerprint.length === 0) {
+        return undefined;
+      }
+      return { id: row.id, userId: row.userId, publicKey, fingerprint: fingerprint.join("-") };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Wraps the org key for each member. Throws if the key is missing or any wrap fails. */
+  private async wrapOrgKeyForEach(
+    organization: Organization,
+    withKey: ConfirmKey[],
+  ): Promise<{ id: string; key: string }[]> {
+    const orgKey = await firstValueFrom(
+      this.accountService.activeAccount$.pipe(
+        getUserId,
+        switchMap((userId) => this.keyService.orgKeys$(userId)),
+        map((orgKeys): OrgKey | undefined => orgKeys?.[organization.id as OrganizationId]),
+      ),
+    );
+    if (orgKey == null) {
+      throw new Error("Organization key not found.");
+    }
+
+    return await Promise.all(
+      withKey.map(async ({ id, publicKey }) => {
+        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey);
+        if (encryptedKey?.encryptedString == null) {
+          throw new Error("Wrapped key is empty.");
+        }
+        return { id, key: encryptedKey.encryptedString };
+      }),
+    );
+  }
+
+  /**
+   * Resends invites in batches of {@link REQUESTS_PER_BATCH}, showing the progress dialog past one
+   * batch. A batch that fails as a whole fails only its own members; the rest still run.
+   *
+   * @param options.offerRetry - Whether to offer the v1 retry dialog when members fail. The v2 bulk
+   * actions bar reports failures in its own dialog instead.
+   */
   bulkReinvite(
     organization: Organization,
     users: OrganizationUserView[],
+    { offerRetry = true }: { offerRetry?: boolean } = {},
   ): Observable<BulkActionResult> {
     return this.processBatched$(users, REQUESTS_PER_BATCH, (userBatch) =>
-      this.withMembersClient$((client) =>
+      this.withMembersManagementClient$((client) =>
         client.bulk_reinvite(
           asUuid<SdkOrganizationId>(organization.id),
           userBatch.map((u) => asUuid<OrganizationUserId>(u.id)),
@@ -250,7 +531,9 @@ export class MemberActionsService {
       ).pipe(map((rows) => rows.map(toBulkResult))),
     ).pipe(
       concatMap((result) =>
-        result.failed.length > 0 ? this.offerResend(organization, users, result) : of(result),
+        offerRetry && result.failed.length > 0
+          ? this.offerResend(organization, users, result)
+          : of(result),
       ),
       catchError((error: unknown) =>
         of(
@@ -370,6 +653,42 @@ export class MemberActionsService {
     );
   }
 
+  /**
+   * Runs an operation against the active user's organization users management SDK client, holding
+   * the client only for the duration of the operation. Keep this private.
+   */
+  private withMembersManagementClient$<T>(
+    operation: (client: OrganizationUsersManagementClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.organization_users_management());
+      }),
+    );
+  }
+
+  /**
+   * Runs an operation against the active user's account recovery member SDK client, holding the
+   * client only for the duration of the operation. Keep this private.
+   */
+  private withAccountRecoveryMemberClient$<T>(
+    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.account_recovery_member());
+      }),
+    );
+  }
+
   /** Handles the progress dialog while the action is executing */
   private trackProcessing<T>(length?: number): MonoTypeOperatorFunction<T> {
     return (source) =>
@@ -384,25 +703,6 @@ export class MemberActionsService {
     const result = new BulkActionResult();
     result.failed = ids.map((id) => ({ id, error: this.sdkErrorMessage(error) }));
     return result;
-  }
-
-  /**
-   * Runs one operation against the member administration client of the active user. The account is
-   * pinned at call time so a mutation is never replayed against a different user, and the client is
-   * only valid inside the callback.
-   */
-  private withMembersClient$<T>(
-    operation: (client: OrganizationUsersManagementClient) => Promise<T>,
-  ): Observable<T> {
-    return this.accountService.activeAccount$.pipe(
-      getUserId,
-      take(1),
-      switchMap((userId) => this.sdkService.userClient$(userId)),
-      concatMap(async (sdk) => {
-        using ref = sdk.take();
-        return await operation(ref.value.organization_users_management());
-      }),
-    );
   }
 
   /**

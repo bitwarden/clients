@@ -50,6 +50,17 @@
         </bit-callout>
       }
 
+      @if (hasUnknownConditions()) {
+        <bit-callout
+          type="warning"
+          [title]="null"
+          [accessibleName]="'warning' | i18n"
+          id="access-rule-edit_callout_unsupported-conditions"
+        >
+          {{ "pamAccessRuleUnsupportedConditions" | i18n }}
+        </bit-callout>
+      }
+
       <bit-section>
         <bit-section-header>
           <h2 bitTypography="h5">{{ "pamAccessRuleGeneralInfoHeading" | i18n }}</h2>
@@ -122,7 +133,7 @@
               id="access-rule-edit_select_default-duration"
               formControlName="defaultLeaseDurationSeconds"
             >
-              @for (opt of durationOptions; track opt.seconds) {
+              @for (opt of durationOptions(); track opt.seconds) {
                 <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
               }
             </bit-select>
@@ -139,7 +150,7 @@
                 [value]="noDurationCap"
                 [label]="'pamAccessRuleMaxDurationNoCap' | i18n"
               />
-              @for (opt of durationOptions; track opt.seconds) {
+              @for (opt of durationOptions(); track opt.seconds) {
                 <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
               }
             </bit-select>
@@ -166,7 +177,7 @@
                 id="access-rule-edit_select_max-extension"
                 formControlName="maxExtensionDurationSeconds"
               >
-                @for (opt of extensionDurationOptions; track opt.seconds) {
+                @for (opt of extensionDurationOptions(); track opt.seconds) {
                   <bit-option [value]="opt.seconds" [label]="opt.seconds | durationLong" />
                 }
               </bit-select>
@@ -243,6 +254,7 @@
           bitButton
           buttonType="primary"
           bitFormButton
+          [disabled]="hasUnknownConditions()"
           id="access-rule-edit_button_save"
         >
           {{ "save" | i18n }}

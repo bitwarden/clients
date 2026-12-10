@@ -43,11 +43,7 @@ import {
   buildMyAccessRequestRows,
   extensionsByLeaseId,
   isRedeemableGrant,
-  lapsedGrantBadge,
-  lapsedInHistory,
-  resolvedOrSubmittedMs,
   toLeaseRow,
-  toRequestRow,
 } from "./my-access-row";
 
 /**
@@ -99,55 +95,12 @@ export class MyAccessService {
 
   /**
    * Requests the requester can still act on: pending, or a grant that can still be activated.
-   * Pending extensions are listed in {@link extensionRows$} instead.
    */
   readonly pendingRows$: Observable<MyAccessRequestRow[]> = this.rows$.pipe(
     map((rows) => {
       const nowMs = Date.now();
       return rows
         .filter((r) => r.status === "pending" || isRedeemableGrant(r, nowMs))
-        .slice(0, MY_ACCESS_PAGE_LIMIT);
-    }),
-  );
-
-  /**
-   * Pending extension requests, read from the raw requests since {@link rows$} folds extensions
-   * onto their grant. An applied one becomes its grant's "Extended" badge; a denied one moves to
-   * History.
-   */
-  readonly extensionRows$: Observable<MyAccessRequestRow[]> = combineLatest([
-    this._requests$,
-    this._names$,
-  ]).pipe(
-    map(([requests, names]) =>
-      requests
-        .filter((r) => r.extensionOfLeaseId != null && r.status === "pending")
-        .map((r) => toRequestRow(r, names))
-        .slice(0, MY_ACCESS_PAGE_LIMIT),
-    ),
-  );
-
-  /**
-   * Terminal requests, newest first. A grant with an active lease joins once the lease ends, and
-   * anything whose access is already over gets {@link lapsedGrantBadge}, see
-   * {@link lapsedInHistory}.
-   */
-  readonly historyRows$: Observable<MyAccessRequestRow[]> = combineLatest([
-    this.rows$,
-    this.leases$,
-  ]).pipe(
-    map(([rows, leases]) => {
-      const nowMs = Date.now();
-      const activeLeaseIds = new Set(leases.map((l) => uuidAsString(l.id)));
-      return rows
-        .filter(
-          (r) =>
-            r.status !== "pending" &&
-            !isRedeemableGrant(r, nowMs) &&
-            !(r.producedLeaseId != null && activeLeaseIds.has(r.producedLeaseId)),
-        )
-        .map((r) => (lapsedInHistory(r) ? { ...r, statusBadge: lapsedGrantBadge } : r))
-        .sort((a, b) => resolvedOrSubmittedMs(b) - resolvedOrSubmittedMs(a))
         .slice(0, MY_ACCESS_PAGE_LIMIT);
     }),
   );
