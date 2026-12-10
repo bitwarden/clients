@@ -3,6 +3,7 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
+import { BadgeModule } from "../badge";
 import { FormFieldModule } from "../form-field";
 import { MultiSelectComponent } from "../multi-select/multi-select.component";
 import { I18nMockService } from "../utils/i18n-mock.service";
@@ -15,7 +16,7 @@ export default {
   component: SelectComponent,
   decorators: [
     moduleMetadata({
-      imports: [SelectModule, FormFieldModule],
+      imports: [SelectModule, FormFieldModule, BadgeModule],
       providers: [
         {
           provide: I18nService,
@@ -94,6 +95,27 @@ export const DisableSearch: Story = {
     await waitFor(() => expect(combobox).toHaveAttribute("aria-activedescendant", fifty.id));
     await expect(screen.getAllByRole("option")).toHaveLength(4);
   },
+};
+
+export const EndContent: Story = {
+  render: (args) => ({
+    props: {
+      ...args,
+    },
+    template: /*html*/ `
+      <bit-form-field>
+        <bit-label>Who can view</bit-label>
+        <bit-select>
+          <bit-option value="anyone" label="Anyone with the link"></bit-option>
+          <bit-option value="email" label="Specific people">
+            <span bitBadge variant="primary">Premium</span>
+          </bit-option>
+          <bit-option value="password" label="Anyone with a password"></bit-option>
+        </bit-select>
+      </bit-form-field>
+    `,
+  }),
+  args: {},
 };
 
 export const IconTiles: Story = {

@@ -59,7 +59,8 @@ function sameOptions<T>(a: Option<T>[] | undefined, b: Option<T>[]): boolean {
       prev.value === b[i].value &&
       prev.label === b[i].label &&
       prev.description === b[i].description &&
-      prev.disabled === b[i].disabled,
+      prev.disabled === b[i].disabled &&
+      prev.endContent === b[i].endContent,
   );
 }
 
@@ -143,6 +144,7 @@ export class SelectComponent<T> implements ControlValueAccessor {
           label: option.label(),
           description: option.description(),
           disabled: option.disabled(),
+          endContent: option.endContent(),
         }));
         if (!sameOptions(untracked(this.items), mapped)) {
           this.items.set(mapped);

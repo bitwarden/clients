@@ -16,3 +16,4 @@ export {
   removeSendAuthI18nKeys,
   type RemoveSendAuthI18nKeys,
 } from "./send-auth/remove-send-auth-i18n";
+export { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "./send-auth/specific-people-upgrade.token";

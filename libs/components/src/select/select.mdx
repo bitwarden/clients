@@ -40,6 +40,28 @@ Usage guidelines:
   it reads as inactive alongside the muted label. A plain `icon` needs no equivalent handling — it
   inherits the option's text color.
 
+## End content
+
+Content placed inside `bit-option` is shown at the end of that option's row in the dropdown, after
+the label. Use it for a small trailing element such as a badge. It isn't shown for the selected
+value in the closed select.
+
+```html
+<bit-select>
+  <bit-option value="anyone" label="Anyone with the link" />
+  <bit-option value="email" label="Specific people">
+    <span bitBadge variant="primary">Premium</span>
+  </bit-option>
+</bit-select>
+```
+
+Usage guidelines:
+
+- Keep it short and decorative; the option label carries the meaning.
+- Clicking anywhere in the row selects the option. Interactive content that must not also select the
+  option (for example a badge that opens a dialog) should call `event.stopPropagation()` in its
+  click handler.
+
 ## Disable search
 
 Set `disableSearch` for short, fixed lists. Typing then jumps to the first option starting with the
@@ -62,3 +84,7 @@ typed characters instead of filtering.
 ### Icon tiles
 
 <Canvas of={stories.IconTiles} />
+
+### End content
+
+<Canvas of={stories.EndContent} />

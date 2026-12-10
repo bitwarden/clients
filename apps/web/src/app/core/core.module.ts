@@ -147,6 +147,7 @@ import {
   LegacyCompatKeyService,
 } from "@bitwarden/legacy-crypto";
 import { OrganizationInviteLinkApiService } from "@bitwarden/organization-invite-link";
+import { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "@bitwarden/send-ui";
 import { SerializedMemoryStorageService } from "@bitwarden/storage-core";
 import {
   CipherShareAccessService,
@@ -658,6 +659,11 @@ const safeProviders: SafeProvider[] = [
     provide: SHARE_ITEM_PRESENTER,
     useExisting: ShareItemDrawerPresenter,
     deps: [],
+  }),
+  // Free users see "Specific people" in the Send "Who can view" dropdown with a Premium badge.
+  safeProvider({
+    provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
+    useValue: true,
   }),
 ];
 

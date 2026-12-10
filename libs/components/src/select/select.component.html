@@ -46,6 +46,11 @@
           }
         </div>
       </div>
+      @if (item.endContent) {
+        <div class="tw-flex-none tw-ms-2 tw-flex tw-items-center">
+          <ng-container [ngTemplateOutlet]="item.endContent"></ng-container>
+        </div>
+      }
       @if (item.metaData) {
         <div bitTypography="helper">
           {{ item.metaData }}

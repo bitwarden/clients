@@ -23,6 +23,7 @@ import {
 } from "@angular/forms";
 import { combineLatest, map, startWith, switchMap, tap } from "rxjs";
 
+import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -39,6 +40,7 @@ import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-ac
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   SectionComponent,
   SectionHeaderComponent,
@@ -57,6 +59,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SendPolicyService } from "../../..";
 import { removeSendAuthI18nKeys } from "../../../send-auth/remove-send-auth-i18n";
+import { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "../../../send-auth/specific-people-upgrade.token";
 import { SendFormService } from "../../abstractions/send-form.service";
 import { SendOptionsComponent } from "../options/send-options.component";
 
@@ -108,6 +111,7 @@ export class AuthTypeNamePipe implements PipeTransform {
     SelectModule,
     AsyncActionsModule,
     ButtonModule,
+    PremiumBadgeComponent,
   ],
 })
 export class SendDetailsComponent implements OnInit {
@@ -144,6 +148,17 @@ export class SendDetailsComponent implements OnInit {
 
   private sendPolicyService = inject(SendPolicyService);
   private orgService = inject(OrganizationService);
+  private premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+
+  /**
+   * Whether this client shows "Specific people" to free users with a Premium badge, opening the
+   * upgrade dialog when they choose it. See {@link SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED}.
+   */
+  protected readonly specificPeopleUpgradeEnabled =
+    inject(SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED, { optional: true }) ?? false;
+
+  /** `undefined` until the user's Premium status has loaded. */
+  private readonly hasPremium = toSignal(this.hasPremium$);
 
   private readonly sendAuthRequired = toSignal(this.sendPolicyService.sendAuthRequired$, {
     initialValue: false,
@@ -169,7 +184,7 @@ export class SendDetailsComponent implements OnInit {
        * 3. The Send currently uses the email auth type */
       const originalSendView = this.sendFormService.originalSendView();
       const includeEmail =
-        hasPremium &&
+        (hasPremium || this.specificPeopleUpgradeEnabled) &&
         (whoCanAccess === WhoCanAccessType.SpecificPeople ||
           anyAuthTypeAllowed ||
           originalSendView?.authType === AuthType.Email);
@@ -312,6 +327,21 @@ export class SendDetailsComponent implements OnInit {
           this.policyAllowedDomains = null;
         }
         emailsControl.updateValueAndValidity();
+      });
+
+    // "Specific people" is a Premium feature. When a free user picks it, open the upgrade dialog
+    // (the same one as the File Send type) and put the dropdown back to what it was.
+    let previousAuthType = this.sendFormService.updatedSendView()?.authType ?? AuthType.None;
+    this.sendDetailsForm
+      .get("authType")
+      .valueChanges.pipe(takeUntilDestroyed())
+      .subscribe((type) => {
+        if (type === AuthType.Email && this.hasPremium() === false) {
+          this.sendDetailsForm.get("authType").setValue(previousAuthType);
+          void this.premiumUpgradePromptService.promptForPremium();
+          return;
+        }
+        previousAuthType = type;
       });
 
     const emailsControl = this.sendDetailsForm.get("emails");

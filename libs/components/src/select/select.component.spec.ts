@@ -47,6 +47,21 @@ export class TestFormComponent {
 export class TestOptionsComponent {}
 
 @Component({
+  selector: "test-end-content",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SelectModule],
+  template: `
+    <bit-select>
+      <bit-option value="plain" label="Plain"></bit-option>
+      <bit-option value="badged" label="Badged">
+        <span data-testid="end-content">Premium</span>
+      </bit-option>
+    </bit-select>
+  `,
+})
+export class TestEndContentComponent {}
+
+@Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SelectModule],
   template: `<bit-select [disabled]="disabled()"></bit-select>`,
@@ -185,7 +200,9 @@ describe("Select Component with bit-option children", () => {
   });
 
   it("maps the iconTile input onto the items it derives from bit-option", () => {
-    expect(select.items()).toEqual([
+    // `endContent` is a TemplateRef, so compare every other field.
+    const items = select.items()?.map(({ endContent, ...rest }) => rest);
+    expect(items).toEqual([
       {
         label: "Apple",
         value: "apple",
@@ -211,5 +228,42 @@ describe("Select Component with bit-option children", () => {
         disabled: undefined,
       },
     ]);
+  });
+});
+
+describe("Select Component option end content", () => {
+  let fixture: ComponentFixture<TestEndContentComponent>;
+  let select: SelectComponent<unknown>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TestEndContentComponent],
+      providers: [{ provide: I18nService, useValue: mock<I18nService>() }],
+    }).compileComponents();
+    fixture = TestBed.createComponent(TestEndContentComponent);
+    fixture.detectChanges();
+    select = fixture.debugElement.query(By.directive(SelectComponent)).componentInstance;
+  });
+
+  /** Opens the dropdown and returns the rendered option rows by label. */
+  function openOptions(): Map<string, HTMLElement> {
+    select.select().open();
+    fixture.detectChanges();
+    const rows = Array.from(
+      document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"),
+    );
+    return new Map(rows.map((row) => [row.textContent?.replace("Premium", "").trim() ?? "", row]));
+  }
+
+  it("renders the content projected into bit-option at the end of that option's row", () => {
+    const rows = openOptions();
+
+    expect(rows.get("Badged")?.querySelector("[data-testid=end-content]")).not.toBeNull();
+  });
+
+  it("doesn't add anything to options without projected content", () => {
+    const rows = openOptions();
+
+    expect(rows.get("Plain")?.querySelector("[data-testid=end-content]")).toBeNull();
   });
 });

@@ -63,7 +63,12 @@
       } @else {
         <bit-select formControlName="authType">
           @for (option of availableAuthTypes$ | async; track option.value) {
-            <bit-option [value]="option.value" [label]="option.nameKey | i18n"></bit-option>
+            <bit-option [value]="option.value" [label]="option.nameKey | i18n">
+              @if (option.value === AuthType.Email && specificPeopleUpgradeEnabled) {
+                <!-- Only renders for users without Premium; clicking it opens the upgrade dialog -->
+                <app-premium-badge></app-premium-badge>
+              }
+            </bit-option>
           }
         </bit-select>
       }
