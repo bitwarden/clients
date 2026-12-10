@@ -3,6 +3,7 @@ import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -160,6 +161,10 @@ function decorators() {
         { provide: SendApiService, useValue: { removeAuth: () => {}, delete: () => {} } },
         // This is required by the Create button, not by the table itself
         { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+        {
+          provide: PremiumUpgradeNudgeService,
+          useValue: { hasPremiumOrShowUpgradeNudge: async () => true },
+        },
       ],
     }),
   ];

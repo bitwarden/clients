@@ -52,6 +52,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
+  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
@@ -344,7 +345,7 @@ export class MemberActionsService {
    */
   async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
     return await firstValueFrom(
-      this.withMembersManagementClient$((client) =>
+      this.withAccountRecoveryMemberClient$((client) =>
         client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
@@ -389,7 +390,7 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withMembersManagementClient$((client) =>
+        this.withAccountRecoveryMemberClient$((client) =>
           client.enroll_in_account_recovery(
             asUuid<SdkOrganizationId>(organizationId),
             verification,
@@ -666,6 +667,24 @@ export class MemberActionsService {
       concatMap(async (sdk) => {
         using ref = sdk.take();
         return await operation(ref.value.organization_users_management());
+      }),
+    );
+  }
+
+  /**
+   * Runs an operation against the active user's account recovery member SDK client, holding the
+   * client only for the duration of the operation. Keep this private.
+   */
+  private withAccountRecoveryMemberClient$<T>(
+    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.account_recovery_member());
       }),
     );
   }
