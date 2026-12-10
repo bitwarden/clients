@@ -4,11 +4,14 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 
+import { FILE_SEND_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { SendPolicyService } from "../services/send-policy.service";
 
 import { NewSendDropdownV2Component } from "./new-send-dropdown-v2.component";
@@ -19,11 +22,15 @@ describe("NewSendDropdownV2Component", () => {
   let billingService: MockProxy<BillingAccountProfileStateService>;
   let accountService: MockProxy<AccountService>;
   let premiumUpgradeService: MockProxy<PremiumUpgradePromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+  let upgradePathsFlag: boolean;
 
   beforeEach(async () => {
     billingService = mock<BillingAccountProfileStateService>();
     accountService = mock<AccountService>();
     premiumUpgradeService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
+    upgradePathsFlag = false;
 
     // Default: user has premium
     accountService.activeAccount$ = of({ id: "user-123" } as any);
@@ -38,10 +45,15 @@ describe("NewSendDropdownV2Component", () => {
         { provide: BillingAccountProfileStateService, useValue: billingService },
         { provide: AccountService, useValue: accountService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradeService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: I18nService, useValue: i18nService },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(false)) },
+          useValue: {
+            getFeatureFlag$: jest.fn((flag: FeatureFlag) =>
+              of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFlag : false),
+            ),
+          },
         },
         {
           provide: SendPolicyService,
@@ -225,6 +237,61 @@ describe("NewSendDropdownV2Component", () => {
       component.addSend.subscribe(emitSpy);
       await component["onFileSendClick"]();
       expect(emitSpy).toHaveBeenCalledWith(SendType.File);
+    });
+  });
+
+  describe("file send upgrade nudge", () => {
+    function createFreeUserComponent() {
+      billingService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+      fixture = TestBed.createComponent(NewSendDropdownV2Component);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }
+
+    it("emits File when the nudge reports the user can proceed", async () => {
+      upgradePathsFlag = true;
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+      createFreeUserComponent();
+      const emitSpy = jest.fn();
+      component.addSend.subscribe(emitSpy);
+
+      await component["onFileSendClick"]();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        FILE_SEND_NUDGE_OPTIONS,
+      );
+      expect(emitSpy).toHaveBeenCalledWith(SendType.File);
+      expect(premiumUpgradeService.promptForPremium).not.toHaveBeenCalled();
+    });
+
+    it("does not emit File when the nudge is shown", async () => {
+      upgradePathsFlag = true;
+      premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+      createFreeUserComponent();
+      const emitSpy = jest.fn();
+      component.addSend.subscribe(emitSpy);
+
+      await component["onFileSendClick"]();
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(premiumUpgradeService.promptForPremium).not.toHaveBeenCalled();
+    });
+
+    it("uses the legacy premium prompt when the flag is off", async () => {
+      createFreeUserComponent();
+
+      await component["onFileSendClick"]();
+
+      expect(premiumUpgradeService.promptForPremium).toHaveBeenCalled();
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    it("does not call the nudge for premium users", async () => {
+      upgradePathsFlag = true;
+
+      await component["onFileSendClick"]();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
     });
   });
 
