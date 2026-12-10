@@ -11,6 +11,7 @@ import {
   DialogService,
   CenterPositionStrategy,
   IconModule,
+  IconTileComponent,
   isAtOrLargerThanBreakpointSignal,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -26,7 +27,15 @@ let nextId = 0;
   selector: "vault-decryption-failure-dialog",
   templateUrl: "./decryption-failure-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogModule, I18nPipe, NgTemplateOutlet, ButtonModule, CopyClickDirective, IconModule],
+  imports: [
+    DialogModule,
+    I18nPipe,
+    NgTemplateOutlet,
+    ButtonModule,
+    CopyClickDirective,
+    IconModule,
+    IconTileComponent,
+  ],
 })
 export class DecryptionFailureDialogComponent {
   protected readonly dialogRef = inject(DialogRef);

@@ -6,10 +6,8 @@
   dialogSize="large"
   [loading]="loading"
 >
-  <span bitDialogTitle>
-    <app-premium-badge *ngIf="readOnly"></app-premium-badge>
-    {{ title }}
-  </span>
+  <span bitDialogTitle>{{ title }}</span>
+  <app-premium-badge *ngIf="readOnly" bitDialogHeaderEnd></app-premium-badge>
   <ng-container bitDialogContent>
     <ng-container *ngIf="!editMode">
       <p bitTypography="body1">{{ "inviteEmergencyContactDesc" | i18n }}</p>
