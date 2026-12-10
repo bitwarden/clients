@@ -2,6 +2,8 @@ import { VaultTimeoutService as BaseVaultTimeoutService } from "@bitwarden/commo
 
 import { SafariApp } from "../../browser/safariApp";
 
+const SAFARI_RETRY_DELAY_MS = 10 * 1000;
+
 export default class VaultTimeoutService extends BaseVaultTimeoutService {
   startCheck() {
     if (this.platformUtilsService.isSafari()) {
@@ -26,6 +28,14 @@ export default class VaultTimeoutService extends BaseVaultTimeoutService {
       } catch (e) {
         // eslint-disable-next-line
         console.log("Exception Safari VaultTimeout", e);
+        if (e instanceof TypeError || e instanceof ReferenceError) {
+          // The native messaging API is missing, so retrying cannot succeed: this is not
+          // Safari. Fall back to the timer-based check.
+          super.startCheck();
+          return;
+        }
+        // Wait before retrying so a failing native call cannot become a busy loop.
+        await new Promise((resolve) => setTimeout(resolve, SAFARI_RETRY_DELAY_MS));
       }
     }
   }
