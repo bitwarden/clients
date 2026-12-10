@@ -5,11 +5,16 @@ import { NavigationEnd, Router } from "@angular/router";
 import { filter, map, startWith } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { NavigationModule } from "@bitwarden/components";
-import { SendListFiltersService, SendPolicyService } from "@bitwarden/send-ui";
+import {
+  FILE_SEND_NUDGE_OPTIONS,
+  SendListFiltersService,
+  SendPolicyService,
+} from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 /**
@@ -32,11 +37,16 @@ export class SendFiltersNavComponent {
   private readonly currentFilter = toSignal(this.filtersService.filters$);
   private readonly sendPolicyService = inject(SendPolicyService);
   private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   protected readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
     initialValue: [SendType.Text, SendType.File],
   });
   protected readonly vfo1Foundation = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
+    { initialValue: false },
+  );
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
     { initialValue: false },
   );
 
@@ -57,6 +67,17 @@ export class SendFiltersNavComponent {
 
   // Update send filter and navigate to /send (only if not already there - send-v2 component reacts to filter changes)
   protected async selectTypeAndNavigate(type?: SendType): Promise<void> {
+    // With the upgrade-paths flag on, File shows the nudge unless the user has Premium
+    if (type === SendType.File && this.featureBasedUpgradePaths()) {
+      if (
+        !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+          FILE_SEND_NUDGE_OPTIONS,
+        ))
+      ) {
+        return;
+      }
+    }
+
     this.filtersService.filterForm.patchValue({ sendType: type !== undefined ? type : null });
 
     if (!this.router.url.includes("/send")) {
