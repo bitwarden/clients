@@ -394,6 +394,9 @@ describe("BillingAccountProfileStateService", () => {
         await sut.setHasPremium(false, false, userId, new Date(daysFromNow(10)));
 
         expect(emissions).toEqual([true]);
+        expect((await firstValueFrom(sut.premiumTrial$(userId)))?.status).toBe(
+          PremiumTrialStatus.Active,
+        );
         subscription.unsubscribe();
       });
     });
