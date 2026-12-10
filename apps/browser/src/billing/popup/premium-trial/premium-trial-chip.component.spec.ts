@@ -82,6 +82,10 @@ describe("PremiumTrialChipComponent", () => {
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("constructs with its own browser upgrade prompt service, as the popup provides none", async () => {
     trial$.next(activeTrial(25));
 
@@ -171,7 +175,6 @@ describe("PremiumTrialChipComponent", () => {
 
     expect(open).toHaveBeenCalledWith(dialogService);
     expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
-    open.mockRestore();
   });
 
   it("opens the upgrade prompt once the trial has ended", async () => {
@@ -184,6 +187,5 @@ describe("PremiumTrialChipComponent", () => {
 
     expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
     expect(open).not.toHaveBeenCalled();
-    open.mockRestore();
   });
 });
