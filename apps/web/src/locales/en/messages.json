@@ -12100,7 +12100,7 @@
     }
   },
   "tooManyEmailsForRemainingSeatsWhileBlocked": {
-    "message": "Only $COUNT$ seats remain. Remove an email address.",
+    "message": "Only $COUNT$ seats remain. Remove an email address, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
