@@ -1,9 +1,10 @@
 import { DatePipe } from "@angular/common";
-import { signal } from "@angular/core";
+import { Provider, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
+import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { firstValueFrom, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -21,10 +22,12 @@ import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { DialogService, SelectComponent, ToastService } from "@bitwarden/components";
 import { CredentialGeneratorService } from "@bitwarden/generator-core";
 import { LogService } from "@bitwarden/logging";
 
+import { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "../../../send-auth/specific-people-upgrade.token";
 import { SendPolicyService } from "../../../services/send-policy.service";
 import { SendFormGenerationService } from "../../abstractions/send-form-generation.service";
 import { SendFormService } from "../../abstractions/send-form.service";
@@ -71,6 +74,34 @@ describe("SendDetailsComponent", () => {
   const mockEnvironmentService = mock<EnvironmentService>();
   const mockSendFormService = mock<SendFormService>();
   const mockPolicyService = mock<PolicyService>();
+  const mockPremiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+  /** Whether the test client opts in to showing "Specific people" to free users. */
+  let specificPeopleUpgradeEnabled = false;
+
+  /** The providers every test uses; a test can filter one out to simulate a client without it. */
+  const providers = (): Provider[] => [
+    { provide: SendFormContainer, useValue: mockSendFormContainer },
+    { provide: I18nService, useValue: mockI18nService },
+    { provide: DatePipe, useValue: new DatePipe("en-US") },
+    { provide: EnvironmentService, useValue: mockEnvironmentService },
+    { provide: ConfigService, useValue: mockConfigService },
+    { provide: AccountService, useValue: mockAccountService },
+    { provide: BillingAccountProfileStateService, useValue: mockBillingStateService },
+    { provide: CredentialGeneratorService, useValue: mockGeneratorService },
+    { provide: SendApiService, useValue: mockSendApiService },
+    { provide: PolicyService, useValue: mockPolicyService },
+    { provide: DialogService, useValue: mock<DialogService>() },
+    { provide: ToastService, useValue: mock<ToastService>() },
+    { provide: SendFormService, useValue: mockSendFormService },
+    { provide: LogService, useValue: mock<LogService>() },
+    { provide: SendFormGenerationService, useValue: mock<SendFormGenerationService>() },
+    { provide: OrganizationService, useValue: mock<OrganizationService>() },
+    { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
+    {
+      provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
+      useFactory: () => specificPeopleUpgradeEnabled,
+    },
+  ];
 
   beforeEach(async () => {
     mockEnvironmentService.environment$ = of({
@@ -85,24 +116,7 @@ describe("SendDetailsComponent", () => {
 
     await TestBed.configureTestingModule({
       imports: [SendDetailsComponent, ReactiveFormsModule],
-      providers: [
-        { provide: SendFormContainer, useValue: mockSendFormContainer },
-        { provide: I18nService, useValue: mockI18nService },
-        { provide: DatePipe, useValue: new DatePipe("en-US") },
-        { provide: EnvironmentService, useValue: mockEnvironmentService },
-        { provide: ConfigService, useValue: mockConfigService },
-        { provide: AccountService, useValue: mockAccountService },
-        { provide: BillingAccountProfileStateService, useValue: mockBillingStateService },
-        { provide: CredentialGeneratorService, useValue: mockGeneratorService },
-        { provide: SendApiService, useValue: mockSendApiService },
-        { provide: PolicyService, useValue: mockPolicyService },
-        { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: ToastService, useValue: mock<ToastService>() },
-        { provide: SendFormService, useValue: mockSendFormService },
-        { provide: LogService, useValue: mock<LogService>() },
-        { provide: SendFormGenerationService, useValue: mock<SendFormGenerationService>() },
-        { provide: OrganizationService, useValue: mock<OrganizationService>() },
-      ],
+      providers: providers(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(SendDetailsComponent);
@@ -214,5 +228,126 @@ describe("SendDetailsComponent", () => {
     component.sendDetailsForm.patchValue({ emails: "" });
     expect(component.sendDetailsForm.valid).toBe(false);
     expect(component.sendDetailsForm.get("emails")?.hasError("required")).toBe(true);
+  });
+
+  describe("Specific people for free users", () => {
+    /** Creates the component for a free or Premium user, in edit mode so the dropdown renders. */
+    function createFor(hasPremium: boolean) {
+      mockBillingStateService.hasPremiumFromAnySource$.mockReturnValue(of(hasPremium));
+      const created = TestBed.createComponent(SendDetailsComponent);
+      created.componentRef.setInput("editing", true);
+      created.detectChanges();
+      return created;
+    }
+
+    async function authTypeOptions(c: SendDetailsComponent): Promise<AuthType[]> {
+      return (await firstValueFrom(c.availableAuthTypes$)).map((option) => option.value);
+    }
+
+    beforeEach(() => mockPremiumUpgradePromptService.promptForPremium.mockClear());
+
+    it("renders on a client that doesn't provide the upgrade prompt, such as the browser extension's add/edit page", async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [SendDetailsComponent, ReactiveFormsModule],
+        providers: providers().filter(
+          (p) => (p as { provide?: unknown }).provide !== PremiumUpgradePromptService,
+        ),
+      }).compileComponents();
+
+      const created = createFor(false);
+      created.componentInstance.sendDetailsForm.controls.authType.setValue(AuthType.Password);
+
+      expect(created.componentInstance).toBeTruthy();
+    });
+
+    describe("on a client that hasn't opted in", () => {
+      it("hides Specific people from free users", async () => {
+        const created = createFor(false);
+
+        expect(await authTypeOptions(created.componentInstance)).not.toContain(AuthType.Email);
+      });
+    });
+
+    describe("on a client that has opted in", () => {
+      beforeAll(() => (specificPeopleUpgradeEnabled = true));
+      afterAll(() => (specificPeopleUpgradeEnabled = false));
+
+      it("shows Specific people to free users", async () => {
+        const created = createFor(false);
+
+        expect(await authTypeOptions(created.componentInstance)).toContain(AuthType.Email);
+      });
+
+      it("opens the upgrade dialog and keeps the previous choice when a free user picks it", () => {
+        const created = createFor(false);
+        const authType = created.componentInstance.sendDetailsForm.controls.authType;
+
+        authType.setValue(AuthType.Email);
+
+        expect(mockPremiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+        expect(authType.value).toBe(AuthType.None);
+      });
+
+      it("keeps showing the previous choice after a free user clicks the Specific people row", () => {
+        const created = createFor(false);
+        const authTypeSelect = created.debugElement
+          .query(By.css("bit-select[formControlName=authType]"))
+          .injector.get(SelectComponent);
+
+        authTypeSelect.select().open();
+        created.detectChanges();
+        const specificPeople = Array.from(
+          document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"),
+        ).find((row) => row.textContent?.includes("specificPeople"));
+        expect(specificPeople).toBeDefined();
+        specificPeople!.click();
+        created.detectChanges();
+
+        expect(mockPremiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+        expect(created.componentInstance.sendDetailsForm.controls.authType.value).toBe(
+          AuthType.None,
+        );
+        expect(
+          created.nativeElement
+            .querySelector("bit-select[formControlName=authType] [data-testid=bit-select-value]")
+            ?.textContent?.trim(),
+        ).toBe("noAuth");
+      });
+
+      it("lets a Premium user pick Specific people", () => {
+        const created = createFor(true);
+        const authType = created.componentInstance.sendDetailsForm.controls.authType;
+
+        authType.setValue(AuthType.Email);
+
+        expect(mockPremiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect(authType.value).toBe(AuthType.Email);
+      });
+
+      it("shows the Premium badge in the Specific people row", () => {
+        const created = createFor(false);
+
+        // Open the "Who can view" dropdown, not the deletion date one above it.
+        created.debugElement
+          .query(By.css("bit-select[formControlName=authType]"))
+          .injector.get(SelectComponent)
+          .select()
+          .open();
+        created.detectChanges();
+
+        const rows = Array.from(
+          document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"),
+        );
+        const specificPeople = rows.find((row) => row.textContent?.includes("specificPeople"));
+        expect(specificPeople).toBeDefined();
+        expect(specificPeople!.querySelector("app-premium-badge")).not.toBeNull();
+        expect(
+          rows
+            .filter((row) => row !== specificPeople)
+            .some((row) => row.querySelector("app-premium-badge")),
+        ).toBe(false);
+      });
+    });
   });
 });

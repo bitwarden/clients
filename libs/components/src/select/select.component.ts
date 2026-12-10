@@ -59,7 +59,8 @@ function sameOptions<T>(a: Option<T>[] | undefined, b: Option<T>[]): boolean {
       prev.value === b[i].value &&
       prev.label === b[i].label &&
       prev.description === b[i].description &&
-      prev.disabled === b[i].disabled,
+      prev.disabled === b[i].disabled &&
+      prev.endContent === b[i].endContent,
   );
 }
 
@@ -143,6 +144,7 @@ export class SelectComponent<T> implements ControlValueAccessor {
           label: option.label(),
           description: option.description(),
           disabled: option.disabled(),
+          endContent: option.endContent(),
         }));
         if (!sameOptions(untracked(this.items), mapped)) {
           this.items.set(mapped);
@@ -183,6 +185,13 @@ export class SelectComponent<T> implements ControlValueAccessor {
   protected onChange(option: Option<T> | null) {
     this.selectedValue.set(option?.value);
     this.notifyOnChange()?.(option?.value);
+
+    // The form can refuse the choice by writing a different value back while it's being notified.
+    // ng-select already shows the clicked option and won't re-read an `[ngModel]` that ends up
+    // unchanged, so show the value the form kept.
+    if (this.selectedValue() !== option?.value) {
+      this.select().writeValue(this.selectedOption() ?? null);
+    }
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */

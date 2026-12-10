@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  booleanAttribute,
+  input,
+  viewChild,
+} from "@angular/core";
 
 import { IconTileOptions } from "../icon-tile";
 import { BitwardenIcon } from "../shared/icon";
@@ -26,4 +33,11 @@ export class OptionComponent<T = unknown> implements MappedOptionComponent<T> {
   readonly description = input<string>();
 
   readonly disabled = input(undefined, { transform: booleanAttribute });
+
+  /**
+   * The content projected into this option, rendered at the end of its row in the dropdown.
+   * Clickable content (such as a badge that opens a dialog) should stop its click from
+   * propagating if it must not also select the option.
+   */
+  readonly endContent = viewChild.required(TemplateRef);
 }
