@@ -10,6 +10,13 @@ on:
   pull_request:
     types: [ opened, synchronize ]
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions: {}
 
 jobs:
@@ -145,9 +152,36 @@ jobs:
           name: ${{ matrix.test-group.artifact }}
           path: ./coverage/lcov.info
 
+  # The Rust tests only exercise desktop_native, so pull requests that don't touch
+  # it skip them. Pushes and manual runs always test. rust-coverage still runs on
+  # every pull request, because Codecov has no carryforward flags set up and would
+  # otherwise treat the missing Rust report as lost coverage.
+  rust-changes:
+    name: Detect Rust changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        with:
+          filters: |
+            rust:
+              - 'apps/desktop/desktop_native/**'
+              - 'scripts/rust-toolchain.mjs'
+              - 'scripts/check-no-binstall.mjs'
+              - '.github/workflows/test.yml'
+
   rust:
     name: Run Rust tests on ${{ matrix.os }}
     runs-on: ${{ matrix.os || 'ubuntu-22.04' }}
+    needs: rust-changes
+    if: github.event_name != 'pull_request' || needs.rust-changes.outputs.rust == 'true'
     permissions:
       contents: read
 
@@ -333,6 +367,7 @@ jobs:
     needs:
       - typecheck
       - testing
+      - rust-changes
       - rust
       - rust-coverage
       - upload-codecov
@@ -347,8 +382,13 @@ jobs:
           # Print status of all jobs
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
 
-          # Collect failed jobs
-          failed_jobs=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success") | .key' | tr '\n' ' ')
+          # Collect failed jobs. `rust` is skipped on pull requests that don't touch
+          # Rust; a skip caused by a failed rust-changes job is still caught, because
+          # rust-changes itself must succeed.
+          failed_jobs=$(echo "$NEEDS" | jq -r 'to_entries[]
+            | select(.value.result != "success")
+            | select(.key != "rust" or .value.result != "skipped")
+            | .key' | tr '\n' ' ')
 
           if [ -n "$failed_jobs" ]; then
             echo "::error::The following jobs failed:$failed_jobs"
