@@ -2,6 +2,7 @@ import { combineLatest, distinctUntilChanged, map, Observable } from "rxjs";
 
 import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
+import { UserId } from "../../types/guid";
 import { AutotypeFeatureFlagState } from "../enums/autotype-feature-flag-state.enum";
 
 // Combines all Autotype feature flags into a single observable so the feature flags
@@ -11,6 +12,20 @@ function autotypeFeatureFlags$(configService: ConfigService): Observable<[boolea
     configService.getFeatureFlag$(FeatureFlag.WindowsDesktopAutotype), // mvp
     configService.getFeatureFlag$(FeatureFlag.WindowsDesktopAutotypeGA), // ga
   ]);
+}
+
+// Resolves the MVP and GA flag values into a single state. Both flags on resolves to `Off`.
+function resolveAutotypeFeatureFlagState([mvpEnabled, gaEnabled]: [
+  boolean,
+  boolean,
+]): AutotypeFeatureFlagState {
+  if (mvpEnabled && !gaEnabled) {
+    return AutotypeFeatureFlagState.Mvp;
+  }
+  if (!mvpEnabled && gaEnabled) {
+    return AutotypeFeatureFlagState.Ga;
+  }
+  return AutotypeFeatureFlagState.Off;
 }
 
 /**
@@ -26,20 +41,28 @@ export function autotypeFeatureFlagState$(
   configService: ConfigService,
 ): Observable<AutotypeFeatureFlagState> {
   return autotypeFeatureFlags$(configService).pipe(
-    map(([mvpEnabled, gaEnabled]) => {
-      let resolvedAutotypeFeatureFlagState: AutotypeFeatureFlagState = AutotypeFeatureFlagState.Off;
-
-      if (mvpEnabled && !gaEnabled) {
-        resolvedAutotypeFeatureFlagState = AutotypeFeatureFlagState.Mvp;
-      } else if (!mvpEnabled && gaEnabled) {
-        resolvedAutotypeFeatureFlagState = AutotypeFeatureFlagState.Ga;
-      }
-
-      return resolvedAutotypeFeatureFlagState;
-    }),
+    map(resolveAutotypeFeatureFlagState),
     // Consumers feed this into a switchMap chain or a signal.set(), so suppressing
     // no-op re-emissions avoids restarting downstream subscriptions or triggering
     // unnecessary change detection.
     distinctUntilChanged(),
   );
+}
+
+/**
+ * Emits the AutotypeFeatureFlagState enum for the given user, resolved the same way as
+ * {@link autotypeFeatureFlagState$}.
+ *
+ * Reads the user's cached server config, so the result always belongs to that user, even
+ * while another account is active. It never fetches; the flags read as off until the user's
+ * config has been fetched.
+ */
+export function autotypeFeatureFlagStateForUser$(
+  configService: ConfigService,
+  userId: UserId,
+): Observable<AutotypeFeatureFlagState> {
+  return combineLatest([
+    configService.userCachedFeatureFlag$(FeatureFlag.WindowsDesktopAutotype, userId), // mvp
+    configService.userCachedFeatureFlag$(FeatureFlag.WindowsDesktopAutotypeGA, userId), // ga
+  ]).pipe(map(resolveAutotypeFeatureFlagState), distinctUntilChanged());
 }

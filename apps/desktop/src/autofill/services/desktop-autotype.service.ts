@@ -1,8 +1,11 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import {
+  catchError,
   combineLatest,
   concatMap,
+  defer,
   distinctUntilChanged,
+  EMPTY,
   filter,
   map,
   Observable,
@@ -15,17 +18,21 @@ import {
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { AutotypeFeatureFlagState } from "@bitwarden/common/desktop-native/enums/autotype-feature-flag-state.enum";
+import { isAutotypeGaShortcut } from "@bitwarden/common/desktop-native/models/autotype-ga-policy.data";
 import { autotypeFeatureFlagState$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
-  GlobalStateProvider,
   AUTOTYPE_SETTINGS_DISK,
-  KeyDefinition,
+  SingleUserState,
+  StateProvider,
+  UserKeyDefinition,
 } from "@bitwarden/common/platform/state";
+import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { LogService } from "@bitwarden/logging";
 
@@ -35,28 +42,33 @@ import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.ser
 
 /*
   The storage key definition for whether the user's local Autotype GA
-  setting is enabled or not.
+  setting is enabled or not. Stored per account.
 */
-export const AUTOTYPE_GA_ENABLED = new KeyDefinition<boolean | null>(
+export const AUTOTYPE_GA_ENABLED = new UserKeyDefinition<boolean | null>(
   AUTOTYPE_SETTINGS_DISK,
   "autotypeGaEnabled",
-  { deserializer: (b) => b },
+  {
+    deserializer: (b) => b,
+    clearOn: [], // User setting, no need to clear
+  },
 );
 
 /*
   The storage key definition for the keyboard shortcut used to activate
-  Autotype GA.
+  Autotype GA. Stored per account.
 
-  Valid windows shortcut keys: Control, Alt, Super, Shift, letters A - Z
-  Valid macOS shortcut keys: Control, Alt, Command, Shift, letters A - Z
+  Valid shortcut keys: one or two of Control, Alt and Super, then one letter A - Z.
 
   See Electron keyboard shortcut docs for more info:
   https://www.electronjs.org/docs/latest/tutorial/keyboard-shortcuts
 */
-export const AUTOTYPE_GA_KEYBOARD_SHORTCUT = new KeyDefinition<string[]>(
+export const AUTOTYPE_GA_KEYBOARD_SHORTCUT = new UserKeyDefinition<string[]>(
   AUTOTYPE_SETTINGS_DISK,
   "autotypeGaKeyboardShortcut",
-  { deserializer: (b) => b },
+  {
+    deserializer: (b) => b,
+    clearOn: [], // User setting, no need to clear
+  },
 );
 
 export type Result<T, E = Error> = [E, null] | [null, T];
@@ -65,19 +77,14 @@ export type Result<T, E = Error> = [E, null] | [null, T];
   providedIn: "root",
 })
 export class DesktopAutotypeService implements OnDestroy {
-  private readonly autotypeEnabledState = this.globalStateProvider.get(AUTOTYPE_GA_ENABLED);
-  private readonly autotypeKeyboardShortcutState = this.globalStateProvider.get(
-    AUTOTYPE_GA_KEYBOARD_SHORTCUT,
-  );
-
   // If the user's account is Premium
   private readonly isPremiumAccount$: Observable<boolean>;
 
-  // The observable representing if the user has enabled or disabled
+  // The observable representing if the active user has enabled or disabled
   // Autotype in the user settings menu
   autotypeEnabledUserSetting$: Observable<boolean> = of(false);
 
-  // The observable representing the keyboard shortcut the user
+  // The observable representing the keyboard shortcut the active user
   // has defined in the user settings menu
   autotypeKeyboardShortcut$: Observable<string[]> = of(DEFAULT_KEYBOARD_SHORTCUT);
 
@@ -88,14 +95,16 @@ export class DesktopAutotypeService implements OnDestroy {
     private authService: AuthService,
     private cipherService: CipherService,
     private configService: ConfigService,
-    private globalStateProvider: GlobalStateProvider,
+    private stateProvider: StateProvider,
     private platformUtilsService: PlatformUtilsService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private desktopAutotypeGaPolicyService: DesktopAutotypeGaPolicyService,
     private logService: LogService,
   ) {
-    this.autotypeEnabledUserSetting$ = this.autotypeEnabledState.state$.pipe(
-      map((enabled) => enabled ?? false),
+    this.autotypeEnabledUserSetting$ = this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      distinctUntilChanged(),
+      switchMap((userId) => (userId == null ? of(false) : this.enabledFor$(userId))),
       distinctUntilChanged(), // Only emit when the boolean result changes
       takeUntil(this.destroy$),
     );
@@ -109,8 +118,12 @@ export class DesktopAutotypeService implements OnDestroy {
       takeUntil(this.destroy$),
     );
 
-    this.autotypeKeyboardShortcut$ = this.autotypeKeyboardShortcutState.state$.pipe(
-      map((shortcut) => shortcut ?? DEFAULT_KEYBOARD_SHORTCUT),
+    this.autotypeKeyboardShortcut$ = this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      distinctUntilChanged(),
+      switchMap((userId) =>
+        userId == null ? of(DEFAULT_KEYBOARD_SHORTCUT) : this.keyboardShortcutFor$(userId),
+      ),
       takeUntil(this.destroy$),
     );
   }
@@ -121,41 +134,17 @@ export class DesktopAutotypeService implements OnDestroy {
       return;
     }
 
-    combineLatest([
-      this.autotypeEnabledState.state$,
-      this.desktopAutotypeGaPolicyService.autotypeGaDefaultSetting$,
-    ])
-      .pipe(
-        concatMap(async ([autotypeEnabledState, autotypeGaPolicy]) => {
-          try {
-            if (autotypeGaPolicy === true && autotypeEnabledState === null) {
-              await this.setAutotypeEnabledState(true);
-            }
-          } catch {
-            this.logService.error("Failed to set Autotype enabled state.");
-          }
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe();
+    this.applyPolicyDefault(
+      (userId) => this.enabledState(userId),
+      (userId) => this.desktopAutotypeGaPolicyService.autotypeGaDefaultSettingFor$(userId),
+      "Failed to set Autotype enabled state.",
+    );
 
-    combineLatest([
-      this.autotypeKeyboardShortcutState.state$,
-      this.desktopAutotypeGaPolicyService.autotypeGaDefaultKeyboardShortcut$,
-    ])
-      .pipe(
-        concatMap(async ([keyboardShortcutState, policyKeyboardShortcut]) => {
-          try {
-            if (policyKeyboardShortcut != null && keyboardShortcutState == null) {
-              await this.setAutotypeKeyboardShortcutState(policyKeyboardShortcut);
-            }
-          } catch {
-            this.logService.error("Failed to set Autotype keyboard shortcut.");
-          }
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe();
+    this.applyPolicyDefault(
+      (userId) => this.keyboardShortcutState(userId),
+      (userId) => this.desktopAutotypeGaPolicyService.autotypeGaDefaultKeyboardShortcutFor$(userId),
+      "Failed to set Autotype keyboard shortcut.",
+    );
 
     // Listen for changes in keyboard shortcut settings
     this.autotypeKeyboardShortcut$
@@ -206,14 +195,78 @@ export class DesktopAutotypeService implements OnDestroy {
     );
   }
 
-  async setAutotypeEnabledState(enabled: boolean): Promise<void> {
-    await this.autotypeEnabledState.update(() => enabled, {
+  async setAutotypeEnabledState(enabled: boolean, userId: UserId): Promise<void> {
+    await this.enabledState(userId).update(() => enabled, {
       shouldUpdate: (currentlyEnabled) => currentlyEnabled !== enabled,
     });
   }
 
-  async setAutotypeKeyboardShortcutState(keyboardShortcut: string[]): Promise<void> {
-    await this.autotypeKeyboardShortcutState.update(() => keyboardShortcut);
+  async setAutotypeKeyboardShortcutState(
+    keyboardShortcut: string[],
+    userId: UserId,
+  ): Promise<void> {
+    await this.keyboardShortcutState(userId).update(() => keyboardShortcut);
+  }
+
+  /**
+   * Fills in the active account's stored setting with its org policy default, if the setting
+   * was never set. Runs again for each account as it becomes active.
+   */
+  private applyPolicyDefault<T>(
+    state: (userId: UserId) => SingleUserState<T>,
+    policyDefault$: (userId: UserId) => Observable<T | null>,
+    errorMessage: string,
+  ): void {
+    this.accountService.activeAccount$
+      .pipe(
+        getOptionalUserId,
+        distinctUntilChanged(),
+        switchMap((userId) =>
+          userId == null
+            ? EMPTY
+            : // Built in `defer` so that a synchronous throw while building one account's
+              // stream reaches its `catchError`, and later accounts still get their default.
+              defer(() =>
+                combineLatest([state(userId).state$, policyDefault$(userId)]).pipe(
+                  concatMap(async ([stored, policyDefault]) => {
+                    if (policyDefault != null && stored == null) {
+                      // Only fills in an unset value, so a value saved since it was read
+                      // isn't overwritten.
+                      await state(userId).update(() => policyDefault, {
+                        shouldUpdate: (current) => current == null,
+                      });
+                    }
+                  }),
+                ),
+              ).pipe(
+                catchError((error: unknown) => {
+                  this.logService.error(errorMessage, error);
+                  return EMPTY;
+                }),
+              ),
+        ),
+        takeUntil(this.destroy$),
+      )
+      .subscribe();
+  }
+
+  private enabledState(userId: UserId): SingleUserState<boolean | null> {
+    return this.stateProvider.getUser(userId, AUTOTYPE_GA_ENABLED);
+  }
+
+  private keyboardShortcutState(userId: UserId): SingleUserState<string[]> {
+    return this.stateProvider.getUser(userId, AUTOTYPE_GA_KEYBOARD_SHORTCUT);
+  }
+
+  private enabledFor$(userId: UserId): Observable<boolean> {
+    return this.enabledState(userId).state$.pipe(map((enabled) => enabled ?? false));
+  }
+
+  // An invalid stored shortcut falls back to the default.
+  private keyboardShortcutFor$(userId: UserId): Observable<string[]> {
+    return this.keyboardShortcutState(userId).state$.pipe(
+      map((shortcut) => (isAutotypeGaShortcut(shortcut) ? shortcut : DEFAULT_KEYBOARD_SHORTCUT)),
+    );
   }
 
   ngOnDestroy() {

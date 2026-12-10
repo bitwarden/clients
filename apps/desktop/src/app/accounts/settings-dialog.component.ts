@@ -801,7 +801,10 @@ export class SettingsDialogComponent implements OnInit {
   }
 
   protected async saveEnableAutotypeGa() {
-    await this.desktopAutotypeService.setAutotypeEnabledState(this.form.value.enableAutotypeGa);
+    await this.desktopAutotypeService.setAutotypeEnabledState(
+      this.form.value.enableAutotypeGa,
+      this.currentUserId(),
+    );
     const currentShortcut = await firstValueFrom(
       this.desktopAutotypeService.autotypeKeyboardShortcut$,
     );
@@ -813,28 +816,38 @@ export class SettingsDialogComponent implements OnInit {
   }
 
   protected async saveAutotypeGaShortcut() {
+    // Read the account once, before anything is awaited. The active account can change
+    // while the shortcut dialog is open, and every write must go to the account this
+    // flow started for.
+    const userId = this.currentUserId();
+
     // disable the shortcut so that the user can't re-enter the existing
     // shortcut and trigger the feature during the settings menu.
     // it is not necessary to check if it's already enabled, because
     // the edit shortcut is only available if the feature is enabled
     // in the settings.
-    await this.desktopAutotypeService.setAutotypeEnabledState(false);
+    await this.desktopAutotypeService.setAutotypeEnabledState(false, userId);
 
     const dialogRef = AutotypeShortcutComponent.open(this.dialogService);
 
     const newShortcutArray = await firstValueFrom(dialogRef.closed);
 
-    // re-enable
-    await this.desktopAutotypeService.setAutotypeEnabledState(true);
-
-    if (!newShortcutArray) {
-      return;
+    // Save the new shortcut before re-enabling, so Autotype is never back on
+    // with the old shortcut.
+    try {
+      if (newShortcutArray) {
+        await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(
+          newShortcutArray,
+          userId,
+        );
+        this.form.controls.autotypeGaShortcut.setValue(
+          this.getFormattedAutotypeShortcutText(newShortcutArray),
+        );
+      }
+    } finally {
+      // re-enable
+      await this.desktopAutotypeService.setAutotypeEnabledState(true, userId);
     }
-
-    this.form.controls.autotypeGaShortcut.setValue(
-      this.getFormattedAutotypeShortcutText(newShortcutArray),
-    );
-    await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
   protected get biometricText() {
