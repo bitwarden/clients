@@ -44,8 +44,6 @@ type TopFeature = {
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
-  // The dialog is created outside the component that opened it, and the popup has no app-wide
-  // PremiumUpgradePromptService, so the hub provides the browser implementation itself.
   providers: [
     CurrencyPipe,
     { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },

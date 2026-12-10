@@ -41,9 +41,6 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChipActionComponent],
-  // The popup has no app-wide PremiumUpgradePromptService. Each consumer provides the browser
-  // implementation itself, and without this the chip would fail to construct on every page that
-  // hosts it.
   providers: [
     { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
   ],
