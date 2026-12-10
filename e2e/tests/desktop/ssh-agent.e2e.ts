@@ -57,7 +57,7 @@ test.beforeEach(async ({ app, window, agentSocket }) => {
       },
       {
         message:
-          "The test account needs an ED25519, an ECDSA P-256, P-384 and P-521, and an RSA SSH key",
+          "The test account needs an ED25519, an ECDSA P-256, P-384 and P-521, an RSA and an ML-DSA-44 + Ed25519 SSH key",
       },
     )
     .toBe(KEY_TYPES.length);

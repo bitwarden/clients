@@ -8,6 +8,7 @@ export const SshKeyType = Object.freeze({
   EcdsaP384: "ecdsa-p384",
   EcdsaP521: "ecdsa-p521",
   Rsa: "rsa",
+  MlDsa44Ed25519: "mldsa44-ed25519",
 } as const);
 export type SshKeyType = (typeof SshKeyType)[keyof typeof SshKeyType];
 
@@ -18,6 +19,7 @@ const ALGORITHM_PREFIXES: Record<SshKeyType, string> = {
   [SshKeyType.EcdsaP384]: "ecdsa-sha2-nistp384",
   [SshKeyType.EcdsaP521]: "ecdsa-sha2-nistp521",
   [SshKeyType.Rsa]: "ssh-rsa",
+  [SshKeyType.MlDsa44Ed25519]: "ssh-mldsa44-ed25519",
 };
 
 // `ssh-keygen` arguments that generate a key of each type.
@@ -27,6 +29,7 @@ const KEYGEN_ARGS: Record<SshKeyType, string[]> = {
   [SshKeyType.EcdsaP384]: ["-t", "ecdsa", "-b", "384"],
   [SshKeyType.EcdsaP521]: ["-t", "ecdsa", "-b", "521"],
   [SshKeyType.Rsa]: ["-t", "rsa"],
+  [SshKeyType.MlDsa44Ed25519]: ["-t", "mldsa44-ed25519"],
 };
 
 /** The `ssh-keygen` arguments that generate a `type` key, e.g. `-t ecdsa -b 384`. */
