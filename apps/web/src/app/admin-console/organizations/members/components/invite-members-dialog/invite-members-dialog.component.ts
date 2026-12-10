@@ -263,14 +263,10 @@ export class InviteMembersDialogComponent {
    * True when self-serve subscription changes are blocked and every seat is taken: no seats can be
    * added, so nobody can be invited by email.
    */
-  protected readonly noSeatsLeftWhileBlocked$: Observable<boolean> = this.organization$.pipe(
-    map(
-      (organization) =>
-        this.params.subscriptionChangesBlocked &&
-        organization.seats != null &&
-        this.params.occupiedSeatCount >= organization.seats,
-    ),
-  );
+  protected readonly noSeatsLeftWhileBlocked$: Observable<boolean> = combineLatest([
+    this.seatCountCappedWhileBlocked$,
+    this.remainingSeats$,
+  ]).pipe(map(([seatCountCapped, remainingSeats]) => seatCountCapped && remainingSeats <= 0));
 
   private readonly groups$: Observable<GroupDetailsView[]> = this.organization$.pipe(
     switchMap((organization) =>
