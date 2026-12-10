@@ -26,14 +26,14 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   // a flex item, and its gap would shift the buttons beside it for every user without a trial.
   host: { "[class.tw-hidden]": "!trial()" },
   template: `
-    @if (trial()) {
+    @if (label(); as chipLabel) {
       <button
         type="button"
         bit-chip-action
         variant="accent-primary"
         startIcon="bwi-premium"
         data-testid="premium-trial-chip"
-        [label]="label()"
+        [label]="chipLabel"
         [attr.aria-label]="accessibleName()"
         (click)="open()"
       ></button>
@@ -64,7 +64,7 @@ export class PremiumTrialChipComponent {
   protected readonly label = computed(() => {
     const trial = this.trial();
     if (trial == null) {
-      return "";
+      return null;
     }
     if (trial.status === PremiumTrialStatus.Ended) {
       return this.i18nService.t("premiumTrialEnded");

@@ -125,11 +125,11 @@ export class PremiumTrialHubComponent {
     });
   }
 
-  /** "Day 5 of 30 · No payment required". Empty when there is no trial to describe. */
+  /** "Day 5 of 30 · No payment required". `null` when there is no trial to describe. */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
-      return "";
+      return null;
     }
     const lengthDays = trial.lengthDays;
     if (lengthDays == null) {
