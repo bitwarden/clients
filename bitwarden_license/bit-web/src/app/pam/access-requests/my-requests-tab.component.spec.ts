@@ -79,13 +79,11 @@ describe("MyRequestsTabComponent", () => {
   let fixture: ComponentFixture<MyRequestsTabComponent>;
   let component: MyRequestsTabComponent;
   let pendingRows$: BehaviorSubject<MyAccessRequestRow[]>;
-  let extensionRows$: BehaviorSubject<MyAccessRequestRow[]>;
   let leases$: BehaviorSubject<MyAccessLeaseRow[]>;
   let loading$: BehaviorSubject<boolean>;
   let loadError$: BehaviorSubject<unknown | null>;
   let myAccess: {
     pendingRows$: BehaviorSubject<MyAccessRequestRow[]>;
-    extensionRows$: BehaviorSubject<MyAccessRequestRow[]>;
     leases$: BehaviorSubject<MyAccessLeaseRow[]>;
     loading$: BehaviorSubject<boolean>;
     loadError$: BehaviorSubject<unknown | null>;
@@ -125,7 +123,6 @@ describe("MyRequestsTabComponent", () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2026-08-20T11:30:00.000Z"));
     pendingRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
-    extensionRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
     leases$ = new BehaviorSubject<MyAccessLeaseRow[]>([]);
     // Settled by default: the tab renders neither empty state until the first read finishes, so
     // a spec that left this loading would see no table at all.
@@ -133,7 +130,6 @@ describe("MyRequestsTabComponent", () => {
     loadError$ = new BehaviorSubject<unknown | null>(null);
     myAccess = {
       pendingRows$,
-      extensionRows$,
       leases$,
       loading$,
       loadError$,
@@ -426,13 +422,6 @@ describe("MyRequestsTabComponent", () => {
 
       expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate.mock.calls[0][0].toString()).toBe("/pam/requests/req-pending");
-    });
-
-    it("keeps a pending extension visible rather than dropping it with its section", () => {
-      extensionRows$.next([requestRow({ id: "req-ext", status: "pending" })]);
-      create();
-
-      expect(rowIds()).toContain("my-access-extension-req-ext");
     });
 
     it("offers only Cancel on an undecided request, under the designed glyph", () => {
