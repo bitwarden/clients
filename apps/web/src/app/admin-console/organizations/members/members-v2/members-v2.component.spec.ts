@@ -47,7 +47,7 @@ import {
   MemberProductFilter,
   TwoFactorFilter,
 } from "./members-filter";
-import { MembersV2Component } from "./members-v2.component";
+import { MemberRowAction, MembersV2Component } from "./members-v2.component";
 
 const ORG_ID = "org-1" as OrganizationId;
 const USER_ID = "user-1" as UserId;
@@ -1167,14 +1167,47 @@ describe("MembersV2Component", () => {
     it("orders an active claimed member's items", async () => {
       expect(
         await menuFor(view(OrganizationUserStatusType.Confirmed, { claimed: true }), {}, true),
-      ).toEqual(["edit", "eventLogs", "recoverAccount", "revoke", "delete"]);
+      ).toEqual([
+        MemberRowAction.Edit,
+        MemberRowAction.EventLogs,
+        MemberRowAction.RecoverAccount,
+        MemberRowAction.Revoke,
+        MemberRowAction.Delete,
+      ]);
     });
 
     it.each([
-      [OrganizationUserStatusType.Staged, ["invite", "edit", "revoke", "remove"]],
-      [OrganizationUserStatusType.Invited, ["resendInvite", "edit", "revoke", "remove"]],
-      [OrganizationUserStatusType.Accepted, ["confirm", "edit", "revoke", "remove"]],
-      [OrganizationUserStatusType.Revoked, ["restore", "edit", "remove"]],
+      [
+        OrganizationUserStatusType.Staged,
+        [
+          MemberRowAction.Invite,
+          MemberRowAction.Edit,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Invited,
+        [
+          MemberRowAction.ResendInvite,
+          MemberRowAction.Edit,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Accepted,
+        [
+          MemberRowAction.Confirm,
+          MemberRowAction.Edit,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Revoked,
+        [MemberRowAction.Restore, MemberRowAction.Edit, MemberRowAction.Remove],
+      ],
     ])("shows status %s its own actions first", async (status, expected) => {
       expect(await menuFor(view(status))).toEqual(expected);
     });
@@ -1185,7 +1218,7 @@ describe("MembersV2Component", () => {
       expect(items).not.toContain("memberRole");
       expect(items).not.toContain("groups");
       expect(items).not.toContain("collections");
-      expect(items).toContain("edit");
+      expect(items).toContain(MemberRowAction.Edit);
     });
 
     it("hides Revoke, Remove and Delete on the admin's own row", async () => {
@@ -1193,7 +1226,7 @@ describe("MembersV2Component", () => {
         await menuFor(
           view(OrganizationUserStatusType.Confirmed, { claimed: true, userId: ADMIN_USER_ID }),
         ),
-      ).toEqual(["edit", "eventLogs"]);
+      ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
     });
 
     it("hides Restore, Revoke, Remove and Delete when an Admin opens an Owner's menu", async () => {
@@ -1204,7 +1237,7 @@ describe("MembersV2Component", () => {
           view(OrganizationUserStatusType.Revoked, { type: OrganizationUserType.Owner }),
           admin,
         ),
-      ).toEqual(["edit"]);
+      ).toEqual([MemberRowAction.Edit]);
     });
 
     it.each([OrganizationUserType.Admin, OrganizationUserType.Owner])(
@@ -1217,7 +1250,7 @@ describe("MembersV2Component", () => {
             view(OrganizationUserStatusType.Confirmed, { type, claimed: true }),
             custom,
           ),
-        ).toEqual(["edit", "eventLogs"]);
+        ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
       },
     );
 
@@ -1226,7 +1259,7 @@ describe("MembersV2Component", () => {
       async (status) => {
         const items = await menuFor(view(status, { claimed: true, userId: null }));
 
-        expect(items).not.toContain("delete");
+        expect(items).not.toContain(MemberRowAction.Delete);
       },
     );
 
@@ -1235,7 +1268,7 @@ describe("MembersV2Component", () => {
         useEvents: false,
       });
 
-      expect(items).not.toContain("eventLogs");
+      expect(items).not.toContain(MemberRowAction.EventLogs);
     });
   });
 

@@ -122,17 +122,19 @@ const STATUS_BADGES = [
 type StatusBadge = (typeof STATUS_BADGES)[number];
 
 /** The items a member's Options menu can hold. */
-type MemberRowAction =
-  | "invite"
-  | "confirm"
-  | "resendInvite"
-  | "restore"
-  | "edit"
-  | "eventLogs"
-  | "recoverAccount"
-  | "revoke"
-  | "remove"
-  | "delete";
+export const MemberRowAction = Object.freeze({
+  Invite: "invite",
+  Confirm: "confirm",
+  ResendInvite: "resendInvite",
+  Restore: "restore",
+  Edit: "edit",
+  EventLogs: "eventLogs",
+  RecoverAccount: "recoverAccount",
+  Revoke: "revoke",
+  Remove: "remove",
+  Delete: "delete",
+} as const);
+export type MemberRowAction = (typeof MemberRowAction)[keyof typeof MemberRowAction];
 
 @Component({
   templateUrl: "members-v2.component.html",
@@ -191,6 +193,7 @@ export class MembersV2Component {
   protected readonly twoFactorFilter = TwoFactorFilter;
   protected readonly memberTab = MemberDialogTab;
   protected readonly userStatusType = OrganizationUserStatusType;
+  protected readonly memberRowAction = MemberRowAction;
 
   private readonly organization$ = this.route.params.pipe(
     concatMap((params) =>
@@ -576,19 +579,19 @@ export class MembersV2Component {
   private rowActions(member: OrganizationUserView, organization: Organization): MemberRowAction[] {
     const notSelf = !member.isSelf(organization);
     const actions: [show: boolean, action: MemberRowAction][] = [
-      [member.canSendInvite, "invite"],
-      [member.canConfirm, "confirm"],
-      [member.canReinvite, "resendInvite"],
-      [member.canRestoreAccess(organization), "restore"],
-      [this.canManageMember(), "edit"],
+      [member.canSendInvite, MemberRowAction.Invite],
+      [member.canConfirm, MemberRowAction.Confirm],
+      [member.canReinvite, MemberRowAction.ResendInvite],
+      [member.canRestoreAccess(organization), MemberRowAction.Restore],
+      [this.canManageMember(), MemberRowAction.Edit],
       [
         organization.useEvents && member.status === OrganizationUserStatusType.Confirmed,
-        "eventLogs",
+        MemberRowAction.EventLogs,
       ],
-      [this.allowResetPassword(member, organization), "recoverAccount"],
-      [notSelf && member.canRevokeAccess(organization), "revoke"],
-      [notSelf && member.canRemoveFromOrg(organization), "remove"],
-      [notSelf && member.canDeleteAccount(organization), "delete"],
+      [this.allowResetPassword(member, organization), MemberRowAction.RecoverAccount],
+      [notSelf && member.canRevokeAccess(organization), MemberRowAction.Revoke],
+      [notSelf && member.canRemoveFromOrg(organization), MemberRowAction.Remove],
+      [notSelf && member.canDeleteAccount(organization), MemberRowAction.Delete],
     ];
     return actions.filter(([show]) => show).map(([, action]) => action);
   }
@@ -641,7 +644,7 @@ export class MembersV2Component {
   }
 
   async revoke(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.confirmRowAction("revoke", user, organization))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Revoke, user, organization))) {
       return;
     }
 
@@ -650,7 +653,7 @@ export class MembersV2Component {
   }
 
   async remove(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.confirmRowAction("remove", user, organization))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Remove, user, organization))) {
       return;
     }
 
@@ -659,7 +662,7 @@ export class MembersV2Component {
   }
 
   async deleteUser(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.confirmRowAction("delete", user, organization))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Delete, user, organization))) {
       return;
     }
 

@@ -15,6 +15,7 @@ import { OrganizationUserView } from "../../../core/views/organization-user.view
 import {
   MemberActionConfirmDialogComponent,
   MemberActionConfirmParams,
+  MemberConfirmAction,
 } from "./member-action-confirm-dialog.component";
 
 let nextId = 0;
@@ -57,7 +58,7 @@ describe("MemberActionConfirmDialogComponent", () => {
         {
           provide: DIALOG_DATA,
           useValue: {
-            action: "remove",
+            action: MemberConfirmAction.Remove,
             members: [],
             selfExcluded: false,
             organizationName: "Acme",
@@ -81,7 +82,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   it("shows the simple layout with the plural copy when nothing needs listing", async () => {
     await setup({
-      action: "revoke",
+      action: MemberConfirmAction.Revoke,
       members: [
         member(OrganizationUserStatusType.Confirmed),
         member(OrganizationUserStatusType.Invited),
@@ -96,14 +97,20 @@ describe("MemberActionConfirmDialogComponent", () => {
   });
 
   it("names the organization in the singular Remove body", async () => {
-    await setup({ action: "remove", members: [member(OrganizationUserStatusType.Confirmed)] });
+    await setup({
+      action: MemberConfirmAction.Remove,
+      members: [member(OrganizationUserStatusType.Confirmed)],
+    });
 
     expect(component["title"]).toBe("removeMemberCountTitle");
     expect(component["body"]).toBe("removeMemberConfirmBody(Acme)");
   });
 
   it("uses the singular copy for one member", async () => {
-    await setup({ action: "delete", members: [member(OrganizationUserStatusType.Confirmed)] });
+    await setup({
+      action: MemberConfirmAction.Delete,
+      members: [member(OrganizationUserStatusType.Confirmed)],
+    });
 
     expect(component["title"]).toBe("deleteMemberAccountCountTitle");
     expect(component["body"]).toBe("deleteMemberAccountConfirmBody");
@@ -111,7 +118,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   it("passes the count to the plural delete body", async () => {
     await setup({
-      action: "delete",
+      action: MemberConfirmAction.Delete,
       members: [
         member(OrganizationUserStatusType.Confirmed),
         member(OrganizationUserStatusType.Revoked),
@@ -124,7 +131,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   it("shows the own-account note when the admin was left out", async () => {
     await setup({
-      action: "remove",
+      action: MemberConfirmAction.Remove,
       members: [member(OrganizationUserStatusType.Confirmed)],
       selfExcluded: true,
     });
@@ -134,7 +141,7 @@ describe("MemberActionConfirmDialogComponent", () => {
     );
   });
 
-  it.each(["revoke", "remove"] as const)(
+  it.each([MemberConfirmAction.Revoke, MemberConfirmAction.Remove])(
     "lists Needs confirmation and Active members without a master password for %s",
     async (action) => {
       const accepted = member(OrganizationUserStatusType.Accepted, false);
@@ -157,7 +164,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   it("uses the singular warning for one member without a master password", async () => {
     await setup({
-      action: "revoke",
+      action: MemberConfirmAction.Revoke,
       members: [
         member(OrganizationUserStatusType.Confirmed, false),
         member(OrganizationUserStatusType.Confirmed, true),
@@ -169,7 +176,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   it("never lists members without a master password for Delete", async () => {
     await setup({
-      action: "delete",
+      action: MemberConfirmAction.Delete,
       members: [member(OrganizationUserStatusType.Confirmed, false)],
     });
 
@@ -179,9 +186,9 @@ describe("MemberActionConfirmDialogComponent", () => {
 
   describe("single member, from a row menu", () => {
     it.each([
-      ["revoke", "revokeThisMembersAccessTitle", "revokeMemberConfirmBody(Acme)"],
-      ["remove", "removeMember", "removeMemberConfirmBody(Acme)"],
-      ["delete", "deleteMemberAccountTitle", "deleteMemberAccountConfirmBody"],
+      [MemberConfirmAction.Revoke, "revokeThisMembersAccessTitle", "revokeMemberConfirmBody(Acme)"],
+      [MemberConfirmAction.Remove, "removeMember", "removeMemberConfirmBody(Acme)"],
+      [MemberConfirmAction.Delete, "deleteMemberAccountTitle", "deleteMemberAccountConfirmBody"],
     ] as const)("uses the single-member copy for %s", async (action, title, body) => {
       await setup({
         action,
@@ -196,8 +203,8 @@ describe("MemberActionConfirmDialogComponent", () => {
     });
 
     it.each([
-      ["revoke", "revokeThisMemberNoMasterPasswordWarning"],
-      ["remove", "removeThisMemberNoMasterPasswordWarning"],
+      [MemberConfirmAction.Revoke, "revokeThisMemberNoMasterPasswordWarning"],
+      [MemberConfirmAction.Remove, "removeThisMemberNoMasterPasswordWarning"],
     ] as const)(
       "keeps the simple dialog with the warning inline for %s without a master password",
       async (action, warning) => {
@@ -219,12 +226,16 @@ describe("MemberActionConfirmDialogComponent", () => {
       const keyConnectorMember = member(OrganizationUserStatusType.Confirmed);
       keyConnectorMember.usesKeyConnector = true;
 
-      await setup({ action: "remove", members: [keyConnectorMember], single: true });
+      await setup({
+        action: MemberConfirmAction.Remove,
+        members: [keyConnectorMember],
+        single: true,
+      });
 
       expect(component["body"]).toBe("removeUserConfirmationKeyConnector");
     });
 
-    it.each(["revoke", "delete"] as const)(
+    it.each([MemberConfirmAction.Revoke, MemberConfirmAction.Delete])(
       "keeps the usual body for %s of a Key Connector member",
       async (action) => {
         const keyConnectorMember = member(OrganizationUserStatusType.Confirmed);
@@ -238,7 +249,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
     it("has no warning for Delete without a master password", async () => {
       await setup({
-        action: "delete",
+        action: MemberConfirmAction.Delete,
         members: [member(OrganizationUserStatusType.Confirmed, false)],
         single: true,
       });
@@ -248,7 +259,10 @@ describe("MemberActionConfirmDialogComponent", () => {
   });
 
   it("closes with true on confirm and false on cancel", async () => {
-    await setup({ action: "remove", members: [member(OrganizationUserStatusType.Confirmed)] });
+    await setup({
+      action: MemberConfirmAction.Remove,
+      members: [member(OrganizationUserStatusType.Confirmed)],
+    });
 
     query("#member-action-confirm-dialog_button_confirm")!.click();
     query("#member-action-confirm-dialog_button_cancel")!.click();

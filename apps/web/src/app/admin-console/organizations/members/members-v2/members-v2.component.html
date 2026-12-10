@@ -294,7 +294,7 @@
           <bit-menu #rowMenu>
             @for (action of rowMenus().get(row) ?? []; track action) {
               @switch (action) {
-                @case ("invite") {
+                @case (memberRowAction.Invite) {
                   <button
                     type="button"
                     bitMenuItem
@@ -305,7 +305,7 @@
                     {{ "invite" | i18n }}
                   </button>
                 }
-                @case ("confirm") {
+                @case (memberRowAction.Confirm) {
                   <button
                     type="button"
                     bitMenuItem
@@ -318,7 +318,7 @@
                     </span>
                   </button>
                 }
-                @case ("resendInvite") {
+                @case (memberRowAction.ResendInvite) {
                   <button
                     type="button"
                     bitMenuItem
@@ -329,7 +329,7 @@
                     {{ "resendInvite" | i18n }}
                   </button>
                 }
-                @case ("restore") {
+                @case (memberRowAction.Restore) {
                   <button
                     type="button"
                     bitMenuItem
@@ -340,7 +340,7 @@
                     {{ "restoreAccess" | i18n }}
                   </button>
                 }
-                @case ("edit") {
+                @case (memberRowAction.Edit) {
                   <button
                     type="button"
                     bitMenuItem
@@ -351,7 +351,7 @@
                     {{ "editMember" | i18n }}
                   </button>
                 }
-                @case ("eventLogs") {
+                @case (memberRowAction.EventLogs) {
                   <button
                     type="button"
                     bitMenuItem
@@ -362,7 +362,7 @@
                     {{ "viewEventLogs" | i18n }}
                   </button>
                 }
-                @case ("recoverAccount") {
+                @case (memberRowAction.RecoverAccount) {
                   <button
                     type="button"
                     bitMenuItem
@@ -373,7 +373,7 @@
                     {{ "recoverAccount" | i18n }}
                   </button>
                 }
-                @case ("revoke") {
+                @case (memberRowAction.Revoke) {
                   <button
                     type="button"
                     bitMenuItem
@@ -384,7 +384,7 @@
                     {{ "revokeAccess" | i18n }}
                   </button>
                 }
-                @case ("remove") {
+                @case (memberRowAction.Remove) {
                   <button
                     type="button"
                     bitMenuItem
@@ -396,7 +396,7 @@
                     {{ "removeFromOrg" | i18n }}
                   </button>
                 }
-                @case ("delete") {
+                @case (memberRowAction.Delete) {
                   <button
                     type="button"
                     bitMenuItem
