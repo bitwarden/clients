@@ -202,6 +202,18 @@ describe("InviteMembersDialogComponent", () => {
       expect(formDisabled(component)).toBe(false);
     });
 
+    it("shows the seats-remaining hint when seats are left", async () => {
+      const { fixture } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("inviteMultipleEmailsWithSeatLimit");
+      expect(fixture.nativeElement.textContent).not.toContain("inviteMultipleEmailsNoSeatLimit");
+    });
+
     it("shows an inline error when more emails are entered than seats are left", async () => {
       const { component } = await createComponent({
         seats: 10,
@@ -218,6 +230,14 @@ describe("InviteMembersDialogComponent", () => {
   });
 
   describe("when subscription changes are not blocked", () => {
+    it("shows the no-seat-limit hint on a dynamic-seat plan", async () => {
+      const { fixture } = await createComponent({ seats: 10, occupiedSeatCount: 8 });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("inviteMultipleEmailsNoSeatLimit");
+      expect(fixture.nativeElement.textContent).not.toContain("inviteMultipleEmailsWithSeatLimit");
+    });
+
     it("leaves the form enabled without the callout when no seats are left", async () => {
       const { fixture, component } = await createComponent({
         seats: 10,

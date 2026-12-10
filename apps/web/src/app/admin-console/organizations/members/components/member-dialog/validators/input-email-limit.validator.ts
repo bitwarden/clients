@@ -26,18 +26,15 @@ export function isFixedSeatPlan(productTierType: ProductTierType): boolean {
 export const emailBatchLimit = 20;
 
 /**
- * Returns true when the organization's seat count caps how many members it can invite. Fixed-seat
- * plans always have a cap. Dynamic-seat plans normally add seats on demand, but can't while
- * self-serve subscription changes are blocked, so their current seat count becomes the cap.
+ * Returns true when self-serve subscription changes are blocked and the organization has a seat
+ * count. No seats can be added while blocked, so that seat count caps invites even on a
+ * dynamic-seat plan.
  */
-export function hasSeatLimit(
+export function isSeatCountCappedWhileBlocked(
   organization: Organization,
-  subscriptionChangesBlocked: boolean = false,
+  subscriptionChangesBlocked: boolean,
 ): boolean {
-  return (
-    isFixedSeatPlan(organization.productTierType) ||
-    (subscriptionChangesBlocked && organization.seats != null)
-  );
+  return subscriptionChangesBlocked && organization.seats != null;
 }
 
 /**
@@ -45,9 +42,9 @@ export function hasSeatLimit(
  *
  * @remarks Business rules:
  * - Dynamic-seat plans (Teams, Enterprise, etc.) can auto-purchase seats on demand, so remaining
- *   seat count is irrelevant. These plans allow up to 20 emails per batch, unless self-serve
- *   subscription changes are blocked; then no seats can be added and they are clamped like a
- *   fixed-seat plan.
+ *   seat count is irrelevant. These plans always allow up to 20 emails per batch.
+ * - While self-serve subscription changes are blocked, a dynamic-seat plan can't add seats, so it
+ *   is clamped to its remaining seats like a fixed-seat plan (see `isSeatCountCappedWhileBlocked`).
  * - Fixed-seat plans (Free, Families, TeamsStarter) have a hard seat cap encoded in
  *   `organization.seats`, so the limit is clamped to however many seats are still available.
  *   No per-plan overrides are needed here — the remaining-seats calculation handles every fixed
@@ -62,7 +59,10 @@ export function getEmailBatchLimit(
   occupiedSeatCount: number,
   subscriptionChangesBlocked: boolean = false,
 ): number {
-  if (!hasSeatLimit(organization, subscriptionChangesBlocked)) {
+  if (
+    isDynamicSeatPlan(organization.productTierType) &&
+    !isSeatCountCappedWhileBlocked(organization, subscriptionChangesBlocked)
+  ) {
     return emailBatchLimit;
   }
 

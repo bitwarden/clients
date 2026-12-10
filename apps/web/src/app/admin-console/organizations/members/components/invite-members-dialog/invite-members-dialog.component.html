@@ -72,40 +72,45 @@
   </ng-container>
 
   <ng-template #byEmailForm let-organization="organization">
+    @if (noSeatsLeftWhileBlocked$ | async) {
+      <app-subscription-changes-blocked-callout />
+    }
+    <p bitTypography="body1">{{ "inviteUserDescSharedFolders" | i18n }}</p>
     @if (
       {
         remainingSeats: remainingSeats$ | async,
         batchLimit: emailBatchLimit$ | async,
-        hasSeatLimit: hasSeatLimit$ | async,
-        noSeatsLeftWhileBlocked: noSeatsLeftWhileBlocked$ | async,
+        isDynamicSeatPlan: isDynamicSeatPlan$ | async,
+        seatCountCappedWhileBlocked: seatCountCappedWhileBlocked$ | async,
       };
       as inviteInfo
     ) {
-      @if (inviteInfo.noSeatsLeftWhileBlocked) {
-        <app-subscription-changes-blocked-callout />
-      }
-      <p bitTypography="body1">{{ "inviteUserDescSharedFolders" | i18n }}</p>
       <bit-form-field>
         <bit-label>{{ "email" | i18n }}</bit-label>
         <input id="emails" type="text" appAutoFocus bitInput formControlName="emails" />
-        @if (!inviteInfo.noSeatsLeftWhileBlocked) {
-          @if (!inviteInfo.hasSeatLimit) {
-            <bit-hint>{{
-              "inviteMultipleEmailsNoSeatLimit" | i18n: inviteInfo.batchLimit
-            }}</bit-hint>
-          }
-          @if (inviteInfo.hasSeatLimit && inviteInfo.remainingSeats > 1) {
-            <bit-hint>{{
-              "inviteMultipleEmailsWithSeatLimit"
-                | i18n: inviteInfo.batchLimit : inviteInfo.remainingSeats
-            }}</bit-hint>
-          }
-          @if (inviteInfo.hasSeatLimit && inviteInfo.remainingSeats === 1) {
-            <bit-hint>{{ "inviteSingleEmailDesc" | i18n }}</bit-hint>
-          }
-          @if (inviteInfo.hasSeatLimit && inviteInfo.remainingSeats <= 0) {
-            <bit-hint>{{ "inviteZeroEmailDesc" | i18n }}</bit-hint>
-          }
+        @if (inviteInfo.isDynamicSeatPlan && !inviteInfo.seatCountCappedWhileBlocked) {
+          <bit-hint>{{ "inviteMultipleEmailsNoSeatLimit" | i18n: inviteInfo.batchLimit }}</bit-hint>
+        }
+        @if (
+          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
+          inviteInfo.remainingSeats > 1
+        ) {
+          <bit-hint>{{
+            "inviteMultipleEmailsWithSeatLimit"
+              | i18n: inviteInfo.batchLimit : inviteInfo.remainingSeats
+          }}</bit-hint>
+        }
+        @if (
+          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
+          inviteInfo.remainingSeats === 1
+        ) {
+          <bit-hint>{{ "inviteSingleEmailDesc" | i18n }}</bit-hint>
+        }
+        @if (
+          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
+          inviteInfo.remainingSeats <= 0
+        ) {
+          <bit-hint>{{ "inviteZeroEmailDesc" | i18n }}</bit-hint>
         }
       </bit-form-field>
     }

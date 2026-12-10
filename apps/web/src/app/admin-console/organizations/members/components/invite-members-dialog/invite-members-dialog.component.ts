@@ -66,9 +66,10 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
 import { commaSeparatedEmails } from "../member-dialog/validators/comma-separated-emails.validator";
 import {
   getEmailBatchLimit,
-  hasSeatLimit,
   inputEmailLimitValidator,
+  isDynamicSeatPlan,
   isSeatConstrainedEmailBatch,
+  isSeatCountCappedWhileBlocked,
 } from "../member-dialog/validators/input-email-limit.validator";
 import { parseCommaSeparatedEmails } from "../member-dialog/validators/parse-comma-separated-emails";
 import { revokedEmailsValidator } from "../member-dialog/validators/revoked-emails.validator";
@@ -248,8 +249,14 @@ export class InviteMembersDialogComponent {
     ),
   );
 
-  protected readonly hasSeatLimit$: Observable<boolean> = this.organization$.pipe(
-    map((organization) => hasSeatLimit(organization, this.params.subscriptionChangesBlocked)),
+  protected readonly isDynamicSeatPlan$: Observable<boolean> = this.organization$.pipe(
+    map((organization) => isDynamicSeatPlan(organization.productTierType)),
+  );
+
+  protected readonly seatCountCappedWhileBlocked$: Observable<boolean> = this.organization$.pipe(
+    map((organization) =>
+      isSeatCountCappedWhileBlocked(organization, this.params.subscriptionChangesBlocked),
+    ),
   );
 
   /**
