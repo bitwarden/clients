@@ -6,7 +6,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
@@ -202,9 +201,6 @@ export class ImportDestinationComponent {
     Validators.required,
   ]);
 
-  private readonly moveToSharedFolderInput = viewChild("moveToSharedFolder", {
-    read: ElementRef<HTMLInputElement>,
-  });
   private readonly sharedFolderSelect = viewChild(SelectComponent);
 
   protected readonly formGroup = new FormGroup({
@@ -574,9 +570,9 @@ export class ImportDestinationComponent {
     return { sharedFolderRequired: { message: this.i18nService.t("importSharedFolderRequired") } };
   }
 
-  // Shows the inline error on the control the user can act on, and focuses it: the dropdown when
-  // the box is checked, otherwise the checkbox, since the dropdown is hidden until it is checked.
-  // An org with no shared folder to choose has neither, so the error goes in a callout.
+  // With the box checked, the inline error goes on the dropdown, which is focused. Unchecked, the
+  // checkbox is optional, so the refusal is a toast. An org with no shared folder to choose gets a
+  // callout.
   private requireSharedFolder(): void {
     if (!this.showMoveToSharedFolder()) {
       const message = this.i18nService.t(
@@ -592,11 +588,11 @@ export class ImportDestinationComponent {
       this.sharedFolderSelect()?.select().focus();
       return;
     }
-    this.moveToSharedFolderControl.setErrors(this.sharedFolderRequiredError());
-    this.moveToSharedFolderControl.markAsTouched();
-    this.moveToSharedFolderInput()?.nativeElement.focus();
-    // The checkbox's error text has no live region, so screen readers need it announced.
-    void this.liveAnnouncer.announce(this.i18nService.t("importSharedFolderRequired"), "assertive");
+    this.toastService.showToast({
+      variant: "error",
+      title: undefined,
+      message: this.i18nService.t("importUnassignedItemsRequireSharedFolder"),
+    });
   }
 
   private reportFailure(error: unknown): void {
