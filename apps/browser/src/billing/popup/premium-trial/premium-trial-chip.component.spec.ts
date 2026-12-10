@@ -128,6 +128,9 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain(`premiumTrialDaysRemaining:${days}`);
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe(
+      `premiumTrialChipDaysLabel:${days}`,
+    );
   });
 
   it("uses the singular label on the last day", async () => {
@@ -136,6 +139,7 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain("premiumTrialOneDayRemaining");
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe("premiumTrialChipOneDayLabel");
   });
 
   it("says the trial ended once it has", async () => {
@@ -144,6 +148,7 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     expect(chip().nativeElement.textContent).toContain("premiumTrialEnded");
+    expect(chip().nativeElement.getAttribute("aria-label")).toBe("premiumTrialChipEndedLabel");
   });
 
   it("disappears as soon as the trial no longer applies, such as after a purchase", async () => {

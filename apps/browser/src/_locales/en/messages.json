@@ -9634,6 +9634,24 @@
     "message": "Trial ended",
     "description": "Shown on a chip after a free trial of Premium has ended."
   },
+  "premiumTrialChipDaysLabel": {
+    "message": "Premium trial, $COUNT$ days left",
+    "description": "Read by screen readers for the chip that shows the days left in a free trial of Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialChipOneDayLabel": {
+    "message": "Premium trial, 1 day left",
+    "description": "Read by screen readers for the chip when one day is left in a free trial of Premium."
+  },
+  "premiumTrialChipEndedLabel": {
+    "message": "Premium trial ended",
+    "description": "Read by screen readers for the chip after a free trial of Premium has ended."
+  },
   "premiumTrialHubTitle": {
     "message": "Bitwarden Premium trial"
   },
