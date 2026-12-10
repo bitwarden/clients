@@ -21,7 +21,7 @@
     bitFormButton
     buttonType="primary"
     [bitAction]="save"
-    [disabled]="domainsEmpty()"
+    [disabled]="domainsEmpty() || disabled()"
     [bitTooltip]="domainsEmpty() ? ('mustEnterAtLeastOneDomain' | i18n) : ''"
     tooltipPosition="left-center"
     slot="inline-end"
@@ -80,7 +80,7 @@
         bitIconButton="bwi-refresh"
         [label]="'regenerateInviteLink' | i18n"
         [bitAction]="refreshLink"
-        [disabled]="domainsEmpty()"
+        [disabled]="domainsEmpty() || disabled()"
       ></button>
       <button
         type="button"
@@ -88,7 +88,7 @@
         bitIconButton="bwi-clone"
         [label]="'copyLink' | i18n"
         [bitAction]="copyLink"
-        [disabled]="domainsEmpty() || form.dirty"
+        [disabled]="domainsEmpty() || form.dirty || disabled()"
       ></button>
       <bit-hint>{{
         "lastGenerated" | i18n: (inviteLink.creationDate | date: "shortDate")

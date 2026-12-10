@@ -20,7 +20,14 @@
           @if (params.showCoachMarks) {
             <app-by-link-tab-tour (tourFinished)="finishTour()" />
           } @else {
-            <app-by-link-tab [organizationId]="params.organizationId" />
+            @let noSeatsLeftWhileBlocked = (noSeatsLeftWhileBlocked$ | async) ?? false;
+            @if (noSeatsLeftWhileBlocked) {
+              <app-subscription-changes-blocked-callout />
+            }
+            <app-by-link-tab
+              [organizationId]="params.organizationId"
+              [disabled]="noSeatsLeftWhileBlocked"
+            />
           }
         </bit-tab>
       </bit-tab-group>
@@ -53,7 +60,9 @@
         bitButton
         buttonType="primary"
         [bitAction]="copyLink"
-        [disabled]="byLinkTabDirty() || !(byLinkTabHasUrl$ | async)"
+        [disabled]="
+          byLinkTabDirty() || !(byLinkTabHasUrl$ | async) || (noSeatsLeftWhileBlocked$ | async)
+        "
       >
         {{ "copyLink" | i18n }}
       </button>

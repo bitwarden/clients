@@ -51,6 +51,7 @@ async function createComponent(
     autoConfirmEnabled?: boolean;
     domains?: string[];
     domainsError?: unknown;
+    disabled?: boolean;
   } = {},
 ): Promise<Harness> {
   const { initialLink, autoConfirmEnabled = true } = options;
@@ -106,6 +107,9 @@ async function createComponent(
 
   const fixture = TestBed.createComponent(ByLinkTabComponent);
   fixture.componentRef.setInput("organizationId", ORG_ID);
+  if (options.disabled != null) {
+    fixture.componentRef.setInput("disabled", options.disabled);
+  }
   fixture.detectChanges();
   await fixture.whenStable();
 
@@ -320,6 +324,76 @@ describe("ByLinkTabComponent", () => {
       component.form.controls.domains.setValue("example.com");
 
       await expect(component.save()).rejects.toThrow(failure);
+    });
+  });
+
+  describe("when disabled", () => {
+    it("disables the allowed domains field", async () => {
+      const { component } = await createComponent({ disabled: true });
+
+      expect(component.form.disabled).toBe(true);
+    });
+
+    it("disables the require admin confirmation switch", async () => {
+      const { component } = await createComponent({
+        initialLink: makeInviteLink(true),
+        disabled: true,
+      });
+
+      expect(component.requireAdminConfirmation.disabled).toBe(true);
+    });
+
+    it("re-enables the allowed domains field once no longer disabled", async () => {
+      const { fixture, component } = await createComponent({ disabled: true });
+
+      fixture.componentRef.setInput("disabled", false);
+      fixture.detectChanges();
+
+      expect(component.form.enabled).toBe(true);
+    });
+
+    it("does not save", async () => {
+      const { component, inviteLinkService } = await createComponent({ disabled: true });
+
+      component.form.controls.domains.setValue("example.com");
+      await component.save();
+
+      expect(inviteLinkService.create).not.toHaveBeenCalled();
+    });
+
+    it("does not regenerate the link", async () => {
+      const { component, inviteLinkService } = await createComponent({
+        initialLink: makeInviteLink(true),
+        disabled: true,
+      });
+
+      await component.refreshLink();
+
+      expect(inviteLinkService.refresh).not.toHaveBeenCalled();
+    });
+
+    it("does not copy the link", async () => {
+      const { component } = await createComponent({
+        initialLink: makeInviteLink(true),
+        disabled: true,
+      });
+      const platformUtilsService = TestBed.inject(PlatformUtilsService);
+
+      await component.copyLink();
+
+      expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
+    });
+
+    // Turning a link off never adds seats, and it stops admins handing out a link nobody can join.
+    it("still deactivates the link", async () => {
+      const { component, inviteLinkService } = await createComponent({
+        initialLink: makeInviteLink(true),
+        disabled: true,
+      });
+
+      await component.deactivateLink();
+
+      expect(inviteLinkService.delete).toHaveBeenCalledWith(USER_ID, ORG_ID);
     });
   });
 
