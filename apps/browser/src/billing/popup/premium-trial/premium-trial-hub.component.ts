@@ -2,11 +2,12 @@ import { CurrencyPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
-import { catchError, from, map, of, switchMap } from "rxjs";
+import { catchError, map, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -50,7 +51,6 @@ type TopFeature = {
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
-  private readonly billingApiService = inject(BillingApiServiceAbstraction);
   private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
   private readonly healthAccessService = inject(HealthAccessService);
@@ -58,6 +58,7 @@ export class PremiumTrialHubComponent {
   private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
+  private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
 
   private readonly healthFeature: TopFeature = {
     titleKey: "premiumTrialHealthReports",
@@ -131,8 +132,14 @@ export class PremiumTrialHubComponent {
 
   /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */
   private readonly monthlyPrice = toSignal(
-    from(this.billingApiService.getPremiumPlan()).pipe(
-      map((plan) => this.currencyPipe.transform(plan.seat.price / 12, "USD", "symbol", "1.2-2")),
+    this.subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
+      map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
+      map((tier) => tier?.passwordManager.annualPrice),
+      map((annualPrice) =>
+        annualPrice == null
+          ? null
+          : this.currencyPipe.transform(annualPrice / 12, "USD", "symbol", "1.2-2"),
+      ),
       // The hub is still useful without the price, so a failed lookup only drops it from the button.
       catchError(() => of(null)),
     ),

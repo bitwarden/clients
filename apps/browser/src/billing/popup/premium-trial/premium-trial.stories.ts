@@ -1,6 +1,6 @@
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { of } from "rxjs";
+import { Observable, of, throwError } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -8,7 +8,8 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
@@ -122,15 +123,14 @@ export const TrialEnded: ChipStory = { decorators: [withTrial(endedTrial)] };
 export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
 /** The yearly premium price the hub divides by 12. */
-const priceLoads = async () => ({ seat: { price: 19.8 } });
+const priceLoads = () =>
+  of([{ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } }]);
 
-const priceFails = async () => {
-  throw new Error("Pricing service unavailable");
-};
+const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
 const hubProviders = (
   trial: PremiumTrial,
-  premiumPlan: () => Promise<unknown>,
+  pricingTiers: () => Observable<unknown>,
   healthEnabled = true,
 ) =>
   moduleMetadata({
@@ -138,7 +138,10 @@ const hubProviders = (
     providers: [
       ...sharedProviders,
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
-      { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: premiumPlan } },
+      {
+        provide: SubscriptionPricingServiceAbstraction,
+        useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
+      },
       { provide: DialogRef, useValue: { close: async () => {} } },
       { provide: HealthAccessService, useValue: { healthEnabled$: () => of(healthEnabled) } },
     ],

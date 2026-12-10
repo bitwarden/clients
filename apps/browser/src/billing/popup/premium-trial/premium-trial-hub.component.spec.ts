@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, throwError } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -10,8 +10,11 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
-import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -25,7 +28,7 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 describe("PremiumTrialHubComponent", () => {
   let fixture: ComponentFixture<PremiumTrialHubComponent>;
   let trial$: BehaviorSubject<PremiumTrial | null>;
-  let billingApiService: MockProxy<BillingApiServiceAbstraction>;
+  let subscriptionPricingService: MockProxy<SubscriptionPricingServiceAbstraction>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
@@ -55,7 +58,10 @@ describe("PremiumTrialHubComponent", () => {
       providers: [
         { provide: AccountService, useValue: accountService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: subscriptionPricingService,
+        },
         { provide: DialogRef, useValue: dialogRef },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
@@ -85,10 +91,15 @@ describe("PremiumTrialHubComponent", () => {
     isSafari = false;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     healthEnabled$ = new BehaviorSubject<boolean>(true);
-    billingApiService = mock<BillingApiServiceAbstraction>();
-    billingApiService.getPremiumPlan.mockResolvedValue({
-      seat: { price: 19.8 },
-    } as PremiumPlanResponse);
+    subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      of([
+        {
+          id: PersonalSubscriptionPricingTierIds.Premium,
+          passwordManager: { annualPrice: 19.8 },
+        } as PersonalSubscriptionPricingTier,
+      ]),
+    );
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     dialogRef = mock<DialogRef>();
   });
@@ -190,7 +201,9 @@ describe("PremiumTrialHubComponent", () => {
   });
 
   it("still offers the upgrade when the price cannot be loaded", async () => {
-    billingApiService.getPremiumPlan.mockRejectedValue(new Error("network"));
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      throwError(() => new Error("network")),
+    );
 
     await render();
 
