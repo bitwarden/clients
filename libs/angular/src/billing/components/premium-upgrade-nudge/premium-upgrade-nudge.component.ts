@@ -24,7 +24,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DarkImageSourceDirective } from "../../../directives/dark-image-source.directive";
-import { PremiumPillComponent } from "../premium-pill";
+import { PremiumHeadingComponent } from "../premium-heading";
 
 type NudgeImage = { light: string; dark: string; width: number; height: number };
 
@@ -56,7 +56,7 @@ export type PremiumUpgradeNudgeDialogData = {
     TypographyModule,
     I18nPipe,
     DarkImageSourceDirective,
-    PremiumPillComponent,
+    PremiumHeadingComponent,
   ],
 })
 export class PremiumUpgradeNudgeComponent {

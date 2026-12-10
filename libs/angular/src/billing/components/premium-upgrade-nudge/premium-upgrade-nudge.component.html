@@ -30,7 +30,7 @@
       data-testid="premium-upgrade-nudge-price"
       [class.tw-text-center]="sheet"
     >
-      <span [class.tw-font-semibold]="sheet">{{ price | currency: "$" }}</span>
+      <span class="tw-font-semibold">{{ price | currency: "$" }}</span>
       / {{ "month" | i18n }}
       <span aria-hidden="true">&middot;</span>
       {{ "cancelAnytime" | i18n }}
@@ -43,11 +43,10 @@
 </ng-template>
 
 <bit-dialog>
-  <span bitDialogTitle class="tw-flex tw-items-center tw-gap-2">
-    <span class="tw-min-w-0">{{ options.titleKey | i18n }}</span>
-    <app-premium-pill class="tw-flex tw-shrink-0" />
-  </span>
+  <app-premium-heading bitDialogHeaderStart />
+  <span bitDialogTitle class="tw-sr-only">{{ options.titleKey | i18n }}</span>
   <div bitDialogContent>
+    <h3 bitTypography="h3" class="tw-mb-2" aria-hidden="true">{{ options.titleKey | i18n }}</h3>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {
       <button
