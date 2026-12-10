@@ -41,6 +41,8 @@ import { MemberActionsService } from "../services/member-actions/member-actions.
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
+import { MemberConfirmAction } from "./dialogs/member-action-confirm-dialog.component";
+
 export type MemberBulkAction =
   | "invite"
   | "confirm"
@@ -52,67 +54,48 @@ export type MemberBulkAction =
   | "remove"
   | "delete";
 
-type ActionRule = {
+/** The wording of one action's outcome, for the toast and the failure dialog. */
+type ResultCopy = {
+  /** The toast, and the succeeded half of the failure dialog's summary. */
+  success: (count: number) => string;
+  failureTitle: (failed: number) => string;
+  /** The failed half of the failure dialog's summary. Defaults to {@link failureTitle}. */
+  failureSummary?: (failed: number) => string;
+};
+
+/** Who an action applies to and how it shows in the bar. */
+type ActionDefinitionBase = {
   action: MemberBulkAction;
+  labelKey: string;
+  icon: BitwardenIcon;
   canPerformAction: (member: OrganizationUserView, organization: Organization) => boolean;
   /** The admin is left out of the action rather than blocking it. */
   excludesSelf?: true;
+  /** Hides the action entirely when false, e.g. behind a feature flag. */
+  isEnabled?: () => boolean;
 };
 
-/** Array order is the bar order. */
-const ACTION_RULES: ActionRule[] = [
-  { action: "invite", canPerformAction: (member) => member.canSendInvite },
-  { action: "confirm", canPerformAction: (member) => member.canConfirm },
-  { action: "resendInvite", canPerformAction: (member) => member.canReinvite },
-  { action: "restore", canPerformAction: (member, org) => member.canRestoreAccess(org) },
-  {
-    action: "revoke",
-    canPerformAction: (member, org) => member.canRevokeAccess(org),
-    excludesSelf: true,
-  },
-  {
-    action: "addToSecretsManager",
-    canPerformAction: (member, org) => member.canAddToSecretsManager(org),
-  },
-  {
-    action: "addToPrivilegedControls",
-    canPerformAction: (member, org) => member.canAddToPrivilegedControls(org),
-  },
-  {
-    action: "remove",
-    canPerformAction: (member, org) => member.canRemoveFromOrg(org),
-    excludesSelf: true,
-  },
-  {
-    action: "delete",
-    canPerformAction: (member, org) => member.canDeleteAccount(org),
-    excludesSelf: true,
-  },
-];
-
-const DESTRUCTIVE_ACTIONS: ReadonlySet<MemberBulkAction> = new Set(["revoke", "remove", "delete"]);
-
-/** Remove and Delete move into the bar's menu when a non-destructive action applies. */
-const MENU_WHEN_MIXED: ReadonlySet<MemberBulkAction> = new Set(["remove", "delete"]);
-
-const ACTION_DISPLAY: Record<MemberBulkAction, { labelKey: string; icon: BitwardenIcon }> = {
-  invite: { labelKey: "invite", icon: "bwi-envelope" },
-  confirm: { labelKey: "confirm", icon: "bwi-check" },
-  resendInvite: { labelKey: "resendInvite", icon: "bwi-envelope" },
-  restore: { labelKey: "restoreAccess", icon: "bwi-plus-circle" },
-  revoke: { labelKey: "revokeAccess", icon: "bwi-minus-circle" },
-  addToSecretsManager: { labelKey: "addToSecretsManager", icon: "bwi-cog" },
-  addToPrivilegedControls: { labelKey: "addToPrivilegedControls", icon: "bwi-key" },
-  remove: { labelKey: "removeFromOrg", icon: "bwi-clear" },
-  delete: { labelKey: "delete", icon: "bwi-trash" },
+/** Runs its own flow when clicked. */
+type DirectActionDefinition = ActionDefinitionBase & {
+  kind: "direct";
+  /** Unset while the action shows but isn't wired yet. */
+  run?: () => Promise<void>;
 };
 
-/** The toast, and the failure dialog's title and summary, for one action's outcome. */
-type ResultCopy = {
-  success: (count: number) => string;
-  failureTitle: (failed: number) => string;
-  failureSummary: (failed: number, succeeded: number) => string;
+/** Confirmed in the confirmation dialog, then sent and reported the same way as the others. */
+type DestructiveActionDefinition = ActionDefinitionBase & {
+  kind: "destructive";
+  action: MemberConfirmAction;
+  /** Moves into the bar's menu when a non-destructive action applies. */
+  menuWhenMixed: boolean;
+  request: (
+    organization: Organization,
+    members: OrganizationUserView[],
+  ) => Observable<BulkActionResult>;
+  copy: ResultCopy;
 };
+
+type ActionDefinition = DirectActionDefinition | DestructiveActionDefinition;
 
 type BarAction = {
   action: MemberBulkAction;
@@ -123,12 +106,16 @@ type BarAction = {
   run: () => void;
 };
 
+function inMenuWhenMixed(definition: ActionDefinition): boolean {
+  return definition.kind === "destructive" && definition.menuWhenMixed;
+}
+
 /**
- * Whether every selected member qualifies for the rule's action, leaving the admin out when the
+ * Whether every selected member qualifies for the action, leaving the admin out when the
  * action excludes them. At least one member must remain, since an empty target list never qualifies.
  */
 function qualifies(
-  { canPerformAction, excludesSelf }: ActionRule,
+  { canPerformAction, excludesSelf }: ActionDefinition,
   members: readonly OrganizationUserView[],
   organization: Organization,
 ): boolean {
@@ -198,52 +185,149 @@ export class MembersBulkActionsBarComponent {
 
   private readonly selection = computed(() => this.table.selectionModel()?.selected() ?? []);
 
+  /** Every bulk action and how it's handled. Array order is the bar order. */
+  private readonly actions: readonly ActionDefinition[] = [
+    {
+      kind: "direct",
+      action: "invite",
+      labelKey: "invite",
+      icon: "bwi-envelope",
+      canPerformAction: (member) => member.canSendInvite,
+      run: () => this.invite(),
+    },
+    {
+      kind: "direct",
+      action: "confirm",
+      labelKey: "confirm",
+      icon: "bwi-check",
+      canPerformAction: (member) => member.canConfirm,
+      run: () => this.confirm(),
+    },
+    {
+      kind: "direct",
+      action: "resendInvite",
+      labelKey: "resendInvite",
+      icon: "bwi-envelope",
+      canPerformAction: (member) => member.canReinvite,
+      run: () => this.resendInvite(),
+    },
+    {
+      kind: "direct",
+      action: "restore",
+      labelKey: "restoreAccess",
+      icon: "bwi-plus-circle",
+      canPerformAction: (member, org) => member.canRestoreAccess(org),
+      run: () => this.restore(),
+    },
+    {
+      kind: "destructive",
+      action: "revoke",
+      labelKey: "revokeAccess",
+      icon: "bwi-minus-circle",
+      canPerformAction: (member, org) => member.canRevokeAccess(org),
+      excludesSelf: true,
+      menuWhenMixed: false,
+      request: (organization, members) =>
+        this.memberActionsService.bulkRevoke(organization, members),
+      copy: {
+        success: (count) => this.resolvePlural("memberRevokedToast", "membersRevokedToast", count),
+        failureTitle: (failed) =>
+          this.resolvePlural("memberNotRevokedTitle", "membersNotRevokedTitle", failed),
+      },
+    },
+    // Add to Secrets Manager and Add to Privileged Controls are wired in a later ticket of this
+    // stack; until then they show but do nothing.
+    {
+      kind: "direct",
+      action: "addToSecretsManager",
+      labelKey: "addToSecretsManager",
+      icon: "bwi-cog",
+      canPerformAction: (member, org) => member.canAddToSecretsManager(org),
+    },
+    {
+      kind: "direct",
+      action: "addToPrivilegedControls",
+      labelKey: "addToPrivilegedControls",
+      icon: "bwi-key",
+      canPerformAction: (member, org) => member.canAddToPrivilegedControls(org),
+      isEnabled: () => this.pamFlagEnabled(),
+    },
+    {
+      kind: "destructive",
+      action: "remove",
+      labelKey: "removeFromOrg",
+      icon: "bwi-clear",
+      canPerformAction: (member, org) => member.canRemoveFromOrg(org),
+      excludesSelf: true,
+      menuWhenMixed: true,
+      request: (organization, members) =>
+        this.memberActionsService.bulkRemove(organization, members),
+      copy: {
+        success: (count) =>
+          this.resolvePlural("memberRemovedFromOrgToast", "membersRemovedFromOrgToast", count),
+        failureTitle: (failed) =>
+          this.resolvePlural("memberNotRemovedTitle", "membersNotRemovedTitle", failed),
+      },
+    },
+    {
+      kind: "destructive",
+      action: "delete",
+      labelKey: "delete",
+      icon: "bwi-trash",
+      canPerformAction: (member, org) => member.canDeleteAccount(org),
+      excludesSelf: true,
+      menuWhenMixed: true,
+      request: (organization, members) =>
+        this.memberActionsService.bulkDelete(organization, members),
+      copy: {
+        success: (count) =>
+          this.resolvePlural("memberAccountDeletedToast", "memberAccountsDeletedToast", count),
+        failureTitle: (failed) =>
+          this.resolvePlural("memberNotDeletedTitle", "membersNotDeletedTitle", failed),
+      },
+    },
+  ];
+
   /** The actions whose conditions every selected member meets, in bar order. */
-  protected readonly available = computed<MemberBulkAction[]>(() => {
+  protected readonly available = computed<ActionDefinition[]>(() => {
     const members = this.selection();
     const organization = this.organization();
-    return ACTION_RULES.filter(
-      ({ action }) => action !== "addToPrivilegedControls" || this.pamFlagEnabled(),
-    )
-      .filter((rule) => qualifies(rule, members, organization))
-      .map(({ action }) => action);
+    return this.actions.filter(
+      (definition) =>
+        (definition.isEnabled?.() ?? true) && qualifies(definition, members, organization),
+    );
   });
 
   private readonly hasNonDestructiveAction = computed(() =>
-    this.available().some((action) => !DESTRUCTIVE_ACTIONS.has(action)),
+    this.available().some((definition) => definition.kind !== "destructive"),
   );
 
   /** Shown in the bar, overflowing into its menu only when they don't fit. */
   protected readonly inlineActions = computed(() =>
     this.available()
-      .filter((action) => !this.hasNonDestructiveAction() || !MENU_WHEN_MIXED.has(action))
-      .map((action) => this.toBarAction(action)),
+      .filter((definition) => !this.hasNonDestructiveAction() || !inMenuWhenMixed(definition))
+      .map((definition) => this.toBarAction(definition)),
   );
 
   /** Always in the bar's menu: Remove and Delete alongside a non-destructive action. */
   protected readonly menuActions = computed(() =>
     this.hasNonDestructiveAction()
       ? this.available()
-          .filter((action) => MENU_WHEN_MIXED.has(action))
-          .map((action) => this.toBarAction(action))
+          .filter(inMenuWhenMixed)
+          .map((definition) => this.toBarAction(definition))
       : [],
   );
 
-  private readonly runners: Partial<Record<MemberBulkAction, () => Promise<void>>> = {
-    invite: () => this.invite(),
-    confirm: () => this.confirm(),
-    resendInvite: () => this.resendInvite(),
-    restore: () => this.restore(),
-  };
-
-  private toBarAction(action: MemberBulkAction): BarAction {
+  private toBarAction(definition: ActionDefinition): BarAction {
     return {
-      action,
-      ...ACTION_DISPLAY[action],
-      variant: DESTRUCTIVE_ACTIONS.has(action) ? "danger" : "primary",
-      // Revoke, Add to Secrets Manager, Add to Privileged Controls, Remove and Delete are
-      // wired in later tickets of this stack; until then they show but do nothing.
-      run: () => void this.runners[action]?.(),
+      action: definition.action,
+      labelKey: definition.labelKey,
+      icon: definition.icon,
+      variant: definition.kind === "destructive" ? "danger" : "primary",
+      run: () =>
+        void (definition.kind === "destructive"
+          ? this.confirmDestructive(definition)
+          : definition.run?.()),
     };
   }
 
@@ -335,6 +419,36 @@ export class MembersBulkActionsBarComponent {
   }
 
   /**
+   * Confirms Revoke, Remove or Delete, then sends it. The admin's own account is left out: the
+   * dialog counts one fewer member and says why, and nothing is sent for it.
+   */
+  private async confirmDestructive({
+    action,
+    request,
+    copy,
+  }: DestructiveActionDefinition): Promise<void> {
+    const organization = this.organization();
+    const selected = this.selectedInTableOrder();
+    const targets = selected.filter((member) => !member.isSelf(organization));
+    // The dialog counts the first {@link MaxCheckedCount}; the rest are only unselected once the
+    // admin confirms, so cancelling leaves the selection as it was.
+    const members = targets.slice(0, MaxCheckedCount);
+
+    const confirmed = await this.memberDialogManager.openMemberActionConfirm({
+      action,
+      members,
+      selfExcluded: targets.length < selected.length,
+      organizationName: organization.name,
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    this.limitToMaxChecked(targets);
+    await this.runAction(members, request(organization, members), copy);
+  }
+
+  /**
    * Sends without a confirmation dialog, then toasts when every member succeeded or lists the
    * failures. Either way the selection clears and the members reload.
    */
@@ -360,7 +474,11 @@ export class MembersBulkActionsBarComponent {
         members.filter((member) => failedIds.has(member.id)),
         result.failed,
         copy.failureTitle(result.failed.length),
-        copy.failureSummary(result.failed.length, result.successful.length),
+        {
+          failed: (copy.failureSummary ?? copy.failureTitle)(result.failed.length),
+          succeeded:
+            result.successful.length > 0 ? copy.success(result.successful.length) : undefined,
+        },
       );
     }
 
@@ -400,43 +518,31 @@ export class MembersBulkActionsBarComponent {
     return await this.billingConstraint.seatLimitReached(seatLimitResult, organization, action);
   }
 
+  /** Picks the singular key for a count of 1, otherwise the plural key with the count as its placeholder. */
+  private resolvePlural(singularKey: string, pluralKey: string, count: number): string {
+    return count === 1
+      ? this.i18nService.t(singularKey)
+      : this.i18nService.t(pluralKey, count.toString());
+  }
+
   /** Resend invite uses Invite's copy. */
   private readonly inviteCopy: ResultCopy = {
-    success: (count) =>
-      count === 1
-        ? this.i18nService.t("inviteSentToast")
-        : this.i18nService.t("invitesSentToast", count.toString()),
+    success: (count) => this.resolvePlural("inviteSentToast", "invitesSentToast", count),
     failureTitle: (failed) =>
-      failed === 1
-        ? this.i18nService.t("inviteDidNotSendTitle")
-        : this.i18nService.t("invitesDidNotSendTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("invitesDidNotSendSummary", failed.toString(), succeeded.toString()),
+      this.resolvePlural("inviteDidNotSendTitle", "invitesDidNotSendTitle", failed),
   };
 
   private readonly confirmCopy: ResultCopy = {
-    success: (count) =>
-      count === 1
-        ? this.i18nService.t("memberConfirmedToast")
-        : this.i18nService.t("membersConfirmedToast", count.toString()),
+    success: (count) => this.resolvePlural("memberConfirmedToast", "membersConfirmedToast", count),
     failureTitle: (failed) =>
-      failed === 1
-        ? this.i18nService.t("memberNotConfirmedTitle")
-        : this.i18nService.t("membersNotConfirmedTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotConfirmedSummary", failed.toString(), succeeded.toString()),
+      this.resolvePlural("memberNotConfirmedTitle", "membersNotConfirmedTitle", failed),
   };
 
   private readonly restoreCopy: ResultCopy = {
-    success: (count) =>
-      count === 1
-        ? this.i18nService.t("memberRestoredToast")
-        : this.i18nService.t("membersRestoredToast", count.toString()),
+    success: (count) => this.resolvePlural("memberRestoredToast", "membersRestoredToast", count),
     failureTitle: (failed) =>
-      failed === 1
-        ? this.i18nService.t("memberAccessNotRestoredTitle")
-        : this.i18nService.t("membersAccessNotRestoredTitle", failed.toString()),
-    failureSummary: (failed, succeeded) =>
-      this.i18nService.t("membersNotRestoredSummary", failed.toString(), succeeded.toString()),
+      this.resolvePlural("memberAccessNotRestoredTitle", "membersAccessNotRestoredTitle", failed),
+    failureSummary: (failed) =>
+      this.resolvePlural("memberNotRestoredSummary", "membersNotRestoredCountSummary", failed),
   };
 }

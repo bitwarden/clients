@@ -3,7 +3,6 @@ import { firstValueFrom, lastValueFrom, map, Observable } from "rxjs";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -12,6 +11,10 @@ import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import {
+  MemberActionConfirmDialogComponent,
+  MemberActionConfirmParams,
+} from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import {
   AccountRecoveryDialogComponent,
   AccountRecoveryDialogResultType,
@@ -28,7 +31,10 @@ import { BulkProgressDialogComponent } from "../../components/bulk/bulk-progress
 import { BulkReinviteFailureDialogComponent } from "../../components/bulk/bulk-reinvite-failure-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
-import { BulkStatusComponent } from "../../components/bulk/bulk-status.component";
+import {
+  BulkStatusComponent,
+  BulkStatusSummary,
+} from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import {
@@ -153,19 +159,8 @@ export class MemberDialogManagerService {
     organization: Organization,
     users: OrganizationUserView[],
   ): Promise<void> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return;
     }
 
     const dialogRef = BulkDeleteDialogComponent.open(this.dialogService, {
@@ -308,19 +303,8 @@ export class MemberDialogManagerService {
     user: OrganizationUserView,
     organization: Organization,
   ): Promise<boolean> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return false;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return false;
     }
 
     const confirmed = await this.dialogService.openSimpleDialog({
@@ -342,6 +326,36 @@ export class MemberDialogManagerService {
     }
 
     return confirmed;
+  }
+
+  /**
+   * Asks the admin to confirm Revoke, Remove or Delete for one or more members. Unlike the v1 page,
+   * Delete skips the "Delete is a new action!" warning. Resolves `true` when the admin confirms.
+   */
+  async openMemberActionConfirm(params: MemberActionConfirmParams): Promise<boolean> {
+    const dialogRef = MemberActionConfirmDialogComponent.open(this.dialogService, { data: params });
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
+  /**
+   * Shows the "Delete is a new action!" warning to admins of orgs that can claim domains (and so claim
+   * accounts) who haven't acknowledged it.
+   * Resolves `false` when they cancel it, which leaves it to show again next time.
+   */
+  private async passDeleteManagedMemberWarning(organization: Organization): Promise<boolean> {
+    const warningAcknowledged = await firstValueFrom(
+      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
+    );
+
+    if (
+      warningAcknowledged ||
+      !organization.canManageUsers ||
+      !organization.useOrganizationDomains
+    ) {
+      return true;
+    }
+
+    return await this.deleteManagedMemberWarningService.showWarning();
   }
 
   private async openNoMasterPasswordConfirmationDialog(
@@ -378,7 +392,7 @@ export class MemberDialogManagerService {
     failedMembers: OrganizationUserView[],
     failed: BulkActionResult["failed"],
     title: string,
-    summary: string,
+    summary: BulkStatusSummary,
   ): Promise<void> {
     const dialogRef = BulkStatusComponent.open(this.dialogService, {
       data: {
