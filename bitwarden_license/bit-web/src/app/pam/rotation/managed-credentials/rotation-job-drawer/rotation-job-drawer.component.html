@@ -1,10 +1,10 @@
 <bit-dialog dialogSize="small">
   <ng-container bitDialogTitle>
     <span>{{ "pamRotationDetailsDrawerTitle" | i18n }}</span>
-    <span bitBadge [variant]="job.statusVariant" class="tw-ms-2" data-testid="drawer-result">{{
-      job.statusLabelKey | i18n
-    }}</span>
   </ng-container>
+  <span bitDialogHeaderEnd bitBadge [variant]="job.statusVariant" data-testid="drawer-result">{{
+    job.statusLabelKey | i18n
+  }}</span>
 
   <ng-container bitDialogContent>
     <dl class="tw-m-0 tw-flex tw-flex-col tw-gap-4">

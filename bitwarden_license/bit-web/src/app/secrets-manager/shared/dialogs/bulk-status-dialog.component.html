@@ -1,10 +1,6 @@
-<bit-dialog dialogSize="default">
+<bit-dialog [subtitle]="data.details.length + ' ' + (data.subTitle | i18n)" dialogSize="default">
   <ng-container bitDialogTitle>
     <span>{{ data.title | i18n }}</span>
-    <span class="tw-text-sm tw-normal-case tw-text-muted">
-      {{ data.details.length }}
-      {{ data.subTitle | i18n }}
-    </span>
   </ng-container>
 
   <div bitDialogContent>
