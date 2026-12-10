@@ -171,9 +171,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
               familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
             providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
             features: [
-              this.featureTranslations.premiumAccounts(),
-              this.featureTranslations.familiesUnlimitedSharing(),
-              this.featureTranslations.familiesUnlimitedSharedFolders(),
+              this.featureTranslations.premiumAccountsV2(),
+              this.featureTranslations.familiesUnlimitedSharingWithMembers(),
+              this.featureTranslations.unlimitedSharedFolders(),
               this.featureTranslations.familiesSharedStorage(),
             ],
           },
@@ -331,15 +331,15 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "prioritySupport247",
       value: this.i18nService.t("prioritySupport247"),
     }),
-    premiumAccounts: () => ({
+    premiumAccountsV2: () => ({
       key: "premiumAccountsV2",
       value: this.i18nService.t("premiumAccountsV2"),
     }),
-    familiesUnlimitedSharing: () => ({
+    familiesUnlimitedSharingWithMembers: () => ({
       key: "familiesUnlimitedSharingWithMembers",
       value: this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     }),
-    familiesUnlimitedSharedFolders: () => ({
+    unlimitedSharedFolders: () => ({
       key: "unlimitedSharedFolders",
       value: this.i18nService.t("unlimitedSharedFolders"),
     }),
