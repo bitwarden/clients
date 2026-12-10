@@ -222,5 +222,5 @@ export const RedesignedLayout: Story = {
   globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
-/** No trial: the navigation is exactly as it was, with nothing added to the footer. */
+/** A user without a reverse Premium trial: no chip. */
 export const NoTrial: Story = { decorators: [withTrial(null)] };
