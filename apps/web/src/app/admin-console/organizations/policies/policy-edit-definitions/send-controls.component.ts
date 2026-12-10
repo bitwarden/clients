@@ -54,9 +54,8 @@ import { PolicyCategory } from "../pipes/policy-category";
 
 export class SendControlsPolicy extends BasePolicyEditDefinition {
   name = "manageSendV2";
-  description = "sendControlsPolicyDescV5";
-  descriptionVfo1 = "sendControlsPolicyDescListVfo1";
-  drawerDescriptionVfo1 = "sendControlsPolicyDescV5";
+  description = "sendControlsPolicyDescListVfo1";
+  drawerDescription = "sendControlsPolicyDescV5";
   type = PolicyType.SendControls;
   category = PolicyCategory.DataControl;
   priority = 30;

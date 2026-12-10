@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Сбросить поиск"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Чтобы очистить, нажмите здесь или клавишу Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -5446,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Введите правильный пароль файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неверный пароль файла."
+  },
+  "importPasteContent": {
+    "message": "Вставить содержимое"
+  },
+  "importFileLabel": {
+    "message": "Импорт файла"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Выберите файл экспорта из $VENDOR$ или скопируйте и вставьте его содержимое. Мы обработаем его и покажем вам предварительный просмотр перед импортом.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ознакомьтесь с подробной инструкцией по $NAME$ на нашем сайте",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "сайт помощи"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавьте текст, который вы хотите импортировать."
+  },
+  "importFileRequired": {
+    "message": "Выберите файл $TYPES$ для загрузки.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Этот тип файла не поддерживается. Выберите файл $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данные отформатированы неверно. Скопируйте и вставьте данные файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файл отформатирован неверно. Проверьте файл и повторите попытку."
+  },
+  "importFileEmpty": {
+    "message": "Импортируемый файл пуст"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключ шифрования не совпадает с ключом, использованным для экспорта."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Импорт зашифрованных файлов в настоящее время не поддерживается."
+  },
+  "importTooMuchData": {
+    "message": "В этом файле слишком много элементов для импорта. Разделите на меньшие файлы и повторите попытку."
+  },
+  "noSourcesMatch": {
+    "message": "Нет источников, совпадающих с “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многофакторная аутентификация отменена."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Сбой многофакторной аутентификации."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Данные LastPass не найдены."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неверное имя пользователя или пароль."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Загруженный файл защищен паролем. Для продолжения введите пароль."
   },
@@ -6745,6 +6854,12 @@
   "archiveVerb": {
     "message": "Архивировать",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Упорядочьте содержимое своего хранилища с помощью архива"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скройте из результатов поиска и подсказок автозаполнения все лишнее. Эти элементы не пропадут насовсем."
   },
   "unArchive": {
     "message": "Разархивировать"
