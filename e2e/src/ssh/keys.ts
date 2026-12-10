@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -31,6 +32,15 @@ const KEYGEN_ARGS: Record<SshKeyType, string[]> = {
   [SshKeyType.Rsa]: ["-t", "rsa"],
   [SshKeyType.MlDsa44Ed25519]: ["-t", "mldsa44-ed25519"],
 };
+
+/**
+ * Whether the local OpenSSH implements `type`, per `ssh -Q key`. Older builds cannot list, generate
+ * or log in with it, e.g. `mldsa44-ed25519` needs OpenSSH 10.6.
+ */
+export function isSupportedBySsh(type: SshKeyType): boolean {
+  const supported = execFileSync("ssh", ["-Q", "key"], { encoding: "utf8" }).split("\n");
+  return supported.includes(ALGORITHM_PREFIXES[type]);
+}
 
 /** The `ssh-keygen` arguments that generate a `type` key, e.g. `-t ecdsa -b 384`. */
 export function keygenArgs(type: SshKeyType): string[] {

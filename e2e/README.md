@@ -122,7 +122,8 @@ ssh ──agent socket──▶ desktop SSH agent ──approval dialog──▶
 ```
 
 The account needs an ED25519, an ECDSA P-256, P-384 and P-521, an RSA and an ML-DSA-44 + Ed25519 SSH key in its
-vault; each test uses the first of its type. It needs OpenSSH, server included. `sshd` runs
+vault; each test uses the first of its type. Tests for a key type the installed OpenSSH lacks are
+skipped; ML-DSA-44 + Ed25519 needs OpenSSH 10.6. It needs OpenSSH, server included. `sshd` runs
 unprivileged as you, so it only accepts logins as you, and its second hop runs in your login
 shell. It is looked up in `/usr/sbin`, Homebrew and `/usr/local/sbin`; `E2E_SSHD` overrides.
 The agent's socket is a temp path, never `~/.bitwarden-ssh-agent.sock`.
