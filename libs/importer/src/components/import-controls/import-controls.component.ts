@@ -19,10 +19,11 @@ import {
   FormBuilder,
   FormControl,
   ReactiveFormsModule,
+  TouchedChangeEvent,
   ValidatorFn,
   Validators,
 } from "@angular/forms";
-import { catchError, defer, firstValueFrom, map, of, startWith, switchMap } from "rxjs";
+import { catchError, defer, filter, firstValueFrom, map, of, startWith, switchMap } from "rxjs";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { BitSvg } from "@bitwarden/assets/svg";
@@ -790,6 +791,8 @@ export class ImportControlsComponent {
   // Set by Continue, so the password card replaces the upload card then and not on file pick.
   private readonly filePasswordRequested = signal(false);
 
+  private readonly continueAttempted = signal(false);
+
   protected readonly needsFilePassword = computed(
     () => this.isFilePasswordProtected() && this.filePasswordRequested(),
   );
@@ -835,9 +838,22 @@ export class ImportControlsComponent {
         }
       }
       // Not reset(): the file and pasted content survive the switch.
+      this.continueAttempted.set(false);
       this.formGroup.controls.file.markAsUntouched();
       this.formGroup.controls.fileContents.markAsUntouched();
     });
+
+    // bit-file-upload touches on blur, which opening the native picker triggers.
+    this.formGroup.controls.file.events
+      .pipe(
+        filter((event) => event instanceof TouchedChangeEvent && event.touched),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (!this.continueAttempted() && this.formGroup.controls.file.value == null) {
+          this.formGroup.controls.file.markAsUntouched();
+        }
+      });
 
     // For a dropdown shown only because an upload collided: first pick keeps a still-valid
     // pre-file answer; replacing a file always resets it. An always-prompt vendor's selection is
@@ -1612,6 +1628,7 @@ export class ImportControlsComponent {
     this.formGroup.controls.lastPassEmail.updateValueAndValidity();
 
     if (this.formGroup.invalid) {
+      this.continueAttempted.set(true);
       this.formGroup.markAllAsTouched();
       return;
     }
