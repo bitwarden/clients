@@ -169,6 +169,7 @@ describe("PremiumTrialChipComponent", () => {
     await render();
 
     chip().nativeElement.click();
+    await fixture.whenStable();
 
     expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
     expect(open).not.toHaveBeenCalled();
