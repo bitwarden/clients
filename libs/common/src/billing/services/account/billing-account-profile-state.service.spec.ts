@@ -246,7 +246,31 @@ describe("BillingAccountProfileStateService", () => {
           endDate: new Date(endDate),
           status: PremiumTrialStatus.Active,
           daysRemaining: 10,
+          lengthDays: null,
         });
+      });
+
+      it("reports the length of the trial from its start date to its end date", async () => {
+        userBillingAccountProfileState.nextState(
+          trialProfile({
+            premiumTrialStartDate: daysFromNow(-4),
+            premiumTrialEndDate: daysFromNow(10),
+          }),
+        );
+
+        expect((await firstValueFrom(sut.premiumTrial$(userId)))?.lengthDays).toBe(14);
+      });
+
+      it.each([
+        ["is missing", undefined],
+        ["is not a date", "nonsense"],
+        ["is not before the end date", daysFromNow(10)],
+      ])("reports no length when the start date %s", async (_, premiumTrialStartDate) => {
+        userBillingAccountProfileState.nextState(
+          trialProfile({ premiumTrialStartDate, premiumTrialEndDate: daysFromNow(10) }),
+        );
+
+        expect((await firstValueFrom(sut.premiumTrial$(userId)))?.lengthDays).toBeNull();
       });
 
       it("returns an ended trial with zero days remaining", async () => {
@@ -257,6 +281,7 @@ describe("BillingAccountProfileStateService", () => {
           endDate: new Date(endDate),
           status: PremiumTrialStatus.Ended,
           daysRemaining: 0,
+          lengthDays: null,
         });
       });
 
@@ -345,6 +370,7 @@ describe("BillingAccountProfileStateService", () => {
           hasPremiumPersonally: true,
           hasPremiumFromAnyOrganization: false,
           premiumTrialEndDate: endDate,
+          premiumTrialStartDate: null,
         });
       });
 
@@ -366,12 +392,13 @@ describe("BillingAccountProfileStateService", () => {
         });
         const endDate = new Date(daysFromNow(30));
 
-        await sut.setHasPremium(false, true, userId, endDate);
+        await sut.setHasPremium(false, true, userId, { endDate, startDate: now });
 
         expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
           hasPremiumPersonally: false,
           hasPremiumFromAnyOrganization: true,
           premiumTrialEndDate: endDate.toISOString(),
+          premiumTrialStartDate: now.toISOString(),
         });
       });
 
@@ -388,12 +415,13 @@ describe("BillingAccountProfileStateService", () => {
         userBillingAccountProfileState.nextState(null);
         const endDate = new Date(daysFromNow(30));
 
-        await sut.setHasPremium(false, false, userId, endDate);
+        await sut.setHasPremium(false, false, userId, { endDate, startDate: null });
 
         expect(await firstValueFrom(userBillingAccountProfileState.state$)).toEqual({
           hasPremiumPersonally: false,
           hasPremiumFromAnyOrganization: false,
           premiumTrialEndDate: endDate.toISOString(),
+          premiumTrialStartDate: null,
         });
       });
 
@@ -408,7 +436,10 @@ describe("BillingAccountProfileStateService", () => {
           .hasPremiumFromAnySource$(userId)
           .subscribe((v) => emissions.push(v));
 
-        await sut.setHasPremium(false, false, userId, new Date(daysFromNow(10)));
+        await sut.setHasPremium(false, false, userId, {
+          endDate: new Date(daysFromNow(10)),
+          startDate: null,
+        });
 
         expect(emissions).toEqual([true]);
         expect((await firstValueFrom(sut.premiumTrial$(userId)))?.status).toBe(
