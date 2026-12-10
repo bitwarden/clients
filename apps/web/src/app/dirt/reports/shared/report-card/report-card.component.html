@@ -1,8 +1,7 @@
-<a
-  class="tw-block tw-h-full tw-max-w-72 tw-rounded-xl !tw-text-main tw-transition-all hover:tw-scale-105 hover:tw-no-underline focus:tw-outline-none focus:tw-ring focus:tw-ring-primary-700 focus:tw-ring-offset-2"
-  [routerLink]="route"
->
-  <bit-base-card class="tw-relative tw-overflow-hidden tw-h-full">
+@if (featureBasedUpgradePaths()) {
+  <bit-base-card
+    class="tw-relative tw-flex tw-h-full tw-flex-col tw-overflow-hidden tw-transition-all hover:tw-scale-105 @5xl:tw-max-w-72"
+  >
     <div
       class="tw-flex tw-h-28 tw-bg-background-alt2 tw-text-center tw-text-primary-300"
       [ngClass]="{ 'tw-grayscale': disabled }"
@@ -11,16 +10,54 @@
         <bit-svg [content]="icon" aria-hidden="true" class="tw-h-full"></bit-svg>
       </div>
     </div>
-    <bit-card-content [ngClass]="{ 'tw-grayscale': disabled }">
+    <bit-card-content class="tw-flex tw-grow tw-flex-col">
       <h3 class="tw-mb-4 tw-text-xl tw-font-medium">{{ title }}</h3>
-      <p class="tw-mb-0">{{ description }}</p>
+      <p class="tw-mb-4">{{ description }}</p>
+      <!-- after:tw-inset-0 stretches the link over the card so a click anywhere still opens the report -->
+      <a
+        bitButton
+        buttonType="primaryOutline"
+        [block]="true"
+        [routerLink]="route"
+        class="tw-mt-auto after:tw-absolute after:tw-inset-0"
+      >
+        {{ (disabled ? "upgradeNow" : "reportsRunReport") | i18n }}
+        <span class="tw-sr-only">{{ title }}</span>
+      </a>
     </bit-card-content>
     @if (requiresPremium) {
-      <app-premium-badge class="tw-absolute tw-left-2 tw-top-2"></app-premium-badge>
+      <app-premium-badge class="tw-absolute tw-right-2 tw-top-2"></app-premium-badge>
     } @else if (requiresUpgrade) {
-      <span bitBadge variant="primary" class="tw-absolute tw-left-2 tw-top-2">
+      <span bitBadge variant="primary" class="tw-absolute tw-right-2 tw-top-2">
         {{ "upgrade" | i18n }}
       </span>
     }
   </bit-base-card>
-</a>
+} @else {
+  <a
+    class="tw-block tw-h-full tw-max-w-72 tw-rounded-xl !tw-text-main tw-transition-all hover:tw-scale-105 hover:tw-no-underline focus:tw-outline-none focus:tw-ring focus:tw-ring-primary-700 focus:tw-ring-offset-2"
+    [routerLink]="route"
+  >
+    <bit-base-card class="tw-relative tw-overflow-hidden tw-h-full">
+      <div
+        class="tw-flex tw-h-28 tw-bg-background-alt2 tw-text-center tw-text-primary-300"
+        [ngClass]="{ 'tw-grayscale': disabled }"
+      >
+        <div class="tw-m-auto tw-size-20 tw-content-center">
+          <bit-svg [content]="icon" aria-hidden="true" class="tw-h-full"></bit-svg>
+        </div>
+      </div>
+      <bit-card-content [ngClass]="{ 'tw-grayscale': disabled }">
+        <h3 class="tw-mb-4 tw-text-xl tw-font-medium">{{ title }}</h3>
+        <p class="tw-mb-0">{{ description }}</p>
+      </bit-card-content>
+      @if (requiresPremium) {
+        <app-premium-badge class="tw-absolute tw-left-2 tw-top-2"></app-premium-badge>
+      } @else if (requiresUpgrade) {
+        <span bitBadge variant="primary" class="tw-absolute tw-left-2 tw-top-2">
+          {{ "upgrade" | i18n }}
+        </span>
+      }
+    </bit-base-card>
+  </a>
+}

@@ -4851,6 +4851,9 @@
   "reportsUnlockInactive2fa": {
     "message": "Inactive two-step login"
   },
+  "reportsRunReport": {
+    "message": "Run report"
+  },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
