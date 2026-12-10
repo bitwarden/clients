@@ -1,7 +1,7 @@
 <bit-dialog #dialog [title]="activeFilter()?.label() ?? ('filter' | i18n)" dialogSize="default">
   @if (activeFilter()) {
     <button
-      bitDialogHeaderStart
+      slot="start"
       type="button"
       bitIconButton="bwi-angle-left"
       buttonType="primaryGhost"
