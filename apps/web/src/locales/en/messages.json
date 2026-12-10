@@ -4849,7 +4849,7 @@
     "message": "Unsecure websites"
   },
   "reportsUnlockInactive2fa": {
-    "message": "Inactive 2-step login"
+    "message": "Inactive two-step login"
   },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
