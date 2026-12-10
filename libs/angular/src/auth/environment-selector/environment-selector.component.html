@@ -5,7 +5,7 @@
         bitMenuItem
         type="button"
         [attr.aria-pressed]="selectedRegion()?.key === region.key ? 'true' : 'false'"
-        (click)="toggle(region.key)"
+        (click)="select(region.key)"
       >
         <bit-icon
           name="bwi-check"
@@ -16,12 +16,13 @@
         <span>{{ region.domain }}</span>
       </button>
     }
+
     @if (showSelfHostedOption) {
       <button
-        bitMenuItem
         type="button"
+        bitMenuItem
         [attr.aria-pressed]="selectedRegion() ? 'false' : 'true'"
-        (click)="toggle(Region.SelfHosted)"
+        (click)="select(Region.SelfHosted)"
       >
         <bit-icon
           name="bwi-check"
@@ -52,9 +53,9 @@
       type="button"
       bitLink
       class="[&>div]:!tw-gap-1"
-      [attr.id]="triggerId()"
-      [bitMenuTriggerFor]="environmentOptions"
       #trigger="menuTrigger"
+      [bitMenuTriggerFor]="environmentOptions"
+      [attr.id]="triggerId()"
       [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
     >
       {{ environmentName() }}
