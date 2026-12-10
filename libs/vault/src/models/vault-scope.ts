@@ -48,6 +48,12 @@ export const TRASH_ROUTE = "trash";
 export const ARCHIVE_ROUTE = "archive";
 
 /**
+ * The `:vaultId` segments that name a vault rather than an organization's id. Written in code and
+ * the same for every user, so they are safe to show in logs.
+ */
+export const NAMED_VAULT_ROUTES: readonly string[] = [MY_VAULT_ROUTE, TRASH_ROUTE, ARCHIVE_ROUTE];
+
+/**
  * The top-level route segment for the user's own folders: the My folders list at `/folders`, and
  * one folder's page at `/folders/:folderId`. Unlike the segments above it does not hang off
  * `:vaultId`, because a folder belongs to the user rather than to any one vault.

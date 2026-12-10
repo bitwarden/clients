@@ -16,6 +16,7 @@ import { EMPTY, filter, firstValueFrom } from "rxjs";
 
 import { LogLevel, LogService } from "@bitwarden/logging";
 
+import { LOGGABLE_ROUTE_PARAMS, LoggableRouteParamsData } from "./loggable-route-params";
 import { RouterLogService } from "./router-log.service";
 
 @Component({
@@ -51,6 +52,19 @@ const routes: Routes = [
   { path: "popup", outlet: "aux", component: PageComponent },
   { path: "vault", component: PageComponent },
   { path: "settings", component: PageComponent },
+  // Like the vault scope route: named vaults may be logged, organization ids may not.
+  {
+    path: "vault/:vaultId",
+    data: {
+      [LOGGABLE_ROUTE_PARAMS]: { vaultId: ["my-vault", "trash", "archive"] },
+    } satisfies LoggableRouteParamsData,
+    component: PageComponent,
+  },
+  {
+    path: "scoped/:vaultId/:itemId",
+    data: { [LOGGABLE_ROUTE_PARAMS]: { vaultId: ["trash"] } } satisfies LoggableRouteParamsData,
+    component: PageComponent,
+  },
   {
     path: "organizations/:organizationId",
     children: [{ path: "vault", component: PageComponent }],
@@ -412,6 +426,41 @@ describe("RouterLogService", () => {
       await harness.navigateByUrl(`/send/send-id/${SEND_KEY}`);
 
       expect(lines()).toEqual(["Info [Router] Navigated to /send/:sendId/:key"]);
+      expectNothingSensitive();
+    });
+
+    it("shows a param value the route lists as loggable", async () => {
+      await harness.navigateByUrl("/vault/trash");
+
+      expect(lines()).toEqual(["Info [Router] Navigated to /vault/trash"]);
+    });
+
+    it("hides a param value the route doesn't list", async () => {
+      await harness.navigateByUrl(`/vault/${ORG_A}`);
+
+      expect(lines()).toEqual(["Info [Router] Navigated to /vault/:vaultId"]);
+      expectNothingSensitive();
+    });
+
+    it("logs switching between loggable values as separate pages", async () => {
+      await harness.navigateByUrl("/vault/my-vault");
+      await harness.navigateByUrl("/vault/trash");
+      await harness.navigateByUrl(`/vault/${ORG_A}`);
+      await harness.navigateByUrl(`/vault/${ORG_B}`);
+
+      expect(lines()).toEqual([
+        "Info [Router] Navigated to /vault/my-vault",
+        "Info [Router] Navigated to /vault/trash",
+        "Info [Router] Navigated to /vault/:vaultId",
+        "Info [Router] Navigated to /vault/:vaultId (params changed)",
+      ]);
+      expectNothingSensitive();
+    });
+
+    it("shows only the listed param, keeping the route's other params hidden", async () => {
+      await harness.navigateByUrl(`/scoped/trash/${SEND_KEY}`);
+
+      expect(lines()).toEqual(["Info [Router] Navigated to /scoped/trash/:itemId"]);
       expectNothingSensitive();
     });
 

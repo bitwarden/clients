@@ -13,6 +13,8 @@ import { concat, defer, EMPTY, filter, from, map, Observable, of, switchMap } fr
 
 import { LogLevel, LogService } from "@bitwarden/logging";
 
+import { LOGGABLE_ROUTE_PARAMS, LoggableRouteParamsData } from "./loggable-route-params";
+
 interface RouteLogLine {
   level: LogLevel;
   message: string;
@@ -34,6 +36,8 @@ const LOGGED_CANCELLATIONS: ReadonlySet<NavigationCancellationCode> = new Set([
  * Only route patterns are logged (e.g. `/send/:sendId/:key`), never the URL, its params,
  * query or fragment, because URLs can carry emails, tokens and keys. For the same reason
  * cancellation reasons and error messages, which Angular fills with the URL, are not logged.
+ * A route can list param values that are safe to show, such as `/vault/trash`; see
+ * {@link LoggableRouteParamsData}.
  *
  * Logs nothing unless the Flight Recorder records, since `LogService` also writes to the
  * console and, on desktop, to the log file.
@@ -128,10 +132,35 @@ function routePattern(root: ActivatedRouteSnapshot): string {
   for (let node = root.firstChild; node != null; node = node.firstChild) {
     const path = node.routeConfig?.path;
     if (path) {
-      parts.push(path);
+      parts.push(withLoggableParams(path, node));
     }
   }
   return `/${parts.join("/")}`;
+}
+
+/**
+ * Swaps each `:param` in `path` for its value when the route lists that value as loggable (see
+ * {@link LoggableRouteParamsData}). Every other param keeps its `:param` name.
+ */
+function withLoggableParams(path: string, node: ActivatedRouteSnapshot): string {
+  const loggable: LoggableRouteParamsData[typeof LOGGABLE_ROUTE_PARAMS] | undefined =
+    node.routeConfig?.data?.[LOGGABLE_ROUTE_PARAMS];
+  if (loggable == null) {
+    return path;
+  }
+
+  return path
+    .split("/")
+    .map((segment) => {
+      if (!segment.startsWith(":")) {
+        return segment;
+      }
+      const name = segment.slice(1);
+      const value = node.params[name];
+      const allowed = loggable[name];
+      return Array.isArray(allowed) && allowed.includes(value) ? value : segment;
+    })
+    .join("/");
 }
 
 /** Joins the primary outlet's matched URL segments, without query, fragment or matrix params. */

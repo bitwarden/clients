@@ -4,9 +4,11 @@ import { RouterModule, Routes } from "@angular/router";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import { featureFlaggedRoute } from "@bitwarden/angular/platform/utils/feature-flagged-route";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { LOGGABLE_ROUTE_PARAMS, type LoggableRouteParamsData } from "@bitwarden/logging-angular";
 import {
   MY_ITEMS_ROUTE,
   MY_ITEMS_ROUTE_DATA,
+  NAMED_VAULT_ROUTES,
   organizationVaultGuard,
   SHARED_FOLDERS_ROUTE,
   vaultFilterLegacyRedirectGuard,
@@ -50,8 +52,11 @@ const routes: Routes = [
       vaultScopeGuard,
       vaultFilterRestoreGuard,
     ],
-    data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
-      VaultScopeRouteData,
+    data: {
+      titleId: "vaults",
+      vaultFilterScope: true,
+      [LOGGABLE_ROUTE_PARAMS]: { vaultId: NAMED_VAULT_ROUTES },
+    } satisfies RouteDataProperties & VaultScopeRouteData & LoggableRouteParamsData,
   },
   // An organization's "My items" collection. A page of the vault rather than one of its shared
   // folders, so it sits alongside the list rather than under it — see `MY_ITEMS_ROUTE`.
