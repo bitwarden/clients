@@ -717,7 +717,7 @@ const safeProviders: SafeProvider[] = [
       AuthService,
       CipherServiceAbstraction,
       ConfigService,
-      GlobalStateProvider,
+      StateProvider,
       PlatformUtilsServiceAbstraction,
       BillingAccountProfileStateService,
       DesktopAutotypeGaPolicyService,
@@ -727,12 +727,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: DesktopAutotypeGaPolicyService,
     useClass: DesktopAutotypeGaPolicyService,
-    deps: [
-      AccountServiceAbstraction,
-      AuthServiceAbstraction,
-      PolicyServiceAbstraction,
-      ConfigService,
-    ],
+    deps: [AuthServiceAbstraction, PolicyServiceAbstraction, ConfigService],
   }),
   // Autotype MVP only: must only be consumed within the Autotype MVP scope
   safeProvider({
