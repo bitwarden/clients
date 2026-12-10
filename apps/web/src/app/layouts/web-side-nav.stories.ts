@@ -99,6 +99,9 @@ const translations: Record<string, string> = {
   premiumTrialDaysRemaining: "__$1__ days",
   premiumTrialOneDayRemaining: "1 day",
   premiumTrialEnded: "Trial ended",
+  premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
+  premiumTrialChipOneDayLabel: "Premium trial, 1 day left",
+  premiumTrialChipEndedLabel: "Premium trial ended",
 };
 
 export default {
