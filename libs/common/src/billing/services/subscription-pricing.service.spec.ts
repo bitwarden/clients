@@ -408,9 +408,12 @@ describe("DefaultSubscriptionPricingService", () => {
               mockFamiliesPlan.PasswordManager.additionalStoragePricePerGb,
             providedStorageGB: mockFamiliesPlan.PasswordManager.baseStorageGb,
             features: [
-              { key: "premiumAccounts", value: "6 Premium accounts" },
-              { key: "familiesUnlimitedSharing", value: "Unlimited sharing with family members" },
-              { key: "familiesUnlimitedSharedFolders", value: "Unlimited shared folders" },
+              { key: "premiumAccountsV2", value: "6 Premium accounts" },
+              {
+                key: "familiesUnlimitedSharingWithMembers",
+                value: "Unlimited sharing with family members",
+              },
+              { key: "unlimitedSharedFolders", value: "Unlimited shared folders" },
               { key: "familiesSharedStorage", value: "Shared storage for families" },
             ],
           },

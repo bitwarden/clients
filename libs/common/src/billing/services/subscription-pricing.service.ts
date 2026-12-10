@@ -332,15 +332,15 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       value: this.i18nService.t("prioritySupport247"),
     }),
     premiumAccounts: () => ({
-      key: "premiumAccounts",
+      key: "premiumAccountsV2",
       value: this.i18nService.t("premiumAccountsV2"),
     }),
     familiesUnlimitedSharing: () => ({
-      key: "familiesUnlimitedSharing",
+      key: "familiesUnlimitedSharingWithMembers",
       value: this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     }),
     familiesUnlimitedSharedFolders: () => ({
-      key: "familiesUnlimitedSharedFolders",
+      key: "unlimitedSharedFolders",
       value: this.i18nService.t("unlimitedSharedFolders"),
     }),
     familiesSharedStorage: () => ({
