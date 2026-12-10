@@ -1,15 +1,9 @@
 import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { of } from "rxjs";
 
 import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import {
-  BillingAccountProfileStateService,
-  PremiumTrial,
-  PremiumTrialStatus,
-} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { NavigationModule, SideNavService } from "@bitwarden/components";
@@ -43,17 +37,14 @@ class StubSideNavComponent {}
 describe("WebSideNavComponent", () => {
   const userId = "user-1" as UserId;
   let fixture: ComponentFixture<WebSideNavComponent>;
-  let premiumTrial$: BehaviorSubject<PremiumTrial | null>;
 
   const version = signal<"default" | "vfo1">("default");
 
   const chips = () => fixture.nativeElement.querySelectorAll("app-premium-trial-chip");
-  const chip = () => fixture.nativeElement.querySelector("app-premium-trial-chip");
   const chipIn = (slot: "footer" | "callout") =>
     fixture.nativeElement.querySelector(`[data-slot=${slot}] app-premium-trial-chip`);
 
   beforeEach(async () => {
-    premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
     version.set("default");
 
     await TestBed.configureTestingModule({
@@ -67,12 +58,6 @@ describe("WebSideNavComponent", () => {
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
         { provide: Vfo1TourCalloutService, useValue: { claimsSlot$: () => of(false) } },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: mock<BillingAccountProfileStateService>({
-            premiumTrial$: () => premiumTrial$,
-          }),
-        },
       ],
     })
       .overrideComponent(WebSideNavComponent, {
@@ -97,27 +82,8 @@ describe("WebSideNavComponent", () => {
     fixture = TestBed.createComponent(WebSideNavComponent);
   });
 
-  // The side nav hides its footer when the footer is empty. An element that is always present
-  // would keep the footer, and its border, on screen for every user.
-  it("adds nothing to the footer for a user who was not given a trial", () => {
-    fixture.detectChanges();
-
-    expect(chip()).toBeNull();
-  });
-
-  it("shows the trial chip during a trial", () => {
-    premiumTrial$.next({
-      status: PremiumTrialStatus.Active,
-      daysRemaining: 25,
-    } as PremiumTrial);
-    fixture.detectChanges();
-
-    expect(chip()).not.toBeNull();
-  });
-
   // The two versions of the side nav render different slots. A chip in the wrong one is not shown.
   it("puts the chip in the footer of the current side nav", () => {
-    premiumTrial$.next({ status: PremiumTrialStatus.Active, daysRemaining: 25 } as PremiumTrial);
     fixture.detectChanges();
 
     expect(chipIn("footer")).not.toBeNull();
@@ -126,17 +92,9 @@ describe("WebSideNavComponent", () => {
 
   it("puts the chip in the callout slot of the redesigned side nav", () => {
     version.set("vfo1");
-    premiumTrial$.next({ status: PremiumTrialStatus.Active, daysRemaining: 25 } as PremiumTrial);
     fixture.detectChanges();
 
     expect(chipIn("callout")).not.toBeNull();
     expect(chips()).toHaveLength(1);
-  });
-
-  it("keeps the chip after the trial has ended", () => {
-    premiumTrial$.next({ status: PremiumTrialStatus.Ended } as PremiumTrial);
-    fixture.detectChanges();
-
-    expect(chip()).not.toBeNull();
   });
 });

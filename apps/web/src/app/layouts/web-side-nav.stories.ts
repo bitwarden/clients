@@ -53,6 +53,7 @@ const activeTrial = (daysRemaining: number): PremiumTrial => ({
   endDate: END_DATE,
   status: PremiumTrialStatus.Active,
   daysRemaining,
+  lengthDays: 30,
 });
 
 /** Each story provides its own trial in a child injector, so stories stay isolated on the Docs page. */
