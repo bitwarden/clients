@@ -32,7 +32,11 @@ import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
+import {
+  OrganizationUserBulkResponse,
+  OrganizationUserId,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
@@ -1044,8 +1048,16 @@ describe("MemberActionsService", () => {
       const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
 
       expect(keyService.orgKeys$).toHaveBeenCalledWith(activeUserId);
-      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, first.publicKey);
-      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, second.publicKey);
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
+        orgKey,
+        first.publicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
+      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
+        orgKey,
+        second.publicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledTimes(1);
       expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledWith(mockOrganization, [
         { id: first.id, key: "wrapped-1" },

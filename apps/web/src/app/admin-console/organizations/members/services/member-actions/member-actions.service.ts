@@ -56,8 +56,9 @@ import {
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
-  OrganizationUsersManagementClient,
   OrganizationUserStatusType,
+  OrganizationUsersManagementClient,
+  UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
@@ -501,7 +502,11 @@ export class MemberActionsService {
 
     return await Promise.all(
       withKey.map(async ({ id, publicKey }) => {
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey);
+        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+          orgKey,
+          publicKey,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         if (encryptedKey?.encryptedString == null) {
           throw new Error("Wrapped key is empty.");
         }

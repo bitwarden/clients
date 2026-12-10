@@ -33,6 +33,7 @@ import {
   KdfType,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { OrganizationUserResetPasswordService } from "./organization-user-reset-password.service";
 
@@ -124,6 +125,7 @@ describe("OrganizationUserResetPasswordService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
     });
 

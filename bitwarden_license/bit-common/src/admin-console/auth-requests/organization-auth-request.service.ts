@@ -13,6 +13,7 @@ import { OrganizationId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { OrganizationAuthRequestApiService } from "./organization-auth-request-api.service";
 import { OrganizationAuthRequestUpdateRequest } from "./organization-auth-request-update.request";
@@ -146,9 +147,14 @@ export class OrganizationAuthRequestService {
     const userKey = await this.encryptService.decapsulateKeyUnsigned(
       new EncString(encryptedUserKey),
       decOrgPrivateKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
     );
 
     // Re-encrypt user Key with the Device Public Key
-    return await this.encryptService.encapsulateKeyUnsigned(userKey, devicePubKey);
+    return await this.encryptService.encapsulateKeyUnsigned(
+      userKey,
+      devicePubKey,
+      UnsignedSharedKeyNamespace.AuthRequest,
+    );
   }
 }

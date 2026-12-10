@@ -37,6 +37,7 @@ import {
   EmergencyAccessClient,
   EmergencyAccessId,
   EmergencyAccessType as SdkEmergencyAccessType,
+  UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 
 import { EmergencyAccessType } from "../enums/emergency-access-type";
@@ -379,6 +380,7 @@ export class EmergencyAccessService {
     const grantorKey = await this.encryptService.decapsulateKeyUnsigned(
       new EncString(takeoverResponse.keyEncrypted),
       activeUserPrivateKey,
+      UnsignedSharedKeyNamespace.EmergencyAccess,
     );
     if (grantorKey == null) {
       throw new Error("Failed to decrypt grantor key");
@@ -461,6 +463,7 @@ export class EmergencyAccessService {
     const publicKeyEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
       userKey,
       publicKey,
+      UnsignedSharedKeyNamespace.EmergencyAccess,
     );
 
     if (publicKeyEncryptedUserKey == null || !publicKeyEncryptedUserKey.encryptedString) {

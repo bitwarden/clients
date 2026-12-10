@@ -32,6 +32,7 @@ import {
 } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { AvatarIdPipe } from "../../pipes/avatar-id.pipe";
@@ -89,6 +90,8 @@ export class BulkConfirmDialogComponent extends BaseBulkConfirmComponent {
       }),
     );
   }
+
+  protected readonly keyNamespace = UnsignedSharedKeyNamespace.OrganizationKey;
 
   protected readonly getCryptoKey = async (): Promise<SymmetricCryptoKey> =>
     await firstValueFrom(this.organizationKey$);
