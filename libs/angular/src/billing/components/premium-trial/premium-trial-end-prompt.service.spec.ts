@@ -34,11 +34,13 @@ describe("PremiumTrialEndPromptService", () => {
     endDate: new Date(Date.now() + daysRemaining * DAY),
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
   const endedTrial = (daysAgo: number): PremiumTrial => ({
     endDate: new Date(Date.now() - daysAgo * DAY),
     status: PremiumTrialStatus.Ended,
     daysRemaining: 0,
+    lengthDays: 30,
   });
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
