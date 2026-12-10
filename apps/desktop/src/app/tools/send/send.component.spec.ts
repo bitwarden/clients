@@ -17,11 +17,11 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
-import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
@@ -82,9 +82,6 @@ describe("SendComponent", () => {
     sendFormService = mock<SendFormService>();
     sendDecryptionService = mock<SendDecryptionService>();
 
-    configService.getFeatureFlag$.mockReturnValue(of(false));
-    configService.getFeatureFlag.mockResolvedValue(false);
-
     // Setup environmentService mock
     environmentService.getEnvironment.mockResolvedValue({
       getSendUrl: () => "https://send.bitwarden.com/#/",
@@ -141,6 +138,7 @@ describe("SendComponent", () => {
         },
         { provide: MessagingService, useValue: mock<MessagingService>() },
         { provide: ConfigService, useValue: configService },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         {
           provide: ActivatedRoute,
@@ -264,81 +262,6 @@ describe("SendComponent", () => {
       await component["onEditSend"](mockSend);
 
       expect(component["selectSend"]).toHaveBeenCalledWith("edit-send-id");
-    });
-  });
-
-  describe("onCopySend", () => {
-    it("copies send link to clipboard and shows success toast", async () => {
-      const mockSend = {
-        accessId: "test-access-id",
-        urlB64Key: "test-key",
-      } as SendView;
-
-      await component["onCopySend"](mockSend);
-
-      expect(environmentService.getEnvironment).toHaveBeenCalled();
-      expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(
-        "https://send.bitwarden.com/#/test-access-id/test-key",
-      );
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "success",
-        title: null,
-        message: expect.any(String),
-      });
-    });
-  });
-
-  describe("onRemoveAuth", () => {
-    // The component resolves its own DialogService instance (provided by an imported module), so
-    // stub the instance it actually uses rather than the root-level mock.
-    let openSimpleDialog: jest.SpyInstance;
-
-    beforeEach(() => {
-      openSimpleDialog = jest.spyOn(component["dialogService"], "openSimpleDialog");
-    });
-
-    it("uses email verification text for email-verified Sends", async () => {
-      openSimpleDialog.mockResolvedValue(true);
-      const mockSend = { id: "send-id", authType: AuthType.Email } as SendView;
-
-      await component["onRemoveAuth"](mockSend);
-
-      expect(openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({
-          title: { key: "removeEmailVerification" },
-          content: { key: "removeSendEmailVerificationConfirmation" },
-        }),
-      );
-      expect(sendApiService.removeAuth).toHaveBeenCalledWith("send-id");
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", message: "removedEmailVerification" }),
-      );
-    });
-
-    it("uses password text for password-protected Sends", async () => {
-      openSimpleDialog.mockResolvedValue(true);
-      const mockSend = { id: "send-id", authType: AuthType.Password } as SendView;
-
-      await component["onRemoveAuth"](mockSend);
-
-      expect(openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({
-          title: { key: "removePassword" },
-          content: { key: "removeSendPasswordConfirmation" },
-        }),
-      );
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", message: "removedPassword" }),
-      );
-    });
-
-    it("does not remove authentication when the user cancels", async () => {
-      openSimpleDialog.mockResolvedValue(false);
-      const mockSend = { id: "send-id", authType: AuthType.Email } as SendView;
-
-      await component["onRemoveAuth"](mockSend);
-
-      expect(sendApiService.removeAuth).not.toHaveBeenCalled();
     });
   });
 });

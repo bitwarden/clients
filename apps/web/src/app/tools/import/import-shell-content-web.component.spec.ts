@@ -3,13 +3,10 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ImportCollectionServiceAbstraction } from "@bitwarden/importer-core";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -60,20 +57,12 @@ const orgId = "5bb2e4b0-5d4e-4a58-9a6a-3a5f5b8c2f11";
 
 describe("ImportShellContentWebComponent", () => {
   let fixture: ComponentFixture<ImportShellContentWebComponent>;
-  let vfo1: BehaviorSubject<boolean>;
 
-  const create = async (params: Record<string, string> = {}, vfo1Enabled = true) => {
-    vfo1 = new BehaviorSubject(vfo1Enabled);
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockImplementation((flag) =>
-      flag === FeatureFlag.VFO1Foundation ? vfo1 : new BehaviorSubject(false),
-    );
-
+  const create = async (params: Record<string, string> = {}) => {
     await TestBed.configureTestingModule({
       imports: [ImportShellContentWebComponent],
       providers: [
         { provide: CollectionAdminService, useValue: mock<CollectionAdminService>() },
-        { provide: ConfigService, useValue: configService },
         { provide: OrganizationService, useValue: mock<OrganizationService>() },
         { provide: AccountService, useValue: mock<AccountService>() },
         {
@@ -152,16 +141,6 @@ describe("ImportShellContentWebComponent", () => {
 
       expect(crumbs()[1].route()).toEqual([]);
       expect(crumbs()[1].queryParamsHandling()).toBe("preserve");
-    });
-
-    it("shows none while the VFO1 flag is off, and shows them when it turns on", async () => {
-      await create({}, false);
-      expect(crumbs()).toHaveLength(0);
-
-      vfo1.next(true);
-      fixture.detectChanges();
-
-      expect(crumbs()).toHaveLength(2);
     });
   });
 });
