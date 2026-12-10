@@ -6,15 +6,24 @@ import {
   OrganizationUserResetPasswordDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
   EncryptService,
+  EncryptServiceImplementation,
   EncString,
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { LogService } from "@bitwarden/logging";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { OrganizationAuthRequestApiService } from "./organization-auth-request-api.service";
@@ -269,6 +278,80 @@ describe("OrganizationAuthRequestService", () => {
         mockPendingAuthRequest.id,
         encryptedUserKey,
       );
+    });
+  });
+
+  describe("approvePendingRequest with a composite ML-KEM device key", () => {
+    it("shares the user key under the AuthRequest namespace", async () => {
+      Object.defineProperty(SdkLoadService, "Ready", {
+        value: Promise.resolve(),
+        configurable: true,
+      });
+      const realEncryptService = new EncryptServiceImplementation(null, mock<LogService>(), false);
+      organizationAuthRequestService = new OrganizationAuthRequestService(
+        organizationAuthRequestApiService,
+        keyService,
+        legacyCompatKeyService,
+        realEncryptService,
+        organizationUserApiService,
+        accountService,
+      );
+      const organizationId = "organizationId";
+
+      // Organization key pair, with the user enrolled in account recovery
+      const orgKey = SymmetricCryptoKey.fromSdk(PureCrypto.make_aes256_cbc_hmac_key());
+      const orgPrivateKey = PureCrypto.make_public_key_encryption_private_key(
+        PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+      );
+      const orgPublicKey = PureCrypto.derive_public_key_encryption_public_key(orgPrivateKey);
+      const userKey = new SymmetricCryptoKey(PureCrypto.make_user_key_aes256_cbc_hmac());
+      const resetPasswordKey = await realEncryptService.encapsulateKeyUnsigned(
+        userKey,
+        orgPublicKey,
+        UnsignedSharedKeyNamespace.AccountRecovery,
+      );
+      const encryptedOrgPrivateKey = await realEncryptService.encryptBytes(orgPrivateKey, orgKey);
+      jest.spyOn(keyService, "orgKeys$").mockReturnValue(of({ [organizationId]: orgKey }));
+      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
+        new OrganizationUserResetPasswordDetailsResponse({
+          resetPasswordKey: resetPasswordKey.encryptedString,
+          encryptedPrivateKey: encryptedOrgPrivateKey.encryptedString,
+        }),
+      );
+
+      // Device requesting admin approval
+      const devicePrivateKey = PureCrypto.make_public_key_encryption_private_key(
+        PublicKeyEncryptionAlgorithm.MlKem1024EcdhP384,
+      );
+      const pendingAuthRequest = new PendingAuthRequestView();
+      pendingAuthRequest.id = "requestId1";
+      pendingAuthRequest.organizationUserId = "organizationUserId1";
+      pendingAuthRequest.publicKey = Utils.fromBufferToB64(
+        PureCrypto.derive_public_key_encryption_public_key(devicePrivateKey),
+      );
+
+      await organizationAuthRequestService.approvePendingRequest(
+        organizationId,
+        pendingAuthRequest,
+      );
+
+      const sharedKey: EncString =
+        organizationAuthRequestApiService.approvePendingRequest.mock.calls[0][2];
+      // Composite keys produce an unprefixed COSE_Encrypt.
+      expect(sharedKey.encryptedString).not.toContain(".");
+      const decapsulated = await realEncryptService.decapsulateKeyUnsigned(
+        sharedKey,
+        devicePrivateKey,
+        UnsignedSharedKeyNamespace.AuthRequest,
+      );
+      expect(decapsulated.toEncoded()).toEqual(userKey.toEncoded());
+      await expect(
+        realEncryptService.decapsulateKeyUnsigned(
+          sharedKey,
+          devicePrivateKey,
+          UnsignedSharedKeyNamespace.EmergencyAccess,
+        ),
+      ).rejects.toBeDefined();
     });
   });
 });
