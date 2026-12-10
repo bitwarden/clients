@@ -5,7 +5,9 @@
   [subtitle]="
     data.projects.length == 1
       ? data.projects[0].name
-      : data.projects.length + ' ' + ('projects' | i18n)
+      : data.projects.length > 1
+        ? data.projects.length + ' ' + ('projects' | i18n)
+        : undefined
   "
   dialogSize="default"
 >
