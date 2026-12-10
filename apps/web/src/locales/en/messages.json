@@ -2213,11 +2213,17 @@
   "deletedItems": {
     "message": "Items sent to trash"
   },
-  "movedItem": {
-    "message": "Item moved"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Items moved"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Are you sure you want to overwrite the current password?"
@@ -11513,6 +11519,9 @@
   "masterPassword": {
     "message": "Master password"
   },
+  "passkeys": {
+    "message": "Passkeys"
+  },
   "security": {
     "message": "Security"
   },
@@ -19851,6 +19860,9 @@
   },
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Something went wrong. Your rule wasn't saved, but your information is still here."
+  },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
   },
   "pamAccessRuleNameRequired": {
     "message": "Enter a name."

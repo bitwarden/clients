@@ -92,12 +92,10 @@ function requestRowOf(request: MyAccessRequestRow, testIdPrefix: string): MyRequ
 export function buildMyRequestRows(
   leases: MyAccessLeaseRow[],
   requests: MyAccessRequestRow[],
-  extensions: MyAccessRequestRow[],
 ): MyRequestRow[] {
   return [
     ...leases.map(leaseRowOf).sort(byWindowEnd),
     ...requests.map((r) => requestRowOf(r, "my-access-request")).sort(byWindowEnd),
-    ...extensions.map((r) => requestRowOf(r, "my-access-extension")).sort(byWindowEnd),
   ];
 }
 
