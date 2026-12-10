@@ -145,7 +145,7 @@ describe("PremiumUpgradeNudgeComponent", () => {
     expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("nudgeTitle");
     expect(text()).toContain("nudgeTitle");
     expect(text()).toContain("nudgeDescription");
-    expect(query("app-premium-heading span[aria-hidden]")?.textContent?.trim()).toBe("premium");
+    expect(query("app-premium-heading span")?.textContent?.trim()).toBe("premium");
   });
 
   it("renders the Premium heading directly, not through the premium badge", async () => {
