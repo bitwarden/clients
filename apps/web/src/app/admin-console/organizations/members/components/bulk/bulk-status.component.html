@@ -61,7 +61,24 @@
     }
   </ng-container>
   <ng-container bitDialogFooter>
-    <button bitButton type="button" buttonType="primary" bitDialogClose>
+    @if (retryLabel) {
+      <button
+        bitButton
+        type="button"
+        buttonType="primary"
+        [bitDialogClose]="true"
+        [disabled]="loading()"
+        data-testid="bulk-status-retry"
+      >
+        {{ retryLabel }}
+      </button>
+    }
+    <button
+      bitButton
+      type="button"
+      [buttonType]="retryLabel ? 'secondary' : 'primary'"
+      bitDialogClose
+    >
       {{ "close" | i18n }}
     </button>
   </ng-container>

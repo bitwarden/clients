@@ -63,6 +63,13 @@ type ResultCopy = {
   failureSummary?: (failed: number) => string;
 };
 
+/** Lets the failure dialog send an action again to the members it failed for. */
+type RetryDefinition = {
+  /** The failure dialog's retry button. */
+  label: string;
+  request: (failedMembers: OrganizationUserView[]) => Observable<BulkActionResult>;
+};
+
 /** Who an action applies to and how it shows in the bar. */
 type ActionDefinitionBase = {
   action: MemberBulkAction;
@@ -391,14 +398,20 @@ export class MembersBulkActionsBarComponent {
     );
   }
 
-  /** Sends to every selected member, in batches, rather than stopping at {@link MaxCheckedCount}. */
+  /**
+   * Sends to every selected member, in batches, rather than stopping at {@link MaxCheckedCount}.
+   * The failure dialog offers to resend to the members whose invite didn't send.
+   */
   private async resendInvite(): Promise<void> {
+    const organization = this.organization();
+    const reinvite = (members: OrganizationUserView[]) =>
+      this.memberActionsService.bulkReinvite(organization, members, { offerRetry: false });
+
     const members = this.selectedInTableOrder();
-    await this.runAction(
-      members,
-      this.memberActionsService.bulkReinvite(this.organization(), members, { offerRetry: false }),
-      this.inviteCopy,
-    );
+    await this.runAction(members, reinvite(members), this.inviteCopy, {
+      label: this.i18nService.t("bulkResendInvitations"),
+      request: reinvite,
+    });
   }
 
   private async restore(): Promise<void> {
@@ -450,28 +463,37 @@ export class MembersBulkActionsBarComponent {
 
   /**
    * Sends without a confirmation dialog, then toasts when every member succeeded or lists the
-   * failures. Either way the selection clears and the members reload.
+   * failures. With `retry`, the failure dialog offers to send again to the failed members, and
+   * reports that attempt the same way. Either way the selection clears and the members reload.
    */
   private async runAction(
     members: OrganizationUserView[],
     request: Observable<BulkActionResult>,
     copy: ResultCopy,
+    retry?: RetryDefinition,
   ): Promise<void> {
-    const result = failUnreported(
-      members.map((member) => member.id),
-      await firstValueFrom(request),
-      this.i18nService.t("bulkFilteredMessage"),
-    );
+    let attempted = members;
+    let pending = request;
 
-    if (result.failed.length === 0) {
-      this.toastService.showToast({
-        variant: "success",
-        message: copy.success(result.successful.length),
-      });
-    } else {
+    for (;;) {
+      const result = failUnreported(
+        attempted.map((member) => member.id),
+        await firstValueFrom(pending),
+        this.i18nService.t("bulkFilteredMessage"),
+      );
+
+      if (result.failed.length === 0) {
+        this.toastService.showToast({
+          variant: "success",
+          message: copy.success(result.successful.length),
+        });
+        break;
+      }
+
       const failedIds = new Set(result.failed.map((row) => row.id));
-      await this.memberDialogManager.openBulkActionFailureDialog(
-        members.filter((member) => failedIds.has(member.id)),
+      const failedMembers = attempted.filter((member) => failedIds.has(member.id));
+      const retryRequested = await this.memberDialogManager.openBulkActionFailureDialog(
+        failedMembers,
         result.failed,
         copy.failureTitle(result.failed.length),
         {
@@ -479,7 +501,14 @@ export class MembersBulkActionsBarComponent {
           succeeded:
             result.successful.length > 0 ? copy.success(result.successful.length) : undefined,
         },
+        retry?.label,
       );
+
+      if (!retryRequested || retry == null) {
+        break;
+      }
+      attempted = failedMembers;
+      pending = retry.request(failedMembers);
     }
 
     this.table.selectionModel()?.clear();

@@ -73,6 +73,11 @@ export type BulkStatusDialogData = {
    * second column "Reason" rather than "Status", since only failed members are listed.
    */
   summary?: BulkStatusSummary;
+  /**
+   * Adds a primary button with this label that closes the dialog with `true`, so the caller can
+   * retry the failed members. Close becomes the secondary button.
+   */
+  retryLabel?: string;
 };
 
 /** How many members failed and succeeded, each already worded. `succeeded` is left out when none did. */
@@ -110,6 +115,7 @@ export class BulkStatusComponent {
 
   protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
   protected readonly summary = this.data.summary;
+  protected readonly retryLabel = this.data.retryLabel;
   protected readonly statusHeader = this.data.summary ? "reason" : "status";
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
