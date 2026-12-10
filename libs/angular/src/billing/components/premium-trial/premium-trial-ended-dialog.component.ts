@@ -19,7 +19,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialHubFeatures } from "./premium-trial-hub-features";
-import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+import { injectKeepPremiumIcon, injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
 
 /** What the user chose when told their trial has ended. Closing without choosing gives no result. */
 export const PremiumTrialEndedResult = Object.freeze({
@@ -56,6 +56,7 @@ export class PremiumTrialEndedDialogComponent {
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
 
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
+  protected readonly keepPremiumIcon = injectKeepPremiumIcon();
 
   /** The top features this client offers, so the list never names one the user could not open. */
   private readonly topFeatures = toSignal(

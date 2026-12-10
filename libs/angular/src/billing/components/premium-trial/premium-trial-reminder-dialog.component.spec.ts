@@ -4,6 +4,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -18,9 +19,12 @@ describe("PremiumTrialReminderDialogComponent", () => {
   let dialogRef: MockProxy<DialogRef>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
 
+  let clientType: ClientType;
+
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
   beforeEach(async () => {
+    clientType = ClientType.Browser;
     dialogRef = mock<DialogRef>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     const i18nService = mock<I18nService>();
@@ -45,7 +49,10 @@ describe("PremiumTrialReminderDialogComponent", () => {
               ]),
           },
         },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { isSafari: () => false, getClientType: () => clientType },
+        },
         { provide: DIALOG_DATA, useValue: { daysRemaining: 5 } },
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: i18nService },
@@ -58,6 +65,35 @@ describe("PremiumTrialReminderDialogComponent", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+  });
+
+  it.each([ClientType.Browser, ClientType.Desktop])(
+    "marks the upgrade button as leaving the app on %s, where checkout is external",
+    async (type) => {
+      clientType = type;
+      fixture = TestBed.createComponent(PremiumTrialReminderDialogComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(
+        byTestId("premium-trial-reminder-keep-premium").nativeElement.querySelector(
+          ".bwi-external-link",
+        ),
+      ).not.toBeNull();
+    },
+  );
+
+  it("does not mark the upgrade button on web, where the upgrade opens in the app", async () => {
+    clientType = ClientType.Web;
+    fixture = TestBed.createComponent(PremiumTrialReminderDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(
+      byTestId("premium-trial-reminder-keep-premium").nativeElement.querySelector(
+        ".bwi-external-link",
+      ),
+    ).toBeNull();
   });
 
   it("says how many days are left", () => {

@@ -3,10 +3,12 @@ import { computed, inject, LOCALE_ID, Signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { catchError, map, of } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { BitwardenIcon } from "@bitwarden/components";
 
 /**
  * The label for a trial's upgrade button: "Keep Premium – $1.65 / month", or "Keep Premium" until
@@ -41,4 +43,15 @@ export function injectKeepPremiumLabel(): Signal<string> {
     const safePrice = platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
     return i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
   });
+}
+
+/**
+ * The icon for a trial's upgrade button: the external-link icon on the clients whose checkout
+ * opens outside the app. Call from an injection context.
+ */
+export function injectKeepPremiumIcon(): BitwardenIcon | undefined {
+  const clientType = inject(PlatformUtilsService).getClientType();
+  return clientType === ClientType.Browser || clientType === ClientType.Desktop
+    ? "bwi-external-link"
+    : undefined;
 }

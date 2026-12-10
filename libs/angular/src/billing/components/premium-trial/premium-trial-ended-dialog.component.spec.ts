@@ -4,6 +4,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
@@ -32,6 +33,8 @@ describe("PremiumTrialEndedDialogComponent", () => {
   let ciphers$: BehaviorSubject<CipherView[]>;
   let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
 
+  let clientType: ClientType;
+
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
   const text = (id: string) => byTestId(id).nativeElement.textContent.replace(/\s+/g, " ").trim();
 
@@ -43,6 +46,7 @@ describe("PremiumTrialEndedDialogComponent", () => {
     }) as unknown as CipherView;
 
   beforeEach(async () => {
+    clientType = ClientType.Browser;
     dialogRef = mock<DialogRef<PremiumTrialEndedResult>>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     ciphers$ = new BehaviorSubject<CipherView[]>([]);
@@ -74,7 +78,10 @@ describe("PremiumTrialEndedDialogComponent", () => {
               ]),
           },
         },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { isSafari: () => false, getClientType: () => clientType },
+        },
         { provide: CipherService, useValue: { cipherViews$: () => ciphers$ } },
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: i18nService },
@@ -88,6 +95,35 @@ describe("PremiumTrialEndedDialogComponent", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+  });
+
+  it.each([ClientType.Browser, ClientType.Desktop])(
+    "marks the upgrade button as leaving the app on %s, where checkout is external",
+    async (type) => {
+      clientType = type;
+      fixture = TestBed.createComponent(PremiumTrialEndedDialogComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(
+        byTestId("premium-trial-ended-keep-premium").nativeElement.querySelector(
+          ".bwi-external-link",
+        ),
+      ).not.toBeNull();
+    },
+  );
+
+  it("does not mark the upgrade button on web, where the upgrade opens in the app", async () => {
+    clientType = ClientType.Web;
+    fixture = TestBed.createComponent(PremiumTrialEndedDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(
+      byTestId("premium-trial-ended-keep-premium").nativeElement.querySelector(
+        ".bwi-external-link",
+      ),
+    ).toBeNull();
   });
 
   it("lists the premium features the user loses access to", () => {

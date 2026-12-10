@@ -3,6 +3,7 @@ import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { Observable, of, throwError } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -107,7 +108,10 @@ const i18n = () =>
   });
 
 const sharedProviders = [
-  { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
+  {
+    provide: PlatformUtilsService,
+    useValue: { isSafari: () => false, getClientType: () => ClientType.Browser },
+  },
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: I18nService, useFactory: i18n },
   { provide: DialogService, useValue: { open: () => {} } },
