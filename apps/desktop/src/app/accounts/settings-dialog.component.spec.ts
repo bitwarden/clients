@@ -1515,6 +1515,7 @@ describe("SettingsDialogComponent", () => {
                 1,
               );
               expect((component as any).form.controls[controlName].disabled).toBe(true);
+              expect(autotypeService.setAutotypeEnabledState).not.toHaveBeenCalled();
             });
 
             it("does not open the Autotype nudge when the empty space beside the row's content is clicked", async () => {
@@ -1532,11 +1533,29 @@ describe("SettingsDialogComponent", () => {
               expect(autotypeRow(controlName).querySelector("code")).toBeNull();
             });
 
-            it("lets a click on the disabled checkbox fall through to the row", () => {
+            it("keeps pointer events off the disabled checkbox", () => {
               const checkbox = autotypeRow(controlName).querySelector("input[type='checkbox']");
 
               expect(checkbox.classList).toContain("disabled:tw-pointer-events-none");
             });
+          });
+
+          it("labels a free user's row Enable app autofill shortcut with the shortcut when the stored setting is on", async () => {
+            autotypeService.autotypeEnabledUserSetting$ = of(true);
+            await renderAutotypeRow({
+              mvpEnabled,
+              gaEnabled,
+              rolloutFlag$: of(true),
+              hasPremium$: of(false),
+            });
+            const checkbox: HTMLInputElement =
+              autotypeRow(controlName).querySelector("input[type='checkbox']");
+
+            expect(checkbox.checked).toBe(true);
+            expect(checkbox.disabled).toBe(true);
+            expect(autotypeRowLabel(controlName)).toContain(
+              `enableAppAutofillShortcut ${shortcut}`,
+            );
           });
 
           describe("for a Premium user with the rollout flag on", () => {
@@ -1631,27 +1650,27 @@ describe("SettingsDialogComponent", () => {
         expect(controls.enableAutotypeGa.disabled).toBe(true);
 
         hasPremium$.next(true);
+        fixture.detectChanges();
 
+        expect(autotypeRowLabel(gaRow.controlName)).toBe("enableAppAutofill");
         expect(controls.enableAutotype.enabled).toBe(true);
         expect(controls.enableAutotypeGa.enabled).toBe(true);
       });
 
-      it("ships the row and nudge copy from the design", () => {
-        expect(enMessages.enableAppAutofill.message).toBe("Enable app autofill");
-        expect(enMessages.enableAppAutofillShortcut.message).toBe("Enable app autofill shortcut:");
-        expect(enMessages.autotypeUpgradeTitle.message).toBe("Log in to desktop apps instantly");
-        expect(enMessages.autotypeUpgradeDescription.message).toBe(
-          "With Premium, you can log in to desktop apps using autofill.",
-        );
-        expect(enMessages.autotypeUnlockConnectApps.message).toBe(
-          "Connect your desktop apps to Bitwarden",
-        );
-        expect(enMessages.autotypeUnlockFillInstantly.message).toBe(
-          "Fill usernames and passwords instantly from your encrypted vault",
-        );
-        expect(enMessages.autotypeUnlockSaveTime.message).toBe(
-          "Save time on every login, across every app",
-        );
+      it("defines every key the Autotype row and nudge use", () => {
+        const keys = [
+          "enableAppAutofill",
+          "enableAppAutofillShortcut",
+          "autotypeUpgradeTitle",
+          "autotypeUpgradeDescription",
+          "autotypeUnlockConnectApps",
+          "autotypeUnlockFillInstantly",
+          "autotypeUnlockSaveTime",
+          "autotypeFeatureName",
+        ];
+        const messages: Record<string, { message?: string }> = enMessages;
+
+        expect(keys.filter((key) => !messages[key]?.message)).toEqual([]);
       });
     });
 

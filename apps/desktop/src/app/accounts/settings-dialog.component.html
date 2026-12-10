@@ -158,7 +158,7 @@
                 @if (!featureBasedUpgradePaths()) {
                   {{ "enableAutotypeShortcutPreview" | i18n }}
                   <code>{{ form.value.autotypeShortcut }}</code>
-                } @else if (form.value.enableAutotype) {
+                } @else if (form.controls.enableAutotype.value) {
                   {{ "enableAppAutofillShortcut" | i18n }}
                   <code>{{ form.value.autotypeShortcut }}</code>
                 } @else {
@@ -201,7 +201,7 @@
                 @if (!featureBasedUpgradePaths()) {
                   {{ "enableAutotypeGaShortcut" | i18n }}
                   <code>{{ form.value.autotypeGaShortcut }}</code>
-                } @else if (form.value.enableAutotypeGa) {
+                } @else if (form.controls.enableAutotypeGa.value) {
                   {{ "enableAppAutofillShortcut" | i18n }}
                   <code>{{ form.value.autotypeGaShortcut }}</code>
                 } @else {

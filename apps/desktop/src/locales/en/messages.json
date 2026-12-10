@@ -6920,6 +6920,10 @@
   "autotypeUnlockSaveTime": {
     "message": "Save time on every login, across every app"
   },
+  "autotypeFeatureName": {
+    "message": "autofill",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Archive",
     "description": "Noun"
