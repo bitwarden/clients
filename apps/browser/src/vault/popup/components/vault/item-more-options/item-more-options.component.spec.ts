@@ -37,7 +37,6 @@ import {
   type VaultItemsTableRowAction,
 } from "@bitwarden/vault";
 
-import { ArchiveUpgradeNudgeNavigationService } from "../../../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
 import {
@@ -82,7 +81,6 @@ describe("ItemMoreOptionsComponent", () => {
   };
 
   const revealedCipherService = mock<RevealedCipherService>();
-  const archiveUpgradeNudgeNavigationService = mock<ArchiveUpgradeNudgeNavigationService>();
   let featureBasedUpgradePaths$: BehaviorSubject<boolean>;
   let userCanArchive$: BehaviorSubject<boolean>;
   let revealed$: BehaviorSubject<ReadonlyMap<CipherId, CipherView>>;
@@ -109,7 +107,6 @@ describe("ItemMoreOptionsComponent", () => {
 
   beforeEach(waitForAsync(async () => {
     jest.clearAllMocks();
-    archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockReset();
     rowActions = [];
     featureBasedUpgradePaths$ = new BehaviorSubject<boolean>(false);
     userCanArchive$ = new BehaviorSubject<boolean>(true);
@@ -163,10 +160,6 @@ describe("ItemMoreOptionsComponent", () => {
                 ? featureBasedUpgradePaths$
                 : of(false),
           },
-        },
-        {
-          provide: ArchiveUpgradeNudgeNavigationService,
-          useValue: archiveUpgradeNudgeNavigationService,
         },
         {
           provide: BillingAccountProfileStateService,
@@ -638,28 +631,8 @@ describe("ItemMoreOptionsComponent", () => {
       overlayContainer.ngOnDestroy();
     });
 
-    it("does not archive when the helper resolves false", async () => {
-      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(false);
-      const archiveSpy = jest.spyOn(component, "archive").mockResolvedValue();
-
-      await component["openArchiveUpgradeNudge"]();
-
-      expect(
-        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
-      ).toHaveBeenCalledTimes(1);
-      expect(archiveSpy).not.toHaveBeenCalled();
-    });
-
-    it("archives when the helper resolves true", async () => {
-      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(true);
-      const archiveSpy = jest.spyOn(component, "archive").mockResolvedValue();
-
-      await component["openArchiveUpgradeNudge"]();
-
-      expect(archiveSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it("prompts through the badge and not the helper when the flag is off", async () => {
+    it("prompts through the badge and does not navigate when the flag is off", async () => {
+      const navigateSpy = jest.spyOn(TestBed.inject(Router), "navigate");
       const promptSpy = jest
         .spyOn(PremiumBadgeComponent.prototype, "promptForPremium")
         .mockResolvedValue();
@@ -668,22 +641,18 @@ describe("ItemMoreOptionsComponent", () => {
       await fixture.whenStable();
 
       expect(promptSpy).toHaveBeenCalledTimes(1);
-      expect(
-        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
-      ).not.toHaveBeenCalled();
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
 
-    it("opens the helper and not the badge prompt when the flag is on", async () => {
+    it("navigates to the archive and does not prompt through the badge when the flag is on", async () => {
       featureBasedUpgradePaths$.next(true);
-      archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge.mockResolvedValue(false);
+      const navigateSpy = jest.spyOn(TestBed.inject(Router), "navigate");
       const promptSpy = jest.spyOn(PremiumBadgeComponent.prototype, "promptForPremium");
 
       openArchiveUpgradeItem().click();
       await fixture.whenStable();
 
-      expect(
-        archiveUpgradeNudgeNavigationService.openArchiveWithUpgradeNudge,
-      ).toHaveBeenCalledTimes(1);
+      expect(navigateSpy).toHaveBeenCalledWith(["/archive"]);
       expect(promptSpy).not.toHaveBeenCalled();
     });
   });

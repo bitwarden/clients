@@ -79,7 +79,6 @@ import {
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
-import { ArchiveUpgradeNudgeNavigationService } from "../../../../billing/popup/services/archive-upgrade-nudge-navigation.service";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
@@ -725,10 +724,6 @@ const buildProviders = (args: StoryArgs) => {
       useValue: { sharedFoldersRow: signal(null), filterDialogOpen: signal(false) },
     },
     { provide: PasswordRepromptService, useValue: {} },
-    {
-      provide: ArchiveUpgradeNudgeNavigationService,
-      useValue: { openArchiveWithUpgradeNudge: () => Promise.resolve(false) },
-    },
     { provide: ToastService, useValue: { showToast: () => {} } },
     { provide: DialogService, useValue: { open: () => ({ closed: of(undefined) }) } },
     { provide: PopupRouterCacheService, useValue: { back: () => Promise.resolve() } },

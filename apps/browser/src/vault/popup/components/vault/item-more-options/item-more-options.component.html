@@ -65,7 +65,7 @@
           type="button"
           bitMenuItem
           (click)="
-            featureBasedUpgradePaths() ? openArchiveUpgradeNudge() : badge.promptForPremium($event)
+            featureBasedUpgradePaths() ? navigateToArchive() : badge.promptForPremium($event)
           "
           [attr.aria-label]="'upgradeToUseArchive' | i18n"
         >
