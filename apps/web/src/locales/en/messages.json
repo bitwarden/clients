@@ -3074,6 +3074,10 @@
   "warning": {
     "message": "Warning"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirm vault export"
   },
