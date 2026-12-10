@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { signal } from "@angular/core";
+import { Provider, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
@@ -78,6 +78,31 @@ describe("SendDetailsComponent", () => {
   /** Whether the test client opts in to showing "Specific people" to free users. */
   let specificPeopleUpgradeEnabled = false;
 
+  /** The providers every test uses; a test can filter one out to simulate a client without it. */
+  const providers = (): Provider[] => [
+    { provide: SendFormContainer, useValue: mockSendFormContainer },
+    { provide: I18nService, useValue: mockI18nService },
+    { provide: DatePipe, useValue: new DatePipe("en-US") },
+    { provide: EnvironmentService, useValue: mockEnvironmentService },
+    { provide: ConfigService, useValue: mockConfigService },
+    { provide: AccountService, useValue: mockAccountService },
+    { provide: BillingAccountProfileStateService, useValue: mockBillingStateService },
+    { provide: CredentialGeneratorService, useValue: mockGeneratorService },
+    { provide: SendApiService, useValue: mockSendApiService },
+    { provide: PolicyService, useValue: mockPolicyService },
+    { provide: DialogService, useValue: mock<DialogService>() },
+    { provide: ToastService, useValue: mock<ToastService>() },
+    { provide: SendFormService, useValue: mockSendFormService },
+    { provide: LogService, useValue: mock<LogService>() },
+    { provide: SendFormGenerationService, useValue: mock<SendFormGenerationService>() },
+    { provide: OrganizationService, useValue: mock<OrganizationService>() },
+    { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
+    {
+      provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
+      useFactory: () => specificPeopleUpgradeEnabled,
+    },
+  ];
+
   beforeEach(async () => {
     mockEnvironmentService.environment$ = of({
       getSendUrl: () => "https://send.bitwarden.com/",
@@ -91,29 +116,7 @@ describe("SendDetailsComponent", () => {
 
     await TestBed.configureTestingModule({
       imports: [SendDetailsComponent, ReactiveFormsModule],
-      providers: [
-        { provide: SendFormContainer, useValue: mockSendFormContainer },
-        { provide: I18nService, useValue: mockI18nService },
-        { provide: DatePipe, useValue: new DatePipe("en-US") },
-        { provide: EnvironmentService, useValue: mockEnvironmentService },
-        { provide: ConfigService, useValue: mockConfigService },
-        { provide: AccountService, useValue: mockAccountService },
-        { provide: BillingAccountProfileStateService, useValue: mockBillingStateService },
-        { provide: CredentialGeneratorService, useValue: mockGeneratorService },
-        { provide: SendApiService, useValue: mockSendApiService },
-        { provide: PolicyService, useValue: mockPolicyService },
-        { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: ToastService, useValue: mock<ToastService>() },
-        { provide: SendFormService, useValue: mockSendFormService },
-        { provide: LogService, useValue: mock<LogService>() },
-        { provide: SendFormGenerationService, useValue: mock<SendFormGenerationService>() },
-        { provide: OrganizationService, useValue: mock<OrganizationService>() },
-        { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
-        {
-          provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
-          useFactory: () => specificPeopleUpgradeEnabled,
-        },
-      ],
+      providers: providers(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(SendDetailsComponent);
@@ -242,6 +245,21 @@ describe("SendDetailsComponent", () => {
     }
 
     beforeEach(() => mockPremiumUpgradePromptService.promptForPremium.mockClear());
+
+    it("renders on a client that doesn't provide the upgrade prompt, such as the browser extension's add/edit page", async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [SendDetailsComponent, ReactiveFormsModule],
+        providers: providers().filter(
+          (p) => (p as { provide?: unknown }).provide !== PremiumUpgradePromptService,
+        ),
+      }).compileComponents();
+
+      const created = createFor(false);
+      created.componentInstance.sendDetailsForm.controls.authType.setValue(AuthType.Password);
+
+      expect(created.componentInstance).toBeTruthy();
+    });
 
     describe("on a client that hasn't opted in", () => {
       it("hides Specific people from free users", async () => {

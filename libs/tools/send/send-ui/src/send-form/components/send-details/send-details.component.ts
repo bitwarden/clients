@@ -148,7 +148,12 @@ export class SendDetailsComponent implements OnInit {
 
   private sendPolicyService = inject(SendPolicyService);
   private orgService = inject(OrganizationService);
-  private premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  /**
+   * Only needed by clients that opt in to {@link SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED}. Optional
+   * because not every client provides it where the Send form renders (the browser extension's
+   * add/edit Send page doesn't).
+   */
+  private premiumUpgradePromptService = inject(PremiumUpgradePromptService, { optional: true });
 
   /**
    * Whether this client shows "Specific people" to free users with a Premium badge, opening the
@@ -336,9 +341,13 @@ export class SendDetailsComponent implements OnInit {
       .get("authType")
       .valueChanges.pipe(takeUntilDestroyed())
       .subscribe((type) => {
-        if (type === AuthType.Email && this.hasPremium() === false) {
+        if (
+          this.specificPeopleUpgradeEnabled &&
+          type === AuthType.Email &&
+          this.hasPremium() === false
+        ) {
           this.sendDetailsForm.get("authType").setValue(previousAuthType);
-          void this.premiumUpgradePromptService.promptForPremium();
+          void this.premiumUpgradePromptService?.promptForPremium();
           return;
         }
         previousAuthType = type;
