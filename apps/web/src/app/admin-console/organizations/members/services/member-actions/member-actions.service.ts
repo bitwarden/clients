@@ -21,6 +21,7 @@ import {
 import {
   OrganizationUserApiService,
   OrganizationUserBulkPublicKeyResponse,
+  OrganizationUserBulkResponse,
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
@@ -34,6 +35,7 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
@@ -50,6 +52,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
+  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
@@ -249,6 +252,72 @@ export class MemberActionsService {
     );
   }
 
+  /**
+   * Revokes the members in one request (`PUT revoke`). The admin's own id is never sent, so the
+   * admin gets no result row. The server reports each member's outcome; a request rejected as a
+   * whole fails every member sent.
+   */
+  bulkRevoke(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.revokeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Removes the members from the organization in one request (`DELETE users`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
+  bulkRemove(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.removeManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Deletes the members' accounts in one request (`DELETE users/delete-account`). The admin's own
+   * id is never sent, so the admin gets no result row. The server reports each member's outcome; a
+   * request rejected as a whole fails every member sent.
+   */
+  bulkDelete(
+    organization: Organization,
+    members: OrganizationUserView[],
+  ): Observable<BulkActionResult> {
+    return this.bulkOrganizationUserAction(organization, members, (ids) =>
+      this.organizationUserApiService.deleteManyOrganizationUsers(organization.id, ids),
+    );
+  }
+
+  /**
+   * Sends every member except the admin themselves, since the server rejects acting on your own
+   * account, then partitions the per-member rows.
+   */
+  private bulkOrganizationUserAction(
+    organization: Organization,
+    members: OrganizationUserView[],
+    send: (ids: string[]) => Promise<ListResponse<OrganizationUserBulkResponse>>,
+  ): Observable<BulkActionResult> {
+    const ids = members.filter((member) => !member.isSelf(organization)).map((member) => member.id);
+    return defer(() => send(ids)).pipe(
+      map((response) =>
+        partitionResults(response.data.map((row) => ({ id: row.id, error: row.error }))),
+      ),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(ids, error))),
+      this.trackProcessing(),
+    );
+  }
+
   async confirmUser(
     user: OrganizationUserView,
     publicKey: Uint8Array,
@@ -276,7 +345,7 @@ export class MemberActionsService {
    */
   async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
     return await firstValueFrom(
-      this.withMembersManagementClient$((client) =>
+      this.withAccountRecoveryMemberClient$((client) =>
         client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
@@ -321,7 +390,7 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withMembersManagementClient$((client) =>
+        this.withAccountRecoveryMemberClient$((client) =>
           client.enroll_in_account_recovery(
             asUuid<SdkOrganizationId>(organizationId),
             verification,
@@ -598,6 +667,24 @@ export class MemberActionsService {
       concatMap(async (sdk) => {
         using ref = sdk.take();
         return await operation(ref.value.organization_users_management());
+      }),
+    );
+  }
+
+  /**
+   * Runs an operation against the active user's account recovery member SDK client, holding the
+   * client only for the duration of the operation. Keep this private.
+   */
+  private withAccountRecoveryMemberClient$<T>(
+    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.account_recovery_member());
       }),
     );
   }
