@@ -11,10 +11,12 @@ import { PasswordGeneratorOptions } from "@bitwarden/generator-legacy";
  * least one occurrence, and the overall length is widened to fit the policy
  * minimum as well as the sum of the per-class minimums.
  *
- * {@link MasterPasswordPolicyOptions.minComplexity} needs no handling. It is a
- * zxcvbn strength score, and a password shaped by the rules above saturates
- * that score at its maximum of 4 well below any length a policy can require,
- * so satisfying the structural rules satisfies the complexity rule too.
+ * {@link MasterPasswordPolicyOptions.minComplexity} is not applied here. It is a
+ * zxcvbn score, which can't be expressed as a generator option. In practice a
+ * password shaped by the rules above reaches the maximum score of 4 at the
+ * 12-character minimum the policy allows, but this isn't guaranteed (e.g. a
+ * lowercase-only password can score 3). The full policy, including complexity,
+ * is still enforced on submit, so in the rare miss the user just regenerates.
  */
 export function applyMasterPasswordPolicyToGeneratorOptions(
   options: PasswordGeneratorOptions,
