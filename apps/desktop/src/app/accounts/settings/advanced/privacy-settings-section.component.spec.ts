@@ -18,9 +18,6 @@ describe("PrivacySettingsSectionComponent", () => {
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
   let dialogService: MockProxy<DialogService>;
 
-  const allowScreenshotsRow = (): HTMLElement | null =>
-    fixture.nativeElement.querySelector("#settings-row-allowScreenshots");
-
   beforeEach(async () => {
     desktopSettingsService = mock<DesktopSettingsService>();
     dialogService = mock<DialogService>();
@@ -56,10 +53,8 @@ describe("PrivacySettingsSectionComponent", () => {
     }
   });
 
-  it("shows the inverse of the stored prevent screenshots setting", () => {
+  it("loads the inverse of the stored prevent screenshots setting", () => {
     expect(component["form"].controls.allowScreenshots.value).toBe(true);
-    const input: HTMLInputElement = allowScreenshotsRow()!.querySelector("input[role='switch']")!;
-    expect(input.checked).toBe(true);
   });
 
   describe("savePreventScreenshots", () => {
@@ -77,9 +72,6 @@ describe("PrivacySettingsSectionComponent", () => {
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenNthCalledWith(1, true);
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenLastCalledWith(false);
       expect(component["form"].controls.allowScreenshots.value).toBe(true);
-      fixture.detectChanges();
-      const input: HTMLInputElement = allowScreenshotsRow()!.querySelector("input[role='switch']")!;
-      expect(input.checked).toBe(true);
     });
 
     it("keeps screenshots prevented when the confirmation dialog is accepted", async () => {

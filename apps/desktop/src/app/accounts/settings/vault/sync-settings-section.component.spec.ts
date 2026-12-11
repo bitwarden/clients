@@ -57,6 +57,25 @@ describe("SyncSettingsSectionComponent", () => {
     }
   });
 
+  describe("last sync", () => {
+    const lastSyncText = (): string =>
+      fixture.nativeElement.querySelector("[data-testid='settings-last-sync']").textContent.trim();
+
+    it("shows never when the vault has not synced", () => {
+      expect(lastSyncText()).toBe("lastSyncLabel never");
+    });
+
+    it("shows the last sync date in the translation locale", () => {
+      i18nService.translationLocale = "en-US";
+      syncService.lastSync$.mockReturnValue(of(new Date(2024, 0, 15, 9, 30)));
+
+      fixture = TestBed.createComponent(SyncSettingsSectionComponent);
+      fixture.detectChanges();
+
+      expect(lastSyncText()).toContain("Jan 15, 2024");
+    });
+  });
+
   describe("syncNow", () => {
     it("forces a full sync and shows a success toast", async () => {
       syncService.fullSync.mockResolvedValue(true);

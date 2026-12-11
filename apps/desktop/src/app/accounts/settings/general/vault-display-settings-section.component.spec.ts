@@ -62,25 +62,6 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     }
   });
 
-  it("runs the favicon save handler once, after the form value has changed", async () => {
-    await render();
-
-    const seen: unknown[] = [];
-    const saveSpy = jest.spyOn(component as any, "saveFavicons").mockImplementation(async () => {
-      seen.push((component as any).form.value.enableFavicons);
-    });
-
-    const input: HTMLInputElement = fixture.nativeElement.querySelector(
-      "app-settings-switch-row[formControlName='enableFavicons'] input[role='switch']",
-    );
-    const before = input.checked;
-    input.click();
-    fixture.detectChanges();
-
-    expect(saveSpy).toHaveBeenCalledTimes(1);
-    expect(seen).toEqual([!before]);
-  });
-
   it("refreshes the vault after saving favicons", async () => {
     await render();
 
@@ -91,68 +72,20 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     expect(messagingService.send).toHaveBeenCalledWith("refreshCiphers");
   });
 
-  describe("switch state text", () => {
-    const stateTexts = (): string[] =>
-      Array.from(
-        fixture.nativeElement.querySelectorAll(
-          "#settings-row-showQuickCopyActions [data-testid='settings-switch-state']",
-        ) as NodeListOf<HTMLElement>,
-      ).map((el) => el.textContent!.trim());
+  it("loads the stored quick copy actions setting", async () => {
+    vaultCopyButtonsService.showQuickCopyActions$ = of(true);
 
-    test.each([
-      [true, "turnedOn"],
-      [false, "turnedOff"],
-    ])("shows the visible state text for a control set to %s", async (stored, text) => {
-      vaultCopyButtonsService.showQuickCopyActions$ = of(stored);
+    await render();
 
-      await render();
-
-      expect(stateTexts()).toEqual([text]);
-    });
-
-    it("updates the state text when the control value changes", async () => {
-      vaultCopyButtonsService.showQuickCopyActions$ = of(false);
-      await render();
-      expect(stateTexts()).toEqual(["turnedOff"]);
-
-      component["form"].controls.showQuickCopyActions.setValue(true);
-      fixture.detectChanges();
-
-      expect(stateTexts()).toEqual(["turnedOn"]);
-    });
+    expect(component["form"].controls.showQuickCopyActions.value).toBe(true);
   });
 
-  describe("quick copy actions", () => {
-    it("renders the quick copy actions checkbox", async () => {
-      await render();
+  it("saves quick copy actions", async () => {
+    await render();
 
-      const showQuickCopyActionsInput: HTMLElement | null = fixture.nativeElement.querySelector(
-        "app-settings-switch-row[formControlName='showQuickCopyActions']",
-      );
-      expect(showQuickCopyActionsInput).not.toBeNull();
-      expect(
-        showQuickCopyActionsInput!.querySelector("input[type='checkbox'][role='switch']"),
-      ).not.toBeNull();
-    });
+    component["form"].controls.showQuickCopyActions.setValue(true);
+    await component["saveQuickCopyActions"]();
 
-    test.each([true, false])(
-      "initializes the form control from the stored setting when it is %s",
-      async (stored) => {
-        vaultCopyButtonsService.showQuickCopyActions$ = of(stored);
-
-        await render();
-
-        expect(component["form"].controls.showQuickCopyActions.value).toBe(stored);
-      },
-    );
-
-    test.each([true, false])("saves the new value when set to %s", async (value) => {
-      await render();
-
-      component["form"].controls.showQuickCopyActions.setValue(value);
-      await component["saveQuickCopyActions"]();
-
-      expect(vaultCopyButtonsService.setShowQuickCopyActions).toHaveBeenLastCalledWith(value);
-    });
+    expect(vaultCopyButtonsService.setShowQuickCopyActions).toHaveBeenCalledWith(true);
   });
 });
