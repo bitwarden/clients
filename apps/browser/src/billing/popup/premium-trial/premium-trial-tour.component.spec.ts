@@ -10,6 +10,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
@@ -18,13 +19,11 @@ import {
 } from "./premium-trial-tour.service";
 
 @Component({
-  template: `<app-premium-trial-tour [enabled]="enabled()"></app-premium-trial-tour>`,
+  template: `<app-premium-trial-tour></app-premium-trial-tour>`,
   imports: [PremiumTrialTourComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class HostComponent {
-  readonly enabled = signal(true);
-}
+class HostComponent {}
 
 describe("PremiumTrialTourComponent", () => {
   const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
@@ -40,6 +39,8 @@ describe("PremiumTrialTourComponent", () => {
   let popoverRef: MockProxy<PopoverRef>;
   let logService: MockProxy<LogService>;
   let anchors: HTMLElement[];
+  /** Stands for the page having finished its own first-run prompts. */
+  const ready = signal(true);
 
   /** Puts an element on the page where the popup would have a tab or an item's menu button. */
   const addAnchor = (html: string): HTMLElement => {
@@ -87,13 +88,14 @@ describe("PremiumTrialTourComponent", () => {
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },
         { provide: PopoverService, useValue: popoverService },
+        { provide: PremiumTrialFirstRunService, useValue: { ready } },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
     });
     await TestBed.compileComponents();
 
+    ready.set(enabled);
     fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.enabled.set(enabled);
     fixture.detectChanges();
     await settle();
   }
@@ -428,7 +430,7 @@ describe("PremiumTrialTourComponent", () => {
     await render(false);
     expect(popoverService.open).not.toHaveBeenCalled();
 
-    fixture.componentInstance.enabled.set(true);
+    ready.set(true);
     fixture.detectChanges();
     await settle();
 
@@ -487,6 +489,7 @@ describe("PremiumTrialTourComponent", () => {
           { provide: I18nService, useValue: mock<I18nService>() },
           { provide: LogService, useValue: logService },
           { provide: PopoverService, useValue: popoverService },
+          { provide: PremiumTrialFirstRunService, useValue: { ready } },
           { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
         ],
       });

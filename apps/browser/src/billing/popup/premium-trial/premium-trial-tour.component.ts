@@ -6,7 +6,6 @@ import {
   computed,
   DestroyRef,
   inject,
-  input,
   signal,
   viewChild,
 } from "@angular/core";
@@ -41,6 +40,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
@@ -124,11 +124,8 @@ export class PremiumTrialTourComponent {
   private readonly popoverService = inject(PopoverService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
-  /**
-   * Set by the page once it has finished opening its own first-run prompts, so a coach mark does
-   * not open underneath one of them.
-   */
-  readonly enabled = input(false);
+  /** Ready once the page has finished opening its own first-run prompts. */
+  private readonly enabled = inject(PremiumTrialFirstRunService).ready;
 
   private readonly popover = viewChild.required(PopoverComponent);
 

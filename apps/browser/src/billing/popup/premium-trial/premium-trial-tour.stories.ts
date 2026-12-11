@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -28,6 +28,7 @@ import {
 } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
@@ -74,7 +75,7 @@ class ItemMoreOptionsStandInComponent {}
       </div>
       <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
     </div>
-    <app-premium-trial-tour [enabled]="true"></app-premium-trial-tour>
+    <app-premium-trial-tour></app-premium-trial-tour>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -141,6 +142,8 @@ const withCoachMark = (
 ) =>
   moduleMetadata({
     providers: [
+      // The stories have no first-run prompts to wait for.
+      { provide: PremiumTrialFirstRunService, useValue: { ready: signal(true) } },
       {
         provide: PremiumTrialTourService,
         useValue: {
