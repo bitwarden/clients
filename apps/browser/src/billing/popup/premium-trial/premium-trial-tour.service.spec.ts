@@ -199,11 +199,11 @@ describe("PremiumTrialTourService", () => {
 
     it("does not make a stop of the tour due, or record anything", async () => {
       await sut.start(userId);
-      tried(Health, ShareViaLink, SendFiles);
+      tried(Health, ShareViaLink);
 
       sut.request(PremiumTrialExploreCoachMark.FileAttachments);
 
-      expect(await dueStop()).toBeNull();
+      expect(await dueStop()).toBe(SendFiles);
       expect((await firstValueFrom(tourState().state$))?.shown).toEqual([]);
     });
   });
