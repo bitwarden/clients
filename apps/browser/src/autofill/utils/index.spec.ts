@@ -7,6 +7,7 @@ import {
   buildSvgDomElement,
   debounce,
   generateRandomCustomElementName,
+  getPropertyOrElseAttribute,
   isIdentifiedTab,
   isReadonlyOrDisabledFormFieldElement,
   isSubFramePositioningMessageData,
@@ -414,5 +415,46 @@ describe("isIdentifiedTab", () => {
     ["no tab", false, undefined],
   ])("says whether the browser identified it, for %s: %p", (_, expected, tab) => {
     expect(isIdentifiedTab(tab)).toBe(expected);
+  });
+});
+
+describe("getPropertyOrElseAttribute", () => {
+  it("returns the property value when it is a non-empty string", () => {
+    const input = document.createElement("input");
+    input.setAttribute("autocomplete", "one-time-code");
+    Object.defineProperty(input, "autocomplete", { value: "current-password" });
+
+    expect(getPropertyOrElseAttribute(input, "autocomplete")).toBe("current-password");
+  });
+
+  it("returns the attribute value when the property is an empty string", () => {
+    // Gecko reports `input.autocomplete === ""` for tokens it does not support.
+    const input = document.createElement("input");
+    input.setAttribute("autocomplete", "one-time-code");
+    Object.defineProperty(input, "autocomplete", { value: "" });
+
+    expect(getPropertyOrElseAttribute(input, "autocomplete")).toBe("one-time-code");
+  });
+
+  it("returns the attribute value when the property is not a string", () => {
+    const input = document.createElement("input");
+    input.setAttribute("data-value", "attribute-value");
+    Object.defineProperty(input, "data-value", { value: 42 });
+
+    expect(getPropertyOrElseAttribute(input, "data-value")).toBe("attribute-value");
+  });
+
+  it("returns the attribute value when the element has no such property", () => {
+    const input = document.createElement("input");
+    input.setAttribute("x-autocompletetype", "email");
+
+    expect(getPropertyOrElseAttribute(input, "x-autocompletetype")).toBe("email");
+  });
+
+  it("returns null when neither the property nor the attribute is set", () => {
+    const input = document.createElement("input");
+    Object.defineProperty(input, "autocomplete", { value: "" });
+
+    expect(getPropertyOrElseAttribute(input, "autocomplete")).toBeNull();
   });
 });
