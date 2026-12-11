@@ -1,9 +1,12 @@
 import {
   BehaviorSubject,
+  catchError,
   concatMap,
   debounceTime,
+  EMPTY,
   filter,
   firstValueFrom,
+  from,
   map,
   merge,
   Observable,
@@ -351,7 +354,14 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
         switchMap((updateOverlayCiphersParams) =>
-          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams),
+          from(this.handleOverlayCiphersUpdate(updateOverlayCiphersParams)).pipe(
+            // A failed update must not end this stream. `updateOverlayCiphers` empties the inline
+            // menu ciphers before every update, so nothing would fill them again.
+            catchError((error: unknown) => {
+              this.logService.error("Failed to update the inline menu ciphers", error);
+              return EMPTY;
+            }),
+          ),
         ),
       )
       .subscribe();
@@ -508,7 +518,13 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.focusedFieldData.tabId !== undefined &&
       currentTab?.id !== this.focusedFieldData.tabId
     ) {
-      const focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId);
+      let focusedFieldTab: chrome.tabs.Tab | null = null;
+      try {
+        focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId);
+      } catch {
+        // The focused field's tab is gone (closed, discarded or replaced), and under MV3 looking it
+        // up throws. There is no inline menu left to close, so carry on with the current tab.
+      }
       if (focusedFieldTab) {
         this.closeInlineMenu({ tab: focusedFieldTab }, { forceCloseInlineMenu: true });
       }
