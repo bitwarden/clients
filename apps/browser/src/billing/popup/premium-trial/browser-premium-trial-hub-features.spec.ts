@@ -6,7 +6,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
-  PremiumTrialFeature,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -17,8 +17,8 @@ import {
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
-  let available$: BehaviorSubject<PremiumTrialFeature[]>;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let sut: BrowserPremiumTrialHubFeatures;
@@ -32,7 +32,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   };
 
   beforeEach(() => {
-    available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     premiumTrialTourService = mock<PremiumTrialTourService>();
     TestBed.configureTestingModule({
@@ -115,9 +115,17 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   ])("asks for the %s coach mark when the feature is selected", async (_, index, coachMark) => {
     const feature = (await exploreMore())[index];
 
-    await feature.beforeOpen?.();
+    sut.openExploreFeature(feature);
 
     expect(premiumTrialTourService.request).toHaveBeenCalledWith(coachMark);
+  });
+
+  it("asks for no coach mark for a feature that is only read about", async () => {
+    const [, , ...learnMore] = await exploreMore();
+
+    learnMore.forEach((feature) => sut.openExploreFeature(feature));
+
+    expect(premiumTrialTourService.request).not.toHaveBeenCalled();
   });
 
   it("marks file attachments and archive completed from the user's progress", async () => {

@@ -740,7 +740,11 @@ const buildProviders = (args: StoryArgs) => {
     // Shows the trial tour's coach marks; the stories have no trial, so no stop is ever due.
     {
       provide: PremiumTrialTourService,
-      useValue: { start: async (): Promise<void> => {}, dueStop$: () => of(null) },
+      useValue: {
+        start: async (): Promise<void> => {},
+        dueStop$: () => of(null),
+        requested$: of(null),
+      },
     },
     {
       provide: OrganizationService,
