@@ -59,6 +59,7 @@ export enum FeatureFlag {
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
   P384Passkeys = "p384-passkeys",
+  PostQuantumE2eCryptoM1 = "post-quantum-e2e-crypto-m1",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -190,6 +191,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
   [FeatureFlag.P384Passkeys]: FALSE,
+  [FeatureFlag.PostQuantumE2eCryptoM1]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
