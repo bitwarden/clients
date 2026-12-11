@@ -1,13 +1,15 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
-import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
   combineLatest,
+  distinctUntilChanged,
   filter,
   firstValueFrom,
   map,
   Observable,
   of,
   shareReplay,
+  skip,
   startWith,
   switchMap,
   take,
@@ -43,12 +45,7 @@ import {
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { getNestedFolderTree } from "@bitwarden/common/vault/utils/folder-utils";
 import { ChipFilterOption, getAvatarDefaultColor } from "@bitwarden/components";
-import {
-  StateProvider,
-  UserKeyDefinition,
-  VAULT_TABLE_FILTERS_DISK,
-  VAULT_TABLE_FILTERS_MEMORY,
-} from "@bitwarden/state";
+import { StateProvider, UserKeyDefinition, VAULT_TABLE_FILTERS_DISK } from "@bitwarden/state";
 import {
   ALL_ITEMS_SCOPE,
   idString,
@@ -104,19 +101,6 @@ const VAULT_SELECTED_COLLECTION = new UserKeyDefinition<string | null>(
 );
 
 /**
- * Each vault's search text for a user, keyed by {@link scopeKey}. Search terms can name sites and
- * accounts.
- */
-const VAULT_SEARCH_TEXT = UserKeyDefinition.record<string>(
-  VAULT_TABLE_FILTERS_MEMORY,
-  "searchTextByScope",
-  {
-    deserializer: (v) => v,
-    clearOn: ["lock", "logout"],
-  },
-);
-
-/**
  * Filter service for the vault popup list table (`VaultPopupListTableComponent`).
  */
 @Injectable({
@@ -158,48 +142,30 @@ export class VaultPopupListTableFiltersService {
     { initialValue: {} as Record<string, CachedTableFilterState> },
   );
 
-  private readonly userSearchText = toSignal(
-    this.userState$(VAULT_SEARCH_TEXT).pipe(map((searchText) => searchText ?? {})),
-    { initialValue: {} as Record<string, string> },
-  );
-
   /**
-   * The search the user last typed in this popup.
+   * Each vault's search text, keyed by {@link scopeKey}. Unlike filters, search lives in the view
+   * cache so it clears 2 minutes after the popup closes.
    */
-  private readonly typedSearchText = signal<{ userId: UserId; key: string; text: string } | null>(
-    null,
-  );
-
-  /** The search text for the active user's vault in view. */
-  readonly searchText = computed(() => {
-    const key = this.activeScopeKey();
-    const typed = this.typedSearchText();
-    return typed?.userId === this.activeUserId() && typed?.key === key
-      ? typed.text
-      : (this.userSearchText()[key] ?? "");
+  private readonly searchTextByScope = this.viewCacheService.signal<Record<string, string>>({
+    key: "vault-search-text-by-scope",
+    initialValue: {},
+    persistNavigation: true,
   });
 
-  /** Sets the search text for the active user's vault in view. */
-  async setSearchText(text: string): Promise<void> {
-    const userId = this.activeUserId();
-    if (userId == null) {
-      return;
-    }
+  /** The search text for the vault in view. */
+  readonly searchText = computed(() => this.searchTextByScope()[this.activeScopeKey()] ?? "");
 
+  /** Sets the search text for the vault in view. */
+  setSearchText(text: string): void {
     const key = this.activeScopeKey();
-    const typed = { userId, key, text };
-    this.typedSearchText.set(typed);
-    try {
-      await this.stateProvider
-        .getUser(userId, VAULT_SEARCH_TEXT)
-        .update((searchText) => ({ ...searchText, [key]: text }));
-    } catch (error) {
-      // The text never reached storage, so fall back to what is stored.
-      if (this.typedSearchText() === typed) {
-        this.typedSearchText.set(null);
-      }
-      throw error;
-    }
+    this.searchTextByScope.update((searchText) => ({ ...searchText, [key]: text }));
+  }
+
+  constructor() {
+    // This root service outlives an account switch, so drop the previous account's search.
+    this.activeUserId$
+      .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
+      .subscribe(() => this.searchTextByScope.set({}));
   }
 
   /** The {@link scopeKey} of the vault in view, which every read and write below targets. */

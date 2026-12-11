@@ -401,7 +401,7 @@ export class VaultPopupItemsService {
   ) {
     // Switching the active account must always clear the legacy search text. This service is
     // `providedIn: "root"` and lives through the switch, so manual clearing is necessary.
-    // The VFO1 search text is stored per user, so it needs no clearing.
+    // The VFO1 search text is cleared by VaultPopupListTableFiltersService.
     this.activeUserId$
       .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
       .subscribe(() => this.cachedSearchText.set(""));
@@ -412,9 +412,9 @@ export class VaultPopupItemsService {
     this.cachedSearchText.set(newSearchText);
   }
 
-  /** Sets the search text for the vault in view, stored per user and vault (VFO1). */
+  /** Sets the search text for the vault in view, kept per vault in the view cache (VFO1). */
   applyScopedFilter(newSearchText: string) {
-    void this.vaultPopupListTableFiltersService.setSearchText(newSearchText);
+    this.vaultPopupListTableFiltersService.setSearchText(newSearchText);
   }
 
   /**
