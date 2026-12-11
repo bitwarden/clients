@@ -18,7 +18,6 @@ import {
 } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { UpdateLicenseDialogComponent } from "../../shared/update-license-dialog.component";
 import { UpdateLicenseDialogResult } from "../../shared/update-license-types";
@@ -36,7 +35,6 @@ import { UpdateLicenseDialogResult } from "../../shared/update-license-types";
     LinkModule,
     I18nPipe,
     PricingCardComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class SelfHostedPremiumComponent {
@@ -80,11 +78,7 @@ export class SelfHostedPremiumComponent {
   protected readonly familiesFeatures = computed(() => [
     this.i18nService.t("premiumAccounts"),
     this.i18nService.t("familiesUnlimitedSharing"),
-    this.i18nService.t(
-      this.vfo1TerminologyService.enabled()
-        ? "familiesUnlimitedSharedFolders"
-        : "familiesUnlimitedCollections",
-    ),
+    this.i18nService.t("familiesUnlimitedSharedFolders"),
     this.i18nService.t("familiesSharedStorage"),
   ]);
 
@@ -99,7 +93,6 @@ export class SelfHostedPremiumComponent {
     private i18nService: I18nService,
     private router: Router,
     private toastService: ToastService,
-    private vfo1TerminologyService: Vfo1TerminologyService,
   ) {
     // Redirect premium users to subscription page
     this.hasPremiumPersonally$

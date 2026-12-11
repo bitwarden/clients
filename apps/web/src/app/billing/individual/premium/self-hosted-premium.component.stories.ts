@@ -8,7 +8,6 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
@@ -61,20 +60,3 @@ type Story = StoryObj<SelfHostedPremiumComponent>;
 
 /** Self-hosted upgrade page — Premium and Families cards, including the Families feature list. */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — the Families card's "Unlimited family collections"
- * feature renders as "Unlimited family shared folders".
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

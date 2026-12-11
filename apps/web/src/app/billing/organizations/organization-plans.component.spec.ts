@@ -1,14 +1,7 @@
 // These are disabled until we can migrate to signals and remove the use of @Input properties that are used within the mocked child components
 /* eslint-disable @angular-eslint/prefer-output-emitter-ref */
 /* eslint-disable @angular-eslint/prefer-signals */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from "@angular/core";
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from "@angular/core/testing";
 import { FormBuilder, Validators } from "@angular/forms";
 import { By } from "@angular/platform-browser";
@@ -34,7 +27,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { SectionComponent, ToastService } from "@bitwarden/components";
 import { Cart, DiscountTypes } from "@bitwarden/pricing";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   AccountBillingClient,
   SubscriberBillingClient,
@@ -347,7 +339,6 @@ describe("OrganizationPlansComponent", () => {
   let mockAccountBillingClient: jest.Mocked<AccountBillingClient>;
   let mockSubscriberBillingClient: jest.Mocked<SubscriberBillingClient>;
   let mockConfigService: jest.Mocked<ConfigService>;
-  const vfo1Enabled = signal(true);
   let mockBillingAccountProfileService: jest.Mocked<BillingAccountProfileStateService>;
   let mockPremiumOrgUpgradeService: jest.Mocked<PremiumOrgUpgradeService>;
   let mockSubscriptionDiscountService: jest.Mocked<SubscriptionDiscountService>;
@@ -453,9 +444,6 @@ describe("OrganizationPlansComponent", () => {
       previewPremiumOrgUpgradeCart: jest.fn(),
     } as any;
 
-    // Vfo1TerminologyService is mocked directly; flag-off tests call vfo1Enabled.set(false).
-    vfo1Enabled.set(true);
-
     mockPremiumOrgUpgradeService = {
       upgradeToOrganization: jest.fn().mockResolvedValue("new-premium-org-id"),
       generateOrganizationEncryptionData: jest.fn().mockResolvedValue({
@@ -557,10 +545,6 @@ describe("OrganizationPlansComponent", () => {
         { provide: PremiumOrgUpgradeService, useValue: mockPremiumOrgUpgradeService },
         { provide: LogService, useValue: mockLogService },
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: vfo1Enabled },
-        },
       ],
     })
       // Override the component to replace child components with mocks and provide mock services
@@ -1084,7 +1068,7 @@ describe("OrganizationPlansComponent", () => {
       };
     }
 
-    it("uses the sponsored heading and 24px section spacing when accepting sponsorship with VFO1 on", async () => {
+    it("uses the sponsored heading and 24px section spacing when accepting sponsorship", async () => {
       const r = await render(true);
 
       expect(r.heading).toBe("sponsoredPlanDetails");
@@ -1105,19 +1089,6 @@ describe("OrganizationPlansComponent", () => {
       expect(r.heading).toBe("choosePlan");
       expect(r.form.classList.contains("tw-pt-6")).toBe(true);
       expect(r.form.classList.contains("tw-pt-2")).toBe(false);
-      expect(r.orgInfoSection.disableMargin()).toBe(false);
-      expect(r.planSectionEl.classList.contains("tw-mb-6")).toBe(false);
-      expect(r.planWrapperEl.classList.contains("tw-mb-3")).toBe(true);
-      expect(r.priceSpanCount).toBeGreaterThan(0);
-    });
-
-    it("keeps the legacy heading and default spacing when accepting sponsorship with VFO1 off", async () => {
-      vfo1Enabled.set(false);
-
-      const r = await render(true);
-
-      expect(r.heading).toBe("chooseYourPlan");
-      expect(r.form.classList.contains("tw-pt-6")).toBe(true);
       expect(r.orgInfoSection.disableMargin()).toBe(false);
       expect(r.planSectionEl.classList.contains("tw-mb-6")).toBe(false);
       expect(r.planWrapperEl.classList.contains("tw-mb-3")).toBe(true);
@@ -1380,18 +1351,11 @@ describe("OrganizationPlansComponent", () => {
       expect(paymentDesc.length).toBeGreaterThan(0);
     });
 
-    it("uses the family-vault payment copy when accepting sponsorship with VFO1 on", () => {
+    it("uses the family-vault payment copy when accepting sponsorship", () => {
       fixture.componentRef.setInput("acceptingSponsorship", true);
 
       expect(component.paymentDesc).toBe("paymentSponsoredFamilyVault");
       expect(mockI18nService.t).not.toHaveBeenCalledWith("paymentSponsored");
-    });
-
-    it("keeps the legacy sponsored payment copy when VFO1 is off", () => {
-      vfo1Enabled.set(false);
-      fixture.componentRef.setInput("acceptingSponsorship", true);
-
-      expect(component.paymentDesc).toBe("paymentSponsored");
     });
 
     it("should use paymentChargedWithTrialSpecificLength with plan's trialPeriodDays when on a trial plan and no custom trialLength", () => {
