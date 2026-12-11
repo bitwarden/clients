@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject, firstValueFrom } from "rxjs";
+import { BehaviorSubject, defer, firstValueFrom } from "rxjs";
 
 import {
   BillingAccountProfileStateService,
@@ -44,6 +44,7 @@ describe("PremiumTrialBerryService", () => {
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
+  let progressSubscriptions: number;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
@@ -56,6 +57,7 @@ describe("PremiumTrialBerryService", () => {
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
+    progressSubscriptions = 0;
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
 
     TestBed.configureTestingModule({
@@ -65,7 +67,16 @@ describe("PremiumTrialBerryService", () => {
           provide: BillingAccountProfileStateService,
           useValue: { premiumTrial$: () => trial$ },
         },
-        { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        {
+          provide: PremiumTrialProgressService,
+          useValue: {
+            progress$: () =>
+              defer(() => {
+                progressSubscriptions++;
+                return progress$;
+              }),
+          },
+        },
         { provide: StateProvider, useValue: stateProvider },
       ],
     });
@@ -74,6 +85,25 @@ describe("PremiumTrialBerryService", () => {
 
   it("shows no dots to a new trial user who has been shown nothing yet", async () => {
     expect(await visible()).toEqual([]);
+  });
+
+  it.each([
+    ["is not in a trial", null],
+    ["has a trial that ended", endedTrial],
+  ])("shows no dots and does not read the progress of a user who %s", async (_, trial) => {
+    trial$.next(trial);
+    await welcomeShown();
+    await coachMarksShown(PremiumTrialTourStop.Health);
+
+    expect(await visible()).toEqual([]);
+    // The user's progress reads their items and Sends, which only a running trial needs.
+    expect(progressSubscriptions).toBe(0);
+  });
+
+  it("reads the user's progress once their trial is running", async () => {
+    await visible();
+
+    expect(progressSubscriptions).toBe(1);
   });
 
   it("puts dots on the chip and on Import items once the welcome has been shown", async () => {
