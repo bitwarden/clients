@@ -1,11 +1,21 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
@@ -31,9 +41,6 @@ import {
   PremiumTrialTopFeature,
 } from "./premium-trial-hub-features";
 import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
-
-/** The length of a reverse Premium trial, used to show "Day n of 30". */
-export const PREMIUM_TRIAL_LENGTH_DAYS = 30;
 
 /** With this many days or fewer left, the hub says the trial is almost over. */
 export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
@@ -124,8 +131,20 @@ export class PremiumTrialHubComponent {
         account ? this.billingAccountProfileStateService.premiumTrial$(account.id) : of(null),
       ),
     ),
-    { initialValue: null },
+    // `undefined` until the trial has been read, so that "no trial" is not mistaken for it.
+    { initialValue: undefined },
   );
+
+  constructor() {
+    // The hub describes an active trial, so it closes once the trial ends or is no longer the
+    // user's, as after a purchase.
+    effect(() => {
+      const trial = this.trial();
+      if (trial !== undefined && trial?.status !== PremiumTrialStatus.Active) {
+        void this.dialogRef.close();
+      }
+    });
+  }
 
   /** In the last days of the trial the hub says so in its title. */
   private readonly almostOver = computed(() => {
@@ -138,31 +157,27 @@ export class PremiumTrialHubComponent {
   );
 
   /**
-   * "Day 5 of 30 · No payment required", or in the last days how long until access ends. Empty
+   * "Day 5 of 30 · No payment required", or in the last days how long until access ends. `null`
    * when there is no trial to describe.
    */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
-      return "";
+      return null;
+    }
+    const lengthDays = trial.lengthDays;
+    if (lengthDays == null) {
+      return this.i18nService.t("premiumTrialNoPaymentRequired");
     }
     // The designs count the day as the days used so far: 25 days left is day 5, 2 days left is
     // day 28, and the first day is day 1.
-    const day = Math.min(
-      PREMIUM_TRIAL_LENGTH_DAYS,
-      Math.max(1, PREMIUM_TRIAL_LENGTH_DAYS - trial.daysRemaining),
-    );
+    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining));
     if (!this.almostOver()) {
-      return this.i18nService.t("premiumTrialHubSubtitle", day, PREMIUM_TRIAL_LENGTH_DAYS);
+      return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
     }
     return trial.daysRemaining <= 1
-      ? this.i18nService.t("premiumTrialAlmostOverSubtitleOneDay", day, PREMIUM_TRIAL_LENGTH_DAYS)
-      : this.i18nService.t(
-          "premiumTrialAlmostOverSubtitle",
-          day,
-          PREMIUM_TRIAL_LENGTH_DAYS,
-          trial.daysRemaining,
-        );
+      ? this.i18nService.t("premiumTrialAlmostOverSubtitleOneDay", day, lengthDays)
+      : this.i18nService.t("premiumTrialAlmostOverSubtitle", day, lengthDays, trial.daysRemaining);
   });
 
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();

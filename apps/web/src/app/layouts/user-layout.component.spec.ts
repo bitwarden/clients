@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, EMPTY } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -215,10 +215,10 @@ describe("UserLayoutComponent", () => {
           }),
         },
         { provide: PolicyService, useValue: policyService },
-        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        // The trial chip in the side nav asks it whether to show.
         {
           provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+          useValue: { chipVisible$: () => of(false) },
         },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: SyncService, useValue: mock<SyncService>() },

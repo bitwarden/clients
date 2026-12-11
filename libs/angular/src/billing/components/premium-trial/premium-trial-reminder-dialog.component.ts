@@ -11,7 +11,7 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+import { injectKeepPremiumIcon, injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
 
 export type PremiumTrialReminderDialogData = {
   /** Days left in the trial when the reminder opens. */
@@ -33,6 +33,7 @@ export class PremiumTrialReminderDialogComponent {
 
   protected readonly data = inject<PremiumTrialReminderDialogData>(DIALOG_DATA);
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
+  protected readonly keepPremiumIcon = injectKeepPremiumIcon();
 
   static open(dialogService: DialogService, data: PremiumTrialReminderDialogData) {
     return dialogService.open(PremiumTrialReminderDialogComponent, { data });

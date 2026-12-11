@@ -34,11 +34,13 @@ describe("PremiumTrialEndPromptService", () => {
     endDate: new Date(Date.now() + daysRemaining * DAY),
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
   const endedTrial = (daysAgo: number): PremiumTrial => ({
     endDate: new Date(Date.now() - daysAgo * DAY),
     status: PremiumTrialStatus.Ended,
     daysRemaining: 0,
+    lengthDays: 30,
   });
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
@@ -89,6 +91,15 @@ describe("PremiumTrialEndPromptService", () => {
 
   afterEach(() => subscription?.unsubscribe());
 
+  // On web, plain disk state is sessionStorage and is lost when the tab closes.
+  it.each([
+    ["the Free plan choice", PREMIUM_TRIAL_END_ACKNOWLEDGED],
+    ["when the prompt was first shown", PREMIUM_TRIAL_END_FIRST_SHOWN],
+    ["the reminder flag", PREMIUM_TRIAL_REMINDER_SHOWN],
+  ])("keeps %s in web storage that outlives the tab", (_name, key) => {
+    expect(key.stateDefinition.storageLocationOverrides.web).toBe("disk-local");
+  });
+
   describe("reminder", () => {
     it.each([5, 4, 3])("reminds the user with %i days left", async (daysRemaining) => {
       trial$.next(activeTrial(daysRemaining));
@@ -132,8 +143,8 @@ describe("PremiumTrialEndPromptService", () => {
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
-    it("shows the prompt on the first open after the week the trial ended", async () => {
-      trial$.next(endedTrial(20));
+    it("shows the prompt on the first open just under 30 days after the trial ended", async () => {
+      trial$.next(endedTrial(29));
       await watch();
 
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
@@ -141,7 +152,7 @@ describe("PremiumTrialEndPromptService", () => {
 
     it("does not show the prompt for the first time more than 30 days after the trial ended", async () => {
       // A new device, a fresh install or cleared site data: nothing is remembered here.
-      trial$.next(endedTrial(31));
+      trial$.next(endedTrial(30.1));
       await watch();
 
       expect(dialogService.open).not.toHaveBeenCalled();
@@ -159,7 +170,7 @@ describe("PremiumTrialEndPromptService", () => {
     });
 
     it("does not show the prompt more than 7 days after this client first showed it", async () => {
-      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      await endFirstShown().update(() => Date.now() - 7.1 * DAY);
       trial$.next(endedTrial(9));
       await watch();
 
@@ -176,8 +187,8 @@ describe("PremiumTrialEndPromptService", () => {
       expect(await firstValueFrom(sut.chipVisible$(userId))).toBe(true);
     });
 
-    it("still shows the prompt 6 days after this client first showed it", async () => {
-      await endFirstShown().update(() => Date.now() - 6 * DAY);
+    it("still shows the prompt just under 7 days after this client first showed it", async () => {
+      await endFirstShown().update(() => Date.now() - 6.9 * DAY);
       trial$.next(endedTrial(20));
       await watch();
 
@@ -220,6 +231,15 @@ describe("PremiumTrialEndPromptService", () => {
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
+    it("does not show the prompt again after the chip has opened it", async () => {
+      trial$.next(endedTrial(1));
+      await sut.openTrialEnded(userId);
+
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
     it("records the choice of the Free plan and confirms it", async () => {
       dialogsCloseWith(PremiumTrialEndedResult.DowngradeToFree);
       trial$.next(endedTrial(1));
@@ -255,6 +275,82 @@ describe("PremiumTrialEndPromptService", () => {
     });
   });
 
+  describe("a client left open past the trial-ended window", () => {
+    const HOUR = 60 * 60 * 1000;
+
+    afterEach(() => jest.useRealTimers());
+
+    it("hides the chip when the 7 days since the prompt was first shown run out", async () => {
+      await endFirstShown().update(() => Date.now() - 7 * DAY + HOUR / 2);
+      trial$.next(endedTrial(8));
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+      await jest.advanceTimersByTimeAsync(0);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(HOUR);
+
+      expect(visible).toEqual([true, false]);
+    });
+
+    it("hides the chip when the 30 days since the trial ended run out", async () => {
+      trial$.next({ ...endedTrial(30), endDate: new Date(Date.now() - 30 * DAY + HOUR / 2) });
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+      await jest.advanceTimersByTimeAsync(0);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(HOUR);
+
+      expect(visible).toEqual([true, false]);
+    });
+
+    it("keeps the chip through a long wait while the window is still open", async () => {
+      await endFirstShown().update(() => Date.now() - 2 * DAY);
+      trial$.next(endedTrial(3));
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+
+      await jest.advanceTimersByTimeAsync(3 * HOUR);
+
+      expect(visible).toEqual([true]);
+    });
+  });
+
+  describe("promptIfDue", () => {
+    it("shows the trial-ended prompt when it is due and says so", async () => {
+      trial$.next(endedTrial(1));
+
+      expect(await sut.promptIfDue(userId)).toBe(true);
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("shows the reminder when it is due and says so", async () => {
+      trial$.next(activeTrial(5));
+
+      expect(await sut.promptIfDue(userId)).toBe(true);
+      expect(opened(PremiumTrialReminderDialogComponent)).toBe(1);
+    });
+
+    it("shows nothing and says so when no prompt is due", async () => {
+      trial$.next(activeTrial(20));
+
+      expect(await sut.promptIfDue(userId)).toBe(false);
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not show the trial-ended prompt a second time", async () => {
+      trial$.next(endedTrial(1));
+      await sut.promptIfDue(userId);
+
+      expect(await sut.promptIfDue(userId)).toBe(false);
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+  });
+
   describe("chipVisible$", () => {
     const visible = () => firstValueFrom(sut.chipVisible$(userId));
 
@@ -265,10 +361,10 @@ describe("PremiumTrialEndPromptService", () => {
     });
 
     it("is shown after the trial ends until this client has shown the prompt for 7 days", async () => {
-      trial$.next(endedTrial(20));
+      trial$.next(endedTrial(29));
       expect(await visible()).toBe(true);
 
-      await endFirstShown().update(() => Date.now() - 6 * DAY);
+      await endFirstShown().update(() => Date.now() - 6.9 * DAY);
       expect(await visible()).toBe(true);
     });
 
@@ -280,14 +376,14 @@ describe("PremiumTrialEndPromptService", () => {
     });
 
     it("is hidden more than 7 days after this client first showed the prompt", async () => {
-      await endFirstShown().update(() => Date.now() - 8 * DAY);
+      await endFirstShown().update(() => Date.now() - 7.1 * DAY);
       trial$.next(endedTrial(9));
 
       expect(await visible()).toBe(false);
     });
 
     it("is hidden on a client that never showed the prompt, 30 days after the trial ended", async () => {
-      trial$.next(endedTrial(31));
+      trial$.next(endedTrial(30.1));
 
       expect(await visible()).toBe(false);
     });
