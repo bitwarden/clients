@@ -29,8 +29,11 @@ export function effectiveWhoCanAccess(
   let effective: WhoCanAccessType | null = null;
   for (const policy of policies ?? []) {
     const whoCanAccess: unknown = policy.data?.whoCanAccess;
+    if (!isWhoCanAccessType(whoCanAccess)) {
+      continue;
+    }
     // WhoCanAccessType values are ordered from least to most restrictive
-    if (isWhoCanAccessType(whoCanAccess) && (effective == null || whoCanAccess > effective)) {
+    if (effective == null || whoCanAccess > effective) {
       effective = whoCanAccess;
     }
   }
