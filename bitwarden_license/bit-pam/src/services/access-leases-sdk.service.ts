@@ -11,6 +11,7 @@ import type {
   AccessLeaseRevokeRequest,
   AccessLeaseView,
   AccessRequestView,
+  Cipher as SdkCipher,
   CipherId,
   CipherView as SdkCipherView,
 } from "@bitwarden/sdk-internal";
@@ -86,6 +87,25 @@ export class AccessLeasesSdkService implements AccessLeaseSdkService {
             .pam()
             .leases()
             .leased_cipher(asUuid<CipherId>(cipherId));
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to read leased cipher: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
+  async leasedCipherEncrypted(userId: UserId, cipherId: string): Promise<SdkCipher | undefined> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          return await ref.value
+            .commercial()
+            .pam()
+            .leases()
+            .leased_cipher_encrypted(asUuid<CipherId>(cipherId));
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to read leased cipher: ${error}`);

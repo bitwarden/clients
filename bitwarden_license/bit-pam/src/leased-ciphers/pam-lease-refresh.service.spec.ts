@@ -1,9 +1,6 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, map, of, Subject, Subscription } from "rxjs";
 
-import { AccessLeaseSdkService } from "@bitwarden/bit-pam";
-import { BrowserTaskSchedulerService } from "@bitwarden/browser/platform/services/abstractions/browser-task-scheduler.service";
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -13,21 +10,20 @@ import { NotificationResponse } from "@bitwarden/common/models/response/notifica
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Message, MessageListener } from "@bitwarden/common/platform/messaging";
-import { ScheduledTaskNames } from "@bitwarden/common/platform/scheduling";
+import { ScheduledTaskNames, TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { awaitAsync, FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
-import { CipherResponse } from "@bitwarden/common/vault/models/response/cipher.response";
-import type { AccessLeaseView } from "@bitwarden/sdk-internal";
+import type { AccessLeaseView, Cipher as SdkCipher } from "@bitwarden/sdk-internal";
 
-import { PAM_REFRESH_LEASES } from "../lease-messages";
-import { LEASED_CIPHERS } from "../leased-cipher.state";
-import { at, IN_AN_HOUR, leaseEntry, NOW, seedLeases } from "../leased-cipher.state.spec-util";
+import { AccessLeaseSdkService } from "../abstractions/access-lease-sdk.service";
 
+import { PAM_REFRESH_LEASES } from "./lease-messages";
+import { LEASED_CIPHERS } from "./leased-cipher.state";
+import { at, IN_AN_HOUR, leaseEntry, NOW, seedLeases } from "./leased-cipher.state.spec-util";
 import { PamLeaseRefreshService } from "./pam-lease-refresh.service";
 
 describe("PamLeaseRefreshService", () => {
@@ -37,12 +33,11 @@ describe("PamLeaseRefreshService", () => {
   let authStatuses$: BehaviorSubject<Record<UserId, AuthenticationStatus>>;
   let configService: MockProxy<ConfigService>;
   let accessLeaseSdkService: MockProxy<AccessLeaseSdkService>;
-  let apiService: MockProxy<ApiService>;
   let storedCiphers$: BehaviorSubject<Record<CipherId, CipherData>>;
   let notifications$: Subject<readonly [NotificationResponse, UserId]>;
   let lastSync$: BehaviorSubject<Date | null>;
   let messages$: Subject<Message<Record<string, unknown>>>;
-  let taskSchedulerService: MockProxy<BrowserTaskSchedulerService>;
+  let taskSchedulerService: MockProxy<TaskSchedulerService>;
   let service: PamLeaseRefreshService;
 
   const lease = (cipherId: string, overrides: Partial<AccessLeaseView> = {}) =>
@@ -53,6 +48,15 @@ describe("PamLeaseRefreshService", () => {
       notAfter: IN_AN_HOUR,
       ...overrides,
     }) as unknown as AccessLeaseView;
+  /** An encrypted SDK cipher, as `leased_cipher_encrypted` returns it. */
+  const sdkCipher = (fields: { id?: string; revisionDate?: string } = {}) =>
+    ({
+      type: 1,
+      name: "2.encrypted",
+      creationDate: at(-60_000),
+      revisionDate: at(0),
+      ...fields,
+    }) as unknown as SdkCipher;
   const push = (type: NotificationType, payload?: unknown) =>
     notifications$.next([{ type, payload } as NotificationResponse, userId]);
   const stored = () => firstValueFrom(stateProvider.getUser(userId, LEASED_CIPHERS).state$);
@@ -78,9 +82,8 @@ describe("PamLeaseRefreshService", () => {
     );
     accessLeaseSdkService = mock<AccessLeaseSdkService>();
     accessLeaseSdkService.listMyLeases.mockResolvedValue([]);
-    apiService = mock<ApiService>();
-    apiService.getFullCipherDetails.mockImplementation(
-      async (id) => ({ id, type: CipherType.Login, name: "2.encrypted" }) as CipherResponse,
+    accessLeaseSdkService.leasedCipherEncrypted.mockImplementation(async (_, id) =>
+      sdkCipher({ id }),
     );
     storedCiphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({});
     const cipherService = mock<CipherService>();
@@ -92,9 +95,8 @@ describe("PamLeaseRefreshService", () => {
     const syncService = mock<SyncService>();
     syncService.lastSync$.mockReturnValue(lastSync$);
     messages$ = new Subject();
-    taskSchedulerService = mock<BrowserTaskSchedulerService>();
+    taskSchedulerService = mock<TaskSchedulerService>();
     taskSchedulerService.setTimeout.mockReturnValue(new Subscription());
-    taskSchedulerService.clearScheduledAlarm.mockResolvedValue();
 
     service = new PamLeaseRefreshService(
       stateProvider,
@@ -102,7 +104,6 @@ describe("PamLeaseRefreshService", () => {
       configService,
       organizationService,
       accessLeaseSdkService,
-      apiService,
       cipherService,
       serverNotificationsService,
       syncService,
@@ -133,15 +134,12 @@ describe("PamLeaseRefreshService", () => {
       expect(state?.leases.live).toMatchObject({ leaseId: "lease-live", notAfter: IN_AN_HOUR });
       expect(state?.leases.live.cipher).toBeInstanceOf(CipherData);
       expect(state?.refreshedAt).toBe(NOW);
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+      expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
     });
 
-    it("skips a cipher whose details are still partial", async () => {
+    it("skips a cipher the SDK still restricts", async () => {
       accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("gated")]);
-      apiService.getFullCipherDetails.mockResolvedValue({
-        id: "gated",
-        partialData: "{}",
-      } as CipherResponse);
+      accessLeaseSdkService.leasedCipherEncrypted.mockResolvedValue(undefined);
 
       await service.refresh(userId);
 
@@ -155,7 +153,7 @@ describe("PamLeaseRefreshService", () => {
       await service.refresh(userId);
 
       expect(await storedIds()).toEqual(["kept"]);
-      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+      expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
     });
 
     it("clears copies when PAM is off for the user", async () => {
@@ -217,17 +215,16 @@ describe("PamLeaseRefreshService", () => {
       accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("kept"), lease("other")]);
       subscription = service.start();
       await awaitAsync();
-      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
-      apiService.getFullCipherDetails.mockResolvedValue({
-        id: "kept",
-        revisionDate: at(0),
-      } as CipherResponse);
+      expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
+      accessLeaseSdkService.leasedCipherEncrypted.mockResolvedValue(
+        sdkCipher({ id: "kept", revisionDate: at(0) }),
+      );
 
       push(NotificationType.SyncCipherUpdate, { id: "kept" });
       await awaitAsync();
 
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("kept");
+      expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
+      expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledWith(userId, "kept");
       expect((await stored())?.leases.kept.cipher.revisionDate).toBe(at(0));
     });
 
@@ -236,13 +233,13 @@ describe("PamLeaseRefreshService", () => {
       accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("kept")]);
       subscription = service.start();
       await awaitAsync();
-      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+      expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
 
       messages$.next({ command: PAM_REFRESH_LEASES.command, userId, cipherId: "kept" });
       await awaitAsync();
 
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
-      expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("kept");
+      expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
+      expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledWith(userId, "kept");
     });
 
     it("fetches a new lease when the popup asks for a cipher it holds no copy of", async () => {
@@ -266,7 +263,7 @@ describe("PamLeaseRefreshService", () => {
       await awaitAsync();
 
       expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(1);
-      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+      expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
     });
 
     describe("when the stored row moves past a held copy", () => {
@@ -279,7 +276,7 @@ describe("PamLeaseRefreshService", () => {
         accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("kept")]);
         subscription = service.start();
         await awaitAsync();
-        expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+        expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
       };
       const storeRow = async (fields: Partial<CipherData>) => {
         storedCiphers$.next({ ["kept" as CipherId]: row("kept", fields) });
@@ -288,15 +285,14 @@ describe("PamLeaseRefreshService", () => {
 
       it("re-fetches the copy when the row has a newer revision", async () => {
         await holdKept({ deletedDate: at(-120_000) });
-        apiService.getFullCipherDetails.mockResolvedValue({
-          id: "kept",
-          revisionDate: at(0),
-        } as CipherResponse);
+        accessLeaseSdkService.leasedCipherEncrypted.mockResolvedValue(
+          sdkCipher({ id: "kept", revisionDate: at(0) }),
+        );
 
         await storeRow({ revisionDate: at(0) });
 
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("kept");
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledWith(userId, "kept");
         const held = (await stored())?.leases.kept.cipher;
         expect(held?.revisionDate).toBe(at(0));
         expect(held?.deletedDate).toBeUndefined();
@@ -307,7 +303,7 @@ describe("PamLeaseRefreshService", () => {
 
         await storeRow({ deletedDate: at(0) });
 
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
       });
 
       it("re-fetches the copy when the row is archived", async () => {
@@ -315,7 +311,7 @@ describe("PamLeaseRefreshService", () => {
 
         await storeRow({ archivedDate: at(0) });
 
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
       });
 
       it("leaves the copy when the row is level, whatever the date precision", async () => {
@@ -323,24 +319,23 @@ describe("PamLeaseRefreshService", () => {
 
         await storeRow({ revisionDate: "2026-10-15T11:59:00.1234567Z" });
 
-        expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+        expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
       });
 
       it("re-fetches once per stored state when the copy stays behind", async () => {
         await holdKept();
-        apiService.getFullCipherDetails.mockResolvedValue({
-          id: "kept",
-          revisionDate: at(-60_000),
-        } as CipherResponse);
+        accessLeaseSdkService.leasedCipherEncrypted.mockResolvedValue(
+          sdkCipher({ id: "kept", revisionDate: at(-60_000) }),
+        );
 
         await storeRow({ revisionDate: at(0) });
         await storeRow({ revisionDate: at(0) });
 
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(1);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(1);
 
         await storeRow({ revisionDate: at(1_000) });
 
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(2);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(2);
       });
 
       it("re-fetches every copy that fell behind with one lease read", async () => {
@@ -362,9 +357,9 @@ describe("PamLeaseRefreshService", () => {
         await awaitAsync();
 
         expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(2);
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledTimes(2);
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("first");
-        expect(apiService.getFullCipherDetails).toHaveBeenCalledWith("second");
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledTimes(2);
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledWith(userId, "first");
+        expect(accessLeaseSdkService.leasedCipherEncrypted).toHaveBeenCalledWith(userId, "second");
       });
 
       it("ignores a row it holds no copy of", async () => {
@@ -373,7 +368,7 @@ describe("PamLeaseRefreshService", () => {
         storedCiphers$.next({ ["unleased" as CipherId]: row("unleased", { revisionDate: at(0) }) });
         await awaitAsync();
 
-        expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+        expect(accessLeaseSdkService.leasedCipherEncrypted).not.toHaveBeenCalled();
       });
     });
 
@@ -399,7 +394,6 @@ describe("PamLeaseRefreshService", () => {
       ]);
       subscription = service.start();
       await jest.advanceTimersByTimeAsync(0);
-      expect(taskSchedulerService.clearScheduledAlarm).toHaveBeenCalled();
       expect(taskSchedulerService.setTimeout).toHaveBeenCalledTimes(1);
       expect(taskSchedulerService.setTimeout).toHaveBeenCalledWith(
         ScheduledTaskNames.pamLeaseExpiry,
@@ -416,6 +410,39 @@ describe("PamLeaseRefreshService", () => {
         ScheduledTaskNames.pamLeaseExpiry,
         60 * 60_000 - 60_000,
       );
+    });
+
+    it("reads the leases again when the expiry task runs, keeping one extended elsewhere", async () => {
+      jest.useFakeTimers({ now: NOW });
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([
+        lease("first", { notAfter: at(60_000) }),
+      ]);
+      subscription = service.start();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(await storedIds()).toEqual(["first"]);
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([
+        lease("first", { notAfter: at(120_000) }),
+      ]);
+
+      await jest.advanceTimersByTimeAsync(60_000);
+      const [[, expiryTask]] = taskSchedulerService.registerTaskHandler.mock.calls;
+      expiryTask();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(2);
+      expect((await stored())?.leases.first.notAfter).toBe(at(120_000));
+    });
+
+    it("clears a stale expiry timer before scheduling", async () => {
+      const clear = jest.spyOn(
+        service as unknown as { clearStaleExpiryTimer: () => Promise<void> },
+        "clearStaleExpiryTimer",
+      );
+
+      subscription = service.start();
+      await awaitAsync();
+
+      expect(clear).toHaveBeenCalled();
     });
 
     it("retries a failed list once, then keeps the live copies", async () => {
