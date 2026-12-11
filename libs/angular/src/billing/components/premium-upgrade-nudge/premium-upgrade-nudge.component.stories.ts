@@ -233,7 +233,7 @@ const premiumReports: ContentSet = {
     reportsNudgeDescription: "Health reports scan every item in your vault and flag what to fix.",
     reportsNudgeWeakPasswords: "Weak, reused, and exposed passwords",
     reportsNudgeUnsecureWebsites: "Unsecure websites",
-    reportsNudgeInactiveTwoStep: "Inactive 2-step login",
+    reportsNudgeInactiveTwoStep: "Inactive two-step login",
   },
 };
 

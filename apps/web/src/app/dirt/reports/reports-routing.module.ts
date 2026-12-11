@@ -3,6 +3,7 @@ import { RouterModule, Routes } from "@angular/router";
 
 import { authGuard } from "@bitwarden/angular/auth/guards";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
+import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 
 import { hasPremiumGuard } from "../../billing/guards/has-premium.guard";
@@ -16,6 +17,16 @@ import { ReusedPasswordsReportComponent } from "./pages/reused-passwords-report.
 import { UnsecuredWebsitesReportComponent } from "./pages/unsecured-websites-report.component";
 import { WeakPasswordsReportComponent } from "./pages/weak-passwords-report.component";
 import { ReportsLayoutComponent } from "./reports-layout.component";
+
+const REPORTS_PREMIUM_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "reportsUpgradeTitle",
+  descriptionKey: "reportsUpgradeDescription",
+  unlockedFeatureKeys: [
+    "reportsUnlockWeakReusedExposed",
+    "reportsUnlockUnsecureWebsites",
+    "reportsUnlockInactive2fa",
+  ],
+};
 
 const routes: Routes = [
   {
@@ -38,38 +49,38 @@ const routes: Routes = [
         path: "reused-passwords-report",
         component: ReusedPasswordsReportComponent,
         data: { titleId: "reusedPasswordsReport" },
-        canActivate: [hasPremiumGuard()],
+        canActivate: [hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS)],
       },
       {
         path: "unsecured-websites-report",
         component: UnsecuredWebsitesReportComponent,
         data: { titleId: "unsecuredWebsitesReport" },
-        canActivate: [hasPremiumGuard()],
+        canActivate: [hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS)],
       },
       {
         path: "weak-passwords-report",
         component: WeakPasswordsReportComponent,
         data: { titleId: "weakPasswordsReport" },
-        canActivate: [hasPremiumGuard()],
+        canActivate: [hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS)],
       },
       {
         path: "exposed-passwords-report",
         component: ExposedPasswordsReportComponent,
         data: { titleId: "exposedPasswordsReport" },
-        canActivate: [hasPremiumGuard()],
+        canActivate: [hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS)],
       },
       {
         path: "inactive-two-factor-report",
         component: InactiveTwoFactorReportComponent,
         data: { titleId: "inactive2faReport" },
-        canActivate: [hasPremiumGuard()],
+        canActivate: [hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS)],
       },
       {
         path: "passkey-report",
         component: PasskeyReportComponent,
         data: { titleId: "passkeyLoginReport" },
         canActivate: [
-          hasPremiumGuard(),
+          hasPremiumGuard(REPORTS_PREMIUM_NUDGE_OPTIONS),
           canAccessFeature(FeatureFlag.PasskeyLoginReport, true, "/reports", false),
         ],
       },
