@@ -10,11 +10,11 @@
               linkType="danger"
               type="button"
               [bitPopoverTriggerFor]="savedRegexWarningPopover"
-              [appA11yTitle]="'uriRegexSavedWarningTitle' | i18n"
+              [appA11yTitle]="'regexSavedWarningTitle' | i18n"
               startIcon="bwi-exclamation-triangle"
               data-testid="saved-regex-warning-button"
             ></button>
-            <bit-popover #savedRegexWarningPopover [title]="'uriRegexSavedWarningTitle' | i18n">
+            <bit-popover #savedRegexWarningPopover [title]="'regexSavedWarningTitle' | i18n">
               <p class="tw-mb-0">{{ savedRegexWarning }}</p>
             </bit-popover>
           </ng-container>

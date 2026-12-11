@@ -6152,7 +6152,7 @@
     "message": "Include only negative lookaheads, such as ^https://(?!admin\\.).",
     "description": "Form error shown when a website URI using the 'regular expression' match detection uses a lookaround other than a negative lookahead right after a fixed start."
   },
-  "uriRegexSavedWarningTitle": {
+  "regexSavedWarningTitle": {
     "message": "Invalid regular expression",
     "description": "Title of the popover explaining why an already-saved website URI using the 'regular expression' match detection won't be used for autofill."
   },
