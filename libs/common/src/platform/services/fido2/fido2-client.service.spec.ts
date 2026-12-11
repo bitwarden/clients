@@ -248,6 +248,18 @@ describe("FidoAuthenticatorService", () => {
         await rejects.toMatchObject({ name: "NotSupportedError" });
         await rejects.toBeInstanceOf(DOMException);
       });
+
+      // ES384 creation is off by default (p384-passkeys); the authenticator rejects it.
+      it("should throw NotSupportedError if the RP only offers ES384", async () => {
+        const params = createParams({ pubKeyCredParams: [{ alg: -35, type: "public-key" }] });
+        authenticator.makeCredential.mockRejectedValue(
+          new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotSupported),
+        );
+
+        const result = async () => await client.createCredential(params, windowReference);
+
+        await expect(result).rejects.toMatchObject({ name: "NotSupportedError" });
+      });
     });
 
     describe("aborting", () => {

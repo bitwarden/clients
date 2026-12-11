@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -42,7 +43,7 @@ import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { getById } from "@bitwarden/common/platform/misc";
-import { CollectionId } from "@bitwarden/common/types/guid";
+import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import {
   BitCellComponent,
@@ -64,13 +65,14 @@ import {
   MenuModule,
   SearchModule,
   type SelectionConfig,
+  type ColumnName,
   type SortFn,
+  type SortState,
   StatusLockupComponent,
   ToastService,
   TooltipDirective,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
@@ -82,12 +84,21 @@ import {
   openAddGroupDialog,
   openEditGroupDialog,
 } from "./group-add-edit";
+import { OrganizationTableStateService } from "./organization-table-state.service";
 
 type GroupRow = {
   details: GroupDetailsView;
 
   collectionChips: ChipGroupItem[];
 };
+
+type GroupColumn = ColumnName<GroupRow, "actions">;
+
+const SORTABLE_COLUMNS: readonly GroupColumn[] = ["details", "collectionChips"];
+
+function isSortableColumn(value: string | undefined): value is GroupColumn {
+  return SORTABLE_COLUMNS.some((column) => column === value);
+}
 
 type GroupFilters = {
   search?: string;
@@ -116,7 +127,6 @@ type GroupFilters = {
     BulkActionComponent,
     StatusLockupComponent,
     TooltipDirective,
-    Vfo1I18nPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -130,12 +140,14 @@ export class GroupsV2Component {
   private readonly collectionService = inject(CollectionService);
   private readonly accountService = inject(AccountService);
   private readonly keyService = inject(KeyService);
-  private readonly vfo1Terminology = inject(Vfo1TerminologyService);
   private readonly organizationService = inject(OrganizationService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
+  private readonly tableState = inject(OrganizationTableStateService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  private readonly tableRef = viewChild<BitTableV2Component<GroupRow>>(BitTableV2Component);
+  private readonly tableRef =
+    viewChild<BitTableV2Component<GroupRow, "actions", GroupFilters>>(BitTableV2Component);
 
   private readonly refreshGroups$ = new BehaviorSubject<void>(undefined);
 
@@ -145,16 +157,47 @@ export class GroupsV2Component {
 
   protected readonly selectedGroups = signal<readonly GroupRow[]>([]);
 
-  protected readonly initialFilters: Partial<GroupFilters> = {
-    search: this.route.snapshot.queryParams.search ?? "",
-  };
+  private readonly organizationId$ = this.route.params.pipe(
+    map((params): OrganizationId => params.organizationId),
+  );
 
-  private readonly organizationId$ = this.route.params.pipe(map((params) => params.organizationId));
+  private readonly organizationId = toSignal(this.organizationId$);
 
   private readonly userId$ = this.accountService.activeAccount$.pipe(
     getUserId,
     shareReplay({ refCount: true, bufferSize: 1 }),
   );
+
+  private readonly userId = toSignal(this.userId$);
+
+  private readonly loadedTableState = toSignal(
+    combineLatest([this.userId$, this.organizationId$]).pipe(
+      switchMap(([userId, organizationId]) =>
+        this.tableState.state$(userId, organizationId, "groups").pipe(first()),
+      ),
+    ),
+  );
+
+  private readonly entrySearchQueryParam: string | undefined =
+    this.route.snapshot.queryParams.search;
+
+  protected readonly initialFilters = computed<Partial<GroupFilters>>(() => {
+    const stored = this.loadedTableState();
+    if (stored == null) {
+      return {};
+    }
+    const queryParamSearch = this.entrySearchQueryParam;
+    const search = queryParamSearch != null ? queryParamSearch : (stored.search ?? "");
+    const sharedFolders = stored.sharedFolders;
+    return {
+      search,
+      ...(sharedFolders != null && { collections: sharedFolders }),
+    };
+  });
+
+  protected readonly sort = signal<SortState<GroupColumn>>({ direction: "asc" });
+
+  private readonly lastFilterValues = signal<Partial<GroupFilters> | undefined>(undefined);
 
   private readonly organization$ = combineLatest([this.organizationId$, this.userId$]).pipe(
     switchMap(([organizationId, userId]) =>
@@ -179,21 +222,22 @@ export class GroupsV2Component {
         this.refreshGroups$.pipe(switchMap(() => this.groupService.getAllDetails(organizationId))),
       ]),
     ),
-    map(([collectionMap, groups]) => {
-      const sharedFolderIcon = this.vfo1Terminology.iconClass("bwi-collection-shared");
-      return groups.map<GroupRow>((g) => ({
+    map(([collectionMap, groups]) =>
+      groups.map<GroupRow>((g) => ({
         details: g,
         collectionChips: g.collections
           .flatMap((c) => {
             const collection = collectionMap[c.id];
-            return collection
-              ? [{ id: collection.id, label: collection.name, startIcon: sharedFolderIcon }]
-              : [];
+            return collection ? [{ id: collection.id, label: collection.name }] : [];
           })
           .sort((a, b) => this.i18nService.collator?.compare(a.label, b.label) ?? 0)
-          .map((chip): ChipGroupItem => ({ ...chip, variant: "subtle" })),
-      }));
-    }),
+          .map((chip): ChipGroupItem => ({
+            ...chip,
+            startIcon: "bwi-shared-folder",
+            variant: "subtle",
+          })),
+      })),
+    ),
     shareReplay({ refCount: true, bufferSize: 1 }),
   );
 
@@ -247,7 +291,44 @@ export class GroupsV2Component {
     });
 
     this.route.queryParams.pipe(first(), takeUntilDestroyed()).subscribe((qParams) => {
-      this.searchControl.setValue(qParams.search);
+      if (qParams.search != null) {
+        this.searchControl.setValue(qParams.search);
+      }
+    });
+
+    effect(() => {
+      const stored = this.loadedTableState();
+      if (stored == null || isSortableColumn(stored.sortColumn) === false) {
+        return;
+      }
+      this.sort.set({ column: stored.sortColumn, direction: stored.sortDirection ?? "asc" });
+    });
+
+    effect(() => {
+      const filterValues = this.tableRef()?.filterValues();
+      if (filterValues != null) {
+        this.lastFilterValues.set(filterValues);
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      const userId = this.userId();
+      const organizationId = this.organizationId();
+      if (userId == null || organizationId == null) {
+        return;
+      }
+      const loaded = this.loadedTableState();
+      const filterValues = this.lastFilterValues();
+      const { column, direction } = this.sort();
+      const search = filterValues?.search ?? loaded?.search;
+      const searchCameFromUrl =
+        this.entrySearchQueryParam != null && search === this.entrySearchQueryParam;
+      void this.tableState.save(userId, organizationId, "groups", {
+        sharedFolders: filterValues?.collections ?? loaded?.sharedFolders,
+        search: searchCameFromUrl ? loaded?.search : search,
+        sortColumn: column ?? loaded?.sortColumn,
+        sortDirection: column != null ? direction : loaded?.sortDirection,
+      });
     });
   }
 
@@ -291,7 +372,7 @@ export class GroupsV2Component {
       return;
     }
     await this.router.navigate(["/organizations", organizationId, "vault"], {
-      queryParams: this.vfo1Terminology.collectionQueryParams(chip.id),
+      queryParams: { sharedFolderId: chip.id },
     });
   }
 
