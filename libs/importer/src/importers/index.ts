@@ -57,6 +57,7 @@ export { RoboFormCsvImporter } from "./roboform-csv-importer";
 export { SafariCsvImporter } from "./safari-csv-importer";
 export { SafeInCloudXmlImporter } from "./safeincloud-xml-importer";
 export { SaferPassCsvImporter } from "./saferpass-csv-importer";
+export { SamsungSpassImporter } from "./samsung-spass-importer";
 export { SecureSafeCsvImporter } from "./securesafe-csv-importer";
 export { SplashIdCsvImporter } from "./splashid-csv-importer";
 export { StickyPasswordXmlImporter } from "./stickypassword-xml-importer";
