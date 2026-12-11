@@ -709,6 +709,7 @@ describe("ItemMoreOptionsComponent", () => {
       endDate: new Date("2027-01-31T08:30:00.000Z"),
       status: PremiumTrialStatus.Active,
       daysRemaining: 25,
+      lengthDays: 30,
     };
 
     async function openMenu(): Promise<HTMLElement> {
