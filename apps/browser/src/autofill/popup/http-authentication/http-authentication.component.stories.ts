@@ -8,7 +8,6 @@ import { findByRole, userEvent } from "storybook/test";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -18,7 +17,6 @@ import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { DialogModule, I18nMockService, ToastService } from "@bitwarden/components";
-import { enabledFlags } from "@bitwarden/storybook";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
 import { PopupRouterCacheService } from "../../../platform/popup/view-cache/popup-router-cache.service";
@@ -72,7 +70,6 @@ const atPopoutUrl =
 
 export default {
   title: "Browser/Autofill/HTTP Authentication Popout",
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   component: HttpAuthenticationComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [
