@@ -275,6 +275,37 @@ describe("PremiumTrialEndPromptService", () => {
     });
   });
 
+  describe("promptIfDue", () => {
+    it("shows the trial-ended prompt when it is due and says so", async () => {
+      trial$.next(endedTrial(1));
+
+      expect(await sut.promptIfDue(userId)).toBe(true);
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("shows the reminder when it is due and says so", async () => {
+      trial$.next(activeTrial(5));
+
+      expect(await sut.promptIfDue(userId)).toBe(true);
+      expect(opened(PremiumTrialReminderDialogComponent)).toBe(1);
+    });
+
+    it("shows nothing and says so when no prompt is due", async () => {
+      trial$.next(activeTrial(20));
+
+      expect(await sut.promptIfDue(userId)).toBe(false);
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not show the trial-ended prompt a second time", async () => {
+      trial$.next(endedTrial(1));
+      await sut.promptIfDue(userId);
+
+      expect(await sut.promptIfDue(userId)).toBe(false);
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+  });
+
   describe("chipVisible$", () => {
     const visible = () => firstValueFrom(sut.chipVisible$(userId));
 

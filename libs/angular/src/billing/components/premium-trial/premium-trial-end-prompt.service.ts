@@ -144,6 +144,20 @@ export class PremiumTrialEndPromptService {
   );
 
   /**
+   * Shows the reminder or the trial-ended prompt if one is due, and waits for the user to close
+   * it. For a client that shows its vault-entry prompts one at a time, in place of subscribing to
+   * {@link promptWhenTrialEnds$}. Resolves to whether a prompt was shown.
+   */
+  async promptIfDue(userId: UserId): Promise<boolean> {
+    const prompt = await firstValueFrom(this.duePromptOrNull$(userId));
+    if (prompt == null) {
+      return false;
+    }
+    await this.showDuePrompt(prompt);
+    return true;
+  }
+
+  /**
    * Emits `true` while an ended trial still wants the user's attention: the trial has ended, this
    * client first showed that less than 7 days ago or has not shown it yet, the trial ended less
    * than 30 days ago, and the user has not chosen the Free plan on this device.
@@ -203,6 +217,10 @@ export class PremiumTrialEndPromptService {
   }
 
   private duePrompt$(userId: UserId): Observable<DuePrompt> {
+    return this.duePromptOrNull$(userId).pipe(filter((prompt) => prompt != null));
+  }
+
+  private duePromptOrNull$(userId: UserId): Observable<DuePrompt | null> {
     return combineLatest([
       this.billingAccountProfileStateService.premiumTrial$(userId),
       this.acknowledgedState(userId).state$,
@@ -226,7 +244,6 @@ export class PremiumTrialEndPromptService {
           return null;
         },
       ),
-      filter((prompt) => prompt != null),
     );
   }
 
