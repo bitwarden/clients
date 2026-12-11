@@ -5673,6 +5673,9 @@
   "contactSupportShort": {
     "message": "Contact Support"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "Updated payment method."
   },

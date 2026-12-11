@@ -40,7 +40,7 @@ describe("SubscriptionChangesBlockedCalloutComponent", () => {
     ]);
   });
 
-  it("labels the link Contact Support", () => {
-    expect(element.querySelector("a")?.textContent?.trim()).toBe("contactSupportShort");
+  it("labels the link Contact support", () => {
+    expect(element.querySelector("a")?.textContent?.trim()).toBe("contactSupportSentenceCase");
   });
 });
