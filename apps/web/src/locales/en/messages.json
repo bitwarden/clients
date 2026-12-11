@@ -17504,7 +17504,13 @@
     }
   },
   "storageFullDescription": {
-    "message": "You have used all $GB$ GB of your encrypted storage. To continue storing files, add more storage."
+    "message": "You have used all $GB$ GB of your encrypted storage. To continue storing files, add more storage.",
+    "placeholders": {
+      "gb": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "extensionPromptHeading": {
     "message": "Get the extension for easy vault access"
