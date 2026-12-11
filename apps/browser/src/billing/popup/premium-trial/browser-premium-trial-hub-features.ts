@@ -10,6 +10,9 @@ import {
 } from "@bitwarden/angular/billing/components/premium-trial";
 import { UserId } from "@bitwarden/common/types/guid";
 
+import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
+import { VaultPopupListFiltersService } from "../../../vault/popup/services/vault-popup-list-filters.service";
+
 import {
   PremiumTrialTourStop,
   PremiumTrialProgressService,
@@ -23,6 +26,8 @@ import {
 export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
+  private readonly vaultPopupItemsService = inject(VaultPopupItemsService);
+  private readonly vaultPopupListFiltersService = inject(VaultPopupListFiltersService);
 
   private readonly top: Record<PremiumTrialTourStop, PremiumTrialTopFeature> = {
     [PremiumTrialTourStop.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
@@ -74,6 +79,10 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   openExploreFeature(feature: PremiumTrialExploreFeature): void {
     const coachMark = this.coachMarks[feature.testId];
     if (coachMark != null) {
+      // The coach mark points at an item, and a search or filter with no matches would hide them all.
+      this.vaultPopupItemsService.applyFilter("");
+      this.vaultPopupItemsService.applyScopedFilter("");
+      this.vaultPopupListFiltersService.resetFilterForm();
       this.premiumTrialTourService.request(coachMark);
     }
   }

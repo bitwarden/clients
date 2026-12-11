@@ -9845,11 +9845,15 @@
     "message": "Share an item with a link"
   },
   "premiumTrialTourShareBody": {
-    "message": "Share an item with anyone for a set amount of time using a secure link. Click More options by any item and select $FEATURE$.",
-    "description": "FEATURE is the name of the menu option, 'Share via link', shown in bold.",
+    "message": "Share an item with anyone for a set amount of time using a secure link. Click $ICON$ by any item in your vault and select $FEATURE$.",
+    "description": "ICON is the icon of an item's 'More options' button. FEATURE is the name of the menu option, 'Share via link', shown in bold.",
     "placeholders": {
-      "feature": {
+      "icon": {
         "content": "$1",
+        "example": "···"
+      },
+      "feature": {
+        "content": "$2",
         "example": "Share via link"
       }
     }

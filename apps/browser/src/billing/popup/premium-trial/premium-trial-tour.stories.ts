@@ -123,7 +123,7 @@ const i18n = () =>
       "Find and fix passwords that are exposed in a breach, weak, or reused in your vault.",
     premiumTrialTourShareTitle: "Share an item with a link",
     premiumTrialTourShareBody:
-      "Share an item with anyone for a set amount of time using a secure link. Click More options by any item and select __$1__.",
+      "Share an item with anyone for a set amount of time using a secure link. Click __$1__ by any item in your vault and select __$2__.",
     premiumTrialTourSendTitle: "Send a file securely",
     premiumTrialTourSendBody:
       "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments.",
