@@ -110,7 +110,7 @@ export class BerryComponent {
       contrast: "tw-bg-bg-primary",
       // box-content keeps the border outside the fill: 8px + 2px on each side = 12px.
       premium:
-        "tw-box-content tw-border-2 tw-border-solid tw-border-border-accent-primary-stronger tw-bg-bg-accent-primary",
+        "tw-box-content tw-border-2 tw-border-solid tw-border-border-accent-primary-dark tw-bg-bg-accent-primary",
     };
 
     return [

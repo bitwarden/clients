@@ -108,7 +108,7 @@ describe("DefaultSetInitialPasswordService", () => {
     const sdkClient = {
       take: jest.fn().mockReturnValue({
         value: {
-          organization_users_management: () => ({
+          account_recovery_member: () => ({
             enroll_in_account_recovery: enrollInAccountRecovery,
           }),
         },

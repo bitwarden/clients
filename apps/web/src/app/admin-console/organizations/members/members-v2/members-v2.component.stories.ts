@@ -414,9 +414,7 @@ const mockMemberDialogManagerService = {
   openEditDialog: () => Promise.resolve(undefined),
   openAccountRecoveryDialog: () => Promise.resolve(undefined),
   openEventsDialog: () => {},
-  openRemoveUserConfirmationDialog: () => Promise.resolve(false),
-  openRevokeUserConfirmationDialog: () => Promise.resolve(false),
-  openDeleteUserConfirmationDialog: () => Promise.resolve(false),
+  openMemberActionConfirm: () => Promise.resolve(false),
 };
 
 const mockMemberExportService = {
