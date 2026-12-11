@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Add shared folder"
   },
-  "searchSharedFolder": {
-    "message": "Search shared folder"
-  },
-  "searchMyFolder": {
-    "message": "Search My folders"
-  },
-  "viewSharedFolderWithName": {
-    "message": "View shared folder - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Delete shared folder"
   },
@@ -323,9 +308,6 @@
   "attachments": {
     "message": "Attachments"
   },
-  "attachmentsNeedFix": {
-    "message": "This item has old file attachments that need to be fixed."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -343,15 +325,6 @@
   },
   "viewItem": {
     "message": "View item"
-  },
-  "viewCollectionWithName": {
-    "message": "View collection - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "View Login",
@@ -1223,9 +1196,6 @@
   "deleteSelection": {
     "message": "Delete selection"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
-  },
   "deleteFolder": {
     "message": "Delete folder"
   },
@@ -1421,18 +1391,8 @@
     "message": "Enterprise policy requirements have been applied to your generator options.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Search collection"
-  },
   "searchFolder": {
     "message": "Search folder"
-  },
-  "searchFavorites": {
-    "message": "Search favorites"
-  },
-  "searchType": {
-    "message": "Search type",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Add new attachment"
@@ -2974,27 +2934,6 @@
     "message": "Trash",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Search trash"
-  },
-  "searchArchive": {
-    "message": "Search archive"
-  },
-  "searchLogin": {
-    "message": "Search login"
-  },
-  "searchCard": {
-    "message": "Search card"
-  },
-  "searchIdentity": {
-    "message": "Search identity"
-  },
-  "searchSecureNote": {
-    "message": "Search secure note"
-  },
-  "searchSshKey": {
-    "message": "Search SSH key"
-  },
   "permanentlyDeleteItem": {
     "message": "Permanently delete item"
   },
@@ -3027,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Deleted collections"
-  },
-  "collectionDeleted": {
-    "message": "Collection deleted"
-  },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3725,9 +3658,6 @@
   "options": {
     "message": "Options"
   },
-  "moreOptions": {
-    "message": "More options"
-  },
   "optionsForItem": {
     "message": "Options for $NAME$",
     "placeholders": {
@@ -3913,12 +3843,6 @@
   },
   "allVaults": {
     "message": "All vaults"
-  },
-  "searchOrganization": {
-    "message": "Search organization"
-  },
-  "searchMyVault": {
-    "message": "Search my vault"
   },
   "forwardedEmail": {
     "message": "Forwarded email alias"
@@ -7137,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organization is suspended"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Items in suspended organizations cannot be accessed. Contact your organization owner for assistance."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% complete",
     "placeholders": {
@@ -7152,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "No items in trash"
   },
-  "noItemsInTrashDesc": {
-    "message": "Items you delete will appear here and be permanently deleted after 30 days"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "No items in the vault"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7214,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "The vault protects more than just your passwords. Store secure logins, IDs, cards and notes securely here."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7243,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "You haven't favorited any items"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Add frequently used items to favorites for quick access."
   },
   "noSearchResults": {
     "message": "No search results returned"
@@ -7426,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Bank contact phone"
-  },
-  "searchBankAccount": {
-    "message": "Search bank account"
-  },
-  "searchPassport": {
-    "message": "Search passports"
   },
   "copyAccountNumber": {
     "message": "Copy account number"
@@ -7633,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "duplicateAttachmentNameError": {
     "message": "Items cannot have multiple attachments with the same file name"
