@@ -7,15 +7,15 @@ const ANCHOR_POLL_MS = 100;
  * rendered yet, such as the first item of a list that is still loading, so this waits a short
  * while for it.
  *
- * @param cancelled ends the wait early when it returns true, such as when the page is left.
+ * @param canceled ends the wait early when it returns true, such as when the page is left.
  * @returns the element, or `null` if it did not appear or the wait was canceled.
  */
 export async function findAnchor(
   document: Document,
   selector: string,
-  cancelled: () => boolean = () => false,
+  canceled: () => boolean = () => false,
 ): Promise<HTMLElement | null> {
-  for (let waited = 0; waited <= ANCHOR_WAIT_MS && !cancelled(); waited += ANCHOR_POLL_MS) {
+  for (let waited = 0; waited <= ANCHOR_WAIT_MS && !canceled(); waited += ANCHOR_POLL_MS) {
     const anchor = document.querySelector<HTMLElement>(selector);
     if (anchor != null) {
       return anchor;
