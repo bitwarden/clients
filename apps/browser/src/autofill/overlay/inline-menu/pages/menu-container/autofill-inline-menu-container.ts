@@ -1,4 +1,5 @@
 import { EVENTS } from "@bitwarden/common/autofill/constants";
+import { hasUserAgentBrand } from "@bitwarden/common/platform/misc/user-agent-data";
 
 import { BrowserApi } from "../../../../../platform/browser/browser-api";
 import { generateRandomChars, setElementStyles } from "../../../../utils";
@@ -30,6 +31,23 @@ const ALLOWED_BG_COMMANDS = new Set<string>([
   "unlockVault",
   "viewSelectedCipher",
 ]);
+
+const FOCUS_POLICY = "focus-without-user-activation";
+
+/**
+ * Chrome 158+ blocks focus() in sandboxed iframes unless the iframe allows this policy, which
+ * breaks arrow-key navigation in the inline menu. Other browsers, and older Chrome, don't know
+ * the policy and log a console warning when it is set.
+ */
+function supportsFocusPolicy(): boolean {
+  const { featurePolicy } = globalThis.document as Document & {
+    featurePolicy?: { features(): string[] };
+  };
+  // featurePolicy is non-standard and Chromium-only; if Chromium drops it, assume support there
+  return featurePolicy
+    ? featurePolicy.features().includes(FOCUS_POLICY)
+    : hasUserAgentBrand("Chromium");
+}
 
 export class AutofillInlineMenuContainer {
   private readonly setElementStyles = setElementStyles;
@@ -66,6 +84,7 @@ export class AutofillInlineMenuContainer {
     credentialless: "",
     allowtransparency: "true",
     tabIndex: "-1",
+    ...(supportsFocusPolicy() ? { allow: FOCUS_POLICY } : {}),
   };
   private readonly windowMessageHandlers: AutofillInlineMenuContainerWindowMessageHandlers = {
     initAutofillInlineMenuButton: (message: InitAutofillInlineMenuElementMessage) =>
