@@ -198,3 +198,51 @@ export const ActionMenu: Story = {
       `,
   }),
 };
+
+export const WithBerry: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <div class="tw-h-64">
+        <div class="cdk-overlay-pane bit-menu-panel">
+          <ng-container *ngTemplateOutlet="berryMenu.templateRef()"></ng-container>
+        </div>
+      </div>
+      <bit-menu #berryMenu>
+        <button type="button" bitMenuItem>
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry type="status" variant="premium"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem class="tw-test-hover">
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry type="status" variant="premium"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem class="tw-test-focus-visible">
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry type="status" variant="premium"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem disabled>
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry type="status" variant="premium"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem>
+          <bit-icon name="bwi-clone" slot="start" />
+          Clone
+          <bit-berry type="status" variant="premium"></bit-berry>
+          <span slot="end">456</span>
+        </button>
+      </bit-menu>
+    `,
+  }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
+};
