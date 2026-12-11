@@ -155,7 +155,7 @@ export class SponsoredFamiliesComponent implements OnInit, OnDestroy {
       .organizations$(userId)
       .pipe(
         map((orgs) =>
-          orgs.filter((o) => o.familySponsorshipFriendlyName !== null && !o.isAdminInitiated),
+          orgs.filter((o) => o.familySponsorshipFriendlyName !== undefined && !o.isAdminInitiated),
         ),
       );
     this.anyActiveSponsorships$ = this.activeSponsorshipOrgs$.pipe(map((orgs) => orgs.length > 0));

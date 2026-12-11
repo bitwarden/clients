@@ -16,12 +16,14 @@ import { PasswordHistoryView } from "@bitwarden/common/vault/models/view/passwor
 import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import {
-  import_ssh_key,
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
+import {
   BankAccountView as SdkBankAccountView,
   PassportView as SdkPassportView,
   DriversLicenseView as SdkDriversLicenseView,
   IdentityView as SdkIdentityView,
-  isSshKeyImportError,
 } from "@bitwarden/sdk-internal";
 
 import { ImportRecordError, ImportRecordErrorReason } from "../../models/import-record-error";
@@ -45,11 +47,14 @@ import {
 } from "./types/onepassword-1pux-importer-types";
 
 export class OnePassword1PuxImporter extends BaseImporter implements Importer {
+  private sshKeyImporter: SshKeyImporter;
+
   constructor(
     private configService: ConfigService,
     logService: LogService,
   ) {
     super(logService);
+    this.sshKeyImporter = new SshKeyImporter(configService);
   }
 
   result = new ImportResult();
@@ -58,6 +63,7 @@ export class OnePassword1PuxImporter extends BaseImporter implements Importer {
     const useNewDedicatedTypes = await this.configService.getFeatureFlag(
       FeatureFlag.PM32009NewItemTypes,
     );
+    await this.sshKeyImporter.loadFeatureFlags();
     const exportData: ExportData = JSON.parse(data);
 
     const account = exportData.accounts[0];
@@ -180,7 +186,7 @@ export class OnePassword1PuxImporter extends BaseImporter implements Importer {
           this.result.errors.push(new ImportRecordError(uid, reason));
 
           const message = `1Password import skipped an item (uuid: ${uid || "unknown"}, reason: ${reason})`;
-          if (isSshKeyImportError(e)) {
+          if (e instanceof SshKeyImportError) {
             this.logService.warning(message);
           } else {
             this.logService.error(message);
@@ -419,10 +425,7 @@ export class OnePassword1PuxImporter extends BaseImporter implements Importer {
           // Convert SSH key from PKCS#8 (1Password format) to OpenSSH format using the SDK.
           // Note: 1Password does not store password-protected SSH keys
           // A key the SDK can't parse throws here and is handled per-item by parse()'s try/catch.
-          const parsedKey = import_ssh_key(privateKey);
-          cipher.sshKey.privateKey = parsedKey.privateKey;
-          cipher.sshKey.publicKey = parsedKey.publicKey;
-          cipher.sshKey.keyFingerprint = parsedKey.fingerprint;
+          cipher.sshKey = this.sshKeyImporter.import(privateKey);
           return;
         }
       } else if (cipher.type === CipherType.BankAccount) {
@@ -896,19 +899,12 @@ export class OnePassword1PuxImporter extends BaseImporter implements Importer {
       });
   }
 
-  // Any item can throw during processing. Only the SDK's SshKeyImportError maps to a specific
-  // reason; anything else is a generic failure.
+  // Any item can throw during processing. Only SshKeyImportError maps to a specific reason;
+  // anything else is a generic failure.
   private importErrorReason(error: unknown): ImportRecordErrorReason {
-    if (!isSshKeyImportError(error)) {
+    if (!(error instanceof SshKeyImportError)) {
       return ImportRecordErrorReason.Error;
     }
-    switch (error.variant) {
-      case "UnsupportedKeyType":
-        return ImportRecordErrorReason.UnsupportedType;
-      case "Parsing":
-        return ImportRecordErrorReason.SshKeyParseFailed;
-      default:
-        return ImportRecordErrorReason.Error;
-    }
+    return this.sshKeyErrorReason(error.failure);
   }
 }

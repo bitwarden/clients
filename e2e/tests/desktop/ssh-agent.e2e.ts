@@ -4,9 +4,8 @@ import { join } from "node:path";
 
 import { DesktopSettings } from "../../src/desktop/settings";
 import { expect, SshRequestOrigin, test } from "../../src/desktop/ssh-agent";
-import { disableFlags, FeatureFlag } from "../../src/feature-flags";
 import { LoginPage } from "../../src/login";
-import { prepareKeys, SshKey, SshKeyType } from "../../src/ssh/keys";
+import { isSupportedBySsh, prepareKeys, SshKey, SshKeyType } from "../../src/ssh/keys";
 import { SshClient } from "../../src/ssh/ssh-client";
 import { SshServer } from "../../src/ssh/ssh-server";
 
@@ -19,6 +18,9 @@ const VAULT_URL = /#\/vault/;
 const SSH_LOGIN_FAILED = 255;
 const SIGNED_CONTENTS = "signed by the Bitwarden SSH agent\n";
 const KEY_TYPES = Object.values(SshKeyType);
+// The types ssh can use. The others are skipped, because ssh cannot even list them.
+const USABLE_KEY_TYPES = KEY_TYPES.filter(isSupportedBySsh);
+const SKIP_REASON = "The installed OpenSSH does not support this key type";
 
 let dir: string;
 // One server per host key type, started on first use.
@@ -36,9 +38,6 @@ test.afterAll(() => {
 });
 
 test.beforeEach(async ({ app, window, agentSocket }) => {
-  // The redesigned vault's onboarding opens dialogs after login, over or under approvals.
-  await disableFlags(window, [FeatureFlag.VFO1Foundation]);
-
   const login = new LoginPage(window);
   await login.logIn();
   await login.waitForVault(VAULT_URL);
@@ -55,9 +54,12 @@ test.beforeEach(async ({ app, window, agentSocket }) => {
         keys = prepareKeys((await SshClient.listAgentKeys(agentSocket)).stdout, dir);
         return keys.size;
       },
-      { message: "The test account needs an ED25519, an ECDSA and an RSA SSH key" },
+      {
+        message:
+          "The test account needs an ED25519, an ECDSA P-256, P-384 and P-521, an RSA and an ML-DSA-44 + Ed25519 SSH key",
+      },
     )
-    .toBe(KEY_TYPES.length);
+    .toBe(USABLE_KEY_TYPES.length);
 
   ssh = new SshClient(dir, agentSocket, await serverWith(SshKeyType.Ed25519));
 });
@@ -78,6 +80,8 @@ async function serverWith(hostKeyType: SshKeyType): Promise<SshServer> {
 
 for (const type of KEY_TYPES) {
   test.describe(type, () => {
+    test.skip(!USABLE_KEY_TYPES.includes(type), SKIP_REASON);
+
     test("authenticates to an ssh server", async ({ approval }) => {
       const key = keyOf(type);
 
@@ -126,6 +130,8 @@ for (const type of KEY_TYPES) {
 // must work, for a direct and a forwarded login.
 for (const hostKeyType of KEY_TYPES) {
   test.describe(`${hostKeyType} host key`, () => {
+    test.skip(!USABLE_KEY_TYPES.includes(hostKeyType), SKIP_REASON);
+
     test("authenticates through a forwarded agent", async ({ approval, agentSocket }) => {
       const key = keyOf(SshKeyType.Ed25519);
       const client = new SshClient(dir, agentSocket, await serverWith(hostKeyType));
