@@ -450,6 +450,16 @@ describe("PremiumTrialHubComponent", () => {
       }
     });
 
+    it("does not fold or offer more to explore before the top features load", async () => {
+      exploreMoreFeatures = explore;
+      topFeatures$.next([]);
+
+      await render();
+
+      expect(byTestId("premium-trial-hub-complete-count")).toBeNull();
+      expect(text()).not.toContain("premiumTrialExploreMore");
+    });
+
     it("does not offer more to explore before all are tried", async () => {
       exploreMoreFeatures = explore;
       topFeatures$.next([tried(health), tried(share), send]);
