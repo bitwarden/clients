@@ -42,11 +42,12 @@
   }
 </ng-template>
 
-<bit-dialog>
-  <app-premium-heading bitDialogHeaderStart />
-  <span bitDialogTitle class="tw-sr-only">{{ options.titleKey | i18n }}</span>
+<bit-dialog [title]="'premium' | i18n">
+  <bit-icon-tile slot="start" icon="bwi-premium" variant="teal" />
   <div bitDialogContent>
-    <h3 bitTypography="h3" class="tw-mb-2" aria-hidden="true">{{ options.titleKey | i18n }}</h3>
+    <h3 bitDialogTitleContainer bitTypography="h3" class="tw-mb-2">
+      {{ options.titleKey | i18n }}
+    </h3>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {
       <button
