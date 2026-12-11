@@ -7,6 +7,8 @@ import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/pre
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { IconModule, MenuModule } from "@bitwarden/components";
@@ -25,6 +27,7 @@ export class SendFabComponent {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly sendPolicyService = inject(SendPolicyService);
+  private readonly configService = inject(ConfigService);
 
   protected readonly sendType = SendType;
 
@@ -53,7 +56,13 @@ export class SendFabComponent {
   }
 
   protected async navigateToFileSend(): Promise<void> {
-    if (this.hasNoPremium()) {
+    // TODO: PM-44281 - with the flag removed this is a plain navigate; remove hasNoPremium and the
+    // AccountService, BillingAccountProfileStateService, PremiumUpgradePromptService and
+    // ConfigService dependencies.
+    if (
+      this.hasNoPremium() &&
+      !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+    ) {
       await this.premiumUpgradePromptService.promptForPremium();
       return;
     }
