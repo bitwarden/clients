@@ -327,6 +327,8 @@ describe("PremiumTrialProgressService", () => {
     expect(await firstValueFrom(remembered().state$)).toEqual({
       shareViaLink: true,
       sendFiles: true,
+      fileAttachments: false,
+      archive: false,
     });
   });
 
