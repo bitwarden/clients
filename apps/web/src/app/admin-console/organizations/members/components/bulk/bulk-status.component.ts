@@ -69,6 +69,11 @@ export type BulkStatusDialogData = {
   title?: string;
   /** The counts above the members, such as "1 invite didn't send" and "1 invite sent". */
   summary?: BulkStatusSummary;
+  /**
+   * Adds a primary button with this label that closes the dialog with `true`, so the caller can
+   * retry the failed members. Close becomes the secondary button.
+   */
+  retryLabel?: string;
 };
 
 export type BulkStatusSummary = {
@@ -104,6 +109,7 @@ export class BulkStatusComponent {
 
   protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
   protected readonly summary = this.data.summary;
+  protected readonly retryLabel = this.data.retryLabel;
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
 
