@@ -6723,11 +6723,14 @@
   "enableAutotypeDescription": {
     "message": "Bitwarden does not validate input locations, be sure you are in the right window and field before using the shortcut."
   },
-  "typeShortcut": {
-    "message": "Type shortcut"
+  "editAutotypeShortcutDescription": {
+    "message": "Edit the keyboard shortcut used to autofill into desktop apps."
   },
-  "editAutotypeKeyboardModifiersDescription": {
-    "message": "Include one or two of the following modifiers: Ctrl, Alt, Win, and a letter."
+  "keyboardShortcut": {
+    "message": "Keyboard shortcut"
+  },
+  "autotypeShortcutHint": {
+    "message": "Include Ctrl, Alt, or Win and 1 letter."
   },
   "invalidShortcut": {
     "message": "Invalid shortcut"

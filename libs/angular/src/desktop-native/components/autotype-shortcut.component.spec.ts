@@ -1,3 +1,6 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { AbstractControl, ValidationErrors } from "@angular/forms";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -75,6 +78,92 @@ describe("AutotypeShortcutComponent inline field", () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(field.setShortcutForm.controls.shortcut.value).toBe("");
+  });
+});
+
+describe("AutotypeShortcutComponent dialog", () => {
+  let fixture: ComponentFixture<AutotypeShortcutComponent>;
+
+  beforeAll(() => {
+    // IntersectionObserver is not available in JSDOM; mock it so DialogComponent scroll detection doesn't throw.
+    Object.defineProperty(window, "IntersectionObserver", {
+      writable: true,
+      configurable: true,
+      value: jest.fn().mockImplementation(() => ({
+        observe: jest.fn(),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+      })),
+    });
+  });
+
+  // The dialog is only opened by the desktop app, so render it with desktop's English copy.
+  const desktopMessages: Record<string, { message: string }> = JSON.parse(
+    readFileSync(
+      join(__dirname, "../../../../../apps/desktop/src/locales/en/messages.json"),
+      "utf8",
+    ),
+  );
+
+  beforeEach(() => {
+    const i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string) => {
+      const entry = desktopMessages[key];
+      if (entry === undefined) {
+        throw new Error(`No desktop en message for ${key}`);
+      }
+      return entry.message;
+    });
+    fixture = TestBed.configureTestingModule({
+      providers: [{ provide: I18nService, useValue: i18nService }],
+    }).createComponent(AutotypeShortcutComponent);
+    fixture.detectChanges();
+  });
+
+  const query = (selector: string): HTMLElement =>
+    fixture.nativeElement.querySelector(selector) as HTMLElement;
+
+  it("renders the edit shortcut copy from the design", () => {
+    expect(query("[bitDialogTitle]").textContent?.trim()).toBe("Edit shortcut");
+    expect(query("[bitDialogContent] p").textContent?.trim()).toBe(
+      "Edit the keyboard shortcut used to autofill into desktop apps.",
+    );
+    expect(query("bit-label").textContent).toContain("Keyboard shortcut");
+    expect(query("bit-hint").textContent?.trim()).toBe("Include Ctrl, Alt, or Win and 1 letter.");
+  });
+
+  it("marks the shortcut input as required and focuses it on open", async () => {
+    await fixture.whenStable();
+    const input = query("#autotype-shortcut_input_dialog-keyboard-shortcut") as HTMLInputElement;
+
+    expect(input.required).toBe(true);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("shows an inline required error when saved empty", async () => {
+    (query("button[type=submit]") as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(query("bit-error")?.textContent?.trim()).toBe("Input is required.");
+  });
+
+  it("lets Tab and Escape through so keyboard users can leave the input", () => {
+    for (const init of [{ key: "Tab" }, { key: "Tab", shiftKey: true }, { key: "Escape" }]) {
+      const event = new KeyboardEvent("keydown", { ...init, cancelable: true });
+      fixture.componentInstance.onShortcutKeydown(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+  });
+
+  it("shows Ctrl instead of Control for a captured shortcut", () => {
+    fixture.componentInstance.onShortcutKeydown(
+      new KeyboardEvent("keydown", { key: "k", ctrlKey: true }),
+    );
+    fixture.detectChanges();
+
+    const input = query("#autotype-shortcut_input_dialog-keyboard-shortcut") as HTMLInputElement;
+    expect(input.value).toBe("Ctrl + K");
   });
 });
 
