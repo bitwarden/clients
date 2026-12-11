@@ -480,7 +480,19 @@ jobs:
           for tag in "${tags_array[@]}"; do
             images+=("${tag}@${DIGEST}")
           done
-          cosign sign --yes "${images[@]}"
+          max_attempts=5
+          for image in "${images[@]}"; do
+            attempt=1
+            until cosign sign --yes "${image}"; do
+              if (( attempt >= max_attempts )); then
+                echo "::error::Failed to sign ${image} after ${attempt} attempts"
+                exit 1
+              fi
+              echo "::warning::Signing ${image} failed (attempt ${attempt}/${max_attempts}), retrying in $((attempt * 15))s"
+              sleep $((attempt * 15))
+              attempt=$((attempt + 1))
+            done
+          done
           echo "images=${images[*]}" >> "$GITHUB_OUTPUT"
 
       - name: Log out of Docker
