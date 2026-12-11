@@ -52,12 +52,17 @@ export const PREMIUM_TRIAL_ENDED_PROMPT_DAYS = 7;
  */
 export const PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS = 30;
 
-/** The reminder is shown once, the first time the app is opened with this many days or fewer left. */
+/**
+ * The reminder is shown once, the first time the app is opened with this many days or fewer left.
+ */
 export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** The longest wait before checking the trial-ended window again. Timers do not run while a machine sleeps. */
+/**
+ * The longest wait before checking the trial-ended window again. Timers do not run while a machine
+ * sleeps.
+ */
 const MAX_RECHECK_MS = 60 * 60 * 1000;
 
 /**
@@ -264,7 +269,8 @@ export class PremiumTrialEndPromptService {
    */
   private async showDuePrompt(prompt: DuePrompt): Promise<void> {
     if (prompt.kind === "reminder") {
-      // Recorded before the dialog opens, so a second window or a quick reopen cannot show it twice.
+      // Recorded before the dialog opens, so a second window or a quick reopen cannot show it
+      // twice.
       await this.reminderShownState(prompt.userId).update(() => true);
       await firstValueFrom(
         PremiumTrialReminderDialogComponent.open(this.dialogService, {

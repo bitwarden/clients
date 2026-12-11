@@ -91,7 +91,7 @@ const i18n = () =>
     premiumTrialEndedTotpWarningOne: "Verification codes for 1 login will stop generating",
     premiumTrialFreePlanTitle: "You're on a Free plan now",
     premiumTrialFreePlanBody:
-      "Nothing was deleted — your Premium data is just paused. Upgrade anytime to pick up where you left off.",
+      "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.",
     premiumTrialFreePlanHowToUpgrade: "To upgrade, go to Settings and select More from Bitwarden.",
     premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
     premiumTrialReminderBody:

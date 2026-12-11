@@ -8178,7 +8178,7 @@
     "message": "You're on a Free plan now"
   },
   "premiumTrialFreePlanBody": {
-    "message": "Nothing was deleted — your Premium data is just paused. Upgrade anytime to pick up where you left off."
+    "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
   },
   "premiumTrialFreePlanHowToUpgrade": {
     "message": "You can upgrade to Premium at any time."
