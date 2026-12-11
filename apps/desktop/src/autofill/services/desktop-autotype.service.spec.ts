@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, Observable, of, throwError } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, Subject, throwError } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -23,6 +23,7 @@ import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.ser
 import {
   AUTOTYPE_GA_ENABLED,
   AUTOTYPE_GA_KEYBOARD_SHORTCUT,
+  AutotypeState,
   DesktopAutotypeService,
 } from "./desktop-autotype.service";
 
@@ -44,8 +45,24 @@ describe("DesktopAutotypeService", () => {
 
   let gaPolicySubjects: Map<UserId, BehaviorSubject<boolean | null>>;
   let gaPolicyShortcutSubjects: Map<UserId, BehaviorSubject<string[] | null>>;
-  let activeAccountStatusSubject: BehaviorSubject<AuthenticationStatus>;
-  let hasPremiumSubject: BehaviorSubject<boolean>;
+  let mvpFlagSubjects: Map<UserId, BehaviorSubject<boolean>>;
+  let gaFlagSubjects: Map<UserId, BehaviorSubject<boolean>>;
+  let authStatusSubjects: Map<UserId, BehaviorSubject<AuthenticationStatus>>;
+  let premiumSubjects: Map<UserId, BehaviorSubject<boolean>>;
+
+  // Each account's inputs to whether Autotype is on. By default an account is unlocked and has
+  // premium, but has neither Autotype flag.
+  function subjectFor<T>(subjects: Map<UserId, BehaviorSubject<T>>, userId: UserId, initial: T) {
+    if (!subjects.has(userId)) {
+      subjects.set(userId, new BehaviorSubject<T>(initial));
+    }
+    return subjects.get(userId)!;
+  }
+  const mvpFlagFor = (userId: UserId) => subjectFor(mvpFlagSubjects, userId, false);
+  const gaFlagFor = (userId: UserId) => subjectFor(gaFlagSubjects, userId, false);
+  const authStatusFor = (userId: UserId) =>
+    subjectFor(authStatusSubjects, userId, AuthenticationStatus.Unlocked);
+  const premiumFor = (userId: UserId) => subjectFor(premiumSubjects, userId, true);
 
   const enabledState = (userId: UserId) =>
     stateProvider.singleUser.getFake(userId, AUTOTYPE_GA_ENABLED);
@@ -71,29 +88,13 @@ describe("DesktopAutotypeService", () => {
     return { emissions, subscription };
   }
 
-  // The Autotype feature flags must be mocked independently of one another: the service
-  // resolves its gate through `autotypeFeatureFlagState$`, which reads both the MVP and the
-  // GA flag and defaults to `Off` when both are on. A single shared mock value would make
-  // the `Ga` state unreachable.
-  function mockAutotypeFlags(mvpEnabled: boolean, gaEnabled: boolean) {
-    mockConfigService.getFeatureFlag$.mockImplementation((flag) => {
-      if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
-        return of(gaEnabled);
-      }
-      if (flag === FeatureFlag.WindowsDesktopAutotype) {
-        return of(mvpEnabled);
-      }
-      throw new Error(`Unexpected feature flag requested in test: ${flag}`);
-    });
-  }
-
   beforeEach(async () => {
     gaPolicySubjects = new Map();
     gaPolicyShortcutSubjects = new Map();
-    activeAccountStatusSubject = new BehaviorSubject<AuthenticationStatus>(
-      AuthenticationStatus.Unlocked,
-    );
-    hasPremiumSubject = new BehaviorSubject<boolean>(true);
+    mvpFlagSubjects = new Map();
+    gaFlagSubjects = new Map();
+    authStatusSubjects = new Map();
+    premiumSubjects = new Map();
 
     accountService = new FakeAccountService({
       [userA]: mockAccountInfoWith({ email: "a@bitwarden.com", name: "User A" }),
@@ -103,19 +104,29 @@ describe("DesktopAutotypeService", () => {
     stateProvider = new FakeStateProvider(accountService);
 
     mockAuthService = mock<AuthService>();
-    mockAuthService.activeAccountStatus$ = activeAccountStatusSubject.asObservable();
+    mockAuthService.authStatusFor$.mockImplementation((userId) => authStatusFor(userId));
 
     mockCipherService = mock<CipherService>();
 
+    // The MVP and GA flags are separate per account: both on resolves to `Off`, so a single
+    // shared value would make the `Ga` state unreachable.
     mockConfigService = mock<ConfigService>();
-    mockAutotypeFlags(false, false);
+    mockConfigService.userCachedFeatureFlag$.mockImplementation((flag, userId) => {
+      if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
+        return gaFlagFor(userId);
+      }
+      if (flag === FeatureFlag.WindowsDesktopAutotype) {
+        return mvpFlagFor(userId);
+      }
+      throw new Error(`Unexpected feature flag requested in test: ${flag}`);
+    });
 
     mockPlatformUtilsService = mock<PlatformUtilsService>();
     mockPlatformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
 
     mockBillingAccountProfileStateService = mock<BillingAccountProfileStateService>();
-    mockBillingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
-      hasPremiumSubject.asObservable(),
+    mockBillingAccountProfileStateService.hasPremiumFromAnySource$.mockImplementation((userId) =>
+      premiumFor(userId),
     );
 
     mockDesktopAutotypeGaPolicyService = mock<DesktopAutotypeGaPolicyService>();
@@ -165,44 +176,360 @@ describe("DesktopAutotypeService", () => {
     it("should initialize observables", () => {
       expect(service.autotypeEnabledUserSetting$).toBeDefined();
       expect(service.autotypeKeyboardShortcut$).toBeDefined();
+      expect(service.activeAutotypeState$).toBeDefined();
     });
   });
 
-  describe("autotypeFeatureEnabled$", () => {
-    it("should emit false when both flags are off", async () => {
-      mockAutotypeFlags(false, false);
-      enabledState(userA).nextState(true);
-
-      const enabled = await firstValueFrom(service["autotypeFeatureEnabled$"]);
-
-      expect(enabled).toBe(false);
+  describe("activeAutotypeState$", () => {
+    const OFF: AutotypeState = { enabled: false, keyboardShortcut: DEFAULT_KEYBOARD_SHORTCUT };
+    const on = (keyboardShortcut: string[] = DEFAULT_KEYBOARD_SHORTCUT): AutotypeState => ({
+      enabled: true,
+      keyboardShortcut,
     });
 
-    it("should emit true when the GA flag alone is enabled", async () => {
-      mockAutotypeFlags(false, true);
-      enabledState(userA).nextState(true);
+    // Gives the account everything it needs for Autotype to be on
+    function qualify(userId: UserId, keyboardShortcut?: string[]) {
+      gaFlagFor(userId).next(true);
+      enabledState(userId).nextState(true);
+      if (keyboardShortcut != null) {
+        keyboardShortcutState(userId).nextState(keyboardShortcut);
+      }
+    }
 
-      const enabled = await firstValueFrom(service["autotypeFeatureEnabled$"]);
+    describe("basics", () => {
+      it("is off first, then the active account's state", () => {
+        qualify(userA);
 
-      expect(enabled).toBe(true);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+
+      it("is off when there is no active account", async () => {
+        qualify(userA);
+        await accountService.switchAccount(null);
+
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("is on with the active account's own shortcut", () => {
+        qualify(userA, ["Super", "K"]);
+
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF, on(["Super", "K"])]);
+        subscription.unsubscribe();
+      });
+
+      it.each<[string, () => void]>([
+        ["the GA flag is off", () => gaFlagFor(userA).next(false)],
+        [
+          "only the MVP flag is on",
+          () => {
+            gaFlagFor(userA).next(false);
+            mvpFlagFor(userA).next(true);
+          },
+        ],
+        ["both flags are on", () => mvpFlagFor(userA).next(true)],
+        ["the account is locked", () => authStatusFor(userA).next(AuthenticationStatus.Locked)],
+        [
+          "the account is logged out",
+          () => authStatusFor(userA).next(AuthenticationStatus.LoggedOut),
+        ],
+        ["the account has no premium", () => premiumFor(userA).next(false)],
+        ["the setting was never saved", () => enabledState(userA).nextState(null)],
+        ["the setting is off", () => enabledState(userA).nextState(false)],
+      ])("stays off when %s", (_, arrange) => {
+        qualify(userA);
+        arrange();
+
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF]);
+        subscription.unsubscribe();
+      });
     });
 
-    it("should emit false when both the MVP and GA flags are enabled", async () => {
-      mockAutotypeFlags(true, true); // dual-flag-on resolves to `Off`
-      enabledState(userA).nextState(true);
+    describe("lock and unlock", () => {
+      it("turns off when the active account locks, and on again when it unlocks", () => {
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
 
-      const enabled = await firstValueFrom(service["autotypeFeatureEnabled$"]);
+        authStatusFor(userA).next(AuthenticationStatus.Locked);
+        authStatusFor(userA).next(AuthenticationStatus.Unlocked);
 
-      expect(enabled).toBe(false);
+        expect(emissions).toEqual([OFF, on(), OFF, on()]);
+        subscription.unsubscribe();
+      });
     });
 
-    it("should emit false when only the MVP flag is enabled", async () => {
-      mockAutotypeFlags(true, false);
-      enabledState(userA).nextState(true);
+    describe("account switches", () => {
+      it("turns off, then on with the new account's shortcut", async () => {
+        qualify(userA, ["Control", "Alt", "A"]);
+        qualify(userB, ["Super", "K"]);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
 
-      const enabled = await firstValueFrom(service["autotypeFeatureEnabled$"]);
+        await accountService.switchAccount(userB);
 
-      expect(enabled).toBe(false);
+        expect(emissions).toEqual([OFF, on(["Control", "Alt", "A"]), OFF, on(["Super", "K"])]);
+        subscription.unsubscribe();
+      });
+
+      it("turns off first even when both accounts use the same shortcut", async () => {
+        qualify(userA);
+        qualify(userB);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userB);
+
+        expect(emissions).toEqual([OFF, on(), OFF, on()]);
+        subscription.unsubscribe();
+      });
+
+      it("never turns on for a new account without premium, not even briefly", async () => {
+        qualify(userA);
+        qualify(userB);
+        premiumFor(userB).next(false);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userB);
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("stays off after switching to a locked account", async () => {
+        qualify(userA);
+        qualify(userB);
+        authStatusFor(userB).next(AuthenticationStatus.Locked);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userB);
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("ignores a late value from the previous account after a switch", async () => {
+        const latePremiumForB = new Subject<boolean>();
+        mockBillingAccountProfileStateService.hasPremiumFromAnySource$.mockImplementation(
+          (userId) => (userId === userB ? latePremiumForB : premiumFor(userId)),
+        );
+        qualify(userA, ["Control", "Alt", "A"]);
+        qualify(userB, ["Super", "K"]);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userB);
+        await accountService.switchAccount(userA);
+        latePremiumForB.next(true);
+
+        expect(emissions).toEqual([
+          OFF,
+          on(["Control", "Alt", "A"]),
+          OFF,
+          on(["Control", "Alt", "A"]),
+        ]);
+        subscription.unsubscribe();
+      });
+
+      it("emits nothing when switching to the account that's already active", async () => {
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userA);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+    });
+
+    describe("login and logout", () => {
+      it("is off for a new account that becomes active while locked, then on once it unlocks", async () => {
+        qualify(userB);
+        authStatusFor(userB).next(AuthenticationStatus.Locked);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        await accountService.switchAccount(userB);
+        authStatusFor(userB).next(AuthenticationStatus.Unlocked);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+
+      it("turns off when the active account logs out, and stays off with no account left", async () => {
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        authStatusFor(userA).next(AuthenticationStatus.LoggedOut);
+        await accountService.switchAccount(null);
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("ignores accounts in the background", () => {
+        qualify(userA);
+        qualify(userB);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        authStatusFor(userB).next(AuthenticationStatus.LoggedOut);
+        premiumFor(userB).next(false);
+        gaFlagFor(userB).next(false);
+        keyboardShortcutState(userB).nextState(["Super", "K"]);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+    });
+
+    describe("changes for the active account", () => {
+      it("turns off when the active account loses premium", () => {
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        premiumFor(userA).next(false);
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("turns off when the GA flag turns off for the active account", () => {
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        gaFlagFor(userA).next(false);
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("emits the current shortcut when it turns on, and each new shortcut while on", () => {
+        gaFlagFor(userA).next(true);
+        enabledState(userA).nextState(false);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        keyboardShortcutState(userA).nextState(["Control", "Alt", "K"]); // while off: nothing to send
+        enabledState(userA).nextState(true);
+        // Same number of keys, so only the keys themselves tell the two shortcuts apart
+        keyboardShortcutState(userA).nextState(["Control", "Alt", "J"]);
+
+        expect(emissions).toEqual([OFF, on(["Control", "Alt", "K"]), on(["Control", "Alt", "J"])]);
+        subscription.unsubscribe();
+      });
+
+      it("emits nothing when the same shortcut is saved again", () => {
+        qualify(userA, ["Control", "Alt", "K"]);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        keyboardShortcutState(userA).nextState(["Control", "Alt", "K"]);
+
+        expect(emissions).toEqual([OFF, on(["Control", "Alt", "K"])]);
+        subscription.unsubscribe();
+      });
+    });
+
+    describe("errors", () => {
+      it("turns off and logs when an input errors, and still handles the next account", async () => {
+        const error = new Error("premium lookup failed");
+        mockBillingAccountProfileStateService.hasPremiumFromAnySource$.mockImplementation(
+          (userId) => (userId === userA ? throwError(() => error) : premiumFor(userId)),
+        );
+        qualify(userA);
+        qualify(userB);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF]);
+        expect(mockLogService.error).toHaveBeenCalledWith(
+          "Failed to work out whether Autotype is on.",
+          error,
+        );
+
+        await accountService.switchAccount(userB);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+
+      it("turns off when an input errors while Autotype is on", () => {
+        const premiumForA = new Subject<boolean>();
+        mockBillingAccountProfileStateService.hasPremiumFromAnySource$.mockImplementation(
+          (userId) => (userId === userA ? premiumForA : premiumFor(userId)),
+        );
+        qualify(userA);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+        premiumForA.next(true);
+
+        premiumForA.error(new Error("premium lookup failed"));
+
+        expect(emissions).toEqual([OFF, on(), OFF]);
+        subscription.unsubscribe();
+      });
+
+      it("turns off and logs a synchronous throw while building an account's state, and still handles the next account", async () => {
+        const error = new Error("invalid user id");
+        mockAuthService.authStatusFor$.mockImplementation((userId) => {
+          if (userId === userA) {
+            throw error;
+          }
+          return authStatusFor(userId);
+        });
+        qualify(userA);
+        qualify(userB);
+        const { emissions, subscription } = collect(service.activeAutotypeState$);
+
+        expect(emissions).toEqual([OFF]);
+        expect(mockLogService.error).toHaveBeenCalledWith(
+          "Failed to work out whether Autotype is on.",
+          error,
+        );
+
+        await accountService.switchAccount(userB);
+
+        expect(emissions).toEqual([OFF, on()]);
+        subscription.unsubscribe();
+      });
+    });
+
+    describe("dev logs", () => {
+      // Runs a few state changes that each write dev logs
+      async function runStateChanges() {
+        qualify(userA);
+        qualify(userB, ["Super", "K"]);
+        const { subscription } = collect(service.activeAutotypeState$);
+        authStatusFor(userA).next(AuthenticationStatus.Locked);
+        authStatusFor(userA).next(AuthenticationStatus.Unlocked);
+        await accountService.switchAccount(userB);
+        await accountService.switchAccount(null);
+        subscription.unsubscribe();
+      }
+
+      it("logs each step through debug only, so they only appear in dev builds", async () => {
+        await runStateChanges();
+
+        expect(mockLogService.debug).toHaveBeenCalledWith(
+          expect.stringContaining("[Autotype] state:"),
+        );
+        for (const method of [mockLogService.info, mockLogService.warning, mockLogService.error]) {
+          expect(method).not.toHaveBeenCalledWith(expect.stringContaining("[Autotype]"));
+        }
+      });
+
+      it("never logs an account ID", async () => {
+        await runStateChanges();
+
+        const logged = JSON.stringify([
+          mockLogService.debug.mock.calls,
+          mockLogService.info.mock.calls,
+          mockLogService.warning.mock.calls,
+          mockLogService.error.mock.calls,
+        ]);
+        expect(logged).not.toContain(userA);
+        expect(logged).not.toContain(userB);
+      });
     });
   });
 
@@ -526,10 +853,24 @@ describe("DesktopAutotypeService", () => {
       });
     });
 
+    it("follows whether Autotype is on for the active account", async () => {
+      gaFlagFor(userA).next(true);
+      enabledState(userA).nextState(true);
+
+      await service.init();
+      await flush();
+
+      expect(mockAuthService.authStatusFor$).toHaveBeenCalledWith(userA);
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] state:"),
+      );
+    });
+
     it("does nothing on devices other than Windows", async () => {
       mockPlatformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
       gaPolicyFor(userA).next(true);
       gaPolicyShortcutFor(userA).next(["Super", "K"]);
+      gaFlagFor(userA).next(true);
 
       await service.init();
       await flush();
@@ -542,6 +883,10 @@ describe("DesktopAutotypeService", () => {
       ).not.toHaveBeenCalled();
       expect(enabledState(userA).nextMock).not.toHaveBeenCalled();
       expect(keyboardShortcutState(userA).nextMock).not.toHaveBeenCalled();
+      expect(mockAuthService.authStatusFor$).not.toHaveBeenCalled();
+      expect(mockLogService.debug).not.toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] state:"),
+      );
     });
   });
 
