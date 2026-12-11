@@ -141,7 +141,8 @@
       "entry": {
         "Name": "Bitwarden",
         "Type": "Application",
-        "GenericName": "Password Manager"
+        "GenericName": "Password Manager",
+        "StartupWMClass": "bitwarden"
       }
     }
   },
