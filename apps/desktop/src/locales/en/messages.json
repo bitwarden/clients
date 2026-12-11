@@ -8340,5 +8340,21 @@
   "settingsSearchKeywordsAgentApprovalVfo1": {
     "message": "Approve, prompt, ask, confirm",
     "description": "Comma-separated search synonyms for the agent approval setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentReadVfo1": {
+    "message": "View, list, names, usernames, folders, collections",
+    "description": "Comma-separated search synonyms for the agent read vault info setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentWriteVfo1": {
+    "message": "Create, add, edit, change, restore, move, folders",
+    "description": "Comma-separated search synonyms for the agent create and edit setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentDeleteVfo1": {
+    "message": "Remove, trash, erase",
+    "description": "Comma-separated search synonyms for the agent delete setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentSendsVfo1": {
+    "message": "Send, share, link",
+    "description": "Comma-separated search synonyms for the agent manage Sends setting. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
