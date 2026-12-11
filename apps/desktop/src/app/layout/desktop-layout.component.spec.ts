@@ -8,6 +8,7 @@ import { BehaviorSubject, of } from "rxjs";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -169,6 +170,11 @@ describe("DesktopLayoutComponent", () => {
           }),
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
+        // The side nav asks whether the user was given a reverse Premium trial.
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => of(null) },
+        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
