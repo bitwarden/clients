@@ -272,6 +272,18 @@ describe("PremiumTrialTourComponent", () => {
       expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
     });
 
+    it("does not follow it with a stop of the tour that becomes due later on the visit", async () => {
+      addItem();
+      requested$.next(FileAttachments);
+      await render();
+
+      dueStop$.next(ShareViaLink);
+      await settle();
+
+      expect(popoverService.open).toHaveBeenCalledTimes(1);
+      expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+    });
+
     it("closes a stop of the tour that is already on screen", async () => {
       addItem();
       dueStop$.next(ShareViaLink);
