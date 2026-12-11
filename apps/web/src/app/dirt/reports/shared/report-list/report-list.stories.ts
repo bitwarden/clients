@@ -12,6 +12,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import {
   BadgeModule,
   BaseCardComponent,
+  ButtonModule,
   CardContentComponent,
   SvgModule,
 } from "@bitwarden/components";
@@ -31,6 +32,7 @@ export default {
       imports: [
         JslibModule,
         BadgeModule,
+        ButtonModule,
         RouterTestingModule,
         SvgModule,
         PremiumBadgeComponent,
@@ -78,3 +80,14 @@ export default {
 type Story = StoryObj<ReportListComponent>;
 
 export const Default: Story = {};
+
+export const WithUpgradePaths: Story = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
+  args: {
+    featureBasedUpgradePaths: true,
+  },
+};

@@ -3,5 +3,8 @@
 <bit-container>
   <p>{{ "reportsDesc" | i18n }}</p>
 
-  <app-report-list [reports]="reports()"></app-report-list>
+  <app-report-list
+    [reports]="reports()"
+    [featureBasedUpgradePaths]="featureBasedUpgradePaths()"
+  ></app-report-list>
 </bit-container>

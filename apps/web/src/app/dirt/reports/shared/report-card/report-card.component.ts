@@ -1,11 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, inject, Input } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { Component, input, Input } from "@angular/core";
 
 import { BitSvg } from "@bitwarden/assets/svg";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
 import { ReportVariant } from "../models/report-variant";
 
@@ -33,10 +30,7 @@ export class ReportCardComponent {
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() variant: ReportVariant;
 
-  protected readonly featureBasedUpgradePaths = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
-    { initialValue: false },
-  );
+  readonly featureBasedUpgradePaths = input(false);
 
   protected get disabled() {
     return this.variant != ReportVariant.Enabled;

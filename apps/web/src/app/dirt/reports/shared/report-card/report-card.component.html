@@ -3,8 +3,8 @@
     class="tw-relative tw-flex tw-h-full tw-flex-col tw-overflow-hidden tw-transition-all hover:tw-scale-105 @5xl:tw-max-w-72"
   >
     <div
-      class="tw-flex tw-h-28 tw-bg-background-alt2 tw-text-center tw-text-primary-300"
-      [ngClass]="{ 'tw-grayscale': disabled }"
+      class="tw-flex tw-h-28 tw-text-center"
+      [ngClass]="disabled ? 'tw-bg-bg-gray-strong' : 'tw-bg-bg-brand-softer'"
     >
       <div class="tw-m-auto tw-size-20 tw-content-center">
         <bit-svg [content]="icon" aria-hidden="true" class="tw-h-full"></bit-svg>

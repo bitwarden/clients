@@ -2,7 +2,8 @@
 // @ts-strict-ignore
 // FIXME(https://bitwarden.atlassian.net/browse/CL-1062): `OnPush` components should not use mutable properties
 /* eslint-disable @bitwarden/components/enforce-readonly-angular-properties */
-import { ChangeDetectionStrategy, Component, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, OnInit, Signal, signal } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -21,12 +22,18 @@ import { ReportEntry, ReportVariant } from "../shared";
 })
 export class ReportsHomeComponent implements OnInit {
   readonly reports = signal<ReportEntry[]>([]);
+  protected readonly featureBasedUpgradePaths: Signal<boolean>;
 
   constructor(
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private accountService: AccountService,
     private configService: ConfigService,
-  ) {}
+  ) {
+    this.featureBasedUpgradePaths = toSignal(
+      configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      { initialValue: false },
+    );
+  }
 
   async ngOnInit(): Promise<void> {
     const account = await firstValueFrom(this.accountService.activeAccount$);

@@ -103,24 +103,25 @@ export const RequiresUpgrade: Story = {
   },
 };
 
-const featureBasedUpgradePaths = moduleMetadata({
-  providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-});
-
 export const EnabledWithUpgradePaths: Story = {
-  decorators: [featureBasedUpgradePaths],
-};
-
-export const RequiresPremiumWithUpgradePaths: Story = {
-  decorators: [featureBasedUpgradePaths],
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
   args: {
-    variant: ReportVariant.RequiresPremium,
+    featureBasedUpgradePaths: true,
   },
 };
 
-export const RequiresUpgradeWithUpgradePaths: Story = {
-  decorators: [featureBasedUpgradePaths],
+export const RequiresPremiumWithUpgradePaths: Story = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
   args: {
-    variant: ReportVariant.RequiresUpgrade,
+    variant: ReportVariant.RequiresPremium,
+    featureBasedUpgradePaths: true,
   },
 };
