@@ -42,6 +42,13 @@ on:
         required: false
         type: string
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: build-cli-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     working-directory: apps/cli
@@ -131,7 +138,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -332,6 +339,9 @@ jobs:
       _NODE_VERSION: ${{ needs.setup.outputs.node_version }}
       _WIN_PKG_FETCH_VERSION: 24.22.3
       _WIN_PKG_VERSION: 3.6
+      # You can copy it from the lockfile-pinned pkg-fetch:
+      # node -p 'require("@yao-pkg/pkg-fetch/lib-es5/expected-shas.json")["node-v24.22.3-win-x64"]'
+      _WIN_PKG_FETCH_SHA256: b9b6a7a03ff0b22c7b1fccec7cb0e83b8fabe84c55b7c3734069f57477e04c43
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,12 +354,10 @@ jobs:
         run: dotnet tool install --global AzureSignTool --version 4.0.1
 
       - name: Setup Windows builder
-        run: |
-          choco install reshack --no-progress
-          choco install nasm --no-progress
+        run: choco install reshack --version 5.2.8 --no-progress
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -360,10 +368,15 @@ jobs:
         run: |
           cd $HOME
           $fetchedUrl = "https://github.com/yao-pkg/pkg-fetch/releases/download/v$env:_WIN_PKG_VERSION/node-v$env:_WIN_PKG_FETCH_VERSION-win-x64"
+          $fetchedPath = ".\.pkg-cache\v$env:_WIN_PKG_VERSION\fetched-v$env:_WIN_PKG_FETCH_VERSION-win-x64"
           New-Item -ItemType directory -Path .\.pkg-cache
           New-Item -ItemType directory -Path .\.pkg-cache\v$env:_WIN_PKG_VERSION
-          Invoke-RestMethod -Uri $fetchedUrl `
-            -OutFile ".\.pkg-cache\v$env:_WIN_PKG_VERSION\fetched-v$env:_WIN_PKG_FETCH_VERSION-win-x64"
+          Invoke-RestMethod -Uri $fetchedUrl -OutFile $fetchedPath
+          $actualHash = (Get-FileHash -Algorithm SHA256 -Path $fetchedPath).Hash
+          if ($actualHash -ne $env:_WIN_PKG_FETCH_SHA256) {
+            Remove-Item $fetchedPath
+            throw "pkg-fetch checksum mismatch. Expected $env:_WIN_PKG_FETCH_SHA256, got $actualHash"
+          }
 
       - name: Setup Version Info
         shell: pwsh
@@ -405,10 +418,11 @@ jobs:
           set PATH=%PATH%;C:\Program Files (x86)\Resource Hacker
           set WIN_PKG=C:\Users\runneradmin\.pkg-cache\v%_WIN_PKG_VERSION%\fetched-v%_WIN_PKG_FETCH_VERSION%-win-x64
           set WIN_PKG_BUILT=C:\Users\runneradmin\.pkg-cache\v%_WIN_PKG_VERSION%\built-v%_WIN_PKG_FETCH_VERSION%-win-x64
-          copy %WIN_PKG% %WIN_PKG_BUILT%
-          ResourceHacker -open %WIN_PKG_BUILT% -save %WIN_PKG_BUILT% -action delete -mask ICONGROUP,1,
-          ResourceHacker -open version-info.rc -save version-info.res -action compile
-          ResourceHacker -open %WIN_PKG_BUILT% -save %WIN_PKG_BUILT% -action addoverwrite -resource version-info.res
+          rem pkg ignores the built-* binary if a fetched-* one exists, so remove the fetched-* one to make it use our resources.
+          move %WIN_PKG% %WIN_PKG_BUILT% || exit /b 1
+          ResourceHacker -open %WIN_PKG_BUILT% -save %WIN_PKG_BUILT% -action delete -mask ICONGROUP,1, || exit /b 1
+          ResourceHacker -open version-info.rc -save version-info.res -action compile || exit /b 1
+          ResourceHacker -open %WIN_PKG_BUILT% -save %WIN_PKG_BUILT% -action addoverwrite -resource version-info.res || exit /b 1
 
       - name: Install
         run: npm ci

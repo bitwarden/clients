@@ -5,7 +5,14 @@ import {
   CollectionWithIdExport,
   FolderWithIdExport,
 } from "@bitwarden/common/models/export";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { CipherType } from "@bitwarden/common/vault/enums";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import {
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
 import {
   BitwardenJsonExport,
   BitwardenUnEncryptedIndividualJsonExport,
@@ -15,13 +22,17 @@ import {
   isUnencrypted,
 } from "@bitwarden/vault-export-core";
 
+import { ImportRecordError } from "../../models/import-record-error";
 import { ImportResult } from "../../models/import-result";
 import { BaseImporter } from "../base-importer";
 import { Importer } from "../importer";
 
 export class BitwardenJsonImporter extends BaseImporter implements Importer {
-  protected constructor(logService: LogService) {
+  private readonly sshKeyImporter: SshKeyImporter;
+
+  protected constructor(configService: ConfigService, logService: LogService) {
     super(logService);
+    this.sshKeyImporter = new SshKeyImporter(configService);
   }
 
   async parse(data: string): Promise<ImportResult> {
@@ -45,7 +56,7 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
       ? await this.parseCollections(results, importResult)
       : await this.parseFolders(results, importResult);
 
-    results.items.forEach((c) => {
+    for (const c of results.items) {
       const cipher = CipherWithIdExport.toView(c);
       // reset ids in case they were set for some reason
       cipher.id = null;
@@ -56,6 +67,13 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
       // make sure password history is limited
       if (cipher.passwordHistory != null && cipher.passwordHistory.length > 5) {
         cipher.passwordHistory = cipher.passwordHistory.slice(0, 5);
+      }
+
+      if (
+        cipher.type === CipherType.SshKey &&
+        !(await this.reencodeSshKey(cipher, c.id, importResult))
+      ) {
+        continue;
       }
 
       if (!this.organization && c.folderId != null && groupingsMap.has(c.folderId)) {
@@ -76,10 +94,32 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
 
       this.cleanupCipher(cipher);
       importResult.ciphers.push(cipher);
-    });
+    }
 
     importResult.success = true;
     return importResult;
+  }
+
+  /**
+   * Replaces the SSH key of `cipher` with the SDK's re-encoding of it. Returns false, and reports
+   * `id` in `importResult`, for a key the SDK cannot import.
+   */
+  protected async reencodeSshKey(
+    cipher: CipherView,
+    id: string,
+    importResult: ImportResult,
+  ): Promise<boolean> {
+    await this.sshKeyImporter.loadFeatureFlags();
+    try {
+      cipher.sshKey = this.sshKeyImporter.import(cipher.sshKey?.privateKey);
+      return true;
+    } catch (e) {
+      if (!(e instanceof SshKeyImportError)) {
+        throw e;
+      }
+      importResult.errors.push(new ImportRecordError(id, this.sshKeyErrorReason(e.failure)));
+      return false;
+    }
   }
 
   private async parseFolders(
