@@ -7350,8 +7350,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Removed organization $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Unlinked organization $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7359,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Removed $ORGNAME$ vault $ID$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Unlinked $ORGNAME$ vault $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",

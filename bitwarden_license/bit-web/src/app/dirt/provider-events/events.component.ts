@@ -16,7 +16,11 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ProviderApiServiceAbstraction, ProviderService } from "@bitwarden/common/provider";
 import { ToastService } from "@bitwarden/components";
-import { EventService, BaseEventsComponent } from "@bitwarden/web-vault/app/dirt/event-logs";
+import {
+  EventService,
+  BaseEventsComponent,
+  getSystemUserName,
+} from "@bitwarden/web-vault/app/dirt/event-logs";
 import { EventExportService } from "@bitwarden/web-vault/app/tools/event-export";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -119,11 +123,15 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
 
   protected getUserName(r: EventResponse, userId: string) {
     if (r.installationId != null) {
-      return `Installation: ${r.installationId}`;
+      return { name: `Installation: ${r.installationId}` };
     }
 
     if (userId != null && this.providerUsersUserIdMap.has(userId)) {
       return this.providerUsersUserIdMap.get(userId);
+    }
+
+    if (r.systemUser != null) {
+      return getSystemUserName(r.systemUser, this.i18nService);
     }
 
     return null;

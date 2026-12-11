@@ -927,19 +927,19 @@ export class EventService {
         const orgName = this.resolveOrgName(ev, options);
         if (orgName != null) {
           msg = this.i18nService.t(
-            "removedOrganizationIdWithName",
+            "unlinkedOrganizationIdWithName",
             this.formatProviderOrganizationId(ev),
             this.escapeHtml(orgName),
           );
           humanReadableMsg = this.i18nService.t(
-            "removedOrganizationIdWithName",
+            "unlinkedOrganizationIdWithName",
             this.getShortId(ev.providerOrganizationId),
             orgName,
           );
         } else {
-          msg = this.i18nService.t("removedOrganizationId", this.formatProviderOrganizationId(ev));
+          msg = this.i18nService.t("unlinkedOrganizationId", this.formatProviderOrganizationId(ev));
           humanReadableMsg = this.i18nService.t(
-            "removedOrganizationId",
+            "unlinkedOrganizationId",
             this.getShortId(ev.providerOrganizationId),
           );
         }
@@ -1556,7 +1556,7 @@ export class EventService {
       "href",
       "#/providers/" +
         ev.providerId +
-        "/manage/people?search=" +
+        "/manage/members?search=" +
         shortId +
         "&viewEvents=" +
         ev.providerUserId,

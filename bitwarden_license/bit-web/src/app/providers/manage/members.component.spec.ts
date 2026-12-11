@@ -9,7 +9,7 @@ import {
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Params } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { firstValueFrom, Observable, of } from "rxjs";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -22,6 +22,8 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
+  Provider,
+  ProviderData,
   ProviderService,
   ProviderUserBulkResponse,
   ProviderUserStatusType,
@@ -94,6 +96,16 @@ const membersResponse = (members: MemberFixture[]) =>
 
 const closedWith = (result?: unknown) => ({ closed: of(result) }) as unknown as DialogRef;
 
+// Only the fields the component reads; the rest stay undefined.
+const providerFixture = (overrides: Partial<ProviderData> = {}) =>
+  new Provider({
+    id: "provider-id",
+    type: ProviderUserType.ProviderAdmin,
+    enabled: true,
+    useEvents: true,
+    ...overrides,
+  } as ProviderData);
+
 describe("MembersComponent (providers)", () => {
   const providerId = "provider-id" as ProviderId;
   const userId = "user-id" as UserId;
@@ -107,6 +119,7 @@ describe("MembersComponent (providers)", () => {
   let logService: MockProxy<LogService>;
   let memberActionsService: MockProxy<MemberActionsService>;
   let providerActionsService: MockProxy<ProviderActionsService>;
+  let providerService: MockProxy<ProviderService>;
   let isProcessing: WritableSignal<boolean>;
   let route: MockProxy<ActivatedRoute>;
 
@@ -120,6 +133,8 @@ describe("MembersComponent (providers)", () => {
     memberActionsService = mock();
     isProcessing = signal(false);
     providerActionsService = Object.assign(mock<ProviderActionsService>(), { isProcessing });
+    providerService = mock();
+    providerService.get$.mockReturnValue(of(providerFixture()));
     route = mock<ActivatedRoute>();
     route.params = of({ providerId });
 
@@ -167,7 +182,7 @@ describe("MembersComponent (providers)", () => {
         { provide: LogService, useValue: logService },
         { provide: MemberActionsService, useValue: memberActionsService },
         { provide: ProviderActionsService, useValue: providerActionsService },
-        { provide: ProviderService, useValue: mock<ProviderService>() },
+        { provide: ProviderService, useValue: providerService },
         { provide: AccountService, useValue: mockAccountServiceWith(userId) },
         {
           provide: EnvironmentService,
@@ -437,6 +452,34 @@ describe("MembersComponent (providers)", () => {
 
       expect(logService.warning).toHaveBeenCalledWith("Public key not found");
       expect(providerActionsService.confirmProvider).not.toHaveBeenCalled();
+    });
+  });
+
+  // jsdom renders no table rows, so the gate is asserted on the observable the row menu reads.
+  describe("the event logs menu item", () => {
+    const accessEvents = () =>
+      firstValueFrom(fixture.componentInstance["accessEvents$"] as Observable<boolean>);
+
+    it("is offered to a provider admin whose provider has events", async () => {
+      await render({ members: [ada] });
+
+      expect(await accessEvents()).toBe(true);
+    });
+
+    it("is hidden when the provider has events turned off", async () => {
+      providerService.get$.mockReturnValue(of(providerFixture({ useEvents: false })));
+      await render({ members: [ada] });
+
+      expect(await accessEvents()).toBe(false);
+    });
+
+    it("is hidden from a service user", async () => {
+      providerService.get$.mockReturnValue(
+        of(providerFixture({ type: ProviderUserType.ServiceUser })),
+      );
+      await render({ members: [ada] });
+
+      expect(await accessEvents()).toBe(false);
     });
   });
 

@@ -59,6 +59,14 @@ import {
 import { NoClientsComponent } from "./no-clients.component";
 import { ReplacePipe } from "./replace.pipe";
 
+function clientFilter(searchText: string | undefined) {
+  const normalizedText = searchText?.toLowerCase();
+  return (client: ProviderOrganizationOrganizationDetailsResponse) =>
+    !normalizedText ||
+    client.organizationName.toLowerCase().includes(normalizedText) ||
+    client.id.toLowerCase().includes(normalizedText);
+}
+
 @Component({
   templateUrl: "manage-clients.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +131,7 @@ export class ManageClientsComponent implements OnInit {
       .pipe(first(), takeUntilDestroyed(this.destroyRef))
       .subscribe((queryParams) => {
         this.searchControl.setValue(queryParams.search);
+        this.dataSource.filter = clientFilter(queryParams.search);
       });
 
     await this.load();
@@ -130,8 +139,7 @@ export class ManageClientsComponent implements OnInit {
     this.searchControl.valueChanges
       .pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef))
       .subscribe((searchText) => {
-        this.dataSource.filter = (data) =>
-          data.organizationName.toLowerCase().indexOf(searchText.toLowerCase()) > -1;
+        this.dataSource.filter = clientFilter(searchText);
       });
   }
 
