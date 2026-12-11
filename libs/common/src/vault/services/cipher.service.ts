@@ -54,6 +54,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { PasswordHistoryView } from "../models/view/password-history.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
+import { sameEditRequest } from "../utils/comparable-edit-request";
 import { hydrateCiphersWithLocalData } from "../utils/hydrate-ciphers-with-local-data";
 
 import {
@@ -65,9 +66,6 @@ import {
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Vault Items";
-
-/** A `JSON.stringify` replacer that drops `null` values, so they serialize like `undefined`. */
-const omitNull = (_key: string, value: unknown) => (value === null ? undefined : value);
 
 // New cipher operations must go through the SDK (CipherSdkService/CipherEncryptionService), not ApiService/EncryptService.
 // See libs/common/src/vault/CONTRIBUTING.md.
@@ -902,9 +900,8 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   /**
-   * True when the request differs from the stored cipher in user fields only. Compares the SDK
-   * edit requests, so every field the SDK would send is covered, new item types included. `null`
-   * and `undefined` compare equal, since both mean an absent value.
+   * True when the request differs from the stored cipher in user fields only, compared with
+   * {@link sameEditRequest}.
    */
   private async onlyUserFieldsChanged(
     cipherView: CipherView,
@@ -914,9 +911,7 @@ export class CipherService implements CipherServiceAbstraction {
     const storedView = await this.decrypt(stored, userId);
     storedView.folderId = cipherView.folderId;
     storedView.favorite = cipherView.favorite;
-    const comparable = (view: CipherView) =>
-      JSON.stringify({ ...view.toSdkUpdateCipherRequest(), revisionDate: undefined }, omitNull);
-    return comparable(storedView) === comparable(cipherView);
+    return sameEditRequest(storedView, cipherView);
   }
 
   private async updateUserFieldsWithServer(
