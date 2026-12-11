@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Add shared folder"
   },
-  "searchSharedFolder": {
-    "message": "Search shared folder"
-  },
-  "searchMyFolder": {
-    "message": "Search My folders"
-  },
-  "viewSharedFolderWithName": {
-    "message": "View shared folder - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Delete shared folder"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Share"
   },
-  "moveToOrganization": {
-    "message": "Move to organization"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ moved to $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Attachments"
   },
-  "attachmentsNeedFix": {
-    "message": "This item has old file attachments that need to be fixed."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "View item"
-  },
-  "viewCollectionWithName": {
-    "message": "View collection - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "View Login",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collection $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "My folder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Owner $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Delete selection"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
   },
   "deleteFolder": {
     "message": "Delete folder"
@@ -1451,18 +1391,8 @@
     "message": "Enterprise policy requirements have been applied to your generator options.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Search collection"
-  },
   "searchFolder": {
     "message": "Search folder"
-  },
-  "searchFavorites": {
-    "message": "Search favorites"
-  },
-  "searchType": {
-    "message": "Search type",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Add new attachment"
@@ -3004,27 +2934,6 @@
     "message": "Trash",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Search trash"
-  },
-  "searchArchive": {
-    "message": "Search archive"
-  },
-  "searchLogin": {
-    "message": "Search login"
-  },
-  "searchCard": {
-    "message": "Search card"
-  },
-  "searchIdentity": {
-    "message": "Search identity"
-  },
-  "searchSecureNote": {
-    "message": "Search secure note"
-  },
-  "searchSshKey": {
-    "message": "Search SSH key"
-  },
   "permanentlyDeleteItem": {
     "message": "Permanently delete item"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Deleted collections"
-  },
-  "collectionDeleted": {
-    "message": "Collection deleted"
-  },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Options"
   },
-  "moreOptions": {
-    "message": "More options"
-  },
   "optionsForItem": {
     "message": "Options for $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "All vaults"
-  },
-  "searchOrganization": {
-    "message": "Search organization"
-  },
-  "searchMyVault": {
-    "message": "Search my vault"
   },
   "forwardedEmail": {
     "message": "Forwarded email alias"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Choose File"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Choose file"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Folder Name"
   },
-  "folderHintText": {
-    "message": "Nest a folder by adding the parent folder's name followed by a “/”. Example: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Assign to these collections"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Only organization members with access to these collections will be able to see the item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Only vault members with access to these shared folders will be able to see the item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Only organization members with access to these collections will be able to see the items."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Only vault members with access to these shared folders will be able to see the items."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Select collections to assign"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ will be permanently transferred to the selected organization. You will no longer own these items.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item will be permanently transferred to the selected organization. You will no longer own this item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item will be permanently transferred to the selected vault. You will no longer own this item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected organization. You will no longer own these items.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected vault. You will no longer own these items.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Successfully added shared folders"
   },
-  "itemMovedToCollection": {
-    "message": "Item moved to collection"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item added to shared folder"
-  },
-  "itemMovedToCollections": {
-    "message": "Item moved to collections"
   },
   "itemAddedToSharedFolders": {
     "message": "Item added to shared folders"
   },
-  "itemsMovedToCollection": {
-    "message": "Items moved to collection"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Items added to shared folder"
-  },
-  "itemsMovedToCollections": {
-    "message": "Items moved to collections"
   },
   "itemsAddedToSharedFolders": {
     "message": "Items added to shared folders"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organization is suspended"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Items in suspended organizations cannot be accessed. Contact your organization owner for assistance."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% complete",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "No items in trash"
   },
-  "noItemsInTrashDesc": {
-    "message": "Items you delete will appear here and be permanently deleted after 30 days"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "No items in the vault"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "The vault protects more than just your passwords. Store secure logins, IDs, cards and notes securely here."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "You haven't favorited any items"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Add frequently used items to favorites for quick access."
   },
   "noSearchResults": {
     "message": "No search results returned"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Bank contact phone"
-  },
-  "searchBankAccount": {
-    "message": "Search bank account"
-  },
-  "searchPassport": {
-    "message": "Search passports"
   },
   "copyAccountNumber": {
     "message": "Copy account number"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "duplicateAttachmentNameError": {
     "message": "Items cannot have multiple attachments with the same file name"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

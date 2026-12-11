@@ -116,8 +116,8 @@ export class VaultBatchBarService<C extends CipherViewLike> {
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
   private readonly accountService = inject(AccountService);
-  // Legacy vault only — VFO1 hosts drive scope through setConfig() and provide neither.
-  // TODO: remove with the VFO1Foundation flag, along with every `?.` fallback they force.
+  // Only hosts that don't drive scope through setConfig() provide these.
+  // TODO: remove once every host calls setConfig(), along with every `?.` fallback they force.
   private readonly routedVaultFilterBridgeService = inject(RoutedVaultFilterBridgeService, {
     optional: true,
   });
@@ -176,8 +176,9 @@ export class VaultBatchBarService<C extends CipherViewLike> {
    * The Angular CDK selection model, and the default selection source. A host whose list has its own
    * selection state should call {@link registerSelection} instead, so the two can't disagree.
    *
-   * TODO: remove with the VFO1Foundation flag, along with {@link selectionChanged} and
-   * {@link defaultSelection} — VFO1 hosts all register their own source.
+   * TODO: remove once every host registers its own source (the web org vault's item list and
+   * desktop's vault list still use this one), along with {@link selectionChanged} and
+   * {@link defaultSelection}.
    */
   readonly selection = new SelectionModel<VaultItem<C>>(true, [], true, compareVaultItems);
 
@@ -197,7 +198,7 @@ export class VaultBatchBarService<C extends CipherViewLike> {
    * The active selection source; `undefined` means {@link defaultSelection}. Holding the source
    * rather than a copy is the point — the bar can't report a selection the host's UI doesn't show.
    *
-   * TODO: once VFO1 ships, every host registers a source — drop the `undefined` case and make this
+   * TODO: once every host registers a source, drop the `undefined` case and make this
    * required, which collapses {@link selected} and {@link clearSelection} to single expressions.
    */
   private readonly source = signal<VaultSelectionSource<C> | undefined>(undefined);

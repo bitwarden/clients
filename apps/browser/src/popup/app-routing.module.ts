@@ -116,7 +116,6 @@ import {
   canAccessAtRiskPasswords,
   hasAtRiskPasswords,
 } from "../vault/popup/guards/at-risk-passwords.guard";
-import { clearVaultStateGuard } from "../vault/popup/guards/clear-vault-state.guard";
 import { IntroCarouselGuard } from "../vault/popup/guards/intro-carousel.guard";
 import { restoreVaultScopeGuard } from "../vault/popup/guards/restore-vault-scope.guard";
 import { restrictedCipherGuard } from "../vault/popup/guards/restricted-cipher.guard";
@@ -844,7 +843,6 @@ const routes: Routes = [
         path: "vault",
         component: VaultComponent,
         canActivate: [authGuard, restoreVaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { elevation: 0 } satisfies RouteDataProperties,
       },
       {
@@ -855,7 +853,6 @@ const routes: Routes = [
         path: "vault/:vaultId",
         component: VaultComponent,
         canActivate: [authGuard, vaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { elevation: 0 } satisfies RouteDataProperties,
       },
       {
@@ -863,7 +860,6 @@ const routes: Routes = [
         path: `vault/:vaultId/${MY_ITEMS_ROUTE}`,
         component: VaultComponent,
         canActivate: [authGuard, vaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { ...MY_ITEMS_ROUTE_DATA, elevation: 0 } satisfies RouteDataProperties,
       },
       {

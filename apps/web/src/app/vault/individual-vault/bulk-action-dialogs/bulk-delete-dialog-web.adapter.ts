@@ -9,7 +9,6 @@ import {
   BulkDeleteDialogResult,
   BulkDeleteService,
   openDeleteSharedFolderDialog,
-  Vfo1TerminologyService,
 } from "@bitwarden/vault";
 
 @Injectable()
@@ -18,7 +17,6 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly bulkDelete = inject(BulkDeleteService);
-  private readonly vfo1Terminology = inject(Vfo1TerminologyService);
 
   async open(params: BulkDeleteDialogParams): Promise<BulkDeleteDialogResult> {
     if (this.hasItems(params) && this.hasCollections(params)) {
@@ -97,32 +95,17 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
   ): Promise<BulkDeleteDialogResult> {
     const collections = params.collections ?? [];
     const count = collections.length;
-    const sharedFolderTerminology = this.vfo1Terminology.enabled();
 
     // A single shared folder uses a dedicated dialog so its name can be shown, italicized, in the body.
     const confirmed =
-      sharedFolderTerminology && count === 1
+      count === 1
         ? ((await lastValueFrom(
             openDeleteSharedFolderDialog(this.dialogService, collections[0].name).closed,
           )) ?? false)
         : await this.dialogService.openSimpleDialog({
             type: "danger",
-            title:
-              count === 1
-                ? { key: "deleteCollection" }
-                : {
-                    key: sharedFolderTerminology
-                      ? "deleteSharedFoldersCount"
-                      : "deleteCollectionsCount",
-                    placeholders: [count],
-                  },
-            content: {
-              key: sharedFolderTerminology
-                ? "deleteSharedFoldersKeepItemsDesc"
-                : count === 1
-                  ? "deleteCollectionDesc"
-                  : "deleteCollectionsDesc",
-            },
+            title: { key: "deleteSharedFoldersCount", placeholders: [count] },
+            content: { key: "deleteSharedFoldersKeepItemsDesc" },
             acceptButtonText: { key: "delete" },
             cancelButtonText: { key: "cancel" },
           });
@@ -135,15 +118,7 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(
-        sharedFolderTerminology
-          ? count === 1
-            ? "sharedFolderDeleted"
-            : "sharedFoldersDeleted"
-          : count === 1
-            ? "collectionDeleted"
-            : "collectionsDeleted",
-      ),
+      message: this.i18nService.t(count === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted"),
     });
 
     return BulkDeleteDialogResult.Deleted;
@@ -161,16 +136,10 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
     const unassignedCiphers = params.unassignedCiphers ?? [];
     const collections = params.collections ?? [];
 
-    const sharedFolderTerminology = this.vfo1Terminology.enabled();
-
     const confirmed = await this.dialogService.openSimpleDialog({
       type: "danger",
       title: { key: "deleteSelection" },
-      content: {
-        key: sharedFolderTerminology
-          ? "deleteItemsAndSharedFoldersDesc"
-          : "deleteItemsAndCollectionsDesc",
-      },
+      content: { key: "deleteItemsAndSharedFoldersDesc" },
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
     });
@@ -198,13 +167,7 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t(
-        sharedFolderTerminology
-          ? collections.length === 1
-            ? "sharedFolderDeleted"
-            : "sharedFoldersDeleted"
-          : collections.length === 1
-            ? "collectionDeleted"
-            : "collectionsDeleted",
+        collections.length === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted",
       ),
     });
 
