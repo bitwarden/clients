@@ -27,6 +27,7 @@ import {
   isPersonalOnly,
   MY_ITEMS_ROUTE,
   MY_VAULT_ROUTE,
+  NAMED_VAULT_ROUTES,
   offersVaultChoice,
   organizationInScope,
   organizationNameForScope,
@@ -120,6 +121,15 @@ describe("parseVaultScope", () => {
 
   it("reads the my-vault segment as the personal vault", () => {
     expect(parseVaultScope(MY_VAULT_ROUTE)).toEqual(myVaultScope);
+  });
+
+  it("reads every named vault segment as a vault rather than an organization", () => {
+    expect(NAMED_VAULT_ROUTES).toEqual([MY_VAULT_ROUTE, TRASH_ROUTE, ARCHIVE_ROUTE]);
+    for (const segment of NAMED_VAULT_ROUTES) {
+      const scope = parseVaultScope(segment);
+      expect(scope).not.toBeNull();
+      expect(scope?.type).not.toBe(VaultScopeType.Organization);
+    }
   });
 
   it("reads the trash and archive segments as their own scopes", () => {

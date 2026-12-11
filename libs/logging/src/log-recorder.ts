@@ -20,4 +20,12 @@ export interface LogRecorder {
    * queued until then, so a recorder that is never enabled records nothing.
    */
   setEnabled(enabled: boolean): void;
+
+  /**
+   * Resolves once it is known whether this recorder records: with the value of the
+   * first {@link setEnabled} call, or `false` if the recorder fails before that call (for
+   * example when the SDK can't load). Stays pending until then. A failure after the first
+   * call doesn't change the result.
+   */
+  whenDecided(): Promise<boolean>;
 }

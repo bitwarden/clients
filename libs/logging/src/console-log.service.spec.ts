@@ -94,6 +94,20 @@ describe("ConsoleLogService", () => {
     expect(consoleLog).toHaveBeenCalledWith("no recorder");
   });
 
+  it("reports the recorder's decision from recorderEnabled", async () => {
+    const decidingRecorder = mock<LogRecorder>();
+    decidingRecorder.whenDecided.mockResolvedValue(true);
+    const service = new ConsoleLogService(true, null, decidingRecorder);
+
+    await expect(service.recorderEnabled()).resolves.toBe(true);
+  });
+
+  it("reports the recorder as disabled when no recorder is provided", async () => {
+    const service = new ConsoleLogService(true);
+
+    await expect(service.recorderEnabled()).resolves.toBe(false);
+  });
+
   it("keeps logging to the console when the recorder throws", () => {
     recorder.record = jest.fn(() => {
       throw new Error("recorder is broken");
