@@ -79,6 +79,8 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
+import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page.component";
@@ -246,6 +248,7 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly vaultNavService = inject(VaultNavService);
   private readonly newExperienceDialogService = inject(NewExperienceDialogService);
+  private readonly premiumTrialWelcomeService = inject(PremiumTrialWelcomeService);
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */
@@ -430,8 +433,34 @@ export class VaultComponent implements OnInit, OnDestroy {
       this.activeUserId,
     );
     if (!showedImportResult) {
-      await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
+      // One prompt for each open of the popup: the trial welcome is not followed by another.
+      const showedTrialWelcome = await this.openPremiumTrialWelcome(this.activeUserId);
+      if (!showedTrialWelcome) {
+        await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
+      }
     }
+  }
+
+  /**
+   * Welcomes a new user who was given a reverse Premium trial, once, and takes them to the way of
+   * adding items they chose.
+   *
+   * @returns whether the welcome was shown.
+   */
+  private async openPremiumTrialWelcome(userId: UserId): Promise<boolean> {
+    const result = await this.premiumTrialWelcomeService.conditionallyOpen(userId);
+    if (result === undefined) {
+      return false;
+    }
+
+    if (result === PremiumTrialWelcomeResult.ImportItems) {
+      await this.navigateToImport();
+    } else if (result === PremiumTrialWelcomeResult.AddItem) {
+      await this.router.navigate(["/add-cipher"], {
+        queryParams: { type: CipherType.Login.toString() },
+      });
+    }
+    return true;
   }
 
   /**
