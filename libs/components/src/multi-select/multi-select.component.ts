@@ -11,9 +11,17 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
-import { ControlValueAccessor, NgControl, ReactiveFormsModule, FormsModule } from "@angular/forms";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import {
+  ControlValueAccessor,
+  FormControl,
+  NgControl,
+  ReactiveFormsModule,
+  FormsModule,
+} from "@angular/forms";
 import { NgSelectComponent, NgSelectModule } from "@ng-select/ng-select";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -70,6 +78,11 @@ export class MultiSelectComponent implements AfterViewInit, OnInit, ControlValue
 
   // Internal tracking of selected items
   protected readonly selectedItems = signal<SelectItemView[] | null>(null);
+  /**
+   * Written through on every change to {@link selectedItems}. An `[ngModel]` binding would skip a
+   * value reverted before the next render, because it matches what the binding last rendered.
+   */
+  protected readonly itemsControl = new FormControl<SelectItemView[] | null>(null);
 
   // Default values for our implementation
   protected readonly loadingText = signal<string | undefined>(undefined);
@@ -91,6 +104,17 @@ export class MultiSelectComponent implements AfterViewInit, OnInit, ControlValue
     if (this.ngControl != null) {
       this.ngControl.valueAccessor = this;
     }
+    this.itemsControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((items) => this.onChange(items ?? []));
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() =>
+        disabled
+          ? this.itemsControl.disable({ emitEvent: false })
+          : this.itemsControl.enable({ emitEvent: false }),
+      );
+    });
     effect(() => this.formFieldControl.labelForId.set(this.searchInputId()));
     effect(() => {
       this.select()
@@ -123,7 +147,7 @@ export class MultiSelectComponent implements AfterViewInit, OnInit, ControlValue
     }
 
     if (select.isOpen() && event.key === "Escape" && !hasModifierKey(event)) {
-      this.selectedItems.set([]);
+      this.setSelectedItems([]);
       select.close();
       event.stopPropagation();
       return false;
@@ -161,14 +185,14 @@ export class MultiSelectComponent implements AfterViewInit, OnInit, ControlValue
       });
 
       // Reset Lists
-      this.selectedItems.set(null);
+      this.setSelectedItems(null);
       this.baseItems.set(updatedBaseItems);
     }
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */
   writeValue(obj: SelectItemView[]): void {
-    this.selectedItems.set(obj);
+    this.setSelectedItems(obj);
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */
@@ -190,6 +214,11 @@ export class MultiSelectComponent implements AfterViewInit, OnInit, ControlValue
   protected onChange(items: SelectItemView[]) {
     this.selectedItems.set(items);
     this.notifyOnChange()?.(items);
+  }
+
+  private setSelectedItems(items: SelectItemView[] | null) {
+    this.selectedItems.set(items);
+    this.itemsControl.setValue(items, { emitEvent: false });
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */

@@ -2,14 +2,18 @@ import { hasModifierKey } from "@angular/cdk/keycodes";
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   input,
   model,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
+  FormControl,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
   FormsModule,
@@ -66,6 +70,11 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
 
   protected readonly id = `search-id-${nextId++}`;
   protected readonly searchText = signal<string | undefined>(undefined);
+  /**
+   * Written through on every external change. An `[ngModel]` binding would skip a value reverted
+   * before the next render, because it matches what the binding last rendered.
+   */
+  protected readonly inputControl = new FormControl("", { nonNullable: true });
 
   /** The current search term, for hosts (e.g. `bit-table-v2`) that read it without owning the form control. */
   readonly value = this.searchText.asReadonly();
@@ -95,6 +104,19 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
         el?.select();
       },
     });
+
+    this.inputControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((searchText) => this.onChange(searchText));
+
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() =>
+        disabled
+          ? this.inputControl.disable({ emitEvent: false })
+          : this.inputControl.enable({ emitEvent: false }),
+      );
+    });
   }
 
   getFocusTarget() {
@@ -121,6 +143,7 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   // Handle the reset button click
   clearSearch() {
     this.searchText.set("");
+    this.inputControl.setValue("", { emitEvent: false });
     this.notifyOnChange()?.("");
     // Return focus to the search input since the reset button is about to be removed from the DOM
     this.input()?.nativeElement.focus();
@@ -140,6 +163,7 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
 
   writeValue(searchText: string): void {
     this.searchText.set(searchText);
+    this.inputControl.setValue(searchText ?? "", { emitEvent: false });
   }
 
   setDisabledState(isDisabled: boolean) {
