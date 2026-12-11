@@ -20,6 +20,7 @@ const ALLOWED_BG_COMMANDS = new Set<string>([
   "checkInlineMenuButtonFocused",
   "fillAutofillInlineMenuCipher",
   "fillGeneratedPassword",
+  "inlineMenuListReady",
   "redirectAutofillInlineMenuFocusOut",
   "refreshGeneratedPassword",
   "refreshOverlayCiphers",
@@ -40,6 +41,7 @@ export class AutofillInlineMenuContainer {
   private inlineMenuPageIframe!: HTMLIFrameElement;
   private token: string;
   private isInitialized: boolean = false;
+  private isListReady: boolean = false;
   private readonly extensionOrigin: string;
   private readonly iframeStyles: Partial<CSSStyleDeclaration> = {
     all: "initial",
@@ -233,6 +235,11 @@ export class AutofillInlineMenuContainer {
     }
 
     if (this.isMessageFromParentWindow(event)) {
+      if (message.command === "focusAutofillInlineMenuList" && this.isListReady) {
+        // The parent just focused this frame. Chrome 158+ blocks the sandboxed list from taking
+        // focus on its own (focus-without-user-activation), so pass focus down to it first.
+        this.inlineMenuPageIframe?.focus();
+      }
       // messages from parent window are trusted and forwarded to iframe
       this.postMessageToInlineMenuPage(message);
       return;
@@ -241,6 +248,11 @@ export class AutofillInlineMenuContainer {
     // messages from iframe to background require object identity verification with a contentWindow check and token auth
     if (this.isMessageFromInlineMenuPageIframe(event)) {
       if (this.isValidSessionToken(message)) {
+        if (message.command === "inlineMenuListReady") {
+          // Relayed to the content script through the background, never via the parent window:
+          // the page shares that window and would get a reference to this frame.
+          this.isListReady = true;
+        }
         this.postMessageToBackground(message);
       }
       return;

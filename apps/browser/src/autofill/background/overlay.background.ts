@@ -267,6 +267,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     fillGeneratedPassword: ({ port }) => this.fillGeneratedPassword(port),
     refreshOverlayCiphers: () => this.updateOverlayCiphers(false),
     showAllInlineMenuItems: ({ port }) => this.showAllItemsInInlineMenu(port),
+    inlineMenuListReady: () =>
+      this.postMessageToPort(this.inlineMenuListPort, { command: "inlineMenuListReady" }),
   };
 
   constructor(
