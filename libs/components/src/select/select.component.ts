@@ -111,6 +111,7 @@ export class SelectComponent<T> implements ControlValueAccessor {
     this.findSelectedOption(this.items(), this.selectedValue()),
   );
   protected readonly searchInputId = computed(() => `${this.formFieldControl.id()}-search`);
+  protected readonly valueId = computed(() => `${this.formFieldControl.id()}-value`);
 
   /**Implemented as part of NG_VALUE_ACCESSOR */
   private readonly notifyOnChange = signal<((value?: T | null) => void) | undefined>(undefined);
@@ -122,13 +123,16 @@ export class SelectComponent<T> implements ControlValueAccessor {
       this.ngControl.valueAccessor = this;
     }
     effect(() => this.formFieldControl.labelForId.set(this.searchInputId()));
+    // ng-select doesn't tie the selected value to its input, so describe the input with it.
+    // Not via [inputAttrs]: ng-select only applies those at init.
     effect(() => {
+      const ids = [
+        this.selectedOption() != null ? this.valueId() : undefined,
+        this.formFieldControl.ariaDescribedBy(),
+      ];
       this.select()
         ?.searchInput()
-        .nativeElement.setAttribute(
-          "aria-describedby",
-          this.formFieldControl.ariaDescribedBy() ?? "",
-        );
+        .nativeElement.setAttribute("aria-describedby", ids.filter(Boolean).join(" "));
     });
     afterRenderEffect({
       read: () => {

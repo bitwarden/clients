@@ -12,7 +12,6 @@
   appendTo="body"
   outsideClickEvent="mousedown"
   [keyDownFn]="onKeyDown"
-  [attr.aria-label]="selectedOption()?.label ?? placeholder()"
 >
   <ng-template ng-label-tmp let-item="item">
     <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0" [title]="item.label">
@@ -20,7 +19,9 @@
         [ngTemplateOutlet]="leadingVisual"
         [ngTemplateOutletContext]="{ item: item }"
       ></ng-container>
-      <span class="tw-truncate" data-testid="bit-select-value">{{ item.label }}</span>
+      <span class="tw-truncate" data-testid="bit-select-value" [id]="valueId()">{{
+        item.label
+      }}</span>
     </div>
   </ng-template>
   <ng-template ng-option-tmp let-item="item">
