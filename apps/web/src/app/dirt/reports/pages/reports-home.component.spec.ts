@@ -20,6 +20,7 @@ import { ReportsHomeComponent } from "./reports-home.component";
 describe("ReportsHomeComponent", () => {
   let fixture: ComponentFixture<ReportsHomeComponent>;
   let flag$: BehaviorSubject<boolean>;
+  let premium$: BehaviorSubject<boolean>;
 
   const buttonLabels = () =>
     [...fixture.nativeElement.querySelectorAll("app-report-card a")]
@@ -34,13 +35,16 @@ describe("ReportsHomeComponent", () => {
 
   beforeEach(async () => {
     flag$ = new BehaviorSubject(false);
+    premium$ = new BehaviorSubject(false);
     const configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockImplementation((key: FeatureFlag) =>
       key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
     );
-    configService.getFeatureFlag.mockResolvedValue(false);
+    configService.getFeatureFlag.mockImplementation(async (key: FeatureFlag) =>
+      key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$.value : false,
+    );
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
-    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(premium$);
     const labels: Record<string, string> = {
       upgradeNow: "Upgrade now",
       reportsRunReport: "Run report",
@@ -86,5 +90,34 @@ describe("ReportsHomeComponent", () => {
       "Upgrade now",
       "Run report",
     ]);
+  });
+
+  it("switches every card to Run report when the user upgrades on the page with the flag on", async () => {
+    flag$.next(true);
+    await render();
+
+    premium$.next(true);
+    await render();
+
+    expect(buttonLabels()).toEqual([
+      "Run report",
+      "Run report",
+      "Run report",
+      "Run report",
+      "Run report",
+      "Run report",
+    ]);
+  });
+
+  it("keeps the cards it first rendered when the user upgrades on the page with the flag off", async () => {
+    await render();
+    const lockedCards = () => fixture.nativeElement.querySelectorAll(".tw-grayscale").length;
+    const before = lockedCards();
+
+    premium$.next(true);
+    await render();
+
+    expect(before).toBeGreaterThan(0);
+    expect(lockedCards()).toBe(before);
   });
 });
