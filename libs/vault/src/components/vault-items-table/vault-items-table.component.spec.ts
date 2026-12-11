@@ -1678,7 +1678,7 @@ describe("VaultItemsTableComponent", () => {
       ]);
     });
 
-    it("labels a nested shared folder chip by its own name, without its parent path", () => {
+    it("labels a shared folder chip by its full path when its parent is missing", () => {
       fixture.componentRef.setInput("collections", [
         { id: "col-3", name: "Engineering/Backend" } as CollectionView,
       ]);
@@ -1687,7 +1687,9 @@ describe("VaultItemsTableComponent", () => {
         collectionIds: ["col-3"] as never,
       });
 
-      expect(chipsFor(cipher).sharedFolders.map((chip) => chip.label)).toEqual(["Backend"]);
+      expect(chipsFor(cipher).sharedFolders.map((chip) => chip.label)).toEqual([
+        "Engineering/Backend",
+      ]);
     });
 
     it("resolves the folder as a single-entry chip list", () => {
@@ -1980,11 +1982,11 @@ describe("VaultItemsTableComponent", () => {
       ]);
     });
 
-    it("labels a nested collection by its own name when its parent is unavailable", () => {
+    it("labels a nested collection by its full path when its parent is unavailable", () => {
       const collection = { id: "child", name: "Engineering/Backend" } as CollectionView;
 
       expect(component["buildNestedSharedFolders"]([collection])).toEqual([
-        { value: "child", label: "Backend", options: [] },
+        { value: "child", label: "Engineering/Backend", options: [] },
       ]);
     });
 
@@ -2002,7 +2004,7 @@ describe("VaultItemsTableComponent", () => {
           options: [
             {
               value: "descendant",
-              label: "Infrastructure",
+              label: "Backend/Infrastructure",
               options: [],
             },
           ],
@@ -2024,7 +2026,7 @@ describe("VaultItemsTableComponent", () => {
 
       expect(component["buildNestedSharedFolders"]([orgAParent, orgBChild])).toEqual([
         { value: "org-a-parent", label: "Finance", options: [] },
-        { value: "org-b-child", label: "Reports", options: [] },
+        { value: "org-b-child", label: "Finance/Reports", options: [] },
       ]);
     });
 

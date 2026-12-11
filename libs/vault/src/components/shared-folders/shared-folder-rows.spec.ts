@@ -90,7 +90,7 @@ describe("sharedFolderRows", () => {
     ]);
   });
 
-  it("lists a folder whose parent is missing at the top level, under its own name", () => {
+  it("lists a folder whose parent is missing at the top level, under its full path", () => {
     const orphan = buildNestedCollection("deepest", "Top level/Next/Deeper/Deepest");
 
     const rows = sharedFolderRows({
@@ -103,7 +103,7 @@ describe("sharedFolderRows", () => {
     expect(rows).toEqual([
       expect.objectContaining({
         id: "deepest",
-        name: "Deepest",
+        name: "Top level/Next/Deeper/Deepest",
         nestedSharedFolders: 0,
         collection: orphan,
       }),
