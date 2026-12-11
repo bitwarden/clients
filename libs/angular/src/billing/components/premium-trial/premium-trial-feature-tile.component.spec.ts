@@ -35,6 +35,7 @@ describe("PremiumTrialFeatureTileComponent", () => {
     endDate: new Date("2027-01-31T08:30:00.000Z"),
     status,
     daysRemaining: status === PremiumTrialStatus.Active ? 25 : 0,
+    lengthDays: 30,
   });
 
   const host = (testId: string): HTMLElement =>

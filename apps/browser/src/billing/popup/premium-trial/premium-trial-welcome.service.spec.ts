@@ -28,8 +28,14 @@ describe("PremiumTrialWelcomeService", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining: 30,
+    lengthDays: 30,
   };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let stateProvider: FakeStateProvider;
@@ -65,7 +71,9 @@ describe("PremiumTrialWelcomeService", () => {
 
     const result = await sut.conditionallyOpen(userId);
 
-    expect(dialogService.open).toHaveBeenCalledWith(PremiumTrialWelcomeDialogComponent);
+    expect(dialogService.open).toHaveBeenCalledWith(PremiumTrialWelcomeDialogComponent, {
+      data: { lengthDays: 30 },
+    });
     expect(result).toBe(PremiumTrialWelcomeResult.ImportItems);
   });
 
@@ -120,6 +128,7 @@ describe("PremiumTrialWelcomeService", () => {
   it.each([
     ["was not given a trial, or has premium", null],
     ["has an ended trial", endedTrial],
+    ["has a trial of unknown length", { ...activeTrial, lengthDays: null }],
   ])("does not open the welcome for a user who %s", async (_, trial) => {
     trial$.next(trial);
 

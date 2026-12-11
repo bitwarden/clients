@@ -173,6 +173,7 @@ describe("VaultListTableComponent", () => {
         endDate: new Date(0),
         status: PremiumTrialStatus.Ended,
         daysRemaining: 0,
+        lengthDays: 30,
       });
       fixture.componentRef.setInput("scope", { type: VaultScopeType.Archive });
       showSubscriptionEndedMessaging$.next(true);

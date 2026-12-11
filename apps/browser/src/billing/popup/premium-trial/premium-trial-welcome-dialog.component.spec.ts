@@ -14,7 +14,7 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogRef } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import {
   PremiumTrialWelcomeDialogComponent,
@@ -36,6 +36,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       imports: [PremiumTrialWelcomeDialogComponent],
       providers: [
         { provide: DialogRef, useValue: dialogRef },
+        { provide: DIALOG_DATA, useValue: { lengthDays: 14 } },
         { provide: I18nService, useValue: i18nService },
       ],
     }).compileComponents();
@@ -47,7 +48,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   it("says premium is unlocked for the length of the trial", () => {
     // The i18n pipe always passes three arguments; the unused ones are empty.
     expect(byTestId("premium-trial-welcome-body").nativeElement.textContent.trim()).toMatch(
-      /^premiumTrialWelcomeBody:30(:|$)/,
+      /^premiumTrialWelcomeBody:14(:|$)/,
     );
   });
 

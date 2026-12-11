@@ -53,7 +53,6 @@ import {
   PasswordRepromptService,
   uniqueContributedActions,
   VAULT_ROW_ACTIONS,
-  Vfo1I18nPipe,
 } from "@bitwarden/vault";
 
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
@@ -92,7 +91,6 @@ const BUILT_IN_ACTION_IDS: ReadonlySet<string> = new Set([
     PremiumBadgeComponent,
     PremiumTrialFeatureTileComponent,
     IconModule,
-    Vfo1I18nPipe,
     ShareLinkMenuItemDirective,
   ],
   providers: [

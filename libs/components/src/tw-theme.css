@@ -420,6 +420,7 @@
   --color-border-base: var(--color-gray-200);
   --color-border-strong: var(--color-gray-400);
   --color-border-stronger: var(--color-gray-800);
+  --color-border-contrast: var(--color-gray-050);
   --color-border-buffer: var(--color-white);
 
   /* Brand Border */
@@ -442,7 +443,7 @@
   --color-border-accent-primary-soft: var(--color-teal-200);
   --color-border-accent-primary: var(--color-teal-700);
   --color-border-accent-primary-strong: var(--color-teal-800);
-  --color-border-accent-primary-stronger: var(--color-teal-900);
+  --color-border-accent-primary-dark: var(--color-teal-900);
   --color-border-accent-secondary-soft: var(--color-coral-200);
   --color-border-accent-secondary: var(--color-coral-600);
   --color-border-accent-tertiary-soft: var(--color-purple-200);
@@ -733,6 +734,7 @@
   --color-border-base: var(--color-gray-700);
   --color-border-strong: var(--color-gray-500);
   --color-border-stronger: var(--color-gray-400);
+  --color-border-contrast: var(--color-gray-900);
   --color-border-buffer: var(--color-gray-950);
 
   /* Brand Border */
@@ -755,7 +757,7 @@
   --color-border-accent-primary-soft: var(--color-teal-800);
   --color-border-accent-primary: var(--color-teal-300);
   --color-border-accent-primary-strong: var(--color-teal-200);
-  --color-border-accent-primary-stronger: var(--color-teal-900);
+  --color-border-accent-primary-dark: var(--color-teal-900);
   --color-border-accent-secondary-soft: var(--color-coral-800);
   --color-border-accent-secondary: var(--color-coral-500);
   --color-border-accent-tertiary-soft: var(--color-purple-800);

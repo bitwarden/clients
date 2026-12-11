@@ -1,12 +1,9 @@
 import { AsyncPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { of, switchMap } from "rxjs";
+import { switchMap } from "rxjs";
 
-import {
-  PremiumTrialChipComponent,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -46,7 +43,6 @@ export class WebSideNavComponent {
 
   private readonly productSwitcherService = inject(ProductSwitcherService);
   private readonly accountService = inject(AccountService);
-  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
   private readonly tourCalloutService = inject(Vfo1TourCalloutService);
 
   protected readonly shouldShowPremiumUpgradeButton$ =
@@ -58,19 +54,6 @@ export class WebSideNavComponent {
    */
   protected readonly vfo1FoundationEnabled = toSignal(
     inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
-  /**
-   * Whether the trial chip has anything to show: during a reverse Premium trial, and for a few
-   * days after it ends until the user chooses the Free plan.
-   */
-  protected readonly hasPremiumTrial = toSignal(
-    this.accountService.activeAccount$.pipe(
-      switchMap((account) =>
-        account ? this.premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
-      ),
-    ),
     { initialValue: false },
   );
 

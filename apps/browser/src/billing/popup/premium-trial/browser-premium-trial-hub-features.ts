@@ -10,7 +10,13 @@ import {
 } from "@bitwarden/angular/billing/components/premium-trial";
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
+import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
+
+import {
+  PremiumTrialTourStop,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
 import {
   PremiumTrialExploreCoachMark,
   PremiumTrialTourService,
@@ -20,24 +26,23 @@ import {
 export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
+  private readonly vaultPopupItemsService = inject(VaultPopupItemsService);
+  private readonly vaultPopupListTableFiltersService = inject(VaultPopupListTableFiltersService);
 
-  private readonly top: Record<PremiumTrialFeature, PremiumTrialTopFeature> = {
-    [PremiumTrialFeature.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
+  private readonly top: Record<PremiumTrialTourStop, PremiumTrialTopFeature> = {
+    [PremiumTrialTourStop.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
     // There is no screen for sharing by link; it is reached from an item's menu in the vault.
-    [PremiumTrialFeature.ShareViaLink]: PremiumTrialTopFeatures.shareViaLink(["/tabs/vault"]),
-    [PremiumTrialFeature.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
+    [PremiumTrialTourStop.ShareViaLink]: PremiumTrialTopFeatures.shareViaLink(["/tabs/vault"]),
+    [PremiumTrialTourStop.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
   };
 
   // Neither has a screen of its own to open: attachments are added from an item's edit screen and
   // an item is archived from its menu. Each leads to the vault, where a coach mark points the way.
-  private readonly fileAttachments: PremiumTrialExploreFeature = {
-    ...PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]),
-    beforeOpen: () =>
-      this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.FileAttachments),
-  };
-  private readonly archive: PremiumTrialExploreFeature = {
-    ...PremiumTrialExploreFeatures.archive(["/tabs/vault"]),
-    beforeOpen: () => this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.Archive),
+  private readonly fileAttachments = PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]);
+  private readonly archive = PremiumTrialExploreFeatures.archive(["/tabs/vault"]);
+  private readonly coachMarks: Record<string, PremiumTrialExploreCoachMark | undefined> = {
+    [this.fileAttachments.testId]: PremiumTrialExploreCoachMark.FileAttachments,
+    [this.archive.testId]: PremiumTrialExploreCoachMark.Archive,
   };
 
   private readonly learnMore = [
@@ -68,5 +73,18 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
           ...this.learnMore,
         ]),
       );
+  }
+
+  /** Asks the vault for the coach mark of a feature that has one. */
+  async openExploreFeature(feature: PremiumTrialExploreFeature): Promise<void> {
+    const coachMark = this.coachMarks[feature.testId];
+    if (coachMark != null) {
+      // The coach mark points at an item, and a search or filter with no matches would hide them
+      // all.
+      this.vaultPopupItemsService.applyScopedFilter("");
+      // Awaited: the vault restores its chips from what is stored when it opens.
+      await this.vaultPopupListTableFiltersService.clearFilters();
+      this.premiumTrialTourService.request(coachMark);
+    }
   }
 }

@@ -1,16 +1,19 @@
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { of } from "rxjs";
+import { Observable, of, throwError } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
@@ -37,11 +40,13 @@ const activeTrial = (daysRemaining: number): PremiumTrial => ({
   endDate: END_DATE,
   status: PremiumTrialStatus.Active,
   daysRemaining,
+  lengthDays: 30,
 });
 const endedTrial: PremiumTrial = {
   endDate: END_DATE,
   status: PremiumTrialStatus.Ended,
   daysRemaining: 0,
+  lengthDays: 30,
 };
 
 /** Each story provides its own trial in a child injector, so stories stay isolated on the Docs page. */
@@ -65,8 +70,12 @@ const i18n = () =>
     premiumTrialDaysRemaining: "__$1__ days",
     premiumTrialOneDayRemaining: "1 day",
     premiumTrialEnded: "Trial ended",
+    premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
+    premiumTrialChipOneDayLabel: "Premium trial, 1 day left",
+    premiumTrialChipEndedLabel: "Premium trial ended",
     premiumTrialHubTitle: "Bitwarden Premium trial",
     premiumTrialHubSubtitle: "Day __$1__ of __$2__ · No payment required",
+    premiumTrialNoPaymentRequired: "No payment required",
     premiumTrialTopFeatures: "Top Premium features",
     premiumTrialHealthReports: "Health reports",
     premiumTrialHealthReportsDesc: "Check for weak, reused, or exposed passwords.",
@@ -88,7 +97,7 @@ const i18n = () =>
     premiumTrialEndedTotpWarningOne: "Verification codes for 1 login will stop generating",
     premiumTrialFreePlanTitle: "You're on a Free plan now",
     premiumTrialFreePlanBody:
-      "Nothing was deleted — your Premium data is just paused. Upgrade anytime to pick up where you left off.",
+      "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.",
     premiumTrialFreePlanHowToUpgrade: "To upgrade, go to Settings and select More from Bitwarden.",
     premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
     premiumTrialReminderBody:
@@ -113,9 +122,14 @@ const i18n = () =>
     premiumTrialPrioritySupportDesc: "Get faster answers from our team.",
     learnMore: "Learn more",
     premiumTrialIncluded: "Included in your trial",
+    premiumTrialLearnMoreAbout: "Learn more about __$1__",
   });
 
 const sharedProviders = [
+  {
+    provide: PlatformUtilsService,
+    useValue: { isSafari: () => false, getClientType: () => ClientType.Browser },
+  },
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: I18nService, useFactory: i18n },
   { provide: DialogService, useValue: { open: () => {} } },
@@ -173,7 +187,7 @@ export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
 /**
  * In the extension the chip carries a teal dot once the welcome has been shown, until the chip is
- * selected. The halo pulses three times; with reduced motion there is only the dot.
+ * selected. The chip's dot is always static: only the dots on buttons pulse.
  */
 export const WithTealDot: ChipStory = {
   decorators: [
@@ -190,11 +204,10 @@ export const WithTealDot: ChipStory = {
 };
 
 /** The yearly premium price the hub divides by 12. */
-const priceLoads = async () => ({ seat: { price: 19.8 } });
+const priceLoads = () =>
+  of([{ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } }]);
 
-const priceFails = async () => {
-  throw new Error("Pricing service unavailable");
-};
+const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
 /**
  * How far the user has got through the top features, whether the client has more to offer, and
@@ -204,7 +217,7 @@ type HubProgress = { tried: number; exploreMore: boolean; explored?: number };
 
 const hubProviders = (
   trial: PremiumTrial,
-  premiumPlan: () => Promise<unknown>,
+  pricingTiers: () => Observable<unknown>,
   includeHealth = true,
   progress: HubProgress = { tried: 0, exploreMore: false },
 ) =>
@@ -213,7 +226,10 @@ const hubProviders = (
     providers: [
       ...sharedProviders,
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
-      { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: premiumPlan } },
+      {
+        provide: SubscriptionPricingServiceAbstraction,
+        useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
+      },
       { provide: DialogRef, useValue: { close: async () => {} } },
       {
         provide: PremiumTrialHubFeatures,
@@ -373,7 +389,10 @@ const login = (totp: string | null) => ({
 const endedProviders = (loginsWithVerificationCodes: number) =>
   moduleMetadata({
     providers: [
-      { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: priceLoads } },
+      {
+        provide: SubscriptionPricingServiceAbstraction,
+        useValue: { getPersonalSubscriptionPricingTiers$: priceLoads },
+      },
       { provide: DialogRef, useValue: { close: async () => {} } },
       {
         provide: CipherService,
@@ -421,7 +440,10 @@ export const TrialReminder: StoryObj<PremiumTrialReminderDialogComponent> = {
   decorators: [
     moduleMetadata({
       providers: [
-        { provide: BillingApiServiceAbstraction, useValue: { getPremiumPlan: priceLoads } },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: { getPersonalSubscriptionPricingTiers$: priceLoads },
+        },
         { provide: DIALOG_DATA, useValue: { daysRemaining: 5 } },
         { provide: DialogRef, useValue: { close: async () => {} } },
       ],
