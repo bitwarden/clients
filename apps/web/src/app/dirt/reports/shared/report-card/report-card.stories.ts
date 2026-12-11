@@ -104,11 +104,6 @@ export const RequiresUpgrade: Story = {
 };
 
 export const EnabledWithUpgradePaths: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-    }),
-  ],
   args: {
     featureBasedUpgradePaths: true,
   },

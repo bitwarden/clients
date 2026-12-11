@@ -22,10 +22,25 @@ describe("ReportsHomeComponent", () => {
   let flag$: BehaviorSubject<boolean>;
   let premium$: BehaviorSubject<boolean>;
 
-  const buttonLabels = () =>
-    [...fixture.nativeElement.querySelectorAll("app-report-card a")]
-      .map((a: HTMLAnchorElement) => a.textContent.trim().match(/^(Upgrade now|Run report)/)?.[1])
-      .filter(Boolean);
+  /** Each card's link, keyed by href, with its button label or null when it has none. */
+  const cards = () =>
+    Object.fromEntries(
+      [...fixture.nativeElement.querySelectorAll("app-report-card a")].map(
+        (a: HTMLAnchorElement) => [
+          a.getAttribute("href"),
+          a.textContent.trim().match(/^(Upgrade now|Run report)/)?.[1] ?? null,
+        ],
+      ),
+    );
+
+  const reportsWith = (premium: string | null, breach: string | null) => ({
+    "/exposed-passwords-report": premium,
+    "/reused-passwords-report": premium,
+    "/weak-passwords-report": premium,
+    "/unsecured-websites-report": premium,
+    "/inactive-two-factor-report": premium,
+    "/breach-report": breach,
+  });
 
   async function render() {
     fixture.detectChanges();
@@ -75,21 +90,14 @@ describe("ReportsHomeComponent", () => {
   it("shows no report card buttons when the feature-based upgrade paths flag is off", async () => {
     await render();
 
-    expect(buttonLabels()).toEqual([]);
+    expect(cards()).toEqual(reportsWith(null, null));
   });
 
   it("shows Upgrade now on the premium reports and Run report on Data breach when the flag is on", async () => {
     flag$.next(true);
     await render();
 
-    expect(buttonLabels()).toEqual([
-      "Upgrade now",
-      "Upgrade now",
-      "Upgrade now",
-      "Upgrade now",
-      "Upgrade now",
-      "Run report",
-    ]);
+    expect(cards()).toEqual(reportsWith("Upgrade now", "Run report"));
   });
 
   it("switches every card to Run report when the user upgrades on the page with the flag on", async () => {
@@ -99,14 +107,7 @@ describe("ReportsHomeComponent", () => {
     premium$.next(true);
     await render();
 
-    expect(buttonLabels()).toEqual([
-      "Run report",
-      "Run report",
-      "Run report",
-      "Run report",
-      "Run report",
-      "Run report",
-    ]);
+    expect(cards()).toEqual(reportsWith("Run report", "Run report"));
   });
 
   it("keeps the cards it first rendered when the user upgrades on the page with the flag off", async () => {

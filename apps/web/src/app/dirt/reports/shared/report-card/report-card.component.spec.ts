@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -18,6 +18,7 @@ import { ReportCardComponent } from "./report-card.component";
 
 describe("ReportCardComponent", () => {
   let fixture: ComponentFixture<ReportCardComponent>;
+  let flag$: BehaviorSubject<boolean>;
 
   const links = () =>
     [...fixture.nativeElement.querySelectorAll("a")].map((a: HTMLAnchorElement) => ({
@@ -30,14 +31,16 @@ describe("ReportCardComponent", () => {
     fixture.componentInstance.description = "Description";
     fixture.componentInstance.route = "/reports/weak-passwords-report";
     fixture.componentInstance.variant = variant;
+    flag$.next(featureBasedUpgradePaths);
     fixture.componentRef.setInput("featureBasedUpgradePaths", featureBasedUpgradePaths);
     fixture.detectChanges();
     await fixture.whenStable();
   }
 
   beforeEach(async () => {
+    flag$ = new BehaviorSubject(false);
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
+    configService.getFeatureFlag$.mockReturnValue(flag$);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
 
@@ -85,6 +88,7 @@ describe("ReportCardComponent", () => {
       expect(links()).toEqual([
         { href: "/reports/weak-passwords-report", text: "Upgrade now Weak passwords" },
       ]);
+      expect(fixture.nativeElement.querySelector("button")).toBeNull();
     });
 
     it("links an available report through a Run report button", async () => {
