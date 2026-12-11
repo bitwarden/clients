@@ -134,6 +134,23 @@ styling and spacing.
 
 <Canvas of={stories.WithIcon} />
 
+## With Berry
+
+Place a `<bit-berry>` inside the button to pin it to the top-end corner. It's hidden while the
+button is disabled or loading.
+
+```html
+<button bitButton>
+  Import items
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
+A status berry has no text, so screen readers don't announce it. If it matters, add its meaning to
+the button's accessible name. A count berry's number is read as part of the name.
+
+<Canvas of={stories.WithBerry} />
+
 ## Accessibility
 
 Please follow these guidelines to ensure that buttons are accessible to all users.
