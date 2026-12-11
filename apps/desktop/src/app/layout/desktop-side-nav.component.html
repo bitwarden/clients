@@ -14,14 +14,10 @@
     @if (sideNavService.version() === "vfo1") {
       <app-premium-trial-chip class="tw-self-start" />
     }
-    @if (vfo1FoundationEnabled()) {
-      <vault-tour-callout />
-    }
+    <vault-tour-callout />
   </ng-container>
 
   <ng-container slot="account">
-    @if (vfo1FoundationEnabled()) {
-      <app-account-switcher-v2 [expanded]="sideNavService.open()" menuPosition="above-start" />
-    }
+    <app-account-switcher-v2 [expanded]="sideNavService.open()" menuPosition="above-start" />
   </ng-container>
 </bit-side-nav>

@@ -42,15 +42,13 @@ import { SessionTimeoutConfirmationNeverComponent } from "./session-timeout-conf
 
 export class SessionTimeoutPolicy extends BasePolicyEditDefinition {
   name = "sessionTimeoutPolicyTitle";
-  description = "sessionTimeoutPolicyDescription";
-  descriptionVfo1 = "sessionTimeoutPolicyDescriptionListVfo1";
+  description = "sessionTimeoutPolicyDescriptionListVfo1";
   type = PolicyType.MaximumVaultTimeout;
   category = PolicyCategory.Authentication;
   priority = 70;
   component = SessionTimeoutPolicyComponent;
   showDescription = false;
-  prerequisiteKey = "requireSsoPolicyReqV2";
-  prerequisiteKeyVfo1 = "requireSsoPolicyReqV2Vfo1";
+  prerequisiteKey = "requireSsoPolicyReqV2Vfo1";
 }
 
 const DEFAULT_HOURS = 8;
