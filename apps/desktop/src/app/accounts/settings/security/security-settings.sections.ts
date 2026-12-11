@@ -36,24 +36,17 @@ import {
   UnlockSettingsSectionComponent,
 } from "./unlock-settings-section.component";
 
-const DESKTOP_DEVICES = [
-  DeviceType.MacOsDesktop,
-  DeviceType.WindowsDesktop,
-  DeviceType.LinuxDesktop,
-];
-
 /**
  * Emits the stored unlock settings, read again on every search refresh because PIN and biometric
  * state have no observables. Keeps the last state when a read fails.
  */
-function unlockSettingsState$(): Observable<UnlockSettingsState> {
+function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsState> {
   const accountService = inject(AccountService);
   const biometricsService = inject(DesktopBiometricsService);
   const logService = inject(LogService);
   const pinService = inject(PinServiceAbstraction);
   const userVerificationService = inject(UserVerificationService);
   const vaultTimeoutSettingsService = inject(VaultTimeoutSettingsService);
-  const device = inject(PlatformUtilsService).getDevice();
 
   const read = async () => {
     const userId = await firstValueFrom(accountService.activeAccount$.pipe(getUserId));
@@ -89,12 +82,13 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     settings: Object.values(UNLOCK_SETTINGS),
     setup: (): Record<string, SettingBinding> => {
       const device = inject(PlatformUtilsService).getDevice();
-      const state = toSignal(unlockSettingsState$());
+      const state = toSignal(unlockSettingsState$(device));
       const shownWhen = (show: (s: UnlockSettingsState) => boolean) =>
         computed(() => {
           const current = state();
           return current != null && show(current);
         });
+      const biometricLabelKey = biometricUnlockLabelKey(device);
       const pinAllowed = toSignal(
         pinAllowedByPolicy$(inject(AccountService), inject(PolicyService)),
         {
@@ -105,9 +99,7 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
         [UNLOCK_SETTINGS.unlockWithPin.id]: { visible: shownWhen(showUnlockWithPin) },
         [UNLOCK_SETTINGS.unlockWithBiometrics.id]: {
           visible: shownWhen(showUnlockWithBiometrics),
-          labelKey: DESKTOP_DEVICES.includes(device)
-            ? signal(biometricUnlockLabelKey(device))
-            : undefined,
+          labelKey: biometricLabelKey == null ? undefined : signal(biometricLabelKey),
         },
         [UNLOCK_SETTINGS.requireMasterPasswordOnAppRestart.id]: {
           visible: shownWhen(showRequireMasterPasswordOnAppRestart),

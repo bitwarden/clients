@@ -118,11 +118,11 @@ export class UnlockSettingsSectionComponent implements OnInit {
     return account.id;
   });
 
-  protected readonly pinAllowedByPolicy = toSignal(
+  private readonly pinAllowedByPolicy = toSignal(
     pinAllowedByPolicy$(this.accountService, this.policyService),
     { initialValue: true },
   );
-  protected readonly supportsBiometric = signal(false);
+  private readonly supportsBiometric = signal(false);
   private readonly userHasMasterPassword = signal(false);
   private readonly userHasPinSet = signal(false);
 
@@ -185,32 +185,12 @@ export class UnlockSettingsSectionComponent implements OnInit {
     );
     this.formValue.set(this.form.value);
 
-    this.form.controls.pin.valueChanges
-      .pipe(
-        concatMap(async (value) => {
-          await this.updatePinHandler(value);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-
-    this.form.controls.biometric.valueChanges
-      .pipe(
-        concatMap(async (enabled) => {
-          await this.updateBiometricHandler(enabled);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-
-    this.form.controls.requireMasterPasswordOnAppRestart.valueChanges
-      .pipe(
-        concatMap(async (value) => {
-          await this.updateRequireMasterPasswordOnAppRestartHandler(value, this.currentUserId());
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
+    const controls = this.form.controls;
+    this.saveOnChange(controls.pin, (value) => this.updatePinHandler(value));
+    this.saveOnChange(controls.biometric, (value) => this.updateBiometricHandler(value));
+    this.saveOnChange(controls.requireMasterPasswordOnAppRestart, (value) =>
+      this.updateRequireMasterPasswordOnAppRestartHandler(value),
+    );
 
     this.supportsBiometric.set(await this.biometricsService.canEnableBiometricUnlock());
     const timerId = setInterval(async () => {
@@ -224,6 +204,11 @@ export class UnlockSettingsSectionComponent implements OnInit {
       this.form.controls.autoPromptBiometrics.value,
       this.currentUserId(),
     );
+  }
+
+  /** Runs `save` for each change of `control`, one change at a time. */
+  private saveOnChange(control: FormControl<boolean>, save: (value: boolean) => Promise<void>) {
+    control.valueChanges.pipe(concatMap(save), takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   private setWithoutSaving(control: FormControl<boolean>, value: boolean) {
@@ -360,7 +345,8 @@ export class UnlockSettingsSectionComponent implements OnInit {
     }
   }
 
-  private async updateRequireMasterPasswordOnAppRestartHandler(enabled: boolean, userId: UserId) {
+  private async updateRequireMasterPasswordOnAppRestartHandler(enabled: boolean) {
+    const userId = this.currentUserId();
     try {
       await this.updateRequireMasterPasswordOnAppRestart(enabled, userId);
     } catch (error) {

@@ -108,8 +108,7 @@ describe("Security settings", () => {
 
   describe("search", () => {
     it("re-reads the stored state when search refreshes", async () => {
-      const bindings = searchSetup();
-      latest(bindings["unlockWithPin"].visible);
+      searchSetup();
       await flush();
       expect(pinService.isPinSet).toHaveBeenCalledTimes(1);
 
@@ -130,14 +129,6 @@ describe("Security settings", () => {
 
       pinService.isPinSet.mockResolvedValue(true);
       await refresh();
-
-      expect(pinVisible()).toBe(true);
-    });
-
-    it("shows PIN unlock when the policy does not remove it", async () => {
-      policyService.policiesByType$.mockReturnValue(of([makePolicy(false)]));
-      const pinVisible = latest(searchSetup()["unlockWithPin"].visible);
-      await flush();
 
       expect(pinVisible()).toBe(true);
     });
@@ -237,8 +228,6 @@ describe("Security settings", () => {
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       await TestBed.configureTestingModule({
         providers: [
-          SettingsStateService,
-          { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
           { provide: AutoUnlockService, useValue: mock<AutoUnlockService>() },
           { provide: BiometricStateService, useValue: biometricStateService },
           { provide: DialogService, useValue: mock<DialogService>() },

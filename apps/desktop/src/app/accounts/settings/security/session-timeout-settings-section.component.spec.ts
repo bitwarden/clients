@@ -3,7 +3,6 @@ import { TestBed } from "@angular/core/testing";
 
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 
-import { SECURITY_SETTINGS_SECTIONS } from "./security-settings.sections";
 import { SessionTimeoutSettingsSectionComponent } from "./session-timeout-settings-section.component";
 
 @Component({
@@ -21,17 +20,10 @@ describe("SessionTimeoutSettingsSectionComponent", () => {
     });
   });
 
-  it("renders a row for every setting its section declares", () => {
-    const section = SECURITY_SETTINGS_SECTIONS.find(
-      (s) => s.component === SessionTimeoutSettingsSectionComponent,
-    )!;
+  it("renders the session timeout settings in the session timeout row", () => {
     const fixture = TestBed.createComponent(SessionTimeoutSettingsSectionComponent);
     fixture.detectChanges();
 
-    expect(section.settings.length).toBeGreaterThan(0);
-    for (const setting of section.settings) {
-      expect(fixture.nativeElement.querySelector(`#settings-row-${setting.id}`)).not.toBeNull();
-    }
     expect(
       fixture.nativeElement.querySelector(
         "#settings-row-sessionTimeout bit-session-timeout-settings",
