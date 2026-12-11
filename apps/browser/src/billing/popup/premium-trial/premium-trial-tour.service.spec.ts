@@ -11,7 +11,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { StateProvider } from "@bitwarden/state";
 
 import {
-  PremiumTrialFeature,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -28,19 +28,25 @@ describe("PremiumTrialTourService", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining: 30,
+    lengthDays: 30,
   };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
-  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
-  let available$: BehaviorSubject<PremiumTrialFeature[]>;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialTourService;
 
   const tourState = () => stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR);
   const dueStop = () => firstValueFrom(sut.dueStop$(userId));
-  const tried = (...features: PremiumTrialFeature[]) =>
+  const tried = (...features: PremiumTrialTourStop[]) =>
     progress$.next({
       health: features.includes(Health),
       shareViaLink: features.includes(ShareViaLink),
@@ -51,7 +57,7 @@ describe("PremiumTrialTourService", () => {
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
-    available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>({
       health: false,
       shareViaLink: false,
@@ -108,6 +114,19 @@ describe("PremiumTrialTourService", () => {
   describe("dueStop$", () => {
     it("has nothing due before an import has succeeded", async () => {
       expect(await dueStop()).toBeNull();
+    });
+
+    it.each([
+      ["has no trial", null],
+      ["has a trial that ended", endedTrial],
+    ])("does not watch the user's progress when the user %s", async (_, trial) => {
+      await sut.start(userId);
+      trial$.next(trial);
+
+      const subscription = sut.dueStop$(userId).subscribe();
+
+      expect(progress$.observed).toBe(false);
+      subscription.unsubscribe();
     });
 
     it("makes Health due once the tour has begun", async () => {
@@ -186,11 +205,11 @@ describe("PremiumTrialTourService", () => {
 
     it("does not make a stop of the tour due, or record anything", async () => {
       await sut.start(userId);
-      tried(Health, ShareViaLink, SendFiles);
+      tried(Health, ShareViaLink);
 
       sut.request(PremiumTrialExploreCoachMark.FileAttachments);
 
-      expect(await dueStop()).toBeNull();
+      expect(await dueStop()).toBe(SendFiles);
       expect((await firstValueFrom(tourState().state$))?.shown).toEqual([]);
     });
   });

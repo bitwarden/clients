@@ -35,7 +35,6 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { SingleUserState, StateProvider } from "@bitwarden/common/platform/state";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
@@ -46,6 +45,7 @@ import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { COLLAPSED_GROUPINGS } from "@bitwarden/common/vault/services/key-state/collapsed-groupings.state";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { SingleUserState, StateProvider } from "@bitwarden/state";
 
 import { VaultFilterService as VaultFilterServiceAbstraction } from "../abstractions/vault-filter.service";
 import {
@@ -224,6 +224,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
     protected collectionService: CollectionService,
     protected accountService: AccountService,
     protected configService: ConfigService,
+    // TODO PM-46732: No longer read; remove once the Admin Console and desktop callers stop passing it.
     protected vfo1TerminologyService: Vfo1TerminologyService,
   ) {}
 
@@ -364,9 +365,8 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
         ) as CollectionFilter;
         // `new CollectionView(...)` resets `hasEnabledAccessRule`, so copy it explicitly.
         collectionCopy.hasEnabledAccessRule = c.hasEnabledAccessRule;
-        collectionCopy.icon = this.vfo1TerminologyService.iconClass(
-          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
-        );
+        collectionCopy.icon =
+          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder";
         const parts = c.name ? c.name.replace(/^\/+|\/+$/g, "").split(NestingDelimiter) : [];
         ServiceUtils.nestedTraverse(nodes, 0, parts, collectionCopy, undefined, NestingDelimiter);
       }
@@ -383,8 +383,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
 
   protected getCollectionFilterHead(): TreeNode<CollectionFilter> {
     const head = CollectionView.vaultFilterHead() as CollectionFilter;
-    const name = this.vfo1TerminologyService.enabled() ? "sharedFolders" : "collections";
-    return new TreeNode<CollectionFilter>(head, null, name, "AllCollections");
+    return new TreeNode<CollectionFilter>(head, null, "sharedFolders", "AllCollections");
   }
 
   protected async filterFolders(
@@ -427,8 +426,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
 
   protected getFolderFilterHead(): TreeNode<FolderFilter> {
     const head = new FolderView() as FolderFilter;
-    const name = this.vfo1TerminologyService.enabled() ? "myFolders" : "folders";
-    return new TreeNode<FolderFilter>(head, null, name, "AllFolders");
+    return new TreeNode<FolderFilter>(head, null, "myFolders", "AllFolders");
   }
 
   protected buildCipherTypeTree(): Observable<TreeNode<CipherTypeFilter>> {

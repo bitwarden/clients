@@ -49,6 +49,7 @@ const TRIAL_ENDED: PremiumTrial = {
   endDate: new Date("2026-12-01T00:00:00Z"),
   status: PremiumTrialStatus.Ended,
   daysRemaining: 0,
+  lengthDays: 30,
 };
 
 function buildProviders(premiumTrial: PremiumTrial | null) {

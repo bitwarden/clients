@@ -4,9 +4,12 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { UserId } from "@bitwarden/common/types/guid";
 
+import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
+import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
+
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
-  PremiumTrialFeature,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -17,10 +20,12 @@ import {
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
-  let available$: BehaviorSubject<PremiumTrialFeature[]>;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
+  let vaultPopupItemsService: MockProxy<VaultPopupItemsService>;
+  let vaultPopupListTableFiltersService: MockProxy<VaultPopupListTableFiltersService>;
   let sut: BrowserPremiumTrialHubFeatures;
 
   const nothingTried: PremiumTrialProgress = {
@@ -32,9 +37,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   };
 
   beforeEach(() => {
-    available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     premiumTrialTourService = mock<PremiumTrialTourService>();
+    vaultPopupItemsService = mock<VaultPopupItemsService>();
+    vaultPopupListTableFiltersService = mock<VaultPopupListTableFiltersService>();
+    vaultPopupListTableFiltersService.clearFilters.mockResolvedValue();
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
@@ -43,6 +51,11 @@ describe("BrowserPremiumTrialHubFeatures", () => {
           useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
         },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
+        { provide: VaultPopupItemsService, useValue: vaultPopupItemsService },
+        {
+          provide: VaultPopupListTableFiltersService,
+          useValue: vaultPopupListTableFiltersService,
+        },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -115,9 +128,39 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   ])("asks for the %s coach mark when the feature is selected", async (_, index, coachMark) => {
     const feature = (await exploreMore())[index];
 
-    await feature.beforeOpen?.();
+    await sut.openExploreFeature(feature);
 
     expect(premiumTrialTourService.request).toHaveBeenCalledWith(coachMark);
+  });
+
+  it.each([
+    ["file attachments", 0],
+    ["archive", 1],
+  ])(
+    "clears the vault's search and filters before asking for the %s coach mark",
+    async (_, index) => {
+      const feature = (await exploreMore())[index];
+
+      await sut.openExploreFeature(feature);
+
+      // A search or filter with no matches would leave the coach mark no item to point at.
+      expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("");
+      expect(vaultPopupListTableFiltersService.clearFilters).toHaveBeenCalled();
+      expect(
+        vaultPopupListTableFiltersService.clearFilters.mock.invocationCallOrder[0],
+      ).toBeLessThan(premiumTrialTourService.request.mock.invocationCallOrder[0]);
+    },
+  );
+
+  it("asks for no coach mark for a feature that is only read about", async () => {
+    const [, , ...learnMore] = await exploreMore();
+
+    await Promise.all(learnMore.map((feature) => sut.openExploreFeature(feature)));
+
+    expect(premiumTrialTourService.request).not.toHaveBeenCalled();
+    // Reading about a feature leaves the user's search and filters as they were.
+    expect(vaultPopupItemsService.applyScopedFilter).not.toHaveBeenCalled();
+    expect(vaultPopupListTableFiltersService.clearFilters).not.toHaveBeenCalled();
   });
 
   it("marks file attachments and archive completed from the user's progress", async () => {

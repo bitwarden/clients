@@ -1,14 +1,17 @@
-import { Component, inject } from "@angular/core";
-import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
+import { Component, computed, inject } from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
-import { combineLatest, concatMap, filter, map, Observable, startWith, switchMap } from "rxjs";
+import { combineLatest, concatMap, filter, map, startWith, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService } from "@bitwarden/angular/vault";
 import {
   VaultInactive,
   VaultActive,
   GeneratorInactive,
   GeneratorActive,
+  HealthInactive,
+  HealthActive,
   SendInactive,
   SendActive,
   SettingsInactive,
@@ -17,7 +20,6 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
-import { BottomNavigationButton } from "@bitwarden/components";
 import { SendPolicyService } from "@bitwarden/send-ui";
 import {
   ALL_ITEMS_SCOPE,
@@ -69,6 +71,14 @@ export class TabsV2Component {
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly vaultBasePath = inject(VAULT_BASE_ROUTE);
 
+  /**
+   * Shows the reverse Premium trial's reminder and trial-ended prompt on whichever tab the popup
+   * opens on. Every tab route requires a signed-in user with an unlocked vault.
+   */
+  private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
+    .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
+    .subscribe();
+
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
   private hasActiveBadges$ = this.userId$.pipe(
     switchMap((userId) => this.nudgesService.hasActiveBadges$(userId)),
@@ -79,68 +89,60 @@ export class TabsV2Component {
     this.autofillSettingsService.showClipboardSettingUpdateNotification$,
   ]).pipe(map(([hasBadges, showClipboard]) => hasBadges || showClipboard));
 
-  private healthNavButton$ = this.userId$.pipe(
-    switchMap((userId) => this.healthAccessService.healthNavButton$(userId)),
+  protected readonly icons = {
+    VaultInactive,
+    VaultActive,
+    GeneratorInactive,
+    GeneratorActive,
+    SendInactive,
+    SendActive,
+    HealthInactive,
+    HealthActive,
+    SettingsInactive,
+    SettingsActive,
+  };
+
+  protected readonly showSettingsBerry = toSignal(this.showSettingsBerry$, { initialValue: false });
+
+  protected readonly sendEnabled = toSignal(
+    this.sendPolicyService.disableSend$.pipe(map((disableSend) => !disableSend)),
+    { initialValue: true },
   );
 
-  private premiumTrialBerries$ = this.userId$.pipe(
-    switchMap((userId) => this.premiumTrialBerryService.visible$(userId)),
+  protected readonly healthEnabled = toSignal(
+    this.userId$.pipe(switchMap((userId) => this.healthAccessService.healthEnabled$(userId))),
+    { initialValue: false },
   );
 
-  private sendEnabled$ = this.sendPolicyService.disableSend$.pipe(
-    map((disableSend) => !disableSend),
+  protected readonly showHealthBerry = toSignal(
+    this.userId$.pipe(
+      switchMap((userId) => this.healthAccessService.healthHasBeenOpened$(userId)),
+      map((opened) => !opened),
+    ),
+    { initialValue: false },
   );
 
-  protected navButtons$: Observable<BottomNavigationButton[]> = combineLatest([
-    this.showSettingsBerry$.pipe(startWith(false)),
-    this.sendEnabled$.pipe(startWith(true)),
-    this.healthNavButton$.pipe(startWith(undefined)),
-    toObservable(this.listFiltersService.cachedVaultScopeId).pipe(startWith(null)),
-    toObservable(this.listFiltersService.cachedVaultScopeCollection).pipe(startWith(null)),
-    this.premiumTrialBerries$.pipe(startWith(new Set<PremiumTrialBerry>())),
-  ]).pipe(
-    map(([showBerry, sendEnabled, healthNavButton, scopeId, collectionSegment, trialBerries]) => {
-      // A trial's dot is teal, to tell it from the red dot of a notification.
-      const trialBerry = (berry: PremiumTrialBerry): Partial<BottomNavigationButton> =>
-        trialBerries.has(berry) ? { showBerry: true, berryVariant: "premium" } : {};
-      const scope = parseVaultScope(scopeId, collectionSegment) ?? ALL_ITEMS_SCOPE;
-      const vaultPage = vaultScopeCommands(scope, this.vaultBasePath).join("/");
-      const buttons: BottomNavigationButton[] = [
-        {
-          label: "vault",
-          page: vaultPage,
-          icon: VaultInactive,
-          iconActive: VaultActive,
-        },
-        {
-          label: "generator",
-          page: "/tabs/generator",
-          icon: GeneratorInactive,
-          iconActive: GeneratorActive,
-        },
-        ...(sendEnabled
-          ? [
-              {
-                label: "send",
-                page: "/tabs/send",
-                icon: SendInactive,
-                iconActive: SendActive,
-                ...trialBerry(PremiumTrialBerry.SendTab),
-              } as BottomNavigationButton,
-            ]
-          : []),
-        ...(healthNavButton
-          ? [{ ...healthNavButton, ...trialBerry(PremiumTrialBerry.HealthTab) }]
-          : []),
-        {
-          label: "settings",
-          page: "/tabs/settings",
-          icon: SettingsInactive,
-          iconActive: SettingsActive,
-          showBerry,
-        },
-      ];
-      return buttons;
-    }),
+  private readonly premiumTrialBerries = toSignal(
+    this.userId$.pipe(switchMap((userId) => this.premiumTrialBerryService.visible$(userId))),
+    { initialValue: new Set<PremiumTrialBerry>() as ReadonlySet<PremiumTrialBerry> },
   );
+
+  /** The reverse Premium trial's teal dot on the Send tab, which marks the way back to Send. */
+  protected readonly showSendTrialBerry = computed(() =>
+    this.premiumTrialBerries().has(PremiumTrialBerry.SendTab),
+  );
+
+  /** The trial's teal dot on the Health tab. While it is due it takes the place of Health's own. */
+  protected readonly showHealthTrialBerry = computed(() =>
+    this.premiumTrialBerries().has(PremiumTrialBerry.HealthTab),
+  );
+
+  protected readonly vaultPage = computed(() => {
+    const scope =
+      parseVaultScope(
+        this.listFiltersService.cachedVaultScopeId(),
+        this.listFiltersService.cachedVaultScopeCollection(),
+      ) ?? ALL_ITEMS_SCOPE;
+    return vaultScopeCommands(scope, this.vaultBasePath).join("/");
+  });
 }

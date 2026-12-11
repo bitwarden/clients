@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -20,15 +20,17 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
-  BottomNavigationButton,
   BottomNavigationComponent,
+  BottomNavItemComponent,
   I18nMockService,
   IconButtonModule,
   ItemModule,
 } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
   PremiumTrialExploreCoachMark,
@@ -72,20 +74,34 @@ class ItemMoreOptionsStandInComponent {}
           }
         </bit-item-group>
       </div>
-      <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
+      <bit-bottom-navigation>
+        @for (tab of tabs; track tab.page) {
+          <!-- The attribute is what the tour finds a tab by, as on the popup's own tabs. -->
+          <bit-bottom-nav-item
+            [route]="tab.page"
+            [icon]="tab.icon"
+            [iconActive]="tab.iconActive"
+            [attr.data-nav-page]="tab.page"
+          >
+            {{ tab.label | i18n }}
+          </bit-bottom-nav-item>
+        }
+      </bit-bottom-navigation>
     </div>
-    <app-premium-trial-tour [enabled]="true"></app-premium-trial-tour>
+    <app-premium-trial-tour></app-premium-trial-tour>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BottomNavigationComponent,
+    BottomNavItemComponent,
+    I18nPipe,
     ItemModule,
     ItemMoreOptionsStandInComponent,
     PremiumTrialTourComponent,
   ],
 })
 class PremiumTrialTourStoryComponent {
-  protected readonly navButtons: BottomNavigationButton[] = [
+  protected readonly tabs = [
     { label: "vault", page: "/tabs/vault", icon: VaultInactive, iconActive: VaultActive },
     {
       label: "generator",
@@ -122,7 +138,7 @@ const i18n = () =>
       "Find and fix passwords that are exposed in a breach, weak, or reused in your vault.",
     premiumTrialTourShareTitle: "Share an item with a link",
     premiumTrialTourShareBody:
-      "Share an item with anyone for a set amount of time using a secure link. Click More options by any item and select __$1__.",
+      "Share an item with anyone for a set amount of time using a secure link. Click __$1__ by any item in your vault and select __$2__.",
     premiumTrialTourSendTitle: "Send a file securely",
     premiumTrialTourSendBody:
       "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments.",
@@ -136,11 +152,13 @@ const i18n = () =>
 
 /** Each story makes one stop of the tour due, or has the hub ask for one coach mark. */
 const withCoachMark = (
-  stop: PremiumTrialFeature | null,
+  stop: PremiumTrialTourStop | null,
   requested: PremiumTrialExploreCoachMark | null = null,
 ) =>
   moduleMetadata({
     providers: [
+      // The stories have no first-run prompts to wait for.
+      { provide: PremiumTrialFirstRunService, useValue: { ready: signal(true) } },
       {
         provide: PremiumTrialTourService,
         useValue: {
@@ -152,7 +170,7 @@ const withCoachMark = (
       },
     ],
   });
-const withDueStop = (stop: PremiumTrialFeature | null) => withCoachMark(stop);
+const withDueStop = (stop: PremiumTrialTourStop | null) => withCoachMark(stop);
 
 const meta: Meta<PremiumTrialTourStoryComponent> = {
   title: "Browser/Billing/Premium Trial/Tour",
@@ -188,13 +206,13 @@ export default meta;
 type Story = StoryObj<PremiumTrialTourStoryComponent>;
 
 /** Stop 1, shown after an import succeeds: points at the Health tab. */
-export const Health: Story = { decorators: [withDueStop(PremiumTrialFeature.Health)] };
+export const Health: Story = { decorators: [withDueStop(PremiumTrialTourStop.Health)] };
 
 /** Stop 2, shown once a Health scan has been run: points at the first item's menu. */
-export const ShareViaLink: Story = { decorators: [withDueStop(PremiumTrialFeature.ShareViaLink)] };
+export const ShareViaLink: Story = { decorators: [withDueStop(PremiumTrialTourStop.ShareViaLink)] };
 
 /** Stop 3, shown once an item has been shared by link: points at the Send tab. */
-export const SendFiles: Story = { decorators: [withDueStop(PremiumTrialFeature.SendFiles)] };
+export const SendFiles: Story = { decorators: [withDueStop(PremiumTrialTourStop.SendFiles)] };
 
 /** Asked for from the hub's "Explore more": points at the first item's menu. */
 export const FileAttachments: Story = {

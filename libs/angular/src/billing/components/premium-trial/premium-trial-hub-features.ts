@@ -23,11 +23,6 @@ export type PremiumTrialExploreFeature = {
   testId: string;
   /** Where selecting the feature takes the user, for a feature that can be tried in this client. */
   route?: string[];
-  /**
-   * Runs when the feature is selected, after the hub closes and before its route opens. For a
-   * client that introduces the feature itself, such as with a coach mark.
-   */
-  beforeOpen?: () => void | Promise<void>;
   /** The user has tried the feature. Only for a feature whose use this client can see. */
   completed?: boolean;
   /** A help article about the feature, for one that cannot be tried from the hub. */
@@ -48,6 +43,13 @@ export abstract class PremiumTrialHubFeatures {
    * included".
    */
   exploreMoreFeatures$?(userId: UserId): Observable<PremiumTrialExploreFeature[]>;
+
+  /**
+   * Runs when an "Explore more" feature is selected, after the hub closes and before the
+   * feature's route opens. Optional: for a client that introduces the feature itself, such as
+   * with a coach mark.
+   */
+  openExploreFeature?(feature: PremiumTrialExploreFeature): void | Promise<void>;
 }
 
 /** The shared wording for each feature; a client adds the route. */

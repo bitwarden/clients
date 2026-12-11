@@ -19,7 +19,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialHubFeatures } from "./premium-trial-hub-features";
-import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+import { injectKeepPremiumIcon, injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
 
 /** What the user chose when told their trial has ended. Closing without choosing gives no result. */
 export const PremiumTrialEndedResult = Object.freeze({
@@ -56,6 +56,7 @@ export class PremiumTrialEndedDialogComponent {
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
 
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
+  protected readonly keepPremiumIcon = injectKeepPremiumIcon();
 
   /** The top features this client offers, so the list never names one the user could not open. */
   private readonly topFeatures = toSignal(
@@ -75,7 +76,10 @@ export class PremiumTrialEndedDialogComponent {
     { key: "premiumTrialArchive", icon: "bwi-archive" },
   ]);
 
-  /** How many of the user's logins have a verification code saved. Zero until the vault loads. */
+  /**
+   * How many of the user's logins have a verification code that stops with the trial. Logins whose
+   * organization provides verification codes are left out. Zero until the vault loads.
+   */
   private readonly loginsWithVerificationCodes = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) => (account ? this.cipherService.cipherViews$(account.id) : of([]))),
@@ -83,7 +87,10 @@ export class PremiumTrialEndedDialogComponent {
         (ciphers) =>
           (ciphers ?? []).filter(
             (cipher) =>
-              cipher.type === CipherType.Login && !cipher.isDeleted && !!cipher.login?.totp,
+              cipher.type === CipherType.Login &&
+              !cipher.isDeleted &&
+              !cipher.organizationUseTotp &&
+              !!cipher.login?.totp,
           ).length,
       ),
       // The warning is extra information; a vault that cannot be read only leaves it out.

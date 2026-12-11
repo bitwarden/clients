@@ -1,5 +1,13 @@
 import { inject, Injectable } from "@angular/core";
-import { combineLatest, distinctUntilChanged, firstValueFrom, map, Observable } from "rxjs";
+import {
+  combineLatest,
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+  Observable,
+  of,
+  switchMap,
+} from "rxjs";
 
 import { PremiumTrialChipBerry } from "@bitwarden/angular/billing/components/premium-trial";
 import {
@@ -9,14 +17,16 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
-import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import {
+  PremiumTrialTourStop,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
 import { PREMIUM_TRIAL_TOUR } from "./premium-trial-tour.service";
 import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
 
 /** The places in the extension that can carry the trial's teal dot. */
 export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
-  ImportItems: "importItems",
   HealthTab: "healthTab",
   SendTab: "sendTab",
   CreateSend: "createSend",
@@ -42,7 +52,8 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  *
  * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
  * "Import items" once the welcome has been shown, the Health tab once its coach mark has been
- * shown, the Send tab and "Create Send" once theirs has. It goes when the user selects what it sits on, or tries the feature.
+ * shown, the Send tab and "Create Send" once theirs has. It goes when the user selects what it
+ * sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
@@ -52,28 +63,34 @@ export class PremiumTrialBerryService {
 
   /** The dots to show this user now. Empty for anyone not in a running trial. */
   visible$(userId: UserId): Observable<ReadonlySet<PremiumTrialBerry>> {
-    return combineLatest([
-      this.billingAccountProfileStateService.premiumTrial$(userId),
-      this.stateProvider.getUser(userId, PREMIUM_TRIAL_WELCOME_SHOWN).state$,
-      this.stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR).state$,
-      this.premiumTrialProgressService.progress$(userId),
-      this.stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$,
-    ]).pipe(
-      map(([trial, welcomeShown, tour, progress, cleared]) => {
-        if (trial?.status !== PremiumTrialStatus.Active) {
-          return [];
-        }
-        const pointedAt = (feature: PremiumTrialFeature) =>
-          (tour?.shown.includes(feature) ?? false) && !progress[feature];
-        const due: PremiumTrialBerry[] = [
-          ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
-          ...(pointedAt(PremiumTrialFeature.Health) ? [PremiumTrialBerry.HealthTab] : []),
-          ...(pointedAt(PremiumTrialFeature.SendFiles)
-            ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
-            : []),
-        ];
-        return due.filter((berry) => !(cleared ?? []).includes(berry));
-      }),
+    // The trial is checked first: this is subscribed on every page of the popup for every user,
+    // and the user's progress reads their items and Sends, which only a running trial needs.
+    return this.billingAccountProfileStateService.premiumTrial$(userId).pipe(
+      map((trial) => trial?.status === PremiumTrialStatus.Active),
+      distinctUntilChanged(),
+      switchMap((active) =>
+        active
+          ? combineLatest([
+              this.stateProvider.getUser(userId, PREMIUM_TRIAL_WELCOME_SHOWN).state$,
+              this.stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR).state$,
+              this.premiumTrialProgressService.progress$(userId),
+              this.stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$,
+            ]).pipe(
+              map(([welcomeShown, tour, progress, cleared]) => {
+                const pointedAt = (feature: PremiumTrialTourStop) =>
+                  (tour?.shown.includes(feature) ?? false) && !progress[feature];
+                const due: PremiumTrialBerry[] = [
+                  ...(welcomeShown ? [PremiumTrialBerry.Chip] : []),
+                  ...(pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : []),
+                  ...(pointedAt(PremiumTrialTourStop.SendFiles)
+                    ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
+                    : []),
+                ];
+                return due.filter((berry) => !(cleared ?? []).includes(berry));
+              }),
+            )
+          : of([] as PremiumTrialBerry[]),
+      ),
       distinctUntilChanged((a, b) => {
         if (a.length !== b.length) {
           return false;

@@ -4,22 +4,27 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
-  input,
   signal,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
-import { combineLatest, filter, firstValueFrom, map, of, switchMap, take } from "rxjs";
-
 import {
-  BitSvg,
-  PremiumTrialTourArchive,
-  PremiumTrialTourFileAttachments,
-  PremiumTrialTourHealth,
-  PremiumTrialTourSendFiles,
-  PremiumTrialTourShareViaLink,
-} from "@bitwarden/assets/svg";
+  catchError,
+  combineLatest,
+  concatMap,
+  distinctUntilChanged,
+  EMPTY,
+  filter,
+  map,
+  merge,
+  of,
+  switchMap,
+  take,
+  withLatestFrom,
+} from "rxjs";
+
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -30,95 +35,20 @@ import {
   PopoverModule,
   PopoverRef,
   PopoverService,
-  PositionIdentifier,
   SvgModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { findAnchor } from "./find-anchor";
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
+import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
   PremiumTrialCoachMark,
   PremiumTrialExploreCoachMark,
   PremiumTrialTourService,
 } from "./premium-trial-tour.service";
-
-/**
- * Something set into a coach mark's body where its translation has a placeholder: the name of a
- * menu option in bold, or the icon of an item's "More options" button.
- */
-type BodyInsert = { bold: string } | "moreOptionsIcon";
-
-type BodyPart =
-  { kind: "text" | "bold"; text: string } | { kind: "moreOptionsIcon"; text?: undefined };
-
-type TourStop = {
-  titleKey: string;
-  bodyKey: string;
-  /** What goes at the body's placeholders, in their order. At most three. */
-  bodyInserts?: BodyInsert[];
-  /** The design's illustration, shown above the title. Decorative. */
-  illustration: BitSvg;
-  /** Finds the element in the popup that the coach mark points at. */
-  anchorSelector: string;
-  position: PositionIdentifier;
-};
-
-/**
- * Stand in for the inserts while a body is translated, to find where each goes. From the private
- * use area, so none can be part of a translation.
- */
-const INSERT_MARKS = ["\uE000", "\uE001", "\uE002"];
-const INSERT_MARK_PATTERN = /([\uE000-\uE002])/;
-
-/** The first item in the list stands for "any item". */
-const FIRST_ITEM_MORE_OPTIONS = "app-item-more-options button";
-
-const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
-  [PremiumTrialFeature.Health]: {
-    titleKey: "premiumTrialTourHealthTitle",
-    bodyKey: "premiumTrialTourHealthBody",
-    illustration: PremiumTrialTourHealth,
-    anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
-    // Health is the fourth of five tabs. Centred on it, the coach mark would run off the popup
-    // and be pushed back in, which leaves its arrow, fixed at the middle, off the tab. Opening
-    // towards the start keeps the arrow on Health at the popup's default and wide widths. At the
-    // narrow width the coach mark fills the popup and no placement puts the arrow on the tab.
-    position: "above-end",
-  },
-  [PremiumTrialFeature.ShareViaLink]: {
-    titleKey: "premiumTrialTourShareTitle",
-    bodyKey: "premiumTrialTourShareBody",
-    bodyInserts: [{ bold: "shareViaLink" }],
-    illustration: PremiumTrialTourShareViaLink,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-  [PremiumTrialFeature.SendFiles]: {
-    titleKey: "premiumTrialTourSendTitle",
-    bodyKey: "premiumTrialTourSendBody",
-    illustration: PremiumTrialTourSendFiles,
-    anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/send"]',
-    position: "above-center",
-  },
-  [PremiumTrialExploreCoachMark.FileAttachments]: {
-    titleKey: "premiumTrialTourAttachmentsTitle",
-    bodyKey: "premiumTrialTourAttachmentsBody",
-    bodyInserts: ["moreOptionsIcon", { bold: "edit" }, { bold: "attachments" }],
-    illustration: PremiumTrialTourFileAttachments,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-  [PremiumTrialExploreCoachMark.Archive]: {
-    titleKey: "premiumTrialTourArchiveTitle",
-    bodyKey: "premiumTrialTourArchiveBody",
-    bodyInserts: ["moreOptionsIcon", { bold: "archiveVerb" }],
-    illustration: PremiumTrialTourArchive,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-};
 
 /**
  * Shows the coach mark for the stop of the reverse Premium trial tour that is due, pointing at
@@ -154,7 +84,7 @@ const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
         @for (part of body(); track $index) {
           @switch (part.kind) {
             @case ("bold") {
-              <strong>{{ part.text }}</strong>
+              <strong>{{ part.key | i18n }}</strong>
             }
             @case ("moreOptionsIcon") {
               <span
@@ -183,6 +113,7 @@ const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
 export class PremiumTrialTourComponent {
   private readonly accountService = inject(AccountService);
   private readonly coachmarkService = inject(CoachmarkService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly i18nService = inject(I18nService);
@@ -190,21 +121,18 @@ export class PremiumTrialTourComponent {
   private readonly popoverService = inject(PopoverService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
-  /**
-   * Set by the page once it has finished opening its own first-run prompts, so a coach mark does
-   * not open underneath one of them.
-   */
-  readonly enabled = input(false);
+  /** Ready once the page has finished opening its own first-run prompts. */
+  private readonly enabled = inject(PremiumTrialFirstRunService).ready;
 
   private readonly popover = viewChild.required(PopoverComponent);
 
   private readonly stop = signal<PremiumTrialCoachMark | null>(null);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
 
-  /** The coach mark being put on screen, if any. The next one waits for it. */
-  private readonly opening = signal<Promise<void>>(Promise.resolve());
   /** A coach mark asked for from the hub has been answered on this visit to the page. */
   private readonly requestAnswered = signal(false);
+  /** The page has been left. A coach mark still on its way to the screen stops where it is. */
+  private readonly destroyed = signal(false);
 
   protected readonly title = computed(() => {
     const stop = this.stop();
@@ -227,93 +155,88 @@ export class PremiumTrialTourComponent {
     }
     const { bodyKey, bodyInserts = [] } = TOUR_STOPS[stop];
     const marks = INSERT_MARKS.slice(0, bodyInserts.length) as [string?, string?, string?];
-    return this.i18nService
-      .t(bodyKey, ...marks)
-      .split(INSERT_MARK_PATTERN)
-      .filter((text) => text !== "")
-      .map((text): BodyPart => {
-        const insert = bodyInserts[INSERT_MARKS.indexOf(text)];
-        if (insert == null) {
-          return { kind: "text", text };
-        }
-        return insert === "moreOptionsIcon"
-          ? { kind: "moreOptionsIcon" }
-          : { kind: "bold", text: this.i18nService.t(insert.bold) };
-      });
+    return splitBody(this.i18nService.t(bodyKey, ...marks), bodyInserts);
   });
 
   constructor() {
-    combineLatest([toObservable(this.enabled), this.accountService.activeAccount$])
-      .pipe(
-        switchMap(([enabled, account]) =>
-          enabled && account
-            ? this.premiumTrialTourService
-                .dueStop$(account.id)
-                .pipe(map((stop) => ({ stop, userId: account.id })))
-            : of(null),
-        ),
-        filter((due): due is { stop: PremiumTrialFeature; userId: UserId } => due?.stop != null),
-        // At most one coach mark for each visit to the page.
-        take(1),
-        // Waits for a dialog that is open, such as the result of the import that began the tour.
-        switchMap((due) =>
-          this.dialog.afterAllClosed.pipe(
-            take(1),
-            map(() => due),
-          ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((due) => this.inTurn(() => this.show(due.userId, due.stop)));
+    this.destroyRef.onDestroy(() => this.destroyed.set(true));
 
-    combineLatest([
+    const dueStop$ = combineLatest([
+      toObservable(this.enabled),
+      this.accountService.activeAccount$,
+    ]).pipe(
+      switchMap(([enabled, account]) =>
+        enabled && account
+          ? this.premiumTrialTourService
+              .dueStop$(account.id)
+              .pipe(map((stop) => ({ stop, userId: account.id })))
+          : of(null),
+      ),
+      filter((due): due is { stop: PremiumTrialTourStop; userId: UserId } => due?.stop != null),
+      // At most one stop of the tour for each visit to the page.
+      take(1),
+    );
+    // Unlike a stop of the tour, a coach mark asked for from the hub opens every time.
+    const requested$ = combineLatest([
       toObservable(this.enabled),
       this.accountService.activeAccount$,
       this.premiumTrialTourService.requested$,
-    ])
+    ]).pipe(
+      map(([enabled, account, requested]) => (enabled && account ? requested : null)),
+      distinctUntilChanged(),
+      filter((requested) => requested != null),
+      map((coachMark) => ({ coachMark })),
+    );
+
+    // Coach marks go on screen one at a time, in the order they became ready. Both kinds can be
+    // ready on the same visit, and each waits on state and on the page before it opens; taking
+    // turns keeps one from opening on top of the other.
+    merge(dueStop$, requested$)
       .pipe(
-        map(([enabled, account, requested]) => (enabled && account ? requested : null)),
-        filter((requested) => requested != null),
-        // Waits for the hub, which is closing as it makes the request.
-        switchMap((requested) =>
+        concatMap((next) =>
+          // Waits for a dialog that is open: the result of the import that began the tour, or the
+          // hub, which is closing as it makes its request.
           this.dialog.afterAllClosed.pipe(
             take(1),
-            map(() => requested),
+            withLatestFrom(this.premiumTrialTourService.requested$),
+            concatMap(([, requested]) =>
+              "coachMark" in next
+                ? this.showRequested(next.coachMark)
+                : this.show(next.userId, next.stop, requested != null),
+            ),
+            // A coach mark that fails to open is reported and does not hold up the next. The
+            // report carries the error alone, which comes from state or the overlay and holds no
+            // Vault Data.
+            catchError((error: unknown) => {
+              this.logService.error("A Premium trial coach mark failed to open.", error);
+              return EMPTY;
+            }),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((requested) => this.inTurn(() => this.showRequested(requested)));
+      .subscribe();
   }
 
   /**
-   * Puts coach marks on screen one at a time. A stop of the tour and a coach mark asked for from
-   * the hub can both be ready on the same visit, and each waits on state and on the page before
-   * it opens; taking turns keeps one from opening on top of the other.
-   *
-   * A coach mark that fails to open is reported and does not hold up the next. The report carries
-   * the error alone, which comes from state or the overlay and holds no Vault Data.
+   * Shows a stop of the tour, unless the user has asked for another coach mark on this visit,
+   * which takes its place. The stop then stays due for the next visit.
    */
-  private inTurn(open: () => Promise<void>): void {
-    const report = (error: unknown): void =>
-      this.logService.error("A Premium trial coach mark failed to open.", error);
-    this.opening.update((before) => before.then(() => open().catch(report)));
-  }
-
-  private async show(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
-    // The user has asked for another coach mark on this visit, which takes this one's place.
-    // This stop stays due for the next visit.
-    const requested = await firstValueFrom(this.premiumTrialTourService.requested$);
-    if (this.requestAnswered() || requested != null) {
+  private async show(
+    userId: UserId,
+    stop: PremiumTrialTourStop,
+    requestWaiting: boolean,
+  ): Promise<void> {
+    if (this.requestAnswered() || requestWaiting) {
       return;
     }
     // The redesigned-vault tour is on screen. This stop stays due for the next visit.
     if (this.coachmarkService.isRunning()) {
       return;
     }
-    // The item list loads after the page does, so the anchor may take a moment to appear.
-    const anchor = await findAnchor(this.document, TOUR_STOPS[stop].anchorSelector);
-    if (anchor == null) {
+    const anchor = await this.findAnchor(TOUR_STOPS[stop].anchorSelector);
+    // The page was left while this waited: the stop stays due for the next visit.
+    if (anchor == null || this.destroyed()) {
       return;
     }
 
@@ -321,6 +244,9 @@ export class PremiumTrialTourComponent {
     // Recorded before it opens, so closing the popup with the coach mark on screen does not bring
     // it back the next time.
     await this.premiumTrialTourService.markShown(userId, stop);
+    if (this.destroyed()) {
+      return;
+    }
     this.popoverRef.set(
       this.popoverService.open(this.popover(), anchor, { position: TOUR_STOPS[stop].position }),
     );
@@ -337,8 +263,8 @@ export class PremiumTrialTourComponent {
     if (this.coachmarkService.isRunning()) {
       return;
     }
-    const anchor = await findAnchor(this.document, TOUR_STOPS[coachMark].anchorSelector);
-    if (anchor == null) {
+    const anchor = await this.findAnchor(TOUR_STOPS[coachMark].anchorSelector);
+    if (anchor == null || this.destroyed()) {
       return;
     }
 
@@ -353,5 +279,15 @@ export class PremiumTrialTourComponent {
 
   protected close(): void {
     this.popoverRef()?.close();
+  }
+
+  /** Waits for the element a coach mark points at, and reports one that never appears. */
+  private async findAnchor(selector: string): Promise<HTMLElement | null> {
+    const anchor = await findAnchor(this.document, selector, this.destroyed);
+    // The page was left: nothing is missing.
+    if (anchor == null && !this.destroyed()) {
+      this.logService.info(`A Premium trial coach mark found nothing matching "${selector}".`);
+    }
+    return anchor;
   }
 }
