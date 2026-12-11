@@ -64,7 +64,7 @@ describe("PasskeyProviderSectionComponent", () => {
   }
 
   const passkeyProviderSetting = () =>
-    fixture.debugElement.query(By.css("[data-testid='settings-passkey-provider-row']"));
+    fixture.debugElement.query(By.css("#settings-row-passkeyProvider"));
 
   const manageInSystemSettingsLink = () =>
     passkeyProviderSetting().query(By.css("button[bitButton]"));

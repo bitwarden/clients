@@ -2,18 +2,13 @@
   @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
     <bit-card-segmented>
       @if (showUnlockWithPin()) {
-        <app-settings-switch-row
-          [setting]="settings.unlockWithPin"
-          formControlName="pin"
-          data-testid="settings-pin-checkbox"
-        />
+        <app-settings-switch-row [setting]="settings.unlockWithPin" formControlName="pin" />
       }
 
       @if (showUnlockWithBiometrics()) {
         <app-settings-switch-row
           [setting]="settings.unlockWithBiometrics"
           formControlName="biometric"
-          data-testid="settings-biometric-checkbox"
         />
       }
 
@@ -21,7 +16,6 @@
         <app-settings-switch-row
           [setting]="settings.requireMasterPasswordOnAppRestart"
           formControlName="requireMasterPasswordOnAppRestart"
-          data-testid="settings-biometric-child-row"
         >
           @if (!formValue().requireMasterPasswordOnAppRestart) {
             <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
@@ -35,7 +29,6 @@
         <app-settings-switch-row
           [setting]="settings.autoPromptBiometrics"
           formControlName="autoPromptBiometrics"
-          data-testid="settings-biometric-child-row"
           (changed)="updateAutoPromptBiometrics()"
         />
       }

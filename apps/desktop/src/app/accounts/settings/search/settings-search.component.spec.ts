@@ -51,9 +51,7 @@ describe("SettingsSearchComponent", () => {
   const i18nService = mock<I18nService>();
 
   const input = () =>
-    fixture.nativeElement.querySelector(
-      "[data-testid='settings-search-input']",
-    ) as HTMLInputElement;
+    fixture.nativeElement.querySelector("#settings-search_input_query") as HTMLInputElement;
   const listbox = () => fixture.nativeElement.querySelector("[role='listbox']") as HTMLElement;
   const options = () =>
     Array.from(fixture.nativeElement.querySelectorAll("[role='option']")) as HTMLElement[];
@@ -256,7 +254,7 @@ describe("SettingsSearchComponent", () => {
   it("clears the query from the clear button and keeps focus in the field", () => {
     type("theme");
     const clear = fixture.nativeElement.querySelector(
-      "[data-testid='settings-search-clear']",
+      "#settings-search_button_clear",
     ) as HTMLButtonElement;
     expect(clear.getAttribute("aria-label")).toBe("resetSearch");
 
@@ -265,7 +263,7 @@ describe("SettingsSearchComponent", () => {
 
     expect(input().value).toBe("");
     expect(document.activeElement).toBe(input());
-    expect(fixture.nativeElement.querySelector("[data-testid='settings-search-clear']")).toBeNull();
+    expect(fixture.nativeElement.querySelector("#settings-search_button_clear")).toBeNull();
   });
 
   it("closes the panel when focus leaves the component", () => {

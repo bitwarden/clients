@@ -139,7 +139,7 @@ describe("SettingsLayoutComponent", () => {
   const query = <T extends HTMLElement>(selector: string): T =>
     harness.routeNativeElement!.querySelector(selector) as T;
   const navLink = (id: string) => query<HTMLAnchorElement>(`#settings_button_nav-${id}`);
-  const heading = () => query<HTMLElement>("[data-testid='settings-heading']");
+  const heading = () => query<HTMLElement>("#settings-heading");
   const settle = async () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -214,7 +214,7 @@ describe("SettingsLayoutComponent", () => {
       await open();
       expect(searchRefresh.refresh).not.toHaveBeenCalled();
 
-      query<HTMLInputElement>("[data-testid='settings-search-input']").dispatchEvent(
+      query<HTMLInputElement>("#settings-search_input_query").dispatchEvent(
         new FocusEvent("focusin", { bubbles: true }),
       );
 
@@ -272,7 +272,7 @@ describe("SettingsLayoutComponent", () => {
   });
 
   describe("close", () => {
-    const close = () => query<HTMLButtonElement>("[data-testid='settings-close']").click();
+    const close = () => query<HTMLButtonElement>("#settings_button_close").click();
 
     it("goes back when the user came from another page in the app", async () => {
       await open("/vault");
