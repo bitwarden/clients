@@ -102,6 +102,7 @@ describe("ReportsHomeComponent", () => {
 
     expect(cards()).toEqual(reportsWith("Upgrade now", "Run report"));
     expect(fixture.nativeElement.querySelector("bit-container")).toBeNull();
+    expect(fixture.nativeElement.querySelector(".tw-max-w-7xl > app-report-list")).not.toBeNull();
   });
 
   it("switches every card to Run report when the user upgrades on the page with the flag on", async () => {

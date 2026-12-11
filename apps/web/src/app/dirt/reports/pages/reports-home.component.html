@@ -1,8 +1,10 @@
 <app-header></app-header>
 
 @if (featureBasedUpgradePaths()) {
-  <p>{{ "reportsDesc" | i18n }}</p>
-  <app-report-list [reports]="reports()" layout="personal"></app-report-list>
+  <div class="tw-max-w-7xl">
+    <p>{{ "reportsDesc" | i18n }}</p>
+    <app-report-list [reports]="reports()" layout="personal"></app-report-list>
+  </div>
 } @else {
   <bit-container>
     <p>{{ "reportsDesc" | i18n }}</p>

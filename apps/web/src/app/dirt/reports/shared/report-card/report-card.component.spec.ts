@@ -89,6 +89,9 @@ describe("ReportCardComponent", () => {
       ]);
       expect(fixture.nativeElement.querySelector("button")).toBeNull();
       expect(fixture.nativeElement.querySelector("a").classList).toContain("tw-bg-bg-brand");
+      expect(fixture.nativeElement.querySelector("bit-base-card").classList).toContain(
+        "has-[:focus-visible]:tw-scale-105",
+      );
     });
 
     it("links an available report through a Run report button", async () => {
