@@ -6,6 +6,8 @@ import {
   firstValueFrom,
   map,
   Observable,
+  of,
+  switchMap,
 } from "rxjs";
 
 import {
@@ -102,16 +104,20 @@ export class PremiumTrialTourService {
     return combineLatest([
       this.billingAccountProfileStateService.premiumTrial$(userId),
       this.tourState(userId).state$,
-      this.premiumTrialProgressService.availableFeatures$(userId),
-      this.premiumTrialProgressService.progress$(userId),
     ]).pipe(
-      map(([trial, tour, available, progress]) => {
-        if (trial?.status !== PremiumTrialStatus.Active || !tour?.started) {
-          return null;
-        }
-        const next = available.find((feature) => !progress[feature]);
-        return next == null || tour.shown.includes(next) ? null : next;
-      }),
+      switchMap(([trial, tour]) =>
+        trial?.status === PremiumTrialStatus.Active && tour?.started
+          ? combineLatest([
+              this.premiumTrialProgressService.availableFeatures$(userId),
+              this.premiumTrialProgressService.progress$(userId),
+            ]).pipe(
+              map(([available, progress]) => {
+                const next = available.find((feature) => !progress[feature]);
+                return next == null || tour.shown.includes(next) ? null : next;
+              }),
+            )
+          : of(null),
+      ),
       distinctUntilChanged(),
     );
   }

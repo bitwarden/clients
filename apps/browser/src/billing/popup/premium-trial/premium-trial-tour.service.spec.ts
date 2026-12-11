@@ -110,6 +110,19 @@ describe("PremiumTrialTourService", () => {
       expect(await dueStop()).toBeNull();
     });
 
+    it.each([
+      ["has no trial", null],
+      ["has a trial that ended", endedTrial],
+    ])("does not watch the user's progress when the user %s", async (_, trial) => {
+      await sut.start(userId);
+      trial$.next(trial);
+
+      const subscription = sut.dueStop$(userId).subscribe();
+
+      expect(progress$.observed).toBe(false);
+      subscription.unsubscribe();
+    });
+
     it("makes Health due once the tour has begun", async () => {
       await sut.start(userId);
 
