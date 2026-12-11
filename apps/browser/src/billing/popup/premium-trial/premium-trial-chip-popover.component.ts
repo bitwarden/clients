@@ -1,7 +1,9 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { DOCUMENT } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -9,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
+import { firstValueFrom } from "rxjs";
 
 import { PopoverComponent, PopoverModule, PopoverRef, PopoverService } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -39,6 +42,7 @@ const CHIP_SELECTOR = '[data-testid="premium-trial-chip"]';
   host: { class: "tw-hidden" },
 })
 export class PremiumTrialChipPopoverComponent {
+  private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly popoverService = inject(PopoverService);
 
@@ -48,8 +52,10 @@ export class PremiumTrialChipPopoverComponent {
   private readonly popover = viewChild.required(PopoverComponent);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
   private readonly opened = signal(false);
+  private readonly destroyed = signal(false);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.destroyed.set(true));
     effect(() => {
       if (!this.show()) {
         return;
@@ -65,8 +71,11 @@ export class PremiumTrialChipPopoverComponent {
   }
 
   private async open(): Promise<void> {
-    const chip = await findAnchor(this.document, CHIP_SELECTOR);
-    if (chip == null) {
+    // The page may have another dialog up under the welcome, which this must not open over.
+    await firstValueFrom(this.dialog.afterAllClosed);
+    const chip = await findAnchor(this.document, CHIP_SELECTOR, this.destroyed);
+    // The page was left while this waited.
+    if (chip == null || this.destroyed()) {
       return;
     }
     this.popoverRef.set(this.popoverService.open(this.popover(), chip, { position: "below-end" }));

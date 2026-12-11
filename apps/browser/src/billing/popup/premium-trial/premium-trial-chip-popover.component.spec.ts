@@ -1,7 +1,9 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
+import { Observable, of, Subject } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
@@ -21,6 +23,8 @@ describe("PremiumTrialChipPopoverComponent", () => {
   let fixture: ComponentFixture<HostComponent>;
   let popoverService: MockProxy<PopoverService>;
   let chip: HTMLElement | undefined;
+  /** Stands for the popup's dialogs: emits once none is open. No dialog is open by default. */
+  let afterAllClosed$: Observable<void>;
 
   /** Puts the trial chip on the page, as the page's header does. */
   const addChip = () => {
@@ -37,6 +41,7 @@ describe("PremiumTrialChipPopoverComponent", () => {
   };
 
   beforeEach(async () => {
+    afterAllClosed$ = of(undefined);
     popoverService = mock<PopoverService>();
     popoverService.open.mockReturnValue(mock<PopoverRef>());
     const i18nService = mock<I18nService>();
@@ -45,6 +50,14 @@ describe("PremiumTrialChipPopoverComponent", () => {
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
+        {
+          provide: Dialog,
+          useValue: {
+            get afterAllClosed() {
+              return afterAllClosed$;
+            },
+          },
+        },
         { provide: I18nService, useValue: i18nService },
         { provide: PopoverService, useValue: popoverService },
       ],
@@ -74,6 +87,35 @@ describe("PremiumTrialChipPopoverComponent", () => {
     expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), anchor, {
       position: "below-end",
     });
+  });
+
+  it("waits for an open dialog to close before it opens", async () => {
+    const closed$ = new Subject<void>();
+    afterAllClosed$ = closed$;
+    const anchor = addChip();
+
+    await show();
+    expect(popoverService.open).not.toHaveBeenCalled();
+
+    closed$.next();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), anchor, {
+      position: "below-end",
+    });
+  });
+
+  it("does not open when the page is left while it waits for a dialog to close", async () => {
+    const closed$ = new Subject<void>();
+    afterAllClosed$ = closed$;
+    addChip();
+    await show();
+
+    fixture.destroy();
+    closed$.next();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(popoverService.open).not.toHaveBeenCalled();
   });
 
   it("leaves the opening focus to the popover's title, so the close button's tooltip stays hidden", async () => {
