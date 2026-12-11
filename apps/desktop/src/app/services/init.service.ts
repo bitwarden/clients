@@ -35,11 +35,13 @@ import { ServerCommunicationConfigService } from "../../platform/services/server
 import { VersionService } from "../../platform/services/version.service";
 import { NativeMessagingService } from "../../services/native-messaging.service";
 
+import { NativeFilePickerService } from "./native-file-picker.service";
 import { UpdateRestartService } from "./update-restart.service";
 
 @Injectable()
 export class InitService {
   private readonly flightRecorderForwarding = inject(FlightRecorderForwardingService);
+  private readonly nativeFilePickerService = inject(NativeFilePickerService);
 
   constructor(
     @Inject(WINDOW) private win: Window,
@@ -83,6 +85,7 @@ export class InitService {
       await this.biometricsService.setUnlockService(this.unlockService);
       await this.sshAgentService.init();
       this.nativeMessagingService.init();
+      await this.nativeFilePickerService.init();
       await this.migrationRunner.waitForCompletion(); // Desktop will run migrations in the main process
 
       const accounts = await firstValueFrom(this.accountService.accounts$);

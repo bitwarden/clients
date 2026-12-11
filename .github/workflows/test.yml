@@ -10,6 +10,13 @@ on:
   pull_request:
     types: [ opened, synchronize ]
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions: {}
 
 jobs:
@@ -34,7 +41,7 @@ jobs:
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -101,7 +108,7 @@ jobs:
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -135,7 +142,7 @@ jobs:
           fail-on-error: true
 
       - name: Upload results to codecov.io
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           report_type: test_results
 
@@ -145,9 +152,36 @@ jobs:
           name: ${{ matrix.test-group.artifact }}
           path: ./coverage/lcov.info
 
+  # The Rust tests only exercise desktop_native, so pull requests that don't touch
+  # it skip them. Pushes and manual runs always test. rust-coverage still runs on
+  # every pull request, because Codecov has no carryforward flags set up and would
+  # otherwise treat the missing Rust report as lost coverage.
+  rust-changes:
+    name: Detect Rust changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        with:
+          filters: |
+            rust:
+              - 'apps/desktop/desktop_native/**'
+              - 'scripts/rust-toolchain.mjs'
+              - 'scripts/check-no-binstall.mjs'
+              - '.github/workflows/test.yml'
+
   rust:
     name: Run Rust tests on ${{ matrix.os }}
     runs-on: ${{ matrix.os || 'ubuntu-22.04' }}
+    needs: rust-changes
+    if: github.event_name != 'pull_request' || needs.rust-changes.outputs.rust == 'true'
     permissions:
       contents: read
 
@@ -174,7 +208,7 @@ jobs:
           persist-credentials: false
 
       - name: Detect changed crates
-        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: changes
         with:
           filters: |
@@ -247,7 +281,7 @@ jobs:
           components: llvm-tools
 
       - name: Cache cargo registry
-        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2.8.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: "apps/desktop/desktop_native -> target"
 
@@ -316,7 +350,7 @@ jobs:
           path: ./apps/desktop/desktop_native
 
       - name: Upload coverage to codecov.io
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: |
             ./jest-coverage-browser/lcov.info
@@ -333,6 +367,7 @@ jobs:
     needs:
       - typecheck
       - testing
+      - rust-changes
       - rust
       - rust-coverage
       - upload-codecov
@@ -347,8 +382,13 @@ jobs:
           # Print status of all jobs
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
 
-          # Collect failed jobs
-          failed_jobs=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success") | .key' | tr '\n' ' ')
+          # Collect failed jobs. `rust` is skipped on pull requests that don't touch
+          # Rust; a skip caused by a failed rust-changes job is still caught, because
+          # rust-changes itself must succeed.
+          failed_jobs=$(echo "$NEEDS" | jq -r 'to_entries[]
+            | select(.value.result != "success")
+            | select(.key != "rust" or .value.result != "skipped")
+            | .key' | tr '\n' ' ')
 
           if [ -n "$failed_jobs" ]; then
             echo "::error::The following jobs failed:$failed_jobs"
