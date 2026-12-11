@@ -31,9 +31,15 @@ describe("PremiumTrialBerryService", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining: 30,
+    lengthDays: 30,
   };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
-  const { Chip, ImportItems, HealthTab, SendTab, CreateSend } = PremiumTrialBerry;
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
+  const { Chip, HealthTab, SendTab, CreateSend } = PremiumTrialBerry;
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -106,18 +112,10 @@ describe("PremiumTrialBerryService", () => {
     expect(progressSubscriptions).toBe(1);
   });
 
-  it("puts dots on the chip and on Import items once the welcome has been shown", async () => {
+  it("puts a dot on the chip once the welcome has been shown", async () => {
     await welcomeShown();
 
-    expect(await visible()).toEqual([Chip, ImportItems]);
-  });
-
-  it("keeps the dot on Import items after the chip's is cleared", async () => {
-    await welcomeShown();
-
-    await sut.clear(userId, Chip);
-
-    expect(await visible()).toEqual([ImportItems]);
+    expect(await visible()).toEqual([Chip]);
   });
 
   it("puts a dot on the Health tab once its coach mark has been shown", async () => {

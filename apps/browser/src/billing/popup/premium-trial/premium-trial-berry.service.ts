@@ -27,7 +27,6 @@ import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
 /** The places in the extension that can carry the trial's teal dot. */
 export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
-  ImportItems: "importItems",
   HealthTab: "healthTab",
   SendTab: "sendTab",
   CreateSend: "createSend",
@@ -81,7 +80,7 @@ export class PremiumTrialBerryService {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
                 const due: PremiumTrialBerry[] = [
-                  ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
+                  ...(welcomeShown ? [PremiumTrialBerry.Chip] : []),
                   ...(pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : []),
                   ...(pointedAt(PremiumTrialTourStop.SendFiles)
                     ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]

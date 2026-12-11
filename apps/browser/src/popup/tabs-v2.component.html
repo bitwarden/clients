@@ -1,3 +1,59 @@
-<popup-tab-navigation [navButtons]="navButtons$ | async">
+<popup-tab-navigation>
   <router-outlet></router-outlet>
+  <bit-bottom-navigation>
+    <bit-bottom-nav-item
+      [route]="vaultPage()"
+      [icon]="icons.VaultInactive"
+      [iconActive]="icons.VaultActive"
+    >
+      {{ "vault" | i18n }}
+    </bit-bottom-nav-item>
+    <bit-bottom-nav-item
+      route="/tabs/generator"
+      [icon]="icons.GeneratorInactive"
+      [iconActive]="icons.GeneratorActive"
+    >
+      {{ "generator" | i18n }}
+    </bit-bottom-nav-item>
+    @if (sendEnabled()) {
+      <!-- data-nav-page is how the Premium trial tour finds the tab its coach mark points at. -->
+      <bit-bottom-nav-item
+        route="/tabs/send"
+        data-nav-page="/tabs/send"
+        [icon]="icons.SendInactive"
+        [iconActive]="icons.SendActive"
+      >
+        @if (showSendTrialBerry()) {
+          <bit-berry type="status" variant="premium" pulse></bit-berry>
+        }
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+    }
+    @if (healthEnabled()) {
+      <bit-bottom-nav-item
+        route="/tabs/health"
+        data-nav-page="/tabs/health"
+        [icon]="icons.HealthInactive"
+        [iconActive]="icons.HealthActive"
+      >
+        <!-- One dot at a time: the trial's teal dot takes the place of Health's own red one. -->
+        @if (showHealthTrialBerry()) {
+          <bit-berry type="status" variant="premium" pulse></bit-berry>
+        } @else if (showHealthBerry()) {
+          <bit-berry type="status" variant="danger"></bit-berry>
+        }
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+    }
+    <bit-bottom-nav-item
+      route="/tabs/settings"
+      [icon]="icons.SettingsInactive"
+      [iconActive]="icons.SettingsActive"
+    >
+      @if (showSettingsBerry()) {
+        <bit-berry type="status" variant="danger"></bit-berry>
+      }
+      {{ "settings" | i18n }}
+    </bit-bottom-nav-item>
+  </bit-bottom-navigation>
 </popup-tab-navigation>
