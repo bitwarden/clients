@@ -1,5 +1,5 @@
 import { AsyncPipe, NgIf } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Inject, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Inject, inject, viewChild } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { catchError, combineLatest, defer, map, of, startWith, switchMap } from "rxjs";
 
@@ -9,6 +9,8 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
@@ -25,8 +27,10 @@ import {
   LinkModule,
   ToastService,
 } from "@bitwarden/components";
+import { AccountRecoveryAction } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { MemberActionsService } from "../../services/member-actions/member-actions.service";
 import { OrganizationUserResetPasswordService } from "../../services/organization-user-reset-password/organization-user-reset-password.service";
 
 /**
@@ -99,6 +103,12 @@ export type AccountRecoveryDialogResultType =
 })
 export class AccountRecoveryDialogComponent {
   protected readonly inputPasswordComponent = viewChild(InputPasswordComponent);
+
+  // Injected with `inject()` rather than through the constructor: MemberActionsService imports
+  // MemberDialogManagerService, which imports this component, so the constructor parameter type
+  // would be read before the import cycle resolves.
+  private readonly configService = inject(ConfigService);
+  private readonly memberActionsService = inject(MemberActionsService);
 
   /** True when the target user is exempt from policies (Admin or Owner role). */
   private readonly targetUserExemptFromPolicies =
@@ -199,14 +209,29 @@ export class AccountRecoveryDialogComponent {
       newPassword = passwordInputResult.newPassword;
     }
 
-    await this.resetPasswordService.recoverAccount({
-      organizationUserId: this.dialogData.organizationUserId,
-      organizationId: this.dialogData.organizationId,
-      resetMasterPassword: resetMasterPassword ?? false,
-      resetTwoFactor: resetTwoFactor ?? false,
-      newMasterPassword: newPassword,
-      email: this.dialogData.email,
-    });
+    if (await this.configService.getFeatureFlag(FeatureFlag.AccountRecoverySdk)) {
+      const result = await this.memberActionsService.recoverAccount(
+        this.dialogData.organizationId,
+        this.dialogData.organizationUserId,
+        this.buildRecoveryAction(
+          resetMasterPassword ?? false,
+          resetTwoFactor ?? false,
+          newPassword,
+        ),
+      );
+      if (result.success === false) {
+        throw new Error(result.error);
+      }
+    } else {
+      await this.resetPasswordService.recoverAccount({
+        organizationUserId: this.dialogData.organizationUserId,
+        organizationId: this.dialogData.organizationId,
+        resetMasterPassword: resetMasterPassword ?? false,
+        resetTwoFactor: resetTwoFactor ?? false,
+        newMasterPassword: newPassword,
+        email: this.dialogData.email,
+      });
+    }
 
     this.toastService.showToast({
       variant: "success",
@@ -216,6 +241,34 @@ export class AccountRecoveryDialogComponent {
 
     await this.dialogRef.close(AccountRecoveryDialogResultType.Ok);
   };
+
+  /**
+   * Maps the options the admin picked onto the SDK's recovery action. The new master password is
+   * only read when resetting it, and has already passed the password strength and policy checks
+   * of the input password component.
+   */
+  private buildRecoveryAction(
+    resetMasterPassword: boolean,
+    resetTwoFactor: boolean,
+    newMasterPassword: string | undefined,
+  ): AccountRecoveryAction {
+    if (!resetMasterPassword) {
+      if (!resetTwoFactor) {
+        // The save button is disabled while neither option is checked
+        throw new Error("No account recovery option selected");
+      }
+      return "resetTwoFactor";
+    }
+
+    if (newMasterPassword == null) {
+      throw new Error("A new master password is required to reset the master password");
+    }
+    const masterPasswordReset = { newMasterPassword, email: this.dialogData.email };
+
+    return resetTwoFactor
+      ? { resetMasterPasswordAndTwoFactor: masterPasswordReset }
+      : { resetMasterPassword: masterPasswordReset };
+  }
 
   /**
    * Strongly typed helper to open an `AccountRecoveryDialogComponent`

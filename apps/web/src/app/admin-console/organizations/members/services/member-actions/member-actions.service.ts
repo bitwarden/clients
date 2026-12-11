@@ -51,6 +51,7 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
+  AccountRecoveryAction,
   AccountRecoveryEnrollmentVerification,
   AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
@@ -441,6 +442,36 @@ export class MemberActionsService {
             asUuid<SdkOrganizationId>(organizationId),
             verification,
             { manuallyTrustedFingerprint: { fingerprintPhrase } },
+          ),
+        ),
+      );
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: this.sdkErrorMessage(error) };
+    }
+  }
+
+  /**
+   * Recovers a member's account as an organization admin: resets their master password, their
+   * two-step login, or both, as described by `action`.
+   *
+   * The SDK decrypts the member's account recovery key with the organization's private key,
+   * derives the new master password's authentication and unlock data from it, and posts the
+   * request. This replaces `OrganizationUserResetPasswordService.recoverAccount`, which does the
+   * same work in TypeScript.
+   */
+  async recoverAccount(
+    organizationId: OrganizationId,
+    organizationUserId: string,
+    action: AccountRecoveryAction,
+  ): Promise<MemberActionResult> {
+    try {
+      await firstValueFrom(
+        this.withMembersManagementClient$((client) =>
+          client.recover_account(
+            asUuid<SdkOrganizationId>(organizationId),
+            asUuid<OrganizationUserId>(organizationUserId),
+            action,
           ),
         ),
       );
