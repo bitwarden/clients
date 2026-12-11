@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use bytes::Bytes;
 use futures::{SinkExt, StreamExt};
 use interprocess::local_socket::{
     tokio::{prelude::*, Stream},
@@ -24,7 +25,7 @@ pub async fn connect(
     let conn = Stream::connect(name).await?;
 
     let mut conn = crate::ipc::internal_ipc_codec(conn);
-    conn.send(announce.to_string().into()).await?;
+    conn.send(Bytes::from(announce.to_string())).await?;
 
     info!(?path, "Connected");
 
@@ -40,7 +41,7 @@ pub async fn connect(
             msg = recv.recv() => {
                 match msg {
                     Some(msg) => {
-                        conn.send(msg.into()).await?;
+                        conn.send(Bytes::from(msg)).await?;
                     }
                     None => {
                         info!("Client channel closed");

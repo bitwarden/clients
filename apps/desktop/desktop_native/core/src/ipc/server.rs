@@ -11,6 +11,7 @@ use std::{
 };
 
 use anyhow::Result;
+use bytes::Bytes;
 use futures::{SinkExt, StreamExt, TryFutureExt};
 use interprocess::local_socket::{tokio::prelude::*, GenericFilePath, ListenerOptions};
 use tokio::{
@@ -267,7 +268,7 @@ async fn handle_connection(
             msg = server_to_clients_recv.recv() => {
                 match msg {
                     Ok(msg) => {
-                        client_stream.send(msg.into()).await?;
+                        client_stream.send(Bytes::from(msg)).await?;
                     },
                     Err(e) => {
                         error!(error = %e, "Error reading message");
@@ -280,7 +281,7 @@ async fn handle_connection(
             msg = targeted_recv.recv() => {
                 match msg {
                     Some(msg) => {
-                        client_stream.send(msg.into()).await?;
+                        client_stream.send(Bytes::from(msg)).await?;
                     },
                     None => {
                         info!(client_id, "Targeted channel closed.");
@@ -359,7 +360,7 @@ mod tests {
         let stream = Stream::connect(name).await.expect("connect");
         let mut stream = crate::ipc::internal_ipc_codec(stream);
         stream
-            .send(r#"{"command":"hello"}"#.into())
+            .send(Bytes::from_static(r#"{"command":"hello"}"#.as_bytes()))
             .await
             .expect("send");
 
@@ -394,7 +395,7 @@ mod tests {
             let stream = Stream::connect(name).await.expect("connect");
             let mut stream = crate::ipc::internal_ipc_codec(stream);
             stream
-                .send(r#"{"clientType":"unknown"}"#.into())
+                .send(Bytes::from_static(r#"{"clientType":"unknown"}"#.as_bytes()))
                 .await
                 .expect("send");
             streams.push(stream);
