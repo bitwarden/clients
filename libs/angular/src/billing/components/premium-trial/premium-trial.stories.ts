@@ -110,6 +110,7 @@ const i18n = () =>
     premiumTrialPrioritySupport: "Priority support",
     premiumTrialPrioritySupportDesc: "Get faster answers from our team.",
     learnMore: "Learn more",
+    premiumTrialLearnMoreAbout: "Learn more about __$1__",
   });
 
 const sharedProviders = [

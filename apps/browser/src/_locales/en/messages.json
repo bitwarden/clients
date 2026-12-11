@@ -9817,6 +9817,16 @@
   "premiumTrialExploreMore": {
     "message": "Explore more"
   },
+  "premiumTrialLearnMoreAbout": {
+    "message": "Learn more about $FEATURE$",
+    "description": "Read by screen readers for a 'Learn more' link beside a premium feature in the trial hub.",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "Emergency access"
+      }
+    }
+  },
   "premiumTrialFileAttachmentsDesc": {
     "message": "Attach files like images or notes to any item."
   },
