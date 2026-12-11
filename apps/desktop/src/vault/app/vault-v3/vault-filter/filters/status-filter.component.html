@@ -1,5 +1,4 @@
 @let canArchive = canArchive$ | async;
-@let hasArchivedCiphers = hasArchivedCiphers$ | async;
 <bit-nav-item
   [icon]="archiveFilter.icon"
   [forceActiveStyles]="activeFilter()?.isArchived"
@@ -7,10 +6,10 @@
   [text]="archiveFilter.name | i18n"
   [attr.aria-pressed]="activeFilter()?.isArchived"
 >
-  @if (!canArchive && !(featureBasedUpgradePaths() && hasArchivedCiphers)) {
-    <ng-container slot="end">
+  @if (!canArchive && !(featureBasedUpgradePaths() && (hasArchivedCiphers$ | async))) {
+    <span slot="end" (click)="handleArchiveFilter($event)">
       <app-premium-badge [iconOnly]="true" />
-    </ng-container>
+    </span>
   }
 </bit-nav-item>
 <bit-nav-item

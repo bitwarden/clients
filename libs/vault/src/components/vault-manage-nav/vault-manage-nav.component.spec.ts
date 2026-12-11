@@ -197,6 +197,21 @@ describe("VaultManageNavComponent", () => {
       expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).not.toBeNull();
     });
 
+    it("does not watch archived ciphers with feature-based upgrade paths off", () => {
+      canArchive$.next(false);
+      fixture.detectChanges();
+
+      expect(archivedCiphers$.observed).toBe(false);
+    });
+
+    it("keeps the Upgrade chip for a user with archived items with feature-based upgrade paths off", () => {
+      canArchive$.next(false);
+      archivedCiphers$.next([{}]);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).not.toBeNull();
+    });
+
     it("keeps the Upgrade chip and its prompt with feature-based upgrade paths off", async () => {
       canArchive$.next(false);
       fixture.detectChanges();
@@ -224,7 +239,7 @@ describe("VaultManageNavComponent", () => {
       it("replaces the Upgrade chip with a plain Premium badge", () => {
         expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).toBeNull();
         expect(premiumBadge()).not.toBeNull();
-        expect(premiumBadge()!.closest("button")).toBeNull();
+        expect(premiumBadge()!.querySelector("button")).toBeNull();
       });
 
       it("shows no Premium badge to a user who can archive", () => {

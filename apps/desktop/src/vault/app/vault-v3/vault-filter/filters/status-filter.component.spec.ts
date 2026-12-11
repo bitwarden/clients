@@ -115,6 +115,10 @@ describe("StatusFilterComponent", () => {
       expect(activeFilter.isArchived).toBe(false);
     });
 
+    it("does not watch archived ciphers", () => {
+      expect(archivedCiphers$.observed).toBe(false);
+    });
+
     it("renders the icon-only badge", () => {
       expect(
         fixture.nativeElement.querySelector("app-premium-badge button[bitIconButton]"),
@@ -172,9 +176,20 @@ describe("StatusFilterComponent", () => {
       expect(activeFilter.isArchived).toBe(false);
     });
 
+    it("opens the archive nudge when the Premium badge is clicked", async () => {
+      premiumBadge()!
+        .querySelector("app-premium-pill")!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await fixture.whenStable();
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        ARCHIVE_NUDGE_OPTIONS,
+      );
+    });
+
     it("shows a plain Premium badge to a free user with an empty archive", () => {
       expect(premiumBadge()).not.toBeNull();
-      expect(premiumBadge()!.closest("button")).toBeNull();
+      expect(premiumBadge()!.querySelector("button")).toBeNull();
     });
 
     it("shows no Premium badge to a user who still has archived items", async () => {

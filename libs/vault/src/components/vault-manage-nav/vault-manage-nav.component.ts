@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { isActive, QueryParamsHandling, Router } from "@angular/router";
-import { firstValueFrom, map, switchMap } from "rxjs";
+import { combineLatest, firstValueFrom, map, of, switchMap } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -55,10 +55,17 @@ export class VaultManageNavComponent {
   );
 
   protected readonly hasArchivedCiphers = toSignal(
-    this.accountService.activeAccount$.pipe(
-      getUserId,
-      switchMap((userId) => this.cipherArchiveService.archivedCiphers$(userId)),
-      map((ciphers) => ciphers.length > 0),
+    combineLatest([
+      this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      this.accountService.activeAccount$.pipe(getUserId),
+    ]).pipe(
+      switchMap(([featureBasedUpgradePaths, userId]) =>
+        featureBasedUpgradePaths
+          ? this.cipherArchiveService
+              .archivedCiphers$(userId)
+              .pipe(map((ciphers) => ciphers.length > 0))
+          : of(true),
+      ),
     ),
     { initialValue: true },
   );

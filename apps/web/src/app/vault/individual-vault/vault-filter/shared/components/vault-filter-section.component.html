@@ -126,7 +126,9 @@
                   ></ng-container>
                 }
                 @if (premiumFeature()) {
-                  <app-premium-badge></app-premium-badge>
+                  <span (click)="onFilterSelect(f)">
+                    <app-premium-badge></app-premium-badge>
+                  </span>
                 }
               </span>
             </span>

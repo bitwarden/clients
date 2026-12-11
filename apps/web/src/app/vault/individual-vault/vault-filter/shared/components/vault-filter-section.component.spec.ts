@@ -174,3 +174,45 @@ describe("VaultFilterSectionComponent controlled access selection", () => {
     expect(component.isNodeSelected(allItemsNode)).toBe(false);
   });
 });
+
+describe("VaultFilterSectionComponent premium badge", () => {
+  it("runs the blocked filter action when the Premium badge is clicked", async () => {
+    const vaultFilterService = mock<VaultFilterService>();
+    vaultFilterService.collapsedFilterNodes$ = of(new Set<string>());
+    TestBed.configureTestingModule({
+      imports: [CommonModule, JslibModule],
+      declarations: [VaultFilterSectionComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        { provide: VaultFilterService, useValue: vaultFilterService },
+        { provide: CoachmarkService, useValue: mock<CoachmarkService>() },
+        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" as UserId }) } },
+        { provide: I18nService, useValue: { t: (key: string): string => key } },
+      ],
+    });
+    const head = { id: "AllTypes", name: "types" } as unknown as VaultFilterType;
+    const headNode = new TreeNode<VaultFilterType>(head, null);
+    const archive = { id: "archive", name: "archiveNoun" } as unknown as VaultFilterType;
+    headNode.children.push(new TreeNode<VaultFilterType>(archive, headNode, "archiveNoun"));
+    const blockFilterAction = jest.fn().mockResolvedValue(undefined);
+    const action = jest.fn();
+
+    const fixture = TestBed.createComponent(VaultFilterSectionComponent);
+    fixture.componentInstance.activeFilter = {} as never;
+    fixture.componentRef.setInput("section", {
+      data$: of(headNode),
+      header: { showHeader: false, isSelectable: false },
+      action,
+      premiumOptions: { showBadgeForNonPremium: true, blockFilterAction },
+    } as unknown as VaultFilterSection);
+    fixture.detectChanges();
+
+    fixture.nativeElement
+      .querySelector("app-premium-badge")
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await fixture.whenStable();
+
+    expect(blockFilterAction).toHaveBeenCalled();
+    expect(action).not.toHaveBeenCalled();
+  });
+});
