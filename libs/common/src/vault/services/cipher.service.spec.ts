@@ -752,6 +752,32 @@ describe("Cipher Service", () => {
       expect(cipherSdkService.updateWithServer).not.toHaveBeenCalled();
     });
 
+    it("treats a null value and an absent one as unchanged for an editor (row 2)", async () => {
+      store(cipherData);
+      jest
+        .spyOn(cipherService, "decrypt")
+        .mockImplementation(async () => view({ notes: undefined }));
+      const request = view({ favorite: true, notes: null });
+
+      await cipherService.updateWithServer(request, userId);
+
+      expect(cipherSdkService.updateUserFieldsWithServer).toHaveBeenCalledWith(request, userId);
+      expect(cipherSdkService.updateWithServer).not.toHaveBeenCalled();
+    });
+
+    it("edits the item when an editor sets an absent value to empty (row 3)", async () => {
+      store(cipherData);
+      jest
+        .spyOn(cipherService, "decrypt")
+        .mockImplementation(async () => view({ notes: undefined }));
+      const request = view({ favorite: true, notes: "" });
+
+      await cipherService.updateWithServer(request, userId);
+
+      expect(cipherSdkService.updateWithServer).toHaveBeenCalled();
+      expect(cipherSdkService.updateUserFieldsWithServer).not.toHaveBeenCalled();
+    });
+
     it("edits the item when an editor changes item data with user fields (row 3)", async () => {
       store(cipherData);
       jest.spyOn(cipherService, "decrypt").mockImplementation(async () => view());
