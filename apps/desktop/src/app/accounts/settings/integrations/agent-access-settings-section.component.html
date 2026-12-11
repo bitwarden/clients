@@ -1,0 +1,29 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.enableAgentAccess"
+    formControlName="enableAgentAccess"
+    (changed)="saveEnabled($event)"
+  />
+
+  @if (formValue().enableAgentAccess) {
+    <app-settings-row #connectRow [setting]="settings.connectAgent" indent>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        class="tw--mt-1 tw-shrink-0 tw-whitespace-nowrap"
+        [attr.aria-describedby]="connectRow.descriptionId()"
+        (click)="openConnectDialog()"
+      >
+        {{ "agentAccessSetupButton" | i18n }}
+      </button>
+    </app-settings-row>
+    <app-settings-select-row
+      [setting]="settings.promptBehavior"
+      indent
+      formControlName="agentAccessPromptBehavior"
+      [items]="promptBehaviorOptions"
+    />
+  }
+</bit-card-segmented>

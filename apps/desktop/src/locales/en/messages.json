@@ -8324,5 +8324,21 @@
   "agentAccessUnstablePathBody": {
     "message": "This version runs from a location that agents can't rely on. Install Bitwarden from bitwarden.com, for example as a .deb or .rpm package, to connect agents.",
     "description": "One line under the title shown for AppImage, Snap and Flatpak installs. Points to the Bitwarden version that supports agents. AppImage, Snap, Flatpak, .deb and .rpm are product or file type names."
+  },
+  "settingsSearchKeywordsAgentAccessVfo1": {
+    "message": "AI, assistant, MCP, script, Claude, Codex, Cursor",
+    "description": "Comma-separated search synonyms for the agent access switch. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentCapabilitiesVfo1": {
+    "message": "Permissions, capabilities, what agents can do, read, create, edit, delete, remove, trash, Send, Sends",
+    "description": "Comma-separated search synonyms added to the agent access switch, so a search for what agents can do finds it while the switch is off and the capability settings are hidden. Not shown in the UI; translate as words a user might type."
+  },
+  "settingsSearchKeywordsAgentConnectVfo1": {
+    "message": "Claude Code, Codex, Cursor, MCP, setup, install",
+    "description": "Comma-separated search synonyms for the connect an agent setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAgentApprovalVfo1": {
+    "message": "Approve, prompt, ask, confirm",
+    "description": "Comma-separated search synonyms for the agent approval setting. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
