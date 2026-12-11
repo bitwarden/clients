@@ -1,5 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
@@ -16,6 +17,7 @@ import { KeeperDirectImportUIService } from "./keeper-direct-import-ui.service";
 })
 export class KeeperDirectImportService {
   private readonly keeperDirectImportUIService = inject(KeeperDirectImportUIService);
+  private readonly configService = inject(ConfigService);
   private readonly logService = inject(LogService);
 
   private inFlight: Promise<KeeperDirectImportResult> | undefined;
@@ -39,11 +41,11 @@ export class KeeperDirectImportService {
     this.inFlight = (async () => {
       try {
         const vault = await Vault.open(email, options);
-        const importer = new KeeperDirectImporter(this.logService);
+        const importer = new KeeperDirectImporter(this.configService, this.logService);
         if (organizationId !== undefined) {
           importer.organizationId = organizationId;
         }
-        return importer.convertVaultToImportResult(vault);
+        return await importer.convertVaultToImportResult(vault);
       } finally {
         this.inFlight = undefined;
         this.keeperDirectImportUIService.reset();
