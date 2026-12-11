@@ -847,7 +847,38 @@ describe("TargetSystemEditComponent: create mode", () => {
     expect(request).toMatchObject({ supportsSessionTermination: false });
   });
 
-  it("honors the checkbox for a custom script", async () => {
+  it("submits supportsSessionTermination=true for a custom script with the box checked", async () => {
+    rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
+    jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+    const comp = fixture.componentInstance as unknown as {
+      createForm: { patchValue: (v: unknown) => void };
+      policyForm: { patchValue: (v: unknown) => void };
+      submitCreate: () => Promise<void>;
+    };
+    comp.createForm.patchValue({
+      name: "Legacy DB",
+      method: TargetSystemMethod.Automatic,
+      kind: TargetSystemKind.CustomScript,
+    });
+    comp.policyForm.patchValue({
+      minLength: 14,
+      maxLength: 64,
+      includeUppercase: true,
+      includeLowercase: true,
+      includeDigits: true,
+      includeSymbols: true,
+      supportsSessionTermination: true,
+    });
+    fixture.detectChanges();
+    await comp.submitCreate();
+
+    const request = rotationSdk.createTargetSystem.mock.calls[0]![1];
+    expect(request.method).toBe("automatic");
+    expect(request).toMatchObject({ supportsSessionTermination: true });
+  });
+
+  it("submits supportsSessionTermination=false for a custom script with the box unchecked", async () => {
     rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
     jest.spyOn(router, "navigate").mockResolvedValue(true);
 
@@ -1078,13 +1109,13 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     expect(block.textContent).not.toContain("pamTargetSystemSessionTerminationSupported");
   });
 
-  it("shows Not supported for a custom script, with no session-termination checkbox", () => {
+  it("offers a session-termination checkbox for a custom script instead of a fixed badge", () => {
     patchKind(TargetSystemKind.CustomScript);
     const el = fixture.nativeElement as HTMLElement;
     const block = el.querySelector('[data-testid="target-system-edit-ending-sessions"]')!;
-    expect(block.textContent).toContain("pamTargetSystemSessionTerminationNo");
-    expect(block.textContent).toContain("pamTargetSystemEndingSessionsCustomScriptHint");
-    expect(el.querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
+    expect(block.textContent).toContain("pamTargetSystemEndingSessionsCustomScriptSupportedHint");
+    expect(block.textContent).not.toContain("pamTargetSystemSessionTerminationNo");
+    expect(block.querySelector("#target-system-edit_checkbox_session-termination")).toBeTruthy();
   });
 
   it("shows Supported and the Entra helper for Entra, with no session-termination checkbox", () => {
@@ -1502,6 +1533,40 @@ describe("TargetSystemEditComponent: edit mode", () => {
     );
     expect(comp.showRetainedTermination()).toBe(true);
   });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    "saves a custom script's toggled session termination (sealed %s -> %s)",
+    async (sealedValue, toggled) => {
+      const [fx, sdk] = await buildEditFixture(
+        makeSystem({
+          sealed: targetSystemSealedFields({
+            kind: TargetSystemKind.CustomScript,
+            supportsSessionTermination: sealedValue,
+          }),
+        }),
+      );
+      const comp = fx.componentInstance as unknown as {
+        policyForm: {
+          controls: { supportsSessionTermination: { value: boolean } };
+          patchValue: (v: unknown) => void;
+        };
+        submitEdit: () => Promise<void>;
+      };
+
+      expect(comp.policyForm.controls.supportsSessionTermination.value).toBe(sealedValue);
+      comp.policyForm.patchValue({ supportsSessionTermination: toggled });
+      await comp.submitEdit();
+
+      expect(sdk.updateTargetSystem).toHaveBeenCalledWith(
+        ORG_ID,
+        sysId("sys-1"),
+        expect.objectContaining({ supportsSessionTermination: toggled }),
+      );
+    },
+  );
 
   it("claims no session-termination capability the target was not sealed with", async () => {
     const [fx, sdk] = await buildEditFixture(
@@ -3355,15 +3420,18 @@ describe("TargetSystemEditComponent: session termination withdrawal (rendered)",
   const endingSessions = () =>
     el().querySelector('[data-testid="target-system-edit-ending-sessions"]')!.textContent;
 
-  it("shows what a custom script confirmed, with no checkbox to change it", async () => {
+  const checkbox = () =>
+    el().querySelector<HTMLInputElement>("#target-system-edit_checkbox_session-termination");
+
+  it("prefills the checkbox from what the custom script was sealed with", async () => {
     await render();
 
-    expect(endingSessions()).toContain("pamTargetSystemSessionTerminationSupported");
-    expect(endingSessions()).toContain("pamTargetSystemEndingSessionsCustomScriptSupportedHint");
-    expect(el().querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
+    expect(checkbox()!.checked).toBe(true);
+    expect(endingSessions()).not.toContain("pamTargetSystemSessionTerminationSupported");
+    expect(el().querySelector("#target-system-edit_session-termination-withdrawn")).toBeNull();
   });
 
-  it("says a custom script that never confirmed it can't end sessions", async () => {
+  it("leaves the checkbox clear for a custom script sealed without it", async () => {
     await render({
       sealed: targetSystemSealedFields({
         kind: TargetSystemKind.CustomScript,
@@ -3371,8 +3439,17 @@ describe("TargetSystemEditComponent: session termination withdrawal (rendered)",
       }),
     });
 
-    expect(endingSessions()).toContain("pamTargetSystemSessionTerminationNo");
-    expect(endingSessions()).toContain("pamTargetSystemEndingSessionsCustomScriptHint");
+    expect(checkbox()!.checked).toBe(false);
+    expect(endingSessions()).not.toContain("pamTargetSystemSessionTerminationNo");
+  });
+
+  it("warns that managed credentials stop ending sessions when the box is cleared", async () => {
+    await render();
+
+    checkbox()!.click();
+    fixture.detectChanges();
+
+    expect(el().querySelector("#target-system-edit_session-termination-withdrawn")).toBeTruthy();
   });
 
   it("always reads Supported for a native integration", async () => {
@@ -3433,7 +3510,7 @@ describe("TargetSystemEditComponent: returning to a managed credential", () => {
     TestBed.resetTestingModule();
     rotationSdk = mock<RotationSdkService>();
     rotationSdk.listTargetSystems.mockResolvedValue([makeSystem({ id: SYSTEM_ID })]);
-    rotationSdk.listConnectors.mockResolvedValue([]);
+    rotationSdk.listConnectors.mockResolvedValue([accessConnector({ name: "East datacenter" })]);
     rotationSdk.listConfigs.mockResolvedValue([]);
     rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
     if (!renderTemplate) {
@@ -3589,5 +3666,84 @@ describe("TargetSystemEditComponent: breadcrumbs", () => {
     expect(headings[0].closest("bit-breadcrumbs")).not.toBeNull();
     expect(headings[0].getAttribute("aria-current")).toBe("page");
     expect(headings[0].textContent?.trim()).toBe("pamTargetSystemCreateTitle");
+  });
+});
+
+describe("TargetSystemEditComponent: policy validation messages (rendered template)", () => {
+  let fixture: ComponentFixture<TargetSystemEditComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TargetSystemEditComponent, NoopAnimationsModule],
+      providers: [
+        provideRouter([]),
+        { provide: RotationSdkService, useValue: mock<RotationSdkService>() },
+        { provide: I18nService, useValue: i18nFake },
+        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
+        {
+          provide: ActivatedRoute,
+          useValue: withParamMap({ snapshot: { params: { organizationId: ORG_ID } } }),
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(TargetSystemEditComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  /** Touches the policy form so its form-level errors become visible, then re-renders. */
+  function showErrors(value: Record<string, unknown>) {
+    const policyForm = policyFormOf(fixture);
+    policyForm.patchValue(value);
+    policyForm.markAllAsTouched();
+    fixture.detectChanges();
+  }
+
+  function errorTexts(): string[] {
+    return fixture.debugElement
+      .queryAll(By.css("bit-error"))
+      .map((el) => (el.nativeElement as HTMLElement).textContent?.trim() ?? "");
+  }
+
+  it("shows no policy error messages for the default policy", () => {
+    showErrors({});
+
+    expect(errorTexts().filter((t) => t.includes("pamTargetSystemPolicy"))).toEqual([]);
+  });
+
+  it("renders the message when the maximum length is below the minimum length", () => {
+    showErrors({ minLength: 20, maxLength: 10 });
+
+    expect(errorTexts()).toContain("pamTargetSystemPolicyMinExceedsMax");
+  });
+
+  it("renders the message when no character type is selected", () => {
+    showErrors(NO_CHARACTER_CLASSES);
+
+    expect(
+      fixture.debugElement
+        .query(By.css("#target-system-edit_error_character-class bit-error"))
+        .nativeElement.textContent.trim(),
+    ).toBe("pamTargetSystemPolicyNoCharacterClass");
+  });
+
+  it("renders the message when the policy is below the strength floor", () => {
+    showErrors({
+      minLength: 5,
+      maxLength: 5,
+      includeUppercase: false,
+      includeLowercase: false,
+      includeDigits: false,
+      includeSymbols: true,
+    });
+
+    expect(
+      fixture.debugElement
+        .query(By.css("#target-system-edit_error_strength-floor bit-error"))
+        .nativeElement.textContent.trim(),
+    ).toBe("pamTargetSystemPolicyBelowStrengthFloor");
   });
 });

@@ -50,6 +50,17 @@
         </bit-callout>
       }
 
+      @if (hasUnknownConditions()) {
+        <bit-callout
+          type="warning"
+          [title]="null"
+          [accessibleName]="'warning' | i18n"
+          id="access-rule-edit_callout_unsupported-conditions"
+        >
+          {{ "pamAccessRuleUnsupportedConditions" | i18n }}
+        </bit-callout>
+      }
+
       <bit-section>
         <bit-section-header>
           <h2 bitTypography="h5">{{ "pamAccessRuleGeneralInfoHeading" | i18n }}</h2>
@@ -243,6 +254,7 @@
           bitButton
           buttonType="primary"
           bitFormButton
+          [disabled]="hasUnknownConditions()"
           id="access-rule-edit_button_save"
         >
           {{ "save" | i18n }}

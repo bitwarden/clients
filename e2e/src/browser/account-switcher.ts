@@ -2,7 +2,7 @@ import { BrowserContext, Page } from "@playwright/test";
 
 import { LockScreen } from "../lock-screen";
 
-import { popupUrl, reopenPopup, watchShutdown } from "./fixtures";
+import { popupUrl, reopenPopup, watchRestart } from "./fixtures";
 
 // The popup header avatar, which opens the account switcher.
 export const CURRENT_ACCOUNT_BUTTON = "current-account-button";
@@ -24,9 +24,9 @@ export async function lockNow(popup: Page) {
  */
 export async function lockAndReopen(context: BrowserContext, popup: Page): Promise<Page> {
   const url = await popupUrl(context);
-  const shutdown = await watchShutdown(context);
+  const restarted = await watchRestart(context, popup);
   await lockNow(popup);
-  await shutdown();
+  await restarted();
 
   return reopenPopup(context, url);
 }
@@ -55,17 +55,18 @@ export async function switchAccount(popup: Page, email: string) {
  */
 export async function lockAll(context: BrowserContext, popup: Page): Promise<Page> {
   const url = await popupUrl(context);
-  const shutdown = await watchShutdown(context);
+  const shutdown = await watchRestart(context, popup);
 
   // Armed before the click, so neither event can be missed.
   const restarted = Promise.all([
     popup.waitForEvent("close", { timeout: CLOSE_TIMEOUT_MS }),
     shutdown(),
   ]).then(() => Outcome.Restarted);
-  const locked = new LockScreen(popup).waitUntilShown().then(() => Outcome.Locked);
 
   await openAccountSwitcher(popup);
   await popup.getByRole("button", { name: "Lock all" }).click();
+
+  const locked = new LockScreen(popup).waitUntilShown().then(() => Outcome.Locked);
 
   // The first outcome that happens wins. A rejection only means that outcome did not
   // happen, e.g. the lock screen wait dies with the closed popup; both failing is an error.
