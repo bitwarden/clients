@@ -62,8 +62,8 @@ import {
 
 import { PremiumTrialBerryAnchorComponent } from "../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
 import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
+import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
-import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
@@ -160,9 +160,7 @@ class PremiumTrialChipStubComponent {}
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class PremiumTrialTourStubComponent {
-  readonly enabled = input(false);
-}
+class PremiumTrialTourStubComponent {}
 
 @Component({
   selector: "app-premium-trial-chip-popover",
@@ -389,7 +387,7 @@ describe("VaultComponent", () => {
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
   const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
-  const premiumTrialTourSvc = mock<PremiumTrialTourService>();
+  const premiumTrialFirstRunSvc = mock<PremiumTrialFirstRunService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -410,8 +408,8 @@ describe("VaultComponent", () => {
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
     premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
-    premiumTrialTourSvc.start.mockReset();
-    premiumTrialTourSvc.start.mockResolvedValue();
+    premiumTrialFirstRunSvc.promptsOpened.mockReset();
+    premiumTrialFirstRunSvc.promptsOpened.mockResolvedValue();
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     routeParams$.next(convertToParamMap({}));
     vaultNav$.next({ vaults: [], organizationDataOwnership: false });
@@ -494,7 +492,6 @@ describe("VaultComponent", () => {
           useValue: importConfirmationPopupSvc,
         },
         { provide: PremiumTrialWelcomeService, useValue: premiumTrialWelcomeSvc },
-        { provide: PremiumTrialTourService, useValue: premiumTrialTourSvc },
         {
           provide: SearchService,
           useValue: { isCipherSearching$: of(false) },
@@ -543,6 +540,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: DefaultVaultItemsTransferService },
+          PremiumTrialFirstRunService,
         ],
       },
       add: {
@@ -565,7 +563,10 @@ describe("VaultComponent", () => {
           VaultPopupListTableStubComponent,
           VaultSwitcherStubComponent,
         ],
-        providers: [{ provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc }],
+        providers: [
+          { provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc },
+          { provide: PremiumTrialFirstRunService, useValue: premiumTrialFirstRunSvc },
+        ],
       },
     });
 
@@ -1581,36 +1582,19 @@ describe("VaultComponent", () => {
       expect(newExperienceDialogSpy).not.toHaveBeenCalled();
     }));
 
-    it("begins the trial tour on an open that showed the result of an import", fakeAsync(() => {
-      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+    it.each([true, false])(
+      "tells the trial, once its prompts are done, whether an import result was shown: %s",
+      fakeAsync((showedImportResult: boolean) => {
+        importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(showedImportResult);
 
-      initVault();
+        initVault();
 
-      expect(premiumTrialTourSvc.start).toHaveBeenCalledTimes(1);
-    }));
-
-    it("does not begin the trial tour when there was no import result to show", fakeAsync(() => {
-      initVault();
-
-      expect(premiumTrialTourSvc.start).not.toHaveBeenCalled();
-    }));
-
-    it("lets the trial tour show a coach mark only after the first-run prompts", fakeAsync(() => {
-      const fixture = TestBed.createComponent(VaultComponent);
-      const tourEnabled = () =>
-        fixture.debugElement
-          .query(By.directive(PremiumTrialTourStubComponent))
-          .componentInstance.enabled() as boolean;
-      // Starts ngOnInit, which is still waiting on its prompts.
-      fixture.detectChanges();
-      expect(tourEnabled()).toBe(false);
-
-      tick();
-      fixture.detectChanges();
-
-      expect(tourEnabled()).toBe(true);
-      flush();
-    }));
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledTimes(1);
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledWith("user-1", {
+          showedImportResult,
+        });
+      }),
+    );
 
     describe("after the trial welcome", () => {
       const popoverShown = (fixture: ComponentFixture<VaultComponent>) =>

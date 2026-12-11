@@ -9,7 +9,10 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
-import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import {
+  PremiumTrialTourStop,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
 import { PREMIUM_TRIAL_TOUR } from "./premium-trial-tour.service";
 import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
 
@@ -63,12 +66,12 @@ export class PremiumTrialBerryService {
         if (trial?.status !== PremiumTrialStatus.Active) {
           return [];
         }
-        const pointedAt = (feature: PremiumTrialFeature) =>
+        const pointedAt = (feature: PremiumTrialTourStop) =>
           (tour?.shown.includes(feature) ?? false) && !progress[feature];
         const due: PremiumTrialBerry[] = [
           ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
-          ...(pointedAt(PremiumTrialFeature.Health) ? [PremiumTrialBerry.HealthTab] : []),
-          ...(pointedAt(PremiumTrialFeature.SendFiles)
+          ...(pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : []),
+          ...(pointedAt(PremiumTrialTourStop.SendFiles)
             ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
             : []),
         ];

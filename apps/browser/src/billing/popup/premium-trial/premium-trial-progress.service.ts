@@ -35,17 +35,24 @@ export type PremiumTrialProgress = {
 };
 
 /** The top premium features, in the order the trial introduces them. */
-export const PremiumTrialFeature = Object.freeze({
+export const PremiumTrialTourStop = Object.freeze({
   Health: "health",
   ShareViaLink: "shareViaLink",
   SendFiles: "sendFiles",
 } as const);
-export type PremiumTrialFeature = (typeof PremiumTrialFeature)[keyof typeof PremiumTrialFeature];
+export type PremiumTrialTourStop = (typeof PremiumTrialTourStop)[keyof typeof PremiumTrialTourStop];
 
 /** The part of the progress this service remembers itself. Health keeps its own record. */
 export type PremiumTrialFeaturesTried = Omit<PremiumTrialProgress, "health">;
 
-const REMEMBERED_FEATURES = ["shareViaLink", "sendFiles", "fileAttachments", "archive"] as const;
+// Typed against the record, so a feature added to it and left out here does not compile.
+const REMEMBERED: Record<keyof PremiumTrialFeaturesTried, true> = {
+  shareViaLink: true,
+  sendFiles: true,
+  fileAttachments: true,
+  archive: true,
+};
+const REMEMBERED_FEATURES = Object.keys(REMEMBERED) as (keyof PremiumTrialFeaturesTried)[];
 
 /**
  * The features an account has been seen to have tried on this device. Remembered so a feature
@@ -86,24 +93,36 @@ export class PremiumTrialProgressService {
    * feature flag, and Health its own organization rules, all separate from the trial. A feature
    * the user cannot open is not suggested to them.
    */
-  availableFeatures$(userId: UserId): Observable<PremiumTrialFeature[]> {
+  availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
     ]).pipe(
       map(([healthEnabled, sharingEnabled]) => [
-        ...(healthEnabled ? [PremiumTrialFeature.Health] : []),
-        ...(sharingEnabled ? [PremiumTrialFeature.ShareViaLink] : []),
-        PremiumTrialFeature.SendFiles,
+        ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
+        ...(sharingEnabled ? [PremiumTrialTourStop.ShareViaLink] : []),
+        PremiumTrialTourStop.SendFiles,
       ]),
     );
   }
+
+  /** One stream for each user, shared by the hub, the tour and anything else that watches. */
+  private readonly progressByUser = new Map<UserId, Observable<PremiumTrialProgress>>();
 
   /**
    * Emits the user's progress, and again whenever it changes. While subscribed, anything newly
    * seen is remembered for the account.
    */
   progress$(userId: UserId): Observable<PremiumTrialProgress> {
+    let progress$ = this.progressByUser.get(userId);
+    if (progress$ == null) {
+      progress$ = this.watchProgress(userId);
+      this.progressByUser.set(userId, progress$);
+    }
+    return progress$;
+  }
+
+  private watchProgress(userId: UserId): Observable<PremiumTrialProgress> {
     const triedState = this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED);
 
     // Sends are only loaded for the active account.
@@ -116,7 +135,11 @@ export class PremiumTrialProgressService {
         return {
           shareViaLink: sends.some((send) => send.type === SendType.Item),
           sendFiles: sends.some((send) => send.type === SendType.File),
-          fileAttachments: items.some((item) => (item.attachments?.length ?? 0) > 0),
+          // An organization's item may carry someone else's attachment, and its attachments come
+          // from the organization's plan. The archived date is each user's own.
+          fileAttachments: items.some(
+            (item) => item.organizationId == null && (item.attachments?.length ?? 0) > 0,
+          ),
           archive: items.some((item) => item.archivedDate != null),
         };
       }),
@@ -145,6 +168,7 @@ export class PremiumTrialProgressService {
           a.health === b.health &&
           REMEMBERED_FEATURES.every((feature) => a[feature] === b[feature]),
       ),
+      // Every watcher of this user shares one reading of their items and Sends, and one writer.
       shareReplay({ bufferSize: 1, refCount: true }),
     );
   }
