@@ -34,7 +34,7 @@
 
 ## 🏗️ DIRT Team Features
 
-The DIRT team (Data, Insights, Reporting & Tooling) owns:
+The DIRT team (Data Insights & Reporting) owns:
 
 - **Access Intelligence** - Organization security reporting and password health
 - **Organization Integrations** - Third-party integrations
