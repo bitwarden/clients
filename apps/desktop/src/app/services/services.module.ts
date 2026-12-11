@@ -728,6 +728,7 @@ const safeProviders: SafeProvider[] = [
       BillingAccountProfileStateService,
       DesktopAutotypeGaPolicyService,
       LogService,
+      IpcService,
     ],
   }),
   safeProvider({
