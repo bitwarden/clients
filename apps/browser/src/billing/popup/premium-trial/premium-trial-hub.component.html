@@ -1,0 +1,55 @@
+<bit-dialog [title]="'premiumTrialHubTitle' | i18n">
+  <div bitDialogContent>
+    <!-- On its own line under the title, as designed. The dialog's subtitle input renders inline. -->
+    <p
+      bitTypography="body2"
+      class="tw-text-muted tw-mt-0 tw-mb-4"
+      data-testid="premium-trial-hub-day"
+    >
+      {{ subtitle() }}
+    </p>
+    <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialTopFeatures" | i18n }}</h3>
+    <bit-item-group class="tw-block tw-mb-6">
+      @for (feature of topFeatures(); track feature.titleKey) {
+        <bit-item>
+          <button
+            type="button"
+            bit-item-content
+            [truncate]="false"
+            [attr.data-testid]="feature.testId"
+            (click)="openFeature(feature)"
+          >
+            {{ feature.titleKey | i18n }}
+            <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>
+            <bit-icon slot="end" name="bwi-angle-right"></bit-icon>
+          </button>
+        </bit-item>
+      }
+    </bit-item-group>
+
+    <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialAlsoIncluded" | i18n }}</h3>
+    <ul
+      class="tw-list-none tw-p-0 tw-m-0 tw-grid tw-grid-cols-2 tw-gap-2"
+      data-testid="premium-trial-hub-also-included"
+    >
+      @for (feature of alsoIncluded; track feature.key) {
+        <li bitTypography="body2" class="tw-flex tw-items-center tw-gap-2">
+          <bit-icon [name]="feature.icon" class="tw-text-muted"></bit-icon>
+          {{ feature.key | i18n }}
+        </li>
+      }
+    </ul>
+  </div>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      bitButton
+      buttonType="primary"
+      block
+      data-testid="premium-trial-hub-keep-premium"
+      (click)="keepPremium()"
+    >
+      {{ keepPremiumLabel() }}
+    </button>
+  </ng-container>
+</bit-dialog>
