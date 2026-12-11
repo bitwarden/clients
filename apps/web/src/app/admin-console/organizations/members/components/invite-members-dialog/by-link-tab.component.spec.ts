@@ -327,6 +327,16 @@ describe("ByLinkTabComponent", () => {
     });
   });
 
+  describe("enter allowed domains callout", () => {
+    it("shows while there is no link", async () => {
+      const { fixture } = await createComponent();
+
+      expect(
+        fixture.nativeElement.querySelector("[data-testid='enterAllowedDomainsCallout']"),
+      ).not.toBeNull();
+    });
+  });
+
   describe("when disabled", () => {
     it("disables the allowed domains field", async () => {
       const { component } = await createComponent({ disabled: true });
@@ -341,6 +351,14 @@ describe("ByLinkTabComponent", () => {
       });
 
       expect(component.requireAdminConfirmation.disabled).toBe(true);
+    });
+
+    it("hides the enter allowed domains callout", async () => {
+      const { fixture } = await createComponent({ disabled: true });
+
+      expect(
+        fixture.nativeElement.querySelector("[data-testid='enterAllowedDomainsCallout']"),
+      ).toBeNull();
     });
 
     it("re-enables the allowed domains field once no longer disabled", async () => {

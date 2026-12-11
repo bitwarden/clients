@@ -56,11 +56,13 @@
 
 @let inviteLink = inviteLink$ | async;
 @if (inviteLink == null) {
-  <bit-callout type="info">
-    <strong>
-      {{ "enterAllowedDomainsToGenerateInviteLink" | i18n }}
-    </strong>
-  </bit-callout>
+  @if (!disabled()) {
+    <bit-callout type="info" data-testid="enterAllowedDomainsCallout">
+      <strong>
+        {{ "enterAllowedDomainsToGenerateInviteLink" | i18n }}
+      </strong>
+    </bit-callout>
+  }
 } @else {
   @let inviteLinkUrl = inviteLinkUrl$ | async;
   @if (inviteLinkUrl) {
