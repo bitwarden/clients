@@ -8,6 +8,7 @@ import { BreadcrumbsModule } from "@bitwarden/components";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
+import { AuthWebRouteSegment } from "../../constants/auth-web-route.constant";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -18,6 +19,7 @@ import { SharedModule } from "../../../shared";
 export class SecurityComponent implements OnInit {
   showChangePassword = true;
   changePasswordRoute = "password";
+  passkeysRoute = AuthWebRouteSegment.Passkeys;
 
   constructor(
     private userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,

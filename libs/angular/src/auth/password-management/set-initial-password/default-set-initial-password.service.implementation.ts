@@ -358,7 +358,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
         concatMap(async (sdk) => {
           using ref = sdk.take();
           await ref.value
-            .organization_users_management()
+            .account_recovery_member()
             .enroll_in_account_recovery(
               asUuid<SdkOrganizationId>(orgId),
               { masterPassword },

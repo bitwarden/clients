@@ -1,9 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { NavigationModule, SideNavService, SideNavVariant } from "@bitwarden/components";
 import { VaultTourCalloutComponent } from "@bitwarden/vault";
 
@@ -18,13 +15,4 @@ import { AccountSwitcherV2Component } from "../../auth/components/account-switch
 export class DesktopSideNavComponent {
   readonly variant = input<SideNavVariant>("primary");
   protected readonly sideNavService = inject(SideNavService);
-
-  /**
-   * Whether the side-nav footer account switcher should render. It replaces the legacy header
-   * account switcher (see `DesktopHeaderComponent`) once VFO1 is enabled.
-   */
-  protected readonly vfo1FoundationEnabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 }
