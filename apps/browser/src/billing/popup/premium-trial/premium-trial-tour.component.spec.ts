@@ -476,4 +476,48 @@ describe("PremiumTrialTourComponent", () => {
       jest.useRealTimers();
     }
   });
+
+  describe("when the page is left before a coach mark opens", () => {
+    const afterAnchorPoll = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+    it("leaves a stop of the tour due when it was still waiting for something to point at", async () => {
+      dueStop$.next(Health);
+      await render();
+
+      fixture.destroy();
+      addTab("/tabs/health");
+      await afterAnchorPoll();
+
+      expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+      expect(popoverService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not open a stop of the tour that was still being recorded as shown", async () => {
+      let recorded!: () => void;
+      premiumTrialTourService.markShown.mockReturnValue(
+        new Promise<void>((resolve) => (recorded = resolve)),
+      );
+      addTab("/tabs/health");
+      dueStop$.next(Health);
+      await render();
+
+      fixture.destroy();
+      recorded();
+      await afterAnchorPoll();
+
+      expect(popoverService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not open a coach mark asked for from the hub", async () => {
+      await render();
+      requested$.next(Archive);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      fixture.destroy();
+      addAnchor("<app-item-more-options><button></button></app-item-more-options>");
+      await afterAnchorPoll();
+
+      expect(popoverService.open).not.toHaveBeenCalled();
+    });
+  });
 });

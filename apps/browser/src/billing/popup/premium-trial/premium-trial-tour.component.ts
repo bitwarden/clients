@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   signal,
@@ -186,6 +187,7 @@ const ANCHOR_POLL_MS = 100;
 export class PremiumTrialTourComponent {
   private readonly accountService = inject(AccountService);
   private readonly coachmarkService = inject(CoachmarkService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly i18nService = inject(I18nService);
@@ -208,6 +210,8 @@ export class PremiumTrialTourComponent {
   private readonly opening = signal<Promise<void>>(Promise.resolve());
   /** A coach mark asked for from the hub has been answered on this visit to the page. */
   private readonly requestAnswered = signal(false);
+  /** The page has been left. A coach mark still on its way to the screen stops where it is. */
+  private readonly destroyed = signal(false);
 
   protected readonly title = computed(() => {
     const stop = this.stop();
@@ -246,6 +250,8 @@ export class PremiumTrialTourComponent {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.destroyed.set(true));
+
     combineLatest([toObservable(this.enabled), this.accountService.activeAccount$])
       .pipe(
         switchMap(([enabled, account]) =>
@@ -315,7 +321,8 @@ export class PremiumTrialTourComponent {
       return;
     }
     const anchor = await this.findAnchor(TOUR_STOPS[stop].anchorSelector);
-    if (anchor == null) {
+    // The page was left while this waited: the stop stays due for the next visit.
+    if (anchor == null || this.destroyed()) {
       return;
     }
 
@@ -323,6 +330,9 @@ export class PremiumTrialTourComponent {
     // Recorded before it opens, so closing the popup with the coach mark on screen does not bring
     // it back the next time.
     await this.premiumTrialTourService.markShown(userId, stop);
+    if (this.destroyed()) {
+      return;
+    }
     this.popoverRef.set(
       this.popoverService.open(this.popover(), anchor, { position: TOUR_STOPS[stop].position }),
     );
@@ -340,7 +350,7 @@ export class PremiumTrialTourComponent {
       return;
     }
     const anchor = await this.findAnchor(TOUR_STOPS[coachMark].anchorSelector);
-    if (anchor == null) {
+    if (anchor == null || this.destroyed()) {
       return;
     }
 
@@ -359,7 +369,7 @@ export class PremiumTrialTourComponent {
 
   /** The element may not be rendered yet: the item list loads after the page does. */
   private async findAnchor(selector: string): Promise<HTMLElement | null> {
-    for (let waited = 0; waited <= ANCHOR_WAIT_MS; waited += ANCHOR_POLL_MS) {
+    for (let waited = 0; waited <= ANCHOR_WAIT_MS && !this.destroyed(); waited += ANCHOR_POLL_MS) {
       const anchor = this.document.querySelector<HTMLElement>(selector);
       if (anchor != null) {
         return anchor;
