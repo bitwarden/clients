@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
@@ -59,13 +52,6 @@ export class ClipboardSettingsSectionComponent implements OnInit {
     clearClipboard: [null as ClearClipboardDelaySetting | null],
     minimizeOnCopyToClipboard: false,
   });
-  protected readonly formValue = signal(this.form.value);
-
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
 
   async ngOnInit() {
     const values = await firstValueFrom(
@@ -75,7 +61,6 @@ export class ClipboardSettingsSectionComponent implements OnInit {
       }),
     );
     this.form.setValue(values, { emitEvent: false });
-    this.formValue.set(this.form.value);
 
     this.form.controls.clearClipboard.valueChanges
       .pipe(

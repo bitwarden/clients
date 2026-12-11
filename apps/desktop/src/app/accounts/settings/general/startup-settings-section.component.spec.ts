@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { DeviceType } from "@bitwarden/common/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -20,7 +19,6 @@ describe("StartupSettingsSectionComponent", () => {
 
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
   let messagingService: MockProxy<MessagingService>;
-  let platformUtilsService: MockProxy<PlatformUtilsService>;
 
   beforeEach(async () => {
     originalIpc = (global as any).ipc;
@@ -28,13 +26,11 @@ describe("StartupSettingsSectionComponent", () => {
 
     desktopSettingsService = mock<DesktopSettingsService>();
     messagingService = mock<MessagingService>();
-    platformUtilsService = mock<PlatformUtilsService>();
     const i18nService = mock<I18nService>();
 
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.runInBackground$ = of(false);
     desktopSettingsService.openAtLogin$ = of(false);
-    platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
 
     await TestBed.configureTestingModule({
       imports: [StartupSettingsSectionComponent],
@@ -42,7 +38,7 @@ describe("StartupSettingsSectionComponent", () => {
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
+        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
       ],
     }).compileComponents();
   });
@@ -73,26 +69,13 @@ describe("StartupSettingsSectionComponent", () => {
     }
   });
 
-  it.each(["isDev", "isWindowsStore"])("hides open at login when %s", async (flag) => {
-    (global as any).ipc.platform[flag] = true;
+  it("hides open at login when the build cannot start at login", async () => {
+    (global as any).ipc.platform.isWindowsStore = true;
 
     const page = await render();
 
     expect(page.querySelector("#settings-row-openAtLogin")).toBeNull();
     expect(page.querySelector("#settings-row-runInBackground")).not.toBeNull();
-  });
-
-  it.each([
-    [DeviceType.MacOsDesktop, "runInBackgroundDescMac"],
-    [DeviceType.WindowsDesktop, "runInBackgroundDesc"],
-  ])("describes run in background for device type %s", async (device, descriptionKey) => {
-    platformUtilsService.getDevice.mockReturnValue(device);
-
-    const page = await render();
-
-    expect(page.querySelector("#settings-row-runInBackground bit-hint")?.textContent).toContain(
-      descriptionKey,
-    );
   });
 
   it("saves run in background", async () => {

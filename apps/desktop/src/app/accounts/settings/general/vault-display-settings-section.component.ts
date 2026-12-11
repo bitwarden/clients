@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 
@@ -28,13 +27,6 @@ export class VaultDisplaySettingsSectionComponent implements OnInit {
     enableFavicons: false,
     showQuickCopyActions: false,
   });
-  protected readonly formValue = signal(this.form.value);
-
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
 
   async ngOnInit() {
     const values = await firstValueFrom(
@@ -44,7 +36,6 @@ export class VaultDisplaySettingsSectionComponent implements OnInit {
       }),
     );
     this.form.setValue(values, { emitEvent: false });
-    this.formValue.set(this.form.value);
   }
 
   protected async saveFavicons() {

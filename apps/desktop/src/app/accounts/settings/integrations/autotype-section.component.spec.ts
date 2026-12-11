@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -13,7 +12,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components";
 
 import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop-autotype-mvp.service";
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
@@ -26,17 +25,12 @@ describe("AutotypeSectionComponent", () => {
   let component: AutotypeSectionComponent;
   let fixture: ComponentFixture<AutotypeSectionComponent>;
 
+  let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let configService: MockProxy<ConfigService>;
   let desktopAutotypeMvpService: MockProxy<DesktopAutotypeMvpService>;
   let desktopAutotypeService: MockProxy<DesktopAutotypeService>;
+  let dialogService: MockProxy<DialogService>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
-
-  /** The component reads the device and flags in field initializers, so set them first. */
-  function createComponent(deviceType?: DeviceType) {
-    platformUtilsService.getDevice.mockReturnValue(deviceType as DeviceType);
-    fixture = TestBed.createComponent(AutotypeSectionComponent);
-    component = fixture.componentInstance;
-  }
 
   function mockAutotypeFlags(mvpEnabled: boolean, gaEnabled: boolean) {
     configService.getFeatureFlag$.mockImplementation((flag) => {
@@ -51,11 +45,12 @@ describe("AutotypeSectionComponent", () => {
   }
 
   beforeEach(async () => {
+    billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     configService = mock<ConfigService>();
     desktopAutotypeMvpService = mock<DesktopAutotypeMvpService>();
     desktopAutotypeService = mock<DesktopAutotypeService>();
+    dialogService = mock<DialogService>();
     platformUtilsService = mock<PlatformUtilsService>();
-    const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     const i18nService = mock<I18nService>();
 
     i18nService.t.mockImplementation((key: string) => key);
@@ -74,112 +69,104 @@ describe("AutotypeSectionComponent", () => {
         { provide: ConfigService, useValue: configService },
         { provide: DesktopAutotypeMvpService, useValue: desktopAutotypeMvpService },
         { provide: DesktopAutotypeService, useValue: desktopAutotypeService },
-        { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
       ],
     }).compileComponents();
   });
 
-  /** Creates the component and renders it after `ngOnInit` has loaded the stored settings. */
+  /** Creates the component on a device, and renders it after `ngOnInit` has loaded the settings. */
   async function render(deviceType: DeviceType) {
-    createComponent(deviceType);
+    platformUtilsService.getDevice.mockReturnValue(deviceType);
+    fixture = TestBed.createComponent(AutotypeSectionComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   }
 
-  const enableAutotypeInput = () =>
-    fixture.debugElement.query(By.css("app-settings-switch-row[formControlName='enableAutotype']"));
-  const enableAutotypeGaInput = () =>
-    fixture.debugElement.query(
-      By.css("app-settings-switch-row[formControlName='enableAutotypeGa']"),
-    );
+  it.each([
+    [DeviceType.WindowsDesktop, true, true],
+    [DeviceType.WindowsDesktop, false, false],
+    [DeviceType.MacOsDesktop, true, false],
+  ])(
+    "on device type %s with premium %s, enables the autotype switches: %s",
+    async (deviceType, premium, enabled) => {
+      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(premium));
 
-  describe("desktop autotype", () => {
-    it("autotype should be hidden on mac os", async () => {
-      mockAutotypeFlags(true, false);
-      await render(DeviceType.MacOsDesktop);
+      await render(deviceType);
 
-      expect(enableAutotypeInput()).toBeNull();
-      expect((component as any).showEnableAutotype()).toBe(false);
-      expect(enableAutotypeGaInput()).toBeNull();
-      expect((component as any).showEnableAutotypeGa()).toBe(false);
-    });
+      expect(component["form"].controls.enableAutotype.enabled).toBe(enabled);
+      expect(component["form"].controls.enableAutotypeGa.enabled).toBe(enabled);
+    },
+  );
 
-    describe("flag-driven visibility on windows", () => {
-      async function renderWithFlags(mvpEnabled: boolean, gaEnabled: boolean) {
-        mockAutotypeFlags(mvpEnabled, gaEnabled);
-        await render(DeviceType.WindowsDesktop);
+  describe.each([
+    {
+      variant: "MVP",
+      service: () => desktopAutotypeMvpService,
+      otherService: () => desktopAutotypeService,
+      enabledControl: "enableAutotype",
+      shortcutControl: "autotypeShortcut",
+      saveEnabled: "saveEnableAutotype",
+      editShortcut: "saveAutotypeShortcut",
+    },
+    {
+      variant: "GA",
+      service: () => desktopAutotypeService,
+      otherService: () => desktopAutotypeMvpService,
+      enabledControl: "enableAutotypeGa",
+      shortcutControl: "autotypeGaShortcut",
+      saveEnabled: "saveEnableAutotypeGa",
+      editShortcut: "saveAutotypeGaShortcut",
+    },
+  ] as const)(
+    "$variant setting",
+    ({ service, otherService, enabledControl, shortcutControl, saveEnabled, editShortcut }) => {
+      function mockShortcutDialogResult(result: string[] | undefined) {
+        const dialogRef: Partial<DialogRef<string[]>> = { closed: of(result) };
+        dialogService.open.mockReturnValue(dialogRef as DialogRef<string[]>);
       }
 
-      it("shows the enable autotype control when the MVP flag is enabled", async () => {
-        await renderWithFlags(true, false);
+      beforeEach(() => render(DeviceType.WindowsDesktop));
 
-        expect((component as any).showEnableAutotype()).toBe(true);
-        expect(enableAutotypeInput()).not.toBeNull();
+      it("saves the switch through its own service", async () => {
+        component["form"].controls[enabledControl].enable();
+        component["form"].controls[enabledControl].setValue(true);
+
+        await component[saveEnabled]();
+
+        expect(service().setAutotypeEnabledState).toHaveBeenCalledWith(true);
+        expect(otherService().setAutotypeEnabledState).not.toHaveBeenCalled();
       });
 
-      it("hides the enable autotype control when the feature flag is disabled", async () => {
-        await renderWithFlags(false, false);
+      it("pauses autotype while the shortcut is edited, then saves and shows the new shortcut", async () => {
+        mockShortcutDialogResult(["Control", "Alt", "K"]);
 
-        expect((component as any).showEnableAutotype()).toBe(false);
-        expect(enableAutotypeInput()).toBeNull();
+        await component[editShortcut]();
+
+        expect(service().setAutotypeEnabledState.mock.calls).toEqual([[false], [true]]);
+        expect(service().setAutotypeKeyboardShortcutState).toHaveBeenCalledWith([
+          "Control",
+          "Alt",
+          "K",
+        ]);
+        expect(component["form"].controls[shortcutControl].value).toBe("Ctrl + Alt + K");
       });
 
-      it("hides the enable autotype control when only the GA flag is enabled", async () => {
-        await renderWithFlags(false, true);
+      it("resumes autotype and keeps the shortcut when the edit is cancelled", async () => {
+        const shortcut = component["form"].controls[shortcutControl].value;
+        mockShortcutDialogResult(undefined);
 
-        expect((component as any).showEnableAutotype()).toBe(false);
+        await component[editShortcut]();
+
+        expect(service().setAutotypeEnabledState).toHaveBeenLastCalledWith(true);
+        expect(service().setAutotypeKeyboardShortcutState).not.toHaveBeenCalled();
+        expect(component["form"].controls[shortcutControl].value).toBe(shortcut);
       });
-
-      it("hides the enable autotype control when both the MVP and GA flags are enabled", async () => {
-        await renderWithFlags(true, true);
-
-        expect((component as any).showEnableAutotype()).toBe(false);
-      });
-
-      it("shows the enable autotype GA control when the GA flag is enabled", async () => {
-        await renderWithFlags(false, true);
-
-        expect((component as any).showEnableAutotypeGa()).toBe(true);
-        expect(enableAutotypeGaInput()).not.toBeNull();
-      });
-
-      it("hides the enable autotype GA control when the feature flag is disabled", async () => {
-        await renderWithFlags(false, false);
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-        expect(enableAutotypeGaInput()).toBeNull();
-      });
-
-      it("hides the enable autotype GA control when only the MVP flag is enabled", async () => {
-        await renderWithFlags(true, false);
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-      });
-
-      it("hides the enable autotype GA control when both the MVP and GA flags are enabled", async () => {
-        await renderWithFlags(true, true);
-
-        expect((component as any).showEnableAutotypeGa()).toBe(false);
-      });
-    });
-
-    describe("saveEnableAutotypeGa", () => {
-      it("saves the enable autotype GA setting through the GA service", async () => {
-        createComponent();
-        await component.ngOnInit();
-        (component as any).form.controls.enableAutotypeGa.enable();
-        (component as any).form.controls.enableAutotypeGa.setValue(true);
-
-        await (component as any).saveEnableAutotypeGa();
-
-        expect(desktopAutotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
-        expect(desktopAutotypeMvpService.setAutotypeEnabledState).not.toHaveBeenCalled();
-      });
-    });
-  });
+    },
+  );
 
   it("renders a row for every setting its section declares", async () => {
     const section = INTEGRATIONS_SETTINGS_SECTIONS.find(

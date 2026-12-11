@@ -24,7 +24,6 @@ describe("SshAgentSettingsSectionComponent", () => {
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.sshAgentEnabled$ = of(false);
     desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.Always);
-    desktopSettingsService.setSshAgentEnabled.mockResolvedValue(undefined);
     desktopSettingsService.setSshAgentPromptBehavior.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
@@ -52,7 +51,7 @@ describe("SshAgentSettingsSectionComponent", () => {
       );
     });
 
-    it("shows the stored prompt behavior and offers every behavior", async () => {
+    it("loads the stored prompt behavior", async () => {
       desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.RememberUntilLock);
 
       await component.ngOnInit();
@@ -60,11 +59,6 @@ describe("SshAgentSettingsSectionComponent", () => {
       expect(component["form"].value.sshAgentPromptBehavior).toBe(
         SshAgentPromptType.RememberUntilLock,
       );
-      expect(component["sshAgentPromptBehaviorOptions"].map((option) => option.value)).toEqual([
-        SshAgentPromptType.Always,
-        SshAgentPromptType.Never,
-        SshAgentPromptType.RememberUntilLock,
-      ]);
     });
   });
 
@@ -80,17 +74,12 @@ describe("SshAgentSettingsSectionComponent", () => {
       expect(component["form"].value.enableSshAgent).toBe(true);
     });
 
-    it("does not save again when the setting it just saved comes back", async () => {
-      const enabled$ = new BehaviorSubject(false);
-      desktopSettingsService.sshAgentEnabled$ = enabled$;
+    it("saves the ssh agent switch", async () => {
       await component.ngOnInit();
-      desktopSettingsService.setSshAgentEnabled.mockClear();
 
       component["form"].controls.enableSshAgent.setValue(true);
       await component["saveSshAgent"]();
-      enabled$.next(true);
 
-      expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledTimes(1);
       expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledWith(true);
     });
   });

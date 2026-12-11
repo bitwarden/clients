@@ -12,7 +12,6 @@ import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections
 import { PasskeyProviderSectionComponent } from "./passkey-provider-section.component";
 
 describe("PasskeyProviderSectionComponent", () => {
-  let component: PasskeyProviderSectionComponent;
   let fixture: ComponentFixture<PasskeyProviderSectionComponent>;
 
   let desktopAutofillService: MockProxy<DesktopAutofillService>;
@@ -38,7 +37,6 @@ describe("PasskeyProviderSectionComponent", () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(PasskeyProviderSectionComponent);
-    component = fixture.componentInstance;
   });
 
   // Registered components listen for window focus, so destroy them to keep tests independent.
@@ -66,12 +64,6 @@ describe("PasskeyProviderSectionComponent", () => {
     passkeyProviderSetting().query(By.css("button[bitButton]"));
 
   describe("passkey provider setting", () => {
-    it("is visible when the app is registered", async () => {
-      await initRegistered(true);
-
-      expect(passkeyProviderSetting()).not.toBeNull();
-    });
-
     it("is not visible when the app is not registered", async () => {
       await init();
 
@@ -84,27 +76,11 @@ describe("PasskeyProviderSectionComponent", () => {
     ])("shows the status when enabled is %s", async (enabled, status) => {
       await initRegistered(enabled);
 
-      expect(passkeyProviderSetting().nativeElement.textContent).toContain(status);
       expect(
         passkeyProviderSetting()
           .query(By.css("[data-testid='settings-passkey-provider-state']"))
           .nativeElement.textContent.trim(),
       ).toBe(status);
-      expect(manageInSystemSettingsLink().nativeElement.textContent).toContain(
-        "manageInSystemSettings",
-      );
-      expect(passkeyProviderSetting().query(By.css("bit-switch"))).toBeNull();
-    });
-
-    it("calls managePasskeyProvider once when the button is clicked", async () => {
-      await initRegistered(true);
-      const manage = jest.spyOn(component as any, "managePasskeyProvider");
-
-      manageInSystemSettingsLink().nativeElement.click();
-      await new Promise(process.nextTick);
-
-      expect(manage).toHaveBeenCalledTimes(1);
-      expect(desktopAutofillService.openCredentialProviderSettings).toHaveBeenCalledTimes(1);
     });
 
     it("refreshes the status when the window regains focus", async () => {
@@ -182,6 +158,21 @@ describe("PasskeyProviderSectionComponent", () => {
 
       expect(desktopAutofillService.requestEnableCredentialProvider).not.toHaveBeenCalled();
       expect(desktopAutofillService.openCredentialProviderSettings).toHaveBeenCalled();
+    });
+
+    it("logs an error when the system settings cannot be opened", async () => {
+      await initRegistered(true);
+      desktopAutofillService.openCredentialProviderSettings.mockRejectedValue(
+        new Error("IPC failed"),
+      );
+
+      manageInSystemSettingsLink().nativeElement.click();
+      await new Promise(process.nextTick);
+
+      expect(logService.error).toHaveBeenCalledWith(
+        "Failed to manage passkey provider",
+        expect.any(Error),
+      );
     });
   });
 

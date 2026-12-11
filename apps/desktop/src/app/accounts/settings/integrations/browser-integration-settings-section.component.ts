@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -29,20 +28,12 @@ export class BrowserIntegrationSettingsSectionComponent implements OnInit {
   protected readonly form = this.formBuilder.nonNullable.group({
     enableDuckDuckGoBrowserIntegration: false,
   });
-  protected readonly formValue = signal(this.form.value);
-
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
 
   async ngOnInit() {
     const enabled = await firstValueFrom(
       this.desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$,
     );
     this.form.setValue({ enableDuckDuckGoBrowserIntegration: enabled }, { emitEvent: false });
-    this.formValue.set(this.form.value);
   }
 
   protected async saveDdgBrowserIntegration() {

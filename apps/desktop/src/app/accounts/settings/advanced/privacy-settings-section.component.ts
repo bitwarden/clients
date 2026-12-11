@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { timeout } from "rxjs/operators";
@@ -23,20 +22,12 @@ export class PrivacySettingsSectionComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
 
   protected readonly form = this.formBuilder.nonNullable.group({ allowScreenshots: false });
-  protected readonly formValue = signal(this.form.value);
-
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
 
   async ngOnInit() {
     const preventScreenshots = await firstValueFrom(
       this.desktopSettingsService.preventScreenshots$,
     );
     this.form.setValue({ allowScreenshots: !preventScreenshots }, { emitEvent: false });
-    this.formValue.set(this.form.value);
   }
 
   protected async savePreventScreenshots() {
@@ -64,7 +55,6 @@ export class PrivacySettingsSectionComponent implements OnInit {
       if (!enabled) {
         await this.desktopSettingsService.setPreventScreenshots(false);
         this.form.controls.allowScreenshots.setValue(true, { emitEvent: false });
-        this.formValue.set(this.form.value);
       }
     }
   }

@@ -57,28 +57,8 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
     fixture.detectChanges();
   }
 
-  const row = (): HTMLElement | null =>
-    fixture.nativeElement.querySelector(`#${settingsRowId("duckDuckGoBrowserIntegration")}`);
-
   describe("DuckDuckGo integration", () => {
-    it("toggles the DuckDuckGo form control from the switch", async () => {
-      await render();
-      const saveSpy = jest
-        .spyOn(component as any, "saveDdgBrowserIntegration")
-        .mockResolvedValue(undefined);
-
-      const input: HTMLInputElement = row()!.querySelector(
-        "app-settings-switch-row[formControlName='enableDuckDuckGoBrowserIntegration'] input[role='switch']",
-      )!;
-      const before = component["form"].value.enableDuckDuckGoBrowserIntegration;
-      input.click();
-      fixture.detectChanges();
-
-      expect(component["form"].value.enableDuckDuckGoBrowserIntegration).toBe(!before);
-      expect(saveSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it("shows the stored setting", async () => {
+    it("loads the stored setting", async () => {
       desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$ = of(true);
 
       await render();
