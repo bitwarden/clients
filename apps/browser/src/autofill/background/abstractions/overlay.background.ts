@@ -311,6 +311,7 @@ export type InlineMenuListPortMessageHandlers = {
   fillGeneratedPassword: ({ port }: PortConnectionParam) => Promise<void>;
   refreshOverlayCiphers: () => Promise<void>;
   showAllInlineMenuItems: ({ port }: PortConnectionParam) => void;
+  inlineMenuListReady: () => void;
 };
 
 export interface OverlayBackground {

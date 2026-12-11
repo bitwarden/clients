@@ -112,6 +112,15 @@ describe("AutofillInlineMenuContainer", () => {
       autofillInlineMenuContainer["port"] = port;
     });
 
+    const sendListReady = () => {
+      const token = autofillInlineMenuContainer["token"];
+      postWindowMessage(
+        { command: "inlineMenuListReady", portKey, token },
+        "null",
+        iframe.contentWindow as any,
+      );
+    };
+
     it("ignores messages that do not contain a portKey", () => {
       const message = { command: "checkInlineMenuButtonFocused" };
 
@@ -165,6 +174,69 @@ describe("AutofillInlineMenuContainer", () => {
         token: expect.any(String),
       });
       expect(iframe.contentWindow.postMessage).toHaveBeenCalledWith(expectedMessage, "*");
+    });
+
+    it("passes focus to the inline menu iframe before forwarding a focus message from the parent", () => {
+      const focusSpy = jest.spyOn(iframe, "focus");
+      const message = { command: "focusAutofillInlineMenuList", portKey };
+      sendListReady();
+
+      postWindowMessage(message);
+
+      const postMessageMock = iframe.contentWindow.postMessage as jest.Mock;
+      expect(postMessageMock).toHaveBeenCalledWith(expect.objectContaining(message), "*");
+      expect(focusSpy.mock.invocationCallOrder[0]).toBeLessThan(
+        postMessageMock.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("does not pass focus to the inline menu iframe until the list reports ready", () => {
+      const focusSpy = jest.spyOn(iframe, "focus");
+
+      postWindowMessage({ command: "focusAutofillInlineMenuList", portKey });
+      expect(focusSpy).not.toHaveBeenCalled();
+
+      sendListReady();
+      postWindowMessage({ command: "focusAutofillInlineMenuList", portKey });
+      expect(focusSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("relays the list-ready message through the background and never to the parent window", () => {
+      const parentPostMessageSpy = jest.spyOn(globalThis.parent, "postMessage");
+
+      sendListReady();
+
+      expect(port.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ command: "inlineMenuListReady", portKey }),
+      );
+      expect(parentPostMessageSpy).not.toHaveBeenCalled();
+    });
+
+    it("ignores list-ready messages without a valid token", () => {
+      const message = { command: "inlineMenuListReady", portKey, token: "invalid-token" };
+
+      postWindowMessage(message, "null", iframe.contentWindow as any);
+
+      expect(port.postMessage).not.toHaveBeenCalled();
+      expect(autofillInlineMenuContainer["isListReady"]).toBe(false);
+    });
+
+    it("does not pass focus to the inline menu iframe for other messages from the parent", () => {
+      const focusSpy = jest.spyOn(iframe, "focus");
+
+      postWindowMessage({ command: "checkInlineMenuButtonFocused", portKey });
+
+      expect(focusSpy).not.toHaveBeenCalled();
+    });
+
+    it("does not pass focus to the inline menu iframe for focus messages from the iframe itself", () => {
+      const focusSpy = jest.spyOn(iframe, "focus");
+      const token = autofillInlineMenuContainer["token"];
+      const message = { command: "focusAutofillInlineMenuList", portKey, token };
+
+      postWindowMessage(message, "null", iframe.contentWindow as any);
+
+      expect(focusSpy).not.toHaveBeenCalled();
     });
 
     it("ignores messages from iframe with invalid token", () => {

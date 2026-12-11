@@ -75,6 +75,22 @@ describe("AutofillInlineMenuList", () => {
   });
 
   describe("initAutofillInlineMenuList", () => {
+    it("tells the parent frame once it has initialized", async () => {
+      postWindowMessage(
+        createInitAutofillInlineMenuListMessageMock({
+          authStatus: AuthenticationStatus.Unlocked,
+          ciphers: [],
+          portKey,
+        }),
+      );
+      await flushPromises();
+
+      expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+        { command: "inlineMenuListReady", portKey, token: "test-token" },
+        expectedOrigin,
+      );
+    });
+
     it("adds the no-animations class to the container when showAnimations is false", async () => {
       postWindowMessage(
         createInitAutofillInlineMenuListMessageMock({
@@ -1899,6 +1915,7 @@ describe("AutofillInlineMenuList", () => {
     it("does not post a `checkAutofillInlineMenuButtonFocused` message to the parent if the inline menu is currently focused", () => {
       jest.spyOn(globalThis.document, "hasFocus").mockReturnValue(true);
 
+      (globalThis.parent.postMessage as jest.Mock).mockClear();
       postWindowMessage({ command: "checkAutofillInlineMenuListFocused", token: "test-token" });
 
       expect(globalThis.parent.postMessage).not.toHaveBeenCalled();
@@ -1910,6 +1927,7 @@ describe("AutofillInlineMenuList", () => {
         .spyOn(autofillInlineMenuList["inlineMenuListContainer"], "querySelector")
         .mockReturnValue(autofillInlineMenuList["inlineMenuListContainer"]);
 
+      (globalThis.parent.postMessage as jest.Mock).mockClear();
       postWindowMessage({ command: "checkAutofillInlineMenuListFocused", token: "test-token" });
 
       expect(globalThis.parent.postMessage).not.toHaveBeenCalled();
@@ -2141,6 +2159,7 @@ describe("AutofillInlineMenuList", () => {
       });
 
       it("skips redirecting keyboard focus when a KeyDown event triggers and the key is not a `Tab` or `Escape` key", () => {
+        (globalThis.parent.postMessage as jest.Mock).mockClear();
         globalThis.document.dispatchEvent(new KeyboardEvent("keydown", { code: "test" }));
 
         expect(globalThis.parent.postMessage).not.toHaveBeenCalled();
@@ -2205,6 +2224,7 @@ describe("AutofillInlineMenuList", () => {
         },
       ];
 
+      (globalThis.parent.postMessage as jest.Mock).mockClear();
       autofillInlineMenuList["handleResizeObserver"](entries as unknown as ResizeObserverEntry[]);
 
       expect(globalThis.parent.postMessage).not.toHaveBeenCalled();
