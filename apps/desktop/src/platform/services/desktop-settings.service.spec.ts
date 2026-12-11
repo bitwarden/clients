@@ -1,7 +1,9 @@
 import { firstValueFrom } from "rxjs";
 
 import { FakeAccountService, FakeStateProvider } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 
+import { AgentAccessPromptType } from "../../autofill/models/agent-access-setting";
 import { isDev } from "../../utils";
 
 import { DesktopSettingsService } from "./desktop-settings.service";
@@ -12,10 +14,11 @@ jest.mock("../../utils", () => ({
 
 describe("DesktopSettingsService", () => {
   let stateProvider: FakeStateProvider;
+  let accountService: FakeAccountService;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    const accountService = new FakeAccountService({});
+    accountService = new FakeAccountService({});
     stateProvider = new FakeStateProvider(accountService);
   });
 
@@ -47,5 +50,88 @@ describe("DesktopSettingsService", () => {
         expect(await firstValueFrom(service.openAtLogin$)).toBe(stored);
       },
     );
+  });
+
+  describe("agent access", () => {
+    let service: DesktopSettingsService;
+
+    beforeEach(() => {
+      service = new DesktopSettingsService(stateProvider, false);
+    });
+
+    it("defaults to off and Always", async () => {
+      expect(await firstValueFrom(service.agentAccessEnabled$)).toBe(false);
+      expect(await firstValueFrom(service.agentAccessPromptBehavior$)).toBe(
+        AgentAccessPromptType.Always,
+      );
+    });
+
+    it("stores the switch globally and the prompt behavior per active user", () => {
+      const getGlobal = jest.spyOn(stateProvider, "getGlobal");
+      const getActive = jest.spyOn(stateProvider, "getActive");
+
+      new DesktopSettingsService(stateProvider, false);
+
+      expect(getGlobal.mock.calls.map(([key]) => key.key)).toContain("agentAccessEnabled");
+      expect(getActive.mock.calls.map(([key]) => key.key)).toContain("agentAccessPromptBehavior");
+      expect(getGlobal.mock.calls.map(([key]) => key.key)).not.toContain(
+        "agentAccessPromptBehavior",
+      );
+      expect(getActive.mock.calls.map(([key]) => key.key)).not.toContain("agentAccessEnabled");
+    });
+
+    it("persists the switch and the prompt behavior", async () => {
+      await service.setAgentAccessEnabled(true);
+      await service.setAgentAccessPromptBehavior(AgentAccessPromptType.RememberUntilLock);
+
+      expect(await firstValueFrom(service.agentAccessEnabled$)).toBe(true);
+      expect(await firstValueFrom(service.agentAccessPromptBehavior$)).toBe(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+    });
+
+    it("defaults to reading on and everything else off", async () => {
+      expect(await firstValueFrom(service.agentAccessCapabilities$)).toEqual({
+        read: true,
+        write: false,
+        delete: false,
+        sends: false,
+      });
+    });
+
+    it("stores the capabilities against the active user", async () => {
+      const alice = "alice" as UserId;
+      await accountService.addAccount(alice, {
+        email: "a@example.com",
+        emailVerified: true,
+        name: "A",
+      });
+      await accountService.switchAccount(alice);
+      const getActive = jest.spyOn(stateProvider, "getActive");
+      const scoped = new DesktopSettingsService(stateProvider, false);
+
+      await scoped.setAgentAccessCapability("write", true);
+
+      const [definition] = getActive.mock.calls
+        .map(([key]) => key)
+        .filter((key) => key.key === "agentAccessCapabilities");
+      const [userId, stored] = await firstValueFrom(
+        stateProvider.activeUser.get(definition).combinedState$,
+      );
+      expect(userId).toBe(alice);
+      expect(stored).toEqual({ write: true });
+    });
+
+    it("changes one capability and leaves the others alone", async () => {
+      await service.setAgentAccessCapability("write", true);
+      await service.setAgentAccessCapability("read", false);
+
+      expect(await firstValueFrom(service.agentAccessCapabilities$)).toEqual({
+        read: false,
+        write: true,
+        delete: false,
+        sends: false,
+      });
+    });
   });
 });
