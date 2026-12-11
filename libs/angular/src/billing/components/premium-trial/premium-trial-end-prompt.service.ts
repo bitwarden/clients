@@ -189,6 +189,7 @@ export class PremiumTrialEndPromptService {
     await this.endFirstShownState(userId).update(() => Date.now(), {
       shouldUpdate: (firstShown) => firstShown == null,
     });
+    await this.endedPromptShownState(userId).update(() => true);
 
     const result = await firstValueFrom(
       PremiumTrialEndedDialogComponent.open(this.dialogService).closed,
@@ -245,7 +246,6 @@ export class PremiumTrialEndPromptService {
       return;
     }
 
-    await this.endedPromptShownState(prompt.userId).update(() => true);
     await this.openTrialEnded(prompt.userId);
   }
 

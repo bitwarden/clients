@@ -231,6 +231,15 @@ describe("PremiumTrialEndPromptService", () => {
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
     });
 
+    it("does not show the prompt again after the chip has opened it", async () => {
+      trial$.next(endedTrial(1));
+      await sut.openTrialEnded(userId);
+
+      await watch();
+
+      expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
     it("records the choice of the Free plan and confirms it", async () => {
       dialogsCloseWith(PremiumTrialEndedResult.DowngradeToFree);
       trial$.next(endedTrial(1));
