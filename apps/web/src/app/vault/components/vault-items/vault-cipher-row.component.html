@@ -197,8 +197,8 @@
         }
         @if (showAssignToCollections && !isPartial) {
           <button bitMenuItem type="button" (click)="assignToCollections()">
-            <bit-icon fixedWidth [name]="'bwi-collection-shared' | vfo1Icon" slot="start" />
-            {{ "assignToCollections" | vfo1I18n: "addToSharedFolder" }}
+            <bit-icon fixedWidth name="bwi-shared-folder" slot="start" />
+            {{ "addToSharedFolder" | i18n }}
           </button>
         }
         <button

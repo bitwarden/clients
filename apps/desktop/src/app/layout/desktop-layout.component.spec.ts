@@ -9,7 +9,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DeviceType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -35,8 +34,6 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
-import { VaultFilterComponent } from "../../vault/app/vault-v3/vault-filter/vault-filter.component";
-import { ImportDesktopComponent } from "../tools/import/import-desktop.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopLayoutComponent } from "./desktop-layout.component";
@@ -49,13 +46,6 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class MockSendFiltersNavComponent {}
-
-@Component({
-  selector: "app-vault-filter",
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockVaultFiltersNavComponent {}
 
 // Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
@@ -86,8 +76,6 @@ describe("DesktopLayoutComponent", () => {
   const userId = "user-id" as UserId;
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
 
-  const flag$ = new BehaviorSubject<boolean>(false);
-  const importUpgradeFlag$ = new BehaviorSubject<boolean>(false);
   const viewModel$ = new BehaviorSubject<VaultsNavViewModel>({
     vaults: [
       {
@@ -143,15 +131,11 @@ describe("DesktopLayoutComponent", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    flag$.next(false);
-    importUpgradeFlag$.next(false);
     canArchive$.next(true);
     archivedCiphers$.next([]);
 
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockImplementation((flag: FeatureFlag) =>
-      flag === FeatureFlag.ImportUpgrade ? importUpgradeFlag$ : flag$,
-    );
+    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     i18nService.t.mockImplementation((key: string) => key);
     platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
@@ -204,8 +188,8 @@ describe("DesktopLayoutComponent", () => {
       ],
     })
       .overrideComponent(DesktopLayoutComponent, {
-        remove: { imports: [SendFiltersNavComponent, VaultFilterComponent] },
-        add: { imports: [MockSendFiltersNavComponent, MockVaultFiltersNavComponent] },
+        remove: { imports: [SendFiltersNavComponent] },
+        add: { imports: [MockSendFiltersNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
         remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
@@ -246,109 +230,39 @@ describe("DesktopLayoutComponent", () => {
     expect(ngContent).toBeTruthy();
   });
 
-  describe("flag off", () => {
-    it("renders the current navigation unchanged", () => {
-      expect(fixture.nativeElement.querySelector("app-vault-filter")).toBeTruthy();
-      expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
-      expect(navText()).toEqual(["generator", "importNoun", "exportNoun"]);
-    });
+  it("renders the vault, tools, and manage sections", () => {
+    expect(navText()).toEqual([
+      "allItems",
+      "vaults",
+      "myVault",
+      "Acme",
+      "tools",
+      "generator",
+      "exportNoun",
+      "manage",
+      "myFolders",
+      "archiveNoun",
+      "trash",
+    ]);
   });
 
-  describe("flag on", () => {
-    beforeEach(() => {
-      flag$.next(true);
-      fixture.detectChanges();
-    });
-
-    it("drops the old vault filter and renders the new sections", () => {
-      expect(fixture.nativeElement.querySelector("app-vault-filter")).toBeNull();
-      expect(navText()).toEqual([
-        "allItems",
-        "vaults",
-        "myVault",
-        "Acme",
-        "tools",
-        "generator",
-        "exportNoun",
-        "manage",
-        "myFolders",
-        "archiveNoun",
-        "trash",
-      ]);
-    });
-
-    it("keeps Send in Tools", () => {
-      expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
-    });
-
-    it("rounds the layout on macOS", () => {
-      expect(rounded(fixture)).toBe(true);
-    });
-
-    it.each([DeviceType.WindowsDesktop, DeviceType.LinuxDesktop])(
-      "does not round the layout on device type %i",
-      (deviceType) => {
-        platformUtilsService.getDevice.mockReturnValue(deviceType);
-
-        const nonMacFixture = TestBed.createComponent(DesktopLayoutComponent);
-        nonMacFixture.detectChanges();
-
-        expect(rounded(nonMacFixture)).toBe(false);
-      },
-    );
+  it("keeps Send in Tools", () => {
+    expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
   });
 
-  describe("openImport", () => {
-    it("opens the legacy import dialog when the import upgrade flag is off", async () => {
-      const configService = TestBed.inject(ConfigService);
-      jest.spyOn(configService, "getFeatureFlag").mockResolvedValue(false);
-      const dialogService = TestBed.inject(DialogService);
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, "navigate");
-
-      await component["openImport"]();
-
-      expect(dialogService.open).toHaveBeenCalledWith(ImportDesktopComponent);
-      expect(router.navigate).not.toHaveBeenCalled();
-    });
-
-    it("navigates to the new import source picker page when the import upgrade flag is on", async () => {
-      const configService = TestBed.inject(ConfigService);
-      jest.spyOn(configService, "getFeatureFlag").mockResolvedValue(true);
-      const dialogService = TestBed.inject(DialogService);
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, "navigate").mockResolvedValue(true);
-
-      await component["openImport"]();
-
-      expect(router.navigate).toHaveBeenCalledWith(["/import"]);
-      expect(dialogService.open).not.toHaveBeenCalled();
-    });
+  it("rounds the layout on macOS", () => {
+    expect(rounded(fixture)).toBe(true);
   });
 
-  // TODO: remove once pm-35053-import-upgrade is retired
-  describe("import nav item", () => {
-    const importNavItem = (): HTMLElement => {
-      const element = Array.from(fixture.nativeElement.querySelectorAll("bit-nav-item")).find(
-        (el) => (el as HTMLElement).textContent?.trim().split("\n")[0].trim() === "importNoun",
-      ) as HTMLElement | undefined;
-      if (!element) {
-        throw new Error('No bit-nav-item found with first-line text "importNoun".');
-      }
-      return element;
-    };
+  it.each([DeviceType.WindowsDesktop, DeviceType.LinuxDesktop])(
+    "does not round the layout on device type %i",
+    (deviceType) => {
+      platformUtilsService.getDevice.mockReturnValue(deviceType);
 
-    it("renders a button that runs openImport when the import upgrade flag is off", () => {
-      expect(importNavItem().querySelector("button")).toBeTruthy();
-      expect(importNavItem().querySelector("a")).toBeNull();
-    });
+      const nonMacFixture = TestBed.createComponent(DesktopLayoutComponent);
+      nonMacFixture.detectChanges();
 
-    it("renders a link to the new import page when the import upgrade flag is on", () => {
-      importUpgradeFlag$.next(true);
-      fixture.detectChanges();
-
-      expect(importNavItem().querySelector("a")).toBeTruthy();
-      expect(importNavItem().querySelector("button")).toBeNull();
-    });
-  });
+      expect(rounded(nonMacFixture)).toBe(false);
+    },
+  );
 });

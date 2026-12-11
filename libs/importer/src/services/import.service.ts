@@ -452,6 +452,7 @@ export class ImportService implements ImportServiceAbstraction {
           this.keyGenerationService,
           this.accountService,
           promptForPassword_callback,
+          this.configService,
           this.logService,
         );
       case "lastpasscsv":

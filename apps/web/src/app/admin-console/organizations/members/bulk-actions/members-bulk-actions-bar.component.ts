@@ -37,10 +37,12 @@ import {
 
 import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import { BulkStatusSummary } from "../components/bulk/bulk-status.component";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { BulkActionResult, failUnreported } from "../services/member-actions/member-actions.types";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
 
+import { BulkAddProduct } from "./dialogs/bulk-add-to-product-dialog.component";
 import { MemberConfirmAction } from "./dialogs/member-action-confirm-dialog.component";
 
 export type MemberBulkAction =
@@ -56,11 +58,20 @@ export type MemberBulkAction =
 
 /** The wording of one action's outcome, for the toast and the failure dialog. */
 type ResultCopy = {
-  /** The toast, and the succeeded half of the failure dialog's summary. */
   success: (count: number) => string;
   failureTitle: (failed: number) => string;
-  /** The failed half of the failure dialog's summary. Defaults to {@link failureTitle}. */
-  failureSummary?: (failed: number) => string;
+  /**
+   * The failure dialog's counts. Defaults to {@link failureTitle} for the failed count and
+   * {@link success} for the succeeded count.
+   */
+  failureSummary?: (failed: number, succeeded: number) => BulkStatusSummary;
+};
+
+/** Lets the failure dialog send an action again to the members it failed for. */
+type RetryDefinition = {
+  /** The failure dialog's retry button. */
+  label: string;
+  request: (failedMembers: OrganizationUserView[]) => Observable<BulkActionResult>;
 };
 
 /** Who an action applies to and how it shows in the bar. */
@@ -221,7 +232,7 @@ export class MembersBulkActionsBarComponent {
     },
     {
       kind: "destructive",
-      action: "revoke",
+      action: MemberConfirmAction.Revoke,
       labelKey: "revokeAccess",
       icon: "bwi-minus-circle",
       canPerformAction: (member, org) => member.canRevokeAccess(org),
@@ -235,14 +246,13 @@ export class MembersBulkActionsBarComponent {
           this.resolvePlural("memberNotRevokedTitle", "membersNotRevokedTitle", failed),
       },
     },
-    // Add to Secrets Manager and Add to Privileged Controls are wired in a later ticket of this
-    // stack; until then they show but do nothing.
     {
       kind: "direct",
       action: "addToSecretsManager",
       labelKey: "addToSecretsManager",
       icon: "bwi-cog",
       canPerformAction: (member, org) => member.canAddToSecretsManager(org),
+      run: () => this.addToProduct("secretsManager"),
     },
     {
       kind: "direct",
@@ -251,10 +261,11 @@ export class MembersBulkActionsBarComponent {
       icon: "bwi-key",
       canPerformAction: (member, org) => member.canAddToPrivilegedControls(org),
       isEnabled: () => this.pamFlagEnabled(),
+      run: () => this.addToProduct("privilegedControls"),
     },
     {
       kind: "destructive",
-      action: "remove",
+      action: MemberConfirmAction.Remove,
       labelKey: "removeFromOrg",
       icon: "bwi-clear",
       canPerformAction: (member, org) => member.canRemoveFromOrg(org),
@@ -271,7 +282,7 @@ export class MembersBulkActionsBarComponent {
     },
     {
       kind: "destructive",
-      action: "delete",
+      action: MemberConfirmAction.Delete,
       labelKey: "delete",
       icon: "bwi-trash",
       canPerformAction: (member, org) => member.canDeleteAccount(org),
@@ -391,14 +402,20 @@ export class MembersBulkActionsBarComponent {
     );
   }
 
-  /** Sends to every selected member, in batches, rather than stopping at {@link MaxCheckedCount}. */
+  /**
+   * Sends to every selected member, in batches, rather than stopping at {@link MaxCheckedCount}.
+   * The failure dialog offers to resend to the members whose invite didn't send.
+   */
   private async resendInvite(): Promise<void> {
+    const organization = this.organization();
+    const reinvite = (members: OrganizationUserView[]) =>
+      this.memberActionsService.bulkReinvite(organization, members, { offerRetry: false });
+
     const members = this.selectedInTableOrder();
-    await this.runAction(
-      members,
-      this.memberActionsService.bulkReinvite(this.organization(), members, { offerRetry: false }),
-      this.inviteCopy,
-    );
+    await this.runAction(members, reinvite(members), this.inviteCopy, {
+      label: this.i18nService.t("bulkResendInvitations"),
+      request: reinvite,
+    });
   }
 
   private async restore(): Promise<void> {
@@ -415,6 +432,31 @@ export class MembersBulkActionsBarComponent {
         members.map((member) => member.id),
       ),
       this.restoreCopy,
+    );
+  }
+
+  /**
+   * Lists the members for the admin to approve, then gives them access to the product. Cancelling
+   * sends nothing and keeps the selection.
+   */
+  private async addToProduct(product: BulkAddProduct): Promise<void> {
+    const organization = this.organization();
+    const members = this.limitToMaxChecked(this.selectedInTableOrder());
+    const approved = await this.memberDialogManager.openBulkAddToProductDialog({
+      product,
+      members,
+    });
+    if (!approved) {
+      return;
+    }
+
+    const ids = members.map((member) => member.id);
+    await this.runAction(
+      members,
+      product === "secretsManager"
+        ? this.memberActionsService.bulkEnableSecretsManager(organization, ids)
+        : this.memberActionsService.bulkEnablePam(organization, ids),
+      this.addToProductCopy(this.i18nService.t(product)),
     );
   }
 
@@ -450,36 +492,51 @@ export class MembersBulkActionsBarComponent {
 
   /**
    * Sends without a confirmation dialog, then toasts when every member succeeded or lists the
-   * failures. Either way the selection clears and the members reload.
+   * failures. With `retry`, the failure dialog offers to send again to the failed members, and
+   * reports that attempt the same way. Either way the selection clears and the members reload.
    */
   private async runAction(
     members: OrganizationUserView[],
     request: Observable<BulkActionResult>,
     copy: ResultCopy,
+    retry?: RetryDefinition,
   ): Promise<void> {
-    const result = failUnreported(
-      members.map((member) => member.id),
-      await firstValueFrom(request),
-      this.i18nService.t("bulkFilteredMessage"),
-    );
+    let attempted = members;
+    let pending = request;
 
-    if (result.failed.length === 0) {
-      this.toastService.showToast({
-        variant: "success",
-        message: copy.success(result.successful.length),
-      });
-    } else {
+    for (;;) {
+      const result = failUnreported(
+        attempted.map((member) => member.id),
+        await firstValueFrom(pending),
+        this.i18nService.t("bulkFilteredMessage"),
+      );
+
+      if (result.failed.length === 0) {
+        this.toastService.showToast({
+          variant: "success",
+          message: copy.success(result.successful.length),
+        });
+        break;
+      }
+
       const failedIds = new Set(result.failed.map((row) => row.id));
-      await this.memberDialogManager.openBulkActionFailureDialog(
-        members.filter((member) => failedIds.has(member.id)),
+      const failedMembers = attempted.filter((member) => failedIds.has(member.id));
+      const retryRequested = await this.memberDialogManager.openBulkActionFailureDialog(
+        failedMembers,
         result.failed,
         copy.failureTitle(result.failed.length),
-        {
-          failed: (copy.failureSummary ?? copy.failureTitle)(result.failed.length),
-          succeeded:
-            result.successful.length > 0 ? copy.success(result.successful.length) : undefined,
+        copy.failureSummary?.(result.failed.length, result.successful.length) ?? {
+          failed: copy.failureTitle(result.failed.length),
+          succeeded: copy.success(result.successful.length),
         },
+        retry?.label,
       );
+
+      if (!retryRequested || retry == null) {
+        break;
+      }
+      attempted = failedMembers;
+      pending = retry.request(failedMembers);
     }
 
     this.table.selectionModel()?.clear();
@@ -530,19 +587,47 @@ export class MembersBulkActionsBarComponent {
     success: (count) => this.resolvePlural("inviteSentToast", "invitesSentToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("inviteDidNotSendTitle", "invitesDidNotSendTitle", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("inviteDidNotSendCount", "invitesDidNotSendCount", failed),
+      succeeded: this.resolvePlural("inviteSentCount", "invitesSentCount", succeeded),
+    }),
   };
 
   private readonly confirmCopy: ResultCopy = {
     success: (count) => this.resolvePlural("memberConfirmedToast", "membersConfirmedToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("memberNotConfirmedTitle", "membersNotConfirmedTitle", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("memberNotConfirmedCount", "membersNotConfirmedCount", failed),
+      succeeded: this.resolvePlural("memberConfirmedCount", "membersConfirmedCount", succeeded),
+    }),
   };
+
+  /** Add to Secrets Manager and Add to Privileged Controls, with the product's name filled in. */
+  private addToProductCopy(productName: string): ResultCopy {
+    return {
+      success: (count) =>
+        count === 1
+          ? this.i18nService.t("memberAddedToProductToast", productName)
+          : this.i18nService.t("membersAddedToProductToast", count.toString(), productName),
+      failureTitle: (failed) =>
+        failed === 1
+          ? this.i18nService.t("memberNotAddedToProductTitle", productName)
+          : this.i18nService.t("membersNotAddedToProductTitle", failed.toString(), productName),
+      failureSummary: (failed, succeeded) => ({
+        failed: this.resolvePlural("memberNotAddedCount", "membersNotAddedCount", failed),
+        succeeded: this.resolvePlural("memberAddedCount", "membersAddedCount", succeeded),
+      }),
+    };
+  }
 
   private readonly restoreCopy: ResultCopy = {
     success: (count) => this.resolvePlural("memberRestoredToast", "membersRestoredToast", count),
     failureTitle: (failed) =>
       this.resolvePlural("memberAccessNotRestoredTitle", "membersAccessNotRestoredTitle", failed),
-    failureSummary: (failed) =>
-      this.resolvePlural("memberNotRestoredSummary", "membersNotRestoredCountSummary", failed),
+    failureSummary: (failed, succeeded) => ({
+      failed: this.resolvePlural("memberNotRestoredCount", "membersNotRestoredCount", failed),
+      succeeded: this.resolvePlural("memberRestoredCount", "membersRestoredCount", succeeded),
+    }),
   };
 }

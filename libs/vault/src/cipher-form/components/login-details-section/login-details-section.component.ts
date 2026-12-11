@@ -25,7 +25,6 @@ import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { TotpInfo } from "@bitwarden/common/vault/services/totp.service";
@@ -144,27 +143,23 @@ export class LoginDetailsSectionComponent implements OnInit {
 
   private readonly totpInput = viewChild<ElementRef<HTMLInputElement>>("totpInput");
 
-  protected readonly totpCipher = toSignal(
+  protected readonly totpKey = toSignal(
     this.loginDetailsForm.controls.totp.valueChanges.pipe(
       startWith(this.loginDetailsForm.controls.totp.value),
       map((totp) => totp?.trim() ?? ""),
       distinctUntilChanged(),
-      map((totp) => {
-        const cipher = new CipherView();
-        cipher.login = Object.assign(new LoginView(), { totp });
-        return cipher;
-      }),
     ),
   );
 
   private readonly latestTotpCode = signal<{
-    cipher: CipherView;
+    totpKey: string;
     code: Pick<TotpInfo, "totpCode" | "totpCodeFormatted">;
   } | null>(null);
 
+  /** Hides the code of a previous key until the countdown emits the code for the current key. */
   protected readonly totpCode = computed(() => {
     const latest = this.latestTotpCode();
-    return latest?.cipher === this.totpCipher() ? latest.code : null;
+    return latest?.totpKey === this.totpKey() ? latest.code : null;
   });
 
   protected readonly ownerOrganizationId = toSignal(this.cipherFormContainer.organizationId$, {
@@ -338,7 +333,7 @@ export class LoginDetailsSectionComponent implements OnInit {
   };
 
   protected setTotpCode(totpCode: Pick<TotpInfo, "totpCode" | "totpCodeFormatted">) {
-    this.latestTotpCode.set({ cipher: this.totpCipher(), code: totpCode });
+    this.latestTotpCode.set({ totpKey: this.totpKey(), code: totpCode });
   }
 
   protected deleteTotp = async () => {
