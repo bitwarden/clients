@@ -169,8 +169,8 @@ export class AdditionalOptionsSectionComponent implements OnInit {
     );
 
     if (confirmed === true) {
-      httpAuthentication.setValue(true);
       httpAuthentication.markAsDirty();
+      httpAuthentication.setValue(true);
     }
   }
 
