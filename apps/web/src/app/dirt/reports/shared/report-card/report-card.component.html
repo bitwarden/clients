@@ -26,9 +26,15 @@
       </a>
     </bit-card-content>
     @if (requiresPremium) {
-      <app-premium-badge class="tw-absolute tw-right-2 tw-top-2"></app-premium-badge>
+      <app-premium-badge
+        class="tw-pointer-events-none tw-absolute tw-right-2 tw-top-2"
+      ></app-premium-badge>
     } @else if (requiresUpgrade) {
-      <span bitBadge variant="primary" class="tw-absolute tw-right-2 tw-top-2">
+      <span
+        bitBadge
+        variant="primary"
+        class="tw-pointer-events-none tw-absolute tw-right-2 tw-top-2"
+      >
         {{ "upgrade" | i18n }}
       </span>
     }
