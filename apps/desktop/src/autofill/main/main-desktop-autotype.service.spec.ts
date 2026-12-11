@@ -6,12 +6,20 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { autotype } from "@bitwarden/desktop-napi";
 import { LogService } from "@bitwarden/logging";
-import { AutotypeDriver, IpcClient, registerAutotypeHandlers } from "@bitwarden/sdk-internal";
+import {
+  AutotypeDriver,
+  IpcClient,
+  autotypeRequestGetCredentials,
+  registerAutotypeHandlers,
+} from "@bitwarden/sdk-internal";
 
 import { WindowMain } from "../../main/window.main";
 import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shortcut";
 
-import { MainDesktopAutotypeService } from "./main-desktop-autotype.service";
+import {
+  GET_CREDENTIALS_TIMEOUT_MS,
+  MainDesktopAutotypeService,
+} from "./main-desktop-autotype.service";
 
 jest.mock("electron", () => ({
   app: {
@@ -27,11 +35,14 @@ jest.mock("electron", () => ({
 jest.mock("@bitwarden/desktop-napi", () => ({
   autotype: {
     getRunningApps: jest.fn(),
+    getActiveApp: jest.fn(),
+    executeAutotype: jest.fn(),
   },
 }));
 
 jest.mock("@bitwarden/sdk-internal", () => ({
   registerAutotypeHandlers: jest.fn(),
+  autotypeRequestGetCredentials: jest.fn(),
 }));
 
 // A window that emits "closed" like a BrowserWindow, with its own web contents
@@ -67,6 +78,21 @@ describe("MainDesktopAutotypeService", () => {
   const shortcutCallback = (): (() => void) =>
     (globalShortcut.register as jest.Mock).mock.calls[0][1];
 
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  // The focused app, as `getActiveApp` returns it
+  const focusedApp: autotype.ActiveApp = {
+    name: "Notepad",
+    path: "%WINDIR%\\notepad.exe",
+    windowId: 1234,
+    pid: 5678,
+  };
+
+  // Stands in for the signal `AbortSignal.timeout(...)` returns. The desktop test environment's
+  // jsdom predates `AbortSignal.timeout`, which Electron provides.
+  let timeoutSignal: AbortSignal;
+  const originalTimeout = (AbortSignal as any).timeout;
+
   beforeEach(() => {
     jest.clearAllMocks();
     setPlatform("win32");
@@ -81,9 +107,20 @@ describe("MainDesktopAutotypeService", () => {
     (globalShortcut.isRegistered as jest.Mock).mockReturnValue(false);
     (registerAutotypeHandlers as jest.Mock).mockResolvedValue(undefined);
     (autotype.getRunningApps as jest.Mock).mockResolvedValue(runningApps);
+    (autotype.getActiveApp as jest.Mock).mockResolvedValue(focusedApp);
+    (autotype.executeAutotype as jest.Mock).mockResolvedValue(undefined);
+    (autotypeRequestGetCredentials as jest.Mock).mockResolvedValue({
+      credentials: { username: "user", password: "pw" },
+    });
+    timeoutSignal = new AbortController().signal;
+    (AbortSignal as any).timeout = jest.fn(() => timeoutSignal);
 
     // Created manually since this service does not use Angular DI
     service = new MainDesktopAutotypeService(mockLogService, mockWindowMain, mockIpcService);
+  });
+
+  afterEach(() => {
+    (AbortSignal as any).timeout = originalTimeout;
   });
 
   afterAll(() => {
@@ -330,28 +367,224 @@ describe("MainDesktopAutotypeService", () => {
   });
 
   describe("when the shortcut is pressed", () => {
-    it("logs that it was pressed while the main window exists", () => {
+    // UTF-16 code units of a string
+    const codes = (text: string) => [...text].map((char) => char.charCodeAt(0));
+
+    // Turns Autotype on, presses the shortcut, and waits for the run to finish
+    async function pressShortcut() {
+      service.setAutotypeEnabled(true);
+      shortcutCallback()();
+      await flush();
+    }
+
+    it("types the username, Tab and the password into the focused app", async () => {
+      // Copied when typed, because the array is zero-filled afterwards
+      let typed: number[] = [];
+      (autotype.executeAutotype as jest.Mock).mockImplementation(async (_app, input: number[]) => {
+        typed = [...input];
+      });
+
+      await pressShortcut();
+
+      expect(autotype.executeAutotype).toHaveBeenCalledWith(
+        focusedApp,
+        expect.any(Array),
+        DEFAULT_KEYBOARD_SHORTCUT,
+      );
+      expect(typed).toEqual([...codes("user"), 0x09, ...codes("pw")]);
+    });
+
+    it("types UTF-16 code units, so characters outside the BMP become two", async () => {
+      (autotypeRequestGetCredentials as jest.Mock).mockResolvedValue({
+        credentials: { username: "é", password: "🔑" },
+      });
+
+      await pressShortcut();
+
+      expect((autotype.executeAutotype as jest.Mock).mock.calls[0][1]).toHaveLength(4);
+    });
+
+    it("releases the keys of the shortcut that was pressed", async () => {
+      service.setAutotypeKeyboardShortcut(["Super", "K"]);
+
+      await pressShortcut();
+
+      expect(autotype.executeAutotype).toHaveBeenCalledWith(focusedApp, expect.anything(), [
+        "Super",
+        "K",
+      ]);
+    });
+
+    it("asks render for the credentials with only the app's name and path, with a timeout", async () => {
+      await pressShortcut();
+
+      expect(AbortSignal.timeout).toHaveBeenCalledWith(GET_CREDENTIALS_TIMEOUT_MS);
+      expect(autotypeRequestGetCredentials).toHaveBeenCalledWith(
+        mockIpcClient,
+        { name: focusedApp.name, path: focusedApp.path },
+        timeoutSignal,
+      );
+    });
+
+    it("zero-fills the typed characters after typing", async () => {
+      await pressShortcut();
+
+      const typed: number[] = (autotype.executeAutotype as jest.Mock).mock.calls[0][1];
+      expect(typed.length).toBeGreaterThan(0);
+      expect(typed.every((code) => code === 0)).toBe(true);
+    });
+
+    it("zero-fills the typed characters when typing is refused", async () => {
+      (autotype.executeAutotype as jest.Mock).mockRejectedValue(
+        new Error("active application changed since verification; cancelling."),
+      );
+
+      await pressShortcut();
+
+      const typed: number[] = (autotype.executeAutotype as jest.Mock).mock.calls[0][1];
+      expect(typed.every((code) => code === 0)).toBe(true);
+    });
+
+    it("types nothing and doesn't ask render when the focused app can't be read, such as Bitwarden itself", async () => {
+      (autotype.getActiveApp as jest.Mock).mockRejectedValue(
+        new Error("active window is not a pairable app"),
+      );
+
+      await pressShortcut();
+
+      expect(autotypeRequestGetCredentials).not.toHaveBeenCalled();
+      expect(autotype.executeAutotype).not.toHaveBeenCalled();
+    });
+
+    it("types nothing when render has no login for the focused app", async () => {
+      (autotypeRequestGetCredentials as jest.Mock).mockResolvedValue({ credentials: undefined });
+
+      await pressShortcut();
+
+      expect(autotype.executeAutotype).not.toHaveBeenCalled();
+    });
+
+    it("types nothing and logs an error when render doesn't answer in time", async () => {
+      const error = new Error("The operation timed out.");
+      (autotypeRequestGetCredentials as jest.Mock).mockRejectedValue(error);
+
+      await pressShortcut();
+
+      expect(autotype.executeAutotype).not.toHaveBeenCalled();
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to get the Autotype credentials from the render process.",
+        error,
+      );
+    });
+
+    it("ignores presses while a run is in progress, and runs again once it's done", async () => {
+      let answer!: (response: unknown) => void;
+      (autotypeRequestGetCredentials as jest.Mock).mockImplementationOnce(
+        () => new Promise((resolve) => (answer = resolve)),
+      );
       service.setAutotypeEnabled(true);
 
       shortcutCallback()();
+      await flush();
+      shortcutCallback()(); // while the first run waits for render
+      await flush();
+      answer({ credentials: { username: "user", password: "pw" } });
+      await flush();
 
-      expect(mockLogService.debug).toHaveBeenCalledWith(
-        expect.stringContaining("[Autotype] shortcut: pressed."),
+      expect(autotype.getActiveApp).toHaveBeenCalledTimes(1);
+      expect(autotype.executeAutotype).toHaveBeenCalledTimes(1);
+
+      shortcutCallback()();
+      await flush();
+
+      expect(autotype.executeAutotype).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      [
+        "the focused app can't be read",
+        () =>
+          (autotype.getActiveApp as jest.Mock).mockRejectedValueOnce(
+            new Error("no foreground window"),
+          ),
+      ],
+      [
+        "render doesn't answer",
+        () =>
+          (autotypeRequestGetCredentials as jest.Mock).mockRejectedValueOnce(
+            new Error("timed out"),
+          ),
+      ],
+      [
+        "typing is refused",
+        () => (autotype.executeAutotype as jest.Mock).mockRejectedValueOnce(new Error("refused")),
+      ],
+    ])("runs again on the next press after %s", async (_, failOnce) => {
+      failOnce();
+      await pressShortcut();
+
+      shortcutCallback()();
+      await flush();
+
+      expect(autotype.executeAutotype).toHaveBeenLastCalledWith(
+        focusedApp,
+        expect.any(Array),
+        DEFAULT_KEYBOARD_SHORTCUT,
       );
     });
 
     it.each([
       ["missing", () => (mockWindowMain.win = null)],
       ["destroyed", () => (mockWindowMain.win.isDestroyed as jest.Mock).mockReturnValue(true)],
-    ])("logs that the main window doesn't exist when it's %s", (_, arrange) => {
+    ])("does nothing when the main window is %s", async (_, arrange) => {
       service.setAutotypeEnabled(true);
       arrange();
 
       shortcutCallback()();
+      await flush();
 
+      expect(autotype.getActiveApp).not.toHaveBeenCalled();
       expect(mockLogService.debug).toHaveBeenCalledWith(
         "[Autotype] shortcut: pressed, but the main window doesn't exist",
       );
+    });
+
+    it("never logs the focused app or the credentials", async () => {
+      const secrets = {
+        name: "Jane's Secret App",
+        path: "C:\\Users\\Jane\\Secret\\secret.exe",
+        username: "jane-username-7f3a",
+        password: "jane-password-9c2e",
+      };
+      (autotype.getActiveApp as jest.Mock).mockResolvedValue({
+        ...focusedApp,
+        name: secrets.name,
+        path: secrets.path,
+      });
+      (autotypeRequestGetCredentials as jest.Mock).mockResolvedValue({
+        credentials: { username: secrets.username, password: secrets.password },
+      });
+
+      await pressShortcut();
+      (autotype.executeAutotype as jest.Mock).mockRejectedValue(new Error("refused"));
+      shortcutCallback()();
+      await flush();
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] shortcut: same app still focused, typed"),
+      );
+      for (const method of [mockLogService.info, mockLogService.warning, mockLogService.error]) {
+        expect(method).not.toHaveBeenCalledWith(expect.stringContaining("[Autotype]"));
+      }
+      const logged = JSON.stringify([
+        mockLogService.debug.mock.calls,
+        mockLogService.info.mock.calls,
+        mockLogService.warning.mock.calls,
+        mockLogService.error.mock.calls,
+      ]);
+      for (const value of [...Object.values(secrets), "Jane"]) {
+        expect(logged).not.toContain(value);
+      }
     });
   });
 
