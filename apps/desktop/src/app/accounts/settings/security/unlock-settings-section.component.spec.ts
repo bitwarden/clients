@@ -143,6 +143,38 @@ describe("UnlockSettingsSectionComponent", () => {
     createComponent();
   });
 
+  describe("when a setting is toggled", () => {
+    beforeEach(async () => {
+      await render();
+    });
+
+    it("turns PIN unlock off", async () => {
+      form().controls.pin.setValue(false);
+      await flush();
+
+      expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
+    });
+
+    it("turns biometric unlock off", async () => {
+      form().controls.biometric.setValue(false);
+      await flush();
+
+      expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
+        mockUserId,
+      );
+    });
+
+    it("allows biometric unlock on app restart when the requirement is turned off", async () => {
+      form().controls.requireMasterPasswordOnAppRestart.setValue(false);
+      await flush();
+
+      expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
+        mockUserId,
+        mockUserKey,
+      );
+    });
+  });
+
   describe("unlock with PIN row", () => {
     test.each([
       { policy: "not set", policyEnabled: undefined, pinSet: false, shown: true },
@@ -219,19 +251,34 @@ describe("UnlockSettingsSectionComponent", () => {
   });
 
   describe("updatePinHandler", () => {
-    test.each([true, false])(`handles thrown errors when updated pin to %s`, async (update) => {
-      const error = new Error("Test error");
-      jest.spyOn(component as any, "updatePin").mockRejectedValue(error);
+    test.each([
+      {
+        update: true,
+        fail: (error: Error) =>
+          jest.spyOn(SetPinComponent, "open").mockImplementation(() => {
+            throw error;
+          }),
+      },
+      {
+        update: false,
+        fail: (error: Error) => pinServiceAbstraction.unsetPin.mockRejectedValue(error),
+      },
+    ])(
+      "reverts the switch and shows the error when turning PIN unlock to $update fails",
+      async ({ update, fail }) => {
+        const error = new Error("Test error");
+        fail(error);
 
-      await component.ngOnInit();
-      await (component as any).updatePinHandler(update);
+        await component.ngOnInit();
+        await (component as any).updatePinHandler(update);
 
-      expect(logService.error).toHaveBeenCalled();
-      expect(form().controls.pin.value).toBe(!update);
-      expect((component as any).formValue().pin).toBe(!update);
-      expect(validationService.showError).toHaveBeenCalledWith(error);
-      expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-    });
+        expect(logService.error).toHaveBeenCalled();
+        expect(form().controls.pin.value).toBe(!update);
+        expect((component as any).formValue().pin).toBe(!update);
+        expect(validationService.showError).toHaveBeenCalledWith(error);
+        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
+      },
+    );
 
     describe("when updating to true", () => {
       it("sets pin form control to false when the PIN dialog is cancelled", async () => {
@@ -335,22 +382,6 @@ describe("UnlockSettingsSectionComponent", () => {
   });
 
   describe("updateBiometricHandler", () => {
-    test.each([true, false])(
-      `handles thrown errors when updated biometrics to %s`,
-      async (update) => {
-        const error = new Error("Test error");
-        jest.spyOn(component as any, "updateBiometric").mockRejectedValue(error);
-
-        await component.ngOnInit();
-        await (component as any).updateBiometricHandler(update);
-
-        expect(logService.error).toHaveBeenCalled();
-        expect(form().controls.biometric.value).toBe(false);
-        expect(validationService.showError).toHaveBeenCalledWith(error);
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-      },
-    );
-
     describe("when updating to false", () => {
       it("turns biometric unlock off and deletes the stored biometric unlock key", async () => {
         await component.ngOnInit();
@@ -445,10 +476,9 @@ describe("UnlockSettingsSectionComponent", () => {
         expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
       });
 
-      it("disables biometric unlock when storing the key fails", async () => {
-        desktopBiometricsService.setBiometricProtectedUnlockKeyForUser.mockRejectedValue(
-          new Error("Keychain unavailable"),
-        );
+      it("disables biometric unlock and shows the error when storing the key fails", async () => {
+        const error = new Error("Keychain unavailable");
+        desktopBiometricsService.setBiometricProtectedUnlockKeyForUser.mockRejectedValue(error);
 
         await (component as any).updateBiometricHandler(true);
 
@@ -457,6 +487,9 @@ describe("UnlockSettingsSectionComponent", () => {
           mockUserId,
         );
         expect(form().controls.biometric.value).toBe(false);
+        expect(logService.error).toHaveBeenCalled();
+        expect(validationService.showError).toHaveBeenCalledWith(error);
+        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
       });
 
       test.each([BiometricsStatus.UnlockNeeded, BiometricsStatus.HardwareUnavailable])(
@@ -637,23 +670,34 @@ describe("UnlockSettingsSectionComponent", () => {
   });
 
   describe("updateRequireMasterPasswordOnAppRestartHandler", () => {
-    test.each([true, false])(`handles thrown errors when updated to %s`, async (update) => {
-      const error = new Error("Test error");
-      jest
-        .spyOn(component as any, "updateRequireMasterPasswordOnAppRestart")
-        .mockRejectedValue(error);
+    test.each([
+      {
+        update: true,
+        fail: (error: Error) =>
+          desktopBiometricsService.deleteBiometricUnlockKeyForUser.mockRejectedValue(error),
+      },
+      {
+        update: false,
+        fail: (error: Error) => desktopBiometricsService.enrollPersistent.mockRejectedValue(error),
+      },
+    ])(
+      "shows the error when turning the requirement to $update fails",
+      async ({ update, fail }) => {
+        const error = new Error("Test error");
+        fail(error);
 
-      await component.ngOnInit();
-      await (component as any).updateRequireMasterPasswordOnAppRestartHandler(update, mockUserId);
+        await component.ngOnInit();
+        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(update);
 
-      expect(logService.error).toHaveBeenCalled();
-      expect(validationService.showError).toHaveBeenCalledWith(error);
-    });
+        expect(logService.error).toHaveBeenCalled();
+        expect(validationService.showError).toHaveBeenCalledWith(error);
+      },
+    );
 
     describe("when updating to true", () => {
       it("deletes the biometric unlock key and stores it again", async () => {
         await component.ngOnInit();
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(true, mockUserId);
+        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(true);
 
         expect(keyService.userKey$).toHaveBeenCalledWith(mockUserId);
         expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
@@ -669,7 +713,7 @@ describe("UnlockSettingsSectionComponent", () => {
     describe("when updating to false", () => {
       it("enrolls a persistent biometric key when none is enrolled", async () => {
         await component.ngOnInit();
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false, mockUserId);
+        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false);
 
         expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
           mockUserId,
@@ -682,7 +726,7 @@ describe("UnlockSettingsSectionComponent", () => {
         desktopBiometricsService.hasPersistentKey.mockResolvedValue(true);
         await component.ngOnInit();
 
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false, mockUserId);
+        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false);
 
         expect(desktopBiometricsService.enrollPersistent).not.toHaveBeenCalled();
         expect(keyService.userKey$).not.toHaveBeenCalled();

@@ -56,8 +56,11 @@ export function showAutoPromptBiometrics(state: UnlockSettingsState): boolean {
   return state.supportsBiometric && state.biometric && state.device === DeviceType.MacOsDesktop;
 }
 
-/** i18n key of the biometric unlock setting's label, which names the platform's mechanism. */
-export function biometricUnlockLabelKey(device: DeviceType): string {
+/**
+ * i18n key of the biometric unlock setting's label, which names the platform's mechanism.
+ * `undefined` on a device that is not a desktop.
+ */
+export function biometricUnlockLabelKey(device: DeviceType): string | undefined {
   switch (device) {
     case DeviceType.MacOsDesktop:
       return "unlockWithTouchId";
@@ -66,7 +69,7 @@ export function biometricUnlockLabelKey(device: DeviceType): string {
     case DeviceType.LinuxDesktop:
       return "unlockWithPolkit";
     default:
-      throw new Error("Unsupported platform");
+      return undefined;
   }
 }
 
