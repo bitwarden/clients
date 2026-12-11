@@ -232,7 +232,7 @@ export class MembersBulkActionsBarComponent {
     },
     {
       kind: "destructive",
-      action: "revoke",
+      action: MemberConfirmAction.Revoke,
       labelKey: "revokeAccess",
       icon: "bwi-minus-circle",
       canPerformAction: (member, org) => member.canRevokeAccess(org),
@@ -265,7 +265,7 @@ export class MembersBulkActionsBarComponent {
     },
     {
       kind: "destructive",
-      action: "remove",
+      action: MemberConfirmAction.Remove,
       labelKey: "removeFromOrg",
       icon: "bwi-clear",
       canPerformAction: (member, org) => member.canRemoveFromOrg(org),
@@ -282,7 +282,7 @@ export class MembersBulkActionsBarComponent {
     },
     {
       kind: "destructive",
-      action: "delete",
+      action: MemberConfirmAction.Delete,
       labelKey: "delete",
       icon: "bwi-trash",
       canPerformAction: (member, org) => member.canDeleteAccount(org),
