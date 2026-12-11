@@ -10,6 +10,11 @@ import { SendDisabledReason } from "@bitwarden/common/tools/models/send-disabled
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
+import {
+  effectiveAllowedDomains,
+  effectiveDeletionPolicy,
+  effectiveWhoCanAccess,
+} from "@bitwarden/common/tools/send/send-controls-policy";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
@@ -61,14 +66,15 @@ export class SendPolicyService {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
+  /**
+   * Emits the most restrictive Send authentication required by the user's Send Controls policies,
+   * or `null` when no policy specifies one.
+   */
   readonly whoCanAccess$: Observable<WhoCanAccessType | null> = this.activeUserId$.pipe(
     switchMap((userId) =>
-      this.policyService.policiesByType$(PolicyType.SendControls, userId).pipe(
-        map((policies) => {
-          const policy = policies?.find((p) => p.data?.whoCanAccess != null);
-          return (policy?.data?.whoCanAccess as WhoCanAccessType) ?? null;
-        }),
-      ),
+      this.policyService
+        .policiesByType$(PolicyType.SendControls, userId)
+        .pipe(map((policies) => effectiveWhoCanAccess(policies))),
     ),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
@@ -81,26 +87,20 @@ export class SendPolicyService {
     map((whoCanAccess) => whoCanAccess != null && whoCanAccess !== WhoCanAccessType.Any),
   );
 
+  /**
+   * Emits the union of email domains allowed by the user's Send Controls policies,
+   * or `null` when no policy specifies any.
+   */
   readonly allowedDomains$: Observable<string[] | null> = this.activeUserId$.pipe(
     switchMap((userId) =>
-      this.policyService.policiesByType$(PolicyType.SendControls, userId).pipe(
-        map((policies) => {
-          const policy = policies?.find((p) => p.data?.allowedDomains);
-          const raw = policy?.data?.allowedDomains as string;
-          if (!raw) {
-            return null;
-          }
-          return raw
-            .split(",")
-            .map((d: string) => d.trim().toLowerCase())
-            .filter((d: string) => d.length > 0);
-        }),
-      ),
+      this.policyService
+        .policiesByType$(PolicyType.SendControls, userId)
+        .pipe(map((policies) => effectiveAllowedDomains(policies))),
     ),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  // Returns whatever deletion date preset is mandated by policy and the ID of the organization whose policy set it
+  // Returns the shortest deletion date preset mandated by policy and the ID of the organization whose policy set it
   readonly deletionDatePolicyInfo$: Observable<{
     deletionHours: SendDeletionDatePreset | null;
     orgId: OrganizationId | null;
@@ -108,9 +108,10 @@ export class SendPolicyService {
     switchMap((userId) =>
       this.policyService.policiesByType$(PolicyType.SendControls, userId).pipe(
         map((policies) => {
-          const policy = policies?.find((p) => p.data?.deletionHours != null);
-          const deletionHours = (policy?.data?.deletionHours as SendDeletionDatePreset) ?? null;
-          const orgId = policy?.organizationId ?? null;
+          const deletionPolicy = effectiveDeletionPolicy(policies);
+          const deletionHours =
+            (deletionPolicy?.deletionHours as SendDeletionDatePreset | undefined) ?? null;
+          const orgId = deletionPolicy?.organizationId ?? null;
           return { deletionHours, orgId };
         }),
       ),
