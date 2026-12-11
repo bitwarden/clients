@@ -6,6 +6,7 @@ import { BehaviorSubject, map, of, ReplaySubject, Subject, throwError } from "rx
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import {
   VAULT_HEALTH_REPORT_IDLE,
   VaultHealthReportState,
@@ -13,6 +14,8 @@ import {
   VaultHealthReportView,
 } from "@bitwarden/common/dirt/vault-health/models";
 import { VaultHealthReportService } from "@bitwarden/common/dirt/vault-health/services";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ThemeTypes } from "@bitwarden/common/platform/enums";
@@ -104,6 +107,10 @@ describe("HealthComponent", () => {
   let cipherService: MockProxy<CipherService>;
   let reportService: MockProxy<VaultHealthReportService>;
   let logService: MockProxy<LogService>;
+  let configService: MockProxy<ConfigService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+  let upgradePathsEnabled$: BehaviorSubject<boolean>;
+  let upgradeNudgeShown$: BehaviorSubject<boolean>;
   /**
    * Stands in for the service's published state. Scoped by user, exactly as
    * DefaultVaultHealthReportService is, so a state published for one account is
@@ -207,6 +214,24 @@ describe("HealthComponent", () => {
     healthAccessService = mock<HealthAccessService>();
     healthAccessService.healthHasBeenOpened$.mockReturnValue(hasBeenOpened$);
     healthAccessService.hasRunHealthScan$.mockReturnValue(hasRunScan$);
+    upgradeNudgeShown$ = new BehaviorSubject<boolean>(false);
+    healthAccessService.upgradeNudgeShown$.mockReturnValue(upgradeNudgeShown$);
+    // Mirror the real state write, so a later report sees the nudge as already shown.
+    healthAccessService.setUpgradeNudgeShown.mockImplementation(async () => {
+      upgradeNudgeShown$.next(true);
+    });
+
+    // Off by default, so the existing tests exercise the generic upgrade dialog.
+    upgradePathsEnabled$ = new BehaviorSubject<boolean>(false);
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockImplementation(((flag: FeatureFlag) =>
+      flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
+        ? upgradePathsEnabled$
+        : of(false)) as typeof configService.getFeatureFlag$);
+
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+    premiumUpgradeNudgeService.upgradeToPremium.mockResolvedValue();
 
     // Premium by default, so the existing tests exercise the unlocked experience.
     hasPremium$ = new BehaviorSubject<boolean>(true);
@@ -250,6 +275,8 @@ describe("HealthComponent", () => {
           useValue: billingAccountProfileStateService,
         },
         { provide: DialogService, useValue: dialogService },
+        { provide: ConfigService, useValue: configService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: I18nService, useValue: { t: (key: string) => key } },
         {
           provide: AbstractThemingService,
@@ -832,6 +859,192 @@ describe("HealthComponent", () => {
       await initWithReport();
 
       expect(dialogService.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("feature-based upgrade paths", () => {
+    const nudgeOptions = {
+      titleKey: "healthUpgradeTitle",
+      descriptionKey: "healthUpgradeDescription",
+      checkoutFeatureNameKey: "healthFeatureName",
+      closeOnBackdropClick: true,
+    };
+
+    beforeEach(() => {
+      upgradePathsEnabled$.next(true);
+      hasPremium$.next(false);
+    });
+
+    /** Runs a scan to success so the Health Overview is mounted. */
+    async function initWithReport() {
+      hasRunScan$.next(true);
+      publishesOnBuild(new VaultHealthReportView({ totalCount: 100, atRiskCount: 10 }));
+
+      await initComponent();
+      await settle();
+    }
+
+    describe("upgrade nudge", () => {
+      it("shows the nudge over a free user's first report", async () => {
+        await initWithReport();
+
+        expect(overview()?.locked()).toBe(true);
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          nudgeOptions,
+        );
+      });
+
+      it("records the nudge as shown before opening it", async () => {
+        // Upgrading opens checkout in a new tab, which closes the popup with no close event,
+        // so recording on close would show the nudge again on the next visit.
+        await initWithReport();
+
+        expect(healthAccessService.setUpgradeNudgeShown).toHaveBeenCalledWith(userId);
+        expect(healthAccessService.setUpgradeNudgeShown.mock.invocationCallOrder[0]).toBeLessThan(
+          premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mock.invocationCallOrder[0],
+        );
+      });
+
+      it("does not show the nudge before the User has run a scan", async () => {
+        await initComponent();
+
+        expect(intro()).not.toBeNull();
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("does not show the nudge while the scan is running", async () => {
+        hasRunScan$.next(true);
+        buildNeverSettles();
+
+        await initComponent();
+        await settle();
+
+        expect(scanning()).not.toBeNull();
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("does not show the nudge when the scan fails", async () => {
+        hasRunScan$.next(true);
+        publishesErrorOnBuild();
+
+        await initComponent();
+        await settle();
+
+        expect(scanError()).not.toBeNull();
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("does not show the nudge to a user with premium", async () => {
+        hasPremium$.next(true);
+
+        await initWithReport();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(healthAccessService.setUpgradeNudgeShown).not.toHaveBeenCalled();
+      });
+
+      it("does not show the nudge before the premium check settles", async () => {
+        // `locked` starts true, so reading it here would nudge a Premium user whose
+        // check has not resolved yet.
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
+          new Subject<boolean>(),
+        );
+
+        await initWithReport();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("does not show the nudge again once it has been shown", async () => {
+        upgradeNudgeShown$.next(true);
+
+        await initWithReport();
+
+        expect(overview()?.locked()).toBe(true);
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      });
+
+      it("shows the nudge only once when the report updates", async () => {
+        await initWithReport();
+
+        published.next({
+          userId,
+          status: VaultHealthReportStatus.Success,
+          report: new VaultHealthReportView({ totalCount: 99, atRiskCount: 9 }),
+        });
+        await settle();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not show the nudge when feature-based upgrade paths are off", async () => {
+        upgradePathsEnabled$.next(false);
+
+        await initWithReport();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(healthAccessService.setUpgradeNudgeShown).not.toHaveBeenCalled();
+      });
+
+      it("logs and leaves the report in place when the nudge fails to open", async () => {
+        const error = new Error("nudge failed");
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(error);
+
+        await initWithReport();
+
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to show the Health upgrade nudge",
+          error,
+        );
+        expect(overview()).not.toBeNull();
+      });
+    });
+
+    describe("upgrade button", () => {
+      beforeEach(() => {
+        // Already shown, so these tests see only the button's own calls.
+        upgradeNudgeShown$.next(true);
+      });
+
+      it("goes straight to checkout naming Health, with no nudge or generic dialog", async () => {
+        await initWithReport();
+
+        overview()!.upgrade.emit();
+        await settle();
+
+        expect(premiumUpgradeNudgeService.upgradeToPremium).toHaveBeenCalledTimes(1);
+        expect(premiumUpgradeNudgeService.upgradeToPremium).toHaveBeenCalledWith(
+          "healthFeatureName",
+        );
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(dialogService.open).not.toHaveBeenCalled();
+      });
+
+      it("logs when starting the upgrade fails", async () => {
+        const error = new Error("no account");
+        premiumUpgradeNudgeService.upgradeToPremium.mockRejectedValue(error);
+        await initWithReport();
+
+        overview()!.upgrade.emit();
+        await settle();
+
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to start the Premium upgrade from Health",
+          error,
+        );
+      });
+
+      it("opens the generic upgrade dialog when feature-based upgrade paths are off", async () => {
+        upgradePathsEnabled$.next(false);
+        await initWithReport();
+
+        overview()!.upgrade.emit();
+        await settle();
+
+        expect(dialogService.open).toHaveBeenCalledTimes(1);
+        expect(premiumUpgradeNudgeService.upgradeToPremium).not.toHaveBeenCalled();
+      });
     });
   });
 });

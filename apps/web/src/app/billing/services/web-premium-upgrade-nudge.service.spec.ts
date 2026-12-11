@@ -121,6 +121,37 @@ describe("WebPremiumUpgradeNudgeService", () => {
     expect(nudgeOpen).not.toHaveBeenCalled();
   });
 
+  describe("upgradeToPremium", () => {
+    it("opens the in-app unified dialog on the Premium payment step without opening the nudge", async () => {
+      await service.upgradeToPremium();
+
+      expect(nudgeOpen).not.toHaveBeenCalled();
+      expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
+        data: {
+          account,
+          initialStep: UnifiedUpgradeDialogStep.Payment,
+          selectedPlan: PersonalSubscriptionPricingTierIds.Premium,
+        },
+      });
+    });
+
+    it("routes to the subscription page for a self-hosted deployment", async () => {
+      platformUtilsService.isSelfHost.mockReturnValue(true);
+
+      await service.upgradeToPremium();
+
+      expect(router.navigate).toHaveBeenCalledWith(["settings/subscription/premium"]);
+      expect(unifiedOpen).not.toHaveBeenCalled();
+    });
+
+    it("rejects when there is no active account", async () => {
+      accountService.activeAccount$ = of(null);
+
+      await expect(service.upgradeToPremium()).rejects.toThrow("Null or undefined account");
+      expect(unifiedOpen).not.toHaveBeenCalled();
+    });
+  });
+
   describe("upgrade handler", () => {
     const runUpgrade = async () => {
       await service.hasPremiumOrShowUpgradeNudge(options);

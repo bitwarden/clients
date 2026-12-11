@@ -49,6 +49,14 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     return false;
   }
 
+  async upgradeToPremium(): Promise<void> {
+    const account = await firstValueFrom(this.accountService.activeAccount$);
+    if (account == null) {
+      throw new Error("Null or undefined account");
+    }
+    await this.upgrade(account);
+  }
+
   private async upgrade(account: Account): Promise<void> {
     if (this.platformUtilsService.isSelfHost()) {
       await this.router.navigate([this.subscriptionPageRoute]);
