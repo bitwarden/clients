@@ -159,6 +159,15 @@ export class OAuthAuthorizeComponent implements OnInit {
 
   async deny(): Promise<void> {
     this.brokerStateService.clear(this.state);
+    const agentRedirect = this.context?.agentRedirectUri;
+    if (agentRedirect != null && agentRedirect.length > 0 && this.state.length > 0) {
+      // Send the denial back to the app through the completion connector, which only forwards to
+      // loopback addresses and tells the agent to stop waiting.
+      this.brokerStateService.setRedirect(this.state, agentRedirect);
+      const query = new URLSearchParams({ error: "access_denied", state: this.state });
+      window.location.href = `${new URL("oauth-complete-connector.html", window.location.href).href}?${query}`;
+      return;
+    }
     await this.router.navigate(["/"]);
   }
 }

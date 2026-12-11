@@ -132,8 +132,8 @@ function setText(id: string, text: string, visible = true): void {
 }
 
 const FALLBACK_MESSAGES: Record<string, string> = {
-  oauthConnected: "App connected",
-  oauthConnectedMessage: "Your app is now connected to Bitwarden.",
+  oauthConnected: "Authorization complete",
+  oauthConnectedMessage: "Bitwarden finished authorizing the request.",
   oauthConnectionFailed: "Connection failed",
   oauthAuthorizationFailedMessage:
     "Bitwarden couldn't connect your app. Go back to your app and try again.",

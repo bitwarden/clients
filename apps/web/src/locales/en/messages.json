@@ -22242,7 +22242,7 @@
     "message": "Allow"
   },
   "loginWithBitwardenDeny": {
-    "message": "Cancel"
+    "message": "Deny"
   },
   "loginWithBitwardenRequestInvalid": {
     "message": "This authorization request is invalid or has expired."
@@ -22321,12 +22321,12 @@
     }
   },
   "oauthConnected": {
-    "message": "App connected",
-    "description": "Title shown after an app has been successfully connected to Bitwarden."
+    "message": "Authorization complete",
+    "description": "Title shown on the completion page when authorization finished but there was no app to hand the result back to."
   },
   "oauthConnectedMessage": {
-    "message": "Your app is now connected to Bitwarden.",
-    "description": "Body text on the success screen after the OAuth flow completes."
+    "message": "Bitwarden finished authorizing the request.",
+    "description": "Body text on the completion page when authorization finished but there was no app to hand the result back to."
   },
   "oauthConnectionFailed": {
     "message": "Connection failed",

@@ -32,6 +32,11 @@ export class OAuthBrokerStateService {
     }
   }
 
+  /** Stashes only the agent's loopback redirect for `state`, so a denial can be forwarded to the agent. */
+  setRedirect(state: string, agentRedirect: string): void {
+    sessionStorage.setItem(OAUTH_BROKER_REDIRECT_KEY_PREFIX + state, agentRedirect);
+  }
+
   /**
    * Returns and removes the plaintext PSK for the given `state`. Returns `null` if nothing is held
    * for that `state` (e.g. a stale or forged completion request).
