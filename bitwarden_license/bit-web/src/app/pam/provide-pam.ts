@@ -13,8 +13,8 @@ import {
   AccessRulesSdkService,
   ApprovalsSdkService,
   DefaultAccessEventService,
+  DefaultAccessRefreshService,
   DefaultLeasingErrorService,
-  LeaseRefreshingAccessRefreshService,
   PamLeaseRefreshService,
 } from "@bitwarden/bit-pam";
 import {
@@ -221,7 +221,7 @@ export function providePam(): SafeProvider[] {
     }),
     safeProvider({
       provide: AccessRefreshService,
-      useClass: LeaseRefreshingAccessRefreshService,
+      useClass: DefaultAccessRefreshService,
       deps: [AccessEventService, AccountService, MessageSender],
     }),
     safeProvider({
