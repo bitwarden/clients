@@ -151,16 +151,16 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/vault/individual-vault/vault-filter/components/vault-filter.component.ts` - Add to `allTypeFilters`, `searchPlaceholder`, and feature-flag-gate in `buildAllFilters()`
+- `apps/web/src/app/vault/individual-vault/vault.component.html` - While the type is feature-flagged, pass a narrowed `[cipherTypes]` to `<vault-items-table>` (its Type chip otherwise offers every type in `DIALOG_CIPHER_MENU_ITEMS`)
 - `apps/web/src/app/admin-console/organizations/collections/vault-filter/vault-filter.component.ts` - Feature-flag-gate in `buildAllFilters()`
 
 _Include if `$0` is `desktop` or `all`:_
 
-- `apps/desktop/src/vault/app/vault-v3/vault-filter/filters/type-filter.component.ts` - Add `ConfigService`, `combineLatest` with feature flag
+- `apps/desktop/src/vault/app/vault-v3/vault-list-table/vault-list-table.component.html` - While the type is feature-flagged, pass a narrowed `[cipherTypes]` to `<vault-items-table>` (its Type chip otherwise offers every type in `DIALOG_CIPHER_MENU_ITEMS`)
 
 _Include if `$0` is `browser` or `all`:_
 
-- `apps/browser/src/vault/popup/services/vault-popup-list-filters.service.ts` - Add `ConfigService`, feature-flag-gate `cipherTypes`
+- `apps/browser/src/vault/popup/services/vault-popup-list-table-filters.service.ts` - Feature-flag-gate the new type in `cipherTypes$`, which picks `DIALOG_CIPHER_MENU_ITEMS` or `CIPHER_MENU_ITEMS` by `PM32009NewItemTypes`
 
 **New item menus (feature-flag-gated):**
 
@@ -171,12 +171,12 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/vault/individual-vault/vault-header/vault-header.component.ts` - Add `canCreate<Type>$` observable from feature flag
-- `apps/web/src/app/vault/individual-vault/vault-header/vault-header.component.html` - Bind `[canCreate<Type>]` to `<vault-new-cipher-menu>`
+- `apps/web/src/app/vault/individual-vault/vault.component.ts` - Add a `canCreate<Type>` signal from the feature flag
+- `apps/web/src/app/vault/individual-vault/vault.component.html` - Bind `[canCreate<Type>]` on both `<vault-new-cipher-menu>` instances
 
 _Include if `$0` is `browser` or `all`:_
 
-- `apps/browser/src/vault/popup/components/vault/new-item-dropdown/new-item-dropdown.component.ts` - Add `ConfigService`, `combineLatest` with feature flag
+- `apps/browser/src/vault/popup/components/vault/vault-fab/vault-fab.component.ts` - Feature-flag-gate the new type in `cipherMenuItems`
 
 **Localization (add i18n keys):**
 
@@ -205,8 +205,7 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` - Policy configuration UI
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.html`
+- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` - Policy definition. It's a simple toggle with no per-type list, so it rarely needs a change
 
 _Include if `$0` is `browser` or `all`:_
 
@@ -256,7 +255,7 @@ to `$0` (shared steps are always included):
 8. Vault filters with feature flag gating — CRITICAL for ciphers to appear _(shared + `$0`)_
 9. New item menus with feature flag gating _(shared + `$0`)_
 10. Per-app UI (form section, view section) _(shared)_
-11. Context menu / copy actions — see Section 8 _(shared + `$0`)_
+11. Context menu / copy actions — see Section 8 _(shared)_
 12. CLI _(only if `$0` is `cli` or `all`)_
 13. Autofill _(only if `$0` is `browser` or `all`)_
 14. Tests _(shared + `$0`)_
@@ -275,34 +274,18 @@ to `$0` (shared steps are always included):
 ### 8. Context Menu / Copy Actions
 
 Each cipher type can expose copiable fields in the vault list item context menus (right-click / more
-menu). Include only the sections relevant to `$0`.
+menu).
 
 #### Core Infrastructure (always included)
 
-| File                                                    | What to add                                                                                                                                                                                                                                     |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `libs/vault/src/services/copy-cipher-field.service.ts`  | Add field names to the `CopyAction` type union. Add entries to the `CopyActions` record with `typeI18nKey` (i18n key for the toast message), `protected` (whether it requires password re-prompt), and optional `event` (for event collection). |
-| `libs/common/src/vault/utils/cipher-view-like-utils.ts` | Add cases to `hasCopyableValue()` that check whether the cipher has a non-empty value for each copiable field.                                                                                                                                  |
+| File                                                                           | What to add                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/vault/src/services/copy-cipher-field.service.ts`                         | Add field names to the `CopyAction` type union. Add entries to the `CopyActions` record with `typeI18nKey` (i18n key for the toast message), `protected` (whether it requires password re-prompt), and optional `event` (for event collection). |
+| `libs/common/src/vault/utils/cipher-view-like-utils.ts`                        | Add cases to `hasCopyableValue()` that check whether the cipher has a non-empty value for each copiable field.                                                                                                                                  |
+| `libs/vault/src/components/item-copy-actions/item-copy-actions.component.ts`   | Add a `singleCopyable<Type>` getter (for single-field quick copy button), a `has<Type>Values` getter, and a `getNumberOf<Type>Values()` method. Follow the Card pattern.                                                                        |
+| `libs/vault/src/components/item-copy-actions/item-copy-actions.component.html` | Add a `CipherType.<Type>` section using `@if` syntax (NOT `*ngIf`) with the single/multi field pattern.                                                                                                                                         |
 
-#### Browser (include if `$0` is `browser` or `all`)
-
-| File                                                                                              | What to add                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/browser/src/vault/popup/components/vault/item-copy-action/item-copy-actions.component.ts`   | Add a `singleCopyable<Type>` getter (for single-field quick copy button), a `has<Type>Values` getter, and a `getNumberOf<Type>Values()` method. Follow the Card pattern. |
-| `apps/browser/src/vault/popup/components/vault/item-copy-action/item-copy-actions.component.html` | Add a section using `@if` syntax (NOT `*ngIf`) with the single/multi field pattern.                                                                                      |
-
-#### Web (include if `$0` is `web` or `all`)
-
-| File                                                                            | What to add                                                                                                               |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/src/app/vault/components/vault-items/vault-cipher-row.component.ts`   | Add `is<Type>Cipher` and `hasVisible<Type>Options` getters. Add `hasVisible<Type>Options` to the `showMenuDivider` check. |
-| `apps/web/src/app/vault/components/vault-items/vault-cipher-row.component.html` | Add copy buttons using `@if` syntax with `appCopyField` directive.                                                        |
-
-#### Desktop (include if `$0` is `desktop` or `all`)
-
-| File                                                                            | What to add                                                                                                                                                                              |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/desktop/src/vault/app/vault-v3/vault-items/vault-cipher-row.component.ts` | Add a `CipherType.<Type>` case to the `copyFields` computed signal, returning `CopyFieldConfig[]` entries. This is the most modern pattern — uses a computed signal rather than getters. |
+Browser, web, and desktop all render this shared `vault-item-copy-actions` component (browser through its `app-item-copy-actions` wrapper, web's org/collections vault from `vault-cipher-row`, and web's individual vault plus desktop from the vault table's actions column), so no client-specific copy changes are needed.
 
 #### Critical Warnings
 
