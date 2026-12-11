@@ -11,7 +11,6 @@ import {
   Injector,
   OnDestroy,
   OnInit,
-  signal,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
@@ -88,8 +87,8 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
-import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
@@ -171,7 +170,10 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     VaultPopupListTableComponent,
     VaultSwitcherComponent,
   ],
-  providers: [{ provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService }],
+  providers: [
+    { provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService },
+    PremiumTrialFirstRunService,
+  ],
 })
 export class VaultComponent implements OnInit, OnDestroy {
   NudgeType = NudgeType;
@@ -319,13 +321,7 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly vaultNavService = inject(VaultNavService);
   private readonly newExperienceDialogService = inject(NewExperienceDialogService);
   private readonly premiumTrialWelcomeService = inject(PremiumTrialWelcomeService);
-  private readonly premiumTrialTourService = inject(PremiumTrialTourService);
-
-  /**
-   * True once this open of the popup has shown whichever first-run prompt was due. The trial tour
-   * waits for it, so a coach mark does not open underneath a prompt.
-   */
-  protected readonly firstRunPromptsOpened = signal(false);
+  private readonly premiumTrialFirstRunService = inject(PremiumTrialFirstRunService);
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */
@@ -551,17 +547,14 @@ export class VaultComponent implements OnInit, OnDestroy {
     const showedImportResult = await this.importConfirmationPopupService.conditionallyOpen(
       this.activeUserId,
     );
-    if (showedImportResult) {
-      // The tour of the trial's top features begins when an import succeeds.
-      await this.premiumTrialTourService.start(this.activeUserId);
-    } else {
+    if (!showedImportResult) {
       // One prompt for each open of the popup: the trial welcome is not followed by another.
       const showedTrialWelcome = await this.openPremiumTrialWelcome(this.activeUserId);
       if (!showedTrialWelcome) {
         await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
       }
     }
-    this.firstRunPromptsOpened.set(true);
+    await this.premiumTrialFirstRunService.promptsOpened(this.activeUserId, { showedImportResult });
   }
 
   /**
