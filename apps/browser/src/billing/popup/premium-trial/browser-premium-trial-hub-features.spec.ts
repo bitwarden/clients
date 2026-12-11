@@ -5,7 +5,6 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
-import { VaultPopupListFiltersService } from "../../../vault/popup/services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
@@ -26,7 +25,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let vaultPopupItemsService: MockProxy<VaultPopupItemsService>;
-  let vaultPopupListFiltersService: MockProxy<VaultPopupListFiltersService>;
   let vaultPopupListTableFiltersService: MockProxy<VaultPopupListTableFiltersService>;
   let sut: BrowserPremiumTrialHubFeatures;
 
@@ -43,7 +41,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     premiumTrialTourService = mock<PremiumTrialTourService>();
     vaultPopupItemsService = mock<VaultPopupItemsService>();
-    vaultPopupListFiltersService = mock<VaultPopupListFiltersService>();
     vaultPopupListTableFiltersService = mock<VaultPopupListTableFiltersService>();
     vaultPopupListTableFiltersService.clearFilters.mockResolvedValue();
     TestBed.configureTestingModule({
@@ -55,7 +52,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
         },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
         { provide: VaultPopupItemsService, useValue: vaultPopupItemsService },
-        { provide: VaultPopupListFiltersService, useValue: vaultPopupListFiltersService },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: vaultPopupListTableFiltersService,
@@ -148,14 +144,11 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       await sut.openExploreFeature(feature);
 
       // A search or filter with no matches would leave the coach mark no item to point at.
-      expect(vaultPopupItemsService.applyFilter).toHaveBeenCalledWith("");
       expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("");
-      expect(vaultPopupListFiltersService.resetFilterForm).toHaveBeenCalled();
-      // The redesigned vault (VFO1) keeps its chips apart from the legacy filter form.
       expect(vaultPopupListTableFiltersService.clearFilters).toHaveBeenCalled();
-      expect(vaultPopupListFiltersService.resetFilterForm.mock.invocationCallOrder[0]).toBeLessThan(
-        premiumTrialTourService.request.mock.invocationCallOrder[0],
-      );
+      expect(
+        vaultPopupListTableFiltersService.clearFilters.mock.invocationCallOrder[0],
+      ).toBeLessThan(premiumTrialTourService.request.mock.invocationCallOrder[0]);
     },
   );
 
@@ -166,8 +159,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
 
     expect(premiumTrialTourService.request).not.toHaveBeenCalled();
     // Reading about a feature leaves the user's search and filters as they were.
-    expect(vaultPopupItemsService.applyFilter).not.toHaveBeenCalled();
-    expect(vaultPopupListFiltersService.resetFilterForm).not.toHaveBeenCalled();
+    expect(vaultPopupItemsService.applyScopedFilter).not.toHaveBeenCalled();
     expect(vaultPopupListTableFiltersService.clearFilters).not.toHaveBeenCalled();
   });
 

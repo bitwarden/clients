@@ -16,8 +16,9 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
-  BottomNavigationButton,
+  BerryComponent,
   BottomNavigationComponent,
+  BottomNavItemComponent,
   ButtonModule,
   I18nMockService,
 } from "@bitwarden/components";
@@ -37,40 +38,58 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
           <button type="button" bitButton buttonType="secondary">Create Send</button>
         </app-premium-trial-berry-anchor>
       </div>
-      <bit-bottom-navigation [navButtons]="navButtons()"></bit-bottom-navigation>
+      <bit-bottom-navigation>
+        @for (tab of tabs; track tab.page) {
+          <bit-bottom-nav-item [route]="tab.page" [icon]="tab.icon" [iconActive]="tab.iconActive">
+            @if (tab.trial && tabDots()) {
+              <bit-berry type="status" variant="premium" pulse></bit-berry>
+            } @else if (tab.notification) {
+              <!-- A notification's red dot, for comparison. -->
+              <bit-berry type="status" variant="danger"></bit-berry>
+            }
+            {{ tab.label }}
+          </bit-bottom-nav-item>
+        }
+      </bit-bottom-navigation>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BottomNavigationComponent, ButtonModule, PremiumTrialBerryAnchorComponent],
+  imports: [
+    BerryComponent,
+    BottomNavigationComponent,
+    BottomNavItemComponent,
+    ButtonModule,
+    PremiumTrialBerryAnchorComponent,
+  ],
 })
 class PremiumTrialBerryStoryComponent {
   /** Whether the Health and Send tabs carry the trial's dot. */
   readonly tabDots = input(false);
 
-  protected navButtons(): BottomNavigationButton[] {
-    const dot: Partial<BottomNavigationButton> = this.tabDots()
-      ? { showBerry: true, berryVariant: "premium" }
-      : {};
-    return [
-      { label: "vault", page: "/tabs/vault", icon: VaultInactive, iconActive: VaultActive },
-      { label: "send", page: "/tabs/send", icon: SendInactive, iconActive: SendActive, ...dot },
-      {
-        label: "health",
-        page: "/tabs/health",
-        icon: HealthInactive,
-        iconActive: HealthActive,
-        ...dot,
-      },
-      {
-        label: "settings",
-        page: "/tabs/settings",
-        icon: SettingsInactive,
-        iconActive: SettingsActive,
-        // A notification's red dot, for comparison.
-        showBerry: true,
-      },
-    ];
-  }
+  protected readonly tabs = [
+    { label: "Vault", page: "/tabs/vault", icon: VaultInactive, iconActive: VaultActive },
+    {
+      label: "Send",
+      page: "/tabs/send",
+      icon: SendInactive,
+      iconActive: SendActive,
+      trial: true,
+    },
+    {
+      label: "Health",
+      page: "/tabs/health",
+      icon: HealthInactive,
+      iconActive: HealthActive,
+      trial: true,
+    },
+    {
+      label: "Settings",
+      page: "/tabs/settings",
+      icon: SettingsInactive,
+      iconActive: SettingsActive,
+      notification: true,
+    },
+  ] as const;
 }
 
 const withDots = (...berries: PremiumTrialBerry[]) =>
@@ -90,7 +109,7 @@ const meta: Meta<PremiumTrialBerryStoryComponent> = {
     docs: {
       description: {
         component:
-          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a button the dot is the design system's premium berry with its pulse: 8px of bright teal with a 2px outline and a halo that pulses three times. On a tab it is the same premium berry without the pulse.",
+          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a button the dot is the design system's premium berry with its pulse: 8px of bright teal with a 2px outline and a halo that pulses three times. On a tab it is the same pulsing premium berry, projected into the tab.",
       },
     },
   },

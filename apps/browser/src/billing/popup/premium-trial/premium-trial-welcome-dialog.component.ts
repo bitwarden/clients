@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
-import { PREMIUM_TRIAL_LENGTH_DAYS } from "@bitwarden/angular/billing/components/premium-trial";
 import {
   ButtonModule,
+  DIALOG_DATA,
   DialogModule,
   DialogRef,
   DialogService,
@@ -18,9 +18,14 @@ export const PremiumTrialWelcomeResult = Object.freeze({
 export type PremiumTrialWelcomeResult =
   (typeof PremiumTrialWelcomeResult)[keyof typeof PremiumTrialWelcomeResult];
 
+export type PremiumTrialWelcomeDialogData = {
+  /** The length of the trial in days. */
+  lengthDays: number;
+};
+
 /**
- * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for 30 days
- * with no card, and offers the two ways to get items into the vault.
+ * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for the
+ * length of the trial with no card, and offers the two ways to get items into the vault.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
@@ -30,10 +35,14 @@ export type PremiumTrialWelcomeResult =
 export class PremiumTrialWelcomeDialogComponent {
   private readonly dialogRef = inject<DialogRef<PremiumTrialWelcomeResult>>(DialogRef);
 
-  protected readonly trialLengthDays = PREMIUM_TRIAL_LENGTH_DAYS;
+  protected readonly trialLengthDays =
+    inject<PremiumTrialWelcomeDialogData>(DIALOG_DATA).lengthDays;
 
-  static open(dialogService: DialogService) {
-    return dialogService.open<PremiumTrialWelcomeResult>(PremiumTrialWelcomeDialogComponent);
+  static open(dialogService: DialogService, data: PremiumTrialWelcomeDialogData) {
+    return dialogService.open<PremiumTrialWelcomeResult, PremiumTrialWelcomeDialogData>(
+      PremiumTrialWelcomeDialogComponent,
+      { data },
+    );
   }
 
   protected async importItems(): Promise<void> {
