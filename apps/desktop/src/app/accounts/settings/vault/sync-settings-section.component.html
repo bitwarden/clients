@@ -1,0 +1,19 @@
+<bit-card-segmented>
+  <app-settings-row
+    [setting]="settings.syncVault"
+    [description]="'lastSyncLabel' | i18n: lastSyncText()"
+  >
+    <button
+      type="button"
+      id="settings_button_sync-now"
+      bitButton
+      buttonType="secondary"
+      size="small"
+      class="tw-shrink-0 tw-self-center tw-whitespace-nowrap"
+      [loading]="syncing()"
+      (click)="syncNow()"
+    >
+      {{ "syncNow" | i18n }}
+    </button>
+  </app-settings-row>
+</bit-card-segmented>

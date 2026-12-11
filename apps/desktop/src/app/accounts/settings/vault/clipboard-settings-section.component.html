@@ -1,0 +1,12 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-select-row
+    [setting]="settings.clearClipboard"
+    formControlName="clearClipboard"
+    [items]="clearClipboardOptions"
+  />
+  <app-settings-switch-row
+    [setting]="settings.minimizeOnCopyToClipboard"
+    formControlName="minimizeOnCopyToClipboard"
+    (changed)="saveMinOnCopyToClipboard($event)"
+  />
+</bit-card-segmented>

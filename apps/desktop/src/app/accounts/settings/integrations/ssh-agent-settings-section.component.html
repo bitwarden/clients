@@ -1,0 +1,16 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.enableSshAgent"
+    formControlName="enableSshAgent"
+    (changed)="saveSshAgent($event)"
+  />
+
+  @if (formValue().enableSshAgent) {
+    <app-settings-select-row
+      [setting]="settings.sshAgentPromptBehavior"
+      indent
+      formControlName="sshAgentPromptBehavior"
+      [items]="sshAgentPromptBehaviorOptions"
+    />
+  }
+</bit-card-segmented>

@@ -1,0 +1,37 @@
+<form [formGroup]="form">
+  @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
+    <bit-card-segmented>
+      @if (showUnlockWithPin()) {
+        <app-settings-switch-row [setting]="settings.unlockWithPin" formControlName="pin" />
+      }
+
+      @if (showUnlockWithBiometrics()) {
+        <app-settings-switch-row
+          [setting]="settings.unlockWithBiometrics"
+          formControlName="biometric"
+        />
+      }
+
+      @if (showRequireMasterPasswordOnAppRestart()) {
+        <app-settings-switch-row
+          [setting]="settings.requireMasterPasswordOnAppRestart"
+          formControlName="requireMasterPasswordOnAppRestart"
+        >
+          @if (!formValue().requireMasterPasswordOnAppRestart) {
+            <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
+              {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
+            </bit-callout>
+          }
+        </app-settings-switch-row>
+      }
+
+      @if (showAutoPromptBiometrics()) {
+        <app-settings-switch-row
+          [setting]="settings.autoPromptBiometrics"
+          formControlName="autoPromptBiometrics"
+          (changed)="updateAutoPromptBiometrics()"
+        />
+      }
+    </bit-card-segmented>
+  }
+</form>

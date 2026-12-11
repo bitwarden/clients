@@ -1,0 +1,85 @@
+<bit-page>
+  <app-header>
+    <app-settings-search
+      class="tw-w-44 md:tw-w-80"
+      [entries]="settingsState.entries()"
+      (selected)="onSearchSelected($event)"
+      (focusin)="searchRefresh.refresh()"
+    />
+    <span aria-hidden="true" class="tw-mx-2 tw-h-6 tw-w-px tw-bg-border-base"></span>
+    <button
+      type="button"
+      id="settings_button_close"
+      bitIconButton="bwi-close"
+      buttonType="subtleGhost"
+      [label]="'close' | i18n"
+      (click)="close()"
+    ></button>
+  </app-header>
+
+  <div
+    class="tw-flex tw-min-h-0 tw-flex-1 tw-flex-col tw-gap-6 md:tw-flex-row md:tw-gap-8"
+    data-testid="settings"
+  >
+    <nav
+      [attr.aria-label]="'settings' | i18n"
+      class="tw-flex tw-flex-none tw-flex-col tw-gap-6 md:tw-w-56"
+    >
+      @for (group of navGroups; track group.id) {
+        <div
+          class="tw-flex tw-flex-col tw-gap-1"
+          role="group"
+          [attr.aria-labelledby]="'settings-nav-' + group.id"
+        >
+          <div [id]="'settings-nav-' + group.id" class="tw-pb-1">
+            <div class="tw-px-3 tw-text-xs tw-font-semibold tw-text-fg-body-subtle">
+              {{ group.labelKey | i18n }}
+            </div>
+            @if (group.sublabel?.(); as sublabel) {
+              <div
+                class="tw-truncate tw-px-3 tw-text-xs tw-text-fg-body-subtle"
+                [title]="sublabel"
+                data-testid="settings-nav-group-sublabel"
+              >
+                {{ sublabel }}
+              </div>
+            }
+          </div>
+          @for (p of group.pages; track p.id) {
+            <!-- Important text colors override the global anchor color in base.scss. -->
+            <a
+              [id]="'settings_button_nav-' + p.id"
+              [routerLink]="p.id"
+              [replaceUrl]="true"
+              routerLinkActive
+              #link="routerLinkActive"
+              ariaCurrentWhenActive="page"
+              class="tw-flex tw-w-full tw-items-center tw-gap-3 tw-rounded-lg tw-px-3 tw-py-2.5 tw-text-start tw-text-sm tw-font-medium tw-no-underline hover:tw-bg-bg-secondary hover:tw-no-underline"
+              [class]="
+                link.isActive ? 'tw-bg-bg-brand-softer !tw-text-fg-brand' : '!tw-text-fg-body'
+              "
+              (click)="onNavClick(p.id)"
+            >
+              <bit-icon [name]="p.icon" />
+              {{ p.labelKey | i18n }}
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="tw-min-w-0 tw-flex-1 tw-overflow-y-auto tw-pb-8">
+      <div class="tw-max-w-2xl">
+        @if (pageInfo(); as info) {
+          <h2 #heading id="settings-heading" tabindex="-1" bitTypography="h3" class="tw-mb-1">
+            {{ info.labelKey | i18n }}
+          </h2>
+          <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
+            {{ info.descriptionKey | i18n }}
+          </p>
+        }
+        <router-outlet (activate)="onActivate()" />
+      </div>
+    </div>
+  </div>
+</bit-page>

@@ -1,0 +1,14 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.runInBackground"
+    formControlName="runInBackground"
+    (changed)="saveRunInBackground($event)"
+  />
+  @if (isVisible()(settings.openAtLogin.id)) {
+    <app-settings-switch-row
+      [setting]="settings.openAtLogin"
+      formControlName="openAtLogin"
+      (changed)="saveOpenAtLogin($event)"
+    />
+  }
+</bit-card-segmented>

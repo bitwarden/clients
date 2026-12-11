@@ -1,0 +1,9 @@
+<app-settings-row decorative [setting]="setting()" [indent]="indent()">
+  <bit-form-field disableMargin class="tw-w-48 tw-flex-none">
+    <bit-label class="tw-sr-only">{{ text.label() }}</bit-label>
+    <bit-select [formControl]="selectControl" [items]="items()" />
+    @if (text.description(); as description) {
+      <bit-hint class="tw-sr-only">{{ description }}</bit-hint>
+    }
+  </bit-form-field>
+</app-settings-row>

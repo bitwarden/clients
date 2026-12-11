@@ -1,0 +1,59 @@
+<bit-card-segmented [formGroup]="form">
+  @if (isVisible()(settings.autotype.id)) {
+    <app-settings-switch-row
+      [setting]="settings.autotype"
+      hideDescription
+      formControlName="autotype"
+      (changed)="saveEnableAutotype($event)"
+    >
+      <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
+        <code>{{ autotypeShortcut() }}</code>
+        <app-premium-badge />
+      </span>
+      @if (formValue().autotype) {
+        <bit-hint>
+          <b>{{ "important" | i18n }}</b>
+          {{ "enableAutotypeShortcutDescription" | i18n }}
+          <a
+            class="tw-cursor-pointer"
+            bitLink
+            tabindex="0"
+            (click)="editAutotypeShortcut(); $event.preventDefault()"
+            (keydown.enter)="editAutotypeShortcut(); $event.preventDefault()"
+          >
+            {{ "editShortcut" | i18n }}
+          </a>
+        </bit-hint>
+      }
+    </app-settings-switch-row>
+  }
+
+  @if (isVisible()(settings.autotypeGa.id)) {
+    <app-settings-switch-row
+      [setting]="settings.autotypeGa"
+      hideDescription
+      formControlName="autotypeGa"
+      (changed)="saveEnableAutotypeGa($event)"
+    >
+      <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
+        <code>{{ autotypeGaShortcut() }}</code>
+        <app-premium-badge />
+      </span>
+      @if (formValue().autotypeGa) {
+        <bit-hint>
+          <b>{{ "important" | i18n }}</b>
+          {{ "enableAutotypeShortcutDescription" | i18n }}
+          <a
+            class="tw-cursor-pointer"
+            bitLink
+            tabindex="0"
+            (click)="editAutotypeGaShortcut(); $event.preventDefault()"
+            (keydown.enter)="editAutotypeGaShortcut(); $event.preventDefault()"
+          >
+            {{ "editShortcut" | i18n }}
+          </a>
+        </bit-hint>
+      }
+    </app-settings-switch-row>
+  }
+</bit-card-segmented>

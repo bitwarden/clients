@@ -1,0 +1,34 @@
+@if (showPasskeyProviderSetting()) {
+  <bit-card-segmented>
+    <app-settings-row
+      #row
+      [setting]="settings.passkeyProvider"
+      role="group"
+      [attr.aria-labelledby]="row.labelId()"
+    >
+      <span
+        slot="label-end"
+        bitBadge
+        size="small"
+        [variant]="passkeyProviderState()?.enabled ? 'success' : 'subtle'"
+        data-testid="settings-passkey-provider-state"
+      >
+        {{ (passkeyProviderState()?.enabled ? "turnedOn" : "turnedOff") | i18n }}
+      </span>
+      <span id="passkey-provider-link-hint" class="tw-sr-only">{{
+        "mayOpenSystemSettings" | i18n
+      }}</span>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        class="tw--mt-1 tw-shrink-0 tw-whitespace-nowrap"
+        [attr.aria-describedby]="row.descriptionId() + ' passkey-provider-link-hint'"
+        (click)="managePasskeyProvider()"
+      >
+        {{ "manageInSystemSettings" | i18n }}
+      </button>
+    </app-settings-row>
+  </bit-card-segmented>
+}

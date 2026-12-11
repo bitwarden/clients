@@ -1,0 +1,7 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.hardwareAcceleration"
+    formControlName="hardwareAcceleration"
+    (changed)="saveHardwareAcceleration($event)"
+  />
+</bit-card-segmented>
