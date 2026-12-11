@@ -4,7 +4,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterOutlet, provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { BehaviorSubject, Observable, of } from "rxjs";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -372,8 +372,17 @@ export const Search: Story = {
   ...settingsStory(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(await canvas.findByTestId("settings-search-input"), "clip");
-    const options = await canvas.findAllByTestId("settings-search-option");
+    await userEvent.type(
+      await waitFor(() => {
+        const input = canvasElement.querySelector<HTMLInputElement>("#settings-search_input_query");
+        if (input == null) {
+          throw new Error("The search input has not rendered yet");
+        }
+        return input;
+      }),
+      "clip",
+    );
+    const options = await canvas.findAllByRole("option");
     await expect(options).toHaveLength(2);
   },
 };

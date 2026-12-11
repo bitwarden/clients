@@ -14,12 +14,9 @@
       <ng-content select="[slot=label-end]" />
     </span>
     @if (descriptionText(); as description) {
-      <span
-        [id]="descriptionId()"
-        class="tw-text-xs tw-text-fg-body-subtle"
-        data-testid="settings-row-description"
-        >{{ description }}</span
-      >
+      <span [id]="descriptionId()" class="tw-text-xs tw-text-fg-body-subtle">{{
+        description
+      }}</span>
     }
   </div>
   <ng-content />

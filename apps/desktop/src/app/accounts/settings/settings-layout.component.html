@@ -14,7 +14,6 @@
       buttonType="subtleGhost"
       [label]="'close' | i18n"
       (click)="close()"
-      data-testid="settings-close"
     ></button>
   </app-header>
 
@@ -72,14 +71,7 @@
     <div class="tw-min-w-0 tw-flex-1 tw-overflow-y-auto tw-pb-8">
       <div class="tw-max-w-2xl">
         @if (pageInfo(); as info) {
-          <h2
-            #heading
-            id="settings-heading"
-            tabindex="-1"
-            bitTypography="h3"
-            class="tw-mb-1"
-            data-testid="settings-heading"
-          >
+          <h2 #heading id="settings-heading" tabindex="-1" bitTypography="h3" class="tw-mb-1">
             {{ info.labelKey | i18n }}
           </h2>
           <p class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">

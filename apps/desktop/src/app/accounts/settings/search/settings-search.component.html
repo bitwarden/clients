@@ -22,7 +22,6 @@
     (input)="onInput($event)"
     (focus)="onFocus()"
     (keydown)="onKeydown($event)"
-    data-testid="settings-search-input"
   />
   @if (query()) {
     <button
@@ -32,7 +31,6 @@
       size="small"
       [label]="'resetSearch' | i18n"
       (click)="clear()"
-      data-testid="settings-search-clear"
     ></button>
   }
 </div>
@@ -59,7 +57,6 @@
         [class.tw-bg-bg-brand-softer]="i === activeIndex()"
         (mousedown)="$event.preventDefault()"
         (click)="select(result.entry)"
-        data-testid="settings-search-option"
       >
         <span class="tw-text-sm tw-font-medium tw-text-fg-heading">{{ result.label }}</span>
         <span
