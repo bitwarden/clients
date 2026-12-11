@@ -1,0 +1,91 @@
+<div *ngIf="!tokens" class="tw-items-center tw-justify-center tw-pt-64 tw-text-center">
+  <i class="bwi bwi-spinner bwi-spin bwi-3x"></i>
+</div>
+
+<bit-status-lockup *ngIf="tokens?.length == 0">
+  <bit-svg slot="graphic" [content]="noItemsIcon"></bit-svg>
+  <ng-container slot="title">{{ "accessTokensNoItemsTitle" | i18n }}</ng-container>
+  <ng-container slot="description">{{ "accessTokensNoItemsDesc" | i18n }}</ng-container>
+  <button
+    type="button"
+    slot="button"
+    bitButton
+    buttonType="secondary"
+    (click)="newAccessTokenEvent.emit()"
+    startIcon="bwi-plus"
+  >
+    {{ "createAccessToken" | i18n }}
+  </button>
+</bit-status-lockup>
+
+<bit-table-v2
+  *ngIf="tokens?.length >= 1"
+  [tableDef]="table"
+  [selection]="selectionConfig"
+  (selectedChange)="selected.set($event)"
+>
+  <bit-bulk-actions-bar>
+    <bit-bulk-action
+      [action]="revokeSelected"
+      icon="bwi-minus-circle"
+      [label]="'revokeAccessTokens' | i18n"
+    />
+  </bit-bulk-actions-bar>
+  <bit-column sortable defaultSort="asc" width="2fr">
+    <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.name; let token" [truncate]="false">
+      {{ token.name }}
+    </bit-cell>
+  </bit-column>
+  <bit-column sortable [sortFn]="sortByStatus">
+    <bit-header-cell>{{ "status" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.status; let token">
+      @switch (getTokenStatus(token)) {
+        @case ("expired") {
+          <bit-badge variant="danger" size="small">{{ "expired" | i18n }}</bit-badge>
+        }
+        @case ("expiringSoon") {
+          <bit-badge variant="warning" size="small">{{ "expiringSoon" | i18n }}</bit-badge>
+        }
+        @default {
+          <bit-badge variant="success" size="small">{{ "tokenActive" | i18n }}</bit-badge>
+        }
+      }
+    </bit-cell>
+  </bit-column>
+  <bit-column sortable [sortFn]="sortByExpireAt" width="232px">
+    <bit-header-cell>{{ "expires" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.expireAt; let token">
+      {{ token.expireAt == null ? ("never" | i18n) : (token.expireAt | date: "medium") }}
+    </bit-cell>
+  </bit-column>
+  <bit-column sortable width="232px">
+    <bit-header-cell>{{ "lastEdited" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.revisionDate; let token" class="tw-text-muted">
+      {{ token.revisionDate | date: "medium" }}
+    </bit-cell>
+  </bit-column>
+  <bit-column width="96px">
+    <bit-header-cell>{{ "options" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.actions; let token">
+      <button
+        type="button"
+        bitIconButton="bwi-ellipsis-h"
+        buttonType="primaryGhost"
+        [label]="'options' | i18n"
+        [bitMenuTriggerFor]="tokenMenu"
+      ></button>
+      <bit-menu #tokenMenu>
+        <button
+          type="button"
+          bitMenuItem
+          variant="danger"
+          (click)="revokeAccessTokensEvent.emit([token])"
+        >
+          <bit-icon fixedWidth name="bwi-minus-circle" slot="start" />
+          {{ "revokeAccessToken" | i18n }}
+        </button>
+      </bit-menu>
+    </bit-cell>
+  </bit-column>
+</bit-table-v2>

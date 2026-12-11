@@ -1,6 +1,15 @@
 import { NgModule } from "@angular/core";
 
 import {
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitHeaderRowComponent,
+  BitRowComponent,
+  BitTableV2Component,
+  BulkActionComponent,
+  BulkActionsBarComponent,
   CardComponent,
   MultiSelectModule,
   SearchModule,
@@ -20,7 +29,9 @@ import { BulkConfirmationDialogComponent } from "./dialogs/bulk-confirmation-dia
 import { BulkStatusDialogComponent } from "./dialogs/bulk-status-dialog.component";
 import { NewMenuComponent } from "./new-menu.component";
 import { OrgSuspendedComponent } from "./org-suspended.component";
+import { ProjectsListV2Component } from "./projects-list-v2.component";
 import { ProjectsListComponent } from "./projects-list.component";
+import { SecretsListV2Component } from "./secrets-list-v2.component";
 import { SecretsListComponent } from "./secrets-list.component";
 
 @NgModule({
@@ -37,8 +48,26 @@ import { SecretsListComponent } from "./secrets-list.component";
     CardComponent,
     FormFieldModule,
     IconModule,
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderRowComponent,
+    BitRowComponent,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BulkActionsBarComponent,
+    BulkActionComponent,
   ],
   exports: [
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderRowComponent,
+    BitRowComponent,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BulkActionsBarComponent,
+    BulkActionComponent,
     AccessPolicySelectorComponent,
     BulkConfirmationDialogComponent,
     BulkStatusDialogComponent,
@@ -47,8 +76,10 @@ import { SecretsListComponent } from "./secrets-list.component";
     NewMenuComponent,
     StatusLockupComponent,
     ProjectsListComponent,
+    ProjectsListV2Component,
     SearchModule,
     SecretsListComponent,
+    SecretsListV2Component,
     CardComponent,
     SelectModule,
     SharedModule,
@@ -60,7 +91,9 @@ import { SecretsListComponent } from "./secrets-list.component";
     NewMenuComponent,
     OrgSuspendedComponent,
     ProjectsListComponent,
+    ProjectsListV2Component,
     SecretsListComponent,
+    SecretsListV2Component,
   ],
   providers: [],
   bootstrap: [],

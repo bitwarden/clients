@@ -6,11 +6,22 @@
   ></bit-search>
   <sm-new-menu></sm-new-menu>
 </app-header>
-<sm-projects-list
-  (newProjectEvent)="openNewProjectDialog()"
-  (editProjectEvent)="openEditProject($event)"
-  (deleteProjectEvent)="openDeleteProjectDialog($event)"
-  [projects]="projects$ | async"
-  [search]="search"
->
-</sm-projects-list>
+@if (tableV2Enabled()) {
+  <sm-projects-list-v2
+    (newProjectEvent)="openNewProjectDialog()"
+    (editProjectEvent)="openEditProject($event)"
+    (deleteProjectEvent)="openDeleteProjectDialog($event)"
+    [projects]="projects$ | async"
+    [search]="search"
+  >
+  </sm-projects-list-v2>
+} @else {
+  <sm-projects-list
+    (newProjectEvent)="openNewProjectDialog()"
+    (editProjectEvent)="openEditProject($event)"
+    (deleteProjectEvent)="openDeleteProjectDialog($event)"
+    [projects]="projects$ | async"
+    [search]="search"
+  >
+  </sm-projects-list>
+}

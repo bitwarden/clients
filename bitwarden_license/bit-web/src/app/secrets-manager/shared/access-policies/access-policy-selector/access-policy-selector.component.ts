@@ -1,6 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, forwardRef, Input, OnDestroy, OnInit } from "@angular/core";
+import { Component, forwardRef, Input, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
   FormBuilder,
@@ -8,12 +9,14 @@ import {
   FormGroup,
   NG_VALUE_ACCESSOR,
 } from "@angular/forms";
-import { Subject, takeUntil } from "rxjs";
+import { map, startWith, Subject, takeUntil } from "rxjs";
 
 import { ControlsOf } from "@bitwarden/angular/types/controls-of";
 import { FormSelectionList } from "@bitwarden/angular/utils/form-selection-list";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { SelectItemView } from "@bitwarden/components";
+import { defineTable, SelectItemView } from "@bitwarden/components";
 
 import { ApItemValueType } from "./models/ap-item-value.type";
 import { ApItemViewType } from "./models/ap-item-view.type";
@@ -35,6 +38,12 @@ import { ApPermissionEnum } from "./models/enums/ap-permission.enum";
   standalone: false,
 })
 export class AccessPolicySelectorComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   private destroy$ = new Subject<void>();
   private notifyOnChange: (v: unknown) => void;
   private notifyOnTouch: () => void;
@@ -103,6 +112,28 @@ export class AccessPolicySelectorComponent implements ControlValueAccessor, OnIn
   protected formGroup = this.formBuilder.group({
     items: this.selectionList.formArray,
   });
+
+  // Rows follow the form array, not `selectedItems`: `deselectAll` clears the array before
+  // it resets `selectedItems`, so only the controls are a reliable source of what is shown.
+  private readonly rows = toSignal(
+    this.selectionList.formArray.valueChanges.pipe(
+      startWith(null),
+      map(() =>
+        this.selectionList.formArray
+          .getRawValue()
+          .map((value) => this.selectionList.selectedItems.find((item) => item.id === value.id))
+          .filter((item) => item != null),
+      ),
+    ),
+    { initialValue: [] },
+  );
+  protected readonly table = defineTable<ApItemViewType, "actions">(this.rows);
+
+  protected rowGroup(item: ApItemViewType) {
+    return this.selectionList.formArray.controls.find(
+      (control) => control.getRawValue().id === item.id,
+    ) as FormGroup<ControlsOf<ApItemValueType>>;
+  }
 
   protected multiSelectFormGroup = new FormGroup({
     multiSelect: new FormControl([]),
