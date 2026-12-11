@@ -900,7 +900,8 @@ export class CipherService implements CipherServiceAbstraction {
 
   /**
    * True when the request differs from the stored cipher in user fields only. Compares the SDK
-   * edit requests, so every field the SDK would send is covered, new item types included.
+   * edit requests, so every field the SDK would send is covered, new item types included. `null`
+   * and `undefined` compare equal, since both mean an absent value.
    */
   private async onlyUserFieldsChanged(
     cipherView: CipherView,
@@ -911,7 +912,10 @@ export class CipherService implements CipherServiceAbstraction {
     storedView.folderId = cipherView.folderId;
     storedView.favorite = cipherView.favorite;
     const comparable = (view: CipherView) =>
-      JSON.stringify({ ...view.toSdkUpdateCipherRequest(), revisionDate: undefined });
+      JSON.stringify(
+        { ...view.toSdkUpdateCipherRequest(), revisionDate: undefined },
+        (_key, value: unknown) => (value === null ? undefined : value),
+      );
     return comparable(storedView) === comparable(cipherView);
   }
 
