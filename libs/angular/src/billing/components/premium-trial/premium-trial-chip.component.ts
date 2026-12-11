@@ -46,7 +46,6 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
           <bit-berry
             type="status"
             variant="premium"
-            pulse
             aria-hidden="true"
             data-testid="premium-trial-berry"
             class="tw-pointer-events-none tw-absolute -tw-right-1 -tw-top-1"
