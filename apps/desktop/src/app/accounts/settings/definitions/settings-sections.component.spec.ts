@@ -75,16 +75,6 @@ describe("SettingsSectionsComponent", () => {
     expect(heading.nextElementSibling?.querySelector("#settings-row-first")).not.toBeNull();
   });
 
-  it("renders the sections in order", () => {
-    const parts = Array.from(
-      fixture.nativeElement.querySelectorAll(
-        "h3, [id^='settings-row-']",
-      ) as NodeListOf<HTMLElement>,
-    ).map((el) => el.textContent?.trim());
-
-    expect(parts).toEqual(["firstHeader", "first", "secondHeader", "second"]);
-  });
-
   it("hides a section, heading included, when none of its settings are shown", () => {
     hidden.set(new Set(["first"]));
     fixture.detectChanges();

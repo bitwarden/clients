@@ -5,7 +5,7 @@ import {
 } from "./settings-search.registry";
 
 /** How strongly a result matched; lower ranks sort first. */
-export const SettingsSearchRank = Object.freeze({
+const SettingsSearchRank = Object.freeze({
   /** The label starts with the query. */
   LabelPrefix: 0,
   /** Every query word appears in the label. */
@@ -13,11 +13,10 @@ export const SettingsSearchRank = Object.freeze({
   /** At least one query word only appears in the description or keywords. */
   Other: 2,
 } as const);
-export type SettingsSearchRank = (typeof SettingsSearchRank)[keyof typeof SettingsSearchRank];
+type SettingsSearchRank = (typeof SettingsSearchRank)[keyof typeof SettingsSearchRank];
 
 export interface SettingsSearchResult {
   readonly entry: SettingsSearchEntry;
-  readonly rank: SettingsSearchRank;
   /** Translated label, for display. */
   readonly label: string;
 }
@@ -25,10 +24,6 @@ export interface SettingsSearchResult {
 /** Lower-cases text and strips diacritics so "Résumé" matches "resume". */
 export function normalizeSettingsSearchText(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
-
-function tokenize(normalizedQuery: string): string[] {
-  return normalizedQuery.split(" ").filter((token) => token.length > 0);
 }
 
 /**
@@ -46,12 +41,15 @@ export function searchSettings(
   isVisible: SettingsSearchVisibility,
 ): SettingsSearchResult[] {
   const normalizedQuery = normalizeSettingsSearchText(query);
-  const tokens = tokenize(normalizedQuery);
-  if (tokens.length === 0) {
+  if (normalizedQuery.length === 0) {
     return [];
   }
+  const tokens = normalizedQuery.split(" ");
 
-  const matches: (SettingsSearchResult & { descriptionOnlyTokens: number })[] = [];
+  const matches: (SettingsSearchResult & {
+    rank: SettingsSearchRank;
+    descriptionOnlyTokens: number;
+  })[] = [];
   for (const entry of entries) {
     if (!isVisible(entry.id)) {
       continue;
@@ -63,9 +61,10 @@ export function searchSettings(
     // Labels and keywords are deliberate search surface; descriptions are prose that mention
     // other features (e.g. "Recommended when using the SSH agent"), so they match weakest. Page and
     // group names are left out, since words like "settings" would match every row.
-    const primaryHaystack = [normalizedLabel, ...(entry.keywords ?? []).map(translate)]
-      .map(normalizeSettingsSearchText)
-      .join("\n");
+    const primaryHaystack = [
+      normalizedLabel,
+      ...(entry.keywords ?? []).map((key) => normalizeSettingsSearchText(translate(key))),
+    ].join("\n");
     const descriptionHaystack = entry.descriptionKey
       ? normalizeSettingsSearchText(translate(entry.descriptionKey))
       : "";
@@ -100,5 +99,5 @@ export function searchSettings(
   // Array.prototype.sort is stable, so equal ranks keep registry order.
   return matches
     .sort((a, b) => a.rank - b.rank || a.descriptionOnlyTokens - b.descriptionOnlyTokens)
-    .map(({ descriptionOnlyTokens: _, ...result }) => result);
+    .map(({ entry, label }) => ({ entry, label }));
 }

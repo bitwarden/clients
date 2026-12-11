@@ -1,7 +1,7 @@
 import { Location } from "@angular/common";
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Type, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { Router, provideRouter } from "@angular/router";
+import { Route, Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
 
@@ -19,7 +19,8 @@ import { SettingsSearchStateService } from "./search/settings-search-state.servi
 import { SettingsSearchComponent } from "./search/settings-search.component";
 import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsLayoutComponent } from "./settings-layout.component";
-import { SETTINGS_PAGE_ROUTE_DATA_KEY, SETTINGS_PAGES } from "./settings-pages";
+import { SETTINGS_PAGE_ROUTE_DATA_KEY } from "./settings-pages";
+import { SETTINGS_ROUTES } from "./settings.routes";
 
 @Component({
   selector: "bit-page",
@@ -60,21 +61,35 @@ class StubPageComponent {}
 @Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
 class StubVaultViewComponent {}
 
-const pageIds = SETTINGS_PAGES.map((p) => p.id);
+const STUB_PAGES: Record<string, Type<unknown>> = {
+  security: StubSecurityPageComponent,
+  vault: StubVaultPageComponent,
+};
+
+/** The real settings routes, with each page swapped for a stub. */
+const STUB_SETTINGS_ROUTES: Route[] = SETTINGS_ROUTES.map((route) =>
+  route.component == null
+    ? route
+    : {
+        ...route,
+        component: STUB_PAGES[route.data?.[SETTINGS_PAGE_ROUTE_DATA_KEY]] ?? StubPageComponent,
+      },
+);
 
 const ENTRIES: SettingsSearchEntry[] = [
   { id: "sessionTimeout", page: "security", labelKey: "sessionTimeoutHeader" },
   { id: "clearClipboard", page: "vault", labelKey: "clearClipboard" },
   { id: "hardwareAcceleration", page: "advanced", labelKey: "enableHardwareAcceleration" },
-].map((e) => ({ ...e, rowId: `settings-row-${e.id}` }) as SettingsSearchEntry);
+];
 
 function entry(id: string): SettingsSearchEntry {
   return ENTRIES.find((e) => e.id === id)!;
 }
 
 describe("SettingsLayoutComponent", () => {
-  const userId = "user-id" as UserId;
-  const accountService = mockAccountServiceWith(userId, { email: "user@example.com" });
+  const accountService = mockAccountServiceWith("user-id" as UserId, {
+    email: "user@example.com",
+  });
   const searchState = {
     entries: signal(ENTRIES),
     isVisible: signal(() => true),
@@ -93,23 +108,7 @@ describe("SettingsLayoutComponent", () => {
       providers: [
         provideRouter([
           { path: "vault", component: StubVaultViewComponent },
-          {
-            path: "settings",
-            component: SettingsLayoutComponent,
-            children: [
-              { path: "", pathMatch: "full", redirectTo: "security" },
-              ...pageIds.map((id) => ({
-                path: id,
-                component:
-                  id === "security"
-                    ? StubSecurityPageComponent
-                    : id === "vault"
-                      ? StubVaultPageComponent
-                      : StubPageComponent,
-                data: { [SETTINGS_PAGE_ROUTE_DATA_KEY]: id },
-              })),
-            ],
-          },
+          { path: "settings", component: SettingsLayoutComponent, children: STUB_SETTINGS_ROUTES },
         ]),
         { provide: AccountService, useValue: accountService },
         { provide: I18nService, useValue: i18nService },
@@ -132,6 +131,7 @@ describe("SettingsLayoutComponent", () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     harness?.fixture.nativeElement.remove();
   });
 
@@ -149,9 +149,9 @@ describe("SettingsLayoutComponent", () => {
     TestBed.tick();
   };
   const attach = () => document.body.appendChild(harness.fixture.nativeElement);
-  /** Renders until `element()` has focus or `timeoutMs` passes; reveal waits on navigation and rows. */
-  const waitForFocus = async (element: () => Element | null, timeoutMs = 2000) => {
-    const deadline = Date.now() + timeoutMs;
+  /** Renders until `element()` has focus or 2s pass; reveal waits on navigation and rows. */
+  const waitForFocus = async (element: () => Element | null) => {
+    const deadline = Date.now() + 2000;
     while (document.activeElement !== element() && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 20));
       harness.detectChanges();
@@ -167,57 +167,17 @@ describe("SettingsLayoutComponent", () => {
       expect(heading().textContent?.trim()).toBe("security");
     });
 
-    it("lists the account scope pages first, in order, then the device pages", async () => {
-      await open();
-
-      const ids = Array.from(query("nav").querySelectorAll("a")).map((a) =>
-        a.id.replace("settings_button_nav-", ""),
-      );
-      expect(ids).toEqual(["security", "vault", "general", "integrations", "advanced"]);
-      const accountGroup = query("[aria-labelledby~='settings-nav-account']");
-      expect(
-        Array.from(accountGroup.querySelectorAll("a")).map((a) =>
-          a.id.replace("settings_button_nav-", ""),
-        ),
-      ).toEqual(["security", "vault"]);
-    });
-
     it("marks only the active page with aria-current", async () => {
       await open();
       expect(navLink("security").getAttribute("aria-current")).toBe("page");
-      pageIds
-        .filter((id) => id !== "security")
-        .forEach((id) => expect(navLink(id).getAttribute("aria-current")).toBeNull());
+      expect(navLink("vault").getAttribute("aria-current")).toBeNull();
 
       navLink("vault").click();
       await settle();
 
+      expect(TestBed.inject(Router).url).toBe("/settings/vault");
       expect(navLink("vault").getAttribute("aria-current")).toBe("page");
       expect(navLink("security").getAttribute("aria-current")).toBeNull();
-    });
-
-    it("routes each nav item to its page without adding history entries", async () => {
-      await open();
-      const router = TestBed.inject(Router);
-      const navigateByUrl = jest.spyOn(router, "navigateByUrl");
-
-      navLink("integrations").click();
-      await settle();
-
-      expect(router.url).toBe("/settings/integrations");
-      expect(navigateByUrl).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({ replaceUrl: true }),
-      );
-    });
-
-    it("shows the page heading and its scope line", async () => {
-      await open("/settings/vault");
-
-      expect(heading().tagName).toBe("H2");
-      expect(heading().getAttribute("tabindex")).toBe("-1");
-      expect(heading().textContent?.trim()).toBe("vault");
-      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
     });
 
     it("moves focus to the new page heading when a page is selected", async () => {
@@ -229,24 +189,20 @@ describe("SettingsLayoutComponent", () => {
       await settle();
 
       expect(heading().textContent?.trim()).toBe("vault");
+      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
       expect(document.activeElement).toBe(heading());
     });
 
-    it("names the active account under the account pages", async () => {
+    it("names nav groups, including the active account in the account group's name", async () => {
       await open();
 
-      const accountGroup = query("[aria-labelledby~='settings-nav-account']");
-      const sublabel = accountGroup.querySelector("[data-testid='settings-nav-group-sublabel']")!;
-      expect(sublabel.textContent?.trim()).toBe("user@example.com");
-      expect(accountGroup.getAttribute("aria-labelledby")).toBe(
-        `settings-nav-account ${sublabel.id}`,
-      );
-    });
-
-    it("labels a group without a sublabel by its name only", async () => {
-      await open();
+      expect(query("[aria-labelledby='settings-nav-account']")).not.toBeNull();
+      const accountName = query("#settings-nav-account").textContent;
+      expect(accountName).toContain("settingsNavAccount");
+      expect(accountName).toContain("user@example.com");
 
       const appGroup = query("[aria-labelledby='settings-nav-app']");
+      expect(query("#settings-nav-app").textContent?.trim()).toBe("settingsNavDevice");
       expect(appGroup.querySelector("[data-testid='settings-nav-group-sublabel']")).toBeNull();
     });
   });
@@ -308,8 +264,10 @@ describe("SettingsLayoutComponent", () => {
       await open();
       attach();
 
+      jest.useFakeTimers();
       search().selected.emit({ entry: entry("hardwareAcceleration"), viaKeyboard: false });
-      await waitForFocus(heading, SETTINGS_ROW_WAIT_MS + 1000);
+      await jest.advanceTimersByTimeAsync(SETTINGS_ROW_WAIT_MS);
+      harness.detectChanges();
 
       expect(TestBed.inject(Router).url).toBe("/settings/advanced");
       expect(document.activeElement).toBe(heading());

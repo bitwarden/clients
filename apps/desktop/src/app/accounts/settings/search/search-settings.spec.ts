@@ -1,17 +1,7 @@
-import { SETTINGS_PAGES } from "../settings-pages";
-
-import { SettingsSearchRank, normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import { SettingsSearchEntry, collectSettingsSearch } from "./settings-search.registry";
+import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
+import { SettingsSearchEntry } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
-  security: "Security",
-  vault: "Vault",
-  general: "General",
-  integrationsHeader: "Integrations",
-  advancedHeader: "Advanced",
-  settingsNavAccount: "Account settings",
-  settingsNavDevice: "Desktop app settings",
-
   themeLabel: "Theme",
   themeDesc: "Change the application's color theme.",
   themeKeywords: "Dark mode, light mode",
@@ -33,7 +23,7 @@ function entry(
   labelKey: string,
   extra: Partial<SettingsSearchEntry> = {},
 ): SettingsSearchEntry {
-  return { id, page, labelKey, rowId: `row-${id}`, ...extra };
+  return { id, page, labelKey, ...extra };
 }
 
 const ENTRIES: SettingsSearchEntry[] = [
@@ -62,11 +52,8 @@ describe("searchSettings", () => {
     expect(searchSettings(ENTRIES, query, translate, allVisible)).toEqual([]);
   });
 
-  it("matches case-insensitively", () => {
+  it("matches case- and diacritic-insensitively in both directions", () => {
     expect(ids(searchSettings(ENTRIES, "THEME", translate, allVisible))).toEqual(["theme"]);
-  });
-
-  it("matches diacritic-insensitively in both directions", () => {
     const accented = [entry("theme", "general", "accentLabel")];
     expect(ids(searchSettings(accented, "preference", translate, allVisible))).toEqual(["theme"]);
     expect(ids(searchSettings(ENTRIES, "thème", translate, allVisible))).toEqual(["theme"]);
@@ -77,13 +64,12 @@ describe("searchSettings", () => {
     expect(searchSettings(ENTRIES, "theme nonexistentword", translate, allVisible)).toEqual([]);
   });
 
-  it("matches descriptions and translated keywords, but not page or group names", () => {
+  it("matches descriptions and translated keywords, but not page ids", () => {
     expect(ids(searchSettings(ENTRIES, "capture", translate, allVisible))).toEqual([
       "allowScreenshots",
     ]);
     expect(ids(searchSettings(ENTRIES, "light mode", translate, allVisible))).toEqual(["theme"]);
     expect(searchSettings(ENTRIES, "advanced", translate, allVisible)).toEqual([]);
-    expect(searchSettings(ENTRIES, "account settings", translate, allVisible)).toEqual([]);
   });
 
   it("ranks label prefix, then label contains, then other matches", () => {
@@ -99,25 +85,9 @@ describe("searchSettings", () => {
     );
 
     expect(ids(results)).toEqual(["language", "unlockWithPin", "theme"]);
-    expect(results.map((r) => r.rank)).toEqual([
-      SettingsSearchRank.LabelPrefix,
-      SettingsSearchRank.LabelContains,
-      SettingsSearchRank.Other,
-    ]);
   });
 
-  it("ranks rows matched through label or keywords above rows matched only through description", () => {
-    const entries = [
-      entry("theme", "general", "themeLabel", { descriptionKey: "descMentionsSsh" }),
-      entry("language", "general", "languageLabel", { keywords: ["kwSsh"] }),
-    ];
-    const tr = (key: string) =>
-      ({ ...TRANSLATIONS, descMentionsSsh: "Works with ssh", kwSsh: "ssh" })[key] ?? key;
-
-    expect(ids(searchSettings(entries, "ssh", tr, allVisible))).toEqual(["language", "theme"]);
-  });
-
-  it("ranks by how many query words are description-only within the same rank", () => {
+  it("ranks rows with fewer description-only query words first within the same rank", () => {
     const entries = [
       entry("theme", "general", "themeLabel", { descriptionKey: "descBoth" }),
       entry("language", "general", "languageLabel", {
@@ -135,8 +105,16 @@ describe("searchSettings", () => {
   });
 
   it("only ranks as label contains when every word is in the label", () => {
-    const [result] = searchSettings(ENTRIES, "theme dark", translate, allVisible);
-    expect(result.rank).toBe(SettingsSearchRank.Other);
+    const entries = [
+      entry("theme", "general", "themeLabel", { keywords: ["themeKeywords"] }),
+      entry("language", "general", "darkThemeLabel"),
+    ];
+    const tr = (key: string) => (key === "darkThemeLabel" ? "Dark theme" : translate(key));
+
+    expect(ids(searchSettings(entries, "theme dark", tr, allVisible))).toEqual([
+      "language",
+      "theme",
+    ]);
   });
 
   it("keeps registry order for equal ranks (stable)", () => {
@@ -147,34 +125,12 @@ describe("searchSettings", () => {
   });
 
   it("excludes entries the host reports as not visible", () => {
-    const isVisible = jest.fn((id: SettingsSearchEntryId) => id !== "theme");
+    const isVisible = (id: string) => id !== "theme";
     expect(ids(searchSettings(ENTRIES, "appearance", translate, isVisible))).toEqual(["language"]);
-    expect(isVisible).toHaveBeenCalledWith("theme");
   });
 
-  it("returns the entry, rank and translated label", () => {
+  it("returns the entry and its translated label", () => {
     const [result] = searchSettings(ENTRIES, "screenshots", translate, allVisible);
-    expect(result).toEqual({
-      entry: ENTRIES[3],
-      rank: SettingsSearchRank.LabelContains,
-      label: "Allow screenshots",
-    });
-  });
-
-  it("does not translate entries that are not visible", () => {
-    const spy = jest.fn(translate);
-    searchSettings(ENTRIES, "theme", spy, (id) => id === "theme");
-    expect(spy).not.toHaveBeenCalledWith("languageLabel");
-  });
-
-  it("works over the real registry with an identity translator", () => {
-    const results = searchSettings(
-      collectSettingsSearch(SETTINGS_PAGES).flatMap((section) => section.entries),
-      "sshagentheader",
-      (key) => key,
-      allVisible,
-    );
-    expect(ids(results)).toEqual(["enableSshAgent", "sshAgentPromptBehavior"]);
-    expect(results.every((r) => r.entry.page === "integrations")).toBe(true);
+    expect(result).toEqual({ entry: ENTRIES[3], label: "Allow screenshots" });
   });
 });

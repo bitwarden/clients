@@ -12,7 +12,7 @@ import { SettingsSearchEntry, SettingsSearchSection } from "./settings-search.re
 const SHOW_SSH_PROMPT = new InjectionToken<WritableSignal<boolean>>("SHOW_SSH_PROMPT");
 
 function entry(id: string, labelKey = `${id}Label`): SettingsSearchEntry {
-  return { id, page: "integrations", labelKey, rowId: `settings-row-${id}` };
+  return { id, page: "integrations", labelKey };
 }
 
 function section(

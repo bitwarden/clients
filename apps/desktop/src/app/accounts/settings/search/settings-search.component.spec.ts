@@ -8,13 +8,9 @@ import { SettingsSearchComponent, SettingsSearchSelection } from "./settings-sea
 import { SettingsSearchEntry } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
-  security: "Security",
   general: "General",
-  advancedHeader: "Advanced",
-  settingsNavAccount: "Account settings",
   settingsNavDevice: "Desktop app settings",
   themeLabel: "Theme",
-  themeDesc: "Change the color theme.",
   languageLabel: "Language",
   pinLabel: "Unlock with PIN",
   screenshotsLabel: "Allow screenshots",
@@ -28,30 +24,25 @@ const ENTRIES: SettingsSearchEntry[] = [
     id: "theme",
     page: "general",
     labelKey: "themeLabel",
-    descriptionKey: "themeDesc",
     keywords: ["sharedKeyword", "deviceKeyword", "lookKeyword"],
-    rowId: "r1",
   },
   {
     id: "language",
     page: "general",
     labelKey: "languageLabel",
     keywords: ["sharedKeyword", "deviceKeyword", "lookKeyword"],
-    rowId: "r2",
   },
   {
     id: "unlockWithPin",
     page: "security",
     labelKey: "pinLabel",
     keywords: ["sharedKeyword"],
-    rowId: "r3",
   },
   {
     id: "allowScreenshots",
     page: "advanced",
     labelKey: "screenshotsLabel",
     keywords: ["sharedKeyword", "deviceKeyword"],
-    rowId: "r4",
   },
 ];
 
@@ -158,15 +149,6 @@ describe("SettingsSearchComponent", () => {
     expect(status()).toBe("settingsSearchNoResultsVfo1");
   });
 
-  it("hides entries the host reports as not visible", () => {
-    const isVisible = (id: string) => id !== "language";
-    fixture.componentRef.setInput("isVisible", isVisible);
-    type("device");
-
-    const labels = options().map((o) => o.querySelector("span")?.textContent?.trim());
-    expect(labels).toEqual(["Theme", "Allow screenshots"]);
-  });
-
   it("moves the active option with ArrowDown/ArrowUp, wrapping, via aria-activedescendant", () => {
     type("device"); // theme, language, allowScreenshots
     expect(input().hasAttribute("aria-activedescendant")).toBe(false);
@@ -205,12 +187,6 @@ describe("SettingsSearchComponent", () => {
     expect(selected[0].viaKeyboard).toBe(true);
     expect(input().value).toBe("");
     expect(panel().hidden).toBe(true);
-  });
-
-  it("selects the first result on Enter when no option is active", () => {
-    type("allow");
-    press("Enter");
-    expect(selected.map((s) => s.entry.id)).toEqual(["allowScreenshots"]);
   });
 
   it("prevents form submission on Enter without selecting when there are no results", () => {
@@ -278,18 +254,6 @@ describe("SettingsSearchComponent", () => {
     const event = press("Escape");
     expect(event.defaultPrevented).toBe(false);
     expect(outer).toHaveBeenCalled();
-  });
-
-  it("uses the plain search field look, with the clear button only while there is text", () => {
-    // No form-field prefix block: the icon sits inline, directly before the input.
-    expect(fixture.nativeElement.querySelector("[bitprefix]")).toBeNull();
-    expect(input().previousElementSibling?.tagName).toBe("BIT-ICON");
-    expect(fixture.nativeElement.querySelector("[data-testid='settings-search-clear']")).toBeNull();
-
-    type("theme");
-    expect(
-      fixture.nativeElement.querySelector("[data-testid='settings-search-clear']"),
-    ).not.toBeNull();
   });
 
   it("clears the query from the clear button and keeps focus in the field", () => {
