@@ -3,21 +3,31 @@ import { firstValueFrom, lastValueFrom, map, Observable } from "rxjs";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CenterPositionStrategy, DialogService, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import {
+  BulkAddToProductDialogComponent,
+  BulkAddToProductParams,
+} from "../../bulk-actions/dialogs/bulk-add-to-product-dialog.component";
+import {
+  MemberActionConfirmDialogComponent,
+  MemberActionConfirmParams,
+} from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import {
   AccountRecoveryDialogComponent,
   AccountRecoveryDialogResultType,
 } from "../../components/account-recovery";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
+import {
+  BulkConfirmFingerprintDialogComponent,
+  BulkConfirmFingerprintRow,
+} from "../../components/bulk/bulk-confirm-fingerprint-dialog.component";
 import { BulkDeleteDialogComponent } from "../../components/bulk/bulk-delete-dialog.component";
 import { BulkEnablePrivilegedControlsDialogComponent } from "../../components/bulk/bulk-enable-privileged-controls-dialog.component";
 import { BulkEnableSecretsManagerDialogComponent } from "../../components/bulk/bulk-enable-sm-dialog.component";
@@ -25,6 +35,10 @@ import { BulkProgressDialogComponent } from "../../components/bulk/bulk-progress
 import { BulkReinviteFailureDialogComponent } from "../../components/bulk/bulk-reinvite-failure-dialog.component";
 import { BulkRemoveDialogComponent } from "../../components/bulk/bulk-remove-dialog.component";
 import { BulkRestoreRevokeComponent } from "../../components/bulk/bulk-restore-revoke.component";
+import {
+  BulkStatusComponent,
+  BulkStatusSummary,
+} from "../../components/bulk/bulk-status.component";
 import { EditMemberDialogComponent } from "../../components/edit-member-dialog";
 import { InviteMembersDialogComponent } from "../../components/invite-members-dialog";
 import {
@@ -41,7 +55,6 @@ export class MemberDialogManagerService {
   private toastService = inject(ToastService);
   private userNamePipe = inject(UserNamePipe);
   private deleteManagedMemberWarningService = inject(DeleteManagedMemberWarningService);
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   // TODO(guided-tour removal): drop the `showCoachMarks` parameter (and the `showCoachMarks,`
   // line in the `data` object below) along with the rest of the guided tour. See the header
@@ -120,6 +133,28 @@ export class MemberDialogManagerService {
     await lastValueFrom(dialogRef.closed);
   }
 
+  /**
+   * Shows each member's fingerprint phrase for the admin to verify. Resolves `true` when they choose
+   * Confirm members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkConfirmFingerprintDialog(rows: BulkConfirmFingerprintRow[]): Promise<boolean> {
+    const dialogRef = BulkConfirmFingerprintDialogComponent.open(this.dialogService, {
+      data: { rows },
+    });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
+  /**
+   * Lists the members about to be added to the product. Resolves `true` when the admin chooses Add
+   * members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkAddToProductDialog(params: BulkAddToProductParams): Promise<boolean> {
+    const dialogRef = BulkAddToProductDialogComponent.open(this.dialogService, { data: params });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
   async openBulkRemoveDialog(
     organization: Organization,
     users: OrganizationUserView[],
@@ -138,19 +173,8 @@ export class MemberDialogManagerService {
     organization: Organization,
     users: OrganizationUserView[],
   ): Promise<void> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return;
     }
 
     const dialogRef = BulkDeleteDialogComponent.open(this.dialogService, {
@@ -293,19 +317,8 @@ export class MemberDialogManagerService {
     user: OrganizationUserView,
     organization: Organization,
   ): Promise<boolean> {
-    const warningAcknowledged = await firstValueFrom(
-      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
-    );
-
-    if (
-      !warningAcknowledged &&
-      organization.canManageUsers &&
-      organization.productTierType === ProductTierType.Enterprise
-    ) {
-      const acknowledged = await this.deleteManagedMemberWarningService.showWarning();
-      if (!acknowledged) {
-        return false;
-      }
+    if (!(await this.passDeleteManagedMemberWarning(organization))) {
+      return false;
     }
 
     const confirmed = await this.dialogService.openSimpleDialog({
@@ -314,9 +327,7 @@ export class MemberDialogManagerService {
         placeholders: [this.userNamePipe.transform(user)],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
+        key: "deleteOrganizationUserWarningDescSharedFolders",
         placeholders: [this.userNamePipe.transform(user)],
       },
       type: "warning",
@@ -329,6 +340,36 @@ export class MemberDialogManagerService {
     }
 
     return confirmed;
+  }
+
+  /**
+   * Asks the admin to confirm Revoke, Remove or Delete for one or more members. Unlike the v1 page,
+   * Delete skips the "Delete is a new action!" warning. Resolves `true` when the admin confirms.
+   */
+  async openMemberActionConfirm(params: MemberActionConfirmParams): Promise<boolean> {
+    const dialogRef = MemberActionConfirmDialogComponent.open(this.dialogService, { data: params });
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
+  /**
+   * Shows the "Delete is a new action!" warning to admins of orgs that can claim domains (and so claim
+   * accounts) who haven't acknowledged it.
+   * Resolves `false` when they cancel it, which leaves it to show again next time.
+   */
+  private async passDeleteManagedMemberWarning(organization: Organization): Promise<boolean> {
+    const warningAcknowledged = await firstValueFrom(
+      this.deleteManagedMemberWarningService.warningAcknowledged(organization.id),
+    );
+
+    if (
+      warningAcknowledged ||
+      !organization.canManageUsers ||
+      !organization.useOrganizationDomains
+    ) {
+      return true;
+    }
+
+    return await this.deleteManagedMemberWarningService.showWarning();
   }
 
   private async openNoMasterPasswordConfirmationDialog(
@@ -355,6 +396,30 @@ export class MemberDialogManagerService {
         allCount,
       },
     });
+  }
+
+  /**
+   * Lists the members a bulk action failed for, each with the server's reason, under the action's
+   * title and summary. Resolves once the admin closes it.
+   */
+  async openBulkActionFailureDialog(
+    failedMembers: OrganizationUserView[],
+    failed: BulkActionResult["failed"],
+    title: string,
+    summary: BulkStatusSummary,
+  ): Promise<void> {
+    const dialogRef = BulkStatusComponent.open(this.dialogService, {
+      data: {
+        users: failedMembers,
+        filteredUsers: failedMembers,
+        request: Promise.resolve(failed),
+        successfulMessage: "",
+        title,
+        summary,
+      },
+    });
+
+    await firstValueFrom(dialogRef.closed);
   }
 
   openBulkReinviteFailureDialog(

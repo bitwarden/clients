@@ -9,9 +9,18 @@
   [selection]="selection()"
   [loading]="!firstLoaded()"
   [filter]="filter"
-  [filters]="initialFilters"
+  [filters]="initialFilters()"
+  [(sort)]="sort"
   queryParam="members"
 >
+  @if (organization && canManage) {
+    <app-members-bulk-actions-bar
+      ngProjectAs="bit-bulk-actions-bar"
+      [organization]="organization"
+      (actionCompleted)="load(organization)"
+    ></app-members-bulk-actions-bar>
+  }
+
   <bit-table-toolbar [rangeLabel]="rangeLabel">
     <bit-search class="tw-flex-1" [placeholder]="'searchMembers' | i18n"></bit-search>
 
@@ -85,12 +94,10 @@
     } @else {
       <bit-filter-menu
         key="access"
-        [placeholderText]="'collections' | vfo1I18n: 'sharedFolders'"
+        [placeholderText]="'sharedFolders' | i18n"
         multiple
         [disabled]="hasNoAccessOptions()"
-        [disabledTooltip]="
-          'addCollectionsToUseThisFilter' | vfo1I18n: 'addSharedFoldersToUseThisFilter'
-        "
+        [disabledTooltip]="'addSharedFoldersToUseThisFilter' | i18n"
       >
         @for (option of accessOptions(); track option.id) {
           <bit-filter-option [value]="option.id">{{ option.name }}</bit-filter-option>
@@ -252,19 +259,19 @@
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Groups)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
 
   <!-- Collections: shown instead of Groups for organizations that don't use groups -->
   <bit-column sortable [sortFn]="sortByCollections" width="minmax(160px, 1fr)">
-    <bit-header-cell>{{ "collections" | vfo1I18n: "sharedFolders" }}</bit-header-cell>
+    <bit-header-cell>{{ "sharedFolders" | i18n }}</bit-header-cell>
     <bit-cell *bitCellDef="table.columns.collectionNames; let row">
       <bit-chip-group
         size="small"
         [chips]="accessChips().get(row) ?? []"
-        (chipSelect)="filterByAccess($event.id)"
+        (chipSelect)="organization && edit(row, organization, memberTab.Collections)"
       ></bit-chip-group>
     </bit-cell>
   </bit-column>
@@ -350,11 +357,11 @@
               [attr.id]="'members-v2_menu-item_collections-' + row.id"
               (click)="isProcessing() ? null : edit(row, organization, memberTab.Collections)"
             >
-              <bit-icon slot="start" fixedWidth [name]="'bwi-collection-shared' | vfo1Icon" />
-              {{ "collections" | vfo1I18n: "sharedFolders" }}
+              <bit-icon slot="start" fixedWidth name="bwi-shared-folder" />
+              {{ "sharedFolders" | i18n }}
             </button>
             <bit-menu-divider></bit-menu-divider>
-            @if (organization.useEvents && row.status === userStatusType.Confirmed) {
+            @if (organization.useEvents) {
               <button
                 type="button"
                 bitMenuItem
@@ -447,5 +454,5 @@
     </bit-cell>
   </bit-column>
 
-  <bit-table-paginator [pageSize]="10"></bit-table-paginator>
+  <bit-table-paginator [(pageSize)]="pageSize"></bit-table-paginator>
 </bit-table-v2>
