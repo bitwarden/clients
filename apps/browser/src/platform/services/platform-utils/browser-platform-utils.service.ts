@@ -7,6 +7,7 @@ import {
   PlatformUtilsService,
 } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { hasUserAgentBrand } from "@bitwarden/common/platform/misc/user-agent-data";
+import { isBrowserSafariApi } from "@bitwarden/platform";
 
 import { SafariApp } from "../../../browser/safariApp";
 import { BrowserApi } from "../../browser/browser-api";
@@ -78,7 +79,10 @@ export abstract class BrowserPlatformUtilsService implements PlatformUtilsServic
   }
 
   private static isChrome(globalContext: Window | ServiceWorkerGlobalScope): boolean {
-    return globalContext.chrome && navigator.userAgent.indexOf(" Chrome/") !== -1;
+    // The browsers with a device type of their own are ruled out before this check runs, so
+    // whatever still has the `chrome` API is Chrome unless it is Safari. The user agent cannot
+    // settle that: headless Chrome and embedded Chromium builds have no " Chrome/" token.
+    return globalContext.chrome && !isBrowserSafariApi();
   }
 
   isChrome(): boolean {
@@ -122,11 +126,10 @@ export abstract class BrowserPlatformUtilsService implements PlatformUtilsServic
   }
 
   private static isSafari(globalContext: Window | ServiceWorkerGlobalScope): boolean {
-    // Opera masquerades as Safari, so make sure we're not there first
-    return (
-      !BrowserPlatformUtilsService.isOpera(globalContext) &&
-      navigator.userAgent.indexOf(" Safari/") !== -1
-    );
+    // Opera masquerades as Safari, so make sure we're not there first.
+    // Safari is recognised by its extension URL, not by the user agent: a " Safari/" token is
+    // in the user agent of every Chromium browser too.
+    return !BrowserPlatformUtilsService.isOpera(globalContext) && isBrowserSafariApi();
   }
 
   private static safariVersion(): string {
