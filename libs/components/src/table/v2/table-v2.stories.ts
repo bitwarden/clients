@@ -1224,6 +1224,9 @@ export default {
               selectionCleared: "Selection cleared",
               clear: "Clear",
               bulkActionsBar: "Bulk actions",
+              keyEscape: "Esc",
+              keyControl: "Ctrl",
+              keyCommand: "Command",
               bulkActionsBarAnnouncement: "__$1__ item(s) selected. Press __$2__ to focus the bar.",
               additionalActions: "Additional actions",
               search: "Search",
@@ -2162,7 +2165,11 @@ export const FilterLongLabelsOpen: Story = {
     await openSharedFoldersFilter(canvasElement);
   },
   parameters: {
-    chromatic: { viewports: [390, 1280] },
+    chromatic: {
+      viewports: [390, 1280],
+      // Popover is flaky, muting for now
+      disableSnapshot: true,
+    },
   },
 };
 

@@ -52,7 +52,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import {
   BillingConstraintService,
   SeatLimitAction,
@@ -108,8 +107,6 @@ interface BulkMemberFlags {
     ScrollingModule,
     ScrollLayoutDirective,
     SharedOrganizationModule,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
   ],
 })
 export class MembersComponent {
@@ -255,7 +252,7 @@ export class MembersComponent {
 
           if (qParams.viewEvents != null) {
             const user = this.dataSource().data.filter((u) => u.id === qParams.viewEvents);
-            if (user.length > 0 && user[0].status === OrganizationUserStatusType.Confirmed) {
+            if (user.length > 0) {
               this.openEventsDialog(user[0], organization!);
             }
           }

@@ -103,6 +103,12 @@ const options: Record<string, ImportOption> = {
     pasteFormats: ["json"],
     instructionKey: "importDashlaneJsonInstructions",
   }),
+  gnomejson: buildOption({
+    id: "gnomejson",
+    name: "GNOME/Seahorse (json)",
+    acceptedFileTypes: ["json"],
+    pasteFormats: ["json"],
+  }),
   "1password": buildOption({
     id: "1password",
     name: "1Password",
@@ -180,7 +186,8 @@ const importServiceStub: Partial<ImportUpgradeServiceAbstraction> = {
   import: async () =>
     ({ success: true, ciphers: [], folders: [], collections: [], errors: [] }) as any,
   importImportResult: async (result) => result as any,
-  importWithSdk: async () => ({ ciphers: [], folders: 0, collections: 0 }) as any,
+  importWithSdk: async () =>
+    ({ ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 }) as any,
   sdkErrorMessageKey: () => undefined,
 };
 
@@ -311,9 +318,12 @@ function decoratorsFor(
               errorOccurred: "An error has occurred.",
               selectFile: "Select a file.",
               selectFileUnsupportedType: "That file type isn't accepted for this source.",
-              fileTypeNotSupported: (types?: string) =>
+              fileTypeNotSupportedV2: (types?: string) =>
                 `This file type isn't supported. Select a ${types} file.`,
-              pasteContentFormatMismatch: "The pasted content doesn't match the selected format.",
+              importFileRequired: (types?: string) => `Select a ${types} file to upload.`,
+              importPasteContentRequired: "Add the text you want to import.",
+              importDataFormatInvalid:
+                "Data is formatted incorrectly. Copy and paste the file data.",
               pasteContentRequired: "Paste the exported content.",
               selectFormat: "Select the format of the import file.",
               // Chromium's stub always resolves zero logins, so Continue always hits this key.
@@ -347,8 +357,8 @@ function decoratorsFor(
               // Only reachable by ChromiumNoProfiles, whose stub resolves an empty profile list.
               noBrowserProfilesFound: "No browser profiles were found",
               uploadFile: "Upload file",
-              pasteAsPlainText: "Paste as plain text",
-              plainText: "Plain text",
+              importPasteContent: "Paste content",
+              importFileLabel: "Import file",
               profile: "Profile",
               email: "Email",
               keeperLoginServerLabel: "Server",
@@ -364,8 +374,8 @@ function decoratorsFor(
               importDataDirectTitle: "Import your data in minutes",
               importDataDirectSubtitlePrefix: "Import your items directly from",
               importDataDirectSubtitleSuffix: "to get all your data.",
-              importDataManualSubtitle: (vendor?: string) =>
-                `Import from ${vendor} or copy and paste the export content.`,
+              importDataManualSubtitleV2: (vendor?: string) =>
+                `Select the export file from ${vendor} or copy and paste the file content. We'll parse it and show you a preview before importing.`,
               importDataChromiumSubtitle: "Select the profile you wish to import passwords from.",
               importDataLoginTitle: (vendor?: string) => `Log in to ${vendor}`,
               importDataLoginSubtitle:
@@ -379,13 +389,21 @@ function decoratorsFor(
               importDataAutomaticTransferTitle: "What will transfer",
               importDataAutomaticTransferBody:
                 "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded.",
-              importHelpCenterInstructions: (vendor?: string) =>
-                `See detailed ${vendor} instructions in our`,
-              importHelpCenterLinkText: "Help Center",
+              importHelpSiteInstructions: (vendor?: string) =>
+                `See detailed ${vendor} instructions on our`,
+              importHelpSiteLinkText: "help site",
               importDashlaneCsvInstructions:
                 'Log in to Dashlane, click on "My Account" → "Settings" → "Export file" and select "Export as a CSV file". This will download a zip archive containing various CSV files. Unzip the archive and import each CSV file individually.',
               importDashlaneJsonInstructions:
                 "Dashlane no longer supports the JSON format. Only use this if you have an existing JSON for import. Use the CSV importer when creating new exports.",
+              importGnomeInstructionsIntro:
+                "Make sure you have python-keyring and python-gnomekeyring installed. Save the",
+              importGnomeInstructionsLinkText: "GNOME Keyring Import/Export",
+              importGnomeInstructionsScriptLabel: "python script to your desktop as",
+              importGnomeInstructionsRunTerminal: ". Open terminal and run",
+              importGnomeInstructionsAndThen: "and then",
+              importGnomeInstructionsUploadResult: ". Then upload the resulting",
+              importGnomeInstructionsFileHere: "file here to Bitwarden.",
               importAcceptedFormats: (formats?: string) => `Accepted: ${formats}`,
               importVendorFileType: (vendor?: string) => `${vendor} file type`,
               fastest: "Fastest",
@@ -449,6 +467,15 @@ export const FileOnly: Story = {
   render: (args) => ({
     props: args,
     template: `<importer-controls importType="dashlane"></importer-controls>`,
+  }),
+};
+
+/** GNOME — the export steps interleave a link and code snippets in the callout. */
+export const GnomeInstructions: Story = {
+  decorators: decoratorsFor(ClientType.Web),
+  render: (args) => ({
+    props: args,
+    template: `<importer-controls importType="gnomejson"></importer-controls>`,
   }),
 };
 

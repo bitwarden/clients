@@ -1,8 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ActivatedRoute } from "@angular/router";
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ActivatedRoute, NavigationEnd, Router } from "@angular/router";
 import {
   combineLatest,
   distinctUntilChanged,
@@ -31,8 +30,6 @@ import {
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -43,10 +40,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 })
 export class NavigationComponent implements OnInit, OnDestroy {
   protected readonly logo = SecretsManagerLogo;
-  protected readonly vfo1Enabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
   protected orgFilter = (org: Organization) => org.canAccessSecretsManager;
   protected isAdmin$: Observable<boolean>;
   protected isOrgEnabled$: Observable<boolean>;
@@ -55,6 +48,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
 
   constructor(
     protected route: ActivatedRoute,
+    private router: Router,
     private organizationService: OrganizationService,
     private accountService: AccountService,
     private countService: CountService,
@@ -95,6 +89,13 @@ export class NavigationComponent implements OnInit, OnDestroy {
       this.secretService.secret$.pipe(startWith(null)),
       this.serviceAccountService.serviceAccount$.pipe(startWith(null)),
       this.portingApiService.imports$.pipe(startWith(null)),
+      // Counts also change from outside this tab, e.g. the bws CLI or another
+      // session. Refresh them on navigation within Secrets Manager so the sidebar
+      // agrees with the list the user is looking at.
+      this.router.events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        startWith(null),
+      ),
     ])
       .pipe(
         filter(([org]) => org?.enabled),

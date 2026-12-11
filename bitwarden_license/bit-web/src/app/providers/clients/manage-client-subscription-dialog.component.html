@@ -3,7 +3,7 @@
   [bitSubmit]="submit"
   bit-dialog
   dialogSize="large"
-  [loading]="loading"
+  [loading]="loading()"
 >
   <span bitDialogTitle>
     {{ "manageSeats" | i18n }}
@@ -16,35 +16,46 @@
         {{ "assignedSeats" | i18n }}
       </bit-label>
       <input
+        id="manage-client-subscription-dialog_input_assigned-seats"
         type="number"
         bitInput
         formControlName="assignedSeats"
         [min]="dialogParams.organization.occupiedSeats"
       />
-      <bit-hint class="tw-text-muted" *ngIf="!isServiceUserWithPurchasedSeats">
-        <div
-          class="tw-grid tw-grid-flow-col tw-gap-1 tw-grid-cols-1"
-          [ngClass]="{
-            'tw-grid-rows-1': additionalSeatsPurchased === 0,
-            'tw-grid-rows-2': purchasingSeats || sellingSeats,
-          }"
-        >
-          <span class="tw-col-span-1">
-            {{ unassignedSeats }} {{ "unassignedSeatsDescription" | i18n | lowercase }}
-          </span>
-          <span *ngIf="purchasingSeats" class="tw-col-span-1"
-            >{{ additionalSeatsPurchased }} {{ "purchaseSeatDescription" | i18n | lowercase }}</span
+      @if (!isServiceUserWithPurchasedSeats) {
+        <bit-hint class="tw-text-muted">
+          <div
+            class="tw-grid tw-grid-flow-col tw-gap-1 tw-grid-cols-1"
+            [ngClass]="{
+              'tw-grid-rows-1': additionalSeatsPurchased === 0,
+              'tw-grid-rows-2': purchasingSeats || sellingSeats,
+            }"
           >
-          <span *ngIf="sellingSeats" class="tw-col-span-1"
-            >{{ purchasedSeatsRemoved }} {{ "purchasedSeatsRemoved" | i18n | lowercase }}</span
-          >
-        </div>
-      </bit-hint>
-      <bit-hint *ngIf="isServiceUserWithPurchasedSeats"></bit-hint>
+            <span class="tw-col-span-1">
+              {{ unassignedSeats }} {{ "unassignedSeatsDescription" | i18n | lowercase }}
+            </span>
+            @if (purchasingSeats) {
+              <span class="tw-col-span-1"
+                >{{ additionalSeatsPurchased }}
+                {{ "purchaseSeatDescription" | i18n | lowercase }}</span
+              >
+            }
+            @if (sellingSeats) {
+              <span class="tw-col-span-1"
+                >{{ purchasedSeatsRemoved }} {{ "purchasedSeatsRemoved" | i18n | lowercase }}</span
+              >
+            }
+          </div>
+        </bit-hint>
+      }
+      @if (isServiceUserWithPurchasedSeats) {
+        <bit-hint></bit-hint>
+      }
     </bit-form-field>
   </div>
   <ng-container bitDialogFooter>
     <button
+      id="manage-client-subscription-dialog_button_save"
       bitButton
       bitFormButton
       buttonType="primary"
@@ -53,7 +64,13 @@
     >
       {{ "save" | i18n }}
     </button>
-    <button bitButton buttonType="secondary" type="button" [bitDialogClose]="ResultType.Closed">
+    <button
+      id="manage-client-subscription-dialog_button_cancel"
+      bitButton
+      buttonType="secondary"
+      type="button"
+      [bitDialogClose]="ResultType.Closed"
+    >
       {{ "cancel" | i18n }}
     </button>
   </ng-container>

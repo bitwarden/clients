@@ -3510,7 +3510,7 @@ describe("TargetSystemEditComponent: returning to a managed credential", () => {
     TestBed.resetTestingModule();
     rotationSdk = mock<RotationSdkService>();
     rotationSdk.listTargetSystems.mockResolvedValue([makeSystem({ id: SYSTEM_ID })]);
-    rotationSdk.listConnectors.mockResolvedValue([]);
+    rotationSdk.listConnectors.mockResolvedValue([accessConnector({ name: "East datacenter" })]);
     rotationSdk.listConfigs.mockResolvedValue([]);
     rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
     if (!renderTemplate) {
@@ -3666,5 +3666,84 @@ describe("TargetSystemEditComponent: breadcrumbs", () => {
     expect(headings[0].closest("bit-breadcrumbs")).not.toBeNull();
     expect(headings[0].getAttribute("aria-current")).toBe("page");
     expect(headings[0].textContent?.trim()).toBe("pamTargetSystemCreateTitle");
+  });
+});
+
+describe("TargetSystemEditComponent: policy validation messages (rendered template)", () => {
+  let fixture: ComponentFixture<TargetSystemEditComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TargetSystemEditComponent, NoopAnimationsModule],
+      providers: [
+        provideRouter([]),
+        { provide: RotationSdkService, useValue: mock<RotationSdkService>() },
+        { provide: I18nService, useValue: i18nFake },
+        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
+        {
+          provide: ActivatedRoute,
+          useValue: withParamMap({ snapshot: { params: { organizationId: ORG_ID } } }),
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(TargetSystemEditComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  /** Touches the policy form so its form-level errors become visible, then re-renders. */
+  function showErrors(value: Record<string, unknown>) {
+    const policyForm = policyFormOf(fixture);
+    policyForm.patchValue(value);
+    policyForm.markAllAsTouched();
+    fixture.detectChanges();
+  }
+
+  function errorTexts(): string[] {
+    return fixture.debugElement
+      .queryAll(By.css("bit-error"))
+      .map((el) => (el.nativeElement as HTMLElement).textContent?.trim() ?? "");
+  }
+
+  it("shows no policy error messages for the default policy", () => {
+    showErrors({});
+
+    expect(errorTexts().filter((t) => t.includes("pamTargetSystemPolicy"))).toEqual([]);
+  });
+
+  it("renders the message when the maximum length is below the minimum length", () => {
+    showErrors({ minLength: 20, maxLength: 10 });
+
+    expect(errorTexts()).toContain("pamTargetSystemPolicyMinExceedsMax");
+  });
+
+  it("renders the message when no character type is selected", () => {
+    showErrors(NO_CHARACTER_CLASSES);
+
+    expect(
+      fixture.debugElement
+        .query(By.css("#target-system-edit_error_character-class bit-error"))
+        .nativeElement.textContent.trim(),
+    ).toBe("pamTargetSystemPolicyNoCharacterClass");
+  });
+
+  it("renders the message when the policy is below the strength floor", () => {
+    showErrors({
+      minLength: 5,
+      maxLength: 5,
+      includeUppercase: false,
+      includeLowercase: false,
+      includeDigits: false,
+      includeSymbols: true,
+    });
+
+    expect(
+      fixture.debugElement
+        .query(By.css("#target-system-edit_error_strength-floor bit-error"))
+        .nativeElement.textContent.trim(),
+    ).toBe("pamTargetSystemPolicyBelowStrengthFloor");
   });
 });

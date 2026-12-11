@@ -24,6 +24,7 @@ import {
 import { isDev } from "../utils";
 
 import { ClipboardWriteMessage } from "./types/clipboard";
+import { PickedFile, PickFilesOptions } from "./types/file-picker";
 
 type MessagingServiceMessage = PlatformMessage<Record<string, unknown>>;
 type MessagingServiceCallback = (message: MessagingServiceMessage) => void;
@@ -70,6 +71,11 @@ const nativeMessaging = {
   manifests: {
     generate: (create: boolean): Promise<Error | null> =>
       ipcRenderer.invoke("nativeMessaging.manifests", { create }),
+    /**
+     * @deprecated DuckDuckGo dropped support for the integration here
+     * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a
+     * transition period.
+     */
     generateDuckDuckGo: (create: boolean): Promise<Error | null> =>
       ipcRenderer.invoke("nativeMessaging.ddgManifests", { create }),
   },
@@ -167,6 +173,12 @@ export default {
   },
 
   launchUri: (uri: string) => ipcRenderer.invoke("launchUri", uri),
+
+  filePicker: {
+    isEnabled: (): Promise<boolean> => ipcRenderer.invoke("filePicker.isEnabled"),
+    pickFiles: (options: PickFilesOptions): Promise<PickedFile[] | null> =>
+      ipcRenderer.invoke("filePicker.pickFiles", options),
+  },
 
   storage,
   passwords,
