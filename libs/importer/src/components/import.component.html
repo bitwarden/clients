@@ -20,6 +20,11 @@
           }
         </bit-select>
       </bit-form-field>
+      @if (restrictedItemTypesMessage$ | async; as message) {
+        <bit-callout type="info" data-testid="import-restricted-item-types">
+          {{ message }}
+        </bit-callout>
+      }
       <bit-form-field disableMargin>
         <bit-label>{{
           organizationId

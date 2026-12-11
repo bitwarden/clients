@@ -1753,6 +1753,32 @@
       }
     }
   },
+  "importItemTypesNotAllowed": {
+    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "exportItemTypesNotAllowed": {
+    "message": "$ORGANIZATION$ doesn’t allow you to export $ITEM_TYPES$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
   "importRestrictedTypeLogin": {
     "message": "logins",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."

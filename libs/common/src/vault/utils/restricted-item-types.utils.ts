@@ -1,4 +1,6 @@
+import { TranslationService } from "../../platform/abstractions/translation.service";
 import { CipherType, isCipherType } from "../enums/cipher-type";
+import type { RestrictedCipherType } from "../services/restricted-item-types.service";
 
 /**
  * Reads the restricted cipher types from the `data` of a `PolicyType.RestrictedItemTypes` policy.
@@ -19,4 +21,50 @@ export function getRestrictedItemTypes(data: unknown): CipherType[] {
   }
 
   return [CipherType.Card];
+}
+
+/** Lowercase plural name of each item type, for use inside a sentence that lists several of them. */
+const RESTRICTED_ITEM_TYPE_NAME_KEYS: Record<CipherType, string> = {
+  [CipherType.Login]: "importRestrictedTypeLogin",
+  [CipherType.SecureNote]: "importRestrictedTypeSecureNote",
+  [CipherType.Card]: "importRestrictedTypeCard",
+  [CipherType.Identity]: "importRestrictedTypeIdentity",
+  [CipherType.SshKey]: "importRestrictedTypeSshKey",
+  [CipherType.BankAccount]: "importRestrictedTypeBankAccount",
+  [CipherType.DriversLicense]: "importRestrictedTypeDriversLicense",
+  [CipherType.Passport]: "importRestrictedTypePassport",
+};
+
+/**
+ * The item types an organization's "Remove item types" policy restricts, in cipher type order.
+ * Empty when the organization has no such policy.
+ */
+export function restrictedItemTypesForOrganization(
+  restricted: readonly RestrictedCipherType[],
+  organizationId: string,
+): CipherType[] {
+  return restricted
+    .filter((r) => !r.allowViewOrgIds.includes(organizationId))
+    .map((r) => r.cipherType)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * Builds a sentence naming an organization and the item types it restricts, such as
+ * "Acme doesn't allow you to import cards and passports."
+ *
+ * @param messageKey An i18n key with `$ORGANIZATION$` and `$ITEM_TYPES$` placeholders.
+ */
+export function restrictedItemTypesMessage(
+  i18nService: TranslationService,
+  messageKey: string,
+  organizationName: string,
+  types: readonly CipherType[],
+): string {
+  const typeNames = types.map((type) => i18nService.t(RESTRICTED_ITEM_TYPE_NAME_KEYS[type]));
+  const list = new Intl.ListFormat(i18nService.translationLocale || undefined, {
+    style: "long",
+    type: "conjunction",
+  }).format(typeNames);
+  return i18nService.t(messageKey, organizationName, list);
 }
