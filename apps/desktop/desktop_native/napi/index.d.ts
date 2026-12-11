@@ -271,6 +271,48 @@ export declare namespace autostart {
 
 export declare namespace autotype {
   /**
+   * The focused (foreground) application, as resolved when the Autotype shortcut was pressed.
+   *
+   * Pass it back to [`execute_autotype`] unchanged: typing only happens if the focused app
+   * still matches every field.
+   *
+   * Holds the app's name and path, which can include the user's name, so it must never be
+   * logged.
+   */
+  export interface ActiveApp {
+    /** Human-readable name for the app, e.g. `Google Chrome`. */
+    name: string
+    /**
+     * Normalized absolute path to the app's executable, e.g.
+     * `%LOCALAPPDATA%\App\app.exe`.
+     */
+    path: string
+    /** The focused window's handle. */
+    windowId: number
+    /** The id of the process that owns the focused window. */
+    pid: number
+  }
+  /**
+   * Types `input` into the focused application, after checking that it's still `expected`,
+   * the app [`get_active_app`] returned when the shortcut was pressed. The shortcut's keys
+   * are released first, so they don't combine with the typed text.
+   *
+   * Errors, and types nothing, when the focused app changed in any way (window, process, name
+   * or path). Also errors when typing fails, and on platforms other than Windows, where
+   * Autotype isn't supported.
+   *
+   * `input` is the UTF-16 text to type. It holds credentials, so it must never be logged.
+   */
+  export function executeAutotype(expected: ActiveApp, input: Array<number>, keyboardShortcut: Array<string>): Promise<void>
+  /**
+   * Returns the focused application, to identify it when the Autotype shortcut is pressed.
+   *
+   * Errors when there's no focused window, when the focused window isn't an app that can be
+   * paired (Bitwarden itself is one of those), and on platforms other than Windows, where
+   * Autotype isn't supported. The error messages never contain the app's name or path.
+   */
+  export function getActiveApp(): Promise<ActiveApp>
+  /**
    * Lists the running, user-facing applications, sorted by name.
    *
    * Returns an empty list on platforms other than Windows, where Autotype isn't supported.

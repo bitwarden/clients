@@ -74,20 +74,20 @@ impl RunningApp {
         self.display_name.as_deref().unwrap_or(&self.filename)
     }
 
-    // Attemps to convert to `AppData`
+    // Attemps to convert to `AppData`. The errors never name the app: its name and path can
+    // include the user's name. Dev builds also log which app it was, in lines release builds
+    // don't compile.
     fn into_app_data(self, normalizer: &PathNormalizer) -> Option<AppData> {
         let Some(display_name) = self.display_name else {
-            error!(
-                filename = %self.filename,
-                "display_name is required field of AppData, not able to convert."
-            );
+            error!("display_name is required field of AppData, not able to convert.");
+            #[cfg(debug_assertions)]
+            debug!(filename = %self.filename, "app without a display name");
             return None;
         };
         let Some(exe_path) = self.exe_path else {
-            error!(
-                display_name = %display_name,
-                "path is a required field of AppData, not able to convert."
-            );
+            error!("path is a required field of AppData, not able to convert.");
+            #[cfg(debug_assertions)]
+            debug!(display_name = %display_name, "app without a path");
             return None;
         };
         let path = PathBuf::from(normalizer.normalize(&exe_path.to_string_lossy()));
@@ -110,7 +110,8 @@ pub(super) fn get_running_apps() -> Vec<AppData> {
 
         debug!(n = n_collected, "Collected raw running apps.");
 
-        // 2. Filtering: apply the exclusion policy (dropped candidates are logged, not returned).
+        // 2. Filtering: apply the exclusion policy. Dropped candidates aren't returned. Release
+        //    builds log how many each step drops, and dev builds also name them.
         let mut kept = filter::apply(raw);
 
         // 3. Sort: alphabetically by name ensure deterministic output

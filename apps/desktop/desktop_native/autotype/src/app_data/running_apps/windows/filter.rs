@@ -49,8 +49,12 @@ pub(super) fn apply(candidates: Vec<RunningApp>) -> Vec<RunningApp> {
 
     for step in PIPELINE {
         let before = kept.len();
+        #[cfg_attr(not(debug_assertions), allow(unused_variables))]
         let (pass, dropped): (Vec<RunningApp>, Vec<RunningApp>) =
             kept.into_iter().partition(|c| step.keep(c, &ctx));
+        // Dev builds only: which apps were removed. An app's name can include the user's name, so
+        // release builds don't compile this, and only log how many (below).
+        #[cfg(debug_assertions)]
         for c in &dropped {
             debug!(step = step.name(), app = c.name(), "removed");
         }

@@ -42,6 +42,8 @@ export class ElectronLogMainService extends BaseLogService {
     let levelType: LogLevelType;
 
     switch (level) {
+      // There's no trace level here, so trace lines are logged as debug, the closest level
+      case logging.LogLevel.Trace:
       case logging.LogLevel.Debug:
         levelType = LogLevelType.Debug;
         break;
