@@ -1,0 +1,26 @@
+<!--
+  Documented exception to the Tailwind arbitrary-variant rule: bit-form-control renders a
+  shrink-to-fit label with the control first and has no layout option, so the label is stretched and reversed here.
+-->
+<bit-form-control
+  disableMargin
+  class="[&>label]:tw-w-full [&>label]:tw-flex-row-reverse [&>label]:tw-justify-between"
+>
+  <span class="tw-flex tw-items-center tw-gap-2">
+    <bit-switch [formControl]="switchControl" />
+    <!-- On/Off text, so the state does not rely on color alone. The switch carries the accessible state. -->
+    <span
+      aria-hidden="true"
+      class="tw-min-w-8 tw-text-sm tw-font-semibold"
+      [class]="on() ? 'tw-text-fg-brand' : 'tw-text-fg-body-subtle'"
+      data-testid="settings-switch-state"
+      >{{ (on() ? "turnedOn" : "turnedOff") | i18n }}</span
+    >
+  </span>
+  <bit-label>{{ label() }}<ng-content select="[slot=label]" /></bit-label>
+  @if (hint(); as hint) {
+    <bit-hint>{{ hint }}</bit-hint>
+  }
+  <ng-content select="bit-hint" ngProjectAs="bit-hint" />
+</bit-form-control>
+<ng-content />

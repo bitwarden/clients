@@ -8,12 +8,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums/theme-type.enum";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
-import {
-  FormFieldModule,
-  Option,
-  SegmentedCardComponent,
-  SelectModule,
-} from "@bitwarden/components";
+import { Option, SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
@@ -23,14 +18,7 @@ import { SettingsSelectRowComponent } from "../shared/settings-select-row.compon
   selector: "app-appearance-settings-section",
   templateUrl: "appearance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormFieldModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SelectModule,
-    SettingsSelectRowComponent,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSelectRowComponent],
 })
 export class AppearanceSettingsSectionComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);

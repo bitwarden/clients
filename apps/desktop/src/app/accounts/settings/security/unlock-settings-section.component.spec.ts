@@ -43,12 +43,8 @@ const makePolicy = (enabled: boolean) =>
   });
 
 /** Walks up from a switch to its owning `bit-form-control`. */
-function closestFormControl(el: DebugElement): DebugElement | null {
-  let current: DebugElement | null = el.parent;
-  while (current && current.name !== "bit-form-control") {
-    current = current.parent;
-  }
-  return current;
+function formControlIn(row: DebugElement): DebugElement | null {
+  return row.query(By.css("bit-form-control"));
 }
 
 describe("UnlockSettingsSectionComponent", () => {
@@ -157,25 +153,29 @@ describe("UnlockSettingsSectionComponent", () => {
     await component.ngOnInit();
     fixture.detectChanges();
 
-    const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    const pinInputElement = fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='pin']"),
+    );
     expect(pinInputElement).not.toBeNull();
-    expect(pinInputElement.name).toBe("bit-switch");
+    expect(pinInputElement.name).toBe("app-settings-switch-row");
     expect(
       pinInputElement.nativeElement.querySelector("input[type='checkbox'][role='switch']"),
     ).not.toBeNull();
   });
 
-  it("does not show On/Off state text next to security switches", async () => {
+  it("shows On/Off state text next to security switches", async () => {
     policyService.policiesByType$.mockReturnValue(of([null]));
 
     await component.ngOnInit();
     fixture.detectChanges();
 
-    const pinSwitch = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    const pinSwitch = fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='pin']"),
+    );
     expect(pinSwitch).not.toBeNull();
     expect(
-      closestFormControl(pinSwitch)?.query(By.css("[data-testid='settings-switch-state']")),
-    ).toBeNull();
+      formControlIn(pinSwitch)?.query(By.css("[data-testid='settings-switch-state']")),
+    ).not.toBeNull();
   });
 
   it("pin visible when RemoveUnlockWithPin policy is disabled", async () => {
@@ -185,9 +185,11 @@ describe("UnlockSettingsSectionComponent", () => {
     await component.ngOnInit();
     fixture.detectChanges();
 
-    const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    const pinInputElement = fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='pin']"),
+    );
     expect(pinInputElement).not.toBeNull();
-    expect(pinInputElement.name).toBe("bit-switch");
+    expect(pinInputElement.name).toBe("app-settings-switch-row");
     expect(
       pinInputElement.nativeElement.querySelector("input[type='checkbox'][role='switch']"),
     ).not.toBeNull();
@@ -201,9 +203,11 @@ describe("UnlockSettingsSectionComponent", () => {
     await component.ngOnInit();
     fixture.detectChanges();
 
-    const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    const pinInputElement = fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='pin']"),
+    );
     expect(pinInputElement).not.toBeNull();
-    expect(pinInputElement.name).toBe("bit-switch");
+    expect(pinInputElement.name).toBe("app-settings-switch-row");
     expect(
       pinInputElement.nativeElement.querySelector("input[type='checkbox'][role='switch']"),
     ).not.toBeNull();
@@ -220,7 +224,9 @@ describe("UnlockSettingsSectionComponent", () => {
     await component.ngOnInit();
     fixture.detectChanges();
 
-    const pinInputElement = fixture.debugElement.query(By.css("bit-switch[formControlName='pin']"));
+    const pinInputElement = fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='pin']"),
+    );
     expect(pinInputElement).toBeNull();
   });
 
@@ -291,7 +297,7 @@ describe("UnlockSettingsSectionComponent", () => {
           fixture.detectChanges();
 
           const requireMasterPasswordOnAppRestartInput = fixture.debugElement.query(
-            By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
+            By.css("app-settings-switch-row[formControlName='requireMasterPasswordOnAppRestart']"),
           );
           expect(requireMasterPasswordOnAppRestartInput).toBeNull();
         });
@@ -301,15 +307,15 @@ describe("UnlockSettingsSectionComponent", () => {
         fix: ComponentFixture<UnlockSettingsSectionComponent>,
       ) {
         const inputElement = fix.debugElement.query(
-          By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
+          By.css("app-settings-switch-row[formControlName='requireMasterPasswordOnAppRestart']"),
         );
         expect(inputElement).not.toBeNull();
-        expect(inputElement.name).toBe("bit-switch");
+        expect(inputElement.name).toBe("app-settings-switch-row");
         expect(
           inputElement.nativeElement.querySelector("input[type='checkbox'][role='switch']"),
         ).not.toBeNull();
 
-        const formControlElement = closestFormControl(inputElement);
+        const formControlElement = formControlIn(inputElement);
         const labelElement = formControlElement?.query(By.css("bit-label"));
         const textContent = labelElement?.nativeElement.textContent?.trim();
         return [textContent];
@@ -326,13 +332,13 @@ describe("UnlockSettingsSectionComponent", () => {
         fixture.detectChanges();
 
         const parent = fixture.debugElement.query(
-          By.css("bit-switch[formControlName='biometric']"),
+          By.css("app-settings-switch-row[formControlName='biometric']"),
         );
         expect(parent).not.toBeNull();
-        expect(closestFormControl(parent)?.query(By.css("bit-hint"))).toBeNull();
+        expect(formControlIn(parent)?.query(By.css("bit-hint"))).toBeNull();
 
         const child = fixture.debugElement.query(
-          By.css("bit-switch[formControlName='autoPromptBiometrics']"),
+          By.css("app-settings-switch-row[formControlName='autoPromptBiometrics']"),
         );
         expect(child).not.toBeNull();
 
@@ -366,11 +372,11 @@ describe("UnlockSettingsSectionComponent", () => {
         fixture.detectChanges();
 
         const input = fixture.debugElement.query(
-          By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
+          By.css("app-settings-switch-row[formControlName='requireMasterPasswordOnAppRestart']"),
         );
         expect(input).not.toBeNull();
 
-        const formControl = closestFormControl(input);
+        const formControl = formControlIn(input);
         const hint = formControl?.query(By.css("bit-hint"));
         expect(hint?.nativeElement.textContent).toContain(
           "requireMasterPasswordOnAppRestartDescVfo1",
@@ -397,7 +403,7 @@ describe("UnlockSettingsSectionComponent", () => {
 
         expect(
           fixture.debugElement.query(
-            By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),
+            By.css("app-settings-switch-row[formControlName='requireMasterPasswordOnAppRestart']"),
           ),
         ).toBeNull();
       });

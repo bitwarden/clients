@@ -1,24 +1,18 @@
 <bit-card-segmented [formGroup]="form">
-  <div id="settings-row-runInBackground" class="tw-p-4">
-    <bit-form-control disableMargin>
-      <span class="tw-flex tw-items-center tw-gap-2">
-        <bit-switch formControlName="runInBackground" (change)="saveRunInBackground()" />
-        <app-settings-switch-state [on]="formValue().runInBackground" />
-      </span>
-      <bit-label>{{ "runInBackground" | i18n }}</bit-label>
-      <bit-hint>{{ runInBackgroundDescKey | i18n }}</bit-hint>
-    </bit-form-control>
-  </div>
+  <app-settings-switch-row
+    id="settings-row-runInBackground"
+    formControlName="runInBackground"
+    [label]="'runInBackground' | i18n"
+    [hint]="runInBackgroundDescKey | i18n"
+    (changed)="saveRunInBackground()"
+  />
   @if (showOpenAtLoginOption) {
-    <div id="settings-row-openAtLogin" class="tw-p-4">
-      <bit-form-control disableMargin>
-        <span class="tw-flex tw-items-center tw-gap-2">
-          <bit-switch formControlName="openAtLogin" (change)="saveOpenAtLogin()" />
-          <app-settings-switch-state [on]="formValue().openAtLogin" />
-        </span>
-        <bit-label>{{ "openAtLogin" | i18n }}</bit-label>
-        <bit-hint>{{ "openAtLoginDesc" | i18n }}</bit-hint>
-      </bit-form-control>
-    </div>
+    <app-settings-switch-row
+      id="settings-row-openAtLogin"
+      formControlName="openAtLogin"
+      [label]="'openAtLogin' | i18n"
+      [hint]="'openAtLoginDesc' | i18n"
+      (changed)="saveOpenAtLogin()"
+    />
   }
 </bit-card-segmented>

@@ -3,25 +3,18 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
-import { FormFieldModule, SegmentedCardComponent, SwitchComponent } from "@bitwarden/components";
+import { SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 /** The Performance card: hardware acceleration. */
 @Component({
   selector: "app-performance-settings-section",
   templateUrl: "performance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormFieldModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class PerformanceSettingsSectionComponent implements OnInit {
   private readonly desktopSettingsService = inject(DesktopSettingsService);

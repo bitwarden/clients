@@ -90,9 +90,11 @@ describe("AutotypeSectionComponent", () => {
   }
 
   const enableAutotypeInput = () =>
-    fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotype']"));
+    fixture.debugElement.query(By.css("app-settings-switch-row[formControlName='enableAutotype']"));
   const enableAutotypeGaInput = () =>
-    fixture.debugElement.query(By.css("bit-switch[formControlName='enableAutotypeGa']"));
+    fixture.debugElement.query(
+      By.css("app-settings-switch-row[formControlName='enableAutotypeGa']"),
+    );
 
   describe("desktop autotype", () => {
     it("autotype should be hidden on mac os", async () => {

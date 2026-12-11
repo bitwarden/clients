@@ -12,19 +12,13 @@ import { combineLatest, firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import {
-  FormFieldModule,
-  Option,
-  SegmentedCardComponent,
-  SelectModule,
-  SwitchComponent,
-} from "@bitwarden/components";
+import { Option, SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SshAgentPromptType } from "../../../../autofill/models/ssh-agent-setting";
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 /** The SSH agent card: turn the agent on, and when it asks before using a key. */
 @Component({
@@ -32,14 +26,11 @@ import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.co
   templateUrl: "ssh-agent-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormFieldModule,
     I18nPipe,
     ReactiveFormsModule,
     SegmentedCardComponent,
-    SelectModule,
     SettingsSelectRowComponent,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
+    SettingsSwitchRowComponent,
   ],
 })
 export class SshAgentSettingsSectionComponent implements OnInit {

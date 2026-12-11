@@ -71,7 +71,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     });
 
     const input: HTMLInputElement = fixture.nativeElement.querySelector(
-      "bit-switch[formControlName='enableFavicons'] input[role='switch']",
+      "app-settings-switch-row[formControlName='enableFavicons'] input[role='switch']",
     );
     const before = input.checked;
     input.click();
@@ -127,7 +127,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
       await render();
 
       const showQuickCopyActionsInput: HTMLElement | null = fixture.nativeElement.querySelector(
-        "bit-switch[formControlName='showQuickCopyActions']",
+        "app-settings-switch-row[formControlName='showQuickCopyActions']",
       );
       expect(showQuickCopyActionsInput).not.toBeNull();
       expect(

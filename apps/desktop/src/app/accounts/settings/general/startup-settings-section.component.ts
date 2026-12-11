@@ -5,11 +5,11 @@ import { combineLatest, firstValueFrom } from "rxjs";
 
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { FormFieldModule, SegmentedCardComponent, SwitchComponent } from "@bitwarden/components";
+import { SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
 
@@ -18,14 +18,7 @@ import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settin
   selector: "app-startup-settings-section",
   templateUrl: "startup-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormFieldModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class StartupSettingsSectionComponent implements OnInit {
   private readonly desktopSettingsService = inject(DesktopSettingsService);

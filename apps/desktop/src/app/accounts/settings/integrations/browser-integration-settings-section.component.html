@@ -1,18 +1,9 @@
 <bit-card-segmented [formGroup]="form">
-  <div
+  <app-settings-switch-row
     id="settings-row-duckDuckGoBrowserIntegration"
-    class="tw-flex tw-items-center tw-gap-3 tw-p-4"
-  >
-    <bit-form-control disableMargin class="tw-min-w-0 tw-flex-1">
-      <span class="tw-flex tw-items-center tw-gap-2">
-        <bit-switch
-          formControlName="enableDuckDuckGoBrowserIntegration"
-          (change)="saveDdgBrowserIntegration()"
-        />
-        <app-settings-switch-state [on]="formValue().enableDuckDuckGoBrowserIntegration" />
-      </span>
-      <bit-label>{{ "enableDuckDuckGoBrowserIntegration" | i18n }}</bit-label>
-      <bit-hint>{{ "enableDuckDuckGoBrowserIntegrationDesc" | i18n }}</bit-hint>
-    </bit-form-control>
-  </div>
+    formControlName="enableDuckDuckGoBrowserIntegration"
+    [label]="'enableDuckDuckGoBrowserIntegration' | i18n"
+    [hint]="'enableDuckDuckGoBrowserIntegrationDesc' | i18n"
+    (changed)="saveDdgBrowserIntegration()"
+  />
 </bit-card-segmented>

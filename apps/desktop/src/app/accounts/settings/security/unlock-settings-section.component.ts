@@ -24,19 +24,14 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import {
-  CalloutModule,
-  DialogService,
-  FormFieldModule,
-  SegmentedCardComponent,
-  SwitchComponent,
-} from "@bitwarden/components";
+import { CalloutModule, DialogService, SegmentedCardComponent } from "@bitwarden/components";
 import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import {
   UnlockSettingsState,
@@ -56,11 +51,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CalloutModule,
-    FormFieldModule,
     I18nPipe,
     ReactiveFormsModule,
     SegmentedCardComponent,
-    SwitchComponent,
+    SettingsSwitchRowComponent,
   ],
 })
 export class UnlockSettingsSectionComponent implements OnInit {
