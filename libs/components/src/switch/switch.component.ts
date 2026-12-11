@@ -208,7 +208,11 @@ export class SwitchComponent implements ControlValueAccessor, BitFormControlAbst
   readonly id = input(`bit-switch-${nextId++}`);
 
   protected onInputChange(event: Event) {
-    const checked = (event.target as HTMLInputElement).checked;
+    const nativeInput = event.target as HTMLInputElement;
+    const checked = nativeInput.checked;
+    // Undo the browser's toggle so the [checked] binding stays the only writer. Otherwise a value
+    // reverted before the next render matches the binding's last value and the toggle sticks.
+    nativeInput.checked = this.selected();
     this.onChange(checked);
     this.onTouch();
   }

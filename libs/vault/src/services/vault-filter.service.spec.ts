@@ -74,7 +74,6 @@ describe("vault filter service", () => {
     collectionService = mock<CollectionService>();
     configService = mock<ConfigService>();
     vfo1TerminologyService = mock<Vfo1TerminologyService>();
-    vfo1TerminologyService.iconClass.mockImplementation((icon) => icon);
 
     organizations = new ReplaySubject<Organization[]>(1);
     folderViews = new ReplaySubject<FolderView[]>(1);
@@ -115,17 +114,8 @@ describe("vault filter service", () => {
     organizations.next([]);
   });
 
-  describe("shared-folder terminology filter heads", () => {
-    it("uses collection/folder head names when the flag is off", () => {
-      vfo1TerminologyService.enabled.mockReturnValue(false);
-
-      expect(vaultFilterService["getCollectionFilterHead"]().node.name).toBe("collections");
-      expect(vaultFilterService["getFolderFilterHead"]().node.name).toBe("folders");
-    });
-
-    it("uses shared-folder/my-folder head names when the flag is on", () => {
-      vfo1TerminologyService.enabled.mockReturnValue(true);
-
+  describe("filter heads", () => {
+    it("uses shared-folder/my-folder head names", () => {
       expect(vaultFilterService["getCollectionFilterHead"]().node.name).toBe("sharedFolders");
       expect(vaultFilterService["getFolderFilterHead"]().node.name).toBe("myFolders");
     });

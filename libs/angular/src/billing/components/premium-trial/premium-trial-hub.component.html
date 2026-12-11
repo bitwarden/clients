@@ -1,5 +1,5 @@
 <bit-dialog [title]="title()">
-  <bit-icon-tile bitDialogHeaderStart icon="bwi-premium" variant="teal"></bit-icon-tile>
+  <bit-icon-tile slot="start" icon="bwi-premium" variant="teal"></bit-icon-tile>
   <div bitDialogContent>
     <!-- The design sets this under the title, inside the header. bit-dialog's title is clamped to
          two lines, so a sub-line projected there is cut off whenever the title wraps. It is drawn
@@ -59,7 +59,7 @@
           <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
             @if (feature.completed) {
               <!-- A tried feature is no longer a suggestion, so it is not a button. -->
-              <bit-item-content [attr.data-testid]="feature.testId">
+              <bit-item-content [truncate]="false" [attr.data-testid]="feature.testId">
                 <span class="tw-text-muted">{{ feature.titleKey | i18n }}</span>
                 <span slot="end" bitBadge variant="success" [truncate]="false">
                   {{ "premiumTrialFeatureCompleted" | i18n }}
@@ -133,7 +133,9 @@
                       rel="noreferrer"
                       [href]="url"
                       [attr.data-testid]="feature.testId"
-                      [attr.aria-label]="('learnMore' | i18n) + ': ' + (feature.titleKey | i18n)"
+                      [attr.aria-label]="
+                        'premiumTrialLearnMoreAbout' | i18n: (feature.titleKey | i18n)
+                      "
                     >
                       {{ "learnMore" | i18n }}
                     </a>

@@ -13,7 +13,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, throwError } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -21,9 +21,13 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
-import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
@@ -39,7 +43,7 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 describe("PremiumTrialHubComponent", () => {
   let fixture: ComponentFixture<PremiumTrialHubComponent>;
   let trial$: BehaviorSubject<PremiumTrial | null>;
-  let billingApiService: MockProxy<BillingApiServiceAbstraction>;
+  let subscriptionPricingService: MockProxy<SubscriptionPricingServiceAbstraction>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
@@ -52,11 +56,13 @@ describe("PremiumTrialHubComponent", () => {
   const health = PremiumTrialTopFeatures.health(["/health"]);
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
+  let isSafari = false;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
     status: PremiumTrialStatus.Active,
     daysRemaining,
+    lengthDays: 30,
   });
 
   const text = () => fixture.nativeElement.textContent as string;
@@ -75,7 +81,10 @@ describe("PremiumTrialHubComponent", () => {
       providers: [
         { provide: AccountService, useValue: accountService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: subscriptionPricingService,
+        },
         { provide: DialogRef, useValue: dialogRef },
         { provide: DialogService, useValue: mock<DialogService>() },
         // Both are provided by the host app's root injector in production.
@@ -89,6 +98,7 @@ describe("PremiumTrialHubComponent", () => {
         },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
+        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
@@ -104,14 +114,20 @@ describe("PremiumTrialHubComponent", () => {
   }
 
   beforeEach(() => {
+    isSafari = false;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
     openExploreFeature = undefined;
-    billingApiService = mock<BillingApiServiceAbstraction>();
-    billingApiService.getPremiumPlan.mockResolvedValue({
-      seat: { price: 19.8 },
-    } as PremiumPlanResponse);
+    subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      of([
+        {
+          id: PersonalSubscriptionPricingTierIds.Premium,
+          passwordManager: { annualPrice: 19.8 },
+        } as PersonalSubscriptionPricingTier,
+      ]),
+    );
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     dialogRef = mock<DialogRef>();
   });
@@ -120,6 +136,7 @@ describe("PremiumTrialHubComponent", () => {
     [30, 1],
     [25, 5],
     [3, 27],
+    [31, 1],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -175,13 +192,50 @@ describe("PremiumTrialHubComponent", () => {
   it("shows an icon tile in the header and beside each feature also included", async () => {
     await render();
 
-    expect(
-      fixture.nativeElement.querySelector("bit-icon-tile[bitDialogHeaderStart]"),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector("bit-icon-tile[slot=start]")).not.toBeNull();
     expect(
       byTestId("premium-trial-hub-also-included").nativeElement.querySelectorAll("bit-icon-tile")
         .length,
     ).toBe(4);
+  });
+
+  it("follows the length of the trial the server gave", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: 14 });
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+      "premiumTrialHubSubtitle:4:14",
+    );
+  });
+
+  it("leaves out the day of the trial when its length is not known", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: null });
+
+    await render();
+
+    const subtitle = byTestId("premium-trial-hub-day").nativeElement.textContent;
+    expect(subtitle).toContain("premiumTrialNoPaymentRequired");
+    expect(subtitle).not.toContain("premiumTrialHubSubtitle");
+  });
+
+  it("closes when the trial ends while it is open", async () => {
+    await render();
+    expect(dialogRef.close).not.toHaveBeenCalled();
+
+    trial$.next({ ...trialWith(1), status: PremiumTrialStatus.Ended, daysRemaining: 0 });
+    fixture.detectChanges();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+  });
+
+  it("closes when the user no longer has a trial, as after a purchase", async () => {
+    await render();
+
+    trial$.next(null);
+    fixture.detectChanges();
+
+    expect(dialogRef.close).toHaveBeenCalled();
   });
 
   it("lists the three top features and what else is included", async () => {
@@ -235,8 +289,20 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
+  it("escapes the dollar sign in the price on Safari", async () => {
+    isSafari = true;
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
+      "premiumTrialKeepPremiumPerMonth:$$1.65",
+    );
+  });
+
   it("still offers the upgrade when the price cannot be loaded", async () => {
-    billingApiService.getPremiumPlan.mockRejectedValue(new Error("network"));
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      throwError(() => new Error("network")),
+    );
 
     await render();
 
@@ -288,6 +354,9 @@ describe("PremiumTrialHubComponent", () => {
       expect(row.nativeElement.textContent).toContain("premiumTrialFeatureCompleted");
       expect(row.nativeElement.textContent).not.toContain("premiumTrialHealthReportsDesc");
       expect(row.nativeElement.tagName).not.toBe("BUTTON");
+      // A long translated title wraps like the other rows' titles; it is not cut off.
+      const title: HTMLElement = row.nativeElement.querySelector(".tw-text-muted");
+      expect(title.parentElement!.className).toContain("tw-text-wrap");
       row.nativeElement.click();
       await fixture.whenStable();
       expect(navigate).not.toHaveBeenCalled();
@@ -456,6 +525,11 @@ describe("PremiumTrialHubComponent", () => {
       expect(link.getAttribute("href")).toBe("https://bitwarden.com/help/emergency-access/");
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.textContent).toContain("learnMore");
+      // The label is what tells the "Learn more" links apart for a screen reader.
+      // The pipe passes its unused parameters on, which the stand-in translation appends.
+      expect(link.getAttribute("aria-label")).toMatch(
+        /^premiumTrialLearnMoreAbout:premiumTrialEmergencyAccess/,
+      );
     });
 
     it("folds the explore section away when its heading is selected", async () => {
