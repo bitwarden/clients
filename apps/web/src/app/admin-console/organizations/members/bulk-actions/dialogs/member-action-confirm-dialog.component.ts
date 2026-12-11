@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -27,7 +27,12 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { AvatarIdPipe } from "../../pipes/avatar-id.pipe";
 
-export type MemberConfirmAction = "revoke" | "remove" | "delete";
+export const MemberConfirmAction = Object.freeze({
+  Revoke: "revoke",
+  Remove: "remove",
+  Delete: "delete",
+} as const);
+export type MemberConfirmAction = (typeof MemberConfirmAction)[keyof typeof MemberConfirmAction];
 
 export type MemberActionConfirmParams = {
   action: MemberConfirmAction;
@@ -36,66 +41,18 @@ export type MemberActionConfirmParams = {
   /** Whether the admin selected their own account, which the action leaves out. */
   selfExcluded: boolean;
   organizationName: string;
-};
-
-/** An i18n key and its placeholder values. */
-type Message = [key: string, ...args: string[]];
-
-/** i18n keys for one action. Singular keys take no count; plural keys take it as `$COUNT$`. */
-type ActionCopy = {
-  title: [singular: string, plural: string];
-  body: (count: number, organizationName: string) => Message;
-  noMasterPasswordWarning?: [singular: string, plural: string];
-  selfExcluded: string;
-  button: string;
-  icon: { name: BitwardenIcon; className: string };
-};
-
-const COPY: Record<MemberConfirmAction, ActionCopy> = {
-  revoke: {
-    title: ["revokeAccessForMemberTitle", "revokeAccessForMembersTitle"],
-    body: (count, organizationName) => [
-      count === 1 ? "revokeMemberConfirmBody" : "revokeMembersConfirmBody",
-      organizationName,
-    ],
-    noMasterPasswordWarning: [
-      "revokeMemberNoMasterPasswordWarning",
-      "revokeMembersNoMasterPasswordWarning",
-    ],
-    selfExcluded: "excludedCantRevokeSelf",
-    button: "revoke",
-    icon: { name: "bwi-warning", className: "tw-text-warning" },
-  },
-  remove: {
-    title: ["removeMemberCountTitle", "removeMembersCountTitle"],
-    body: (count, organizationName) => [
-      count === 1 ? "removeMemberConfirmBody" : "removeMembersConfirmBody",
-      organizationName,
-    ],
-    noMasterPasswordWarning: [
-      "removeMemberNoMasterPasswordWarning",
-      "removeMembersNoMasterPasswordWarning",
-    ],
-    selfExcluded: "excludedCantRemoveSelf",
-    button: "remove",
-    icon: { name: "bwi-error", className: "tw-text-danger" },
-  },
-  delete: {
-    title: ["deleteMemberAccountCountTitle", "deleteMemberAccountsCountTitle"],
-    body: (count) =>
-      count === 1
-        ? ["deleteMemberAccountConfirmBody"]
-        : ["deleteMemberAccountsConfirmBody", count.toString()],
-    selfExcluded: "excludedCantDeleteSelf",
-    button: "delete",
-    icon: { name: "bwi-error", className: "tw-text-danger" },
-  },
+  /**
+   * Opened from one member's row menu: uses the single-member copy, and keeps the simple dialog
+   * with the no-master-password warning inline rather than listing the member in a table.
+   */
+  single?: boolean;
 };
 
 /**
  * Asks the admin to confirm Revoke, Remove or Delete. Shows the simple dialog unless some members
  * would be locked out for lack of a master password, in which case it lists them in the full
- * dialog. Closes with `true` when the admin confirms.
+ * dialog. From a row menu ({@link MemberActionConfirmParams.single}) it always shows the simple
+ * dialog, with that warning inline. Closes with `true` when the admin confirms.
  */
 @Component({
   selector: "app-member-action-confirm-dialog",
@@ -123,37 +80,133 @@ export class MemberActionConfirmDialogComponent {
   private readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
   private readonly i18nService = inject(I18nService);
 
-  private readonly copy = COPY[this.params.action];
-
-  /** Needs confirmation and Active members without a master password, who'd be locked out. */
-  protected readonly withoutMasterPassword: OrganizationUserView[] =
-    this.copy.noMasterPasswordWarning == null
+  /**
+   * Needs confirmation and Active members without a master password, who'd be locked out. Delete
+   * has no such warning.
+   */
+  protected readonly withoutMasterPassword = computed<OrganizationUserView[]>(() =>
+    this.params.action === MemberConfirmAction.Delete
       ? []
       : this.params.members.filter(
           (member) =>
             [OrganizationUserStatusType.Accepted, OrganizationUserStatusType.Confirmed].includes(
               member.status,
             ) && member.hasMasterPassword === false,
-        );
+        ),
+  );
 
   protected readonly table = defineTable<OrganizationUserView, "member" | "details">(
-    signal(this.withoutMasterPassword),
+    this.withoutMasterPassword,
   );
 
-  /** Simple layout unless there's a table to show. */
-  protected readonly layout: "simple" | "full" =
-    this.withoutMasterPassword.length > 0 ? "full" : "simple";
-
-  protected readonly title = this.counted(this.copy.title, this.params.members.length);
-  protected readonly body = this.i18nService.t(
-    ...this.copy.body(this.params.members.length, this.params.organizationName),
+  /** Simple layout unless there's a table to show. A single member's warning goes inline. */
+  protected readonly layout = computed<"simple" | "full">(() =>
+    !this.params.single && this.withoutMasterPassword().length > 0 ? "full" : "simple",
   );
-  protected readonly noMasterPasswordWarning = this.copy.noMasterPasswordWarning
-    ? this.counted(this.copy.noMasterPasswordWarning, this.withoutMasterPassword.length)
-    : undefined;
-  protected readonly selfExcludedMessage = this.copy.selfExcluded;
-  protected readonly buttonLabel = this.copy.button;
-  protected readonly icon = this.copy.icon;
+
+  protected readonly title = computed<string>(() => {
+    const count = this.params.members.length;
+    switch (this.params.action) {
+      case MemberConfirmAction.Revoke:
+        if (this.params.single) {
+          return this.i18nService.t("revokeThisMembersAccessTitle");
+        }
+        return count === 1
+          ? this.i18nService.t("revokeAccessForMemberTitle")
+          : this.i18nService.t("revokeAccessForMembersTitle", count);
+      case MemberConfirmAction.Remove:
+        if (this.params.single) {
+          return this.i18nService.t("removeMember");
+        }
+        return count === 1
+          ? this.i18nService.t("removeMemberCountTitle")
+          : this.i18nService.t("removeMembersCountTitle", count);
+      case MemberConfirmAction.Delete:
+        if (this.params.single) {
+          return this.i18nService.t("deleteMemberAccountTitle");
+        }
+        return count === 1
+          ? this.i18nService.t("deleteMemberAccountCountTitle")
+          : this.i18nService.t("deleteMemberAccountsCountTitle", count);
+    }
+  });
+
+  protected readonly body = computed<string>(() => {
+    const count = this.params.members.length;
+    const organizationName = this.params.organizationName;
+    switch (this.params.action) {
+      case MemberConfirmAction.Revoke:
+        return count === 1
+          ? this.i18nService.t("revokeMemberConfirmBody", organizationName)
+          : this.i18nService.t("revokeMembersConfirmBody", organizationName);
+      case MemberConfirmAction.Remove:
+        // Removing a Key Connector member permanently deactivates their account.
+        if (this.params.single && this.params.members[0]?.usesKeyConnector) {
+          return this.i18nService.t("removeUserConfirmationKeyConnector");
+        }
+        return count === 1
+          ? this.i18nService.t("removeMemberConfirmBody", organizationName)
+          : this.i18nService.t("removeMembersConfirmBody", organizationName);
+      case MemberConfirmAction.Delete:
+        return count === 1
+          ? this.i18nService.t("deleteMemberAccountConfirmBody")
+          : this.i18nService.t("deleteMemberAccountsConfirmBody", count);
+    }
+  });
+
+  /** The lock-out warning, or `undefined` when no member would be locked out. */
+  protected readonly noMasterPasswordWarning = computed<string | undefined>(() => {
+    const count = this.withoutMasterPassword().length;
+    if (count === 0) {
+      return undefined;
+    }
+    switch (this.params.action) {
+      case MemberConfirmAction.Revoke:
+        if (this.params.single) {
+          return this.i18nService.t("revokeThisMemberNoMasterPasswordWarning");
+        }
+        return count === 1
+          ? this.i18nService.t("revokeMemberNoMasterPasswordWarning")
+          : this.i18nService.t("revokeMembersNoMasterPasswordWarning", count);
+      case MemberConfirmAction.Remove:
+        if (this.params.single) {
+          return this.i18nService.t("removeThisMemberNoMasterPasswordWarning");
+        }
+        return count === 1
+          ? this.i18nService.t("removeMemberNoMasterPasswordWarning")
+          : this.i18nService.t("removeMembersNoMasterPasswordWarning", count);
+      case MemberConfirmAction.Delete:
+        return undefined;
+    }
+  });
+
+  protected readonly selfExcludedMessage = computed<string>(() => {
+    switch (this.params.action) {
+      case MemberConfirmAction.Revoke:
+        return this.i18nService.t("excludedCantRevokeSelf");
+      case MemberConfirmAction.Remove:
+        return this.i18nService.t("excludedCantRemoveSelf");
+      case MemberConfirmAction.Delete:
+        return this.i18nService.t("excludedCantDeleteSelf");
+    }
+  });
+
+  protected readonly buttonLabel = computed<string>(() => {
+    switch (this.params.action) {
+      case MemberConfirmAction.Revoke:
+        return this.i18nService.t("revoke");
+      case MemberConfirmAction.Remove:
+        return this.i18nService.t("remove");
+      case MemberConfirmAction.Delete:
+        return this.i18nService.t("delete");
+    }
+  });
+
+  protected readonly icon = computed<{ name: BitwardenIcon; className: string }>(() =>
+    this.params.action === MemberConfirmAction.Revoke
+      ? { name: "bwi-warning", className: "tw-text-warning" }
+      : { name: "bwi-error", className: "tw-text-danger" },
+  );
 
   protected confirm(): void {
     void this.dialogRef.close(true);
@@ -161,13 +214,6 @@ export class MemberActionConfirmDialogComponent {
 
   protected cancel(): void {
     void this.dialogRef.close(false);
-  }
-
-  /** Picks the singular key, which takes no count, or the plural key, which takes `count`. */
-  private counted([singular, plural]: [string, string], count: number): string {
-    return count === 1
-      ? this.i18nService.t(singular)
-      : this.i18nService.t(plural, count.toString());
   }
 
   static open(dialogService: DialogService, config: DialogConfig<MemberActionConfirmParams>) {

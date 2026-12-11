@@ -13,6 +13,7 @@ import {
   PolicyType,
   RevocationReasonType,
 } from "@bitwarden/common/admin-console/enums";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -50,7 +51,7 @@ import {
   MemberProductFilter,
   TwoFactorFilter,
 } from "./members-filter";
-import { MembersV2Component } from "./members-v2.component";
+import { MemberRowAction, MembersV2Component } from "./members-v2.component";
 
 const ORG_ID = "org-1" as OrganizationId;
 const USER_ID = "user-1" as UserId;
@@ -1027,8 +1028,26 @@ describe("MembersV2Component", () => {
       expect(memberService.loadMembers).not.toHaveBeenCalled();
     });
 
+    it.each(["revoke", "remove", "delete"] as const)(
+      "asks to confirm %s in the single-member dialog",
+      async (action) => {
+        memberDialogManager.openMemberActionConfirm.mockResolvedValue(false);
+        const handler = { revoke: "revoke", remove: "remove", delete: "deleteUser" }[action];
+
+        await component[handler](user, organization);
+
+        expect(memberDialogManager.openMemberActionConfirm).toHaveBeenCalledWith({
+          action,
+          members: [user],
+          selfExcluded: false,
+          organizationName: organization.name,
+          single: true,
+        });
+      },
+    );
+
     it("revokes after confirmation, toasts and reloads", async () => {
-      memberDialogManager.openRevokeUserConfirmationDialog.mockResolvedValue(true);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
       memberActionsService.revokeUser.mockResolvedValue({ success: true });
 
       await component.revoke(user, organization);
@@ -1042,7 +1061,7 @@ describe("MembersV2Component", () => {
     });
 
     it("does nothing when the revoke confirmation is cancelled", async () => {
-      memberDialogManager.openRevokeUserConfirmationDialog.mockResolvedValue(false);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(false);
 
       await component.revoke(user, organization);
 
@@ -1051,7 +1070,7 @@ describe("MembersV2Component", () => {
     });
 
     it("reloads after removing a member", async () => {
-      memberDialogManager.openRemoveUserConfirmationDialog.mockResolvedValue(true);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
       memberActionsService.removeUser.mockResolvedValue({ success: true });
 
       await component.remove(user, organization);
@@ -1060,7 +1079,7 @@ describe("MembersV2Component", () => {
     });
 
     it("reloads after deleting a member", async () => {
-      memberDialogManager.openDeleteUserConfirmationDialog.mockResolvedValue(true);
+      memberDialogManager.openMemberActionConfirm.mockResolvedValue(true);
       memberActionsService.deleteUser.mockResolvedValue({ success: true });
 
       await component.deleteUser(user, organization);
@@ -1117,6 +1136,168 @@ describe("MembersV2Component", () => {
         organization,
         false,
       );
+    });
+  });
+
+  describe("row menu", () => {
+    const ADMIN_USER_ID = "admin-user" as UserId;
+
+    /** A real view, so the row menu can call its `can*` methods. */
+    function view(
+      status: OrganizationUserStatusType,
+      {
+        type = OrganizationUserType.User,
+        claimed = false,
+        userId = `user-${status}` as UserId,
+      }: { type?: OrganizationUserType; claimed?: boolean; userId?: UserId | null } = {},
+    ): OrganizationUserView {
+      return new OrganizationUserView({
+        id: `member-${status}-${type}-${String(userId)}` as Guid,
+        userId: userId as UserId,
+        email: "member@example.com",
+        type,
+        revocationReason: RevocationReasonType.Unknown,
+        status,
+        permissions: new PermissionsApi(),
+        avatarColor: "#175ddc",
+        name: "Member",
+        claimedByOrganization: claimed,
+      });
+    }
+
+    async function menuFor(
+      target: OrganizationUserView,
+      organization: Partial<Organization> = {},
+      recoverable = false,
+    ): Promise<string[]> {
+      await setup(
+        {
+          canManageUsers: true,
+          useEvents: true,
+          isOwner: true,
+          type: OrganizationUserType.Owner,
+          userId: ADMIN_USER_ID,
+          ...organization,
+        },
+        [target],
+      );
+      memberActionsService.allowResetPassword.mockReturnValue(recoverable);
+      return component.rowMenus().get(component.members()[0]);
+    }
+
+    it("orders an active claimed member's items", async () => {
+      expect(
+        await menuFor(view(OrganizationUserStatusType.Confirmed, { claimed: true }), {}, true),
+      ).toEqual([
+        MemberRowAction.Edit,
+        MemberRowAction.EventLogs,
+        MemberRowAction.RecoverAccount,
+        MemberRowAction.Revoke,
+        MemberRowAction.Delete,
+      ]);
+    });
+
+    it.each([
+      [
+        OrganizationUserStatusType.Staged,
+        [
+          MemberRowAction.Invite,
+          MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Invited,
+        [
+          MemberRowAction.ResendInvite,
+          MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Accepted,
+        [
+          MemberRowAction.Confirm,
+          MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
+          MemberRowAction.Revoke,
+          MemberRowAction.Remove,
+        ],
+      ],
+      [
+        OrganizationUserStatusType.Revoked,
+        [
+          MemberRowAction.Restore,
+          MemberRowAction.Edit,
+          MemberRowAction.EventLogs,
+          MemberRowAction.Remove,
+        ],
+      ],
+    ])("shows status %s its own actions first", async (status, expected) => {
+      expect(await menuFor(view(status))).toEqual(expected);
+    });
+
+    it("never shows Member role, Groups or Collections", async () => {
+      const items = await menuFor(view(OrganizationUserStatusType.Confirmed));
+
+      expect(items).not.toContain("memberRole");
+      expect(items).not.toContain("groups");
+      expect(items).not.toContain("collections");
+      expect(items).toContain(MemberRowAction.Edit);
+    });
+
+    it("hides Revoke, Remove and Delete on the admin's own row", async () => {
+      expect(
+        await menuFor(
+          view(OrganizationUserStatusType.Confirmed, { claimed: true, userId: ADMIN_USER_ID }),
+        ),
+      ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
+    });
+
+    it("hides Restore, Revoke, Remove and Delete when an Admin opens an Owner's menu", async () => {
+      const admin = { isOwner: false, type: OrganizationUserType.Admin };
+
+      expect(
+        await menuFor(
+          view(OrganizationUserStatusType.Revoked, { type: OrganizationUserType.Owner }),
+          admin,
+        ),
+      ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
+    });
+
+    it.each([OrganizationUserType.Admin, OrganizationUserType.Owner])(
+      "hides Revoke, Remove and Delete when a Custom user opens a %s's menu",
+      async (type) => {
+        const custom = { isOwner: false, type: OrganizationUserType.Custom };
+
+        expect(
+          await menuFor(
+            view(OrganizationUserStatusType.Confirmed, { type, claimed: true }),
+            custom,
+          ),
+        ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
+      },
+    );
+
+    it.each([OrganizationUserStatusType.Staged, OrganizationUserStatusType.Invited])(
+      "hides Delete account for a claimed member with status %s",
+      async (status) => {
+        const items = await menuFor(view(status, { claimed: true, userId: null }));
+
+        expect(items).not.toContain(MemberRowAction.Delete);
+      },
+    );
+
+    it("hides View event logs when the organization doesn't use events", async () => {
+      const items = await menuFor(view(OrganizationUserStatusType.Confirmed), {
+        useEvents: false,
+      });
+
+      expect(items).not.toContain(MemberRowAction.EventLogs);
     });
   });
 

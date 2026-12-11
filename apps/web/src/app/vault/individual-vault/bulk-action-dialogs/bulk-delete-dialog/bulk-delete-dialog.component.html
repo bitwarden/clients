@@ -12,10 +12,7 @@
         }
         @if (collections?.length) {
           <span>
-            {{
-              "deleteSelectedCollectionsDesc"
-                | vfo1I18n: "deleteSelectedSharedFoldersDesc" : collections.length
-            }}
+            {{ "deleteSelectedSharedFoldersDesc" | i18n: collections.length }}
           </span>
         }
         {{ "deleteSelectedConfirmation" | i18n }}
