@@ -26,3 +26,25 @@ export function toSdkCipherType(type: CipherType): SdkCipherType {
       return SdkCipherType.Passport;
   }
 }
+
+/** The reverse of {@link toSdkCipherType}, for the counts the SDK reports. */
+export function fromSdkCipherType(type: SdkCipherType): CipherType {
+  switch (type) {
+    case SdkCipherType.Login:
+      return CipherType.Login;
+    case SdkCipherType.SecureNote:
+      return CipherType.SecureNote;
+    case SdkCipherType.Card:
+      return CipherType.Card;
+    case SdkCipherType.Identity:
+      return CipherType.Identity;
+    case SdkCipherType.SshKey:
+      return CipherType.SshKey;
+    case SdkCipherType.BankAccount:
+      return CipherType.BankAccount;
+    case SdkCipherType.DriversLicense:
+      return CipherType.DriversLicense;
+    case SdkCipherType.Passport:
+      return CipherType.Passport;
+  }
+}

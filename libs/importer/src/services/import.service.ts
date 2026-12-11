@@ -112,11 +112,14 @@ import {
 import { CollectionRelationship, FolderRelationship, ImportResult } from "../models/import-result";
 import {
   buildSdkImporterRegistry,
+  OnePasswordAccountHandle,
   OnePasswordImportRequest,
   OnePasswordImportSummary,
   OnePasswordSignInAddress,
   OnePasswordSignInMethods,
+  OnePasswordSplitImporter,
   OnePasswordSsoImportRequest,
+  OpenedOnePasswordAccount,
   resolveSdkImportTargets,
   SdkImportCredentials,
   SdkImporterRegistry,
@@ -389,23 +392,119 @@ export class ImportService implements ImportServiceAbstraction {
             throw new Error("SDK not available");
           }
           using ref = sdk.take();
-          const { folder, collection } = resolveSdkImportTargets({
-            organizationId: organizationId ?? undefined,
-            selectedImportTarget: selectedImportTarget ?? undefined,
+          return await run(
+            ref.value.importers(),
+            this.onePasswordImportOptions(organizationId, selectedImportTarget, restrictedTypes),
+          );
+        }),
+      ),
+    );
+  }
+
+  private onePasswordImportOptions(
+    organizationId: OrganizationId | null,
+    selectedImportTarget: FolderView | CollectionView | null,
+    restrictedTypes: CipherType[],
+  ): ImportOptions {
+    const { folder, collection } = resolveSdkImportTargets({
+      organizationId: organizationId ?? undefined,
+      selectedImportTarget: selectedImportTarget ?? undefined,
+      restrictedTypes,
+    });
+    return {
+      organization_id: organizationId ? asUuid(organizationId) : undefined,
+      target_folder: folder ? { id: asUuid(folder.id), name: folder.name } : undefined,
+      target_collection: collection
+        ? {
+            id: asUuid(collection.id),
+            name: collection.name,
+            type: toSdkCollectionType(collection.type),
+          }
+        : undefined,
+      restricted_types: restrictedTypes.map(toSdkCipherType),
+    };
+  }
+
+  /**
+   * Signs in to 1Password through the SDK and downloads the account, asking `twoFactorUi` for a
+   * code when it requires one. Nothing is submitted: where the items go is chosen afterwards, and
+   * the account is passed to {@link submitOnePassword}.
+   */
+  async openOnePassword(request: OnePasswordImportRequest): Promise<OpenedOnePasswordAccount> {
+    return await this.openOnePasswordAccount((importers) =>
+      importers.open_onepassword_account(request.credentials, request.twoFactorUi),
+    );
+  }
+
+  /** Like {@link openOnePassword}, for an account that signs in through its identity provider. */
+  async openOnePasswordSso(
+    request: OnePasswordSsoImportRequest,
+  ): Promise<OpenedOnePasswordAccount> {
+    return await this.openOnePasswordAccount((importers) =>
+      importers.open_onepassword_account_sso(request.credentials, request.ui),
+    );
+  }
+
+  private async openOnePasswordAccount(
+    open: (
+      importers: ImporterClient & OnePasswordSplitImporter,
+    ) => Promise<OnePasswordAccountHandle>,
+  ): Promise<OpenedOnePasswordAccount> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    const handle = await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          if (!sdk) {
+            throw new Error("SDK not available");
+          }
+          using ref = sdk.take();
+          return await open(ref.value.importers() as ImporterClient & OnePasswordSplitImporter);
+        }),
+      ),
+    );
+    return new OpenedOnePasswordAccount(handle, userId);
+  }
+
+  /**
+   * Submits an account from {@link openOnePassword} to the personal vault or the organization. The
+   * SDK consumes the account once it is reached, whether or not the submit succeeds, so the caller
+   * checks `opened.consumed` after a failure: an account that was not reached can be submitted
+   * again.
+   */
+  async submitOnePassword(
+    opened: OpenedOnePasswordAccount,
+    organizationId: OrganizationId = null,
+    selectedImportTarget: FolderView | CollectionView = null,
+    canAccessImportExport: boolean = false,
+  ): Promise<SdkImportSummary> {
+    // Mirror the pipeline's guard: an org import with no target collection leaves every item
+    // unassigned, which is only allowed with import/export permission.
+    if (organizationId && !selectedImportTarget && !canAccessImportExport) {
+      throw new Error(this.i18nService.t("importUnassignedItemsError"));
+    }
+
+    const restrictedTypes = await this.restrictedTypesFor(organizationId);
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    // The account holds one user's vault, which another must not receive.
+    if (userId !== opened.userId) {
+      opened.release();
+      throw new Error("The 1Password account was opened for another user.");
+    }
+
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          if (!sdk) {
+            throw new Error("SDK not available");
+          }
+          using ref = sdk.take();
+          const importers = ref.value.importers() as ImporterClient & OnePasswordSplitImporter;
+          const options = this.onePasswordImportOptions(
+            organizationId,
+            selectedImportTarget,
             restrictedTypes,
-          });
-          return await run(ref.value.importers(), {
-            organization_id: organizationId ? asUuid(organizationId) : undefined,
-            target_folder: folder ? { id: asUuid(folder.id), name: folder.name } : undefined,
-            target_collection: collection
-              ? {
-                  id: asUuid(collection.id),
-                  name: collection.name,
-                  type: toSdkCollectionType(collection.type),
-                }
-              : undefined,
-            restricted_types: restrictedTypes.map(toSdkCipherType),
-          });
+          );
+          return await importers.submit_onepassword_account(opened.take(), options);
         }),
       ),
     );

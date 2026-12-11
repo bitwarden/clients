@@ -8041,6 +8041,12 @@
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"

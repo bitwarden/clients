@@ -106,6 +106,7 @@ const options: Record<string, ImportOption> = {
   "1password": buildOption({
     id: "1password",
     name: "1Password",
+    hasDirectImporter: true,
     acceptedFileTypes: ["1pux", "json", "1pif", "csv"],
     pasteFormats: ["json", "1pif", "csv"],
     sourceName: "1Password",
@@ -361,6 +362,15 @@ function decoratorsFor(
               lastPassLoginEmailRequired: "Email is required.",
               lastPassLoginEmailInvalid: "Enter a valid email address.",
               lastPassEmail: "Email",
+              signInAddress: "Sign-in address",
+              domain: "Domain",
+              onePasswordEmailHintPasswordLoginOnly:
+                "Enter the email you use to log in to 1Password. Only login with password is supported.",
+              onePasswordSignInAddressHint: "Find this in your 1Password Emergency Kit.",
+              emailIsRequired: "Email is required.",
+              enterValidEmailAddress: "Enter a valid email address.",
+              signInAddressIsRequired: "Sign-in address is required.",
+              enterValidSignInAddress: "Enter a valid sign-in address.",
               includeSharedFolders: "Include shared folders",
               importManuallyInstead: "Import manually instead",
               directlyImportInstead: "Directly import instead",
@@ -416,6 +426,16 @@ export const VendorDirect: Story = {
   render: (args) => ({
     props: args,
     template: `<importer-controls importType="keeper"></importer-controls>`,
+  }),
+};
+
+/** 1Password on Desktop/Browser: the intro (Figma 5531:78776), then, after Continue, the account
+ *  details (Figma 5531:78750). */
+export const OnePasswordDirect: Story = {
+  decorators: decoratorsFor(ClientType.Desktop),
+  render: (args) => ({
+    props: args,
+    template: `<importer-controls importType="1password"></importer-controls>`,
   }),
 };
 

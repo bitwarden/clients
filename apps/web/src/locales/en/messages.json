@@ -22153,6 +22153,12 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "removeMemberCountTitle": {
     "message": "Remove 1 member"
   },

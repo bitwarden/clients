@@ -193,6 +193,28 @@ describe("import-controls.stories i18n and DI coverage", () => {
     expect(missedKeys).toEqual([]);
   });
 
+  it("OnePasswordDirect: shows the intro and then the account details without a missing i18n key", async () => {
+    const fixture = await mount(stories.OnePasswordDirect);
+    const component = fixture.componentInstance as any;
+
+    expect(fixture.nativeElement.textContent).toContain("Import your data in minutes");
+    expect(fixture.nativeElement.textContent).toContain(
+      "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded.",
+    );
+    component.continueFromIntro();
+    fixture.detectChanges();
+    await component.submit();
+    fixture.detectChanges();
+
+    // Empty required fields are marked, and nothing is called or opened.
+    expect(component.formGroup.controls.onePasswordEmail.invalid).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain("Email is required.");
+    expect(fixture.nativeElement.textContent).toContain("Sign-in address is required.");
+    expect(openedDialogs).toEqual([]);
+    expect(calledImportMethods).toEqual([]);
+    expect(missedKeys).toEqual([]);
+  });
+
   it("VendorDirect: submitting with an empty, untouched-until-now email exercises markAllAsTouched() safely", async () => {
     // onContinue() alone can't reach this — submit()'s own invalid-check runs first.
     const fixture = await mount(stories.VendorDirect);

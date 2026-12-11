@@ -8,6 +8,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 
 import { KeeperInlineAuthUi } from "./direct/keeper/keeper-inline-auth-ui";
 import { LastPassInlineAuthUi } from "./direct/lastpass/lastpass-inline-auth-ui";
+import { OnePasswordInlineAuthUi } from "./direct/onepassword/onepassword-inline-auth-ui";
 import { ImportControlsDirectComponent } from "./import-controls-direct.component";
 
 describe("ImportControlsDirectComponent: intro", () => {
@@ -35,6 +36,14 @@ describe("ImportControlsDirectComponent: intro", () => {
           provide: LastPassInlineAuthUi,
           useValue: {
             stage: signal({ kind: "idle" }),
+            subtitleKey: signal(null),
+          },
+        },
+        {
+          provide: OnePasswordInlineAuthUi,
+          useValue: {
+            stage: signal({ kind: "idle" }),
+            screen: signal({ kind: "idle" }),
             subtitleKey: signal(null),
           },
         },
