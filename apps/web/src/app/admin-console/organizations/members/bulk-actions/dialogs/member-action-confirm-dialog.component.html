@@ -1,20 +1,20 @@
-@if (layout === "simple") {
+@if (layout() === "simple") {
   <bit-simple-dialog>
-    <bit-icon bitDialogIcon [name]="icon.name" class="tw-text-3xl" [class]="icon.className" />
-    <span bitDialogTitle>{{ title }}</span>
+    <bit-icon bitDialogIcon [name]="icon().name" class="tw-text-3xl" [class]="icon().className" />
+    <span bitDialogTitle>{{ title() }}</span>
     <div bitDialogContent>
-      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded && !noMasterPasswordWarning">
-        {{ body }}
+      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded && !noMasterPasswordWarning()">
+        {{ body() }}
       </p>
       <!-- Only a single member's warning reaches the simple dialog; bulk lists them in the full one. -->
-      @if (noMasterPasswordWarning) {
+      @if (noMasterPasswordWarning()) {
         <bit-callout
           type="warning"
           [title]="null"
           class="tw-text-start"
           data-testid="member-action-confirm-no-master-password-warning"
         >
-          {{ noMasterPasswordWarning }}
+          {{ noMasterPasswordWarning() }}
         </bit-callout>
       }
       @if (params.selfExcluded) {
@@ -25,7 +25,7 @@
           data-testid="member-action-confirm-self-excluded"
         >
           <bit-icon name="bwi-info-circle" />
-          {{ selfExcludedMessage }}
+          {{ selfExcludedMessage() }}
         </p>
       }
     </div>
@@ -37,7 +37,7 @@
         buttonType="danger"
         (click)="confirm()"
       >
-        {{ buttonLabel }}
+        {{ buttonLabel() }}
       </button>
       <button
         id="member-action-confirm-dialog_button_cancel"
@@ -51,9 +51,9 @@
     </ng-container>
   </bit-simple-dialog>
 } @else {
-  <bit-dialog dialogSize="large" [title]="title">
+  <bit-dialog dialogSize="large" [title]="title()">
     <div bitDialogContent>
-      <p bitTypography="body1">{{ body }}</p>
+      <p bitTypography="body1">{{ body() }}</p>
       @if (params.selfExcluded) {
         <p
           bitTypography="helper"
@@ -61,7 +61,7 @@
           data-testid="member-action-confirm-self-excluded"
         >
           <bit-icon name="bwi-info-circle" />
-          {{ selfExcludedMessage }}
+          {{ selfExcludedMessage() }}
         </p>
       }
       <bit-callout
@@ -69,7 +69,7 @@
         [title]="null"
         data-testid="member-action-confirm-no-master-password-warning"
       >
-        {{ noMasterPasswordWarning }}
+        {{ noMasterPasswordWarning() }}
       </bit-callout>
       <bit-table-v2 [tableDef]="table">
         <bit-column>
@@ -104,7 +104,7 @@
         buttonType="danger"
         (click)="confirm()"
       >
-        {{ buttonLabel }}
+        {{ buttonLabel() }}
       </button>
       <button
         id="member-action-confirm-dialog_button_cancel"

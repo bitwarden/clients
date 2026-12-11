@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -84,7 +84,7 @@ export class MemberActionConfirmDialogComponent {
    * Needs confirmation and Active members without a master password, who'd be locked out. Delete
    * has no such warning.
    */
-  protected readonly withoutMasterPassword: OrganizationUserView[] =
+  protected readonly withoutMasterPassword = computed<OrganizationUserView[]>(() =>
     this.params.action === MemberConfirmAction.Delete
       ? []
       : this.params.members.filter(
@@ -92,32 +92,19 @@ export class MemberActionConfirmDialogComponent {
             [OrganizationUserStatusType.Accepted, OrganizationUserStatusType.Confirmed].includes(
               member.status,
             ) && member.hasMasterPassword === false,
-        );
+        ),
+  );
 
   protected readonly table = defineTable<OrganizationUserView, "member" | "details">(
-    signal(this.withoutMasterPassword),
+    this.withoutMasterPassword,
   );
 
   /** Simple layout unless there's a table to show. A single member's warning goes inline. */
-  protected readonly layout: "simple" | "full" =
-    !this.params.single && this.withoutMasterPassword.length > 0 ? "full" : "simple";
+  protected readonly layout = computed<"simple" | "full">(() =>
+    !this.params.single && this.withoutMasterPassword().length > 0 ? "full" : "simple",
+  );
 
-  protected readonly title = this.titleText();
-  protected readonly body = this.bodyText();
-  protected readonly noMasterPasswordWarning = this.noMasterPasswordWarningText();
-  protected readonly selfExcludedMessage = this.selfExcludedText();
-  protected readonly buttonLabel = this.buttonText();
-  protected readonly icon = this.iconFor();
-
-  protected confirm(): void {
-    void this.dialogRef.close(true);
-  }
-
-  protected cancel(): void {
-    void this.dialogRef.close(false);
-  }
-
-  private titleText(): string {
+  protected readonly title = computed<string>(() => {
     const count = this.params.members.length;
     switch (this.params.action) {
       case MemberConfirmAction.Revoke:
@@ -142,9 +129,9 @@ export class MemberActionConfirmDialogComponent {
           ? this.i18nService.t("deleteMemberAccountCountTitle")
           : this.i18nService.t("deleteMemberAccountsCountTitle", count);
     }
-  }
+  });
 
-  private bodyText(): string {
+  protected readonly body = computed<string>(() => {
     const count = this.params.members.length;
     const organizationName = this.params.organizationName;
     switch (this.params.action) {
@@ -165,11 +152,11 @@ export class MemberActionConfirmDialogComponent {
           ? this.i18nService.t("deleteMemberAccountConfirmBody")
           : this.i18nService.t("deleteMemberAccountsConfirmBody", count);
     }
-  }
+  });
 
   /** The lock-out warning, or `undefined` when no member would be locked out. */
-  private noMasterPasswordWarningText(): string | undefined {
-    const count = this.withoutMasterPassword.length;
+  protected readonly noMasterPasswordWarning = computed<string | undefined>(() => {
+    const count = this.withoutMasterPassword().length;
     if (count === 0) {
       return undefined;
     }
@@ -191,9 +178,9 @@ export class MemberActionConfirmDialogComponent {
       case MemberConfirmAction.Delete:
         return undefined;
     }
-  }
+  });
 
-  private selfExcludedText(): string {
+  protected readonly selfExcludedMessage = computed<string>(() => {
     switch (this.params.action) {
       case MemberConfirmAction.Revoke:
         return this.i18nService.t("excludedCantRevokeSelf");
@@ -202,9 +189,9 @@ export class MemberActionConfirmDialogComponent {
       case MemberConfirmAction.Delete:
         return this.i18nService.t("excludedCantDeleteSelf");
     }
-  }
+  });
 
-  private buttonText(): string {
+  protected readonly buttonLabel = computed<string>(() => {
     switch (this.params.action) {
       case MemberConfirmAction.Revoke:
         return this.i18nService.t("revoke");
@@ -213,12 +200,20 @@ export class MemberActionConfirmDialogComponent {
       case MemberConfirmAction.Delete:
         return this.i18nService.t("delete");
     }
+  });
+
+  protected readonly icon = computed<{ name: BitwardenIcon; className: string }>(() =>
+    this.params.action === MemberConfirmAction.Revoke
+      ? { name: "bwi-warning", className: "tw-text-warning" }
+      : { name: "bwi-error", className: "tw-text-danger" },
+  );
+
+  protected confirm(): void {
+    void this.dialogRef.close(true);
   }
 
-  private iconFor(): { name: BitwardenIcon; className: string } {
-    return this.params.action === MemberConfirmAction.Revoke
-      ? { name: "bwi-warning", className: "tw-text-warning" }
-      : { name: "bwi-error", className: "tw-text-danger" };
+  protected cancel(): void {
+    void this.dialogRef.close(false);
   }
 
   static open(dialogService: DialogService, config: DialogConfig<MemberActionConfirmParams>) {

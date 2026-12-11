@@ -89,9 +89,9 @@ describe("MemberActionConfirmDialogComponent", () => {
       ],
     });
 
-    expect(component["layout"]).toBe("simple");
-    expect(component["title"]).toBe("revokeAccessForMembersTitle(2)");
-    expect(component["body"]).toBe("revokeMembersConfirmBody(Acme)");
+    expect(component["layout"]()).toBe("simple");
+    expect(component["title"]()).toBe("revokeAccessForMembersTitle(2)");
+    expect(component["body"]()).toBe("revokeMembersConfirmBody(Acme)");
     expect(query("bit-simple-dialog")).not.toBeNull();
     expect(query("[data-testid=member-action-confirm-self-excluded]")).toBeNull();
   });
@@ -102,8 +102,8 @@ describe("MemberActionConfirmDialogComponent", () => {
       members: [member(OrganizationUserStatusType.Confirmed)],
     });
 
-    expect(component["title"]).toBe("removeMemberCountTitle");
-    expect(component["body"]).toBe("removeMemberConfirmBody(Acme)");
+    expect(component["title"]()).toBe("removeMemberCountTitle");
+    expect(component["body"]()).toBe("removeMemberConfirmBody(Acme)");
   });
 
   it("uses the singular copy for one member", async () => {
@@ -112,8 +112,8 @@ describe("MemberActionConfirmDialogComponent", () => {
       members: [member(OrganizationUserStatusType.Confirmed)],
     });
 
-    expect(component["title"]).toBe("deleteMemberAccountCountTitle");
-    expect(component["body"]).toBe("deleteMemberAccountConfirmBody");
+    expect(component["title"]()).toBe("deleteMemberAccountCountTitle");
+    expect(component["body"]()).toBe("deleteMemberAccountConfirmBody");
   });
 
   it("passes the count to the plural delete body", async () => {
@@ -125,8 +125,8 @@ describe("MemberActionConfirmDialogComponent", () => {
       ],
     });
 
-    expect(component["title"]).toBe("deleteMemberAccountsCountTitle(2)");
-    expect(component["body"]).toBe("deleteMemberAccountsConfirmBody(2)");
+    expect(component["title"]()).toBe("deleteMemberAccountsCountTitle(2)");
+    expect(component["body"]()).toBe("deleteMemberAccountsConfirmBody(2)");
   });
 
   it("shows the own-account note when the admin was left out", async () => {
@@ -150,9 +150,9 @@ describe("MemberActionConfirmDialogComponent", () => {
       const withPassword = member(OrganizationUserStatusType.Confirmed, true);
       await setup({ action, members: [accepted, confirmed, invited, withPassword] });
 
-      expect(component["layout"]).toBe("full");
-      expect(component["withoutMasterPassword"]).toEqual([accepted, confirmed]);
-      expect(component["noMasterPasswordWarning"]).toBe(
+      expect(component["layout"]()).toBe("full");
+      expect(component["withoutMasterPassword"]()).toEqual([accepted, confirmed]);
+      expect(component["noMasterPasswordWarning"]()).toBe(
         `${action}MembersNoMasterPasswordWarning(2)`,
       );
       expect(query("bit-dialog")).not.toBeNull();
@@ -171,7 +171,7 @@ describe("MemberActionConfirmDialogComponent", () => {
       ],
     });
 
-    expect(component["noMasterPasswordWarning"]).toBe("revokeMemberNoMasterPasswordWarning");
+    expect(component["noMasterPasswordWarning"]()).toBe("revokeMemberNoMasterPasswordWarning");
   });
 
   it("never lists members without a master password for Delete", async () => {
@@ -180,8 +180,8 @@ describe("MemberActionConfirmDialogComponent", () => {
       members: [member(OrganizationUserStatusType.Confirmed, false)],
     });
 
-    expect(component["layout"]).toBe("simple");
-    expect(component["withoutMasterPassword"]).toEqual([]);
+    expect(component["layout"]()).toBe("simple");
+    expect(component["withoutMasterPassword"]()).toEqual([]);
   });
 
   describe("single member, from a row menu", () => {
@@ -196,9 +196,9 @@ describe("MemberActionConfirmDialogComponent", () => {
         single: true,
       });
 
-      expect(component["layout"]).toBe("simple");
-      expect(component["title"]).toBe(title);
-      expect(component["body"]).toBe(body);
+      expect(component["layout"]()).toBe("simple");
+      expect(component["title"]()).toBe(title);
+      expect(component["body"]()).toBe(body);
       expect(query("[data-testid=member-action-confirm-no-master-password-warning]")).toBeNull();
     });
 
@@ -214,7 +214,7 @@ describe("MemberActionConfirmDialogComponent", () => {
           single: true,
         });
 
-        expect(component["layout"]).toBe("simple");
+        expect(component["layout"]()).toBe("simple");
         expect(query("bit-simple-dialog")).not.toBeNull();
         expect(
           query("[data-testid=member-action-confirm-no-master-password-warning]")?.textContent,
@@ -232,7 +232,7 @@ describe("MemberActionConfirmDialogComponent", () => {
         single: true,
       });
 
-      expect(component["body"]).toBe("removeUserConfirmationKeyConnector");
+      expect(component["body"]()).toBe("removeUserConfirmationKeyConnector");
     });
 
     it.each([MemberConfirmAction.Revoke, MemberConfirmAction.Delete])(
@@ -243,7 +243,7 @@ describe("MemberActionConfirmDialogComponent", () => {
 
         await setup({ action, members: [keyConnectorMember], single: true });
 
-        expect(component["body"]).not.toBe("removeUserConfirmationKeyConnector");
+        expect(component["body"]()).not.toBe("removeUserConfirmationKeyConnector");
       },
     );
 
@@ -254,7 +254,7 @@ describe("MemberActionConfirmDialogComponent", () => {
         single: true,
       });
 
-      expect(component["noMasterPasswordWarning"]).toBeUndefined();
+      expect(component["noMasterPasswordWarning"]()).toBeUndefined();
     });
   });
 
