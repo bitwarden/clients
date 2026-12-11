@@ -11,6 +11,10 @@ import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { SyncSettingsSectionComponent } from "./sync-settings-section.component";
 import { VAULT_SETTINGS_SECTIONS } from "./vault-settings.sections";
@@ -36,6 +40,8 @@ describe("SyncSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [SyncSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: AccountService, useValue: mockAccountServiceWith(Utils.newGuid() as UserId) },
         { provide: I18nService, useValue: i18nService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },

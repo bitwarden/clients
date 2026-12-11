@@ -7,6 +7,10 @@ import { ThemeType } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { AppearanceSettingsSectionComponent } from "./appearance-settings-section.component";
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
@@ -32,6 +36,8 @@ describe("AppearanceSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [AppearanceSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: I18nService, useValue: i18nService },
         { provide: ThemeStateService, useValue: themeStateService },
       ],

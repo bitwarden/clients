@@ -1,17 +1,16 @@
 import { Signal, Type } from "@angular/core";
 
-/** Copy that replaces a setting's default label or description. */
-export interface SettingCopy {
-  readonly labelKey?: string;
-  readonly descriptionKey?: string;
-}
-
 /** What the framework needs to know about a setting while Settings is open. */
 export interface SettingBinding {
   /** Whether the setting's row is shown. Shown when omitted. */
   readonly visible?: Signal<boolean>;
-  /** Copy that depends on the platform or state, e.g. "Unlock with Touch ID" on macOS. */
-  readonly copy?: Signal<SettingCopy>;
+  /**
+   * i18n key of a label that depends on the platform or state, e.g. "Unlock with Touch ID" on
+   * macOS. Replaces the declared label.
+   */
+  readonly labelKey?: Signal<string>;
+  /** i18n key of a description that depends on the platform or state. Replaces the declared one. */
+  readonly descriptionKey?: Signal<string>;
 }
 
 /** A setting in a section, as search finds it. The section's component renders it. */

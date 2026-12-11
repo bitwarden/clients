@@ -7,6 +7,10 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 
 import { DesktopAutofillService } from "../../../../autofill/services/desktop-autofill.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
 import { PasskeyProviderSectionComponent } from "./passkey-provider-section.component";
@@ -30,6 +34,8 @@ describe("PasskeyProviderSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [PasskeyProviderSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopAutofillService, useValue: desktopAutofillService },
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },

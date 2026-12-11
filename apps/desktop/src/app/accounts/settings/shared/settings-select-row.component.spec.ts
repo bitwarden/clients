@@ -9,6 +9,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Option } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { SettingsSelectRowComponent } from "./settings-select-row.component";
 
@@ -44,7 +48,11 @@ describe("SettingsSelectRowComponent", () => {
 
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: I18nService, useValue: i18nService }],
+      providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: I18nService, useValue: i18nService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);

@@ -39,9 +39,7 @@ describe("General settings sections", () => {
   ])("describes run in background for device type %s", async (device, descriptionKey) => {
     platformUtilsService.getDevice.mockReturnValue(device);
 
-    const copy = setUpStartup()["runInBackground"].copy!();
-
-    expect(copy.descriptionKey).toBe(descriptionKey);
+    expect(setUpStartup()["runInBackground"].descriptionKey!()).toBe(descriptionKey);
   });
 
   it("shows open at login in a regular build", async () => {

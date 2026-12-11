@@ -25,11 +25,15 @@ import {
   PageComponent,
   TypographyModule,
 } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
+import { I18nPipe, safeProvider } from "@bitwarden/ui-common";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
 
 import { settingsRowId } from "./definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "./definitions/settings-state.service";
 import {
   SETTINGS_ROW_WAIT_MS,
   clearSettingsRowHighlight,
@@ -37,12 +41,13 @@ import {
   waitForElement,
 } from "./search/reveal-settings-row";
 import { SettingsSearchRefresh } from "./search/settings-search-refresh";
-import { SettingsSearchStateService } from "./search/settings-search-state.service";
 import {
   SettingsSearchComponent,
   SettingsSearchSelection,
 } from "./search/settings-search.component";
+import { collectSettingsSearch } from "./search/settings-search.registry";
 import {
+  SETTINGS_PAGES,
   SETTINGS_PAGE_GROUPS,
   SETTINGS_PAGE_ROUTE_DATA_KEY,
   SettingsPageId,
@@ -53,7 +58,14 @@ import {
 @Component({
   templateUrl: "settings-layout.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [SettingsSearchRefresh, SettingsSearchStateService],
+  providers: [
+    safeProvider(SettingsSearchRefresh),
+    safeProvider(SettingsStateService),
+    safeProvider({
+      provide: SETTINGS_SEARCH_SECTIONS,
+      useValue: collectSettingsSearch(SETTINGS_PAGES),
+    }),
+  ],
   imports: [
     DesktopHeaderComponent,
     I18nPipe,
@@ -72,7 +84,7 @@ export class SettingsLayoutComponent {
   private readonly location = inject(Location);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  protected readonly searchState = inject(SettingsSearchStateService);
+  protected readonly searchState = inject(SettingsStateService);
   protected readonly searchRefresh = inject(SettingsSearchRefresh);
 
   protected readonly navGroups = SETTINGS_PAGE_GROUPS.map((group) => ({

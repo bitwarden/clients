@@ -4,9 +4,8 @@ import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core
 import { TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { SettingsSearchStateService } from "../search/settings-search-state.service";
-
 import { SettingsSection } from "./setting-definition";
+import { SettingsStateService } from "./settings-state.service";
 
 /**
  * Renders settings sections in order: the section's heading, then its component. A section is
@@ -19,7 +18,7 @@ import { SettingsSection } from "./setting-definition";
   imports: [I18nPipe, NgComponentOutlet, TypographyModule],
 })
 export class SettingsSectionsComponent {
-  private readonly searchState = inject(SettingsSearchStateService);
+  private readonly searchState = inject(SettingsStateService);
 
   readonly sections = input.required<readonly SettingsSection[]>();
 

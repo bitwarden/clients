@@ -12,6 +12,10 @@ import { UserId } from "@bitwarden/common/types/guid";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { ClipboardSettingsSectionComponent } from "./clipboard-settings-section.component";
 import { VAULT_SETTINGS_SECTIONS } from "./vault-settings.sections";
@@ -36,6 +40,8 @@ describe("ClipboardSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [ClipboardSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: AccountService, useValue: mockAccountServiceWith(userId) },
         {
           provide: AutofillSettingsServiceAbstraction,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { mock } from "jest-mock-extended";
@@ -7,6 +7,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { FormFieldModule } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
 
@@ -20,12 +24,7 @@ import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
         formControlName="enabled"
         (changed)="onChanged($event)"
       />
-      <app-settings-switch-row
-        [setting]="settings.overridden"
-        formControlName="overridden"
-        label="Override label"
-        hint="Override hint"
-      />
+      <app-settings-switch-row [setting]="settings.overridden" formControlName="overridden" />
       <app-settings-switch-row
         [setting]="settings.projected"
         [hint]="null"
@@ -66,7 +65,24 @@ describe("SettingsSwitchRowComponent", () => {
 
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: I18nService, useValue: i18nService }],
+      providers: [
+        SettingsStateService,
+        {
+          provide: SETTINGS_SEARCH_SECTIONS,
+          useValue: [
+            {
+              entries: [{ id: "overridden", page: "general", labelKey: "overriddenLabel" }],
+              setup: () => ({
+                overridden: {
+                  labelKey: signal("stateLabel"),
+                  descriptionKey: signal("stateDesc"),
+                },
+              }),
+            },
+          ],
+        },
+        { provide: I18nService, useValue: i18nService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
@@ -132,11 +148,11 @@ describe("SettingsSwitchRowComponent", () => {
     expect(texts("#settings-row-declared bit-hint")).toEqual(["declaredDesc"]);
   });
 
-  it("shows the label and hint that replace the declared ones", () => {
+  it("shows the label and description that the setting's binding supplies", () => {
     fixture.detectChanges();
 
-    expect(query("#settings-row-overridden bit-label").textContent!.trim()).toBe("Override label");
-    expect(texts("#settings-row-overridden bit-hint")).toEqual(["Override hint"]);
+    expect(query("#settings-row-overridden bit-label").textContent!.trim()).toBe("stateLabel");
+    expect(texts("#settings-row-overridden bit-hint")).toEqual(["stateDesc"]);
   });
 
   it("shows content after the label, and only the projected hint when the hint is null", () => {

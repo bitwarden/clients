@@ -13,9 +13,9 @@ import { PageComponent } from "@bitwarden/components";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
 
+import { SettingsStateService } from "./definitions/settings-state.service";
 import { SETTINGS_ROW_WAIT_MS } from "./search/reveal-settings-row";
 import { SettingsSearchRefresh } from "./search/settings-search-refresh";
-import { SettingsSearchStateService } from "./search/settings-search-state.service";
 import { SettingsSearchComponent } from "./search/settings-search.component";
 import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsLayoutComponent } from "./settings-layout.component";
@@ -117,7 +117,7 @@ describe("SettingsLayoutComponent", () => {
     TestBed.overrideComponent(SettingsLayoutComponent, {
       set: {
         providers: [
-          { provide: SettingsSearchStateService, useValue: searchState },
+          { provide: SettingsStateService, useValue: searchState },
           { provide: SettingsSearchRefresh, useValue: searchRefresh },
         ],
       },

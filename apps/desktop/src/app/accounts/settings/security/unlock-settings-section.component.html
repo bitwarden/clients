@@ -13,7 +13,6 @@
         <app-settings-switch-row
           [setting]="settings.unlockWithBiometrics"
           formControlName="biometric"
-          [label]="biometricLabelKey() | i18n"
           data-testid="settings-biometric-checkbox"
         />
       }
@@ -22,7 +21,6 @@
         <app-settings-switch-row
           [setting]="settings.requireMasterPasswordOnAppRestart"
           formControlName="requireMasterPasswordOnAppRestart"
-          [label]="requireMasterPasswordOnAppRestartLabelKey() | i18n"
           data-testid="settings-biometric-child-row"
         >
           @if (!formValue().requireMasterPasswordOnAppRestart) {

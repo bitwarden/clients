@@ -28,6 +28,10 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { UnlockSettingsSectionComponent } from "./unlock-settings-section.component";
 
@@ -107,6 +111,8 @@ describe("UnlockSettingsSectionComponent", () => {
 
     await TestBed.configureTestingModule({
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: AccountService, useValue: accountService },
         { provide: AutoUnlockService, useValue: autoUnlockService },
         { provide: BiometricStateService, useValue: biometricStateService },
@@ -194,22 +200,6 @@ describe("UnlockSettingsSectionComponent", () => {
 
           expect(restartRow()).toBeNull();
         });
-
-        test.each([
-          { policyEnabled: true, labelKey: "requireMasterPasswordOnAppRestart" },
-          { policyEnabled: false, labelKey: "requireMasterPasswordOrPinOnAppRestart" },
-        ])(
-          "is labelled $labelKey when the RemoveUnlockWithPin policy enabled is $policyEnabled",
-          async ({ policyEnabled, labelKey }) => {
-            await setPinPolicy(policyEnabled);
-            pinServiceAbstraction.isPinSet.mockResolvedValue(true);
-
-            await render();
-
-            const label = restartRow().query(By.css("bit-label"));
-            expect(label.nativeElement.textContent.trim()).toBe(labelKey);
-          },
-        );
 
         it("shows a warning callout while the requirement is off", async () => {
           userVerificationService.hasMasterPassword.mockResolvedValue(true);

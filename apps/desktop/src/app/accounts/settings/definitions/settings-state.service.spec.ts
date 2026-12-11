@@ -1,13 +1,10 @@
 import { InjectionToken, WritableSignal, inject, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import { SettingBinding, SettingCopy } from "../definitions/setting-definition";
+import { SettingsSearchEntry, SettingsSearchSection } from "../search/settings-search.registry";
 
-import {
-  SETTINGS_SEARCH_SECTIONS,
-  SettingsSearchStateService,
-} from "./settings-search-state.service";
-import { SettingsSearchEntry, SettingsSearchSection } from "./settings-search.registry";
+import { SettingBinding } from "./setting-definition";
+import { SETTINGS_SEARCH_SECTIONS, SettingsStateService } from "./settings-state.service";
 
 const SHOW_SSH_PROMPT = new InjectionToken<WritableSignal<boolean>>("SHOW_SSH_PROMPT");
 
@@ -22,18 +19,18 @@ function section(
   return { entries, setup };
 }
 
-describe("SettingsSearchStateService", () => {
+describe("SettingsStateService", () => {
   let showSshPrompt: WritableSignal<boolean>;
 
   const create = (sections: SettingsSearchSection[]) => {
     TestBed.configureTestingModule({
       providers: [
-        SettingsSearchStateService,
+        SettingsStateService,
         { provide: SETTINGS_SEARCH_SECTIONS, useValue: sections },
         { provide: SHOW_SSH_PROMPT, useValue: showSshPrompt },
       ],
     });
-    return TestBed.inject(SettingsSearchStateService);
+    return TestBed.inject(SettingsStateService);
   };
 
   beforeEach(() => {
@@ -73,25 +70,29 @@ describe("SettingsSearchStateService", () => {
     expect(service.isVisible()("sshAgentPromptBehavior")).toBe(true);
   });
 
-  it("applies copy from the bindings and follows changes to it", () => {
-    const copy = signal<SettingCopy>({});
+  it("applies label and description keys from the bindings to the entries and the text lookup", () => {
+    const labelKey = signal("pinLabel");
     const service = create([
       section([entry("requireMasterPasswordOnAppRestart", "defaultLabel")], () => ({
-        requireMasterPasswordOnAppRestart: { copy },
+        requireMasterPasswordOnAppRestart: { labelKey },
       })),
       section([entry("runInBackground")], () => ({
-        runInBackground: { copy: signal({ descriptionKey: "macDescription" }) },
+        runInBackground: { descriptionKey: signal("macDescription") },
       })),
     ]);
     const find = (id: string) => service.entries().find((e) => e.id === id)!;
-    expect(find("requireMasterPasswordOnAppRestart").labelKey).toBe("defaultLabel");
+    expect(find("requireMasterPasswordOnAppRestart").labelKey).toBe("pinLabel");
     expect(find("runInBackground")).toMatchObject({
       labelKey: "runInBackgroundLabel",
       descriptionKey: "macDescription",
     });
 
-    copy.set({ labelKey: "policyLabel" });
+    expect(service.text()("runInBackground")?.descriptionKey).toBe("macDescription");
+
+    labelKey.set("policyLabel");
 
     expect(find("requireMasterPasswordOnAppRestart").labelKey).toBe("policyLabel");
+    expect(service.text()("requireMasterPasswordOnAppRestart")?.labelKey).toBe("policyLabel");
+    expect(service.text()("unknown")).toBeUndefined();
   });
 });

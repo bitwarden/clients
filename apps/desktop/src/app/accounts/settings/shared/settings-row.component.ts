@@ -11,6 +11,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { TypographyModule } from "@bitwarden/components";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
+import { SettingsStateService } from "../definitions/settings-state.service";
 
 /**
  * The row of `setting`, with its label and description on the left and the projected control on
@@ -29,6 +30,7 @@ import { SettingDeclaration, settingsRowId } from "../definitions/setting-defini
 })
 export class SettingsRowComponent {
   private readonly i18nService = inject(I18nService);
+  private readonly settingsState = inject(SettingsStateService);
 
   readonly setting = input.required<SettingDeclaration>();
   /** Replaces the declared description, for text that depends on state. */
@@ -42,9 +44,12 @@ export class SettingsRowComponent {
   readonly labelId = computed(() => `${this.rowId()}-label`);
   readonly descriptionId = computed(() => `${this.rowId()}-description`);
 
-  protected readonly labelText = computed(() => this.i18nService.t(this.setting().labelKey));
+  private readonly text = computed(
+    () => this.settingsState.text()(this.setting().id) ?? this.setting(),
+  );
+  protected readonly labelText = computed(() => this.i18nService.t(this.text().labelKey));
   protected readonly descriptionText = computed(() => {
-    const key = this.setting().descriptionKey;
+    const key = this.text().descriptionKey;
     return this.description() ?? (key == null ? undefined : this.i18nService.t(key));
   });
 }

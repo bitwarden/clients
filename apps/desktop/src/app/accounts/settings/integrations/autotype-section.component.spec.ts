@@ -17,6 +17,10 @@ import { DialogRef, DialogService } from "@bitwarden/components";
 import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop-autotype-mvp.service";
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { AutotypeSectionComponent } from "./autotype-section.component";
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
@@ -73,6 +77,8 @@ describe("AutotypeSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [AutotypeSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: AccountService, useValue: mockAccountServiceWith(Utils.newGuid() as UserId) },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: ConfigService, useValue: configService },
