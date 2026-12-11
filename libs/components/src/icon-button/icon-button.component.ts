@@ -102,6 +102,9 @@ export class BitIconButtonComponent implements ButtonLikeAbstraction, FocusableE
     this.size() === "small" ? "sm" : "md",
   );
 
+  // Figma insets the berry so it overlaps the icon's corner, not the button's.
+  protected readonly berryOffset = computed(() => getBerryOffsetStyles(this.size()));
+
   getFocusTarget() {
     return this.elementRef.nativeElement;
   }
@@ -142,6 +145,16 @@ const getIconButtonSizeStyles = (size: IconButtonSize): string[] => {
     large: ["tw-text-[2rem]", "tw-size-11"],
   };
   return iconButtonSizes[size] || iconButtonSizes.default;
+};
+
+const getBerryOffsetStyles = (size: IconButtonSize): string[] => {
+  const offsets: Record<IconButtonSize, string[]> = {
+    xsmall: ["tw-top-0.5", "tw-end-0.5"],
+    small: ["tw-top-1.5", "tw-end-1.5"],
+    default: ["tw-top-1", "tw-end-1"],
+    large: ["tw-top-1", "tw-end-1"],
+  };
+  return offsets[size] || offsets.default;
 };
 
 const getRadiusStyle = (size: IconButtonSize): string => {

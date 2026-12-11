@@ -211,7 +211,7 @@ export const WithBerry: Story = {
         <button type="button" bitMenuItem>
           <bit-icon name="bwi-pencil-square" slot="start" />
           Edit
-          <bit-berry slot="end" type="status" variant="accentPrimary"></bit-berry>
+          <bit-berry type="status" variant="premium"></bit-berry>
         </button>
         <button type="button" bitMenuItem>
           <bit-icon name="bwi-clone" slot="start" />

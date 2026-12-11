@@ -647,11 +647,11 @@ export const WithBerry: Story = {
       <span class="tw-flex tw-gap-8">
         <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link">
           Import items
-          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+          <bit-berry type="status" variant="premium"></bit-berry>
         </button>
         <button type="button" bitButton buttonType="secondary">
           Create Send
-          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+          <bit-berry type="status" variant="premium"></bit-berry>
         </button>
       </span>
     `,

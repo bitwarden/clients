@@ -175,10 +175,10 @@ export const WithBerry: Story = {
     template: /*html*/ `
       <div class="tw-flex tw-gap-4 tw-p-2">
         <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days">
-          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+          <bit-berry type="status" variant="premium"></bit-berry>
         </button>
         <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="25 days">
-          <bit-berry [value]="1" variant="accentPrimary"></bit-berry>
+          <bit-berry [value]="1" variant="premium"></bit-berry>
         </button>
       </div>
     `,

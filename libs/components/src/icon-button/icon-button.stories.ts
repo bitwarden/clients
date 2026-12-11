@@ -546,7 +546,7 @@ export const WithBerry: Story = {
           <bit-berry [value]="3"></bit-berry>
         </button>
         <button type="button" bitIconButton="bwi-ellipsis-v" label="More options, new">
-          <bit-berry type="status" variant="accentPrimary"></bit-berry>
+          <bit-berry type="status" variant="premium"></bit-berry>
         </button>
       </div>
     `,
