@@ -1,12 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { of, switchMap } from "rxjs";
@@ -93,9 +86,6 @@ export class PremiumTrialHubComponent {
     () => this.topFeatures().length > 0 && this.completedCount() === this.topFeatures().length,
   );
 
-  /** Once every top feature is tried the list folds away; the user can unfold it to look back. */
-  protected readonly topFeaturesExpanded = signal(false);
-
   protected readonly exploreMoreFeatures = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) => {
@@ -115,8 +105,6 @@ export class PremiumTrialHubComponent {
   protected readonly showExploreMore = computed(
     () => this.allCompleted() && this.exploreMoreFeatures().length > 0,
   );
-
-  protected readonly exploreMoreExpanded = signal(true);
 
   protected readonly alsoIncluded: { key: string; icon: BitwardenIcon }[] = [
     { key: "premiumTrialVerificationCodes", icon: "bwi-clock" },
