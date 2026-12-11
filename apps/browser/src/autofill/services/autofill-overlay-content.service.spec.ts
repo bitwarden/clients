@@ -2257,15 +2257,19 @@ describe("AutofillOverlayContentService", () => {
 
         jest
           .spyOn(autofillOverlayContentService as any, "getFormFieldData")
-          .mockResolvedValue(formFieldData);
+          .mockReturnValue(formFieldData);
 
         sendMockExtensionMessage({
           command: "generatedPasswordModifyLogin",
         });
         await flushPromises();
 
-        const resolvedValue = await sendExtensionMessageSpy.mock.calls[0][1];
-        expect(resolvedValue).toEqual(formFieldData);
+        expect(sendExtensionMessageSpy).toHaveBeenNthCalledWith(
+          1,
+          "generatedPasswordFilled",
+          formFieldData,
+        );
+        expect(sendExtensionMessageSpy).toHaveBeenNthCalledWith(2, "openAutofillInlineMenu");
       });
     });
 
