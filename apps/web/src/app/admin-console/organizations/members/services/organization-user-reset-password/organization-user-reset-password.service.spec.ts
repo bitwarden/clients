@@ -31,7 +31,7 @@ import {
   KdfType,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-import { OrganizationUsersManagementClient } from "@bitwarden/sdk-internal";
+import { AccountRecoveryAdministratorClient } from "@bitwarden/sdk-internal";
 
 import {
   OrganizationUserResetPasswordService,
@@ -162,11 +162,11 @@ describe("OrganizationUserResetPasswordService", () => {
       masterPasswordSalt: SERVER_SIDE_SALT,
     };
 
-    let organizationUsersManagement: MockProxy<OrganizationUsersManagementClient>;
+    let accountRecoveryAdministrator: MockProxy<AccountRecoveryAdministratorClient>;
 
     beforeEach(() => {
-      organizationUsersManagement = mock<OrganizationUsersManagementClient>();
-      organizationUsersManagement.make_account_recovery_master_password.mockReturnValue({
+      accountRecoveryAdministrator = mock<AccountRecoveryAdministratorClient>();
+      accountRecoveryAdministrator.make_account_recovery_master_password.mockReturnValue({
         authenticationData: {
           salt: SERVER_SIDE_SALT,
           kdf: DEFAULT_KDF_CONFIG.toSdkConfig(),
@@ -179,7 +179,7 @@ describe("OrganizationUserResetPasswordService", () => {
         },
       });
       const sdkClient = sdkService.simulate.userLogin(mockUserId);
-      sdkClient.organization_users_management.mockReturnValue(organizationUsersManagement);
+      sdkClient.account_recovery_administrator.mockReturnValue(accountRecoveryAdministrator);
 
       masterPasswordService.mock.emailToSalt.mockReturnValue(emailSalt);
     });
@@ -230,7 +230,7 @@ describe("OrganizationUserResetPasswordService", () => {
         await recoverAccount({ resetMasterPassword: false, resetTwoFactor: true });
 
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).not.toHaveBeenCalled();
       });
     });
@@ -242,7 +242,7 @@ describe("OrganizationUserResetPasswordService", () => {
         await recoverAccount();
 
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).toHaveBeenCalledWith(orgId, {
           wrappedOrganizationPrivateKey: encryptedPrivateKey,
           accountRecoveryKey: resetPasswordKey,
@@ -259,7 +259,7 @@ describe("OrganizationUserResetPasswordService", () => {
         await recoverAccount();
 
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).toHaveBeenCalledWith(
           orgId,
           expect.objectContaining({
@@ -286,7 +286,7 @@ describe("OrganizationUserResetPasswordService", () => {
 
         expect(masterPasswordService.mock.emailToSalt).toHaveBeenCalledWith(email);
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).toHaveBeenCalledWith(orgId, expect.objectContaining({ salt: emailSalt }));
       });
 
@@ -317,9 +317,11 @@ describe("OrganizationUserResetPasswordService", () => {
 
       it("should not call the server when the SDK fails", async () => {
         mockResetPasswordDetails();
-        organizationUsersManagement.make_account_recovery_master_password.mockImplementation(() => {
-          throw new Error("The organization key is not available");
-        });
+        accountRecoveryAdministrator.make_account_recovery_master_password.mockImplementation(
+          () => {
+            throw new Error("The organization key is not available");
+          },
+        );
 
         await expect(recoverAccount()).rejects.toThrow("The organization key is not available");
 
@@ -334,7 +336,7 @@ describe("OrganizationUserResetPasswordService", () => {
         await expect(recoverAccount()).rejects.toThrow();
 
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).not.toHaveBeenCalled();
       });
     });
@@ -397,7 +399,7 @@ describe("OrganizationUserResetPasswordService", () => {
         await recoverAccount();
 
         expect(
-          organizationUsersManagement.make_account_recovery_master_password,
+          accountRecoveryAdministrator.make_account_recovery_master_password,
         ).toHaveBeenCalledWith(
           orgId,
           expect.objectContaining({ kdf: new Argon2KdfConfig(3, 64, 4).toSdkConfig() }),

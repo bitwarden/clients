@@ -187,7 +187,7 @@ export class OrganizationUserResetPasswordService {
         map((sdk) => {
           using ref = sdk.take();
           const response = ref.value
-            .organization_users_management()
+            .account_recovery_administrator()
             .make_account_recovery_master_password(
               asUuid<SdkOrganizationId>(request.organizationId),
               {
