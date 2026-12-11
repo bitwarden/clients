@@ -20,6 +20,7 @@ import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -30,6 +31,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { OrganizationFilter } from "@bitwarden/vault";
 
+import { AccountRecoveryEnrollmentService } from "../../../../admin-console/organizations/members/services/account-recovery-enrollment/account-recovery-enrollment.service";
 import { OrganizationUserResetPasswordService } from "../../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
 import { LinkSsoService } from "../../../../auth/core/services";
 import { OptionsInput } from "../shared/components/vault-filter-section.component";
@@ -109,6 +111,11 @@ describe("OrganizationOptionsComponent", () => {
       { provide: KeyService, useValue: mock<KeyService>() },
       { provide: LinkSsoService, useValue: mock<LinkSsoService>() },
       { provide: SsoLoginServiceAbstraction, useValue: mock<SsoLoginServiceAbstraction>() },
+      { provide: ConfigService, useValue: mock<ConfigService>() },
+      {
+        provide: AccountRecoveryEnrollmentService,
+        useValue: mock<AccountRecoveryEnrollmentService>(),
+      },
       provideRouter([
         { path: "vault", component: DummyComponent },
         { path: "vault/:vaultId", component: DummyComponent },

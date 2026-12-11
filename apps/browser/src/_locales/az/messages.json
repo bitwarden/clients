@@ -13,8 +13,8 @@
     "message": "Bitwarden Parol Meneceri Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Bitwarden evdə və ya işdə olarkən bütün parol, keçid açarı və həssas məlumatlarınızı asanlıqla qoruyur",
+  "extDescV2": {
+    "message": "Parollarınızı və keçid açarlarınızı hər yerdə güvənli şəkildə saxlayın, paylaşın və avto-doldurun.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -437,20 +437,20 @@
     "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Qovluğu bu qovluq altında yerləşdir"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Yoxdur",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "\"/\" qovluq adlarında olmamalıdır. \"/\" simvolunu silin."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Bir qovluğun altında yerləşdirmək üçün \"Qovluğu bu qovluq altında yerləşdir\" xanasından ana qovluğu seçin. Artıq çəpəki xətt əlavə etməyinizə ehtiyac yoxdur."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Silindi)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -703,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Axtarışı sıfırla"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Bura klikləyərək və ya Esc-ə basaraq təmizlə.",
@@ -2307,6 +2319,9 @@
   "showInlineMenuLabel": {
     "message": "Avto-doldurma təkliflərini form xanalarında göstər"
   },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Daxil edilən xana dəyərlərinə görə təklifləri filtrlə"
+  },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Bitwarden verilərinizi fişinqdən necə qoruyur?"
   },
@@ -3210,27 +3225,27 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "İfşa olundu",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Parollar veri sızıntısında ifşa olunub.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Parol çox qısadır və ya çox sadədir.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Parol, müxtəlif girişlərdə təkrar istifadə olunub.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "Riskli",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Təşkilatınız sizdən bu parolu dəyişməyinizə istəyir.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -3853,10 +3868,10 @@
     "message": "Fayl"
   },
   "item": {
-    "message": "Item"
+    "message": "Element"
   },
   "sendsCount": {
-    "message": "$COUNT$ Sends",
+    "message": "$COUNT$ Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "count": {
@@ -3870,14 +3885,14 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Heç bir Send-iniz yoxdur",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Mətn və ya faylları başqaları ilə güvənli şəkildə paylaşın. Məlumatlarınız ucdan-uca şifrlənmiş qalacaq."
   },
   "pendingDeletion": {
-    "message": "Pending deletion"
+    "message": "Silinməsi gözlənilir"
   },
   "allSends": {
     "message": "Bütün \"Send\"lər",
@@ -5235,6 +5250,10 @@
     "message": "Yeni element",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Bütün elementləri göstər",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Yeni seyf elementi əlavə et",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5298,10 +5317,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Daxilə köçürmə uğurludur"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "$AMOUNT$ elementi uğurla Bitwarden-ə köçürdünüz.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -5310,13 +5329,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "1 elementi uğurla Bitwarden-ə köçürdünüz."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "İpucu:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "$FILENAME$ faylını silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -5325,16 +5344,16 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Daxilə köçürmə faylınızı silməyi unutmayın. Daxilində həssas verilər ola bilər və şifrlənməmiş ola bilər."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Daxilə köçürülür"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Bu proses bir neçə dəqiqə çəkə bilər."
   },
   "importingItemsTitle": {
-    "message": "Importing $COUNT$ items!",
+    "message": "$COUNT$ element daxilə köçürülür!",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5343,29 +5362,29 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Importing 1 item!"
+    "message": "1 element daxilə köçürülür!"
   },
   "openingExtensionSubtitle": {
-    "message": "Opening the browser extension"
+    "message": "Brauzer uzantısı açılır"
   },
   "openedExtensionTitle": {
-    "message": "Opened the browser extension"
+    "message": "Brauzer uzantısı açıldı"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Nəsə səhv getdi..."
   },
   "openingExtensionError": {
-    "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
+    "message": "Bitwarden brauzer uzantısı açılarkən xəta ilə üzləşdik. İndi açmaq üçün düyməyə klikləyin."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Uzantını aç"
   },
   "openingExtensionToolbarErrorPart1": {
-    "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
+    "message": "Bitwarden brauzer uzantısı açılarkən xəta ilə üzləşdik. Alət çubuğundan",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "openingExtensionToolbarErrorPart2": {
-    "message": " from the toolbar.",
+    "message": "Bitwarden simgəsini açın.",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
@@ -5993,6 +6012,103 @@
   "filePasswordInvalid": {
     "message": "Yararlı bir fayl parolu daxil edin."
   },
+  "filePasswordInvalidV2": {
+    "message": "Keçərsiz fayl parolu."
+  },
+  "importPasteContent": {
+    "message": "Məzmunu yapışdır"
+  },
+  "importFileLabel": {
+    "message": "Faylı daxilə köçür"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "$VENDOR$ mənbəsindən xaricə köçürüləcək faylı seçin və ya fayl məzmununu kopyalayıb yapışdırın. Biz faylı təhlil edəcəyik və daxilə köçürməzdən əvvəl sizə önizləməsini göstərəcəyik.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ayrıntılı $NAME$ təlimatlarımıza kömək saytımızda",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "baxın"
+  },
+  "importPasteContentRequired": {
+    "message": "Daxilə köçürmək istədiyiniz mətni əlavə edin."
+  },
+  "importFileRequired": {
+    "message": "Yükləmək istədiyiniz $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Bu fayl növü dəstəklənmir. $TYPES$ faylını seçin.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Veri yanlış formatlanıb. Fayl verisini kopyalayıb yapışdırın."
+  },
+  "importFileStructureInvalid": {
+    "message": "Fayl yanlış formatlanıb. Faylınızı yoxlayıb yenidən sınayın."
+  },
+  "importFileEmpty": {
+    "message": "Daxilə köçürmə faylı boşdur"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Şifrləmə açarı, xaricə köçürmək üçün istifadə edilən açarla uyuşmur."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Şifrlənmiş faylların daxilə köçürülməsi hazırda dəstəklənmir."
+  },
+  "importTooMuchData": {
+    "message": "Bu faylda eyni anda daxilə köçürülməyəcək qədər həddən artıq element var. Onu daha kiçik fayllara bölüb yenidən sınayın."
+  },
+  "noSourcesMatch": {
+    "message": "“$VALUE$” ilə uyuşan mənbə yoxdur",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Keçərli bir parol daxil edin."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Çox faktorlu kimlik doğrulama ləğv edildi."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Çox faktorlu kimlik doğrulama uğursuz oldu."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "LastPass veriləri tapılmadı."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Yanlış istifadəçi adı və ya parol."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Yüklədiyiniz fayl parolla qorunur. Davam etmək üçün parolu daxil edin."
   },
@@ -6294,7 +6410,7 @@
     "message": "Yalnız parol ilə giriş dəstəklənir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Bu 1Password hesabı dəstəklənməyən daxil olma üsulu istifadə edir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Yararlı bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
@@ -6315,7 +6431,7 @@
     "message": "Yararlı bir giriş ünvanı daxil edin."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Bunu 1Password Fövqəladə hal dəstinizdə tapın."
   },
   "secretKeyIsRequired": {
     "message": "Gizli açar tələb olunur."
@@ -6339,7 +6455,7 @@
     "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "1Password-a giriş etmək üçün istifadə etdiyiniz e-poçtu daxil edin. Yalnız parol ilə giriş dəstəklənir."
   },
   "secretKey": {
     "message": "Gizli açar"
@@ -6351,28 +6467,28 @@
     "message": "Hesabınız Gizli açar və parol ilə qorunur. Davam etmək üçün hər ikisini daxil etməlisiniz."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "SSO ilə giriş et"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Bitwarden daxilinə köçürmə prosesini tamamlamaq üçün SSO ilə giriş səhifəsinə keçin."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Şifrləmə açarı transferi"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "1Password-ə giriş edin və bu tələbi doğrulamaq üçün \"Gözləyən Girişlər\"ə gedin."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Kod işləmədi. Yenisi üçün digər cihazınızı yoxlayın."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "Daxil olma prosesini tamamlamazdan əvvəl SSO ilə giriş səhifəsi bağlandı. Daxilə köçürməni davam etdirmək üçün yenidən sınayın."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Bu cihaz, digər cihazınızda təsdiqlənməyib. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "Həddən artıq yanlış doğrulama kodu. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "keeperEmail": {
     "message": "Keeper e-poçtu"
@@ -7237,11 +7353,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Masaüstü tətbiqi",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Masaüstü tətbiqi $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -7251,7 +7367,7 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Keçərsiz tətbiq cütləşdirməsi",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
@@ -8347,7 +8463,7 @@
     "message": "Seyfimi necə idarə edim?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Elementlərizi bura köçürün: $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8356,7 +8472,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$, artıq bütün üzv elementlərinin təşkilata məxsus olmasını tələb edir. Fərdi elementləriniz, yalnız sizin görə biləcəyiniz Elementlərim adlı qovluğa daşınacaq.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8624,7 +8740,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "Birdən çox kolleksiyanın parçası olan elementləri \"Elementlərim\"ə köçürə bilməzsiniz"
   },
   "cannotSaveItemNoConfirmedOrgs": {
     "message": "Element saxlanıla bilmir. Elementləri saxlamaq üçün təşkilat üzvü olmasınız."
@@ -9006,23 +9122,23 @@
     "message": "İlkin halına sıfırla"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Brauzerdə göndərilən istəkdə məlumatları doldur",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Açılan pəncərədə məlumat doldurma",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "Bu ayar açıq olduğu zaman, brauzer ilk doldurma prosesindən sonra sizdən soruşmadan kimlik məlumatlarınızı təkrar istifadə edə bilər.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Açılan pəncərədə məlumat doldurma barədə daha ətraflı (yeni vərəqdə açılır)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Giriş et: $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9032,7 +9148,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "$ORIGIN$ üçün giriş seç",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9042,11 +9158,11 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Əvəzinə brauzeri istifadə et",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "Seyf elementi"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "Təsdiqlənmiş erişim pəncərəsi hələ başladılmayıb."
@@ -9058,25 +9174,25 @@
     "message": "Bu tələb hələ təsdiqlənməyib."
   },
   "pamStartLeaseErrorNoLongerActivatable": {
-    "message": "This request can no longer be activated."
+    "message": "Bu tələb artıq aktivləşdirilə bilməz."
   },
   "pamStartLeaseErrorAlreadyUsed": {
-    "message": "This request's access has already been used and is no longer active."
+    "message": "Bu erişim tələbi artıq istifadə olunub və artıq aktiv deyil."
   },
   "pamStartLeaseErrorSingleActiveAccess": {
     "message": "Bu elementə eyni anda yalnız 1 istifadəçinin aktiv erişimi ola bilər. Hazırkı erişim bitdikdən sonra yenidən sınayın."
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
-    "message": "Access to this item is not permitted from your current network."
+    "message": "Hazırkı şəbəkənizdən bu elementə erişimə icazə verilmir."
   },
   "pamStartLeaseErrorTimeNotPermitted": {
-    "message": "Access to this item is not permitted at this time."
+    "message": "Hal-hazırda bu elementə erişimə icazə verilmir."
   },
   "pamStartLeaseErrorNotPermitted": {
-    "message": "Access to this item is not permitted right now."
+    "message": "İndi bu elementə erişimə icazə verilmir."
   },
   "requestAccessModalAlreadyApproved": {
-    "message": "You already have an approved request for this item."
+    "message": "Bu element üçün artıq təsdiqlənmiş tələbiniz var."
   },
   "requestAccessModalAlreadyPending": {
     "message": "Bu element üçün gözləyən bir tələbiniz artıq mövcuddur."
@@ -9146,7 +9262,7 @@
     "message": "Erişiminiz uzadılmazdan əvvəl sonlandı. Tələb tarixçənizdədir."
   },
   "pamAccessBadgePrivileged": {
-    "message": "Privileged"
+    "message": "İmtiyazlı"
   },
   "pamAccessBadgePending": {
     "message": "Gözləyən təsdiq"
@@ -9158,7 +9274,7 @@
     "message": "İstifadəyə hazırdır"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "$DURATION$ qaldı",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9167,7 +9283,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Tezliklə sonlanacaq • $DURATION$ qalıb",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9176,7 +9292,7 @@
     }
   },
   "pamAccessBadgeEnded": {
-    "message": "Session ended"
+    "message": "Oturum sonlandı"
   },
   "pamActiveLeaseBannerTitleV2": {
     "message": "Erişim aktivdir • $DURATION$ qalıb",
@@ -9222,15 +9338,15 @@
     "message": "İstifadə tələbi"
   },
   "pamUnavailableToRequest": {
-    "message": "Unavailable to request",
+    "message": "Tələb göndərilə bilməz",
     "description": "Subtitle of a vault row for a privileged item that cannot be requested right now, for example because another member holds it."
   },
   "pamExtendAccessMenuItem": {
-    "message": "Extend access",
+    "message": "Erişimi uzat",
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1m left",
+    "message": "<1 dəq qalıb",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
@@ -9253,6 +9369,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Bu kimlik məlumatının erişim qaydası, hazırkı şəbəkənizdən və ya hazırda gələn tələblərə icazə vermir."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Başqa biri bu kimlik məlumatlarını istifadə edir",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Erişim tələb edə bilərsiniz, ancaq bu kimlik məlumatları sizin üçün rezerv edilməyəcək."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Tamamlandıqdan sonra erişimi başlada bilərsiniz."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Tamamlandıqdan sonra erişimi tələb edə bilərsiniz."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "İstifadəyə hazırdır"
@@ -9280,7 +9409,7 @@
     }
   },
   "pamRequestAccessBannerBody": {
-    "message": "Credentials are masked until access is granted."
+    "message": "Erişimə icazə verilənə qədər kimlik məlumatları gizlədilir."
   },
   "pamRequestAccessBannerHeading": {
     "message": "Erişim tələbi göndərə bilərsiniz"
@@ -9311,7 +9440,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "$DURATION$ ərzində erişim. Şərtlərə cavab versəniz, dərhal təsdiq alacaqsınız.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9338,22 +9467,22 @@
     "message": "Tələbi ləğv et"
   },
   "pamKeepRequest": {
-    "message": "Keep request"
+    "message": "Erişimi saxla"
   },
   "pamCancelRequestTitle": {
-    "message": "Cancel access request"
+    "message": "Erişim tələbini ləğv et"
   },
   "pamCancelRequestPendingConfirm": {
-    "message": "This withdraws your request before an approver has decided on it. You can submit a new request at any time."
+    "message": "Bu proses, təsdiqləyən qərar verməzdən əvvəl tələbinizi geri götürür. İstənilən vaxt yeni bir tələb göndərə bilərsiniz."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "This gives up access that has already been approved. You can submit a new request, but it will need to be approved again."
+    "message": "Bu proses, artıq təsdiqlənmiş erişimi ləğv edir. Yeni bir tələb göndərə bilərsiniz, ancaq həmin tələb də təsdiqlənməlidir."
   },
   "pamCancelRequestCanceledToast": {
     "message": "Tələb ləğv edildi"
   },
   "pendingStateCancelError": {
-    "message": "Couldn't cancel the request."
+    "message": "Tələb ləğv edilə bilmədi."
   },
   "requestAccessModalSubmitV2": {
     "message": "Tələb göndər"
@@ -9464,7 +9593,7 @@
     "message": "Erişim tələb edilə bilmədi. Yenidən sınayın."
   },
   "requestAccessModalAlreadyActive": {
-    "message": "You already have active access to this item."
+    "message": "Artıq bu elementə aktiv erişiminiz var."
   },
   "requestAccessModalApprovedSuccessV2": {
     "message": "Erişim təsdiqləndi. Başlamaq üçün \"Erişimi başlat\"ı seçin."
@@ -9473,18 +9602,18 @@
     "message": "Erişim tələb edildi"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "İstənilən vaxt ləğv et",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Stripe ilə təhlükəsiz ödəniş",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "İndi yox",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
-    "message": "month"
+    "message": "ay"
   }
 }

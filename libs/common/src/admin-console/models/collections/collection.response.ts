@@ -69,3 +69,38 @@ export class CollectionAccessDetailsResponse extends CollectionDetailsResponse {
     }
   }
 }
+
+/** A collection and the users and groups assigned to it. */
+export class CollectionAssignmentsResponse extends BaseResponse {
+  id: CollectionId;
+  organizationId: OrganizationId;
+  /** The encrypted collection name. */
+  name: string;
+  externalId: string | undefined;
+  type: CollectionType;
+  /** The email of the member who owns a My Items collection. Undefined for shared collections. */
+  defaultUserCollectionEmail: string | undefined;
+  users: SelectionReadOnlyResponse[] = [];
+  groups: SelectionReadOnlyResponse[] = [];
+
+  constructor(response: any) {
+    super(response);
+    this.id = this.getResponseProperty("Id");
+    this.organizationId = this.getResponseProperty("OrganizationId");
+    this.name = this.getResponseProperty("Name");
+    this.externalId = this.getResponseProperty("ExternalId") ?? undefined;
+    this.type = this.getResponseProperty("Type") ?? CollectionTypes.SharedCollection;
+    this.defaultUserCollectionEmail =
+      this.getResponseProperty("DefaultUserCollectionEmail") ?? undefined;
+
+    const users = this.getResponseProperty("Users");
+    if (users != null) {
+      this.users = users.map((u: any) => new SelectionReadOnlyResponse(u));
+    }
+
+    const groups = this.getResponseProperty("Groups");
+    if (groups != null) {
+      this.groups = groups.map((g: any) => new SelectionReadOnlyResponse(g));
+    }
+  }
+}
