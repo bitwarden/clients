@@ -8063,6 +8063,21 @@
     "message": "TOTP verification codes",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
   "fileSendFeatureName": {
     "message": "file sends",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
