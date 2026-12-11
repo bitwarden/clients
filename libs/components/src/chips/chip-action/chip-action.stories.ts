@@ -1,5 +1,6 @@
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 
+import { BerryComponent } from "../../berry";
 import { sharedArgTypes, variantArgType, sizeArgType } from "../shared/shared-story-arg-types";
 
 import { ChipActionComponent } from "./chip-action.component";
@@ -9,7 +10,7 @@ export default {
   component: ChipActionComponent,
   decorators: [
     moduleMetadata({
-      imports: [ChipActionComponent],
+      imports: [ChipActionComponent, BerryComponent],
     }),
   ],
   args: {
@@ -154,6 +155,42 @@ export const InteractionStates: Story = {
           <button type="button" bit-chip-action label="Chip Label" startIcon="bwi-tag" variant="subtle" class="tw-test-focus-visible"></button>
           <button type="button" bit-chip-action label="Chip Label" startIcon="bwi-tag" variant="accent-primary" class="tw-test-focus-visible"></button>
           <button type="button" bit-chip-action label="Chip Label" startIcon="bwi-tag" variant="accent-secondary" class="tw-test-focus-visible"></button>
+        </div>
+      </div>
+    `,
+  }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
+};
+
+export const WithBerry: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <div class="tw-flex tw-flex-col tw-gap-4 tw-p-2">
+        <div class="tw-flex tw-gap-4">
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days" class="tw-test-hover">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days" class="tw-test-focus-visible">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days" disabled>
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+        <div class="tw-flex tw-gap-4">
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="25 days">
+            <bit-berry [value]="1" variant="premium"></bit-berry>
+          </button>
         </div>
       </div>
     `,
