@@ -60,13 +60,22 @@ describe("ExtensionLogoutService", () => {
         expect(result).toBeUndefined();
       });
 
-      it("disposes the SDK client before sending the logout message", async () => {
+      it("locks the SDK client, without disposing it, before sending the logout message", async () => {
+        let locked = false;
+        let lockedBeforeSend = false;
+        sdkService.lock.mockImplementation(async () => {
+          await Promise.resolve();
+          locked = true;
+        });
+        messagingService.send.mockImplementation(() => {
+          lockedBeforeSend = locked;
+        });
+
         await logoutService.logout(primaryUserId, logoutReason);
 
-        expect(sdkService.logout).toHaveBeenCalledWith(primaryUserId);
-        expect(sdkService.logout.mock.invocationCallOrder[0]).toBeLessThan(
-          messagingService.send.mock.invocationCallOrder[0],
-        );
+        expect(sdkService.lock).toHaveBeenCalledWith(primaryUserId);
+        expect(lockedBeforeSend).toBe(true);
+        expect(sdkService.logout).not.toHaveBeenCalled();
       });
 
       it("logs an info message with the user id and reason", async () => {
@@ -104,9 +113,9 @@ describe("ExtensionLogoutService", () => {
         });
       });
 
-      it("disposes the SDK client before the account switch finishes", async () => {
+      it("locks the SDK client before the account switch finishes", async () => {
         let switchFinished = false;
-        let switchFinishedBeforeSdkLogout = true;
+        let switchFinishedBeforeSdkLock = true;
         accountSwitcherService.listenForSwitchAccountFinish.mockImplementation(async () => {
           await Promise.resolve();
           switchFinished = true;
@@ -115,14 +124,15 @@ describe("ExtensionLogoutService", () => {
             authenticationStatus: newActiveUserAuthenticationStatus,
           };
         });
-        sdkService.logout.mockImplementation(() => {
-          switchFinishedBeforeSdkLogout = switchFinished;
+        sdkService.lock.mockImplementation(async () => {
+          switchFinishedBeforeSdkLock = switchFinished;
         });
 
         await logoutService.logout(primaryUserId, logoutReason);
 
-        expect(sdkService.logout).toHaveBeenCalledWith(primaryUserId);
-        expect(switchFinishedBeforeSdkLogout).toBe(false);
+        expect(sdkService.lock).toHaveBeenCalledWith(primaryUserId);
+        expect(switchFinishedBeforeSdkLock).toBe(false);
+        expect(sdkService.logout).not.toHaveBeenCalled();
       });
     });
   });
