@@ -8,8 +8,8 @@ import {
   LeasingErrorService,
   AccessLeasesSdkService,
   AccessRequestsSdkService,
+  DefaultAccessRefreshService,
   DefaultLeasingErrorService,
-  LeaseRefreshingAccessRefreshService,
   requestLeaseRefresh,
 } from "@bitwarden/bit-pam";
 import {
@@ -100,7 +100,7 @@ export function providePam(): SafeProvider[] {
     }),
     safeProvider({
       provide: AccessRefreshService,
-      useClass: LeaseRefreshingAccessRefreshService,
+      useClass: DefaultAccessRefreshService,
       deps: [AccessEventService, AccountService, MessageSender],
     }),
     safeProvider({

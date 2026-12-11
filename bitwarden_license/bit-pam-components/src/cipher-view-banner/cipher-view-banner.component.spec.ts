@@ -26,8 +26,9 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { buildTestOrganization } from "@bitwarden/common/spec";
-import { CipherId } from "@bitwarden/common/types/guid";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith, buildTestOrganization } from "@bitwarden/common/spec";
+import { UserId, CipherId } from "@bitwarden/common/types/guid";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ButtonComponent, DialogRef, DialogService, ToastService } from "@bitwarden/components";
@@ -210,10 +211,14 @@ describe("CipherViewBannerComponent", () => {
     myLeases.hasActiveLease$.mockReturnValue(of(false));
 
     // Uses the real fan-out, not a mock, since notify-then-re-read is the behavior under test.
-    const accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => NEVER,
-      approverInboxChanged$: () => NEVER,
-    });
+    const accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => NEVER,
+        approverInboxChanged$: () => NEVER,
+      },
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     const logService = mock<LogService>();
     const i18nService = {
       t: (key: string, ...args: unknown[]) => [key, ...args].join(" "),

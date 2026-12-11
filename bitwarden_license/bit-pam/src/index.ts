@@ -148,6 +148,5 @@ export { DefaultLeasingErrorService } from "./services/default-leasing-error.ser
 export { callerOrganizations$, unlicensedForPam } from "./services/pam-membership";
 export { requestLeaseRefresh } from "./leased-ciphers/lease-messages";
 export { LEASED_CIPHERS } from "./leased-ciphers/leased-cipher.state";
-export { LeaseRefreshingAccessRefreshService } from "./leased-ciphers/lease-refreshing-access-refresh.service";
 export { PamLeaseRefreshService } from "./leased-ciphers/pam-lease-refresh.service";
 export { PamRevealedCipherService } from "./leased-ciphers/pam-revealed-cipher.service";
