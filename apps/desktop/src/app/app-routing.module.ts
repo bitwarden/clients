@@ -4,7 +4,6 @@ import { map } from "rxjs";
 
 import { AuthenticationTimeoutComponent } from "@bitwarden/angular/auth/components/authentication-timeout.component";
 import { AuthRoute } from "@bitwarden/angular/auth/constants";
-import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import {
   authGuard,
   lockGuard,
@@ -225,11 +224,6 @@ export const routes: Routes = [
           { path: "", component: LoginSecondaryContentComponent, outlet: "secondary" },
           {
             path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-          {
-            path: "",
             component: AccountSwitcherV2Component,
             outlet: "header-actions",
           },
@@ -265,11 +259,6 @@ export const routes: Routes = [
           { path: "", component: SsoComponent },
           {
             path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-          {
-            path: "",
             component: AccountSwitcherV2Component,
             outlet: "header-actions",
           },
@@ -288,11 +277,6 @@ export const routes: Routes = [
         } satisfies AnonLayoutWrapperData,
         children: [
           { path: "", component: LoginViaAuthRequestComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
           {
             path: "",
             component: AccountSwitcherV2Component,
@@ -336,11 +320,6 @@ export const routes: Routes = [
           { path: "", component: PasswordHintComponent },
           {
             path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-          {
-            path: "",
             component: AccountSwitcherV2Component,
             outlet: "header-actions",
           },
@@ -354,7 +333,6 @@ export const routes: Routes = [
           pageTitle: {
             key: "yourVaultIsLockedV2",
           },
-          showReadonlyHostname: true,
         } satisfies AnonLayoutWrapperData,
         children: [
           {

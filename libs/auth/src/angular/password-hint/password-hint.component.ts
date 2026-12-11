@@ -6,6 +6,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router, RouterModule } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { LoginEmailServiceAbstraction } from "@bitwarden/auth/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -30,6 +31,7 @@ import {
     AsyncActionsModule,
     ButtonModule,
     CommonModule,
+    EnvironmentSelectorComponent,
     FormFieldModule,
     JslibModule,
     ReactiveFormsModule,

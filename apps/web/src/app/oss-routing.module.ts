@@ -94,7 +94,6 @@ import { PremiumCheckoutSuccessComponent } from "./billing/individual/premium-ch
 import { SponsoredFamiliesComponent } from "./billing/settings/sponsored-families.component";
 import { CompleteTrialInitiationComponent } from "./billing/trial-initiation/complete-trial-initiation/complete-trial-initiation.component";
 import { freeTrialTextResolver } from "./billing/trial-initiation/complete-trial-initiation/resolver/free-trial-text.resolver";
-import { EnvironmentSelectorComponent } from "./components/environment-selector/environment-selector.component";
 import { RouteDataProperties } from "./core";
 import { ReportsModule } from "./dirt/reports";
 import { DataRecoveryComponent } from "./key-management/data-recovery/data-recovery.component";
@@ -184,14 +183,7 @@ const routes: Routes = [
             key: "readingPasskeyLoadingInfo",
           },
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaWebAuthnComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: LoginViaWebAuthnComponent }],
       },
       {
         path: AuthRoute.SignUp,
@@ -278,11 +270,6 @@ const routes: Routes = [
             component: LoginSecondaryContentComponent,
             outlet: "secondary",
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
@@ -297,14 +284,7 @@ const routes: Routes = [
           },
           titleId: "loginInitiated",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaAuthRequestComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: LoginViaAuthRequestComponent }],
       },
       {
         path: AuthRoute.AdminApprovalRequested,
@@ -333,14 +313,7 @@ const routes: Routes = [
           pageIcon: UserLockIcon,
           state: "hint",
         },
-        children: [
-          { path: "", component: PasswordHintComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
+        children: [{ path: "", component: PasswordHintComponent }],
       },
       {
         path: AuthRoute.LoginInitiated,
@@ -356,7 +329,6 @@ const routes: Routes = [
           pageTitle: {
             key: "viewSend",
           },
-          showReadonlyHostname: true,
           pageIcon: ActiveSendIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
@@ -417,26 +389,15 @@ const routes: Routes = [
             path: "",
             component: SsoComponent,
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
         path: AuthRoute.TwoFactor,
-        component: TwoFactorAuthComponent,
         canActivate: [unauthGuardFn(), TwoFactorAuthGuard],
         children: [
           {
             path: "",
             component: TwoFactorAuthComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
         data: {
@@ -461,7 +422,6 @@ const routes: Routes = [
             key: "yourVaultIsLockedV2",
           },
           pageIcon: LockIcon,
-          showReadonlyHostname: true,
         } satisfies AnonLayoutWrapperData,
       },
       {
@@ -471,11 +431,6 @@ const routes: Routes = [
           {
             path: "",
             component: AuthenticationTimeoutComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
         data: {
@@ -493,11 +448,6 @@ const routes: Routes = [
           {
             path: "",
             component: RecoverTwoFactorComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
         data: {
@@ -562,11 +512,6 @@ const routes: Routes = [
           {
             path: "",
             component: RecoverDeleteComponent,
-          },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
           },
         ],
       },

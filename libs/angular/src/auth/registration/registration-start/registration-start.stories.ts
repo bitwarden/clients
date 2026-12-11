@@ -30,7 +30,6 @@ import {
   DialogModule,
   FormFieldModule,
   LinkModule,
-  SelectModule,
   ToastOptions,
   ToastService,
   TypographyModule,
@@ -40,6 +39,7 @@ import {
 // FIXME: remove `src` and fix import
 // eslint-disable-next-line import/no-restricted-paths, no-restricted-imports
 import { PreloadedEnglishI18nModule } from "../../../../../../apps/web/src/app/core/tests";
+import { EnvironmentSelectorComponentService } from "../../environment-selector/environment-selector-component.service";
 
 import { RegistrationStartComponent } from "./registration-start.component";
 
@@ -62,7 +62,6 @@ const decorators = (options: {
         DialogModule,
         ReactiveFormsModule,
         FormFieldModule,
-        SelectModule,
         ButtonModule,
         LinkModule,
         TypographyModule,
@@ -82,8 +81,9 @@ const decorators = (options: {
         {
           provide: EnvironmentService,
           useValue: {
-            environment$: of({
+            globalEnvironment$: of({
               getRegion: () => options.defaultRegion || Region.US,
+              getHostname: () => "selfhosted.example.com",
             } as Partial<Environment>),
             availableRegions: () => [
               { key: Region.US, domain: "bitwarden.com", urls: {} },
@@ -107,6 +107,15 @@ const decorators = (options: {
             isSelfHost: () => options.isSelfHost || false,
             getClientType: () => options.clientType || ClientType.Web,
           } as Partial<PlatformUtilsService>,
+        },
+        {
+          provide: EnvironmentSelectorComponentService,
+          useValue: {
+            // Mirrors WebEnvironmentSelectorComponentService on web, and the default elsewhere.
+            showSelfHostedOption: (options.clientType || ClientType.Web) !== ClientType.Web,
+            canChangeEnvironment:
+              (options.clientType || ClientType.Web) !== ClientType.Web || !options.isSelfHost,
+          } satisfies EnvironmentSelectorComponentService,
         },
         {
           provide: LoginEmailService,

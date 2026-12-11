@@ -1,48 +1,64 @@
-<ng-container
-  *ngIf="{
-    selectedRegion: selectedRegion$ | async,
-  } as data"
->
-  <div class="tw-mb-1">
-    <bit-menu #environmentOptions>
+@if (visible()) {
+  <bit-menu #environmentOptions>
+    @for (region of availableRegions(); track region.key) {
       <button
-        *ngFor="let region of availableRegions$ | async; let i = index"
         bitMenuItem
         type="button"
-        [attr.aria-pressed]="data.selectedRegion === region ? 'true' : 'false'"
-        (click)="toggle(region.key)"
+        [attr.aria-pressed]="selectedRegion()?.key === region.key ? 'true' : 'false'"
+        (click)="select(region.key)"
       >
         <bit-icon
           name="bwi-check"
           class="bwi-fw bwi-sm"
           style="padding-bottom: 1px"
-          [style.visibility]="data.selectedRegion === region ? 'visible' : 'hidden'"
+          [style.visibility]="selectedRegion()?.key === region.key ? 'visible' : 'hidden'"
         ></bit-icon>
         <span>{{ region.domain }}</span>
       </button>
+    }
+
+    @if (showSelfHostedOption) {
       <button
-        bitMenuItem
         type="button"
-        [attr.aria-pressed]="data.selectedRegion ? 'false' : 'true'"
-        (click)="toggle(ServerEnvironmentType.SelfHosted)"
+        bitMenuItem
+        [attr.aria-pressed]="selectedRegion() ? 'false' : 'true'"
+        (click)="select(Region.SelfHosted)"
       >
         <bit-icon
           name="bwi-check"
           class="bwi-fw bwi-sm"
           style="padding-bottom: 1px"
-          [style.visibility]="data.selectedRegion ? 'hidden' : 'visible'"
+          [style.visibility]="selectedRegion() ? 'hidden' : 'visible'"
         ></bit-icon>
         <span>{{ "selfHostedServer" | i18n }}</span>
       </button>
-    </bit-menu>
-    <div bitTypography="body2">
-      {{ "accessing" | i18n }}:
-      <button [bitMenuTriggerFor]="environmentOptions" bitLink type="button">
-        <b class="tw-text-primary-600 tw-font-medium">{{
-          data.selectedRegion?.domain || ("selfHostedServer" | i18n)
-        }}</b>
-        <bit-icon name="bwi-angle-down" class="bwi-fw bwi-sm"></bit-icon>
-      </button>
-    </div>
-  </div>
-</ng-container>
+    }
+  </bit-menu>
+
+  {{ label() | i18n }}:
+  @if (isReadOnly()) {
+    @if (readOnlyTooltip(); as tooltip) {
+      <b
+        class="tw-font-medium tw-text-fg-heading"
+        tabindex="0"
+        [bitTooltip]="tooltip"
+        [addTooltipToDescribedby]="true"
+        >{{ environmentName() }}</b
+      >
+    } @else {
+      <b class="tw-font-medium tw-text-fg-heading">{{ environmentName() }}</b>
+    }
+  } @else {
+    <button
+      type="button"
+      bitLink
+      class="[&>div]:!tw-gap-1"
+      #trigger="menuTrigger"
+      [bitMenuTriggerFor]="environmentOptions"
+      [attr.id]="triggerId()"
+      [endIcon]="trigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
+    >
+      {{ environmentName() }}
+    </button>
+  }
+}

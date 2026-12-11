@@ -4,10 +4,17 @@
     {{ "loading" | i18n }}
   </div>
   <div *ngIf="!loggingIn">
-    <bit-form-field>
+    <bit-form-field disableMargin>
       <bit-label>{{ "ssoIdentifier" | i18n }}</bit-label>
       <input bitInput type="text" formControlName="identifier" appAutofocus />
     </bit-form-field>
+
+    <environment-selector
+      label="loggingInOn"
+      triggerId="sso_button_environment"
+      class="tw-mb-4 bit-compact:tw-mb-3"
+    ></environment-selector>
+
     <div class="tw-flex tw-gap-2">
       <button type="submit" bitButton bitFormButton buttonType="primary" [block]="true">
         {{ "continue" | i18n }}

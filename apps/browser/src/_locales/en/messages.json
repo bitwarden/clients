@@ -4967,6 +4967,12 @@
   "creatingAccountOn": {
     "message": "Creating account on"
   },
+  "loggingInOn": {
+    "message": "Logging in on"
+  },
+  "logOutToChangeServer": {
+    "message": "Log out to change the server"
+  },
   "checkYourEmail": {
     "message": "Check your email"
   },

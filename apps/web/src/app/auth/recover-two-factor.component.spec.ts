@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
+import { of } from "rxjs";
 
+import { EnvironmentSelectorComponentService } from "@bitwarden/angular/auth/environment-selector/environment-selector-component.service";
 import {
   LoginStrategyServiceAbstraction,
   LoginSuccessHandlerService,
@@ -9,6 +11,11 @@ import {
 } from "@bitwarden/auth/common";
 import { AuthResult } from "@bitwarden/common/auth/models/domain/auth-result";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { AvailableRegionsService } from "@bitwarden/common/platform/abstractions/available-regions.service";
+import {
+  Environment,
+  EnvironmentService,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -35,6 +42,12 @@ describe("RecoverTwoFactorComponent", () => {
     mockLogService = mock<LogService>();
     mockValidationService = mock<ValidationService>();
 
+    const environmentService = mock<EnvironmentService>();
+    environmentService.globalEnvironment$ = of(mock<Environment>());
+    environmentService.availableRegions.mockReturnValue([]);
+    const availableRegionsService = mock<AvailableRegionsService>();
+    availableRegionsService.availableRegions$ = of([]);
+
     await TestBed.configureTestingModule({
       imports: [RecoverTwoFactorComponent],
       providers: [
@@ -45,6 +58,12 @@ describe("RecoverTwoFactorComponent", () => {
         { provide: LoginSuccessHandlerService, useValue: mockLoginSuccessHandlerService },
         { provide: LogService, useValue: mockLogService },
         { provide: ValidationService, useValue: mockValidationService },
+        { provide: EnvironmentService, useValue: environmentService },
+        { provide: AvailableRegionsService, useValue: availableRegionsService },
+        {
+          provide: EnvironmentSelectorComponentService,
+          useValue: mock<EnvironmentSelectorComponentService>(),
+        },
       ],
     }).compileComponents();
 
