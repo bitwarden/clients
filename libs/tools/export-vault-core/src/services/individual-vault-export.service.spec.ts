@@ -200,7 +200,7 @@ describe("VaultExportService", () => {
     keyService.userKey$.mockReturnValue(new BehaviorSubject("mockOriginalUserKey" as any));
     restrictedSubject = new BehaviorSubject<RestrictedCipherType[]>([]);
     restrictedItemTypesService = {
-      restricted$: new BehaviorSubject<RestrictedCipherType[]>([]),
+      restricted$: restrictedSubject,
       isCipherRestricted: jest.fn().mockReturnValue(false),
       isCipherRestricted$: jest.fn().mockReturnValue(of(false)),
     };
@@ -587,6 +587,105 @@ describe("VaultExportService", () => {
         .file("attachments/mock-cipher-name/mock-file-name_1.txt")
         ?.async("blob");
       expect(attachment2).toBeDefined();
+    });
+
+    it("does not export attachments for restricted items", async () => {
+      const restrictions: RestrictedCipherType[] = [
+        { cipherType: CipherType.Card, allowViewOrgIds: [] },
+      ];
+      restrictedSubject.next(restrictions);
+      (restrictedItemTypesService.isCipherRestricted as jest.Mock).mockImplementation(
+        (cipher: CipherView, restrictedTypes: RestrictedCipherType[]) =>
+          restrictedTypes.some((r) => r.cipherType === cipher.type),
+      );
+
+      const restrictedCard = BuildTestObject(
+        {
+          id: "restricted-card-id",
+          name: "shared-name",
+          type: CipherType.Card,
+          deletedDate: null,
+          attachments: [
+            BuildTestObject({ id: "card-att-id", fileName: "card.pdf" }, AttachmentView),
+          ],
+        },
+        CipherView,
+      );
+      const allowedLogin = BuildTestObject(
+        {
+          id: "allowed-login-id",
+          name: "shared-name",
+          type: CipherType.Login,
+          deletedDate: null,
+          attachments: [
+            BuildTestObject({ id: "login-att-id", fileName: "login.txt" }, AttachmentView),
+          ],
+        },
+        CipherView,
+      );
+
+      cipherService.getAllDecrypted.mockResolvedValue([restrictedCard, allowedLogin]);
+      cipherService.getDecryptedAttachmentBuffer.mockResolvedValue(new Uint8Array(16));
+      fetchMock.mockResolvedValue({ status: 200 });
+
+      const originalRequest = global.Request;
+      global.Request = jest.fn() as unknown as typeof Request;
+      try {
+        const exportedVault = (await exportService.getExport(userId, "zip")) as ExportedVaultAsBlob;
+        const zip = await JSZip.loadAsync(exportedVault.data);
+        const exportData: BitwardenJsonExport = JSON.parse(
+          await zip.file("data.json").async("string"),
+        );
+
+        expect(exportData.items.map((item) => item.id)).toEqual([allowedLogin.id]);
+        expect(zip.file("attachments/shared-name/login.txt")).not.toBeNull();
+        expect(zip.file("attachments/shared-name/card.pdf")).toBeNull();
+        expect(zip.file("attachments/shared-name_1/login.txt")).toBeNull();
+        expect(apiService.getAttachmentData).toHaveBeenCalledTimes(1);
+        expect(apiService.getAttachmentData).toHaveBeenCalledWith(allowedLogin.id, "login-att-id");
+        expect(cipherService.getAllDecrypted).toHaveBeenCalledTimes(1);
+      } finally {
+        global.Request = originalRequest;
+      }
+    });
+
+    it("does not export attachments for trashed or organization items", async () => {
+      const trashedCipher = BuildTestObject(
+        {
+          id: "trashed-id",
+          name: "trashed-item",
+          type: CipherType.Login,
+          deletedDate: new Date(),
+          attachments: [
+            BuildTestObject({ id: "trashed-att-id", fileName: "trashed.txt" }, AttachmentView),
+          ],
+        },
+        CipherView,
+      );
+      const orgCipher = BuildTestObject(
+        {
+          id: "org-cipher-id",
+          name: "org-item",
+          type: CipherType.Login,
+          organizationId: "org-id",
+          deletedDate: null,
+          attachments: [BuildTestObject({ id: "org-att-id", fileName: "org.txt" }, AttachmentView)],
+        },
+        CipherView,
+      );
+
+      cipherService.getAllDecrypted.mockResolvedValue([trashedCipher, orgCipher]);
+
+      const exportedVault = (await exportService.getExport(userId, "zip")) as ExportedVaultAsBlob;
+      const zip = await JSZip.loadAsync(exportedVault.data);
+      const exportData: BitwardenJsonExport = JSON.parse(
+        await zip.file("data.json").async("string"),
+      );
+
+      expect(exportData.items).toEqual([]);
+      expect(zip.file("attachments/trashed-item/trashed.txt")).toBeNull();
+      expect(zip.file("attachments/org-item/org.txt")).toBeNull();
+      expect(apiService.getAttachmentData).not.toHaveBeenCalled();
     });
   });
 
