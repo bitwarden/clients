@@ -8136,5 +8136,193 @@
   "settingsSearchKeywordsHardwareAccelerationVfo1": {
     "message": "GPU, graphics, rendering",
     "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "agentAccessHeader": {
+    "message": "Agent access",
+    "description": "Heading of the group of settings on the Integrations page that lets apps and AI agents on this device send requests to the vault, such as reading items, making changes, deleting and managing Sends."
+  },
+  "allowAgentAccess": {
+    "message": "Allow agent access",
+    "description": "Label of the switch on the Integrations settings page that lets AI agents and apps on this device send requests to the vault. It is the master switch for everything under 'What agents can do': reading, changes, deletes and Sends."
+  },
+  "allowAgentAccessDesc": {
+    "message": "Agents and scripts on this device can work with your vault. You choose what they may do and approve each request. Passwords, verification codes and notes are never shown to the agent.",
+    "description": "Hint under the 'Enable agent access' switch on the Integrations settings page."
+  },
+  "agentAccessConnectAgent": {
+    "message": "Connect an agent",
+    "description": "Label of the row in Settings that shows how to connect an AI agent, such as Claude Code or Codex, to Bitwarden."
+  },
+  "agentAccessConnectAgentDesc": {
+    "message": "Let Claude Code, Codex, Cursor, or another agent work with your vault. You approve each request."
+  },
+  "agentAccessSetupButton": {
+    "message": "Set up",
+    "description": "Button that opens, then continues, the steps for connecting an AI agent, such as Claude Code or Codex, to Bitwarden. Shown in Settings and in the first view of the Connect an agent dialog."
+  },
+  "agentAccessPromptBehavior": {
+    "message": "Agent approval",
+    "description": "Label of the dropdown on the Integrations settings page that controls how often the user is asked to approve requests from AI agents and apps."
+  },
+  "agentAccessPromptBehaviorDesc": {
+    "message": "Approve every request, or skip approval until your vault locks for logins and reads you approved. Changes to your vault always ask.",
+    "description": "Hint under the agent approval dropdown. The two choices are 'Every time' and 'Until vault locks'. A remembered approval applies to the same login or the same read-only request from the same verified developer. Changes are never remembered."
+  },
+  "agentAccessPromptBehaviorAlways": {
+    "message": "Every time",
+    "description": "Dropdown choice under 'Ask for approval': the user is asked to approve every request. Keep it short; the dropdown is narrow."
+  },
+  "agentAccessPromptBehaviorRememberUntilLock": {
+    "message": "Until vault locks",
+    "description": "Dropdown choice under 'Ask for approval': the user can remember an approval for the same login and developer until the vault locks. Keep it short; the dropdown is narrow."
+  },
+  "agentAccessCapabilitiesHeader": {
+    "message": "What agents can do",
+    "description": "Heading of the group of settings on the Integrations page where the user chooses which kinds of requests connected AI agents and apps may make."
+  },
+  "agentAccessCapabilitiesDesc": {
+    "message": "Agents can only ask for what you turn on here. Session actions such as checking status, locking, syncing and asking you to unlock are always allowed.",
+    "description": "Hint under the 'What agents can do' heading on the Integrations settings page."
+  },
+  "agentCapabilityRead": {
+    "message": "Read vault info",
+    "description": "Label of a switch that lets connected agents look up item names, folders and collections in the vault."
+  },
+  "agentCapabilityReadDesc": {
+    "message": "See item names, usernames, website hostnames and custom field names, plus your folders, collections and organizations. Check whether an item's password appeared in a known data breach, and see your account fingerprint phrase. Passwords, verification codes and notes are never shared this way.",
+    "description": "Hint under the 'Read vault info' switch. Lists what a read can show: item names, usernames, website hostnames, custom field names, the number of known data breaches that include a password, and the fingerprint phrase."
+  },
+  "agentCapabilityWrite": {
+    "message": "Create and edit",
+    "description": "Label of a switch that lets connected agents ask to add or change vault items and folders."
+  },
+  "agentCapabilityWriteDesc": {
+    "message": "Add or change items and folders, restore items from the trash, move an item to an organization, and change which collections an item is in. Moving an item or changing its collections shares it with other people. You review every change before it is saved.",
+    "description": "Hint under the 'Create and edit' switch. Moving an item to an organization and editing its collections give other members of that organization access to it."
+  },
+  "agentCapabilityDelete": {
+    "message": "Delete",
+    "description": "Label of a switch that lets connected agents ask to delete vault items and folders."
+  },
+  "agentCapabilityDeleteDesc": {
+    "message": "Delete items and folders. You confirm each one.",
+    "description": "Hint under the 'Delete' switch."
+  },
+  "agentCapabilitySends": {
+    "message": "Manage Sends",
+    "description": "Label of a switch that lets connected agents ask to create, change and delete Sends. 'Send' is the Bitwarden feature name."
+  },
+  "agentCapabilitySendsDesc": {
+    "message": "Create, change and delete Sends. You review each request first.",
+    "description": "Hint under the 'Manage Sends' switch."
+  },
+  "agentAccessChooseAgent": {
+    "message": "Agent",
+    "description": "Label of the dropdown that picks which AI agent to show setup for."
+  },
+  "agentAccessSelectAgent": {
+    "message": "Select agent",
+    "description": "Placeholder of the dropdown that picks which AI agent to show setup for, shown until the user chooses one."
+  },
+  "agentAccessCopied": {
+    "message": "Copied",
+    "description": "Label of the Copy button for a few seconds after the user copies a setup command or config block."
+  },
+  "agentAccessCommandCopied": {
+    "message": "Setup command copied"
+  },
+  "agentAccessConfigCopied": {
+    "message": "Setup copied",
+    "description": "Toast shown after the user copies a block of config text for an AI agent."
+  },
+  "agentAccessPathCopied": {
+    "message": "Path copied",
+    "description": "Toast shown after the user copies a file path."
+  },
+  "agentAccessClientNotFound": {
+    "message": "Reinstall Bitwarden to restore the file, then try again.",
+    "description": "Supporting line under the missing file title."
+  },
+  "agentAccessDownloadBitwarden": {
+    "message": "Download Bitwarden",
+    "description": "Button that opens the Bitwarden download page in the browser."
+  },
+  "agentAccessLabelTerminal": {
+    "message": "Terminal",
+    "description": "Label above a command the user copies into a terminal (command line window)."
+  },
+  "agentAccessLabelPowerShell": {
+    "message": "PowerShell",
+    "description": "Label above a command the user copies into PowerShell on Windows. PowerShell is a product name."
+  },
+  "agentAccessLabelCommandPrompt": {
+    "message": "Command Prompt",
+    "description": "Label above a command the user copies into Command Prompt (cmd.exe) on Windows. Command Prompt is a product name."
+  },
+  "agentAccessLabelMcp": {
+    "message": "MCP settings",
+    "description": "Label above a config block for an agent that is not listed. MCP is Model Context Protocol, a product term, and must not be translated."
+  },
+  "agentAccessStepCommand": {
+    "message": "Run this in your terminal.",
+    "description": "Instruction under a setup command for an AI agent such as Claude Code. 'Terminal' is the command line window."
+  },
+  "agentAccessStepCommandWindows": {
+    "message": "Run this in PowerShell.",
+    "description": "Instruction under a setup command for an AI agent on Windows. PowerShell is a product name."
+  },
+  "agentAccessStepCommandPrompt": {
+    "message": "Or run this in Command Prompt.",
+    "description": "Instruction under a second setup command for an AI agent on Windows, for people who use Command Prompt instead of PowerShell. Command Prompt is a product name."
+  },
+  "agentAccessStepFile": {
+    "message": "Add this to $FILE$. If the file already has an mcpServers section, add only the bitwarden entry to it, so your other servers stay.",
+    "description": "Instruction under a block of config text for an AI agent that reads a config file. mcpServers and bitwarden are names in the file and must not be translated.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "~/.cursor/mcp.json"
+      }
+    }
+  },
+  "agentAccessStepConfig": {
+    "message": "Add this to your agent's MCP settings. If it already has an mcpServers section, add only the bitwarden entry to it, so your other servers stay.",
+    "description": "Instruction under a block of config text for an AI agent that is not listed. MCP is Model Context Protocol, a product term, and must not be translated. mcpServers and bitwarden are names in the file and must not be translated."
+  },
+  "agentAccessOtherAgentName": {
+    "message": "Other agent",
+    "description": "Choice in the agent dropdown for any agent that is not listed."
+  },
+  "agentAccessPathLabel": {
+    "message": "Expected file path",
+    "description": "Label above the file path that Bitwarden expected to find, shown in code style."
+  },
+  "agentAccessLoadFailedTitle": {
+    "message": "Setup steps didn't load",
+    "description": "Dialog title when the Connect an agent dialog could not look up the setup steps."
+  },
+  "agentAccessLoadFailedBody": {
+    "message": "Try again, or restart Bitwarden.",
+    "description": "One line under the title when setup steps could not be loaded. Try again is a button in the dialog."
+  },
+  "agentAccessFileMissingTitle": {
+    "message": "Bitwarden can't find a file it needs",
+    "description": "Dialog title when the helper file that connects agents is not found."
+  },
+  "agentAccessMacStoreTitle": {
+    "message": "Not available in the Mac App Store version",
+    "description": "Dialog title when agent access cannot work because Bitwarden came from the Mac App Store."
+  },
+  "agentAccessUnsupportedBody": {
+    "message": "Install Bitwarden from bitwarden.com to connect agents.",
+    "description": "One line under the Mac App Store title. Points to the Bitwarden version that supports agents."
+  },
+  "agentAccessUnstablePathTitle": {
+    "message": "Not available in this version of Bitwarden",
+    "description": "Dialog title when agent access cannot work because Bitwarden runs from an AppImage, Snap or Flatpak, whose location can change or is sandboxed."
+  },
+  "agentAccessUnstablePathBody": {
+    "message": "This version runs from a location that agents can't rely on. Install Bitwarden from bitwarden.com, for example as a .deb or .rpm package, to connect agents.",
+    "description": "One line under the title shown for AppImage, Snap and Flatpak installs. Points to the Bitwarden version that supports agents. AppImage, Snap, Flatpak, .deb and .rpm are product or file type names."
   }
 }
