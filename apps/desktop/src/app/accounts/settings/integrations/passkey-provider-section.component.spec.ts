@@ -58,7 +58,7 @@ describe("PasskeyProviderSectionComponent", () => {
   }
 
   const passkeyProviderSetting = () =>
-    fixture.debugElement.query(By.css('[aria-labelledby="passkey-provider-label"]'));
+    fixture.debugElement.query(By.css("[data-testid='settings-passkey-provider-row']"));
 
   const manageInSystemSettingsLink = () =>
     passkeyProviderSetting().query(By.css("button[bitButton]"));
@@ -147,7 +147,18 @@ describe("PasskeyProviderSectionComponent", () => {
         .split(" ")
         .map((id) => fixture.nativeElement.querySelector(`#${id}`).textContent);
 
+      expect(descriptions).toContainEqual(expect.stringContaining("passkeyProviderDesc"));
       expect(descriptions).toContainEqual(expect.stringContaining("mayOpenSystemSettings"));
+    });
+
+    it("labels the row group with the setting name", async () => {
+      await initRegistered(false);
+
+      const labelId = passkeyProviderSetting().nativeElement.getAttribute("aria-labelledby");
+
+      expect(fixture.nativeElement.querySelector(`#${labelId}`).textContent).toBe(
+        "passkeyProvider",
+      );
     });
 
     it("opens the system settings when Bitwarden is on", async () => {

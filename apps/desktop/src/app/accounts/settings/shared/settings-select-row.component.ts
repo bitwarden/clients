@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
@@ -7,29 +15,41 @@ import {
   ReactiveFormsModule,
 } from "@angular/forms";
 
-import { FormFieldModule, Option, SelectModule, TypographyModule } from "@bitwarden/components";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { FormFieldModule, Option, SelectModule } from "@bitwarden/components";
+
+import { SettingDeclaration } from "../definitions/setting-definition";
+
+import { SettingsRowComponent } from "./settings-row.component";
 
 /**
- * A setting row with its label and description on the left and a select on the right. Bind it
- * with `formControlName`.
+ * The row of `setting`, with its label and description on the left and a select on the right.
+ * Bind it with `formControlName`.
  */
 @Component({
   selector: "app-settings-select-row",
   templateUrl: "settings-select-row.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldModule, ReactiveFormsModule, SelectModule, TypographyModule],
+  imports: [FormFieldModule, ReactiveFormsModule, SelectModule, SettingsRowComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSelectRowComponent, multi: true }],
   host: {
-    class: "tw-block tw-p-4",
+    class: "tw-block",
     "(focusout)": "notifyOnTouched()()",
   },
 })
 export class SettingsSelectRowComponent<T> implements ControlValueAccessor {
-  readonly label = input.required<string>();
-  readonly description = input.required<string>();
+  private readonly i18nService = inject(I18nService);
+
+  readonly setting = input.required<SettingDeclaration>();
   readonly items = input.required<Option<T>[]>();
   /** Indents the text, for a row that refines the row above it. */
   readonly indent = input(false, { transform: booleanAttribute });
+
+  protected readonly labelText = computed(() => this.i18nService.t(this.setting().labelKey));
+  protected readonly descriptionText = computed(() => {
+    const key = this.setting().descriptionKey;
+    return key == null ? undefined : this.i18nService.t(key);
+  });
 
   protected readonly selectControl = new FormControl<T | null>(null);
 

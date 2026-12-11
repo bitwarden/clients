@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
@@ -55,9 +55,18 @@ describe("AutotypeSectionComponent", () => {
 
     i18nService.t.mockImplementation((key: string) => key);
     desktopAutotypeMvpService.autotypeEnabledUserSetting$ = of(false);
-    desktopAutotypeMvpService.autotypeKeyboardShortcut$ = of(["Control", "Alt", "B"]);
+    // Stored shortcuts that saving updates, like the services' state.
+    const mvpShortcut = new BehaviorSubject(["Control", "Alt", "B"]);
+    desktopAutotypeMvpService.autotypeKeyboardShortcut$ = mvpShortcut;
+    desktopAutotypeMvpService.setAutotypeKeyboardShortcutState.mockImplementation(async (keys) =>
+      mvpShortcut.next(keys),
+    );
     desktopAutotypeService.autotypeEnabledUserSetting$ = of(false);
-    desktopAutotypeService.autotypeKeyboardShortcut$ = of(["Control", "Alt", "G"]);
+    const gaShortcut = new BehaviorSubject(["Control", "Alt", "G"]);
+    desktopAutotypeService.autotypeKeyboardShortcut$ = gaShortcut;
+    desktopAutotypeService.setAutotypeKeyboardShortcutState.mockImplementation(async (keys) =>
+      gaShortcut.next(keys),
+    );
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
     configService.getFeatureFlag$.mockReturnValue(of(false));
 
@@ -108,7 +117,7 @@ describe("AutotypeSectionComponent", () => {
       service: () => desktopAutotypeMvpService,
       otherService: () => desktopAutotypeService,
       enabledControl: "enableAutotype",
-      shortcutControl: "autotypeShortcut",
+      shortcut: "autotypeShortcut",
       saveEnabled: "saveEnableAutotype",
       editShortcut: "saveAutotypeShortcut",
     },
@@ -117,13 +126,13 @@ describe("AutotypeSectionComponent", () => {
       service: () => desktopAutotypeService,
       otherService: () => desktopAutotypeMvpService,
       enabledControl: "enableAutotypeGa",
-      shortcutControl: "autotypeGaShortcut",
+      shortcut: "autotypeGaShortcut",
       saveEnabled: "saveEnableAutotypeGa",
       editShortcut: "saveAutotypeGaShortcut",
     },
   ] as const)(
     "$variant setting",
-    ({ service, otherService, enabledControl, shortcutControl, saveEnabled, editShortcut }) => {
+    ({ service, otherService, enabledControl, shortcut, saveEnabled, editShortcut }) => {
       function mockShortcutDialogResult(result: string[] | undefined) {
         const dialogRef: Partial<DialogRef<string[]>> = { closed: of(result) };
         dialogService.open.mockReturnValue(dialogRef as DialogRef<string[]>);
@@ -152,18 +161,18 @@ describe("AutotypeSectionComponent", () => {
           "Alt",
           "K",
         ]);
-        expect(component["form"].controls[shortcutControl].value).toBe("Ctrl + Alt + K");
+        expect(component[shortcut]()).toBe("Ctrl + Alt + K");
       });
 
       it("resumes autotype and keeps the shortcut when the edit is cancelled", async () => {
-        const shortcut = component["form"].controls[shortcutControl].value;
+        const before = component[shortcut]();
         mockShortcutDialogResult(undefined);
 
         await component[editShortcut]();
 
         expect(service().setAutotypeEnabledState).toHaveBeenLastCalledWith(true);
         expect(service().setAutotypeKeyboardShortcutState).not.toHaveBeenCalled();
-        expect(component["form"].controls[shortcutControl].value).toBe(shortcut);
+        expect(component[shortcut]()).toBe(before);
       });
     },
   );

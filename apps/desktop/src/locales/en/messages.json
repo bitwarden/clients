@@ -2952,8 +2952,14 @@
     "description": "Heading above the button and status for syncing the vault with the server."
   },
   "lastSyncLabel": {
-    "message": "Last sync:",
-    "description": "Label shown before the date and time of the last successful vault sync. The value is displayed right after the colon."
+    "message": "Last sync: $DATE$",
+    "description": "Shows when the vault last synced successfully.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2024, 9:30 AM"
+      }
+    }
   },
   "settingsNavAccount": {
     "message": "Account settings",

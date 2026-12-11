@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
@@ -7,14 +15,16 @@ import {
   ReactiveFormsModule,
 } from "@angular/forms";
 
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FormFieldModule, SwitchComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
+
 /**
- * A setting row with a switch, its On/Off text, a label and a hint. Bind it with
- * `formControlName`. Pass plain text through `label` and `hint`; for richer content, project an
- * element with `slot="label"` and/or a `bit-hint`. Other projected content renders below the
- * switch.
+ * The row of `setting`, with a switch, its On/Off text, and the declared label and description.
+ * Bind it with `formControlName`. Content with `slot="label-end"` renders after the label, a
+ * projected `bit-hint` after the hint, and other projected content below the switch.
  */
 @Component({
   selector: "app-settings-switch-row",
@@ -24,14 +34,36 @@ import { I18nPipe } from "@bitwarden/ui-common";
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSwitchRowComponent, multi: true }],
   host: {
     class: "tw-block tw-p-4",
+    "[id]": "rowId()",
     "(focusout)": "notifyOnTouched()()",
   },
 })
 export class SettingsSwitchRowComponent implements ControlValueAccessor {
+  private readonly i18nService = inject(I18nService);
+
+  readonly setting = input.required<SettingDeclaration>();
+  /** Replaces the declared label, for copy that depends on the device or state. */
   readonly label = input<string>();
-  readonly hint = input<string>();
+  /**
+   * Replaces the declared description shown as the hint. `null` shows none, e.g. when the row
+   * projects its own `bit-hint`.
+   */
+  readonly hint = input<string | null>();
   /** Emits the new value when the user toggles the switch, after the bound control is updated. */
   readonly changed = output<boolean>();
+
+  protected readonly rowId = computed(() => settingsRowId(this.setting().id));
+  protected readonly labelText = computed(
+    () => this.label() ?? this.i18nService.t(this.setting().labelKey),
+  );
+  protected readonly hintText = computed(() => {
+    const hint = this.hint();
+    if (hint !== undefined) {
+      return hint;
+    }
+    const key = this.setting().descriptionKey;
+    return key == null ? null : this.i18nService.t(key);
+  });
 
   protected readonly switchControl = new FormControl(false, { nonNullable: true });
   protected readonly on = signal(false);

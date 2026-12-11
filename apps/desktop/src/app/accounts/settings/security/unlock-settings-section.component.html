@@ -3,16 +3,15 @@
     <bit-card-segmented>
       @if (showUnlockWithPin()) {
         <app-settings-switch-row
-          id="settings-row-unlockWithPin"
+          [setting]="settings.unlockWithPin"
           formControlName="pin"
-          [label]="'unlockWithPin' | i18n"
           data-testid="settings-pin-checkbox"
         />
       }
 
       @if (showUnlockWithBiometrics()) {
         <app-settings-switch-row
-          id="settings-row-unlockWithBiometrics"
+          [setting]="settings.unlockWithBiometrics"
           formControlName="biometric"
           [label]="biometricLabelKey() | i18n"
           data-testid="settings-biometric-checkbox"
@@ -21,10 +20,9 @@
 
       @if (showRequireMasterPasswordOnAppRestart()) {
         <app-settings-switch-row
-          id="settings-row-requireMasterPasswordOnAppRestart"
+          [setting]="settings.requireMasterPasswordOnAppRestart"
           formControlName="requireMasterPasswordOnAppRestart"
           [label]="requireMasterPasswordOnAppRestartLabelKey() | i18n"
-          [hint]="'requireMasterPasswordOnAppRestartDescVfo1' | i18n"
           data-testid="settings-biometric-child-row"
         >
           @if (!formValue().requireMasterPasswordOnAppRestart) {
@@ -37,9 +35,8 @@
 
       @if (showAutoPromptBiometrics()) {
         <app-settings-switch-row
-          id="settings-row-autoPromptBiometrics"
+          [setting]="settings.autoPromptBiometrics"
           formControlName="autoPromptBiometrics"
-          [label]="'autoPromptTouchId' | i18n"
           data-testid="settings-biometric-child-row"
           (changed)="updateAutoPromptBiometrics()"
         />

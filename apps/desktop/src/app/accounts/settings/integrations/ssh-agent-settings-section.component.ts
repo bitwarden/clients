@@ -8,17 +8,30 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
-import { combineLatest, firstValueFrom } from "rxjs";
+import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Option, SegmentedCardComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SshAgentPromptType } from "../../../../autofill/models/ssh-agent-setting";
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+
+export const SSH_AGENT_SETTINGS = {
+  enableSshAgent: {
+    id: "enableSshAgent",
+    labelKey: "enableSshAgent",
+    descriptionKey: "enableSshAgentDesc",
+  },
+  sshAgentPromptBehavior: {
+    id: "sshAgentPromptBehavior",
+    labelKey: "sshAgentPromptBehaviorVfo1",
+    descriptionKey: "sshAgentPromptBehaviorDesc",
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /** The SSH agent card: turn the agent on, and when it asks before using a key. */
 @Component({
@@ -26,7 +39,6 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
   templateUrl: "ssh-agent-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    I18nPipe,
     ReactiveFormsModule,
     SegmentedCardComponent,
     SettingsSelectRowComponent,
@@ -34,6 +46,8 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
   ],
 })
 export class SshAgentSettingsSectionComponent implements OnInit {
+  protected readonly settings = SSH_AGENT_SETTINGS;
+
   private readonly desktopSettingsService = inject(DesktopSettingsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
@@ -64,15 +78,10 @@ export class SshAgentSettingsSectionComponent implements OnInit {
   }
 
   async ngOnInit() {
-    const values = await firstValueFrom(
-      combineLatest({
-        enableSshAgent: this.desktopSettingsService.sshAgentEnabled$,
-        sshAgentPromptBehavior: this.desktopSettingsService.sshAgentPromptBehavior$,
-      }),
+    this.form.controls.sshAgentPromptBehavior.setValue(
+      await firstValueFrom(this.desktopSettingsService.sshAgentPromptBehavior$),
+      { emitEvent: false },
     );
-    this.form.setValue(values, { emitEvent: false });
-    this.formValue.set(this.form.value);
-
     this.form.controls.sshAgentPromptBehavior.valueChanges
       .pipe(
         concatMap((value) => this.desktopSettingsService.setSshAgentPromptBehavior(value)),
@@ -80,13 +89,10 @@ export class SshAgentSettingsSectionComponent implements OnInit {
       )
       .subscribe();
 
+    // Follows the stored setting, which can also change outside this page.
     this.desktopSettingsService.sshAgentEnabled$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((enabled) => {
-        if (this.form.controls.enableSshAgent.value !== enabled) {
-          this.form.controls.enableSshAgent.setValue(enabled);
-        }
-      });
+      .subscribe((enabled) => this.form.controls.enableSshAgent.setValue(enabled));
   }
 
   protected async saveSshAgent() {

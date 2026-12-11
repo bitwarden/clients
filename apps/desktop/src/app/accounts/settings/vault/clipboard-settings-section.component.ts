@@ -11,11 +11,24 @@ import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/s
 import { ClearClipboardDelaySetting } from "@bitwarden/common/autofill/types";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Option, SegmentedCardComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+
+export const CLIPBOARD_SETTINGS = {
+  clearClipboard: {
+    id: "clearClipboard",
+    labelKey: "clearClipboard",
+    descriptionKey: "clearClipboardDesc",
+  },
+  minimizeOnCopyToClipboard: {
+    id: "minimizeOnCopyToClipboard",
+    labelKey: "minimizeOnCopyToClipboard",
+    descriptionKey: "minimizeOnCopyToClipboardDescVfo1",
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /** The Clipboard card: when to clear the clipboard, and whether to minimize after copying. */
 @Component({
@@ -23,7 +36,6 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
   templateUrl: "clipboard-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    I18nPipe,
     ReactiveFormsModule,
     SegmentedCardComponent,
     SettingsSelectRowComponent,
@@ -31,6 +43,8 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
   ],
 })
 export class ClipboardSettingsSectionComponent implements OnInit {
+  protected readonly settings = CLIPBOARD_SETTINGS;
+
   private readonly accountService = inject(AccountService);
   private readonly autofillSettingsService = inject(AutofillSettingsServiceAbstraction);
   private readonly desktopSettingsService = inject(DesktopSettingsService);

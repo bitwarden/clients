@@ -1,9 +1,7 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
-    id="settings-row-hardwareAcceleration"
+    [setting]="settings.hardwareAcceleration"
     formControlName="enableHardwareAcceleration"
-    [label]="'enableHardwareAcceleration' | i18n"
-    [hint]="'enableHardwareAccelerationDescVfo1' | i18n"
     (changed)="saveHardwareAcceleration()"
   />
 </bit-card-segmented>

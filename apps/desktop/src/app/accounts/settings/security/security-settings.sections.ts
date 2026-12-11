@@ -17,7 +17,10 @@ import { DesktopBiometricsService } from "../../../../key-management/biometrics/
 import { SettingBinding, SettingsSection } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
-import { SessionTimeoutSettingsSectionComponent } from "./session-timeout-settings-section.component";
+import {
+  SESSION_TIMEOUT_SETTINGS,
+  SessionTimeoutSettingsSectionComponent,
+} from "./session-timeout-settings-section.component";
 import {
   UnlockSettingsState,
   biometricUnlockLabelKey,
@@ -28,7 +31,10 @@ import {
   showUnlockWithBiometrics,
   showUnlockWithPin,
 } from "./unlock-settings";
-import { UnlockSettingsSectionComponent } from "./unlock-settings-section.component";
+import {
+  UNLOCK_SETTINGS,
+  UnlockSettingsSectionComponent,
+} from "./unlock-settings-section.component";
 
 const DESKTOP_DEVICES = [
   DeviceType.MacOsDesktop,
@@ -80,30 +86,7 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "unlock",
     headingKey: "unlockMethodsHeader",
     component: UnlockSettingsSectionComponent,
-    settings: [
-      { id: "unlockWithPin", labelKey: "unlockWithPin" },
-      {
-        id: "unlockWithBiometrics",
-        labelKey: "unlockWithBiometrics",
-        keywords: [
-          "unlockWithTouchId",
-          "unlockWithWindowsHello",
-          "unlockWithPolkit",
-          "settingsSearchKeywordsBiometricsVfo1",
-        ],
-      },
-      {
-        id: "requireMasterPasswordOnAppRestart",
-        labelKey: "requireMasterPasswordOnAppRestart",
-        descriptionKey: "requireMasterPasswordOnAppRestartDescVfo1",
-        keywords: ["requireMasterPasswordOrPinOnAppRestart"],
-      },
-      {
-        id: "autoPromptBiometrics",
-        labelKey: "autoPromptTouchId",
-        keywords: ["settingsSearchKeywordsBiometricsVfo1"],
-      },
-    ],
+    settings: Object.values(UNLOCK_SETTINGS),
     setup: (): Record<string, SettingBinding> => {
       const device = inject(PlatformUtilsService).getDevice();
       const state = toSignal(unlockSettingsState$());
@@ -119,20 +102,20 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
         },
       );
       return {
-        unlockWithPin: { visible: shownWhen(showUnlockWithPin) },
-        unlockWithBiometrics: {
+        [UNLOCK_SETTINGS.unlockWithPin.id]: { visible: shownWhen(showUnlockWithPin) },
+        [UNLOCK_SETTINGS.unlockWithBiometrics.id]: {
           visible: shownWhen(showUnlockWithBiometrics),
           copy: DESKTOP_DEVICES.includes(device)
             ? signal({ labelKey: biometricUnlockLabelKey(device) })
             : undefined,
         },
-        requireMasterPasswordOnAppRestart: {
+        [UNLOCK_SETTINGS.requireMasterPasswordOnAppRestart.id]: {
           visible: shownWhen(showRequireMasterPasswordOnAppRestart),
           copy: computed(() => ({
             labelKey: requireMasterPasswordOnAppRestartLabelKey(pinAllowed()),
           })),
         },
-        autoPromptBiometrics: { visible: shownWhen(showAutoPromptBiometrics) },
+        [UNLOCK_SETTINGS.autoPromptBiometrics.id]: { visible: shownWhen(showAutoPromptBiometrics) },
       };
     },
   },
@@ -140,17 +123,6 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "sessionTimeout",
     headingKey: "sessionTimeoutHeader",
     component: SessionTimeoutSettingsSectionComponent,
-    settings: [
-      {
-        id: "sessionTimeout",
-        labelKey: "sessionTimeoutHeader",
-        keywords: [
-          "vaultTimeout",
-          "vaultTimeout1",
-          "sessionTimeoutSettingsAction",
-          "settingsSearchKeywordsTimeoutVfo1",
-        ],
-      },
-    ],
+    settings: Object.values(SESSION_TIMEOUT_SETTINGS),
   },
 ];

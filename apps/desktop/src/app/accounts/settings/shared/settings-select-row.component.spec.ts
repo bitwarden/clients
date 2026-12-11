@@ -8,6 +8,8 @@ import { mock } from "jest-mock-extended";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Option } from "@bitwarden/components";
 
+import { SettingDeclaration } from "../definitions/setting-definition";
+
 import { SettingsSelectRowComponent } from "./settings-select-row.component";
 
 @Component({
@@ -15,16 +17,16 @@ import { SettingsSelectRowComponent } from "./settings-select-row.component";
   imports: [ReactiveFormsModule, SettingsSelectRowComponent],
   template: `
     <form [formGroup]="form">
-      <app-settings-select-row
-        formControlName="fruit"
-        label="Fruit"
-        description="Pick one"
-        [items]="items"
-      />
+      <app-settings-select-row formControlName="fruit" [setting]="setting" [items]="items" />
     </form>
   `,
 })
 class TestHostComponent {
+  readonly setting: SettingDeclaration = {
+    id: "fruit",
+    labelKey: "fruit",
+    descriptionKey: "pickOne",
+  };
   readonly items: Option<string>[] = [
     { label: "Apple", value: "apple" },
     { label: "Pear", value: "pear" },
@@ -37,9 +39,12 @@ describe("SettingsSelectRowComponent", () => {
   let host: TestHostComponent;
 
   beforeEach(async () => {
+    const i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string) => key);
+
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: I18nService, useValue: mock<I18nService>() }],
+      providers: [{ provide: I18nService, useValue: i18nService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
@@ -76,6 +81,16 @@ describe("SettingsSelectRowComponent", () => {
     await settle();
 
     expect(host.form.controls.fruit.value).toBe("pear");
+  });
+
+  it("gives the row its setting's id and shows the declared label and description", () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector("#settings-row-fruit");
+
+    expect(row.textContent).toContain("fruit");
+    expect(row.querySelector("[data-testid='settings-row-description']")!.textContent!.trim()).toBe(
+      "pickOne",
+    );
+    expect(row.querySelector("bit-label")!.textContent!.trim()).toBe("fruit");
   });
 
   it("disables the select with the bound control", async () => {

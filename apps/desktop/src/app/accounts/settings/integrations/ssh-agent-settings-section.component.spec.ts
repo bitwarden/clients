@@ -59,6 +59,7 @@ describe("SshAgentSettingsSectionComponent", () => {
       expect(component["form"].value.sshAgentPromptBehavior).toBe(
         SshAgentPromptType.RememberUntilLock,
       );
+      expect(desktopSettingsService.setSshAgentPromptBehavior).not.toHaveBeenCalled();
     });
   });
 

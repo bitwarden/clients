@@ -1,16 +1,12 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-select-row
-    id="settings-row-clearClipboard"
+    [setting]="settings.clearClipboard"
     formControlName="clearClipboard"
-    [label]="'clearClipboard' | i18n"
-    [description]="'clearClipboardDesc' | i18n"
     [items]="clearClipboardOptions"
   />
   <app-settings-switch-row
-    id="settings-row-minimizeOnCopyToClipboard"
+    [setting]="settings.minimizeOnCopyToClipboard"
     formControlName="minimizeOnCopyToClipboard"
-    [label]="'minimizeOnCopyToClipboard' | i18n"
-    [hint]="'minimizeOnCopyToClipboardDescVfo1' | i18n"
     (changed)="saveMinOnCopyToClipboard()"
   />
 </bit-card-segmented>

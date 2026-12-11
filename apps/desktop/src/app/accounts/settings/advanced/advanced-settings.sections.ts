@@ -5,24 +5,23 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SettingsSection } from "../definitions/setting-definition";
 
 import { showAllowScreenshots } from "./advanced-settings";
-import { PerformanceSettingsSectionComponent } from "./performance-settings-section.component";
-import { PrivacySettingsSectionComponent } from "./privacy-settings-section.component";
+import {
+  PERFORMANCE_SETTINGS,
+  PerformanceSettingsSectionComponent,
+} from "./performance-settings-section.component";
+import {
+  PRIVACY_SETTINGS,
+  PrivacySettingsSectionComponent,
+} from "./privacy-settings-section.component";
 
 export const ADVANCED_SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: "privacy",
     headingKey: "privacyHeader",
     component: PrivacySettingsSectionComponent,
-    settings: [
-      {
-        id: "allowScreenshots",
-        labelKey: "allowScreenshots",
-        descriptionKey: "allowScreenshotsDescVfo1",
-        keywords: ["settingsSearchKeywordsScreenshotsVfo1"],
-      },
-    ],
+    settings: Object.values(PRIVACY_SETTINGS),
     setup: () => ({
-      allowScreenshots: {
+      [PRIVACY_SETTINGS.allowScreenshots.id]: {
         visible: signal(showAllowScreenshots(inject(PlatformUtilsService).getDevice())),
       },
     }),
@@ -31,13 +30,6 @@ export const ADVANCED_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "performance",
     headingKey: "performanceHeader",
     component: PerformanceSettingsSectionComponent,
-    settings: [
-      {
-        id: "hardwareAcceleration",
-        labelKey: "enableHardwareAcceleration",
-        descriptionKey: "enableHardwareAccelerationDescVfo1",
-        keywords: ["settingsSearchKeywordsHardwareAccelerationVfo1"],
-      },
-    ],
+    settings: Object.values(PERFORMANCE_SETTINGS),
   },
 ];

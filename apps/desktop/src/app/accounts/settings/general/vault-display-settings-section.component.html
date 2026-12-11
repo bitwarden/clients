@@ -1,16 +1,12 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
-    id="settings-row-showFavicons"
+    [setting]="settings.showFavicons"
     formControlName="enableFavicons"
-    [label]="'showIconsChangePasswordUrls' | i18n"
-    [hint]="'showIconsChangePasswordUrlsDesc' | i18n"
     (changed)="saveFavicons()"
   />
   <app-settings-switch-row
-    id="settings-row-showQuickCopyActions"
+    [setting]="settings.showQuickCopyActions"
     formControlName="showQuickCopyActions"
-    [label]="'showQuickCopyActionsInVault' | i18n"
-    [hint]="'showQuickCopyActionsInVaultDesc' | i18n"
     (changed)="saveQuickCopyActions()"
   />
 </bit-card-segmented>
