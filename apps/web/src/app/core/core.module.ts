@@ -248,7 +248,6 @@ const safeProviders: SafeProvider[] = [
       I18nServiceAbstraction,
       GlobalStateProvider,
       SdkService,
-      ConfigService,
       DeepLinkRedirectService,
     ],
   }),

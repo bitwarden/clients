@@ -42,9 +42,7 @@ import { PolicyType } from "../../../../admin-console/enums";
 import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/domain/master-password-policy-options";
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { OrganizationKeysRequest } from "../../../../admin-console/models/request/organization-keys.request";
-import { FeatureFlag } from "../../../../enums/feature-flag.enum";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { asUuid, SdkService } from "../../../../platform/abstractions/sdk/sdk.service";
@@ -110,7 +108,6 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     private readonly i18nService: I18nService,
     private readonly globalStateProvider: GlobalStateProvider,
     private readonly sdkService: SdkService,
-    private readonly configService: ConfigService,
     private readonly deepLinkRedirectService: DeepLinkRedirectService,
   ) {
     this.directOrgInviteState = this.globalStateProvider.get(DIRECT_ORGANIZATION_INVITE);
@@ -226,10 +223,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
 
     const enrollIntoAccountRecovery =
       await this.openOrgInviteRequiresResetPasswordAutoEnroll(invite);
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const defaultCollectionName = this.i18nService.t(
-      vfo1Enabled ? "defaultSharedFolder" : "defaultCollection",
-    );
+    const defaultCollectionName = this.i18nService.t("defaultSharedFolder");
 
     try {
       await firstValueFrom(
@@ -692,9 +686,8 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     const [encryptedOrgKey, orgKey] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(userId);
     const [orgPublicKey, encryptedOrgPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(orgKey);
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const collection = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       orgKey,
     );
 

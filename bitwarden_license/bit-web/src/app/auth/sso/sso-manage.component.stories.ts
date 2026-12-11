@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -16,7 +16,6 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ToastService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
@@ -122,15 +121,4 @@ export default {
 
 type Story = StoryObj<SsoManageComponent>;
 
-const vfo1Off = { provide: Vfo1TerminologyService, useValue: { enabled: signal(false) } };
-const vfo1On = { provide: Vfo1TerminologyService, useValue: { enabled: signal(true) } };
-
-/** Flag off — original "single organization" policy name. */
-export const FlagOff: Story = {
-  decorators: [moduleMetadata({ providers: [vfo1Off] })],
-};
-
-/** Flag on (VFO1Foundation) — "single organization vault" policy name. */
-export const FlagOn: Story = {
-  decorators: [moduleMetadata({ providers: [vfo1On] })],
-};
+export const Default: Story = {};
