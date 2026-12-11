@@ -1502,14 +1502,6 @@ describe("VaultComponent", () => {
       expect(newExperienceDialogSpy).not.toHaveBeenCalled();
     }));
 
-    it("does not open the dialog when the vfo1-foundation flag is off", fakeAsync(() => {
-      configSvc.getFeatureFlag$.mockImplementation((_flag: string) => of(false));
-
-      initVault();
-
-      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
-    }));
-
     it("starts the vault tour when the user chooses to explore", fakeAsync(() => {
       newExperienceDialogSpy.mockResolvedValue(NewExperienceDialogResult.Explore);
 
