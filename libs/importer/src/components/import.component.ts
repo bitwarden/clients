@@ -28,7 +28,7 @@ import {
   firstValueFrom,
   BehaviorSubject,
 } from "rxjs";
-import { combineLatestWith, filter, map, switchMap, takeUntil } from "rxjs/operators";
+import { combineLatestWith, filter, map, startWith, switchMap, takeUntil } from "rxjs/operators";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -57,6 +57,10 @@ import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folde
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
+import {
+  restrictedItemTypesForOrganization,
+  restrictedItemTypesMessage,
+} from "@bitwarden/common/vault/utils/restricted-item-types.utils";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
@@ -277,6 +281,37 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
     // FIXME: once the flag is disabled this should initialize to `Strategy.browser`
     chromiumLoader: [Loader.file as DataLoader],
   });
+
+  /**
+   * Names the item types the selected organization's "Remove item types" policy keeps out of an
+   * import, e.g. "Acme doesn't allow you to import cards." `undefined` for My vault, or when the
+   * organization restricts nothing.
+   */
+  protected readonly restrictedItemTypesMessage$: Observable<string | undefined> = combineLatest([
+    this.formGroup.controls.vaultSelector.valueChanges.pipe(
+      startWith(this.formGroup.controls.vaultSelector.value),
+    ),
+    getUserId(this.accountService.activeAccount$).pipe(
+      switchMap((userId) => this.organizationService.organizations$(userId)),
+    ),
+    this.restrictedItemTypesService.restricted$,
+  ]).pipe(
+    map(([vault, organizations, restricted]) => {
+      const organization = organizations.find((org) => org.id === vault);
+      if (organization == null) {
+        return undefined;
+      }
+      const types = restrictedItemTypesForOrganization(restricted, organization.id);
+      return types.length > 0
+        ? restrictedItemTypesMessage(
+            this.i18nService,
+            "importItemTypesNotAllowed",
+            organization.name,
+            types,
+          )
+        : undefined;
+    }),
+  );
 
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals

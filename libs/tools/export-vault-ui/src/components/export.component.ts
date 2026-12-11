@@ -5,6 +5,7 @@ import {
   AfterViewInit,
   Component,
   EventEmitter,
+  inject,
   model,
   Input,
   OnDestroy,
@@ -52,6 +53,11 @@ import { getById } from "@bitwarden/common/platform/misc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { pin } from "@bitwarden/common/tools/rx";
 import { isId, OrganizationId } from "@bitwarden/common/types/guid";
+import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
+import {
+  restrictedItemTypesForOrganization,
+  restrictedItemTypesMessage,
+} from "@bitwarden/common/vault/utils/restricted-item-types.utils";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
@@ -102,6 +108,7 @@ import { ExportScopeDescriptionComponent } from "./export-scope-description.comp
 })
 export class ExportComponent implements OnInit, OnDestroy, AfterViewInit {
   private _organizationId$ = new BehaviorSubject<OrganizationId | undefined>(undefined);
+  private readonly restrictedItemTypesService = inject(RestrictedItemTypesService);
   private _showExcludeMyItems = false;
 
   /**
@@ -204,6 +211,35 @@ export class ExportComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** PAM-gated ("partial") items the currently-selected export scope would leave out. */
   protected readonly excludedGatedItemCount = signal(0);
+
+  /**
+   * Names the item types the selected organization's "Remove item types" policy keeps out of an
+   * export, e.g. "Acme doesn't allow you to export cards." `undefined` for My vault, or when the
+   * organization restricts nothing.
+   */
+  protected readonly restrictedItemTypesMessage$: Observable<string | undefined> = combineLatest([
+    this._organizationId$,
+    getUserId(this.accountService.activeAccount$).pipe(
+      switchMap((userId) => this.organizationService.organizations$(userId)),
+    ),
+    this.restrictedItemTypesService.restricted$,
+  ]).pipe(
+    map(([organizationId, organizations, restricted]) => {
+      const organization = organizations.find((org) => org.id === organizationId);
+      if (organization == null) {
+        return undefined;
+      }
+      const types = restrictedItemTypesForOrganization(restricted, organization.id);
+      return types.length > 0
+        ? restrictedItemTypesMessage(
+            this.i18nService,
+            "exportItemTypesNotAllowed",
+            organization.name,
+            types,
+          )
+        : undefined;
+    }),
+  );
 
   // TODO: Fix this the next time the file is edited.
   // eslint-disable-next-line @angular-eslint/prefer-signals
