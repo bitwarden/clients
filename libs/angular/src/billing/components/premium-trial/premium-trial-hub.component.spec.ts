@@ -284,6 +284,9 @@ describe("PremiumTrialHubComponent", () => {
       expect(row.nativeElement.textContent).toContain("premiumTrialFeatureCompleted");
       expect(row.nativeElement.textContent).not.toContain("premiumTrialHealthReportsDesc");
       expect(row.nativeElement.tagName).not.toBe("BUTTON");
+      // A long translated title wraps like the other rows' titles; it is not cut off.
+      const title: HTMLElement = row.nativeElement.querySelector(".tw-text-muted");
+      expect(title.parentElement!.className).toContain("tw-text-wrap");
       row.nativeElement.click();
       await fixture.whenStable();
       expect(navigate).not.toHaveBeenCalled();
@@ -419,6 +422,11 @@ describe("PremiumTrialHubComponent", () => {
       expect(link.getAttribute("href")).toBe("https://bitwarden.com/help/emergency-access/");
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.textContent).toContain("learnMore");
+      // The label is what tells the "Learn more" links apart for a screen reader.
+      // The pipe passes its unused parameters on, which the stand-in translation appends.
+      expect(link.getAttribute("aria-label")).toMatch(
+        /^premiumTrialLearnMoreAbout:premiumTrialEmergencyAccess/,
+      );
     });
 
     it("folds the explore section away when its heading is selected", async () => {
