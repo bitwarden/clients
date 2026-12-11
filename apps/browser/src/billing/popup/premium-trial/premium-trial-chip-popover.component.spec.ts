@@ -74,7 +74,8 @@ describe("PremiumTrialChipPopoverComponent", () => {
 
   it("stays closed until the page asks for it", async () => {
     addChip();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Longer than the wait between looks for the chip, so an open that ignored the page shows.
+    await new Promise((resolve) => setTimeout(resolve, 150));
 
     expect(popoverService.open).not.toHaveBeenCalled();
   });
