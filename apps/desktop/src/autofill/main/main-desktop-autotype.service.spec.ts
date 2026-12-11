@@ -1,4 +1,6 @@
-import { globalShortcut } from "electron";
+import { EventEmitter } from "events";
+
+import { app, BrowserWindow, globalShortcut } from "electron";
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { IpcService } from "@bitwarden/common/platform/ipc";
@@ -11,13 +13,12 @@ import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shor
 
 import { MainDesktopAutotypeService } from "./main-desktop-autotype.service";
 
-/*
-  Only the `globalShortcut` surface the reachable code paths touch is mocked.
-  This service registers no Electron IPC listeners (its IPC goes through the
-  SDK, which is mocked), so `ipcMain` is not needed.
-*/
 jest.mock("electron", () => ({
+  app: {
+    on: jest.fn(),
+  },
   globalShortcut: {
+    register: jest.fn(),
     unregister: jest.fn(),
     isRegistered: jest.fn(),
   },
@@ -33,20 +34,21 @@ jest.mock("@bitwarden/sdk-internal", () => ({
   registerAutotypeHandlers: jest.fn(),
 }));
 
-/*
-  This suite intentionally only covers the code that is reachable today:
-  the constructor, `init()`, `listRunningApps()`, the Autotype IPC driver,
-  `disableAutotype()` and `dispose()`. The private `enableAutotype()` and
-  `setKeyboardShortcut()` methods have no caller yet (the driver doesn't apply
-  the enabled state or the keyboard shortcut until PM-27100), so they are left
-  for the tickets that wire them up.
-*/
+// A window that emits "closed" like a BrowserWindow, with its own web contents
+function fakeWindow(): BrowserWindow {
+  return Object.assign(new EventEmitter(), {
+    isDestroyed: jest.fn(() => false),
+    webContents: {},
+  }) as unknown as BrowserWindow;
+}
+
 describe("MainDesktopAutotypeService", () => {
-  const defaultKeyboardShortcut = DEFAULT_KEYBOARD_SHORTCUT.join("+");
+  const defaultShortcut = DEFAULT_KEYBOARD_SHORTCUT.join("+");
   const runningApps: autotype.RunningApp[] = [
     { name: "App A", path: "%LOCALAPPDATA%\\AppA\\app-a.exe" },
     { name: "App B", path: "C:\\Program Files\\AppB\\app-b.exe" },
   ];
+  const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
 
   let mockLogService: MockProxy<LogService>;
   let mockWindowMain: MockProxy<WindowMain>;
@@ -54,20 +56,38 @@ describe("MainDesktopAutotypeService", () => {
   let mockIpcService: MockProxy<IpcService>;
   let service: MainDesktopAutotypeService;
 
+  const setPlatform = (platform: NodeJS.Platform) =>
+    Object.defineProperty(process, "platform", { value: platform });
+
+  // The handler the service gave `app.on` for an event
+  const appHandler = (event: string) =>
+    (app.on as jest.Mock).mock.calls.find(([name]) => name === event)?.[1];
+
+  // The callback the service registered for the shortcut
+  const shortcutCallback = (): (() => void) =>
+    (globalShortcut.register as jest.Mock).mock.calls[0][1];
+
   beforeEach(() => {
     jest.clearAllMocks();
+    setPlatform("win32");
 
     mockLogService = mock<LogService>();
     mockWindowMain = mock<WindowMain>();
+    mockWindowMain.win = fakeWindow();
     mockIpcClient = {} as IpcClient;
     mockIpcService = mock<IpcService>({ client: mockIpcClient });
 
+    (globalShortcut.register as jest.Mock).mockReturnValue(true);
     (globalShortcut.isRegistered as jest.Mock).mockReturnValue(false);
     (registerAutotypeHandlers as jest.Mock).mockResolvedValue(undefined);
     (autotype.getRunningApps as jest.Mock).mockResolvedValue(runningApps);
 
     // Created manually since this service does not use Angular DI
     service = new MainDesktopAutotypeService(mockLogService, mockWindowMain, mockIpcService);
+  });
+
+  afterAll(() => {
+    Object.defineProperty(process, "platform", originalPlatform);
   });
 
   // Initializes the service and returns the driver it registered with the SDK
@@ -81,14 +101,11 @@ describe("MainDesktopAutotypeService", () => {
       expect(service).toBeTruthy();
     });
 
-    it("should initialize the keyboard shortcut to the default", () => {
-      // Read the private field rather than widening its visibility in
-      // production code; there is no accessor for it yet.
-      const keyboardShortcut = service["autotypeKeyboardShortcut"];
-
-      expect(keyboardShortcut).toBeDefined();
-      expect(keyboardShortcut.getArrayFormat()).toEqual(DEFAULT_KEYBOARD_SHORTCUT);
-      expect(keyboardShortcut.getElectronFormat()).toEqual(defaultKeyboardShortcut);
+    it("starts with the default shortcut and nothing registered", () => {
+      expect(service["autotypeKeyboardShortcut"]?.getArrayFormat()).toEqual(
+        DEFAULT_KEYBOARD_SHORTCUT,
+      );
+      expect(globalShortcut.register).not.toHaveBeenCalled();
     });
   });
 
@@ -110,6 +127,13 @@ describe("MainDesktopAutotypeService", () => {
         "Failed to register the Autotype IPC handlers.",
         error,
       );
+    });
+
+    it("starts watching for the main window's renderer going away", async () => {
+      await service.init();
+
+      expect(app.on).toHaveBeenCalledWith("render-process-gone", expect.any(Function));
+      expect(app.on).toHaveBeenCalledWith("browser-window-created", expect.any(Function));
     });
   });
 
@@ -154,71 +178,264 @@ describe("MainDesktopAutotypeService", () => {
       await expect(driver.list_running_apps()).resolves.toEqual([]);
     });
 
-    it("should report that the enabled state wasn't applied", async () => {
+    it("applies a requested shortcut, then turning Autotype on and off", async () => {
       const driver = await registeredDriver();
 
-      await expect(driver.set_autotype_enabled(true)).resolves.toBe(false);
-      await expect(driver.set_autotype_enabled(false)).resolves.toBe(false);
+      await expect(driver.set_autotype_keyboard_shortcut(["Control", "Alt", "K"])).resolves.toBe(
+        true,
+      );
+      await expect(driver.set_autotype_enabled(true)).resolves.toBe(true);
+      await expect(driver.set_autotype_enabled(false)).resolves.toBe(true);
+
+      expect(globalShortcut.register).toHaveBeenCalledWith("Control+Alt+K", expect.any(Function));
+      expect(globalShortcut.unregister).toHaveBeenCalledWith("Control+Alt+K");
+    });
+  });
+
+  describe("setAutotypeEnabled", () => {
+    it("registers the current shortcut when turned on", () => {
+      expect(service.setAutotypeEnabled(true)).toBe(true);
+
+      expect(globalShortcut.register).toHaveBeenCalledTimes(1);
+      expect(globalShortcut.register).toHaveBeenCalledWith(defaultShortcut, expect.any(Function));
+    });
+
+    it("doesn't register again when it's already on with that shortcut", () => {
+      service.setAutotypeEnabled(true);
+
+      expect(service.setAutotypeEnabled(true)).toBe(true);
+
+      expect(globalShortcut.register).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports and logs a failure when another app already holds the shortcut", () => {
+      (globalShortcut.register as jest.Mock).mockReturnValue(false);
+
+      expect(service.setAutotypeEnabled(true)).toBe(false);
+
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to register the Autotype keyboard shortcut.",
+      );
+      service.setAutotypeEnabled(false);
       expect(globalShortcut.unregister).not.toHaveBeenCalled();
     });
 
-    it("should report that the keyboard shortcut wasn't applied", async () => {
-      const driver = await registeredDriver();
+    it("unregisters the shortcut it registered when turned off", () => {
+      service.setAutotypeEnabled(true);
 
-      await expect(driver.set_autotype_keyboard_shortcut(["Control", "Alt", "B"])).resolves.toBe(
-        false,
+      expect(service.setAutotypeEnabled(false)).toBe(true);
+
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+    });
+
+    it("never unregisters a shortcut it didn't register, such as the Autotype MVP's", () => {
+      // The MVP registers the same default shortcut in this process
+      (globalShortcut.isRegistered as jest.Mock).mockReturnValue(true);
+
+      expect(service.setAutotypeEnabled(false)).toBe(true);
+      service.dispose();
+
+      expect(globalShortcut.unregister).not.toHaveBeenCalled();
+    });
+
+    it("turns on again after being turned off", () => {
+      service.setAutotypeEnabled(true);
+      service.setAutotypeEnabled(false);
+
+      expect(service.setAutotypeEnabled(true)).toBe(true);
+
+      expect(globalShortcut.register).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("setAutotypeKeyboardShortcut", () => {
+    it("sets the shortcut without registering it while Autotype is off", () => {
+      expect(service.setAutotypeKeyboardShortcut(["Super", "K"])).toBe(true);
+
+      expect(globalShortcut.register).not.toHaveBeenCalled();
+      service.setAutotypeEnabled(true);
+      expect(globalShortcut.register).toHaveBeenCalledWith("Super+K", expect.any(Function));
+    });
+
+    it("moves the registration to the new shortcut while Autotype is on", () => {
+      service.setAutotypeEnabled(true);
+
+      expect(service.setAutotypeKeyboardShortcut(["Super", "K"])).toBe(true);
+
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+      expect(globalShortcut.register).toHaveBeenLastCalledWith("Super+K", expect.any(Function));
+    });
+
+    it("changes nothing when the same shortcut is set while Autotype is on", () => {
+      service.setAutotypeEnabled(true);
+
+      expect(service.setAutotypeKeyboardShortcut([...DEFAULT_KEYBOARD_SHORTCUT])).toBe(true);
+
+      expect(globalShortcut.unregister).not.toHaveBeenCalled();
+      expect(globalShortcut.register).toHaveBeenCalledTimes(1);
+    });
+
+    it("is off and reports a failure when the new shortcut is held by another app", () => {
+      service.setAutotypeEnabled(true);
+      (globalShortcut.register as jest.Mock).mockReturnValue(false);
+
+      expect(service.setAutotypeKeyboardShortcut(["Super", "K"])).toBe(false);
+
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+      expect(service["registeredShortcut"]).toBeNull();
+    });
+
+    it("turns Autotype off and keeps no shortcut when the new one is invalid", () => {
+      service.setAutotypeEnabled(true);
+
+      expect(service.setAutotypeKeyboardShortcut(["Shift", "1"])).toBe(false);
+
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+      // A later "on" must not register the shortcut from before, which can be another account's
+      expect(service.setAutotypeEnabled(true)).toBe(false);
+      expect(globalShortcut.register).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([[["Shift", "1"]], [{}], ["Ctrl+K"], [["Control", 5]], [null]])(
+      "rejects the invalid shortcut %j",
+      (shortcut) => {
+        expect(service.setAutotypeKeyboardShortcut(shortcut as unknown as string[])).toBe(false);
+      },
+    );
+
+    it("can be turned on again once a valid shortcut is set after an invalid one", () => {
+      service.setAutotypeKeyboardShortcut(["Shift", "1"]);
+
+      service.setAutotypeKeyboardShortcut(["Super", "K"]);
+
+      expect(service.setAutotypeEnabled(true)).toBe(true);
+      expect(globalShortcut.register).toHaveBeenCalledWith("Super+K", expect.any(Function));
+    });
+  });
+
+  describe("off Windows", () => {
+    it.each<NodeJS.Platform>(["darwin", "linux"])(
+      "ignores the requests on %s and registers nothing",
+      (platform) => {
+        setPlatform(platform);
+
+        expect(service.setAutotypeKeyboardShortcut(["Super", "K"])).toBe(false);
+        expect(service.setAutotypeEnabled(true)).toBe(false);
+        expect(service.setAutotypeEnabled(false)).toBe(false);
+
+        expect(globalShortcut.register).not.toHaveBeenCalled();
+        expect(globalShortcut.unregister).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe("when the shortcut is pressed", () => {
+    it("logs that it was pressed while the main window exists", () => {
+      service.setAutotypeEnabled(true);
+
+      shortcutCallback()();
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] shortcut: pressed."),
       );
-      expect(service["autotypeKeyboardShortcut"].getArrayFormat()).toEqual(
-        DEFAULT_KEYBOARD_SHORTCUT,
+    });
+
+    it.each([
+      ["missing", () => (mockWindowMain.win = null)],
+      ["destroyed", () => (mockWindowMain.win.isDestroyed as jest.Mock).mockReturnValue(true)],
+    ])("logs that the main window doesn't exist when it's %s", (_, arrange) => {
+      service.setAutotypeEnabled(true);
+      arrange();
+
+      shortcutCallback()();
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        "[Autotype] shortcut: pressed, but the main window doesn't exist",
       );
     });
   });
 
-  describe("disableAutotype", () => {
-    it("should unregister the keyboard shortcut when it is registered", () => {
-      (globalShortcut.isRegistered as jest.Mock).mockReturnValue(true);
-
-      service.disableAutotype();
-
-      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultKeyboardShortcut);
-      expect(mockLogService.debug).toHaveBeenCalledWith("Autotype disabled.");
+  describe("when the main window's renderer goes away", () => {
+    beforeEach(async () => {
+      await service.init();
+      service.setAutotypeEnabled(true);
     });
 
-    it("should log that autotype is implicitly disabled when the keyboard shortcut is not registered", () => {
-      (globalShortcut.isRegistered as jest.Mock).mockReturnValue(false);
+    it("unregisters the shortcut when the main window's renderer is gone", () => {
+      appHandler("render-process-gone")({}, mockWindowMain.win.webContents, {});
 
-      service.disableAutotype();
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+    });
+
+    it("ignores another window's renderer", () => {
+      appHandler("render-process-gone")({}, fakeWindow().webContents, {});
 
       expect(globalShortcut.unregister).not.toHaveBeenCalled();
-      expect(mockLogService.debug).toHaveBeenCalledWith(
-        "Autotype is not registered, implicitly disabled.",
-      );
+    });
+
+    it("unregisters the shortcut when the main window closes", () => {
+      const mainWindow = mockWindowMain.win;
+      appHandler("browser-window-created")({}, mainWindow);
+
+      mainWindow.emit("closed");
+
+      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+    });
+
+    it("ignores another window closing", () => {
+      const otherWindow = fakeWindow();
+      appHandler("browser-window-created")({}, otherWindow);
+
+      otherWindow.emit("closed");
+
+      expect(globalShortcut.unregister).not.toHaveBeenCalled();
+    });
+
+    it("ignores an old main window closing after it was replaced", () => {
+      const oldWindow = mockWindowMain.win;
+      appHandler("browser-window-created")({}, oldWindow);
+      mockWindowMain.win = fakeWindow();
+
+      oldWindow.emit("closed");
+
+      expect(globalShortcut.unregister).not.toHaveBeenCalled();
     });
   });
 
-  describe("dispose", () => {
-    it("should disable autotype when the keyboard shortcut is registered", () => {
-      (globalShortcut.isRegistered as jest.Mock).mockReturnValue(true);
+  describe("disableAutotype and dispose", () => {
+    it.each(["disableAutotype", "dispose"] as const)(
+      "%s unregisters the shortcut this service registered",
+      (method) => {
+        service.setAutotypeEnabled(true);
 
-      service.dispose();
+        service[method]();
 
-      expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultKeyboardShortcut);
-      expect(mockLogService.debug).toHaveBeenCalledWith("Autotype disabled.");
-    });
+        expect(globalShortcut.unregister).toHaveBeenCalledWith(defaultShortcut);
+      },
+    );
 
-    it("should not unregister the keyboard shortcut when it is not registered", () => {
-      (globalShortcut.isRegistered as jest.Mock).mockReturnValue(false);
-
-      service.dispose();
-
-      expect(globalShortcut.unregister).not.toHaveBeenCalled();
-      expect(mockLogService.debug).toHaveBeenCalledWith(
-        "Autotype is not registered, implicitly disabled.",
-      );
-    });
-
-    it("should not throw", () => {
+    it("does nothing when nothing is registered", () => {
       expect(() => service.dispose()).not.toThrow();
+
+      expect(globalShortcut.unregister).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("dev logs", () => {
+    it("logs each step through debug only, so they only appear in dev builds", async () => {
+      await service.init();
+      service.setAutotypeKeyboardShortcut(["Super", "K"]);
+      service.setAutotypeEnabled(true);
+      shortcutCallback()();
+      service.setAutotypeKeyboardShortcut(["Shift", "1"]);
+      service.setAutotypeEnabled(false);
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] shortcut:"),
+      );
+      for (const method of [mockLogService.info, mockLogService.warning, mockLogService.error]) {
+        expect(method).not.toHaveBeenCalledWith(expect.stringContaining("[Autotype]"));
+      }
     });
   });
 });
