@@ -13,6 +13,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   AsyncActionsModule,
@@ -47,6 +48,7 @@ import {
   OffboardingSurveyDialogResultType,
   openOffboardingSurvey,
 } from "../shared/offboarding-survey.component";
+import { SubscriptionChangesBlockedCalloutComponent } from "../shared/subscription-changes-blocked-callout/subscription-changes-blocked-callout.component";
 
 import { AdjustSubscription } from "./adjust-subscription.component";
 import { BillingSyncApiKeyComponent } from "./billing-sync-api-key.component";
@@ -121,6 +123,7 @@ const SubscriptionStatusLabels: Record<string, string> = {
     PrivilegedControlsAdjustSubscriptionComponent,
     ErrorCardComponent,
     CalloutComponent,
+    SubscriptionChangesBlockedCalloutComponent,
     DatePipe,
     SvgComponent,
   ],
@@ -134,6 +137,7 @@ export class OrganizationSubscriptionCloudComponent {
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
+  private readonly validationService = inject(ValidationService);
   private readonly apiService = inject(ApiService);
   private readonly organizationApiService = inject(OrganizationApiServiceAbstraction);
   private readonly organizationBillingClient = inject(OrganizationBillingClient);
@@ -214,6 +218,14 @@ export class OrganizationSubscriptionCloudComponent {
   // Only read for the sm-standalone discount check.
   protected readonly customerDiscount = computed(
     () => this.organizationSubscription()?.customerDiscount ?? null,
+  );
+
+  /**
+   * True when the subscription has a schedule that was not made by our application code, so changes
+   * must go through support. Self-serve controls stay visible but are disabled; Cancel is not.
+   */
+  readonly subscriptionChangesBlocked = computed(
+    () => this.organizationSubscription()?.subscriptionChangesBlocked ?? false,
   );
 
   /**
@@ -710,6 +722,7 @@ export class OrganizationSubscriptionCloudComponent {
       this.refreshAll();
     } catch (e) {
       this.logService.error(e);
+      this.validationService.showError(e);
     }
   };
 
@@ -801,17 +814,13 @@ export class OrganizationSubscriptionCloudComponent {
     if (!confirmed) {
       return;
     }
-    try {
-      await this.apiService.deleteRemoveSponsorship(this.organizationId);
-      this.toastService.showToast({
-        variant: "success",
-        title: undefined,
-        message: this.i18nService.t("removeSponsorshipSuccess"),
-      });
-      this.refreshAll();
-    } catch (e) {
-      this.logService.error(e);
-    }
+    await this.apiService.deleteRemoveSponsorship(this.organizationId);
+    this.toastService.showToast({
+      variant: "success",
+      title: undefined,
+      message: this.i18nService.t("removeSponsorshipSuccess"),
+    });
+    this.refreshAll();
   };
 
   /**

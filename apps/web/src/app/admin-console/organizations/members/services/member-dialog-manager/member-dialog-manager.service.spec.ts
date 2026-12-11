@@ -119,6 +119,7 @@ describe("MemberDialogManagerService", () => {
             allOrganizationUsers: allUsers,
             occupiedSeatCount: 10,
             isOnSecretsManagerStandalone: false,
+            subscriptionChangesBlocked: false,
             showCoachMarks: false,
           },
         }),
@@ -147,7 +148,29 @@ describe("MemberDialogManagerService", () => {
           data: expect.objectContaining({
             occupiedSeatCount: 0,
             isOnSecretsManagerStandalone: false,
+            subscriptionChangesBlocked: false,
           }),
+        }),
+      );
+    });
+
+    it("passes the subscription changes blocked flag from billing metadata", async () => {
+      const mockDialogRef = { closed: of(MemberDialogResult.Saved) };
+      dialogService.open.mockReturnValue(mockDialogRef as any);
+
+      await service.openInviteDialog(
+        mockOrganization,
+        {
+          ...mockBillingMetadata,
+          subscriptionChangesBlocked: true,
+        } as OrganizationBillingMetadataResponse,
+        [],
+      );
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        InviteMembersDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ subscriptionChangesBlocked: true }),
         }),
       );
     });

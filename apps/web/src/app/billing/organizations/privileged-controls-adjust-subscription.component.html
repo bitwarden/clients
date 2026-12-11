@@ -58,7 +58,7 @@
       bitButton
       bitFormButton
       buttonType="primary"
-      [disabled]="unchanged()"
+      [disabled]="unchanged() || disabled()"
     >
       {{ "save" | i18n }}
     </button>
@@ -68,6 +68,7 @@
       bitButton
       bitFormButton
       buttonType="danger"
+      [disabled]="removeButtonDisabled()"
       [bitAction]="remove"
     >
       {{ "removePrivilegedControls" | i18n }}

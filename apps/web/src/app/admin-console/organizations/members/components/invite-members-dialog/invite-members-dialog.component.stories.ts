@@ -265,6 +265,7 @@ const makeRender =
             organizationId: "org-1",
             isOnSecretsManagerStandalone: false,
             occupiedSeatCount: args.occupiedSeatCount,
+            subscriptionChangesBlocked: false,
             allOrganizationUsers: [] as OrganizationUserView[],
           } as InviteMembersDialogParams,
         },
