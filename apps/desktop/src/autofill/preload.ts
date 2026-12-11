@@ -1,10 +1,15 @@
 import { ipcRenderer } from "electron";
 
 import { DesktopAutofillPreload } from "./desktop-autofill.preload";
+import { AgentClientSetup } from "./models/agent-client-setup";
 import { AutotypeConfig } from "./models/autotype-config";
 import { AutotypeMatchError } from "./models/autotype-errors";
 import { AutotypeVaultData } from "./models/autotype-vault-data";
-import { AUTOTYPE_MVP_IPC_CHANNELS, SSH_AGENT_IPC_CHANNELS } from "./models/ipc-channels";
+import {
+  AGENT_ACCESS_IPC_CHANNELS,
+  AUTOTYPE_MVP_IPC_CHANNELS,
+  SSH_AGENT_IPC_CHANNELS,
+} from "./models/ipc-channels";
 
 const sshAgent = {
   init: async () => {
@@ -22,6 +27,11 @@ const sshAgent = {
     return ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.IS_LOADED);
   },
   stop: async () => ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.STOP),
+};
+
+const agentAccess = {
+  clientSetup: (): Promise<AgentClientSetup> =>
+    ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.CLIENT_SETUP),
 };
 
 // MVP, delete with PM-41067
@@ -71,6 +81,8 @@ export default {
   desktopAutofill: DesktopAutofillPreload,
 
   sshAgent,
+
+  agentAccess,
 
   autotypeMvp,
 };

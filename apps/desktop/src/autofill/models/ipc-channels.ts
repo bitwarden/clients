@@ -7,6 +7,10 @@ export const AUTOTYPE_MVP_IPC_CHANNELS = {
   EXECUTE: "autofill.executeAutotypeMvp",
 } as const;
 
+export const AGENT_ACCESS_IPC_CHANNELS = {
+  CLIENT_SETUP: "agentaccess.clientsetup",
+} as const;
+
 export const SSH_AGENT_IPC_CHANNELS = {
   INIT: "sshagent.init",
   IS_LOADED: "sshagent.isloaded",
