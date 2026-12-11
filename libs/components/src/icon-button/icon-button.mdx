@@ -137,6 +137,20 @@ When disabled, the button receives disabled styling and cannot be interacted wit
 
 <Canvas of={stories.Inactive} />
 
+## With Berry
+
+Place a `<bit-berry>` inside the icon button. It's inset so it overlaps the icon's corner and hidden
+while the button is disabled or loading. Include what the berry means in `label`, since the label
+replaces the button's content for screen readers.
+
+```html
+<button bitIconButton="bwi-sliders" label="Filters, 1 applied">
+  <bit-berry [value]="1"></bit-berry>
+</button>
+```
+
+<Canvas of={stories.WithBerry} />
+
 ## Accessibility
 
 Follow guidelines outlined in the [Button docs](?path=/docs/component-library-button--doc)
