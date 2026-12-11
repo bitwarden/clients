@@ -20,15 +20,18 @@ import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { buildTestOrganization } from "@bitwarden/common/spec";
 import { OrganizationId, PolicyId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { OrganizationFilter } from "@bitwarden/vault";
 
+import { AccountRecoveryEnrollmentService } from "../../../../admin-console/organizations/members/services/account-recovery-enrollment/account-recovery-enrollment.service";
 import { OrganizationUserResetPasswordService } from "../../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
 import { LinkSsoService } from "../../../../auth/core/services";
 import { OptionsInput } from "../shared/components/vault-filter-section.component";
@@ -39,7 +42,7 @@ const userId = "user-id" as UserId;
 const orgId = "org-id" as OrganizationId;
 
 const buildOrg = (overrides: Partial<Organization> = {}) =>
-  Object.assign(new Organization(), {
+  buildTestOrganization({
     id: orgId,
     name: "Acme",
     userId,
@@ -84,6 +87,7 @@ describe("OrganizationOptionsComponent", () => {
   const dialogService = mock<DialogService>();
   const validationService = mock<ValidationService>();
   const accountService = mock<AccountService>();
+  const accountRecoveryEnrollmentService = mock<AccountRecoveryEnrollmentService>();
 
   const setup = async (optionsInput?: Observable<OrganizationFilter>) => {
     const providers = [
@@ -108,6 +112,8 @@ describe("OrganizationOptionsComponent", () => {
       { provide: KeyService, useValue: mock<KeyService>() },
       { provide: LinkSsoService, useValue: mock<LinkSsoService>() },
       { provide: SsoLoginServiceAbstraction, useValue: mock<SsoLoginServiceAbstraction>() },
+      { provide: ConfigService, useValue: mock<ConfigService>() },
+      { provide: AccountRecoveryEnrollmentService, useValue: accountRecoveryEnrollmentService },
       provideRouter([
         { path: "vault", component: DummyComponent },
         { path: "vault/:vaultId", component: DummyComponent },
@@ -196,6 +202,34 @@ describe("OrganizationOptionsComponent", () => {
         fixture.detectChanges();
 
         expect(state()?.allowEnrollmentChanges).toBe(false);
+      });
+
+      describe("withdrawing", () => {
+        const enrolledOrg = () => buildOrg({ resetPasswordEnrolled: true });
+
+        it("delegates to the account recovery service", async () => {
+          await fixture.componentInstance["toggleResetPasswordEnrollment"](enrolledOrg());
+
+          expect(accountRecoveryEnrollmentService.withdraw).toHaveBeenCalledWith(
+            expect.objectContaining({ id: orgId }),
+          );
+        });
+
+        it("shows the error, since the menu has closed", async () => {
+          const error = new Error("nope");
+          accountRecoveryEnrollmentService.withdraw.mockRejectedValue(error);
+
+          await fixture.componentInstance["toggleResetPasswordEnrollment"](enrolledOrg());
+
+          expect(validationService.showError).toHaveBeenCalledWith(error);
+        });
+
+        it("enrolls instead when the member is not enrolled", async () => {
+          await fixture.componentInstance["toggleResetPasswordEnrollment"](buildOrg());
+
+          expect(accountRecoveryEnrollmentService.enroll).toHaveBeenCalled();
+          expect(accountRecoveryEnrollmentService.withdraw).not.toHaveBeenCalled();
+        });
       });
 
       it("can't be withdrawn once auto-enrolled", () => {

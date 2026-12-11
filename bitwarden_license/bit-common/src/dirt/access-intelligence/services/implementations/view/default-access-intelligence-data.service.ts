@@ -18,7 +18,10 @@ import {
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { CollectionAccessDetailsResponse } from "@bitwarden/common/admin-console/models/collections";
+import {
+  CollectionAccessDetailsResponse,
+  CollectionAssignmentsResponse,
+} from "@bitwarden/common/admin-console/models/collections";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import type { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -38,6 +41,12 @@ import {
 } from "../../abstractions/member-cipher-mapping.service";
 import { ReportGenerationService } from "../../abstractions/report-generation.service";
 import { ReportPersistenceService } from "../../abstractions/report-persistence.service";
+
+/**
+ * Collections with their user and group assignments. Which response is loaded depends on the
+ * AccessIntelligencePerformanceAtScale flag; only `id`, `users` and `groups` are read from either.
+ */
+type CollectionAccessSource = CollectionAccessDetailsResponse | CollectionAssignmentsResponse;
 
 /**
  * Default implementation of AccessIntelligenceDataService.
@@ -515,7 +524,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
   private loadOrganizationData$(orgId: OrganizationId): Observable<{
     ciphers: CipherView[];
     apiUsers: ListResponse<OrganizationUserUserDetailsResponse>;
-    collections: ListResponse<CollectionAccessDetailsResponse>;
+    collections: ListResponse<CollectionAccessSource>;
   }> {
     return forkJoin({
       ciphers: this.fetchOrgLogins$(orgId, "generate"),
@@ -535,7 +544,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
           switchMap((useNewEndpoint) =>
             from(
               useNewEndpoint
-                ? this.apiService.getManyCollectionsWithOrganizationDetails(orgId)
+                ? this.apiService.getManyCollectionsWithAssignments(orgId)
                 : this.apiService.getManyCollectionsWithAccessDetails(orgId),
             ).pipe(
               measureFlowStep(this.logService, "Load: org collections fetched", (collections) => [
@@ -555,7 +564,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
    */
   private transformOrganizationUserData(
     apiUsers: OrganizationUserUserDetailsResponse[],
-    collections: CollectionAccessDetailsResponse[],
+    collections: CollectionAccessSource[],
   ): {
     members: OrganizationUserView[];
     collectionAccess: CollectionAccessDetails[];

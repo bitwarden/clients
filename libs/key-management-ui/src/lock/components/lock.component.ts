@@ -19,6 +19,8 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -141,6 +143,7 @@ export class LockComponent implements OnInit, OnDestroy {
   private invalidPinAttempts = 0;
   private unlockingViaPin = false;
   private readonly pinService = inject(PinServiceAbstraction);
+  private readonly authService = inject(AuthService);
 
   biometricUnlockBtnText?: string;
 
@@ -275,6 +278,13 @@ export class LockComponent implements OnInit, OnDestroy {
   }
 
   private async handleActiveAccountChange(activeAccount: Account) {
+    // The active account can still emit after it is logged out, before another account becomes
+    // active. A logged out account has nothing to unlock.
+    const status = await firstValueFrom(this.authService.authStatusFor$(activeAccount.id));
+    if (status === AuthenticationStatus.LoggedOut) {
+      return;
+    }
+
     // this account may be unlocked, prevent any prompts so we can redirect to vault
     if (await this.keyService.hasUserKey(activeAccount.id)) {
       return;
@@ -553,6 +563,12 @@ export class LockComponent implements OnInit, OnDestroy {
         title: this.i18nService.t("errorOccurred"),
         message: this.i18nService.t("invalidPin"),
       });
+
+      // A full-length PIN was tried automatically; clear it so the next one can be typed right away.
+      const pinLength = await this.pinService.getPinLength(this.activeAccount.id);
+      if (pin.length === pinLength) {
+        this.formGroup.controls.pin.reset();
+      }
     }
   }
 

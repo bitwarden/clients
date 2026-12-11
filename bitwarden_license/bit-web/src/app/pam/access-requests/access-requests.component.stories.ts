@@ -19,7 +19,6 @@ import { MyAccessService } from "./my-access.service";
 
 type ShellOptions = {
   pending?: number;
-  extensions?: number;
   leases?: number;
   approvals?: number;
   canApprove?: boolean;
@@ -30,7 +29,7 @@ type ShellOptions = {
  * berry counts.
  */
 function shell(options: ShellOptions = {}) {
-  const { pending = 0, extensions = 0, leases = 0, approvals = 0, canApprove = true } = options;
+  const { pending = 0, leases = 0, approvals = 0, canApprove = true } = options;
   const rows = (count: number) => of(Array.from({ length: count }, (_, i) => ({ id: `row-${i}` })));
 
   return [
@@ -41,7 +40,6 @@ function shell(options: ShellOptions = {}) {
           provide: MyAccessService,
           useValue: {
             pendingRows$: rows(pending),
-            extensionRows$: rows(extensions),
             leases$: rows(leases),
             loadError$: of(null),
             load: () => Promise.resolve(),
@@ -85,9 +83,9 @@ export default {
 
 type Story = StoryObj<AccessRequestsComponent>;
 
-/** An approver with work on every tab; the My requests berry sums all three of its sections. */
+/** An approver with work on every tab; the My requests berry sums both of its sections. */
 export const Default: Story = {
-  decorators: shell({ pending: 2, extensions: 1, leases: 3, approvals: 4 }),
+  decorators: shell({ pending: 2, leases: 3, approvals: 4 }),
 };
 
 /** Nothing anywhere: a zero count renders no berry rather than a "0". */

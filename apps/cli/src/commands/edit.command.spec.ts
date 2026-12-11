@@ -6,7 +6,6 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -18,16 +17,21 @@ import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
+import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
+import * as sdkInternal from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { OrganizationCollectionRequest } from "../admin-console/models/request/organization-collection.request";
 import { CliRestrictedItemTypesService } from "../vault/services/cli-restricted-item-types.service";
 
 import { EditCommand } from "./edit.command";
+
+jest.mock("@bitwarden/sdk-internal");
 
 describe("EditCommand", () => {
   const cipherService = mock<CipherService>();
@@ -96,7 +100,7 @@ describe("EditCommand", () => {
       policyService,
       billingAccountProfileStateService,
       cipherAuthorizationService,
-      configService,
+      new SshKeyImporter(configService),
     );
   });
 
@@ -287,6 +291,91 @@ describe("EditCommand", () => {
     });
   });
 
+  describe("editCipher SSH key", () => {
+    const cipherId = "cipher-id";
+    const encode = (privateKey: string) =>
+      Buffer.from(
+        JSON.stringify({
+          type: CipherType.SshKey,
+          name: "SSH key",
+          sshKey: {
+            privateKey,
+            publicKey: "request_public_key",
+            keyFingerprint: "request_fingerprint",
+          },
+        }),
+      ).toString("base64");
+
+    beforeEach(() => {
+      const sshKey = Object.assign(new SshKeyView(), {
+        privateKey: "stored_private_key",
+        publicKey: "stored_public_key",
+        keyFingerprint: "stored_fingerprint",
+      });
+      const cipherView = Object.assign(new CipherView(), {
+        id: cipherId,
+        type: CipherType.SshKey,
+        sshKey,
+      });
+      cipherService.get.mockResolvedValue({ id: cipherId, edit: true } as Cipher);
+      cipherService.decrypt.mockResolvedValue(cipherView);
+      cipherAuthorizationService.canEditCipher$.mockReturnValue(of(true));
+      cliRestrictedItemTypesService.isCipherRestricted.mockResolvedValue(false);
+      policyService.policyAppliesToUser$.mockReturnValue(of(false));
+      cipherService.updateWithServer.mockImplementation(async (view) => view as any);
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue({
+        privateKey: "imported_private_key",
+        publicKey: "imported_public_key",
+        fingerprint: "imported_fingerprint",
+      } as sdkInternal.SshKeyView);
+    });
+
+    it("stores a changed SSH key as the SDK imports it", async () => {
+      const result = await command.run("item", cipherId, encode("new_private_key"), {});
+
+      expect(result.success).toBe(true);
+      expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("new_private_key");
+      expect(cipherService.updateWithServer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sshKey: expect.objectContaining({
+            privateKey: "imported_private_key",
+            publicKey: "imported_public_key",
+            keyFingerprint: "imported_fingerprint",
+          }),
+        }),
+        userId,
+      );
+    });
+
+    it("returns bad request when the SDK cannot import a changed SSH key", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementation(() => {
+        throw { variant: "Parsing" };
+      });
+
+      const result = await command.run("item", cipherId, encode("new_private_key"), {});
+
+      expect(result.success).toBe(false);
+      expect(result.message).toContain("Parsing");
+      expect(cipherService.updateWithServer).not.toHaveBeenCalled();
+    });
+
+    it("derives the public key and fingerprint from an unchanged private key", async () => {
+      const result = await command.run("item", cipherId, encode("stored_private_key"), {});
+
+      expect(result.success).toBe(true);
+      expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("stored_private_key");
+      expect(cipherService.updateWithServer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sshKey: expect.objectContaining({
+            publicKey: "imported_public_key",
+            keyFingerprint: "imported_fingerprint",
+          }),
+        }),
+        userId,
+      );
+    });
+  });
+
   describe("editOrganizationCollection", () => {
     it("falls back to the request's organizationId when the option is missing", async () => {
       const result = await command["editOrganizationCollection"](validCollectionId, makeRequest(), {
@@ -460,22 +549,14 @@ describe("EditCommand", () => {
     });
   });
 
-  describe("response object term", () => {
-    it.each([
-      [false, "org-collection"],
-      [true, "org-shared-folder"],
-    ])("with vfo1-foundation=%s returns object %s", async (flag, expected) => {
-      configService.getFeatureFlag.mockImplementation(async (f) =>
-        f === FeatureFlag.VFO1Foundation ? flag : false,
-      );
-      const result = await command["editOrganizationCollection"](
-        validCollectionId,
-        makeRequest(),
-        makeOptions(),
-      );
-      expect(result.success).toBe(true);
-      expect((result.data as any).object).toBe(expected);
-    });
+  it("returns the org-shared-folder object for an edited organization collection", async () => {
+    const result = await command["editOrganizationCollection"](
+      validCollectionId,
+      makeRequest(),
+      makeOptions(),
+    );
+    expect(result.success).toBe(true);
+    expect((result.data as any).object).toBe("org-shared-folder");
   });
 
   describe("org-shared-folder alias", () => {

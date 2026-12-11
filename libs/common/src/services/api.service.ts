@@ -10,6 +10,7 @@ import { ApiService as ApiServiceAbstraction } from "../abstractions/api.service
 import { OrganizationConnectionType } from "../admin-console/enums";
 import {
   CollectionAccessDetailsResponse,
+  CollectionAssignmentsResponse,
   CollectionResponse,
 } from "../admin-console/models/collections";
 import { CollectionBulkDeleteRequest } from "../admin-console/models/request/collection-bulk-delete.request";
@@ -57,7 +58,6 @@ import { SetKeyConnectorKeyRequest } from "../key-management/key-connector/model
 import { VaultTimeoutSettingsService } from "../key-management/vault-timeout";
 import { VaultTimeoutAction } from "../key-management/vault-timeout/enums/vault-timeout-action.enum";
 import { DeleteRecoverRequest } from "../models/request/delete-recover.request";
-import { KeysRequest } from "../models/request/keys.request";
 import { UpdateAvatarRequest } from "../models/request/update-avatar.request";
 import { UpdateDomainsRequest } from "../models/request/update-domains.request";
 import { VerifyDeleteRecoverRequest } from "../models/request/verify-delete-recover.request";
@@ -299,10 +299,6 @@ export class ApiService implements ApiServiceAbstraction {
     return this.send("POST", "/accounts/license", data, true, false);
   }
 
-  postAccountKeys(request: KeysRequest): Promise<any> {
-    return this.send("POST", "/accounts/keys", request, true, false);
-  }
-
   postAccountVerifyEmail(): Promise<any> {
     return this.send("POST", "/accounts/verify-email", null, true, false);
   }
@@ -484,9 +480,9 @@ export class ApiService implements ApiServiceAbstraction {
     return new ListResponse(r, CollectionAccessDetailsResponse);
   }
 
-  async getManyCollectionsWithOrganizationDetails(
+  async getManyCollectionsWithAssignments(
     organizationId: string,
-  ): Promise<ListResponse<CollectionAccessDetailsResponse>> {
+  ): Promise<ListResponse<CollectionAssignmentsResponse>> {
     const r = await this.send(
       "GET",
       "/organizations/" + organizationId + "/collections/access",
@@ -494,7 +490,7 @@ export class ApiService implements ApiServiceAbstraction {
       true,
       true,
     );
-    return new ListResponse(r, CollectionAccessDetailsResponse);
+    return new ListResponse(r, CollectionAssignmentsResponse);
   }
 
   async getCollectionUsers(

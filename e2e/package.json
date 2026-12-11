@@ -6,11 +6,13 @@
   "license": "GPL-3.0",
   "scripts": {
     "test:web": "playwright test -c playwright.web.config.ts",
-    "test:browser": "playwright test -c playwright.browser.config.ts",
+    "test:browser": "playwright test -c playwright.browser.config.ts --project=chromium",
+    "test:browser:firefox": "playwright test -c playwright.browser.config.ts --project=firefox",
     "test:desktop": "playwright test -c playwright.desktop.config.ts",
     "test:shared": "playwright test -c playwright.shared.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1"
+    "@playwright/test": "1.64.1",
+    "@simplewebauthn/server": "14.1.0"
   }
 }

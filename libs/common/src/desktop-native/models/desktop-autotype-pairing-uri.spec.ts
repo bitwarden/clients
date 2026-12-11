@@ -5,7 +5,11 @@ import {
   AutotypePairingData,
   AutotypePairingPackagingType,
 } from "./autotype-pairing-data";
-import { DESKTOP_APP_URI_PREFIX, DesktopAutotypePairingUri } from "./desktop-autotype-pairing-uri";
+import {
+  DESKTOP_APP_URI_PREFIX,
+  DesktopAutotypePairingUri,
+  isDesktopAppUri,
+} from "./desktop-autotype-pairing-uri";
 
 function createPairingData(name = "Notepad"): AutotypePairingData {
   return {
@@ -36,6 +40,33 @@ function createUriString(params: Record<string, string>, base = "desktopapp://au
 describe("DESKTOP_APP_URI_PREFIX", () => {
   it("is the desktop app URI scheme", () => {
     expect(DESKTOP_APP_URI_PREFIX).toBe("desktopapp://");
+  });
+});
+
+describe("isDesktopAppUri", () => {
+  it.each([
+    new DesktopAutotypePairingUri("1.0.0", createPairingData()).toString(),
+    "desktopapp://",
+    "desktopapp://autotype?version=1.0.0&data=e30",
+    "DESKTOPAPP://autotype?version=1.0.0&data=e30",
+    "DesktopApp://autotype",
+    " desktopapp://autotype",
+    "desktopapp://autotype\n",
+  ])("returns true for the desktop app URI %p", (uri) => {
+    expect(isDesktopAppUri(uri)).toBe(true);
+  });
+
+  it.each([
+    "https://example.com",
+    "https://example.com/?next=desktopapp://autotype",
+    "desktopapp:autotype",
+    "androidapp://com.example.app",
+    "",
+    "   ",
+    null,
+    undefined,
+  ])("returns false for %p", (uri) => {
+    expect(isDesktopAppUri(uri)).toBe(false);
   });
 });
 
@@ -130,14 +161,22 @@ describe("DesktopAutotypePairingUri", () => {
       },
     );
 
-    it.each(["2.0.0", "0.1.0", "1.0", "1", "1.0.0-beta", "v1.0.0", "1.0.0.0", ""])(
-      "returns null for the unsupported version '%s'",
-      (version) => {
-        const uri = createUriString({ version, data: ENCODED_PAIRING_DATA });
+    it.each([
+      "2.0.0",
+      "10.0.0",
+      "0.1.0",
+      "01.0.0",
+      "1.0",
+      "1",
+      "1.0.0-beta",
+      "v1.0.0",
+      "1.0.0.0",
+      "",
+    ])("returns null for the unsupported or malformed version '%s'", (version) => {
+      const uri = createUriString({ version, data: ENCODED_PAIRING_DATA });
 
-        expect(DesktopAutotypePairingUri.fromString(uri)).toBeNull();
-      },
-    );
+      expect(DesktopAutotypePairingUri.fromString(uri)).toBeNull();
+    });
 
     it("keeps unknown query parameters and writes them back", () => {
       const uri = createUriString({ version: "1.0.0", data: ENCODED_PAIRING_DATA, extra: "1" });
@@ -303,6 +342,103 @@ describe("DesktopAutotypePairingUri", () => {
       "https://bitwarden.com",
     ])("returns null for the string '%s'", (uri) => {
       expect(DesktopAutotypePairingUri.fromString(uri)).toBeNull();
+    });
+  });
+
+  describe("hasUnsupportedVersion", () => {
+    // A pairing URI of the supported version 1.0.0 with the given data, encoded as JSON
+    function createUriWithData(data: unknown): string {
+      return createUriString({
+        version: "1.0.0",
+        data: Utils.fromUtf8ToUrlB64(JSON.stringify(data)),
+      });
+    }
+
+    it.each(["0.1.0", "0.0.0", "2.0.0", "2.1.3", "10.0.0"])(
+      "returns true for the URI version '%s'",
+      (version) => {
+        const uri = createUriString({ version, data: ENCODED_PAIRING_DATA });
+
+        expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(true);
+      },
+    );
+
+    it.each([
+      ["missing", {}],
+      ["not base64url", { data: "!!!!" }],
+      ["not JSON", { data: Utils.fromUtf8ToUrlB64("not json") }],
+    ])("returns true for an unsupported URI version when the data is %s", (_, params) => {
+      const uri = createUriString({ version: "2.0.0", ...params });
+
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(true);
+    });
+
+    it.each([
+      [0, 1, 0],
+      [2, 0, 0],
+    ])("returns true for data of the schema version %p.%p.%p", (major, minor, patch) => {
+      const data = createPairingData();
+      const uri = createUriWithData({
+        ...data,
+        metadata: { ...data.metadata, schemaVersion: { major, minor, patch } },
+      });
+
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(true);
+    });
+
+    it("returns true for data of a later major schema version with a different layout", () => {
+      const uri = createUriWithData({ metadata: { schemaVersion: { major: 2 } } });
+
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(true);
+    });
+
+    it.each(["1.0.0", "1.2.3"])(
+      "returns false for a valid pairing URI of version '%s'",
+      (version) => {
+        const uri = createUriString({ version, data: ENCODED_PAIRING_DATA });
+
+        expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(false);
+      },
+    );
+
+    it.each(["01.0.0", "2.0", "2", "2.0.0-beta", "v2.0.0", "2.0.0.0", ""])(
+      "returns false for the malformed URI version '%s'",
+      (version) => {
+        const uri = createUriString({ version, data: ENCODED_PAIRING_DATA });
+
+        expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(false);
+      },
+    );
+
+    it("returns false when the URI version is missing", () => {
+      const uri = createUriString({ data: ENCODED_PAIRING_DATA });
+
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(false);
+    });
+
+    it.each([
+      ["missing", createUriString({ version: "1.0.0" })],
+      ["not JSON", createUriString({ version: "1.0.0", data: Utils.fromUtf8ToUrlB64("not json") })],
+      ["missing the app", createUriWithData({ ...createPairingData(), appData: undefined })],
+      [
+        "of a malformed schema version",
+        createUriWithData({
+          ...createPairingData(),
+          metadata: { schemaVersion: { major: "2", minor: 0, patch: 0 }, pairingTimestamp: 0 },
+        }),
+      ],
+    ])("returns false for a supported URI version when the data is %s", (_, uri) => {
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(false);
+    });
+
+    it.each([
+      "",
+      "https://bitwarden.com",
+      DESKTOP_APP_URI_PREFIX,
+      "desktopapp://other?version=2.0.0",
+      "desktopapp://autotype?version=2.0.0#fragment",
+    ])("returns false for the string '%s', which isn't a pairing URI", (uri) => {
+      expect(DesktopAutotypePairingUri.hasUnsupportedVersion(uri)).toBe(false);
     });
   });
 });

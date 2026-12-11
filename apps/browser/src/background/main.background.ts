@@ -78,6 +78,11 @@ import { TokenService } from "@bitwarden/common/auth/services/token.service";
 import { UserVerificationApiService } from "@bitwarden/common/auth/services/user-verification/user-verification-api.service";
 import { UserVerificationService } from "@bitwarden/common/auth/services/user-verification/user-verification.service";
 import {
+  DefaultSsoJitProvisionFinishService,
+  SsoJitProvisionFinishApiService,
+  SsoJitProvisionFinishService,
+} from "@bitwarden/common/auth/sso-jit-provision-finish";
+import {
   AutofillSettingsService,
   AutofillSettingsServiceAbstraction,
 } from "@bitwarden/common/autofill/services/autofill-settings.service";
@@ -303,7 +308,7 @@ import {
   ManagedSettingsService,
 } from "@bitwarden/managed-settings";
 import { BackgroundSyncService } from "@bitwarden/platform/background-sync";
-import { FlightRecorderClient } from "@bitwarden/sdk-internal";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   ActiveUserStateProvider,
   DerivedStateProvider,
@@ -336,14 +341,12 @@ import {
 
 import { ExtensionAuthRequestAnsweringService } from "../auth/services/auth-request-answering/extension-auth-request-answering.service";
 import { AuthStatusBadgeUpdaterService } from "../auth/services/auth-status-badge-updater.service";
-import { AutofillOrchestrator } from "../autofill/background/abstractions/autofill-orchestrator";
 import { OverlayNotificationsBackground as OverlayNotificationsBackgroundInterface } from "../autofill/background/abstractions/overlay-notifications.background";
 import {
   OverlayBackground as OverlayBackgroundInterface,
   PasswordGenerateRequestSource,
 } from "../autofill/background/abstractions/overlay.background";
 import { AutoSubmitLoginBackground } from "../autofill/background/auto-submit-login.background";
-import { DefaultAutofillOrchestrator } from "../autofill/background/autofill-orchestrator";
 import ContextMenusBackground from "../autofill/background/context-menus.background";
 import {
   FillAssistEventReceiver,
@@ -365,6 +368,11 @@ import {
   BrowserFido2ParentWindowReference,
   BrowserFido2UserInterfaceService,
 } from "../autofill/fido2/services/browser-fido2-user-interface.service";
+import {
+  AutofillOrchestrator,
+  DefaultAutofillOrchestrator,
+  shouldAutoCopyTotp,
+} from "../autofill/orchestration";
 import { AutofillLifecycleService } from "../autofill/services/abstractions/autofill-lifecycle.service";
 import { AutofillService as AutofillServiceAbstraction } from "../autofill/services/abstractions/autofill.service";
 import { FillCipherPolicy } from "../autofill/services/abstractions/fill-cipher-policy";
@@ -377,7 +385,6 @@ import { DefaultFillCipherPolicy } from "../autofill/services/default-fill-ciphe
 import { InlineMenuFieldQualificationService } from "../autofill/services/inline-menu-field-qualification.service";
 import { TargetingRulesDataService } from "../autofill/services/targeting-rules-data.service";
 import { WebmapperDraftService } from "../autofill/services/webmapper-draft.service";
-import { shouldAutoCopyTotp } from "../autofill/types/fill-result";
 import { trackGeneratedCredential } from "../autofill/utils/credential-history-utils";
 import { SafariApp } from "../browser/safariApp";
 import { PhishingDataService } from "../dirt/phishing-detection/services/phishing-data.service";
@@ -429,7 +436,6 @@ import { AtRiskCipherBadgeUpdaterService } from "../vault/services/at-risk-ciphe
 
 import CommandsBackground from "./commands.background";
 import IdleBackground from "./idle.background";
-import { NativeMessagingBackground } from "./nativeMessaging.background";
 import RuntimeBackground from "./runtime.background";
 
 export default class MainBackground {
@@ -503,6 +509,8 @@ export default class MainBackground {
   organizationService: InternalOrganizationServiceAbstraction;
   providerService: ProviderServiceAbstraction;
   keyConnectorService: KeyConnectorServiceAbstraction;
+  ssoJitProvisionFinishService: SsoJitProvisionFinishService;
+  ssoJitProvisionFinishApiService: SsoJitProvisionFinishApiService;
   userVerificationService: UserVerificationServiceAbstraction;
   usernameGenerationService: UsernameGenerationServiceAbstraction;
   encryptService: EncryptService;
@@ -595,6 +603,12 @@ export default class MainBackground {
 
   changeLoginPasswordService: ChangeLoginPasswordService;
 
+  /**
+   * Whether {@link bootstrap} got through every startup step. The sync it defers by 500ms runs
+   * after this is set, so this says the extension is wired up, not that it holds server data.
+   */
+  initializationCompleted = false;
+
   onUpdatedRan: boolean;
   onReplacedRan: boolean;
   organizationUserService: OrganizationUserService;
@@ -613,7 +627,6 @@ export default class MainBackground {
   private webRequestBackground: WebRequestBackground;
 
   private syncTimeout: any;
-  private nativeMessagingBackground: NativeMessagingBackground;
 
   private popupViewCacheBackgroundService: PopupViewCacheBackgroundService;
   private popupRouterCacheBackgroundService: PopupRouterCacheBackgroundService;
@@ -647,8 +660,6 @@ export default class MainBackground {
       this.logService.info("Logging out user %s for reason: %s", userId, logoutReason);
       await this.logout(logoutReason, userId);
     };
-
-    const runtimeNativeMessagingBackground = () => this.nativeMessagingBackground;
 
     const refreshAccessTokenErrorCallback = () => {
       // Send toast to popup
@@ -752,8 +763,6 @@ export default class MainBackground {
       this.logService,
     );
     this.accountService = new AccountServiceImplementation(
-      this.messagingService,
-      this.logService,
       this.globalStateProvider,
       this.singleUserStateProvider,
     );
@@ -881,8 +890,6 @@ export default class MainBackground {
     // Constructed before the key service, which depends on it to delete platform-specific copies of
     // the user key. Its own key service and vault timeout dependencies are lazy to break the cycle.
     const browserBiometricsService = new BackgroundBrowserBiometricsService(
-      runtimeNativeMessagingBackground,
-      () => this.configService,
       this.logService,
       () => this.keyService,
       this.biometricStateService,
@@ -895,7 +902,6 @@ export default class MainBackground {
     this.biometricsService = browserBiometricsService;
 
     this.keyService = new DefaultKeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -1082,6 +1088,16 @@ export default class MainBackground {
     this.unlockService.init();
     void browserBiometricsService.setUnlockService(this.unlockService);
 
+    this.ssoJitProvisionFinishService = new DefaultSsoJitProvisionFinishService(
+      this.registerSdkService,
+      this.configService,
+      this.globalStateProvider,
+    );
+    this.ssoJitProvisionFinishApiService = new SsoJitProvisionFinishApiService(
+      this.apiService,
+      this.logService,
+    );
+
     // Constructed after the unlock service, which it depends on.
     this.keyConnectorService = new KeyConnectorService(
       this.accountService,
@@ -1094,7 +1110,8 @@ export default class MainBackground {
       logoutCallback,
       this.stateProvider,
       this.configService,
-      this.registerSdkService,
+      this.ssoJitProvisionFinishService,
+      this.ssoJitProvisionFinishApiService,
       this.accountCryptographicStateService,
       this.sdkService,
       this.userDecryptionOptionsService,
@@ -1112,7 +1129,6 @@ export default class MainBackground {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1295,7 +1311,6 @@ export default class MainBackground {
       this.keyGenerationService,
       this.sendStateProvider,
       this.encryptService,
-      this.sdkService,
       this.sendDecryptionService,
     );
     this.sendApiService = new SendApiService(
@@ -1542,6 +1557,8 @@ export default class MainBackground {
       this.fido2UserInterfaceService,
       this.syncService,
       this.accountService,
+      this.revealedCipherService,
+      this.configService,
       this.logService,
     );
     this.fido2ActiveRequestManager = new Fido2ActiveRequestManager();
@@ -1649,14 +1666,6 @@ export default class MainBackground {
       this.autofillOrchestrator,
       this.#intraprocessMessageSender,
       this.fillAssistEventReceiver,
-    );
-    this.nativeMessagingBackground = new NativeMessagingBackground(
-      this.encryptService,
-      this.cryptoFunctionService,
-      this.appIdService,
-      this.platformUtilsService,
-      this.logService,
-      this.accountService,
     );
     this.commandsBackground = new CommandsBackground(
       this,
@@ -1813,6 +1822,7 @@ export default class MainBackground {
         this.autofillSettingsService,
         this.eventCollectionService,
         this.logService,
+        this.messageListener,
       );
     }
 
@@ -1915,6 +1925,13 @@ export default class MainBackground {
     // Shared unlock starts before auto unlock, so the peer's unlock hook reports the restored unlock.
     await this.ipcContentScriptManagerService.init();
     await this.ipcService.init();
+    // Collects the flight recorder events of extension pages. Not flag-gated: the pages check the
+    // flag before forwarding.
+    try {
+      await enableFlightRecorderCollection(this.ipcService.client, "BrowserBackground");
+    } catch (e) {
+      this.logService.error("[FlightRecorder] Failed to enable collection", e);
+    }
     await this.sharedUnlockPeerService.start();
 
     for (const userId of userIds) {
@@ -1971,6 +1988,7 @@ export default class MainBackground {
 
     await this.initOverlayAndTabsBackground();
     this.badgeService.startListening();
+    this.initializationCompleted = true;
 
     return new Promise<void>((resolve) => {
       setTimeout(async () => {

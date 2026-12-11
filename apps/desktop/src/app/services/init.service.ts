@@ -1,4 +1,4 @@
-import { Inject, Injectable, DOCUMENT } from "@angular/core";
+import { inject, Inject, Injectable, DOCUMENT } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
@@ -23,6 +23,7 @@ import { BiometricsService, KeyService as KeyServiceAbstraction } from "@bitward
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { limitPerformanceMeasurements, LogService } from "@bitwarden/logging";
+import { FlightRecorderForwardingService } from "@bitwarden/logging-angular";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
@@ -32,13 +33,16 @@ import { SshAgentService } from "../../autofill/services/ssh-agent.service";
 import { I18nRendererService } from "../../platform/services/i18n.renderer.service";
 import { ServerCommunicationConfigService } from "../../platform/services/server-communication-config/server-communication-config.service";
 import { VersionService } from "../../platform/services/version.service";
-import { BiometricMessageHandlerService } from "../../services/biometric-message-handler.service";
 import { NativeMessagingService } from "../../services/native-messaging.service";
 
+import { NativeFilePickerService } from "./native-file-picker.service";
 import { UpdateRestartService } from "./update-restart.service";
 
 @Injectable()
 export class InitService {
+  private readonly flightRecorderForwarding = inject(FlightRecorderForwardingService);
+  private readonly nativeFilePickerService = inject(NativeFilePickerService);
+
   constructor(
     @Inject(WINDOW) private win: Window,
     private vaultTimeoutService: DefaultVaultTimeoutService,
@@ -62,7 +66,6 @@ export class InitService {
     private sdkLoadService: SdkLoadService,
     private ipcService: IpcService,
     private sharedUnlockPeerService: SharedUnlockPeerService,
-    private biometricMessageHandlerService: BiometricMessageHandlerService,
     private biometricsService: BiometricsService,
     private legacyCompatKeyService: LegacyCompatKeyService,
     @Inject(DOCUMENT) private document: Document,
@@ -78,9 +81,11 @@ export class InitService {
       limitPerformanceMeasurements();
       await this.sdkLoadService.loadAndInit();
       await this.ipcService.init();
+      void this.flightRecorderForwarding.enable("DesktopMain");
       await this.biometricsService.setUnlockService(this.unlockService);
       await this.sshAgentService.init();
       this.nativeMessagingService.init();
+      await this.nativeFilePickerService.init();
       await this.migrationRunner.waitForCompletion(); // Desktop will run migrations in the main process
 
       const accounts = await firstValueFrom(this.accountService.accounts$);
@@ -125,7 +130,6 @@ export class InitService {
       containerService.attachToGlobal(this.win);
       this.automationDriver.attachToGlobal(this.win);
 
-      await this.biometricMessageHandlerService.init();
       await this.autofillService.init();
       await this.autotypeMvpService.init();
       await this.autotypeService.init();

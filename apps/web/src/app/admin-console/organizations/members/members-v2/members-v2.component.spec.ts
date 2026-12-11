@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from "@angular/core";
+import { NO_ERRORS_SCHEMA, signal, WritableSignal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -8,7 +8,11 @@ import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
+import {
+  OrganizationUserType,
+  PolicyType,
+  RevocationReasonType,
+} from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -21,22 +25,31 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
+import { type SortState, TableSelectionModel, ToastService } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { MaxCheckedCount } from "../../../common/people-table-data-source";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import {
+  MembersTableViewState,
+  OrganizationTableStateService,
+} from "../../manage/organization-table-state.service";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
 import {
   MemberDialogManagerService,
   MemberExportService,
+  NeedsConfirmationCountService,
   OrganizationMembersService,
 } from "../services";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 
-import { AccountRecoveryFilter, MemberProductFilter, TwoFactorFilter } from "./members-filter";
+import {
+  AccountRecoveryFilter,
+  MemberFilters,
+  MemberProductFilter,
+  TwoFactorFilter,
+} from "./members-filter";
 import { MembersV2Component } from "./members-v2.component";
 
 const ORG_ID = "org-1" as OrganizationId;
@@ -71,6 +84,8 @@ describe("MembersV2Component", () => {
   let router: MockProxy<Router>;
   let memberExportService: MockProxy<MemberExportService>;
   let validationService: MockProxy<ValidationService>;
+  let needsConfirmationCountService: MockProxy<NeedsConfirmationCountService>;
+  let tableState: MockProxy<OrganizationTableStateService>;
   const billingMetadata = {} as OrganizationBillingMetadataResponse;
 
   async function setup(
@@ -81,8 +96,13 @@ describe("MembersV2Component", () => {
       accessNames = new Map<string, string>(),
       pamFlag = false,
       resetPasswordPolicyEnabled = false,
+      storedView = {} as MembersTableViewState,
     } = {},
   ) {
+    tableState = mock<OrganizationTableStateService>();
+    tableState.state$.mockReturnValue(of(storedView));
+    tableState.save.mockResolvedValue();
+
     memberService = mock<OrganizationMembersService>();
     memberService.loadMembers.mockResolvedValue({ users: members, accessNames });
 
@@ -104,6 +124,7 @@ describe("MembersV2Component", () => {
     router.navigate.mockResolvedValue(true);
     memberExportService = mock<MemberExportService>();
     validationService = mock<ValidationService>();
+    needsConfirmationCountService = mock<NeedsConfirmationCountService>();
 
     const organizationMetadataService = mock<OrganizationMetadataServiceAbstraction>();
     organizationMetadataService.getOrganizationMetadata$.mockReturnValue(of(billingMetadata));
@@ -152,6 +173,8 @@ describe("MembersV2Component", () => {
         { provide: LogService, useValue: mock<LogService>() },
         { provide: UserNamePipe, useValue: userNamePipe },
         { provide: ConfigService, useValue: configService },
+        { provide: NeedsConfirmationCountService, useValue: needsConfirmationCountService },
+        { provide: OrganizationTableStateService, useValue: tableState },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -183,6 +206,24 @@ describe("MembersV2Component", () => {
     expect(component.members().map((m: OrganizationUserView) => m.id)).toEqual(["a", "b", "c"]);
   });
 
+  it("reports how many members need confirmation after each load", async () => {
+    await setup({}, [
+      member({ id: "a" as Guid, status: OrganizationUserStatusType.Accepted }),
+      member({ id: "b" as Guid, status: OrganizationUserStatusType.Accepted }),
+      member({ id: "c" as Guid }),
+    ]);
+
+    expect(needsConfirmationCountService.update).toHaveBeenLastCalledWith(ORG_ID, 2);
+
+    memberService.loadMembers.mockResolvedValue({
+      users: [member({ id: "c" as Guid })],
+      accessNames: new Map(),
+    });
+    await component.load({ id: ORG_ID } as Organization);
+
+    expect(needsConfirmationCountService.update).toHaveBeenLastCalledWith(ORG_ID, 0);
+  });
+
   describe("displayedColumns", () => {
     it("shows Groups when the organization uses groups", async () => {
       await setup({ useGroups: true }, []);
@@ -202,8 +243,18 @@ describe("MembersV2Component", () => {
       ]);
     });
 
-    it("adds Options when the admin can only recover accounts", async () => {
-      await setup({ useGroups: true, canManageUsers: false, canManageUsersPassword: true }, []);
+    it("adds Options when the admin can only recover accounts and a member can be recovered", async () => {
+      const enrolled = member({ id: "enrolled" as Guid, resetPasswordEnrolled: true });
+      const notEnrolled = member({ id: "not-enrolled" as Guid, resetPasswordEnrolled: false });
+      await setup(
+        { useGroups: true, canManageUsers: false, canManageUsersPassword: true },
+        [enrolled, notEnrolled],
+        {},
+        { resetPasswordPolicyEnabled: true },
+      );
+      memberActionsService.allowResetPassword.mockImplementation(
+        (user) => user.resetPasswordEnrolled,
+      );
 
       expect(component.displayedColumns()).toEqual([
         "name",
@@ -214,6 +265,19 @@ describe("MembersV2Component", () => {
       ]);
     });
 
+    it("leaves out Options when the admin can only recover accounts and no member can be recovered", async () => {
+      const notEnrolled = member({ id: "not-enrolled" as Guid, resetPasswordEnrolled: false });
+      await setup(
+        { useGroups: true, canManageUsers: false, canManageUsersPassword: true },
+        [notEnrolled],
+        {},
+        { resetPasswordPolicyEnabled: true },
+      );
+      memberActionsService.allowResetPassword.mockReturnValue(false);
+
+      expect(component.displayedColumns()).toEqual(["name", "status", "type", "groupNames"]);
+    });
+
     it("shows Collections when the organization doesn't use groups", async () => {
       await setup({ useGroups: false }, []);
 
@@ -222,16 +286,30 @@ describe("MembersV2Component", () => {
   });
 
   describe("selection", () => {
-    it("is capped at MaxCheckedCount when the admin can manage users", async () => {
+    it("is uncapped when the admin can manage users, so each bulk action applies its own limit", async () => {
       await setup({ canManageUsers: true }, []);
 
-      expect(component.selection()).toEqual({ multiple: true, max: MaxCheckedCount });
+      expect(component.selection()).toEqual({ multiple: true });
     });
 
     it("is off when the admin can't manage users", async () => {
       await setup({ canManageUsers: false }, []);
 
       expect(component.selection()).toBeUndefined();
+    });
+
+    it("clears on reload, so the bulk actions bar doesn't keep the previous load's members", async () => {
+      await setup({ canManageUsers: true }, [member({ id: "a" as Guid })]);
+      const selectionModel = new TableSelectionModel<OrganizationUserView>({
+        multiple: true,
+        rows: component.members,
+      });
+      selectionModel.select(...component.members());
+      component.membersTable = () => ({ selectionModel: signal(selectionModel) });
+
+      await component.load({ id: ORG_ID } as Organization);
+
+      expect(selectionModel.count()).toBe(0);
     });
   });
 
@@ -297,6 +375,80 @@ describe("MembersV2Component", () => {
       ];
 
       expect(rows.sort(component.sortByGroups).map((r) => r.id)).toEqual(["none", "a1", "a2", "b"]);
+    });
+  });
+
+  describe("needs confirmation first", () => {
+    const members = [
+      member({ id: "carol" as Guid, name: "Carol" }),
+      member({ id: "zoe" as Guid, name: "Zoe", status: OrganizationUserStatusType.Accepted }),
+      member({ id: "alice" as Guid, name: "Alice" }),
+      member({ id: "bob" as Guid, name: "Bob", status: OrganizationUserStatusType.Accepted }),
+    ];
+    const ids = (rows: OrganizationUserView[]) => rows.map((r) => r.id);
+
+    // The test template is empty, so stand in for the table's sort and filter state.
+    let sort: WritableSignal<SortState>;
+    let filterValues: WritableSignal<MemberFilters>;
+
+    beforeEach(async () => {
+      await setup({}, members);
+      sort = signal<SortState>({ direction: "asc" });
+      filterValues = signal<MemberFilters>({});
+      component.membersTable = () => ({ sort, filterValues });
+    });
+
+    it("puts Accepted members first, each part by name, when there's no column sort", () => {
+      expect(ids(component.tableRows())).toEqual(["bob", "zoe", "alice", "carol"]);
+    });
+
+    it("keeps the plain name order when a filter or search is set", () => {
+      filterValues.set({ search: "o" });
+
+      expect(ids(component.tableRows())).toEqual(["alice", "bob", "carol", "zoe"]);
+    });
+
+    it("puts Accepted members first again once filters are cleared", () => {
+      filterValues.set({ role: [OrganizationUserType.Admin] });
+      expect(ids(component.tableRows())).toEqual(["alice", "bob", "carol", "zoe"]);
+
+      filterValues.set({ role: [] });
+      expect(ids(component.tableRows())).toEqual(["bob", "zoe", "alice", "carol"]);
+    });
+
+    it("sorts Accepted members first by Name ascending", () => {
+      sort.set({ column: "name", direction: "asc" });
+
+      expect(ids([...members].sort(component.nameSortFn()))).toEqual([
+        "bob",
+        "zoe",
+        "alice",
+        "carol",
+      ]);
+    });
+
+    it.each([
+      ["Name descending", { column: "name", direction: "desc" } as const],
+      ["another column", { column: "status", direction: "asc" } as const],
+    ])("gives Accepted members no special place when sorted by %s", (_, state) => {
+      sort.set(state);
+
+      expect(component.nameSortFn()).toBe(component.sortByName);
+      expect(ids(component.tableRows())).toEqual(["alice", "bob", "carol", "zoe"]);
+    });
+
+    it("uses the plain name sort when Name ascending is filtered", () => {
+      sort.set({ column: "name", direction: "asc" });
+      filterValues.set({ status: [OrganizationUserStatusType.Accepted] });
+
+      expect(component.nameSortFn()).toBe(component.sortByName);
+    });
+
+    it("shows the status berry only for Accepted members", () => {
+      expect(members.filter((m) => component.needsConfirmation(m)).map((m) => m.id)).toEqual([
+        "zoe",
+        "bob",
+      ]);
     });
   });
 
@@ -372,6 +524,41 @@ describe("MembersV2Component", () => {
       expect(component.accessChips().get(members[0])).toEqual([
         { id: "c-1", label: "Finance", startIcon: "bwi-collection-shared" },
       ]);
+    });
+  });
+
+  describe("hasNoAccessOptions", () => {
+    it("is false when the organization has groups to filter by", async () => {
+      await setup(
+        { useGroups: true },
+        [member()],
+        {},
+        {
+          accessNames: new Map([["g-sales", "Sales"]]),
+        },
+      );
+
+      expect(component.hasNoAccessOptions()).toBe(false);
+    });
+
+    it("is true when the organization has no groups, so the Groups filter chip is disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+
+      expect(component.accessOptions()).toEqual([]);
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is true when an organization without groups has no collections", async () => {
+      await setup({ useGroups: false }, [member()]);
+
+      expect(component.hasNoAccessOptions()).toBe(true);
+    });
+
+    it("is false before the first load, so the chip doesn't flash disabled", async () => {
+      await setup({ useGroups: true }, [member()]);
+      component.firstLoaded.set(false);
+
+      expect(component.hasNoAccessOptions()).toBe(false);
     });
   });
 
@@ -601,6 +788,33 @@ describe("MembersV2Component", () => {
     });
   });
 
+  describe("status tooltip", () => {
+    beforeEach(async () => {
+      await setup({}, []);
+    });
+
+    it("explains why a revoked member was revoked", () => {
+      expect(
+        component.statusTooltip(
+          member({
+            status: OrganizationUserStatusType.Revoked,
+            revocationReason: RevocationReasonType.TwoFactorPolicyNonCompliance,
+          }),
+        ),
+      ).toBe("revocationReasonTwoFactorNonCompliance");
+    });
+
+    it("falls back to the unknown reason when none is recorded", () => {
+      expect(component.statusTooltip(member({ status: OrganizationUserStatusType.Revoked }))).toBe(
+        "revocationReasonNotLogged",
+      );
+    });
+
+    it("has no tooltip for members who aren't revoked", () => {
+      expect(component.statusTooltip(member())).toBe("");
+    });
+  });
+
   it("shows the Staged option with staged members", async () => {
     await setup({}, [member({ status: OrganizationUserStatusType.Staged })]);
 
@@ -614,13 +828,13 @@ describe("MembersV2Component", () => {
     it("seeds the table's search from ?search=", async () => {
       await setup({}, [], { search: "alice" });
 
-      expect(component.initialFilters).toEqual({ search: "alice" });
+      expect(component.initialFilters()).toEqual({ search: "alice" });
     });
 
     it("seeds no search without ?search=", async () => {
       await setup({}, []);
 
-      expect(component.initialFilters).toEqual({});
+      expect(component.initialFilters()).toEqual({});
     });
 
     it("opens the event log for a confirmed member, then drops the plain keys", async () => {
@@ -638,8 +852,18 @@ describe("MembersV2Component", () => {
       });
     });
 
-    it("doesn't open the event log for a member who isn't confirmed", async () => {
+    it("opens the event log for a member who isn't confirmed", async () => {
       await setup({}, [invited], { viewEvents: "invited" });
+
+      expect(memberDialogManager.openEventsDialog).toHaveBeenCalledWith(
+        invited,
+        component.organization(),
+      );
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't open the event log for an unknown member", async () => {
+      await setup({}, [confirmed], { viewEvents: "unknown" });
 
       expect(memberDialogManager.openEventsDialog).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledTimes(1);
@@ -932,6 +1156,17 @@ describe("MembersV2Component", () => {
       expect(component.selection()).toBeUndefined();
     });
 
+    it("opens the member dialog, which the dialog manager makes read-only", async () => {
+      await component.edit(notEnrolled, organization);
+
+      expect(memberDialogManager.openEditDialog).toHaveBeenCalledWith(
+        notEnrolled,
+        organization,
+        billingMetadata,
+        MemberDialogTab.Details,
+      );
+    });
+
     it("opens the account recovery dialog and reloads when it succeeds", async () => {
       memberDialogManager.openAccountRecoveryDialog.mockResolvedValue(
         AccountRecoveryDialogResultType.Ok,
@@ -952,6 +1187,91 @@ describe("MembersV2Component", () => {
       await component.resetPassword(enrolled, organization);
 
       expect(memberService.loadMembers).not.toHaveBeenCalled();
+    });
+  });
+  describe("remembered view", () => {
+    const storedView: MembersTableViewState = {
+      filters: { search: "alice", status: [OrganizationUserStatusType.Invited] },
+      sortColumn: "status",
+      sortDirection: "desc",
+      pageSize: 50,
+    };
+
+    it("reads this organization's remembered members view", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(tableState.state$).toHaveBeenCalledWith(USER_ID, ORG_ID, "members");
+    });
+
+    it("seeds the table's search and filters from the remembered view", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(component.initialFilters()).toEqual({
+        search: "alice",
+        status: [OrganizationUserStatusType.Invited],
+      });
+    });
+
+    it("restores the remembered sort and page size", async () => {
+      await setup({}, [], {}, { storedView });
+
+      expect(component.sort()).toEqual({ column: "status", direction: "desc" });
+      expect(component.pageSize()).toBe(50);
+    });
+
+    it("ignores a remembered sort on a column the table doesn't have", async () => {
+      await setup({}, [], {}, { storedView: { sortColumn: "options", sortDirection: "desc" } });
+
+      expect(component.sort()).toEqual({ direction: "asc" });
+    });
+
+    it.each([
+      ["a members.* param", { "members.role": "2" }],
+      ["an Event Logs deep link", { viewEvents: "confirmed" }],
+    ])("doesn't layer the remembered view over a URL with %s", async (_, queryParams) => {
+      await setup({}, [], queryParams, { storedView });
+
+      expect(component.initialFilters()).toEqual({});
+      expect(component.sort()).toEqual({ direction: "asc" });
+      expect(component.pageSize()).toBe(10);
+    });
+
+    it("remembers the table's view when the page is left", async () => {
+      await setup({}, []);
+      component.lastFilterValues.set({ search: "bob", role: [OrganizationUserType.Admin] });
+      component.sort.set({ column: "name", direction: "desc" });
+      component.pageSize.set(25);
+
+      fixture.destroy();
+
+      expect(tableState.save).toHaveBeenCalledWith(USER_ID, ORG_ID, "members", {
+        filters: { search: "bob", role: [OrganizationUserType.Admin] },
+        sortColumn: "name",
+        sortDirection: "desc",
+        pageSize: 25,
+      });
+    });
+
+    it("keeps the remembered search over one from an Event Logs deep link", async () => {
+      await setup({}, [], { search: "carol" }, { storedView });
+      component.lastFilterValues.set({ search: "carol" });
+
+      fixture.destroy();
+
+      expect(tableState.save).toHaveBeenCalledWith(
+        USER_ID,
+        ORG_ID,
+        "members",
+        expect.objectContaining({ filters: { search: "alice" } }),
+      );
+    });
+
+    it("saves nothing if the table never rendered", async () => {
+      await setup({}, []);
+
+      fixture.destroy();
+
+      expect(tableState.save).not.toHaveBeenCalled();
     });
   });
 });
