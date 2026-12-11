@@ -63,7 +63,8 @@ describe("PremiumTrialTourComponent", () => {
     fixture.detectChanges();
   };
 
-  async function render(enabled = true) {
+  /** Sets up the test module and creates the component, without waiting for it to settle. */
+  async function configure(enabled = true) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
     const i18nService = mock<I18nService>();
@@ -97,6 +98,10 @@ describe("PremiumTrialTourComponent", () => {
     ready.set(enabled);
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
+  }
+
+  async function render(enabled = true) {
+    await configure(enabled);
     await settle();
   }
 
@@ -474,23 +479,8 @@ describe("PremiumTrialTourComponent", () => {
     jest.useFakeTimers();
     try {
       dueStop$.next(ShareViaLink);
-      const accountService = mock<AccountService>();
-      accountService.activeAccount$ = of({ id: "user-1" } as Account);
-      TestBed.configureTestingModule({
-        imports: [HostComponent],
-        providers: [
-          { provide: AccountService, useValue: accountService },
-          { provide: CoachmarkService, useValue: { isRunning: () => false } },
-          { provide: Dialog, useValue: { afterAllClosed: of(undefined) } },
-          { provide: I18nService, useValue: mock<I18nService>() },
-          { provide: LogService, useValue: logService },
-          { provide: PopoverService, useValue: popoverService },
-          { provide: PremiumTrialFirstRunService, useValue: { ready } },
-          { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
-        ],
-      });
-      fixture = TestBed.createComponent(HostComponent);
-      fixture.detectChanges();
+      // settle() waits on real timers, so this test advances the clock itself.
+      await configure();
 
       // An empty vault never renders an item to point at.
       await jest.advanceTimersByTimeAsync(5000);
