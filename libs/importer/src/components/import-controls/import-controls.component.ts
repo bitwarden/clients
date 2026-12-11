@@ -1208,7 +1208,7 @@ export class ImportControlsComponent {
     }
     switch (error.errorKey) {
       case ImportResultErrorKey.AccountMismatch:
-        return this.showErrorToast("importEncryptionKeyMismatch");
+        return this.showErrorToast("importAccountMismatchError");
       case ImportResultErrorKey.EncryptedUnsupported:
         return this.showErrorToast("unsupportedEncryptedImport");
       case ImportResultErrorKey.TooMuchData:

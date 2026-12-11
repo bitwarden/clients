@@ -2345,7 +2345,7 @@ describe("ImportControlsComponent", () => {
       await component().onContinue();
 
       expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "importEncryptionKeyMismatch" }),
+        expect.objectContaining({ message: "importAccountMismatchError" }),
       );
       expect(dialogService.open).not.toHaveBeenCalledWith(
         ImportErrorDialogComponent,
@@ -2377,7 +2377,7 @@ describe("ImportControlsComponent", () => {
         expect.anything(),
       );
       expect(toastService.showToast).not.toHaveBeenCalledWith(
-        expect.objectContaining({ message: "importEncryptionKeyMismatch" }),
+        expect.objectContaining({ message: "importAccountMismatchError" }),
       );
       expect(continueSpy).not.toHaveBeenCalled();
     });
