@@ -797,6 +797,7 @@ const buildProviders = (args: StoryArgs) => {
           vaultLoaded: "Vault loaded",
           // Reverse Premium trial
           premiumTrialDaysRemaining: "__$1__ days",
+          premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
           premiumTrialExploreAnytimeTitle: "Explore Premium anytime",
           premiumTrialExploreAnytimeBody:
             "Open your trial anytime from here to see everything that's included.",
