@@ -43,10 +43,8 @@
 </ng-template>
 
 <bit-dialog>
-  <span bitDialogTitle class="tw-flex tw-items-center tw-gap-2">
-    <span class="tw-min-w-0">{{ options.titleKey | i18n }}</span>
-    <app-premium-pill class="tw-flex tw-shrink-0" />
-  </span>
+  <span bitDialogTitle>{{ options.titleKey | i18n }}</span>
+  <app-premium-pill bitDialogHeaderEnd class="tw-flex tw-shrink-0" />
   <div bitDialogContent>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {

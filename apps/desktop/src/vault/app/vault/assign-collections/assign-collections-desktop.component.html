@@ -1,9 +1,9 @@
-<bit-dialog dialogSize="large">
+<bit-dialog
+  [subtitle]="editableItemCount | pluralize: ('itemLower' | i18n) : ('itemsLower' | i18n)"
+  dialogSize="large"
+>
   <span bitDialogTitle>
     {{ "assignToCollections" | vfo1I18n: "addToSharedFolder" }}
-    <span class="tw-text-sm tw-normal-case tw-text-muted">
-      {{ editableItemCount | pluralize: ("itemLower" | i18n) : ("itemsLower" | i18n) }}
-    </span>
   </span>
 
   <div bitDialogContent>

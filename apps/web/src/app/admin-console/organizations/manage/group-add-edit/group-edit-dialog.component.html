@@ -1,7 +1,12 @@
-<form [formGroup]="groupForm" [bitSubmit]="submit" bit-dialog dialogSize="large">
+<form
+  [formGroup]="groupForm"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="group()?.name"
+  dialogSize="large"
+>
   <span bitDialogTitle>
     {{ title }}
-    <span class="tw-text-sm tw-normal-case tw-text-muted">{{ group()?.name }}</span>
   </span>
   <div bitDialogContent>
     @if (loaded$ | async) {

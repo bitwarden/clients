@@ -1,7 +1,6 @@
-<bit-dialog>
+<bit-dialog [subtitle]="dialogData.grantorName">
   <span bitDialogTitle>
     {{ "takeover" | i18n }}
-    <small class="tw-text-muted" *ngIf="dialogData.grantorName">{{ dialogData.grantorName }}</small>
   </span>
 
   <div bitDialogContent>

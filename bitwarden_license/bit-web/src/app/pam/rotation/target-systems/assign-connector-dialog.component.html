@@ -1,7 +1,6 @@
-<form [formGroup]="form" bit-dialog dialogSize="default">
+<form [formGroup]="form" bit-dialog [subtitle]="params.targetSystem.name" dialogSize="default">
   <ng-container bitDialogTitle>
     {{ "pamTargetSystemAssignConnectorTitle" | i18n }}
-    <span class="tw-text-sm tw-normal-case tw-text-muted">{{ params.targetSystem.name }}</span>
   </ng-container>
 
   <div bitDialogContent>

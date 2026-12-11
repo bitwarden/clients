@@ -1,7 +1,11 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog>
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="dialogParams.organization.name"
+>
   <span bitDialogTitle class="tw-font-medium">
     {{ "updateName" | i18n }}
-    <small class="tw-text-muted">{{ dialogParams.organization.name }}</small>
   </span>
   <div bitDialogContent>
     <bit-form-field>

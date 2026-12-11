@@ -21,10 +21,8 @@
 -->
 @if (isWideViewport()) {
   <bit-dialog dialogSize="default">
-    <span bitDialogTitle class="tw-flex tw-items-center tw-gap-2">
-      <bit-icon name="bwi-error" class="tw-text-danger"></bit-icon>
-      {{ "decryptionError" | i18n }}
-    </span>
+    <bit-icon-tile slot="start" icon="bwi-error" variant="danger" />
+    <span bitDialogTitle>{{ "decryptionError" | i18n }}</span>
     <div bitDialogContent>
       <ng-container *ngTemplateOutlet="body"></ng-container>
     </div>
