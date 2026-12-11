@@ -49,7 +49,6 @@ import { InternalOrganizationServiceAbstraction } from "@bitwarden/common/admin-
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { PremiumTrialStatus } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -89,9 +88,10 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
-import { PremiumTrialBerryAnchorComponent } from "../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
 import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
+import { PremiumTrialEmptyVaultDescriptionComponent } from "../../../../billing/popup/premium-trial/premium-trial-empty-vault-description.component";
 import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
+import { PremiumTrialImportItemsComponent } from "../../../../billing/popup/premium-trial/premium-trial-import-items.component";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
@@ -150,7 +150,8 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupHeaderComponent,
     PopOutComponent,
     PremiumTrialChipComponent,
-    PremiumTrialBerryAnchorComponent,
+    PremiumTrialEmptyVaultDescriptionComponent,
+    PremiumTrialImportItemsComponent,
     PremiumTrialChipPopoverComponent,
     PremiumTrialTourComponent,
     CurrentAccountComponent,
@@ -333,13 +334,7 @@ export class VaultComponent implements OnInit, OnDestroy {
   protected readonly explorePremiumAnytime = signal(false);
 
   /** A user in a running reverse Premium trial gets the trial's own empty-vault prompt. */
-  protected readonly inPremiumTrial = toSignal(
-    this.activeUserId$.pipe(
-      switchMap((userId) => this.billingAccountService.premiumTrial$(userId)),
-      map((trial) => trial?.status === PremiumTrialStatus.Active),
-    ),
-    { initialValue: false },
-  );
+  protected readonly inPremiumTrial = this.premiumTrialFirstRunService.inTrial;
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */

@@ -41,31 +41,17 @@
         <bit-status-lockup>
           <bit-svg slot="graphic" [content]="vaultIcon"></bit-svg>
           <ng-container slot="title">{{ "yourVaultIsEmpty" | i18n }}</ng-container>
-          <!-- A user in a reverse Premium trial is pointed at importing, which the trial's tour
-               of premium features starts from. Each branch has one root element so it lands in
-               its slot. -->
+          <!-- Billing's pieces for a user in a reverse Premium trial. Each branch has one root
+               element so it lands in its slot. -->
           @if (inPremiumTrial()) {
-            <div slot="description" class="tw-mx-6" data-testid="premium-trial-empty-vault-body">
-              {{ "premiumTrialEmptyVaultBody" | i18n }}
-            </div>
+            <app-premium-trial-empty-vault-description slot="description" />
           } @else {
             <div slot="description" class="tw-mx-6">
               {{ "emptyVaultDescription" | i18n }}
             </div>
           }
           @if (inPremiumTrial()) {
-            <app-premium-trial-berry-anchor slot="button" berry="importItems">
-              <button
-                type="button"
-                bitButton
-                buttonType="primary"
-                endIcon="bwi-popout"
-                data-testid="premium-trial-import-items"
-                (click)="navigateToImport()"
-              >
-                {{ "importItems" | i18n }}
-              </button>
-            </app-premium-trial-berry-anchor>
+            <app-premium-trial-import-items slot="button" (selected)="navigateToImport()" />
           }
           <!-- Import is offered next to the usual way to add an item, not in place of it. -->
           <a
