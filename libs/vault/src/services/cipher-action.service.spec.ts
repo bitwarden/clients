@@ -27,7 +27,7 @@ import {
   AttachmentDialogResult,
   AttachmentsV2Component,
 } from "../cipher-view/attachments/attachments-v2.component";
-import { ARCHIVE_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
+import { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 
 import { ArchiveCipherUtilitiesService } from "./archive-cipher-utilities.service";
 import { CipherActionService } from "./cipher-action.service";
@@ -384,6 +384,10 @@ describe("CipherActionService", () => {
       } as unknown as DialogRef<{ action: AttachmentDialogResult }>);
     }
 
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
     it("prompts for premium and returns when user does not have premium", async () => {
       userHasPremiumSubject.next(false);
       const openSpy = jest.spyOn(AttachmentsV2Component, "open");
@@ -392,6 +396,94 @@ describe("CipherActionService", () => {
 
       expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
       expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it("does not show the upgrade nudge when the feature-based upgrade flag is off", async () => {
+      userHasPremiumSubject.next(false);
+
+      await service.viewAttachments(makeCipher());
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    describe("when the feature-based upgrade flag is on", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("shows the upgrade nudge with the attachments options for a personal item", async () => {
+        userHasPremiumSubject.next(false);
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher());
+
+        expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ATTACHMENTS_NUDGE_OPTIONS,
+        );
+      });
+
+      it("opens the attachments dialog when the nudge returns true", async () => {
+        userHasPremiumSubject.next(false);
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher({ id: "my-cipher" }));
+
+        expect(AttachmentsV2Component.open).toHaveBeenCalledWith(
+          dialogService,
+          expect.objectContaining({ cipherId: "my-cipher" }),
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("does not open the dialog or prompt for premium when the nudge returns false", async () => {
+        userHasPremiumSubject.next(false);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await service.viewAttachments(makeCipher());
+
+        expect(openSpy).not.toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("does not open the dialog when the nudge check fails", async () => {
+        userHasPremiumSubject.next(false);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(
+          new Error("premium read failed"),
+        );
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await expect(service.viewAttachments(makeCipher())).rejects.toThrow("premium read failed");
+
+        expect(openSpy).not.toHaveBeenCalled();
+      });
+
+      it("leaves the premium check to the nudge service when the user has premium", async () => {
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher());
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ATTACHMENTS_NUDGE_OPTIONS,
+        );
+        expect(AttachmentsV2Component.open).toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("keeps the organization prompt for an organization with no storage", async () => {
+        userHasPremiumSubject.next(false);
+        organizationsSubject.next([{ id: "org-1", maxStorageGb: 0 } as Organization]);
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await service.viewAttachments(makeCipher({ organizationId: "org-1" }));
+
+        expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalledWith("org-1");
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(openSpy).not.toHaveBeenCalled();
+      });
     });
 
     it("does nothing when password reprompt is cancelled", async () => {
