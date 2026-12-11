@@ -1,6 +1,5 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { signal } from "@angular/core";
-import { FormBuilder } from "@angular/forms";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@storybook/angular";
@@ -69,9 +68,10 @@ import {
 } from "@bitwarden/components";
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
-import { featureFlagModes } from "@bitwarden/storybook";
+import { enabledFlags } from "@bitwarden/storybook";
 import {
   CoachmarkService,
+  MY_VAULT,
   PasswordRepromptService,
   VaultCopyButtonsService,
   VaultNavItemType,
@@ -83,10 +83,6 @@ import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/p
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../services/vault-popup-items.service";
-import {
-  MY_VAULT_ID,
-  VaultPopupListFiltersService,
-} from "../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../services/vault-popup-list-table-filters.service";
 import { VaultPopupLoadingService } from "../../services/vault-popup-loading.service";
 import { VaultPopupScrollPositionService } from "../../services/vault-popup-scroll-position.service";
@@ -108,9 +104,8 @@ function buildTestOrganization(
   return org;
 }
 
-// `NewItemDropdownComponent.ngOnInit` reaches for `chrome.windows`, which is undefined outside the
-// extension runtime, so the popup header throws while rendering. A stub reporting a single active
-// tab keeps it on its normal path.
+// `chrome.windows` and `chrome.tabs` are undefined outside the extension runtime. A stub reporting a
+// single active tab keeps the popup on its normal path.
 window.chrome = {
   ...window.chrome,
   windows: {
@@ -260,12 +255,12 @@ const STORY_USER_ID = "00000000-0000-4000-8000-0000000000ff" as UserId;
 const STORY_ORG_ID = "00000000-0000-4000-8000-0000000000fe" as OrganizationId;
 
 /**
- * Options for the list table's toolbar filter chips (VFO1 on). Each chip only renders when its
+ * Options for the list table's toolbar filter chips. Each chip only renders when its
  * stream has entries, so these decide which of Vault / Shared folders / My folders appear at all.
  * IDs are fixed rather than generated, since they feed chip labels that Chromatic snapshots.
  */
 const FILTER_ORGANIZATION_OPTIONS = [
-  { value: { id: MY_VAULT_ID } as Organization, label: "My vault", icon: "bwi-user" as const },
+  { value: { id: MY_VAULT } as Organization, label: "My vault", icon: "bwi-user" as const },
   { value: { id: STORY_ORG_ID } as Organization, label: "Acme Co", icon: "bwi-business" as const },
 ];
 
@@ -320,10 +315,10 @@ const FIXED_REVISION_DATE = new Date("2024-01-01T00:00:00.000Z");
 type StoryArgs = {
   /** Puts the vault in its `Empty` state, which swaps the whole body for the empty-vault graphic. */
   emptyVault?: boolean;
-  /** With `hasSearchText`, produces the `NoResults` state. */
+  /** With `hasSearchText`, empties the rows so the table shows its no-results state. */
   noFilteredResults?: boolean;
   hasSearchText?: boolean;
-  /** Takes precedence over `NoResults` and unmounts the table even when the flag is on. */
+  /** Reports the vault in view as suspended, so the table shows its deactivated state. */
   showDeactivatedOrg?: boolean;
   /** Nudges to report as active. Everything not listed here reports `false`. */
   activeNudges?: NudgeType[];
@@ -430,8 +425,6 @@ const buildAtRiskTasks = (args: StoryArgs) => {
 
 const buildProviders = (args: StoryArgs) => {
   const emptyVault$ = new BehaviorSubject(args.emptyVault ?? false);
-  const noFilteredResults$ = new BehaviorSubject(args.noFilteredResults ?? false);
-  const showDeactivatedOrg$ = new BehaviorSubject(args.showDeactivatedOrg ?? false);
   const hasSearchText$ = new BehaviorSubject(args.hasSearchText ?? false);
 
   const populated = !args.emptyVault && !args.noFilteredResults;
@@ -443,8 +436,8 @@ const buildProviders = (args: StoryArgs) => {
   const atRiskCiphers = atRiskTasks.pending.length > 0 ? ALL_ITEM_CIPHERS : [];
 
   return [
-    // `vault-fade-in-out` uses Angular animations, which throw NG05105 without a provider. Noop
-    // rather than real, so Chromatic never snapshots a partially-faded frame.
+    // Angular animations throw NG05105 without a provider. Noop rather than real, so Chromatic
+    // never snapshots a partially-faded frame.
     provideNoopAnimations(),
     // `BrowserPopupUtils.inSidebar(window)` reads the window URL, so a fake keeps stories off the
     // sidebar-only autofill refresh control.
@@ -453,49 +446,17 @@ const buildProviders = (args: StoryArgs) => {
       provide: VaultPopupItemsService,
       useValue: {
         emptyVault$,
-        noFilteredResults$,
-        showDeactivatedOrg$,
         hasSearchText$,
         favoriteCiphers$: of(populated ? FAVORITE_CIPHERS : []),
-        remainingCiphers$: of(populated ? ALL_ITEM_CIPHERS : []),
         filteredCiphers$: of(allItems),
         // The folder chip's options come from the unsearched list, not the rendered rows.
         activeCiphers$: of(allItems),
         autoFillCiphers$: of(populated ? AUTOFILL_CIPHERS : []),
-        cipherCount$: of(allItems.length),
         searchText$: of(""),
         searchText: signal(""),
         loading$: of(false),
         // Drives the autofill section's type grouping and its empty-state tip.
         hasFilterApplied$: of(false),
-        applyFilter: () => {},
-      },
-    },
-    {
-      provide: VaultPopupListFiltersService,
-      useValue: {
-        // The component's `loading$` stays true until this emits, so it can't be a bare `Subject`.
-        allFilters$: of({
-          organizations: FILTER_ORGANIZATION_OPTIONS,
-          collections: FILTER_COLLECTION_OPTIONS,
-          folders: FILTER_FOLDER_OPTIONS,
-        }),
-        // No filters applied, matching `hasFilterApplied$: of(false)` above.
-        filters$: of({}),
-        filterVisibilityState$: of(false),
-        numberOfAppliedFilters$: of(0),
-        organizations$: of(FILTER_ORGANIZATION_OPTIONS),
-        collections$: of(FILTER_COLLECTION_OPTIONS),
-        folders$: of(FILTER_FOLDER_OPTIONS),
-        cipherTypes$: of(FILTER_CIPHER_TYPE_OPTIONS),
-        // `app-vault-list-filters` binds this to a `[formGroup]`, so it has to be a real one.
-        filterForm: new FormBuilder().group({
-          organization: [null],
-          collection: [null],
-          folder: [null],
-          cipherType: [null],
-        }),
-        updateFilterVisibility: () => Promise.resolve(),
       },
     },
     {
@@ -506,7 +467,7 @@ const buildProviders = (args: StoryArgs) => {
           of({
             vaults: [
               {
-                id: MY_VAULT_ID,
+                id: MY_VAULT,
                 type: VaultNavItemType.Personal,
                 label: "My vault",
                 icon: "bwi-user",
@@ -532,7 +493,7 @@ const buildProviders = (args: StoryArgs) => {
         cachedFilters: signal({}),
         setScope: () => {},
         filterDialogOpen: signal(false),
-        suspended$: () => of(false),
+        suspended$: () => of(args.showDeactivatedOrg ?? false),
         selectedFilters$: of({
           cipherType: null,
           organization: [] as string[],
@@ -758,13 +719,6 @@ const buildProviders = (args: StoryArgs) => {
           loading: "Loading",
           loadingVault: "Loading vault",
           vaultLoaded: "Vault loaded",
-          // Empty-vault state
-          yourVaultIsEmpty: "Your vault is empty",
-          emptyVaultDescription: "Add an item to get started protecting your accounts.",
-          newLogin: "New login",
-          // No-results state
-          noItemsMatchSearch: "No items match your search",
-          clearFiltersOrTryAnother: "Clear filters or try another search term",
           // Deactivated-org state
           organizationIsDeactivated: "Organization is deactivated",
           contactYourOrgAdmin: "Contact your organization administrator for assistance.",
@@ -781,18 +735,11 @@ const buildProviders = (args: StoryArgs) => {
           hasItemsVaultNudgeBodyOne: "Autofill logins as you browse",
           hasItemsVaultNudgeBodyTwo: "Generate strong, unique passwords",
           hasItemsVaultNudgeBodyThree: "Sync your vault across every device",
-          // Legacy header: search + filters
+          // The list table's search and filter chips.
           search: "Search",
           searchVault: "Search vault",
-          filterVault: "Filter vault",
           filters: "Filters",
-          filterApplied: "1 filter applied",
-          filterAppliedPlural: "__$1__ filters applied",
-          collection: "Collection",
-          folder: "Folder",
           type: "Type",
-          // The list table's filter chips (flag on). The vfo1-terminology chips resolve to the
-          // plural VFO1 keys, so omitting those makes `Vfo1I18nPipe` throw.
           vaults: "Vaults",
           sharedFolders: "Shared folders",
           myFolders: "My folders",
@@ -805,13 +752,11 @@ const buildProviders = (args: StoryArgs) => {
           clearAll: "Clear all",
           done: "Done",
           noMatchingItems: "No matching items",
-          // Legacy grouped list containers
-          searchResults: "Search results",
+          // Table presentation
           favorites: "Favorites",
           allItems: "All items",
           items: "Items",
           itemCount: "__$1__ items",
-          // Table presentation (flag on)
           resetSearch: "Reset search",
           clearSearchTooltip: "Clear by clicking here or pressing Esc.",
           name: "Name",
@@ -830,8 +775,6 @@ const buildProviders = (args: StoryArgs) => {
           viewItemTitleWithField: "View item - __$1__ - __$2__",
           attachments: "Attachments",
           nSharedFolders: "__$1__ shared folders",
-          // The legacy container's org-icon tooltip uses this rather than `nSharedFolders`.
-          nCollections: "__$1__ collections",
           // Copyable-field labels used by app-item-copy-actions
           username: "Username",
           password: "Password",
@@ -933,13 +876,6 @@ const buildProviders = (args: StoryArgs) => {
 export default {
   title: "Browser/Vault/VaultComponent",
   component: VaultComponent,
-  parameters: {
-    // Snapshots every story twice: `vfo1-foundation` off (legacy header + grouped containers) and
-    // on (`app-vault-popup-list-table`).
-    chromatic: {
-      modes: featureFlagModes(FeatureFlag.VFO1Foundation),
-    },
-  },
 } as Meta<VaultComponent>;
 
 // `StoryArgs` is the input to `buildProviders`, not Storybook args, so the Story type is keyed on
@@ -960,6 +896,9 @@ const popupFrame = componentWrapperDecorator(
 );
 
 const buildStory = (args: StoryArgs): Story => ({
+  // Shared components outside the Vault team's code (e.g. the popup header) still read
+  // `vfo1-foundation`, so it reports on, as it is in production.
+  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   decorators: [applicationConfig({ providers: buildProviders(args) }), popupFrame],
   render: () => ({ template: `<app-vault></app-vault>` }),
 });
@@ -969,13 +908,13 @@ export const Populated: Story = buildStory({});
 
 export const EmptyVault: Story = buildStory({ emptyVault: true });
 
-/** A search term is active and matched nothing. With the flag on the table stays mounted. */
+/** A search term is active and matched nothing. The table stays mounted. */
 export const NoSearchResults: Story = buildStory({
   hasSearchText: true,
   noFilteredResults: true,
 });
 
-/** Takes precedence over every other state and unmounts the table even when the flag is on. */
+/** The vault in view is suspended: the table shows its deactivated state and the FAB is hidden. */
 export const DeactivatedOrg: Story = buildStory({ showDeactivatedOrg: true });
 
 /**
@@ -993,7 +932,7 @@ export const WithHasItemsNudge: Story = buildStory({
 
 /**
  * The at-risk-password callout's warning banner. It bleeds past the container's horizontal padding
- * via its own `-tw-m-5 tw-px-2`, so this is the story to check that bleed against the edges.
+ * via its own `-tw-m-2 tw-px-2`, so this is the story to check that bleed against the edges.
  */
 export const WithAtRiskPasswords: Story = buildStory({ atRiskPasswordCount: 3 });
 

@@ -39,7 +39,6 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { AsyncActionsModule, ButtonModule, ItemModule, ToastService } from "@bitwarden/components";
-import { featureFlagModes } from "@bitwarden/storybook";
 // FIXME: remove `/apps` import from `/libs`
 // FIXME: remove `src` and fix import
 // eslint-disable-next-line no-restricted-imports
@@ -320,9 +319,6 @@ export default {
     config: {
       description: "The configuration object for the form.",
     },
-  },
-  parameters: {
-    chromatic: { modes: featureFlagModes(FeatureFlag.VFO1Foundation) },
   },
 } as Meta;
 
