@@ -416,7 +416,9 @@ describe("PremiumTrialHubComponent", () => {
       const calls: string[] = [];
       dialogRef.close.mockImplementation(async () => void calls.push("close"));
       exploreMoreFeatures = [PremiumTrialExploreFeatures.archive(["/vault"])];
-      openExploreFeature = jest.fn(async () => void calls.push("openExploreFeature"));
+      openExploreFeature = jest.fn(async (): Promise<void> => {
+        calls.push("openExploreFeature");
+      });
       topFeatures$.next([tried(health), tried(share), tried(send)]);
       await render();
       navigate.mockImplementation(async () => calls.push("navigate") > 0);
