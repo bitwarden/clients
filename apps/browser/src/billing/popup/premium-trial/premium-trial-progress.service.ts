@@ -45,7 +45,14 @@ export type PremiumTrialFeature = (typeof PremiumTrialFeature)[keyof typeof Prem
 /** The part of the progress this service remembers itself. Health keeps its own record. */
 export type PremiumTrialFeaturesTried = Omit<PremiumTrialProgress, "health">;
 
-const REMEMBERED_FEATURES = ["shareViaLink", "sendFiles", "fileAttachments", "archive"] as const;
+// Typed against the record, so a feature added to it and left out here does not compile.
+const REMEMBERED: Record<keyof PremiumTrialFeaturesTried, true> = {
+  shareViaLink: true,
+  sendFiles: true,
+  fileAttachments: true,
+  archive: true,
+};
+const REMEMBERED_FEATURES = Object.keys(REMEMBERED) as (keyof PremiumTrialFeaturesTried)[];
 
 /**
  * The features an account has been seen to have tried on this device. Remembered so a feature
