@@ -4205,6 +4205,38 @@ describe("ImportControlsComponent", () => {
       expect(continueSpy).toHaveBeenCalledTimes(1);
     });
 
+    it("stages the csv from a LastPass direct login for location selection instead of importing it", async () => {
+      await setup("lastpasscsv", ClientType.Desktop);
+      component().continueFromIntro();
+      fixture.detectChanges();
+      component().formGroup.controls.lastPassEmail.setValue("user@example.com");
+      lastPassDirectImportService.handleImport.mockResolvedValue("url,username,password\n");
+      const importer = {} as any;
+      importService.getImporter.mockReturnValue(importer);
+      const result = new ImportResult();
+      result.ciphers = [CipherType.Login, CipherType.Login].map((type) =>
+        Object.assign(new CipherView(), { type }),
+      );
+      importService.parse.mockResolvedValue(result);
+      const continueSpy = jest.fn();
+      component().continue.subscribe(continueSpy);
+
+      await component().onContinue();
+
+      expect(importService.parse).toHaveBeenCalledWith(importer, "url,username,password\n");
+      expect(importService.import).not.toHaveBeenCalled();
+      expect(stagingService.current()).toEqual(
+        expect.objectContaining({
+          kind: "file",
+          importType: "lastpasscsv",
+          format: "lastpasscsv",
+          contents: "url,username,password\n",
+          itemTypeCounts: { [CipherType.Login]: 2 },
+        }),
+      );
+      expect(continueSpy).toHaveBeenCalledTimes(1);
+    });
+
     it("stages pasted text without a file name, even when a file was chosen earlier", async () => {
       await setup("dashlane", ClientType.Web);
       component().formGroup.controls.file.setValue(new File(["x"], "earlier.csv"));
