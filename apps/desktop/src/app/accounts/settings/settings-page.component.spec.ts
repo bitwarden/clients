@@ -1,12 +1,19 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ActivatedRoute } from "@angular/router";
 import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
-import { SettingsSection } from "./setting-definition";
-import { SettingsSectionsComponent } from "./settings-sections.component";
-import { SettingsStateService } from "./settings-state.service";
+import { SettingsSection } from "./definitions/setting-definition";
+import { SettingsStateService } from "./definitions/settings-state.service";
+import { SettingsPageComponent } from "./settings-page.component";
+
+// Stands in for the real pages, whose sections need the app's services.
+jest.mock("./settings-pages", () => ({
+  SETTINGS_PAGE_ROUTE_DATA_KEY: "settingsPage",
+  getSettingsPage: (id: string) => ({ id, sections: mockSections }),
+}));
 
 @Component({
   template: `<div id="settings-row-first">first</div>`,
@@ -20,7 +27,7 @@ class FirstSectionComponent {}
 })
 class SecondSectionComponent {}
 
-const SECTIONS: SettingsSection[] = [
+const mockSections: SettingsSection[] = [
   {
     id: "first",
     headingKey: "firstHeader",
@@ -38,8 +45,8 @@ const SECTIONS: SettingsSection[] = [
   },
 ];
 
-describe("SettingsSectionsComponent", () => {
-  let fixture: ComponentFixture<SettingsSectionsComponent>;
+describe("SettingsPageComponent", () => {
+  let fixture: ComponentFixture<SettingsPageComponent>;
   const hidden = signal<ReadonlySet<string>>(new Set());
 
   beforeEach(() => {
@@ -50,14 +57,14 @@ describe("SettingsSectionsComponent", () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: I18nService, useValue: i18nService },
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { settingsPage: "general" } } } },
         {
           provide: SettingsStateService,
           useValue: { isVisible: () => (id: string) => !hidden().has(id) },
         },
       ],
     });
-    fixture = TestBed.createComponent(SettingsSectionsComponent);
-    fixture.componentRef.setInput("sections", SECTIONS);
+    fixture = TestBed.createComponent(SettingsPageComponent);
     fixture.detectChanges();
   });
 

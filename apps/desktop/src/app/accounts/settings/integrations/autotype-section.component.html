@@ -3,7 +3,7 @@
     @if (showEnableAutotype()) {
       <app-settings-switch-row
         [setting]="settings.autotype"
-        [hint]="null"
+        hideDescription
         formControlName="enableAutotype"
         (changed)="saveEnableAutotype()"
       >
@@ -32,7 +32,7 @@
     @if (showEnableAutotypeGa()) {
       <app-settings-switch-row
         [setting]="settings.autotypeGa"
-        [hint]="null"
+        hideDescription
         formControlName="enableAutotypeGa"
         (changed)="saveEnableAutotypeGa()"
       >

@@ -31,16 +31,11 @@ describe("revealSettingsRow", () => {
     };
   }
 
-  it("returns false when the row does not exist", () => {
-    expect(revealSettingsRow("missing-row")).toBe(false);
-    expect(jest.getTimerCount()).toBe(0);
-  });
-
   it("scrolls the row into view and focuses its first enabled control", () => {
     const { theme } = renderRows();
     theme.scrollIntoView = jest.fn();
 
-    expect(revealSettingsRow("settings-row-theme")).toBe(true);
+    revealSettingsRow(theme);
 
     expect(theme.scrollIntoView).toHaveBeenCalledWith({ block: "center" });
     expect(document.activeElement?.id).toBe("switch");
@@ -48,14 +43,14 @@ describe("revealSettingsRow", () => {
   });
 
   it("suppresses the focus ring by default and keeps it for keyboard reveals", () => {
-    renderRows();
+    const { theme } = renderRows();
     const control = document.getElementById("switch")!;
     const focus = jest.spyOn(control, "focus");
 
-    revealSettingsRow("settings-row-theme");
+    revealSettingsRow(theme);
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: false });
 
-    revealSettingsRow("settings-row-theme", true);
+    revealSettingsRow(theme, true);
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: true });
   });
 
@@ -63,7 +58,7 @@ describe("revealSettingsRow", () => {
     const { sync } = renderRows();
     const focus = jest.spyOn(sync, "focus");
 
-    expect(revealSettingsRow("settings-row-sync", true)).toBe(true);
+    revealSettingsRow(sync, true);
 
     expect(sync.getAttribute("tabindex")).toBe("-1");
     expect(sync.classList).toContain("tw-outline-none");
@@ -73,7 +68,7 @@ describe("revealSettingsRow", () => {
 
   it("removes the temporary tabindex and outline class once the row loses focus", () => {
     const { sync } = renderRows();
-    revealSettingsRow("settings-row-sync");
+    revealSettingsRow(sync);
 
     sync.blur();
 
@@ -84,7 +79,7 @@ describe("revealSettingsRow", () => {
   it("keeps a tabindex that the row already had", () => {
     const { sync } = renderRows();
     sync.setAttribute("tabindex", "0");
-    revealSettingsRow("settings-row-sync");
+    revealSettingsRow(sync);
 
     sync.blur();
 
@@ -94,7 +89,7 @@ describe("revealSettingsRow", () => {
   it("highlights the row, fades it out and then removes every class it added", () => {
     const { theme } = renderRows();
 
-    revealSettingsRow("settings-row-theme");
+    revealSettingsRow(theme);
     expect(theme.classList).toContain("tw-bg-bg-brand-softer");
     expect(theme.classList).toContain("tw-transition-colors");
     expect(theme.classList).toContain("motion-reduce:tw-transition-none");
@@ -115,9 +110,9 @@ describe("revealSettingsRow", () => {
   it("moves the highlight to a newly revealed row and restarts its timer", () => {
     const { theme, sync } = renderRows();
 
-    revealSettingsRow("settings-row-theme");
+    revealSettingsRow(theme);
     jest.advanceTimersByTime(SETTINGS_ROW_HIGHLIGHT_MS - 100);
-    revealSettingsRow("settings-row-sync");
+    revealSettingsRow(sync);
     jest.advanceTimersByTime(200);
 
     expect(theme.className).toBe("");
@@ -132,7 +127,7 @@ describe("revealSettingsRow", () => {
   it("clearSettingsRowHighlight cancels pending timers and removes the highlight", () => {
     const { theme } = renderRows();
 
-    revealSettingsRow("settings-row-theme");
+    revealSettingsRow(theme);
     clearSettingsRowHighlight();
 
     expect(theme.className).toBe("");

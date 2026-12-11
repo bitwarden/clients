@@ -17,7 +17,7 @@
       >{{ (on() ? "turnedOn" : "turnedOff") | i18n }}</span
     >
   </span>
-  <bit-label>{{ labelText() }}<ng-content select="[slot=label-end]" /></bit-label>
+  <bit-label>{{ text.label() }}<ng-content select="[slot=label-end]" /></bit-label>
   @if (hintText(); as hint) {
     <bit-hint>{{ hint }}</bit-hint>
   }

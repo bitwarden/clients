@@ -70,6 +70,22 @@ describe("SettingsStateService", () => {
     expect(service.isVisible()("sshAgentPromptBehavior")).toBe(true);
   });
 
+  it("leaves settings whose rows are hidden out of the searchable entries", () => {
+    const service = create([
+      section([entry("enableSshAgent"), entry("sshAgentPromptBehavior")], () => ({
+        sshAgentPromptBehavior: { visible: inject(SHOW_SSH_PROMPT) },
+      })),
+    ]);
+    expect(service.entries().map((e) => e.id)).toEqual(["enableSshAgent"]);
+
+    showSshPrompt.set(true);
+
+    expect(service.entries().map((e) => e.id)).toEqual([
+      "enableSshAgent",
+      "sshAgentPromptBehavior",
+    ]);
+  });
+
   it("applies label and description keys from the bindings to the entries and the text lookup", () => {
     const labelKey = signal("pinLabel");
     const service = create([

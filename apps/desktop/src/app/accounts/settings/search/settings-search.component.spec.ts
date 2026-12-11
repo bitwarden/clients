@@ -1,4 +1,3 @@
-import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 
@@ -196,17 +195,15 @@ describe("SettingsSearchComponent", () => {
   });
 
   it("resets the active option when the results shrink, so Enter selects the first result", () => {
-    const languageVisible = signal(true);
-    fixture.componentRef.setInput(
-      "isVisible",
-      (id: string) => id !== "language" || languageVisible(),
-    );
     type("look");
     press("ArrowDown");
     press("ArrowDown");
     expect(input().getAttribute("aria-activedescendant")).toContain("language");
 
-    languageVisible.set(false);
+    fixture.componentRef.setInput(
+      "entries",
+      ENTRIES.filter((e) => e.id !== "language"),
+    );
     fixture.detectChanges();
     expect(input().getAttribute("aria-activedescendant")).toBeNull();
     press("Enter");
