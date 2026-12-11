@@ -3,7 +3,13 @@ import * as papa from "papaparse";
 jest.mock("papaparse", () => ({
   unparse: jest.fn(),
 }));
-import { collectProperty, exportToCSV, getUniqueItems, sumValue } from "./report-utils";
+import {
+  collectProperty,
+  exportToCSV,
+  exportToCSVChunks,
+  getUniqueItems,
+  sumValue,
+} from "./report-utils";
 
 describe("getUniqueItems", () => {
   it("should return unique items based on a specified key", () => {
@@ -210,5 +216,50 @@ describe("exportToCSV output", () => {
     });
 
     expect(csv).toBe(`"Email Address","Full Name"\r\n"user@example.com",${expectedCell}`);
+  });
+});
+
+describe("exportToCSVChunks", () => {
+  const headers = { email: "Email Address", name: "Full Name" };
+  const data = Array.from({ length: 5 }, (_, i) => ({
+    email: `user${i}@example.com`,
+    name: `User ${i}`,
+  }));
+
+  beforeEach(() => {
+    (papa.unparse as jest.Mock).mockImplementation(jest.requireActual("papaparse").unparse);
+  });
+
+  afterEach(() => {
+    (papa.unparse as jest.Mock).mockReset();
+    jest.restoreAllMocks();
+  });
+
+  it("should write the same CSV as exportToCSV when the data spans several chunks", async () => {
+    const chunks = await exportToCSVChunks(data, headers, 2);
+
+    expect(chunks.join("")).toBe(exportToCSV(data, headers));
+  });
+
+  it("should yield to the browser between chunks when the page is visible", async () => {
+    jest.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+
+    await exportToCSVChunks(data, headers, 2);
+
+    expect(setTimeoutSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("should not yield between chunks when the page is hidden", async () => {
+    jest.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+
+    await exportToCSVChunks(data, headers, 2);
+
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
+  });
+
+  it("should return no chunks when there is no data", async () => {
+    expect(await exportToCSVChunks([], headers, 2)).toEqual([]);
   });
 });

@@ -51,7 +51,6 @@ interface MemberAccessDataV2 {
 
 interface MemberCipherAccess {
   userId: string;
-  cipherId: string;
   collectionId: string;
   collectionName: string;
   groupId?: string;
@@ -60,6 +59,12 @@ interface MemberCipherAccess {
   readOnly: boolean;
   hidePasswords: boolean;
   manage: boolean;
+}
+
+/** One member's access to one collection through one path (direct or a group). */
+interface MemberAccessEntry {
+  access: MemberCipherAccess;
+  cipherIds: ReadonlySet<string>;
 }
 
 @Injectable({ providedIn: "root" })
@@ -318,126 +323,40 @@ export class MemberAccessReportService {
   /**
    * Maps ciphers to members using frontend collection mapping (V2)
    *
-   * Groups by (user, collection, group) access path and tracks cipher IDs in Sets
-   * to avoid creating redundant objects for large organizations.
+   * Returns one entry per member, collection and access path. Entries for the same collection
+   * share that collection's cipher ID Set.
    *
    * @param ciphers - Array of cipher views
    * @param orgData - Organization data containing collections, users, and groups
-   * @returns Map of access paths with cipher ID sets
    */
   private _mapCiphersToMembersV2(
     ciphers: CipherView[],
     orgData: MemberAccessDataV2,
-  ): Map<string, { access: MemberCipherAccess; cipherIds: Set<string> }> {
-    const accessMap = new Map<string, { access: MemberCipherAccess; cipherIds: Set<string> }>();
-    const processedCollections = new Set<string>();
-
-    // Iterate through ciphers and map access for each collection relationship
+  ): MemberAccessEntry[] {
+    const cipherIdsByCollection = new Map<string, Set<string>>();
     for (const cipher of ciphers) {
-      // Skip ciphers without collections or with placeholder/invalid IDs (matches V1 behavior)
-      if (
-        !cipher.collectionIds ||
-        cipher.collectionIds.length === 0 ||
-        !cipher.id ||
-        cipher.id === "00000000-0000-0000-0000-000000000000"
-      ) {
+      // Skip placeholder/invalid IDs (matches V1 behavior)
+      if (!cipher.id || cipher.id === "00000000-0000-0000-0000-000000000000") {
         continue;
       }
-
-      for (const collectionId of cipher.collectionIds) {
-        const collection = orgData.collectionMap.get(collectionId);
-        if (!collection) {
-          continue;
+      for (const collectionId of cipher.collectionIds ?? []) {
+        let cipherIds = cipherIdsByCollection.get(collectionId);
+        if (!cipherIds) {
+          cipherIds = new Set<string>();
+          cipherIdsByCollection.set(collectionId, cipherIds);
         }
-
-        // Track that this collection has been processed
-        processedCollections.add(collectionId);
-
-        // Process direct user access
-        for (const userAccess of collection.users) {
-          const key = `${userAccess.id}|${collection.id}|direct`;
-          let entry = accessMap.get(key);
-
-          if (!entry) {
-            // First cipher for this access path - create new entry
-            entry = {
-              access: {
-                userId: userAccess.id,
-                cipherId: cipher.id, // Representative cipher (for backward compatibility)
-                collectionId: collection.id,
-                collectionName: collection.name,
-                accessType: "direct",
-                readOnly: userAccess.readOnly,
-                hidePasswords: userAccess.hidePasswords,
-                manage: userAccess.manage,
-              },
-              cipherIds: new Set([cipher.id]),
-            };
-            accessMap.set(key, entry);
-          } else {
-            // Add cipher to existing access path
-            entry.cipherIds.add(cipher.id);
-          }
-        }
-
-        // Process group access
-        for (const groupAccess of collection.groups) {
-          const groupData = orgData.groupMemberMap.get(groupAccess.id);
-          if (!groupData) {
-            continue;
-          }
-
-          for (const userId of groupData.memberIds) {
-            const key = `${userId}|${collection.id}|${groupAccess.id}`;
-            let entry = accessMap.get(key);
-
-            if (!entry) {
-              // First cipher for this access path - create new entry
-              entry = {
-                access: {
-                  userId,
-                  cipherId: cipher.id, // Representative cipher (for backward compatibility)
-                  collectionId: collection.id,
-                  collectionName: collection.name,
-                  groupId: groupAccess.id,
-                  groupName: groupData.groupName,
-                  accessType: "group",
-                  readOnly: groupAccess.readOnly,
-                  hidePasswords: groupAccess.hidePasswords,
-                  manage: groupAccess.manage,
-                },
-                cipherIds: new Set([cipher.id]),
-              };
-              accessMap.set(key, entry);
-            } else {
-              // Add cipher to existing access path
-              entry.cipherIds.add(cipher.id);
-            }
-          }
-        }
+        cipherIds.add(cipher.id);
       }
     }
 
-    // Process collections that have no ciphers but have user/group access assigned
-    for (const [collectionId, collection] of orgData.collectionMap.entries()) {
-      // Skip collections that already have ciphers
-      if (processedCollections.has(collectionId)) {
-        continue;
-      }
+    const entries: MemberAccessEntry[] = [];
+    for (const collection of orgData.collectionMap.values()) {
+      const cipherIds = cipherIdsByCollection.get(collection.id) ?? new Set<string>();
 
-      // Skip collections with no access assigned (truly unused collections)
-      if (collection.users.length === 0 && collection.groups.length === 0) {
-        continue;
-      }
-
-      // Process direct user access for empty collections
       for (const userAccess of collection.users) {
-        const key = `${userAccess.id}|${collection.id}|direct`;
-        // Create entry with empty cipherIds Set
-        accessMap.set(key, {
+        entries.push({
           access: {
             userId: userAccess.id,
-            cipherId: "", // Empty collection - no representative cipher
             collectionId: collection.id,
             collectionName: collection.name,
             accessType: "direct",
@@ -445,26 +364,21 @@ export class MemberAccessReportService {
             hidePasswords: userAccess.hidePasswords,
             manage: userAccess.manage,
           },
-          cipherIds: new Set<string>(),
+          cipherIds,
         });
       }
 
-      // Process group access for empty collections
       for (const groupAccess of collection.groups) {
-        // a group that does not have members should not create entries in the report,
-        // even if it has access to a collection
+        // A group with no members adds no entries
         const groupData = orgData.groupMemberMap.get(groupAccess.id);
         if (!groupData) {
           continue;
         }
 
         for (const userId of groupData.memberIds) {
-          const key = `${userId}|${collection.id}|${groupAccess.id}`;
-          // Create entry with empty cipherIds Set
-          accessMap.set(key, {
+          entries.push({
             access: {
               userId,
-              cipherId: "", // Empty collection - no representative cipher
               collectionId: collection.id,
               collectionName: collection.name,
               groupId: groupAccess.id,
@@ -474,17 +388,17 @@ export class MemberAccessReportService {
               hidePasswords: groupAccess.hidePasswords,
               manage: groupAccess.manage,
             },
-            cipherIds: new Set<string>(),
+            cipherIds,
           });
         }
       }
     }
 
     this.logService.debug(
-      `[MemberAccessReportService V2] Mapped ${ciphers.length} ciphers to ${accessMap.size} access paths`,
+      `[MemberAccessReportService V2] Mapped ${ciphers.length} ciphers to ${entries.length} access paths`,
     );
 
-    return accessMap;
+    return entries;
   }
 
   /**
@@ -539,7 +453,7 @@ export class MemberAccessReportService {
     this.logService.info(`[MemberAccessReport V2] Fetched ${ciphers.length} ciphers`);
 
     // Map ciphers to members
-    const accessMap = this._mapCiphersToMembersV2(ciphers, orgData);
+    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData);
 
     // Aggregate by user
     const userAccessMap = new Map<
@@ -564,7 +478,7 @@ export class MemberAccessReportService {
       }
     }
 
-    for (const { access, cipherIds } of accessMap.values()) {
+    for (const { access, cipherIds } of accessEntries) {
       let userData = userAccessMap.get(access.userId);
       if (!userData) {
         userData = {
@@ -626,7 +540,9 @@ export class MemberAccessReportService {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const orgData = await this._loadOrganizationDataV2(organizationId, userId);
     const ciphers = await this._fetchCiphersWithTimeout(organizationId);
-    const accessMap = this._mapCiphersToMembersV2(ciphers, orgData);
+    // Let the page handle input between item decryption and the mapping
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const accessEntries = this._mapCiphersToMembersV2(ciphers, orgData);
 
     // Pre-fetch i18n strings to avoid repeated lookups
     const twoFactorEnabledTrue = this.i18nService.t("memberAccessReportTwoFactorEnabledTrue");
@@ -649,7 +565,9 @@ export class MemberAccessReportService {
     });
 
     const exportItems: MemberAccessExportItem[] = [];
-    for (const { access, cipherIds } of accessMap.values()) {
+    const exportedUserIds = new Set<string>();
+    for (const { access, cipherIds } of accessEntries) {
+      exportedUserIds.add(access.userId);
       const member = orgData.organizationUserMap.get(access.userId);
 
       exportItems.push({
@@ -669,7 +587,6 @@ export class MemberAccessReportService {
     }
 
     // include users who have no access to any collections/ciphers/groups to ensure they appear in the report with 0 counts
-    const exportedUserIds = new Set(Array.from(accessMap.values()).map((a) => a.access.userId));
     for (const [userId, member] of orgData.organizationUserMap.entries()) {
       if (!exportedUserIds.has(userId)) {
         exportItems.push({
