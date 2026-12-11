@@ -28,7 +28,6 @@ import {
   DialogService,
   FormFieldModule,
   LinkModule,
-  SwitchComponent,
   SegmentedCardComponent,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -36,7 +35,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop-autotype-mvp.service";
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { DesktopPremiumUpgradePromptService } from "../../../../billing/services/desktop-premium-upgrade-prompt.service";
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import { autotypeVisibility$ } from "./integration-settings";
 
@@ -52,14 +51,13 @@ import { autotypeVisibility$ } from "./integration-settings";
     { provide: PremiumUpgradePromptService, useClass: DesktopPremiumUpgradePromptService },
   ],
   imports: [
-    SegmentedCardComponent,
     FormFieldModule,
     I18nPipe,
     LinkModule,
     PremiumBadgeComponent,
     ReactiveFormsModule,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
+    SegmentedCardComponent,
+    SettingsSwitchRowComponent,
   ],
 })
 export class AutotypeSectionComponent implements OnInit {

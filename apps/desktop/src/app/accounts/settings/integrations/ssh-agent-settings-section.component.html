@@ -1,30 +1,20 @@
 <bit-card-segmented [formGroup]="form">
-  <div id="settings-row-enableSshAgent" class="tw-p-4">
-    <bit-form-control disableMargin>
-      <span class="tw-flex tw-items-center tw-gap-2">
-        <bit-switch formControlName="enableSshAgent" (change)="saveSshAgent()" />
-        <app-settings-switch-state [on]="formValue().enableSshAgent" />
-      </span>
-      <bit-label>{{ "enableSshAgent" | i18n }}</bit-label>
-      <bit-hint>{{ "enableSshAgentDesc" | i18n }}</bit-hint>
-    </bit-form-control>
-  </div>
+  <app-settings-switch-row
+    id="settings-row-enableSshAgent"
+    formControlName="enableSshAgent"
+    [label]="'enableSshAgent' | i18n"
+    [hint]="'enableSshAgentDesc' | i18n"
+    (changed)="saveSshAgent()"
+  />
 
   @if (formValue().enableSshAgent) {
     <app-settings-select-row
       id="settings-row-sshAgentPromptBehavior"
       indent
+      formControlName="sshAgentPromptBehavior"
       [label]="'sshAgentPromptBehaviorVfo1' | i18n"
       [description]="'sshAgentPromptBehaviorDesc' | i18n"
-    >
-      <bit-form-field disableMargin class="tw-w-48 tw-flex-none">
-        <bit-label class="tw-sr-only">{{ "sshAgentPromptBehaviorVfo1" | i18n }}</bit-label>
-        <bit-select
-          formControlName="sshAgentPromptBehavior"
-          [items]="sshAgentPromptBehaviorOptions"
-        />
-        <bit-hint class="tw-sr-only">{{ "sshAgentPromptBehaviorDesc" | i18n }}</bit-hint>
-      </bit-form-field>
-    </app-settings-select-row>
+      [items]="sshAgentPromptBehaviorOptions"
+    />
   }
 </bit-card-segmented>

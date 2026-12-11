@@ -5,26 +5,19 @@ import { firstValueFrom } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
-import { FormFieldModule, SegmentedCardComponent, SwitchComponent } from "@bitwarden/components";
+import { SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopAutofillSettingsService } from "../../../../autofill/services/desktop-autofill-settings.service";
 import { NativeMessagingManifestService } from "../../../services/native-messaging-manifest.service";
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 /** The Browsers card: the DuckDuckGo browser integration. The section is shown on macOS only. */
 @Component({
   selector: "app-browser-integration-settings-section",
   templateUrl: "browser-integration-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormFieldModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class BrowserIntegrationSettingsSectionComponent implements OnInit {
   private readonly desktopAutofillSettingsService = inject(DesktopAutofillSettingsService);

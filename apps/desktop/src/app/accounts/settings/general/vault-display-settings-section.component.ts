@@ -5,25 +5,18 @@ import { combineLatest, firstValueFrom } from "rxjs";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { FormFieldModule, SegmentedCardComponent, SwitchComponent } from "@bitwarden/components";
+import { SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
-import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
+import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 /** The Vault display card: website icons and quick copy actions. */
 @Component({
   selector: "app-vault-display-settings-section",
   templateUrl: "vault-display-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormFieldModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchStateComponent,
-    SwitchComponent,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class VaultDisplaySettingsSectionComponent implements OnInit {
   private readonly domainSettingsService = inject(DomainSettingsService);

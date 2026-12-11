@@ -68,7 +68,7 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
         .mockResolvedValue(undefined);
 
       const input: HTMLInputElement = row()!.querySelector(
-        "bit-switch[formControlName='enableDuckDuckGoBrowserIntegration'] input[role='switch']",
+        "app-settings-switch-row[formControlName='enableDuckDuckGoBrowserIntegration'] input[role='switch']",
       )!;
       const before = component["form"].value.enableDuckDuckGoBrowserIntegration;
       input.click();

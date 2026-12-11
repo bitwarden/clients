@@ -1,69 +1,61 @@
 @if (showEnableAutotype() || showEnableAutotypeGa()) {
   <bit-card-segmented [formGroup]="form">
     @if (showEnableAutotype()) {
-      <div id="settings-row-autotype" class="tw-p-4">
-        <bit-form-control disableMargin>
-          <span class="tw-flex tw-items-center tw-gap-2">
-            <bit-switch formControlName="enableAutotype" (change)="saveEnableAutotype()" />
-            <app-settings-switch-state [on]="formValue().enableAutotype" />
-          </span>
-          <bit-label>
-            <span class="tw-flex tw-items-center tw-gap-2">
-              {{ "enableAutotypeShortcutPreviewVfo1" | i18n }}
-              <code>{{ formValue().autotypeShortcut }}</code>
-              <app-premium-badge />
-            </span>
-          </bit-label>
-          @if (formValue().enableAutotype) {
-            <bit-hint>
-              <b>{{ "important" | i18n }}</b>
-              {{ "enableAutotypeShortcutDescription" | i18n }}
-              <a
-                class="tw-cursor-pointer"
-                bitLink
-                tabindex="0"
-                (click)="saveAutotypeShortcut(); $event.preventDefault()"
-                (keydown.enter)="saveAutotypeShortcut(); $event.preventDefault()"
-              >
-                {{ "editShortcut" | i18n }}
-              </a>
-            </bit-hint>
-          }
-        </bit-form-control>
-      </div>
+      <app-settings-switch-row
+        id="settings-row-autotype"
+        formControlName="enableAutotype"
+        (changed)="saveEnableAutotype()"
+      >
+        <span slot="label" class="tw-flex tw-items-center tw-gap-2">
+          {{ "enableAutotypeShortcutPreviewVfo1" | i18n }}
+          <code>{{ formValue().autotypeShortcut }}</code>
+          <app-premium-badge />
+        </span>
+        @if (formValue().enableAutotype) {
+          <bit-hint>
+            <b>{{ "important" | i18n }}</b>
+            {{ "enableAutotypeShortcutDescription" | i18n }}
+            <a
+              class="tw-cursor-pointer"
+              bitLink
+              tabindex="0"
+              (click)="saveAutotypeShortcut(); $event.preventDefault()"
+              (keydown.enter)="saveAutotypeShortcut(); $event.preventDefault()"
+            >
+              {{ "editShortcut" | i18n }}
+            </a>
+          </bit-hint>
+        }
+      </app-settings-switch-row>
     }
 
     @if (showEnableAutotypeGa()) {
-      <div id="settings-row-autotypeGa" class="tw-p-4">
-        <bit-form-control disableMargin>
-          <span class="tw-flex tw-items-center tw-gap-2">
-            <bit-switch formControlName="enableAutotypeGa" (change)="saveEnableAutotypeGa()" />
-            <app-settings-switch-state [on]="formValue().enableAutotypeGa" />
-          </span>
-          <bit-label>
-            <span class="tw-flex tw-items-center tw-gap-2">
-              {{ "enableAutotypeGaShortcut" | i18n }}
-              <code>{{ formValue().autotypeGaShortcut }}</code>
-              <app-premium-badge />
-            </span>
-          </bit-label>
-          @if (formValue().enableAutotypeGa) {
-            <bit-hint>
-              <b>{{ "important" | i18n }}</b>
-              {{ "enableAutotypeShortcutDescription" | i18n }}
-              <a
-                class="tw-cursor-pointer"
-                bitLink
-                tabindex="0"
-                (click)="saveAutotypeGaShortcut(); $event.preventDefault()"
-                (keydown.enter)="saveAutotypeGaShortcut(); $event.preventDefault()"
-              >
-                {{ "editShortcut" | i18n }}
-              </a>
-            </bit-hint>
-          }
-        </bit-form-control>
-      </div>
+      <app-settings-switch-row
+        id="settings-row-autotypeGa"
+        formControlName="enableAutotypeGa"
+        (changed)="saveEnableAutotypeGa()"
+      >
+        <span slot="label" class="tw-flex tw-items-center tw-gap-2">
+          {{ "enableAutotypeGaShortcut" | i18n }}
+          <code>{{ formValue().autotypeGaShortcut }}</code>
+          <app-premium-badge />
+        </span>
+        @if (formValue().enableAutotypeGa) {
+          <bit-hint>
+            <b>{{ "important" | i18n }}</b>
+            {{ "enableAutotypeShortcutDescription" | i18n }}
+            <a
+              class="tw-cursor-pointer"
+              bitLink
+              tabindex="0"
+              (click)="saveAutotypeGaShortcut(); $event.preventDefault()"
+              (keydown.enter)="saveAutotypeGaShortcut(); $event.preventDefault()"
+            >
+              {{ "editShortcut" | i18n }}
+            </a>
+          </bit-hint>
+        }
+      </app-settings-switch-row>
     }
   </bit-card-segmented>
 }

@@ -2,57 +2,47 @@
   @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
     <bit-card-segmented>
       @if (showUnlockWithPin()) {
-        <div id="settings-row-unlockWithPin" class="tw-p-4">
-          <bit-form-control disableMargin>
-            <bit-switch formControlName="pin" data-testid="settings-pin-checkbox" />
-            <bit-label>{{ "unlockWithPin" | i18n }}</bit-label>
-          </bit-form-control>
-        </div>
+        <app-settings-switch-row
+          id="settings-row-unlockWithPin"
+          formControlName="pin"
+          [label]="'unlockWithPin' | i18n"
+          data-testid="settings-pin-checkbox"
+        />
       }
 
       @if (showUnlockWithBiometrics()) {
-        <div id="settings-row-unlockWithBiometrics" class="tw-p-4">
-          <bit-form-control disableMargin>
-            <bit-switch formControlName="biometric" data-testid="settings-biometric-checkbox" />
-            <bit-label>{{ biometricLabelKey() | i18n }}</bit-label>
-          </bit-form-control>
-        </div>
+        <app-settings-switch-row
+          id="settings-row-unlockWithBiometrics"
+          formControlName="biometric"
+          [label]="biometricLabelKey() | i18n"
+          data-testid="settings-biometric-checkbox"
+        />
       }
 
       @if (showRequireMasterPasswordOnAppRestart()) {
-        <div
+        <app-settings-switch-row
           id="settings-row-requireMasterPasswordOnAppRestart"
-          class="tw-p-4"
+          formControlName="requireMasterPasswordOnAppRestart"
+          [label]="requireMasterPasswordOnAppRestartLabelKey() | i18n"
+          [hint]="'requireMasterPasswordOnAppRestartDescVfo1' | i18n"
           data-testid="settings-biometric-child-row"
         >
-          <bit-form-control disableMargin>
-            <bit-switch formControlName="requireMasterPasswordOnAppRestart" />
-            <bit-label>{{ requireMasterPasswordOnAppRestartLabelKey() | i18n }}</bit-label>
-            <bit-hint>{{ "requireMasterPasswordOnAppRestartDescVfo1" | i18n }}</bit-hint>
-          </bit-form-control>
-
           @if (!formValue().requireMasterPasswordOnAppRestart) {
             <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
               {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
             </bit-callout>
           }
-        </div>
+        </app-settings-switch-row>
       }
 
       @if (showAutoPromptBiometrics()) {
-        <div
+        <app-settings-switch-row
           id="settings-row-autoPromptBiometrics"
-          class="tw-p-4"
+          formControlName="autoPromptBiometrics"
+          [label]="'autoPromptTouchId' | i18n"
           data-testid="settings-biometric-child-row"
-        >
-          <bit-form-control disableMargin>
-            <bit-switch
-              formControlName="autoPromptBiometrics"
-              (change)="updateAutoPromptBiometrics()"
-            />
-            <bit-label>{{ "autoPromptTouchId" | i18n }}</bit-label>
-          </bit-form-control>
-        </div>
+          (changed)="updateAutoPromptBiometrics()"
+        />
       }
     </bit-card-segmented>
   }
