@@ -56,6 +56,7 @@
             }
           </div>
           @for (p of group.pages; track p.id) {
+            <!-- Important text colors override the global anchor color in base.scss. -->
             <a
               [id]="'settings_button_nav-' + p.id"
               [routerLink]="p.id"
@@ -64,9 +65,9 @@
               #link="routerLinkActive"
               ariaCurrentWhenActive="page"
               class="tw-flex tw-w-full tw-items-center tw-gap-3 tw-rounded-lg tw-px-3 tw-py-2.5 tw-text-start tw-text-sm tw-font-medium tw-no-underline hover:tw-bg-bg-secondary hover:tw-no-underline"
-              [class.tw-bg-bg-brand-softer]="link.isActive"
-              [class.tw-text-fg-brand]="link.isActive"
-              [class.tw-text-fg-body]="!link.isActive"
+              [class]="
+                link.isActive ? 'tw-bg-bg-brand-softer !tw-text-fg-brand' : '!tw-text-fg-body'
+              "
               (click)="onNavClick(p.id)"
             >
               <bit-icon [name]="p.icon" />
