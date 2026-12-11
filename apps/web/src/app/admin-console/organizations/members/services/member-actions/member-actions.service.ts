@@ -52,6 +52,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
+  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
@@ -231,6 +232,52 @@ export class MemberActionsService {
   }
 
   /**
+   * Gives the members access to Secrets Manager in one request. The server reports each member's
+   * outcome, so a member who already has access fails on its own row. A request rejected as a
+   * whole, such as one that runs out of Secrets Manager seats, fails every member.
+   */
+  bulkEnableSecretsManager(
+    organization: Organization,
+    userIds: string[],
+  ): Observable<BulkActionResult> {
+    return this.bulkEnableProduct(userIds, (client) =>
+      client.bulk_enable_secrets_manager(
+        asUuid<SdkOrganizationId>(organization.id),
+        userIds.map((id) => asUuid<OrganizationUserId>(id)),
+      ),
+    );
+  }
+
+  /** Gives the members access to Privileged Controls, as {@link bulkEnableSecretsManager} does. */
+  bulkEnablePam(organization: Organization, userIds: string[]): Observable<BulkActionResult> {
+    return this.bulkEnableProduct(userIds, (client) =>
+      client.bulk_enable_pam(
+        asUuid<SdkOrganizationId>(organization.id),
+        userIds.map((id) => asUuid<OrganizationUserId>(id)),
+      ),
+    );
+  }
+
+  /** Refreshes the metadata after any success, since adding members to a product can use seats. */
+  private bulkEnableProduct(
+    userIds: string[],
+    operation: (
+      client: OrganizationUsersManagementClient,
+    ) => Promise<SdkOrganizationUserBulkResponse[]>,
+  ): Observable<BulkActionResult> {
+    return this.withMembersManagementClient$(operation).pipe(
+      map((rows) => partitionResults(rows.map(toBulkResult))),
+      tap((result) => {
+        if (result.successful.length > 0) {
+          this.organizationMetadataService.refreshMetadataCache();
+        }
+      }),
+      catchError((error: unknown) => of(this.failAll(userIds, error))),
+      this.trackProcessing(),
+    );
+  }
+
+  /**
    * Restores revoked members in one request. The server reports each member's outcome, so a member
    * it skipped (for example, one who breaks the single organization policy) fails on its own row.
    * A request rejected as a whole, such as one that hits the seat limit, fails every member.
@@ -344,7 +391,7 @@ export class MemberActionsService {
    */
   async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
     return await firstValueFrom(
-      this.withMembersManagementClient$((client) =>
+      this.withAccountRecoveryMemberClient$((client) =>
         client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
@@ -389,12 +436,33 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withMembersManagementClient$((client) =>
+        this.withAccountRecoveryMemberClient$((client) =>
           client.enroll_in_account_recovery(
             asUuid<SdkOrganizationId>(organizationId),
             verification,
             { manuallyTrustedFingerprint: { fingerprintPhrase } },
           ),
+        ),
+      );
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: this.sdkErrorMessage(error) };
+    }
+  }
+
+  /**
+   * Clears the account recovery key the organization holds for the member, leaving it unable to
+   * reset their master password.
+   *
+   * Unlike {@link enrollInAccountRecovery} this takes no verification: the request only ever
+   * removes the caller's own key, and the access token the request is authenticated with already
+   * identifies them.
+   */
+  async withdrawFromAccountRecovery(organizationId: OrganizationId): Promise<MemberActionResult> {
+    try {
+      await firstValueFrom(
+        this.withAccountRecoveryMemberClient$((client) =>
+          client.withdraw_from_account_recovery(asUuid<SdkOrganizationId>(organizationId)),
         ),
       );
       return { success: true };
@@ -666,6 +734,24 @@ export class MemberActionsService {
       concatMap(async (sdk) => {
         using ref = sdk.take();
         return await operation(ref.value.organization_users_management());
+      }),
+    );
+  }
+
+  /**
+   * Runs an operation against the active user's account recovery member SDK client, holding the
+   * client only for the duration of the operation. Keep this private.
+   */
+  private withAccountRecoveryMemberClient$<T>(
+    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.account_recovery_member());
       }),
     );
   }

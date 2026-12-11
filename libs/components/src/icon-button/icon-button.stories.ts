@@ -3,6 +3,7 @@ import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
+import { BerryComponent } from "../berry";
 import { ButtonType, ButtonTypes } from "../shared/button-like.abstraction";
 import { TypographyModule } from "../typography";
 import { I18nMockService } from "../utils";
@@ -14,7 +15,7 @@ export default {
   component: BitIconButtonComponent,
   decorators: [
     moduleMetadata({
-      imports: [TypographyModule],
+      imports: [TypographyModule, BerryComponent],
       providers: [
         {
           provide: I18nService,
@@ -522,6 +523,57 @@ export const InteractionStates: Story = {
             <button buttonType="contrastGhost" bitIconButton="bwi-plus" label="Contrast Ghost" class="tw-test-focus-visible"></button>
             <p class="tw-m-0" bitTypography="helper">contrastGhost:focus-visible</p>
           </div>
+        </div>
+      </div>
+    `,
+  }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
+};
+
+export const WithBerry: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <div class="tw-flex tw-flex-col tw-gap-4">
+        <div class="tw-flex tw-items-center tw-gap-4">
+          <button type="button" bitIconButton="bwi-sliders" size="large" label="Filters, 1 applied">
+            <bit-berry [value]="1"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-sliders" size="large" label="Filters, new">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-sliders" label="Filters, 1 applied">
+            <bit-berry [value]="1"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-sliders" label="Filters, new">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-sliders" size="small" label="Filters, new">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-sliders" size="xsmall" label="Filters, new">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+        <div class="tw-flex tw-items-center tw-gap-4">
+          <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options, new">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options, new" class="tw-test-hover">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options, new" class="tw-test-focus-visible">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options" disabled>
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
         </div>
       </div>
     `,

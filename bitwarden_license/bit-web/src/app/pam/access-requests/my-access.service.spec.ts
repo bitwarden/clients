@@ -327,7 +327,9 @@ describe("MyAccessService", () => {
 
         await service.load();
 
-        expect(await firstValueFrom(service.extensionRows$)).toEqual([]);
+        const pendingIds = (await firstValueFrom(service.pendingRows$)).map((r) => r.id);
+        expect(pendingIds).not.toContain("ext-applied");
+        expect(pendingIds).not.toContain("ext-denied");
       });
     });
   });

@@ -10,6 +10,21 @@
   // Renovate installs Rust 1.100+ This should be in stable 2026-11-12,
   // but double check before removing this line.
   constraints: { rust: "nightly-2026-09-25" },
+  // Keep Renovate's CI load inside its schedule window. The shared preset rebases
+  // a PR as soon as it conflicts (rebaseWhen: conflicted), and by default does so
+  // outside the schedule too. Here every merged package-lock.json change conflicts
+  // most open Renovate PRs, and each rebase starts ~20 macOS jobs. With this set
+  // to false, conflicted PRs wait for the next window. Ticking the rebase box on one PR still
+  // rebases it right away. Security PRs ignore the schedule regardless.
+  updateNotScheduled: false,
+  // Cap branch creations plus automatic rebases per clock hour, so the schedule
+  // window doesn't flood the macOS runners either. Manual rebases are exempt.
+  commitHourlyLimit: 10,
+  dependencyDashboard: {
+    // Renovate can't restrict who ticks the dashboard's checkboxes; anyone who can
+    // edit the issue can. This warning is the only guard on the bulk actions.
+    header: "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n> [!WARNING]\n> Please don't tick **rebase all open PRs** or **approve all pending PRs**. Each Renovate PR rebase starts about 20 macOS CI jobs, so a bulk action can tie up the macOS runners for hours. To refresh a PR you're reviewing, tick the rebase box in that PR's description instead.",
+  },
   customManagers: [
     {
       // Pinned binary cargo tools declared in [workspace.metadata.bin]. These are
@@ -17,7 +32,7 @@
       // them. The `locked = true` field is the discriminator that keeps this regex
       // from also matching [workspace.dependencies] entries of the same shape.
       customType: "regex",
-      fileMatch: ["apps/desktop/desktop_native/Cargo\\.toml$"],
+      managerFilePatterns: ["/apps/desktop/desktop_native/Cargo\\.toml$/"],
       matchStrings: [
         '(?<depName>[a-z][a-z0-9_-]*)\\s*=\\s*\\{\\s*version\\s*=\\s*"=?(?<currentValue>\\d+\\.\\d+\\.\\d+)"\\s*,\\s*locked\\s*=\\s*true',
       ],
@@ -30,10 +45,10 @@
       // build.js is deliberately absent: it invokes cargo-xwin directly rather than
       // through `cargo bin`, so it pins no cargo-run-bin version.
       customType: "regex",
-      fileMatch: [
-        "^\\.github/workflows/.*\\.ya?ml$",
-        "scripts/prepare-env-rust\\.mjs$",
-        "\\.devcontainer/common/post-create-command\\.sh$",
+      managerFilePatterns: [
+        "/^\\.github/workflows/.*\\.ya?ml$/",
+        "/scripts/prepare-env-rust\\.mjs$/",
+        "/\\.devcontainer/common/post-create-command\\.sh$/",
       ],
       matchStrings: [
         "cargo install (?<depName>cargo-run-bin) --locked --version (?<currentValue>\\d+\\.\\d+\\.\\d+)",
@@ -47,7 +62,7 @@
     {
       // Keep electronVersion in electron-builder.json in sync with the electron package.
       customType: "regex",
-      fileMatch: ["apps/desktop/electron-builder\\.json$"],
+      managerFilePatterns: ["/apps/desktop/electron-builder\\.json$/"],
       matchStrings: ['"electronVersion":\\s*"(?<currentValue>[\\d.]+)"'],
       depNameTemplate: "electron",
       datasourceTemplate: "npm",
@@ -55,7 +70,7 @@
     {
       // Keep electronVersion in electron-builder.beta.json in sync with the electron package.
       customType: "regex",
-      fileMatch: ["apps/desktop/electron-builder.beta\\.json$"],
+      managerFilePatterns: ["/apps/desktop/electron-builder.beta\\.json$/"],
       matchStrings: ['"electronVersion":\\s*"(?<currentValue>[\\d.]+)"'],
       depNameTemplate: "electron",
       datasourceTemplate: "npm",
