@@ -128,7 +128,7 @@ export class MembersComponent {
   private readonly logService = inject(LogService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  protected readonly accessEvents = false;
+  protected readonly accessEvents$: Observable<boolean>;
 
   protected readonly providerId$: Observable<ProviderId>;
   protected readonly provider$: Observable<Provider | undefined>;
@@ -184,6 +184,10 @@ export class MembersComponent {
       this.providerId$,
       this.accountService.activeAccount$.pipe(getUserId),
     ]).pipe(switchMap(([providerId, userId]) => this.providerService.get$(providerId, userId)));
+
+    this.accessEvents$ = this.provider$.pipe(
+      map((provider) => !!provider?.useEvents && !!provider?.canAccessEventLogs),
+    );
 
     combineLatest([this.activatedRoute.queryParams, this.providerId$])
       .pipe(
