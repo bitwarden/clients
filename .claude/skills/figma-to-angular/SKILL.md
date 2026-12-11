@@ -38,7 +38,7 @@ discover:
 3. **Tailwind configuration** — read the relevant `tailwind.config` to understand the prefix
    (commonly `tw-`), available design tokens, and color system.
 4. **Storybook patterns** — check how sibling stories are structured: imports, `moduleMetadata`,
-   `I18nMockService` usage, `argTypes`.
+   `applicationConfig`, `argTypes`.
 5. **i18n setup** — find the `I18nPipe` import path and the locale messages file to add new keys.
 
 This exploration is critical. Skipping it leads to components that don't match the codebase and
@@ -119,45 +119,8 @@ export { ComponentNameComponent } from "./component-name.component";
 
 #### Storybook stories (`component-name.stories.ts`)
 
-Every component gets stories. Follow the exact patterns from sibling components:
-
-```typescript
-import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { I18nMockService } from "../utils/i18n-mock.service";
-
-export default {
-  title: "Component Library/ComponentName",
-  component: ComponentNameComponent,
-  decorators: [
-    moduleMetadata({
-      imports: [/* component + dependencies */],
-      providers: [
-        {
-          provide: I18nService,
-          useFactory: () =>
-            new I18nMockService({
-              // All i18n keys used by the component
-              // Use __$1__ for parameter placeholders
-            }),
-        },
-      ],
-    }),
-  ],
-  parameters: {
-    design: {
-      type: "figma",
-      url: "/* original Figma URL */",
-    },
-  },
-} as Meta<ComponentNameComponent>;
-```
-
-Include stories for:
-
-- Default state
-- Key variant states (if applicable)
-- Edge cases visible in the design (disabled, loading, empty, etc.)
+Write them with the `storybook-stories` skill, passing it the Figma URL for the story's `design`
+parameter.
 
 #### Unit tests (`component-name.component.spec.ts`)
 
@@ -186,7 +149,8 @@ alphabetically.
 Use Playwright MCP tools to verify the component renders correctly:
 
 1. Navigate to the story's iframe URL:
-   `http://localhost:6006/iframe.html?id=component-library-component-name--default&viewMode=story`
+   `http://localhost:6006/iframe.html?id=<kebab-title>--<kebab-story>&viewMode=story`, where the
+   title is the one the story file sets
 2. Take a snapshot to confirm the component rendered without errors
 3. Take a screenshot and compare it against the Figma design screenshot
 4. Test interactive behavior:

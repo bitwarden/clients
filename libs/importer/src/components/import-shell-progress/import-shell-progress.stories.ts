@@ -17,7 +17,7 @@ import { ImportShellProgressComponent } from "./import-shell-progress.component"
  * Mirrors how every real shell embeds this component: declared directly in the shell's own
  * template, alongside the router-outlet for its step children — never behind another outlet. See
  * the class doc comment on ImportShellProgressComponent for why that placement matters; a stubbed
- * `ActivatedRoute` can't exercise it, per `.claude/rules/storybook-routing.md`.
+ * `ActivatedRoute` can't exercise it, per the storybook-stories skill.
  */
 @Component({
   selector: "story-shell",

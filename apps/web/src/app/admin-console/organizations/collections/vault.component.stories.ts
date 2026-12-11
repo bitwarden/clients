@@ -329,7 +329,7 @@ const mockCipherArchiveService: Partial<CipherArchiveService> = {
 /**
  * Mirrors `vault-routing.module.ts` (minus its guard) so the page reads `organizationId` from a
  * real route param. A stubbed `ActivatedRoute` can't build the relative links this page and its
- * children render; see .claude/rules/storybook-routing.md.
+ * children render; see the storybook-stories skill.
  *
  * VaultFilterServiceAbstraction can't be mocked from here: VaultComponent imports
  * VaultFilterModule, which re-provides that token with its own concrete class at VaultComponent's
