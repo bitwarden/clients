@@ -145,12 +145,17 @@ export class VaultSettingsComponent implements OnInit, OnDestroy {
 
   /**
    * When a user can archive or has previously archived items, route them to
-   * the archive page. Otherwise, prompt them to upgrade to premium.
+   * the archive page. Otherwise, prompt them to upgrade to premium. With
+   * feature-based upgrade paths on, the archive page shows that prompt itself.
    */
   async conditionallyRouteToArchive(event: Event) {
     event.preventDefault();
     const premiumBadge = this.premiumBadgeComponent();
-    if (this.userCanArchive() || this.userHasArchivedItems()) {
+    if (
+      this.userCanArchive() ||
+      this.userHasArchivedItems() ||
+      (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+    ) {
       await this.router.navigate(["/archive"]);
     } else if (premiumBadge) {
       await premiumBadge.promptForPremium(event);
