@@ -1,10 +1,11 @@
-@if (featureBasedUpgradePaths()) {
+@if (layout() === "personal") {
   <bit-base-card
     class="tw-relative tw-flex tw-h-full tw-flex-col tw-gap-6 tw-p-6 tw-transition-all hover:tw-scale-105"
   >
     <div
       class="tw-relative tw-flex tw-h-48 tw-items-center tw-justify-center tw-rounded"
-      [ngClass]="disabled ? 'tw-bg-bg-gray-strong' : 'tw-bg-bg-brand-softer'"
+      [class.tw-bg-bg-gray-strong]="disabled"
+      [class.tw-bg-bg-brand-softer]="!disabled"
     >
       <bit-svg [content]="icon" aria-hidden="true" class="tw-size-24"></bit-svg>
       @if (requiresPremium) {

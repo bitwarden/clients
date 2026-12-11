@@ -21,6 +21,7 @@ describe("ReportsHomeComponent", () => {
   let fixture: ComponentFixture<ReportsHomeComponent>;
   let flag$: BehaviorSubject<boolean>;
   let premium$: BehaviorSubject<boolean>;
+  let passkeyReportEnabled: boolean;
 
   /** Each card's link, keyed by href, with its button label or null when it has none. */
   const cards = () =>
@@ -51,12 +52,13 @@ describe("ReportsHomeComponent", () => {
   beforeEach(async () => {
     flag$ = new BehaviorSubject(false);
     premium$ = new BehaviorSubject(false);
+    passkeyReportEnabled = false;
     const configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockImplementation((key: FeatureFlag) =>
-      key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
+      key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(passkeyReportEnabled),
     );
     configService.getFeatureFlag.mockImplementation(async (key: FeatureFlag) =>
-      key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$.value : false,
+      key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$.value : passkeyReportEnabled,
     );
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(premium$);
@@ -104,6 +106,39 @@ describe("ReportsHomeComponent", () => {
     flag$.next(true);
     await render();
 
+    premium$.next(true);
+    await render();
+
+    expect(cards()).toEqual(reportsWith("Run report", "Run report"));
+  });
+
+  it("shows the passkey report as a premium report when the passkey report flag is on", async () => {
+    passkeyReportEnabled = true;
+    flag$.next(true);
+    await render();
+    expect(cards()["/passkey-report"]).toBe("Upgrade now");
+
+    premium$.next(true);
+    await render();
+    expect(cards()["/passkey-report"]).toBe("Run report");
+  });
+
+  it("updates the existing cards instead of re-creating them when the user upgrades with the flag on", async () => {
+    flag$.next(true);
+    await render();
+    const firstCard = fixture.nativeElement.querySelector("app-report-card");
+
+    premium$.next(true);
+    await render();
+
+    expect(fixture.nativeElement.querySelector("app-report-card")).toBe(firstCard);
+  });
+
+  it("follows Premium changes when the flag turns on after the page opens", async () => {
+    await render();
+
+    flag$.next(true);
+    await render();
     premium$.next(true);
     await render();
 

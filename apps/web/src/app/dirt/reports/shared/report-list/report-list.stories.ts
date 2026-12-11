@@ -88,6 +88,6 @@ export const WithUpgradePaths: Story = {
     }),
   ],
   args: {
-    featureBasedUpgradePaths: true,
+    layout: "personal",
   },
 };

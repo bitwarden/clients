@@ -105,7 +105,7 @@ export const RequiresUpgrade: Story = {
 
 export const EnabledWithUpgradePaths: Story = {
   args: {
-    featureBasedUpgradePaths: true,
+    layout: "personal",
   },
 };
 
@@ -117,6 +117,6 @@ export const RequiresPremiumWithUpgradePaths: Story = {
   ],
   args: {
     variant: ReportVariant.RequiresPremium,
-    featureBasedUpgradePaths: true,
+    layout: "personal",
   },
 };

@@ -32,7 +32,7 @@ describe("ReportCardComponent", () => {
     fixture.componentInstance.route = "/reports/weak-passwords-report";
     fixture.componentInstance.variant = variant;
     flag$.next(featureBasedUpgradePaths);
-    fixture.componentRef.setInput("featureBasedUpgradePaths", featureBasedUpgradePaths);
+    fixture.componentRef.setInput("layout", featureBasedUpgradePaths ? "personal" : "organization");
     fixture.detectChanges();
     await fixture.whenStable();
   }
@@ -74,11 +74,10 @@ describe("ReportCardComponent", () => {
     await render(ReportVariant.RequiresPremium, false);
 
     expect(links()).toEqual([
-      {
-        href: "/reports/weak-passwords-report",
-        text: expect.not.stringMatching(/Upgrade now|Run report/),
-      },
+      { href: "/reports/weak-passwords-report", text: expect.stringContaining("Weak passwords") },
     ]);
+    expect(links()[0].text).toContain("Description");
+    expect(links()[0].text).not.toMatch(/Upgrade now|Run report/);
   });
 
   describe("with the upgrade paths layout", () => {
@@ -97,6 +96,22 @@ describe("ReportCardComponent", () => {
       expect(links()).toEqual([
         { href: "/reports/weak-passwords-report", text: "Run report Weak passwords" },
       ]);
+    });
+
+    it("shows a premium report's image on the gray background with the Premium badge", async () => {
+      await render(ReportVariant.RequiresPremium, true);
+
+      expect(fixture.nativeElement.querySelector(".tw-bg-bg-gray-strong")).not.toBeNull();
+      expect(fixture.nativeElement.querySelector(".tw-bg-bg-brand-softer")).toBeNull();
+      expect(fixture.nativeElement.querySelector("app-premium-badge")).not.toBeNull();
+    });
+
+    it("shows an available report's image on the brand background without a badge", async () => {
+      await render(ReportVariant.Enabled, true);
+
+      expect(fixture.nativeElement.querySelector(".tw-bg-bg-brand-softer")).not.toBeNull();
+      expect(fixture.nativeElement.querySelector(".tw-bg-bg-gray-strong")).toBeNull();
+      expect(fixture.nativeElement.querySelector("app-premium-badge")).toBeNull();
     });
   });
 });

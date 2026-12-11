@@ -5,6 +5,6 @@
 
   <app-report-list
     [reports]="reports()"
-    [featureBasedUpgradePaths]="featureBasedUpgradePaths()"
+    [layout]="featureBasedUpgradePaths() ? 'personal' : 'organization'"
   ></app-report-list>
 </bit-container>

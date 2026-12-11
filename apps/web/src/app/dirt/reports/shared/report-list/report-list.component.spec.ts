@@ -1,14 +1,7 @@
-import { TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
 
-import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { UserId } from "@bitwarden/common/types/guid";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nMockService } from "@bitwarden/components";
 
 import { ReportVariant } from "../models/report-variant";
@@ -17,12 +10,28 @@ import { ReportsSharedModule } from "../reports-shared.module";
 import { ReportListComponent } from "./report-list.component";
 
 describe("ReportListComponent", () => {
-  it("keeps the whole-card link when featureBasedUpgradePaths is not set", async () => {
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(true));
-    const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
-    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+  let fixture: ComponentFixture<ReportListComponent>;
 
+  const grid = (): HTMLElement => fixture.nativeElement.querySelector("div");
+
+  async function render(layout?: "personal" | "organization") {
+    fixture.componentRef.setInput("reports", [
+      {
+        title: "title",
+        description: "description",
+        route: "/reports/weak-passwords-report",
+        icon: undefined,
+        variant: ReportVariant.Enabled,
+      },
+    ]);
+    if (layout) {
+      fixture.componentRef.setInput("layout", layout);
+    }
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReportsSharedModule],
       providers: [
@@ -30,37 +39,30 @@ describe("ReportListComponent", () => {
         {
           provide: I18nService,
           useValue: new I18nMockService({
-            upgradeNow: "Upgrade now",
             reportsRunReport: "Run report",
-            premium: "Premium",
-            upgrade: "Upgrade",
             title: "Weak passwords",
             description: "Description",
           }),
         },
-        { provide: ConfigService, useValue: configService },
-        {
-          provide: AccountService,
-          useValue: { activeAccount$: of({ id: "user-id" as UserId } as Account) },
-        },
-        { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ReportListComponent);
-    fixture.componentRef.setInput("reports", [
-      {
-        title: "title",
-        description: "description",
-        route: "/reports/weak-passwords-report",
-        icon: undefined,
-        variant: ReportVariant.RequiresUpgrade,
-      },
-    ]);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    fixture = TestBed.createComponent(ReportListComponent);
+  });
 
-    expect(fixture.nativeElement.querySelector("a[bitButton]")).toBeNull();
+  it("renders whole-card links capped by the grid without a layout", async () => {
+    await render();
+
+    const link = fixture.nativeElement.querySelector('a[href="/reports/weak-passwords-report"]');
+    expect(link).not.toBeNull();
+    expect(link.hasAttribute("bitButton")).toBe(false);
+    expect(grid().classList).toContain("[&_a]:tw-max-w-none");
+  });
+
+  it("renders button links without the grid cap in the personal layout", async () => {
+    await render("personal");
+
+    expect(fixture.nativeElement.querySelector("a[bitButton]")).not.toBeNull();
+    expect(grid().classList).not.toContain("[&_a]:tw-max-w-none");
   });
 });

@@ -10,5 +10,5 @@ import { ReportEntry } from "../models/report-entry";
 })
 export class ReportListComponent {
   readonly reports = input<ReportEntry[]>([]);
-  readonly featureBasedUpgradePaths = input(false);
+  readonly layout = input<"personal" | "organization">("organization");
 }

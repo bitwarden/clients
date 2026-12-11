@@ -30,7 +30,7 @@ export class ReportCardComponent {
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() variant: ReportVariant;
 
-  readonly featureBasedUpgradePaths = input(false);
+  readonly layout = input<"personal" | "organization">("organization");
 
   protected get disabled() {
     return this.variant != ReportVariant.Enabled;
