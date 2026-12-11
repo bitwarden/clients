@@ -165,6 +165,14 @@ describe("PremiumTrialEndedDialogComponent", () => {
 
       expect(text("premium-trial-ended-totp-warning")).toBe("premiumTrialEndedTotpWarningOne");
     });
+
+    it("leaves out logins whose organization still provides verification codes", () => {
+      const orgLogin = { ...login("a"), organizationUseTotp: true } as unknown as CipherView;
+      ciphers$.next([orgLogin, login("b")]);
+      fixture.detectChanges();
+
+      expect(text("premium-trial-ended-totp-warning")).toBe("premiumTrialEndedTotpWarningOne");
+    });
   });
 
   it("closes with the keep premium choice and opens the upgrade prompt", async () => {

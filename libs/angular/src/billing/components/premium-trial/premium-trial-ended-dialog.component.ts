@@ -76,7 +76,10 @@ export class PremiumTrialEndedDialogComponent {
     { key: "premiumTrialArchive", icon: "bwi-archive" },
   ]);
 
-  /** How many of the user's logins have a verification code saved. Zero until the vault loads. */
+  /**
+   * How many of the user's logins have a verification code that stops with the trial. Logins whose
+   * organization provides verification codes are left out. Zero until the vault loads.
+   */
   private readonly loginsWithVerificationCodes = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) => (account ? this.cipherService.cipherViews$(account.id) : of([]))),
@@ -84,7 +87,10 @@ export class PremiumTrialEndedDialogComponent {
         (ciphers) =>
           (ciphers ?? []).filter(
             (cipher) =>
-              cipher.type === CipherType.Login && !cipher.isDeleted && !!cipher.login?.totp,
+              cipher.type === CipherType.Login &&
+              !cipher.isDeleted &&
+              !cipher.organizationUseTotp &&
+              !!cipher.login?.totp,
           ).length,
       ),
       // The warning is extra information; a vault that cannot be read only leaves it out.
