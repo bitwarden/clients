@@ -1,13 +1,12 @@
 import { Subscription } from "rxjs";
 
+import { LEASED_CIPHERS } from "@bitwarden/bit-pam";
 import {
   FakeAccountService,
   FakeStateProvider,
   mockAccountServiceWith,
 } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-
-import { seedLeases } from "../leased-cipher.state.spec-util";
 
 import { BrowserAccessEventService } from "./browser-access-event.service";
 
@@ -22,7 +21,7 @@ describe("BrowserAccessEventService", () => {
   let ticks: number;
 
   const refresh = (refreshedAt: number, forUserId = userId) =>
-    seedLeases(stateProvider, forUserId, [], refreshedAt);
+    stateProvider.setUserState(LEASED_CIPHERS, { refreshedAt, leases: {} }, forUserId);
   const listen = () => {
     subscription = service.accessChanged$().subscribe(() => ticks++);
   };

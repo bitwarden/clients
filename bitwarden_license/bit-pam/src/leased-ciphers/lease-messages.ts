@@ -6,8 +6,9 @@ import { CommandDefinition, MessageSender } from "@bitwarden/common/platform/mes
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 
 /**
- * Asks the background to re-read the user's leases, since the popup receives no pushes. With
- * `cipherId`, it also re-fetches that cipher's copy (after a save) or fetches it if it is new.
+ * Asks `PamLeaseRefreshService` to re-read the user's leases, after a local action or, in the
+ * extension, because the popup receives no pushes. With `cipherId`, it also re-fetches that
+ * cipher's copy (after a save) or fetches it if it is new.
  */
 export const PAM_REFRESH_LEASES = new CommandDefinition<{ userId: UserId; cipherId?: CipherId }>(
   "pamRefreshLeases",

@@ -1,8 +1,7 @@
-import { AccessLeasesSdkService } from "@bitwarden/bit-pam";
+import { AccessLeasesSdkService, PamRevealedCipherService } from "@bitwarden/bit-pam";
 import OssMainBackground from "@bitwarden/browser/background/main.background";
 
-import { PamLeaseRefreshService } from "../pam/background/pam-lease-refresh.service";
-import { BrowserRevealedCipherService } from "../pam/browser-revealed-cipher.service";
+import { BrowserPamLeaseRefreshService } from "../pam/background/browser-pam-lease-refresh.service";
 import { PamFillCipherPolicy } from "../pam/pam-fill-cipher-policy";
 
 export default class MainBackground {
@@ -14,7 +13,7 @@ export default class MainBackground {
       messageSender,
       logService,
     }) =>
-      new BrowserRevealedCipherService(
+      new PamRevealedCipherService(
         stateProvider,
         authService,
         cipherService,
@@ -25,7 +24,7 @@ export default class MainBackground {
       new PamFillCipherPolicy(cipherService, revealedCipherService),
   });
 
-  private pamLeaseRefreshService = new PamLeaseRefreshService(
+  private pamLeaseRefreshService = new BrowserPamLeaseRefreshService(
     this.ossMain.stateProvider,
     this.ossMain.authService,
     this.ossMain.configService,
@@ -35,7 +34,6 @@ export default class MainBackground {
       this.ossMain.accountService,
       this.ossMain.logService,
     ),
-    this.ossMain.apiService,
     this.ossMain.cipherService,
     this.ossMain.serverNotificationsService,
     this.ossMain.syncService,

@@ -18,9 +18,6 @@ import {
   switchMap,
 } from "rxjs";
 
-import { AccessLeaseSdkService, isLeaseLive } from "@bitwarden/bit-pam";
-import { BrowserTaskSchedulerService } from "@bitwarden/browser/platform/services/abstractions/browser-task-scheduler.service";
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
@@ -31,17 +28,21 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
-import { ScheduledTaskNames } from "@bitwarden/common/platform/scheduling";
+import { ScheduledTaskNames, TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
+import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import type { AccessLeaseView } from "@bitwarden/sdk-internal";
 
-import { PAM_REFRESH_LEASES } from "../lease-messages";
-import { LEASED_CIPHERS, LeasedCipherEntry, liveLeasedCiphers } from "../leased-cipher.state";
+import { AccessLeaseSdkService } from "../abstractions/access-lease-sdk.service";
+import { isLeaseLive } from "../helpers/lease-liveness";
+
+import { PAM_REFRESH_LEASES } from "./lease-messages";
+import { LEASED_CIPHERS, LeasedCipherEntry, liveLeasedCiphers } from "./leased-cipher.state";
 
 type RefreshRequest = { refetch?: readonly string[]; onlyIfHeld?: boolean };
 
@@ -49,8 +50,9 @@ type RefreshRequest = { refetch?: readonly string[]; onlyIfHeld?: boolean };
 const LIST_RETRY_MS = 30_000;
 
 /**
- * Keeps an encrypted full copy of each cipher the user holds a live lease on, for the
- * background's autofill surfaces and the popup to join. Background only.
+ * Keeps an encrypted full copy of each cipher the user holds a live lease on, for
+ * `PamRevealedCipherService` to decrypt. One runs per client: in the extension's background, and
+ * in the web vault's page.
  */
 export class PamLeaseRefreshService {
   private expiryTimer?: Subscription;
@@ -61,17 +63,16 @@ export class PamLeaseRefreshService {
     private configService: ConfigService,
     private organizationService: OrganizationService,
     private accessLeaseSdkService: AccessLeaseSdkService,
-    private apiService: ApiService,
     private cipherService: CipherService,
     private serverNotificationsService: ServerNotificationsService,
     private syncService: SyncService,
     private messageListener: MessageListener,
-    private taskSchedulerService: BrowserTaskSchedulerService,
+    private taskSchedulerService: TaskSchedulerService,
     private logService: LogService,
   ) {
     // Registered during construction, so an alarm that wakes the worker finds its handler.
     this.taskSchedulerService.registerTaskHandler(ScheduledTaskNames.pamLeaseExpiry, () =>
-      this.pruneLapsed(),
+      this.onLeaseEnd(),
     );
   }
 
@@ -178,7 +179,10 @@ export class PamLeaseRefreshService {
     );
   }
 
-  /** Backstop alarm at the earliest lease end, which wakes the worker to prune session storage. */
+  /**
+   * Timer at the earliest lease end. It prunes the lapsed copy, and wakes the extension's worker to
+   * do so, then reads the leases again, since one may have been extended without a push.
+   */
   private expiryAlarm$(userIds: UserId[]): Observable<void> {
     return combineLatest(userIds.map((userId) => this.leaseState(userId).state$)).pipe(
       defaultIfEmpty([]),
@@ -193,8 +197,7 @@ export class PamLeaseRefreshService {
       concatMap(async (end) => {
         try {
           this.expiryTimer?.unsubscribe();
-          // Also clears an alarm left by an earlier worker, which `setTimeout` would keep instead.
-          await this.taskSchedulerService.clearScheduledAlarm(ScheduledTaskNames.pamLeaseExpiry);
+          await this.clearStaleExpiryTimer();
           this.expiryTimer =
             end == null
               ? undefined
@@ -250,21 +253,33 @@ export class PamLeaseRefreshService {
           ) {
             return [cipherId, held];
           }
-          const cipher = await this.fetchFullCopy(cipherId);
+          const cipher = await this.fetchFullCopy(userId, cipherId);
           return cipher && [cipherId, { leaseId, notAfter: lease.notAfter, cipher }];
         }),
     );
     return Object.fromEntries(entries.filter((entry) => entry != null));
   }
 
-  /** A still-partial response means the lease lapsed after the list read. */
-  private async fetchFullCopy(cipherId: string): Promise<CipherData | null> {
+  /** Clears a timer an earlier process left, which `setTimeout` would keep. Nothing by default. */
+  protected async clearStaleExpiryTimer(): Promise<void> {}
+
+  /** No copy means the lease lapsed after the list read. */
+  private async fetchFullCopy(userId: UserId, cipherId: string): Promise<CipherData | null> {
     try {
-      const cipher = new CipherData(await this.apiService.getFullCipherDetails(cipherId));
-      return cipher.partialData == null ? cipher : null;
+      const sdkCipher = await this.accessLeaseSdkService.leasedCipherEncrypted(userId, cipherId);
+      const cipher = Cipher.fromSdkCipher(sdkCipher)?.toCipherData();
+      return cipher != null && cipher.partialData == null ? cipher : null;
     } catch (error) {
       this.logService.error(`[PAM] Failed to fetch a leased cipher: ${error}`);
       return null;
+    }
+  }
+
+  private async onLeaseEnd(): Promise<void> {
+    await this.pruneLapsed();
+    const statuses = await firstValueFrom(this.authService.authStatuses$);
+    for (const userId of unlockedUserIds(statuses)) {
+      await this.refresh(userId);
     }
   }
 
