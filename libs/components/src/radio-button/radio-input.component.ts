@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
 } from "@angular/core";
@@ -110,6 +112,7 @@ export const radioInputClasses = [
   },
 })
 export class RadioInputComponent implements BitFormControlAbstraction {
+  private readonly inputEl = inject<ElementRef<HTMLInputElement>>(ElementRef);
   protected readonly group = inject(FormControlGroupComponent, { optional: true });
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly card = inject(FormControlCardComponent, { optional: true });
@@ -135,6 +138,10 @@ export class RadioInputComponent implements BitFormControlAbstraction {
 
   constructor() {
     this.group?.registerRadioChild();
+    const unregister = this.group?.registerCheckedRestorer(() => {
+      this.inputEl.nativeElement.checked = this.isGroupChecked();
+    });
+    inject(DestroyRef).onDestroy(() => unregister?.());
   }
 
   get groupName(): string | null {
