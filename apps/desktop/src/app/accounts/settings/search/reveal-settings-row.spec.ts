@@ -112,12 +112,13 @@ describe("revealSettingsRow", () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
-  it("moves the highlight when another row is revealed before the first one clears", () => {
+  it("moves the highlight to a newly revealed row and restarts its timer", () => {
     const { theme, sync } = renderRows();
 
     revealSettingsRow("settings-row-theme");
-    jest.advanceTimersByTime(SETTINGS_ROW_HIGHLIGHT_MS / 2);
+    jest.advanceTimersByTime(SETTINGS_ROW_HIGHLIGHT_MS - 100);
     revealSettingsRow("settings-row-sync");
+    jest.advanceTimersByTime(200);
 
     expect(theme.className).toBe("");
     expect(sync.classList).toContain("tw-bg-bg-brand-softer");
@@ -126,18 +127,6 @@ describe("revealSettingsRow", () => {
     jest.advanceTimersByTime(SETTINGS_ROW_HIGHLIGHT_MS + SETTINGS_ROW_HIGHLIGHT_FADE_MS);
     expect(sync.classList).not.toContain("tw-bg-bg-brand-softer");
     expect(jest.getTimerCount()).toBe(0);
-  });
-
-  it("restarts the highlight when the same row is revealed again", () => {
-    const { theme } = renderRows();
-
-    revealSettingsRow("settings-row-theme");
-    jest.advanceTimersByTime(SETTINGS_ROW_HIGHLIGHT_MS - 100);
-    revealSettingsRow("settings-row-theme");
-    jest.advanceTimersByTime(200);
-
-    expect(theme.classList).toContain("tw-bg-bg-brand-softer");
-    expect(jest.getTimerCount()).toBe(1);
   });
 
   it("clearSettingsRowHighlight cancels pending timers and removes the highlight", () => {

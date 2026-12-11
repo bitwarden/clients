@@ -181,13 +181,11 @@ export class SettingsSearchComponent {
   protected select(entry: SettingsSearchEntry, viaKeyboard = false) {
     this.selected.emit({ entry, viaKeyboard });
     this.query.set("");
-    this.activeIndex.set(-1);
     this.open.set(false);
   }
 
   protected clear() {
     this.query.set("");
-    this.activeIndex.set(-1);
     this.searchInput().nativeElement.focus();
   }
 

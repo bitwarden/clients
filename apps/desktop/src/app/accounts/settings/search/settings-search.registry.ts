@@ -1,4 +1,4 @@
-import { SettingBinding, SettingsSection, settingsRowId } from "../definitions/setting-definition";
+import { SettingBinding, SettingsSection } from "../definitions/setting-definition";
 import { SettingsPageId } from "../settings-pages";
 
 export interface SettingsSearchEntry {
@@ -10,8 +10,6 @@ export interface SettingsSearchEntry {
   readonly descriptionKey?: string;
   /** i18n keys of extra searchable text: the card heading, alternate labels, and localized synonyms. */
   readonly keywords?: readonly string[];
-  /** DOM id of the row element, used to scroll to and focus the row. */
-  readonly rowId: string;
 }
 
 /** Decides whether a setting row is currently shown. */
@@ -39,7 +37,6 @@ export function collectSettingsSearch(
         ...setting,
         page: page.id,
         keywords: [section.headingKey, ...(setting.keywords ?? [])],
-        rowId: settingsRowId(setting.id),
       })),
       setup: section.setup ?? (() => ({})),
     })),

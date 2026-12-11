@@ -25,7 +25,7 @@ export class SettingsSectionsComponent {
 
   protected isShown(section: SettingsSection): boolean {
     const isVisible = this.searchState.isVisible();
-    return section.settings.length === 0 || section.settings.some((s) => isVisible(s.id));
+    return section.settings.some((s) => isVisible(s.id));
   }
 
   protected headingId(section: SettingsSection): string {

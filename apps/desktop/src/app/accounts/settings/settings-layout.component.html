@@ -31,22 +31,14 @@
         <div
           class="tw-flex tw-flex-col tw-gap-1"
           role="group"
-          [attr.aria-labelledby]="
-            group.sublabel
-              ? 'settings-nav-' + group.id + ' settings-nav-' + group.id + '-sublabel'
-              : 'settings-nav-' + group.id
-          "
+          [attr.aria-labelledby]="'settings-nav-' + group.id"
         >
-          <div class="tw-pb-1">
-            <div
-              [id]="'settings-nav-' + group.id"
-              class="tw-px-3 tw-text-xs tw-font-semibold tw-text-fg-body-subtle"
-            >
+          <div [id]="'settings-nav-' + group.id" class="tw-pb-1">
+            <div class="tw-px-3 tw-text-xs tw-font-semibold tw-text-fg-body-subtle">
               {{ group.labelKey | i18n }}
             </div>
             @if (group.sublabel?.(); as sublabel) {
               <div
-                [id]="'settings-nav-' + group.id + '-sublabel'"
                 class="tw-truncate tw-px-3 tw-text-xs tw-text-fg-body-subtle"
                 [title]="sublabel"
                 data-testid="settings-nav-group-sublabel"

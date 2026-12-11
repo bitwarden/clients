@@ -29,6 +29,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
 
+import { settingsRowId } from "./definitions/setting-definition";
 import {
   SETTINGS_ROW_WAIT_MS,
   clearSettingsRowHighlight,
@@ -89,8 +90,8 @@ export class SettingsLayoutComponent {
   /** True when an earlier in-app navigation exists, so history.back() stays inside the app. */
   private readonly cameFromApp = !!this.router.currentNavigation()?.previousNavigation;
 
-  /** Runs once the next page has been shown, to move focus into it. */
-  private readonly focusOnActivate = signal<(() => void) | undefined>(undefined);
+  /** Whether to focus the heading once the next page has been shown. */
+  private readonly focusHeadingOnActivate = signal(false);
 
   constructor() {
     // Cancels a pending search-result highlight timer when the settings view closes.
@@ -99,15 +100,18 @@ export class SettingsLayoutComponent {
 
   protected onActivate() {
     this.page.set(this.route.firstChild?.snapshot.data[SETTINGS_PAGE_ROUTE_DATA_KEY]);
-    const focus = this.focusOnActivate();
-    this.focusOnActivate.set(undefined);
-    if (focus) {
-      afterNextRender(focus, { injector: this.injector });
+    if (this.focusHeadingOnActivate()) {
+      this.focusHeadingOnActivate.set(false);
+      this.focusHeadingAfterRender();
     }
   }
 
   protected onNavClick(id: SettingsPageId) {
-    this.focusAfterShowing(id, () => this.focusHeading());
+    if (id === this.page()) {
+      this.focusHeadingAfterRender();
+    } else {
+      this.focusHeadingOnActivate.set(true);
+    }
   }
 
   /** Opens the result's page and reveals its row, once the page has loaded the row. */
@@ -115,8 +119,9 @@ export class SettingsLayoutComponent {
     if (entry.page !== this.page()) {
       await this.router.navigate([entry.page], { relativeTo: this.route, replaceUrl: true });
     }
-    const row = await waitForElement(entry.rowId, SETTINGS_ROW_WAIT_MS);
-    if (row == null || !revealSettingsRow(entry.rowId, viaKeyboard)) {
+    const rowId = settingsRowId(entry.id);
+    const row = await waitForElement(rowId, SETTINGS_ROW_WAIT_MS);
+    if (row == null || !revealSettingsRow(rowId, viaKeyboard)) {
       this.focusHeading();
     }
   }
@@ -129,12 +134,8 @@ export class SettingsLayoutComponent {
     }
   }
 
-  private focusAfterShowing(id: SettingsPageId, focus: () => void) {
-    if (id === this.page()) {
-      afterNextRender(focus, { injector: this.injector });
-    } else {
-      this.focusOnActivate.set(focus);
-    }
+  private focusHeadingAfterRender() {
+    afterNextRender(() => this.focusHeading(), { injector: this.injector });
   }
 
   private focusHeading() {

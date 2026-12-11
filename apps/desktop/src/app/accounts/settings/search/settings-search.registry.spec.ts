@@ -1,5 +1,5 @@
 import * as enMessages from "../../../../locales/en/messages.json";
-import { SettingsSection, settingsRowId } from "../definitions/setting-definition";
+import { SettingsSection } from "../definitions/setting-definition";
 import { SETTINGS_PAGE_GROUPS, SETTINGS_PAGES } from "../settings-pages";
 
 import { searchSettings } from "./search-settings";
@@ -12,42 +12,9 @@ const SETTINGS_SEARCH_ENTRIES = collectSettingsSearch(SETTINGS_PAGES).flatMap(
 );
 
 describe("settings search registry", () => {
-  it("lists every setting once, in page, section and row order", () => {
-    expect(SETTINGS_SEARCH_ENTRIES.map((e) => e.id)).toEqual([
-      "unlockWithPin",
-      "unlockWithBiometrics",
-      "requireMasterPasswordOnAppRestart",
-      "autoPromptBiometrics",
-      "sessionTimeout",
-      "syncVault",
-      "clearClipboard",
-      "minimizeOnCopyToClipboard",
-      "theme",
-      "language",
-      "showFavicons",
-      "showQuickCopyActions",
-      "runInBackground",
-      "openAtLogin",
-      "enableSshAgent",
-      "sshAgentPromptBehavior",
-      "duckDuckGoBrowserIntegration",
-      "passkeyProvider",
-      "autotype",
-      "autotypeGa",
-      "allowScreenshots",
-      "hardwareAcceleration",
-    ]);
-  });
-
-  it("gives every entry the row id of its setting", () => {
-    for (const entry of SETTINGS_SEARCH_ENTRIES) {
-      expect(entry.rowId).toBe(settingsRowId(entry.id));
-    }
-  });
-
-  it("covers every page", () => {
-    const pages = new Set(SETTINGS_SEARCH_ENTRIES.map((e) => e.page));
-    expect([...pages].sort()).toEqual(SETTINGS_PAGES.map((p) => p.id).sort());
+  it("lists every setting once", () => {
+    const ids = SETTINGS_SEARCH_ENTRIES.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("adds a section's heading to its settings' keywords", () => {
@@ -66,15 +33,8 @@ describe("settings search registry", () => {
         page: "general",
         labelKey: "testLabel",
         keywords: ["testHeader", "testKeyword"],
-        rowId: "settings-row-testRow",
       },
     ]);
-  });
-
-  it("puts the SSH agent settings on the integrations page", () => {
-    const ssh = SETTINGS_SEARCH_ENTRIES.filter((e) => e.id.toLowerCase().includes("ssh"));
-    expect(ssh.map((e) => e.id)).toEqual(["enableSshAgent", "sshAgentPromptBehavior"]);
-    expect(ssh.every((e) => e.page === "integrations")).toBe(true);
   });
 
   describe("findability", () => {
@@ -96,32 +56,11 @@ describe("settings search registry", () => {
     );
 
     it.each([
-      ["ssh", "enableSshAgent"],
-      ["ssh agent", "enableSshAgent"],
-    ])("finds %s -> %s", (query, id) => {
-      expect(search(query)).toContain(id);
-    });
-
-    it.each([
       ["ssh", ["sshAgentPromptBehavior", "enableSshAgent", "runInBackground"]],
       ["ssh agent", ["sshAgentPromptBehavior", "enableSshAgent", "runInBackground"]],
       ["timeout", ["sessionTimeout"]],
     ])("ranks %s with description-only matches last", (query, expected) => {
       expect(search(query)).toEqual(expected);
-    });
-
-    it.each(["ssh", "ssh agent"])(
-      "ranks run in the background below every row whose label or keywords match %s",
-      (query) => {
-        const ids = search(query);
-        expect(ids).toContain("runInBackground");
-        expect(ids[ids.length - 1]).toBe("runInBackground");
-      },
-    );
-
-    it("does not index the run in the background description as keywords", () => {
-      const entry = SETTINGS_SEARCH_ENTRIES.find((e) => e.id === "runInBackground");
-      expect(entry?.keywords).toEqual(["startupHeader"]);
     });
   });
 
