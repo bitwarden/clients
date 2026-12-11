@@ -7,9 +7,9 @@ import {
   inject,
 } from "@angular/core";
 
-import { PREMIUM_TRIAL_LENGTH_DAYS } from "@bitwarden/angular/billing/components/premium-trial";
 import {
   ButtonModule,
+  DIALOG_DATA,
   DialogModule,
   IconButtonModule,
   DialogRef,
@@ -29,10 +29,15 @@ export const PremiumTrialWelcomeResult = Object.freeze({
 export type PremiumTrialWelcomeResult =
   (typeof PremiumTrialWelcomeResult)[keyof typeof PremiumTrialWelcomeResult];
 
+export type PremiumTrialWelcomeDialogData = {
+  /** The length of the trial in days. */
+  lengthDays: number;
+};
+
 /**
- * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for 30 days
- * with no card, and offers the two ways to get items into the vault. Its illustration is the
- * static end state of the design's animation, which is not built.
+ * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for the
+ * length of the trial with no card, and offers the two ways to get items into the vault. Its
+ * illustration is the static end state of the design's animation, which is not built.
  *
  * It draws its own frame instead of using `bit-dialog`, because the design puts a full-width
  * illustration above the title. That leaves it to name the dialog and place focus itself.
@@ -59,7 +64,8 @@ export class PremiumTrialWelcomeDialogComponent {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly titleId = "premium-trial-welcome-title";
-  protected readonly trialLengthDays = PREMIUM_TRIAL_LENGTH_DAYS;
+  protected readonly trialLengthDays =
+    inject<PremiumTrialWelcomeDialogData>(DIALOG_DATA).lengthDays;
   protected readonly vaultIllustration = PremiumTrialWelcomeVault;
 
   constructor() {
@@ -72,8 +78,11 @@ export class PremiumTrialWelcomeDialogComponent {
     });
   }
 
-  static open(dialogService: DialogService) {
-    return dialogService.open<PremiumTrialWelcomeResult>(PremiumTrialWelcomeDialogComponent);
+  static open(dialogService: DialogService, data: PremiumTrialWelcomeDialogData) {
+    return dialogService.open<PremiumTrialWelcomeResult, PremiumTrialWelcomeDialogData>(
+      PremiumTrialWelcomeDialogComponent,
+      { data },
+    );
   }
 
   /** Closing without choosing gives no result. */

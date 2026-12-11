@@ -14,6 +14,10 @@ import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
+/** Finds the chip's button on the page, for something that points at it. */
+export const PREMIUM_TRIAL_CHIP_TEST_ID = "premium-trial-chip";
+export const PREMIUM_TRIAL_CHIP_SELECTOR = `[data-testid="${PREMIUM_TRIAL_CHIP_TEST_ID}"]`;
+
 /**
  * Shows a user in a reverse Premium trial how many days are left, and opens the trial hub. For 7
  * days after the trial ends it reads "Trial ended" and opens the trial-ended prompt, until the
@@ -30,15 +34,16 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   // a flex item, and its gap would shift the buttons beside it for every user without a trial.
   host: { "[class.tw-hidden]": "!(visible() && trial())" },
   template: `
-    @if (visible() && trial()) {
+    @if (visible() && label(); as chipLabel) {
       <span class="tw-relative tw-inline-flex">
         <button
           type="button"
           bit-chip-action
           variant="accent-primary"
           startIcon="bwi-premium"
-          data-testid="premium-trial-chip"
-          [label]="label()"
+          [attr.data-testid]="chipTestId"
+          [label]="chipLabel"
+          [attr.aria-label]="accessibleName()"
           (click)="open()"
         ></button>
         @if (berry()) {
@@ -46,7 +51,6 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
           <bit-berry
             type="status"
             variant="premium"
-            pulse
             aria-hidden="true"
             data-testid="premium-trial-berry"
             class="tw-pointer-events-none tw-absolute -tw-right-1 -tw-top-1"
@@ -59,6 +63,8 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   imports: [BerryComponent, ChipActionComponent],
 })
 export class PremiumTrialChipComponent {
+  protected readonly chipTestId = PREMIUM_TRIAL_CHIP_TEST_ID;
+
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly dialogService = inject(DialogService);
@@ -103,7 +109,7 @@ export class PremiumTrialChipComponent {
   protected readonly label = computed(() => {
     const trial = this.trial();
     if (trial == null) {
-      return "";
+      return null;
     }
     if (trial.status === PremiumTrialStatus.Ended) {
       return this.i18nService.t("premiumTrialEnded");
@@ -111,6 +117,20 @@ export class PremiumTrialChipComponent {
     return trial.daysRemaining === 1
       ? this.i18nService.t("premiumTrialOneDayRemaining")
       : this.i18nService.t("premiumTrialDaysRemaining", trial.daysRemaining);
+  });
+
+  /** What a screen reader announces: the diamond that says "Premium" to sighted users is hidden. */
+  protected readonly accessibleName = computed(() => {
+    const trial = this.trial();
+    if (trial == null) {
+      return null;
+    }
+    if (trial.status === PremiumTrialStatus.Ended) {
+      return this.i18nService.t("premiumTrialChipEndedLabel");
+    }
+    return trial.daysRemaining === 1
+      ? this.i18nService.t("premiumTrialChipOneDayLabel")
+      : this.i18nService.t("premiumTrialChipDaysLabel", trial.daysRemaining);
   });
 
   protected async open(): Promise<void> {

@@ -872,6 +872,23 @@ describe("1Password 1Pux Importer", () => {
     expect(result.errors[0].reason).toEqual(ImportRecordErrorReason.SshKeyParseFailed);
   });
 
+  it("skips an ECDSA SSH key while the SSHecdsa flag is off and reports it", async () => {
+    jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue({
+      privateKey: "imported_private_key",
+      publicKey: "ecdsa-sha2-nistp256 AAAA",
+      fingerprint: "SHA256:fingerprint",
+    } as sdkInternal.SshKeyView);
+    configService.getFeatureFlag.mockResolvedValue(false);
+
+    const importer = new OnePassword1PuxImporter(configService, mock<LogService>());
+    const result = await importer.parse(JSON.stringify(SSH_KeyData));
+
+    expect(result.ciphers.some((c) => c.type === CipherType.SshKey)).toBe(false);
+    expect(result.errors.length).toBe(1);
+    expect(result.errors[0].id).toEqual("kf7wevmfiqmbgyao42plvgrasy");
+    expect(result.errors[0].reason).toEqual(ImportRecordErrorReason.UnsupportedType);
+  });
+
   it("skips ANY item that fails to parse and still imports the rest", async () => {
     // A corrupt item (missing `details`) throws during processing; a normal login must still import.
     const data = {

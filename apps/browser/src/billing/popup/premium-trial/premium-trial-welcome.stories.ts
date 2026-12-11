@@ -1,7 +1,7 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogRef, I18nMockService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialWelcomeDialogComponent } from "./premium-trial-welcome-dialog.component";
 
@@ -20,6 +20,8 @@ const meta: Meta<PremiumTrialWelcomeDialogComponent> = {
     moduleMetadata({
       providers: [
         { provide: DialogRef, useValue: { close: async (): Promise<void> => {} } },
+        // The welcome is told the trial's length by whoever opens it.
+        { provide: DIALOG_DATA, useValue: { lengthDays: 30 } },
         {
           provide: I18nService,
           useFactory: () =>

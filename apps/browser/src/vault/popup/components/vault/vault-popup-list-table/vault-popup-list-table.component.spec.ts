@@ -119,7 +119,6 @@ describe("VaultPopupListTableComponent", () => {
   const loading$ = new BehaviorSubject<boolean>(false);
   const searchText = signal("");
   const hasSearchText$ = new BehaviorSubject<boolean>(false);
-  const showDeactivatedOrg$ = new BehaviorSubject<boolean>(false);
   const emptyVault$ = new BehaviorSubject<boolean>(false);
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
@@ -149,7 +148,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$: loading$.asObservable(),
     searchText,
     hasSearchText$: hasSearchText$.asObservable(),
-    showDeactivatedOrg$: showDeactivatedOrg$.asObservable(),
     emptyVault$: emptyVault$.asObservable(),
     hasFilterApplied$: hasFilterApplied$.asObservable(),
     applyScopedFilter: jest.fn(),
@@ -188,6 +186,7 @@ describe("VaultPopupListTableComponent", () => {
   const vaultPopupListTableFiltersService = {
     restoreFilters$: jest.fn().mockReturnValue(of({})),
     saveFilters: jest.fn(),
+    clearFiltersRequests: signal(0),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
       cipherType: null,
@@ -259,7 +258,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$.next(false);
     searchText.set("");
     hasSearchText$.next(false);
-    showDeactivatedOrg$.next(false);
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     compactModeEnabled$.next(false);
@@ -1459,6 +1457,20 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(cipherType.setValue).toHaveBeenCalledWith(undefined);
       expect(organization.setValue).toHaveBeenCalledWith(undefined);
+    });
+
+    it("clears the chips when the filters service is asked to clear them", () => {
+      const cipherType = makeControl("cipherType");
+      (component as any).tableEl = () => ({
+        filterControls: () => [cipherType],
+        filterValues: () => ({}),
+      });
+      expect(cipherType.setValue).not.toHaveBeenCalled();
+
+      vaultPopupListTableFiltersService.clearFiltersRequests.update((requests) => requests + 1);
+      fixture.detectChanges();
+
+      expect(cipherType.setValue).toHaveBeenCalledWith(undefined);
     });
 
     it("does not call setValue on the search filter control", () => {

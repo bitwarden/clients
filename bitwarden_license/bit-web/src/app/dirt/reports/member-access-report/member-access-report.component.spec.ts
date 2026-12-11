@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { EnvironmentProviders, NO_ERRORS_SCHEMA, Provider, signal } from "@angular/core";
+import { EnvironmentProviders, NO_ERRORS_SCHEMA, Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
@@ -41,7 +41,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
   BreadcrumbsModule,
@@ -55,8 +54,8 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
+import { StateProvider } from "@bitwarden/state";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   GroupApiService,
   OrganizationUserView,
@@ -201,10 +200,6 @@ function environmentProviders(): (Provider | EnvironmentProviders)[] {
     { provide: LogService, useValue: mock<LogService>() },
     { provide: FileDownloadService, useValue: mock<FileDownloadService>() },
     { provide: BillingApiServiceAbstraction, useValue: mock<BillingApiServiceAbstraction>() },
-    {
-      provide: Vfo1TerminologyService,
-      useValue: mock<Vfo1TerminologyService>({ enabled: signal(false) }),
-    },
   ];
 }
 
@@ -306,7 +301,7 @@ describe("MemberAccessReportComponent", () => {
         // irrelevant here and drags in the whole web layout. Keep only what renders the crumb.
         .overrideComponent(MemberAccessReportComponent, {
           set: {
-            imports: [CommonModule, I18nPipe, Vfo1I18nPipe, BreadcrumbsModule, IconModule],
+            imports: [CommonModule, I18nPipe, BreadcrumbsModule, IconModule],
             schemas: [NO_ERRORS_SCHEMA],
           },
         })
@@ -330,7 +325,7 @@ describe("MemberAccessReportComponent", () => {
       );
     });
 
-    it("renders the current page breadcrumb when the VFO1 feature flag is enabled", async () => {
+    it("renders the current page breadcrumb", async () => {
       await TestBed.configureTestingModule({
         imports: [MemberAccessReportComponent],
         providers: [
@@ -346,14 +341,12 @@ describe("MemberAccessReportComponent", () => {
       })
         .overrideComponent(MemberAccessReportComponent, {
           set: {
-            imports: [CommonModule, I18nPipe, Vfo1I18nPipe, BreadcrumbsModule, IconModule],
+            imports: [CommonModule, I18nPipe, BreadcrumbsModule, IconModule],
             schemas: [NO_ERRORS_SCHEMA],
           },
         })
         .compileComponents();
 
-      const configService = TestBed.inject(ConfigService) as MockProxy<ConfigService>;
-      configService.getFeatureFlag$.mockReturnValue(of(true));
       const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
       i18nService.t.mockImplementation((key) => key);
 

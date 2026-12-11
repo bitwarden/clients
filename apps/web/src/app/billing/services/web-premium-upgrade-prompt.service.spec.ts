@@ -134,13 +134,30 @@ describe("WebVaultPremiumUpgradePromptService", () => {
         closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
         close: jest.fn(),
       } as any;
-      jest.spyOn(UnifiedUpgradeDialogComponent, "open").mockReturnValue(unifiedDialogRefMock);
+      const openSpy = jest
+        .spyOn(UnifiedUpgradeDialogComponent, "open")
+        .mockReturnValue(unifiedDialogRefMock);
 
       await service.promptForPremium();
 
-      expect(UnifiedUpgradeDialogComponent.open).toHaveBeenCalled();
-      // The spy is shared with the tests below; clear the call it just recorded.
-      jest.mocked(UnifiedUpgradeDialogComponent.open).mockClear();
+      expect(openSpy).toHaveBeenCalled();
+
+      openSpy.mockRestore();
+    });
+
+    it("should prompt a user in a reverse Premium trial to upgrade the organization when an organizationId is provided", async () => {
+      billingAccountProfileServiceMock.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      billingAccountProfileServiceMock.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(false));
+      dialogServiceMock.openSimpleDialog.mockReturnValue(lastValueFrom(of(false)));
+
+      await service.promptForPremium("test-org-id" as OrganizationId);
+
+      expect(dialogServiceMock.openSimpleDialog).toHaveBeenCalledWith({
+        title: { key: "upgradeOrganization" },
+        content: { key: "upgradeOrganizationDesc" },
+        acceptButtonText: { key: "upgradeOrganization" },
+        type: "info",
+      });
     });
 
     it("should not prompt if user already has premium", async () => {
