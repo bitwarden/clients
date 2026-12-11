@@ -5,6 +5,7 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, of, Subject } from "rxjs";
 
+import { PREMIUM_TRIAL_CHIP_TEST_ID } from "@bitwarden/angular/billing/components/premium-trial";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 
@@ -29,7 +30,7 @@ describe("PremiumTrialChipPopoverComponent", () => {
   /** Puts the trial chip on the page, as the page's header does. */
   const addChip = () => {
     chip = document.createElement("button");
-    chip.setAttribute("data-testid", "premium-trial-chip");
+    chip.setAttribute("data-testid", PREMIUM_TRIAL_CHIP_TEST_ID);
     document.body.appendChild(chip);
     return chip;
   };

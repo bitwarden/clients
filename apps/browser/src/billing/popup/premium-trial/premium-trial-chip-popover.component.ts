@@ -13,13 +13,11 @@ import {
 } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
+import { PREMIUM_TRIAL_CHIP_SELECTOR } from "@bitwarden/angular/billing/components/premium-trial";
 import { PopoverComponent, PopoverModule, PopoverRef, PopoverService } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { findAnchor } from "./find-anchor";
-
-/** The trial chip in the page's header, which the popover points at. */
-const CHIP_SELECTOR = '[data-testid="premium-trial-chip"]';
 
 /**
  * Tells a user who closed the reverse Premium trial welcome without choosing anything where the
@@ -73,7 +71,7 @@ export class PremiumTrialChipPopoverComponent {
   private async open(): Promise<void> {
     // The page may have another dialog up under the welcome, which this must not open over.
     await firstValueFrom(this.dialog.afterAllClosed);
-    const chip = await findAnchor(this.document, CHIP_SELECTOR, this.destroyed);
+    const chip = await findAnchor(this.document, PREMIUM_TRIAL_CHIP_SELECTOR, this.destroyed);
     // The page was left while this waited.
     if (chip == null || this.destroyed()) {
       return;
