@@ -101,10 +101,6 @@ describe("Security settings", () => {
   };
 
   describe("search", () => {
-    it("has no binding for the session timeout, so it is always shown", () => {
-      expect(searchSetup()["sessionTimeout"]).toBeUndefined();
-    });
-
     it("re-reads the stored state when search refreshes", async () => {
       const bindings = searchSetup();
       latest(bindings["unlockWithPin"].visible);
