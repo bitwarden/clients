@@ -738,7 +738,7 @@ const buildProviders = (args: StoryArgs) => {
       provide: PremiumTrialChipBerry,
       useValue: { visible$: () => of(!!args.premiumTrial), clear: async (): Promise<void> => {} },
     },
-    // Shows the trial tour's coach marks; the stories have no trial, so no stop is ever due.
+    // Shows the trial tour's coach marks; no stop is ever due in the stories.
     {
       provide: PremiumTrialTourService,
       useValue: {
@@ -1082,7 +1082,8 @@ const AFTER_PREMIUM_TRIAL_WELCOME: StoryArgs = {
 /**
  * The same user after closing the trial welcome without choosing: a popover opens below the chip
  * and points up at it. Snapshotted at the popup's default and narrow widths, with the flag off:
- * the trial's pieces are not in the redesigned vault.
+ * the empty vault's trial prompt is not in the redesigned vault. The chip and its popover are,
+ * so one more mode snapshots them with the flag on.
  */
 export const EmptyVaultAfterPremiumTrialWelcome: Story = {
   decorators: [
@@ -1097,6 +1098,10 @@ export const EmptyVaultAfterPremiumTrialWelcome: Story = {
         "flag on": { disable: true },
         "popup 480": { ...enabledFlags(), viewport: PopupWidthOptions.default },
         "popup 380": { ...enabledFlags(), viewport: PopupWidthOptions.narrow },
+        "popup 480 flag on": {
+          ...enabledFlags(FeatureFlag.VFO1Foundation),
+          viewport: PopupWidthOptions.default,
+        },
       },
     },
   },
