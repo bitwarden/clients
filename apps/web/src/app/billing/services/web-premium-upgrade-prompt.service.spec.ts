@@ -48,6 +48,7 @@ describe("WebVaultPremiumUpgradePromptService", () => {
     } as unknown as jest.Mocked<SyncService>;
 
     billingAccountProfileServiceMock = {
+      hasPremiumFromPaidOrOrganization$: jest.fn().mockReturnValue(of(false)),
       hasPremiumFromAnySource$: jest.fn().mockReturnValue(of(false)),
     } as unknown as jest.Mocked<BillingAccountProfileStateService>;
 
@@ -125,8 +126,42 @@ describe("WebVaultPremiumUpgradePromptService", () => {
   });
 
   describe("premium status check", () => {
-    it("should not prompt if user already has premium", async () => {
+    it("should prompt a user in a reverse Premium trial, who can use premium features but can still buy premium", async () => {
       billingAccountProfileServiceMock.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      billingAccountProfileServiceMock.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(false));
+
+      const unifiedDialogRefMock = {
+        closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
+        close: jest.fn(),
+      } as any;
+      const openSpy = jest
+        .spyOn(UnifiedUpgradeDialogComponent, "open")
+        .mockReturnValue(unifiedDialogRefMock);
+
+      await service.promptForPremium();
+
+      expect(openSpy).toHaveBeenCalled();
+
+      openSpy.mockRestore();
+    });
+
+    it("should prompt a user in a reverse Premium trial to upgrade the organization when an organizationId is provided", async () => {
+      billingAccountProfileServiceMock.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      billingAccountProfileServiceMock.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(false));
+      dialogServiceMock.openSimpleDialog.mockReturnValue(lastValueFrom(of(false)));
+
+      await service.promptForPremium("test-org-id" as OrganizationId);
+
+      expect(dialogServiceMock.openSimpleDialog).toHaveBeenCalledWith({
+        title: { key: "upgradeOrganization" },
+        content: { key: "upgradeOrganizationDesc" },
+        acceptButtonText: { key: "upgradeOrganization" },
+        type: "info",
+      });
+    });
+
+    it("should not prompt if user already has premium", async () => {
+      billingAccountProfileServiceMock.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(true));
 
       const unifiedDialogRefMock = {
         closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
