@@ -1,4 +1,4 @@
-import { computed, signal, WritableSignal } from "@angular/core";
+import { computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of, take, timeout } from "rxjs";
@@ -9,15 +9,10 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import {
-  FakeAccountService,
-  mockAccountServiceWith,
-  ObservableTracker,
-} from "@bitwarden/common/spec";
+import { mockAccountServiceWith, ObservableTracker } from "@bitwarden/common/spec";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
@@ -33,15 +28,9 @@ import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-l
 
 import { InlineMenuFieldQualificationService } from "../../../autofill/services/inline-menu-field-qualification.service";
 import { BrowserApi } from "../../../platform/browser/browser-api";
-import { PopupViewCacheService } from "../../../platform/popup/view-cache/popup-view-cache.service";
 
 import { VaultPopupAutofillService } from "./vault-popup-autofill.service";
 import { VaultPopupItemsService } from "./vault-popup-items.service";
-import {
-  MY_VAULT_ID,
-  PopupListFilter,
-  VaultPopupListFiltersService,
-} from "./vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
 describe("VaultPopupItemsService", () => {
@@ -53,11 +42,6 @@ describe("VaultPopupItemsService", () => {
   let mockOrg: Organization;
   let mockCollections: CollectionView[];
   let activeUserLastSync$: BehaviorSubject<Date | null>;
-  let vfo1Enabled$: BehaviorSubject<boolean>;
-  let viewCacheService: {
-    signal: jest.Mock;
-    mockSignal: WritableSignal<string | null>;
-  };
 
   let cipherList$: BehaviorSubject<CipherView[]>;
   let failedToDecryptCiphersSubject: BehaviorSubject<CipherView[]>;
@@ -69,15 +53,12 @@ describe("VaultPopupItemsService", () => {
   const collectionService = mock<CollectionService>();
   const vaultAutofillServiceMock = mock<VaultPopupAutofillService>();
   const syncServiceMock = mock<SyncService>();
-  const vaultPopupListFiltersServiceMock = mock<VaultPopupListFiltersService>();
   /** Stands in for the filters service's per-vault search text store. */
   const searchTextByScope = signal<Record<string, string>>({});
   const vaultPopupListTableFiltersServiceMock = mock<VaultPopupListTableFiltersService>({
     searchText: computed(() => searchTextByScope()["allItems"] ?? ""),
     setSearchText: jest.fn(async (text: string) => searchTextByScope.set({ allItems: text })),
   });
-  const configServiceMock = mock<ConfigService>();
-  let filters$: BehaviorSubject<PopupListFilter>;
 
   const inlineMenuFieldQualificationServiceMock = mock<InlineMenuFieldQualificationService>();
   const userId = Utils.newGuid() as UserId;
@@ -121,8 +102,6 @@ describe("VaultPopupItemsService", () => {
     searchService.searchCiphers.mockImplementation(
       async (userId, _organizationId, _query, ciphers) => ciphers!,
     );
-    vfo1Enabled$ = new BehaviorSubject<boolean>(false);
-    configServiceMock.getFeatureFlag$.mockReturnValue(vfo1Enabled$);
     cipherServiceMock.filterCiphersForUrl.mockImplementation(async (ciphers) =>
       ciphers.filter((c) => ["0", "1"].includes(uuidAsString(c.id))),
     );
@@ -145,14 +124,6 @@ describe("VaultPopupItemsService", () => {
       enabled: true,
     } as Organization;
 
-    filters$ = new BehaviorSubject<PopupListFilter>({
-      organization: null,
-      collection: null,
-      folder: null,
-      cipherType: null,
-    });
-    vaultPopupListFiltersServiceMock.filters$ = filters$;
-    vaultPopupListFiltersServiceMock.filterFunction$ = of((ciphers) => ciphers);
     vaultPopupListTableFiltersServiceMock.hasFilterApplied$ = of(false);
     searchTextByScope.set({});
 
@@ -167,12 +138,6 @@ describe("VaultPopupItemsService", () => {
     activeUserLastSync$ = new BehaviorSubject<Date | null>(new Date());
     syncServiceMock.activeUserLastSync$.mockReturnValue(activeUserLastSync$);
 
-    const testSearchSignal = createMockSignal<string | null>("");
-    viewCacheService = {
-      mockSignal: testSearchSignal,
-      signal: jest.fn((options) => testSearchSignal),
-    };
-
     testBed = TestBed.configureTestingModule({
       providers: [
         { provide: RevealedCipherService, useValue: revealedCipherService },
@@ -183,19 +148,16 @@ describe("VaultPopupItemsService", () => {
         { provide: AccountService, useValue: accountServiceMock },
         { provide: CollectionService, useValue: collectionService },
         { provide: VaultPopupAutofillService, useValue: vaultAutofillServiceMock },
-        { provide: VaultPopupListFiltersService, useValue: vaultPopupListFiltersServiceMock },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: vaultPopupListTableFiltersServiceMock,
         },
         { provide: SyncService, useValue: syncServiceMock },
-        { provide: ConfigService, useValue: configServiceMock },
         { provide: AccountService, useValue: mockAccountServiceWith("UserId" as UserId) },
         {
           provide: InlineMenuFieldQualificationService,
           useValue: inlineMenuFieldQualificationServiceMock,
         },
-        { provide: PopupViewCacheService, useValue: viewCacheService },
         {
           provide: RestrictedItemTypesService,
           useValue: restrictedItemTypesService,
@@ -455,23 +417,6 @@ describe("VaultPopupItemsService", () => {
     });
   });
 
-  describe("noFilteredResults$", () => {
-    it("should return false when filteredResults has values", (done) => {
-      service.noFilteredResults$.subscribe((noResults) => {
-        expect(noResults).toBe(false);
-        done();
-      });
-    });
-
-    it("should return true when there are zero filteredResults", (done) => {
-      searchService.searchCiphers.mockResolvedValue([]);
-      service.noFilteredResults$.subscribe((noResults) => {
-        expect(noResults).toBe(true);
-        done();
-      });
-    });
-  });
-
   describe("deletedCiphers$", () => {
     it("should return deleted ciphers", async () => {
       const deletedCipher = new CipherView();
@@ -535,61 +480,10 @@ describe("VaultPopupItemsService", () => {
     });
   });
 
-  describe("showDeactivatedOrg$", () => {
-    it("returns false when no organization filter is selected", async () => {
-      expect(await firstValueFrom(service.showDeactivatedOrg$)).toBe(false);
-    });
-
-    it("returns false when the selected organization is enabled", (done) => {
-      filters$.next({
-        organization: mockOrg,
-        collection: null,
-        folder: null,
-        cipherType: null,
-      });
-
-      service.showDeactivatedOrg$.subscribe((showDeactivatedOrg) => {
-        expect(showDeactivatedOrg).toBe(false);
-        done();
-      });
-    });
-
-    it("returns true when the selected organization is disabled", (done) => {
-      organizationServiceMock.organizations$.mockReturnValue(
-        new BehaviorSubject([{ ...mockOrg, enabled: false } as Organization]),
-      );
-      filters$.next({
-        organization: mockOrg,
-        collection: null,
-        folder: null,
-        cipherType: null,
-      });
-
-      service.showDeactivatedOrg$.subscribe((showDeactivatedOrg) => {
-        expect(showDeactivatedOrg).toBe(true);
-        done();
-      });
-    });
-
-    it("returns false when 'My vault' is selected, even though it can never be suspended", (done) => {
-      filters$.next({
-        organization: { id: MY_VAULT_ID } as Organization,
-        collection: null,
-        folder: null,
-        cipherType: null,
-      });
-
-      service.showDeactivatedOrg$.subscribe((showDeactivatedOrg) => {
-        expect(showDeactivatedOrg).toBe(false);
-        done();
-      });
-    });
-  });
-
   describe("hasFilterApplied$", () => {
     it("should return true if the search term provided is searchable", (done) => {
       searchService.isSearchable.mockImplementation(async () => true);
-      service.applyFilter("test");
+      service.applyScopedFilter("test");
       service.hasFilterApplied$.subscribe((canSearch) => {
         expect(canSearch).toBe(true);
         done();
@@ -642,96 +536,31 @@ describe("VaultPopupItemsService", () => {
     });
   });
 
-  describe("applyFilter", () => {
+  describe("applyScopedFilter", () => {
     it("should call search Service with the new search term", async () => {
       const searchText = "Hello";
       const searchServiceSpy = jest.spyOn(searchService, "searchCiphers");
       searchService.isSearchable.mockImplementation(async () => true);
 
-      service.applyFilter(searchText);
+      service.applyScopedFilter(searchText);
 
       await firstValueFrom(service.favoriteCiphers$.pipe(take(1)));
 
       expect(searchServiceSpy).toHaveBeenCalledWith("UserId", null, searchText, expect.anything());
     });
-  });
 
-  it("should update searchText$ and the view cache when applyFilter is called", (done) => {
-    service.searchText$.subscribe((val) => {
-      expect(val).toEqual("test search");
-      expect(viewCacheService.mockSignal()).toEqual("test search");
-      done();
-    });
-
-    service.applyFilter("test search");
-  });
-
-  it("should not write the legacy search text to the per-user state", () => {
-    service.applyFilter("test search");
-
-    expect(vaultPopupListTableFiltersServiceMock.setSearchText).not.toHaveBeenCalled();
-  });
-
-  describe("with VFO1 enabled", () => {
-    beforeEach(() => {
-      vfo1Enabled$.next(true);
-    });
-
-    it("should store the search text per user when applyScopedFilter is called", () => {
+    it("should store the search text per user", () => {
       service.applyScopedFilter("test search");
 
       expect(vaultPopupListTableFiltersServiceMock.setSearchText).toHaveBeenCalledWith(
         "test search",
       );
-      expect(viewCacheService.mockSignal()).toBe("");
     });
 
     it("should read the search text from the per-user state", () => {
       service.applyScopedFilter("test search");
 
       expect(service.searchText()).toBe("test search");
-    });
-
-    it("should ignore the view-cached search text", () => {
-      viewCacheService.mockSignal.set("legacy text");
-
-      expect(service.searchText()).toBe("");
-    });
-  });
-
-  describe("clearSearchText on account switch", () => {
-    it("should clear search text when the active account changes", () => {
-      service.applyFilter("some search text");
-      expect(viewCacheService.mockSignal()).toBe("some search text");
-
-      const accountService = testBed.inject(AccountService) as FakeAccountService;
-      const newUserId = Utils.newGuid() as UserId;
-      accountService.activeAccountSubject.next({
-        id: newUserId,
-        name: "New User",
-        email: "new@example.com",
-        emailVerified: true,
-        creationDate: new Date(),
-      });
-
-      expect(viewCacheService.mockSignal()).toBe("");
-    });
-
-    it("should not clear search text when the same account re-emits", () => {
-      service.applyFilter("some search text");
-      expect(viewCacheService.mockSignal()).toBe("some search text");
-
-      const accountService = testBed.inject(AccountService) as FakeAccountService;
-      // Re-emit the same userId — distinctUntilChanged should swallow it
-      accountService.activeAccountSubject.next({
-        id: "UserId" as UserId,
-        name: "name",
-        email: "email",
-        emailVerified: true,
-        creationDate: new Date(),
-      });
-
-      expect(viewCacheService.mockSignal()).toBe("some search text");
     });
   });
 });
@@ -787,10 +616,4 @@ function cipherFactory(count: number): Record<CipherId, CipherView> {
     }
   }
   return Object.fromEntries(ciphers.map((c) => [c.id, c]));
-}
-
-function createMockSignal<T>(initialValue: T): WritableSignal<T> {
-  const s = signal(initialValue);
-  s.set = (value: T) => s.update(() => value);
-  return s;
 }

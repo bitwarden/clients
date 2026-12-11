@@ -58,10 +58,99 @@ Use the Default size for most dialogs that require some content and a few intera
 
 ## Long Title
 
-If a dialog's title is too long to fully display. It should be truncated and on hover shown in a
-tooltip.
+Long titles and subtitles are each cut off after two lines.
 
 <Canvas of={stories.LongTitle} />
+
+## Header
+
+The header shows the `title` and an optional `subtitle` on its own line below it. Content marked
+`bitDialogTitle` sits next to the title, and content marked `bitDialogHeaderEnd` sits before the
+close button. Put status badges in `bitDialogHeaderEnd`, not in the title.
+
+### Icon tile
+
+Add a `bit-icon-tile` with `slot="start"` to show it before the title. Don't set its size; the
+dialog sizes it to match the header. It's large and aligned to the top when the dialog has a
+subtitle, and base size and centred on the title when it doesn't.
+
+```html
+<bit-icon-tile slot="start" icon="bwi-clock" />
+```
+
+<Canvas of={stories.IconTile} />
+<Canvas of={stories.IconTileWithoutSubtitle} />
+
+### Back button
+
+For a multi-step dialog, add a back icon button with `slot="start"` on every step after the first.
+It returns the user to the previous step; the close button still exits the dialog. Stacked drawers
+show a back button automatically.
+
+```html
+<button
+  slot="start"
+  type="button"
+  bitIconButton="bwi-angle-left"
+  buttonType="primaryGhost"
+  [label]="'back' | i18n"
+  (click)="previousStep()"
+></button>
+```
+
+<Canvas of={stories.BackButton} />
+
+A back button and an icon tile can be used together. Put the back button first.
+
+<Canvas of={stories.BackButtonAndIconTile} />
+
+### Image
+
+Use an image header for moments where the visual carries the message, such as onboarding or plan
+changes. Don't use it for forms or routine confirmations.
+
+Add an `<img>` or `<bit-svg>` with `bitDialogHeaderImage` set to `short` (144px, the default) or
+`tall` (256px). The header then shows only the image and the close button. It has no title, so put
+the dialog's heading at the top of the content and mark it with `bitDialogTitleContainer`; that
+heading names the dialog for screen readers.
+
+```html
+<bit-dialog>
+  <img bitDialogHeaderImage="tall" src="upgrade.png" alt="" />
+  <div bitDialogContent>
+    <h2 bitDialogTitleContainer bitTypography="h3">{{ "upgradeToPremium" | i18n }}</h2>
+    …
+  </div>
+</bit-dialog>
+```
+
+The image fills the header without stretching and is cropped evenly from the center at narrower
+widths. Make it 752px wide (1504px at 2x) by 144px or 256px tall, and keep important content within
+the center 364px so nothing is cut off in small dialogs. Run the artwork to the edges with no border
+or padding of its own; the header adds the inset and rounded corners. Decorative images should have
+empty `alt` text.
+
+A `bit-svg` illustration is scaled to the header's height. One narrower than the dialog sits
+centered with space on either side; a wider one is cropped from the center like an image.
+
+<Canvas of={stories.ImageHeader} />
+<Canvas of={stories.ImageHeaderTall} />
+<Canvas of={stories.ImageHeaderSvg} />
+
+For anything more than a single image, such as an illustration on a background, put
+`bitDialogHeaderImage` on a container. It fills the same short or tall frame; lay out its content
+yourself.
+
+```html
+<div
+  bitDialogHeaderImage
+  class="tw-flex tw-items-center tw-justify-center tw-bg-bg-accent-primary-soft"
+>
+  <bit-svg [content]="illustration" class="tw-w-24" />
+</div>
+```
+
+<Canvas of={stories.ImageHeaderCustomContent} />
 
 ## Loading
 
@@ -72,7 +161,9 @@ loading state.
 
 ## Tab Content
 
-Use tabs to separate related content within a dialog.
+Use tabs to separate related content within a dialog. Put the `bit-tab-group` in the dialog content;
+its tabs stay pinned below the header while the content scrolls. Avoid combining tabs with an icon
+tile.
 
 <Canvas of={stories.TabContent} />
 
