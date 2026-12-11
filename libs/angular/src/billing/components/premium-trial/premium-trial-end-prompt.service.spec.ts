@@ -91,6 +91,15 @@ describe("PremiumTrialEndPromptService", () => {
 
   afterEach(() => subscription?.unsubscribe());
 
+  // On web, plain disk state is sessionStorage and is lost when the tab closes.
+  it.each([
+    ["the Free plan choice", PREMIUM_TRIAL_END_ACKNOWLEDGED],
+    ["when the prompt was first shown", PREMIUM_TRIAL_END_FIRST_SHOWN],
+    ["the reminder flag", PREMIUM_TRIAL_REMINDER_SHOWN],
+  ])("keeps %s in web storage that outlives the tab", (_name, key) => {
+    expect(key.stateDefinition.storageLocationOverrides.web).toBe("disk-local");
+  });
+
   describe("reminder", () => {
     it.each([5, 4, 3])("reminds the user with %i days left", async (daysRemaining) => {
       trial$.next(activeTrial(daysRemaining));

@@ -20,7 +20,12 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
-import { BILLING_DISK, BILLING_MEMORY, StateProvider, UserKeyDefinition } from "@bitwarden/state";
+import {
+  BILLING_DISK_LOCAL,
+  BILLING_MEMORY,
+  StateProvider,
+  UserKeyDefinition,
+} from "@bitwarden/state";
 
 import {
   PremiumTrialEndedDialogComponent,
@@ -53,7 +58,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * Kept through logout, so signing out and back in does not bring the prompt back.
  */
 export const PREMIUM_TRIAL_END_ACKNOWLEDGED = new UserKeyDefinition<boolean>(
-  BILLING_DISK,
+  BILLING_DISK_LOCAL,
   "premiumTrialEndAcknowledged",
   {
     deserializer: (acknowledged) => acknowledged,
@@ -68,7 +73,7 @@ export const PREMIUM_TRIAL_END_ACKNOWLEDGED = new UserKeyDefinition<boolean>(
  * choice.
  */
 export const PREMIUM_TRIAL_END_FIRST_SHOWN = new UserKeyDefinition<number>(
-  BILLING_DISK,
+  BILLING_DISK_LOCAL,
   "premiumTrialEndFirstShown",
   {
     deserializer: (firstShown) => firstShown,
@@ -78,7 +83,7 @@ export const PREMIUM_TRIAL_END_FIRST_SHOWN = new UserKeyDefinition<number>(
 
 /** Whether this device has shown the account the "trial ends in a few days" reminder. */
 export const PREMIUM_TRIAL_REMINDER_SHOWN = new UserKeyDefinition<boolean>(
-  BILLING_DISK,
+  BILLING_DISK_LOCAL,
   "premiumTrialReminderShown",
   {
     deserializer: (shown) => shown,
