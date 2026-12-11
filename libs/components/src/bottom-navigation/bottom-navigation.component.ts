@@ -35,6 +35,9 @@ export class BottomNavigationComponent {
 
   protected buttonTitle(navButton: BottomNavigationButton) {
     const labelText = this.i18nService.t(navButton.label);
-    return navButton.showBerry ? this.i18nService.t("labelWithNotification", labelText) : labelText;
+    // A premium berry points out a feature; it is not a notification, and is not announced as one.
+    return navButton.showBerry && navButton.berryVariant !== "premium"
+      ? this.i18nService.t("labelWithNotification", labelText)
+      : labelText;
   }
 }
