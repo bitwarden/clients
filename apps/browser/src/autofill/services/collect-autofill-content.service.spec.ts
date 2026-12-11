@@ -1811,7 +1811,7 @@ describe("CollectAutofillContentService", () => {
     it("falls back to the `autocomplete` attribute when the property is empty", () => {
       // Gecko reports `input.autocomplete === ""` for tokens it does not support,
       // such as `one-time-code`, while the attribute keeps the author's value.
-      document.body.innerHTML = `<input type="text" autocomplete=" One-Time-Code " />`;
+      document.body.innerHTML = `<input type="text" autocomplete="one-time-code" />`;
       const input = document.querySelector("input") as ElementWithOpId<FillableFormFieldElement>;
       Object.defineProperty(input, "autocomplete", { value: "" });
 

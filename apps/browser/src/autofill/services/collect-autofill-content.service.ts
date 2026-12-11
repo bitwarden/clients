@@ -23,6 +23,7 @@ import {
   sendExtensionMessage,
   getAttributeBoolean,
   getPropertyOrAttribute,
+  getPropertyOrElseAttribute,
   requestIdleCallbackPolyfill,
   cancelIdleCallbackPolyfill,
   debounce,
@@ -68,6 +69,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   private readonly sendExtensionMessage = sendExtensionMessage;
   private readonly getAttributeBoolean = getAttributeBoolean;
   private readonly getPropertyOrAttribute = getPropertyOrAttribute;
+  private readonly getPropertyOrElseAttribute = getPropertyOrElseAttribute;
   private noFieldsFound = false;
   private domRecentlyMutated = true;
   /**
@@ -1158,10 +1160,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    */
   private getAutoCompleteAttribute(element: ElementWithOpId<FormFieldElement>): string | null {
     return (
-      this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.AUTOCOMPLETE) ||
-      // Gecko returns an empty `autocomplete` property for tokens it does not
-      // support (e.g. `one-time-code`), so fall back to the raw attribute value.
-      element.getAttribute(AUTOFILL_ATTRIBUTES.AUTOCOMPLETE)?.trim().toLowerCase() ||
+      this.getPropertyOrElseAttribute(element, AUTOFILL_ATTRIBUTES.AUTOCOMPLETE) ||
       this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.X_AUTOCOMPLETE_TYPE) ||
       this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.AUTOCOMPLETE_TYPE)
     );

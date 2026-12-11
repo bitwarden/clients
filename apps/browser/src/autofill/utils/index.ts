@@ -388,6 +388,32 @@ export function getPropertyOrAttribute(element: HTMLElement, attributeName: stri
 }
 
 /**
+ * Get the value of a property from an element, or else the value of the attribute
+ * of the same name when the property is not a non-empty string.
+ *
+ * Useful where browsers omit a property because they do not recognize the
+ * attribute's value: Gecko, for example, returns an empty `autocomplete`
+ * property for tokens it does not support, such as `one-time-code`, while the
+ * attribute keeps the value the page set.
+ *
+ * @param element - The element to read from.
+ * @param attributeName - The name of the property and attribute to read.
+ */
+export function getPropertyOrElseAttribute(
+  element: HTMLElement,
+  attributeName: string,
+): string | null {
+  const value: unknown =
+    attributeName in element ? (element as FormElementWithAttribute)[attributeName] : undefined;
+
+  if (value && typeof value === "string") {
+    return value;
+  }
+
+  return element.getAttribute(attributeName);
+}
+
+/**
  * Throttles a callback function to run at most once every `limit` milliseconds.
  *
  * @param callback - The callback function to throttle (must return void).
