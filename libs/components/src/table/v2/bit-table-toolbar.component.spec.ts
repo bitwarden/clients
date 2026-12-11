@@ -854,6 +854,121 @@ describe("BitTableToolbarComponent filter dialog", () => {
   });
 });
 
+/** A `filterOverflow="menu"` toolbar whose "More" menu is driven from outside, as a tour drives it. */
+@Component({
+  imports: [BitTableToolbarComponent, FilterToggleComponent, SearchComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <bit-table-toolbar filterOverflow="menu" [(filterMenuOpen)]="open" [pinnedFilters]="pinned()">
+      <bit-search placeholder="Search"></bit-search>
+      <bit-filter-toggle key="favorites" label="Favorites" icon="bwi-star"></bit-filter-toggle>
+      <bit-filter-toggle key="archive" label="Archive" icon="bwi-archive"></bit-filter-toggle>
+    </bit-table-toolbar>
+  `,
+})
+class MenuHostComponent {
+  readonly open = signal(false);
+  readonly pinned = signal<readonly string[]>([]);
+  readonly toolbar = viewChild.required(BitTableToolbarComponent);
+}
+
+describe("BitTableToolbarComponent filter overflow menu", () => {
+  let fixture: ComponentFixture<MenuHostComponent>;
+  let host: MenuHostComponent;
+  let dialogService: MockProxy<DialogService>;
+  const originalRect = HTMLElement.prototype.getBoundingClientRect;
+
+  beforeEach(async () => {
+    // JSDOM lays nothing out: give each chip a width so the second one overflows the narrow row.
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const width = this.tagName === "BIT-FILTER-TOGGLE" ? 300 : 0;
+      return { ...originalRect.call(this), width } as DOMRect;
+    };
+    dialogService = mock<DialogService>();
+
+    await TestBed.configureTestingModule({
+      imports: [MenuHostComponent],
+      providers: [
+        {
+          provide: I18nService,
+          useFactory: () =>
+            new I18nMockService({
+              filters: "Filters",
+              more: "More",
+              pinFilters: "Pin filters",
+              clearAll: "Clear all",
+              search: "Search",
+              resetSearch: "Reset search",
+              removeItem: (name?: string) => `Remove ${name}`,
+            }),
+        },
+        { provide: DialogService, useValue: dialogService },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MenuHostComponent);
+    host = fixture.componentInstance;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = originalRect;
+  });
+
+  it("keeps the fitting chip inline on a narrow toolbar instead of collapsing to the dialog", () => {
+    expect(dialogService.open).not.toHaveBeenCalled();
+    expect(host.toolbar().filterChip("favorites")()).toBeDefined();
+    expect(host.toolbar().filterChip("archive")()).toBeUndefined();
+  });
+
+  it("leads the row with the pinned chip and sends the unpinned one it displaces to More", async () => {
+    host.pinned.set(["archive"]);
+    await fixture.whenStable();
+
+    // Archive, pinned, takes the top row first; Favorites no longer fits beside it.
+    expect(host.toolbar().filterChip("archive")()).toBeDefined();
+    expect(host.toolbar().filterChip("favorites")()).toBeUndefined();
+    const archive = fixture.nativeElement.querySelector("bit-filter-toggle[key=archive]");
+    const favorites = fixture.nativeElement.querySelector("bit-filter-toggle[key=favorites]");
+    expect(
+      archive.compareDocumentPosition(favorites) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    host.open.set(true);
+    await fixture.whenStable();
+    expect(host.toolbar().filterRow("favorites")()).toBeDefined();
+    expect(host.toolbar().filterRow("archive")()).toBeUndefined();
+  });
+
+  it("wraps a pinned chip the top row can't fit onto the row beneath", async () => {
+    host.pinned.set(["favorites", "archive"]);
+    await fixture.whenStable();
+
+    expect(host.toolbar().filterChip("favorites")()).toBeDefined();
+    expect(host.toolbar().filterChip("archive")()).toBeDefined();
+    const archive = fixture.nativeElement.querySelector("bit-filter-toggle[key=archive]");
+    expect(archive.closest("[data-testid=table-toolbar-pinned-row]")).not.toBeNull();
+  });
+
+  it("lists the overflowed filter in the More menu and exposes its row while open", async () => {
+    host.open.set(true);
+    await fixture.whenStable();
+
+    const row = host.toolbar().filterRow("archive")()?.nativeElement;
+    expect(row?.textContent).toContain("Archive");
+    expect(host.toolbar().filterRow("favorites")()).toBeUndefined();
+
+    // A toggle has no options to drill into, so its row flips it in place.
+    row!.click();
+    await fixture.whenStable();
+
+    const archive = fixture.debugElement.queryAll(By.directive(FilterToggleComponent))[1]
+      .componentInstance as FilterToggleComponent;
+    expect(archive.active()).toBe(true);
+  });
+});
+
 /** A paginated table whose toolbar shows a range label; `rows` drives the range. */
 @Component({
   imports: [

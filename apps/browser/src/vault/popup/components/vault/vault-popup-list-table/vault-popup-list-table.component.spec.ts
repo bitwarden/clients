@@ -35,6 +35,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  BitTableToolbarComponent,
   ChipFilterOption,
   CompactModeService,
   DialogService,
@@ -188,7 +189,9 @@ describe("VaultPopupListTableComponent", () => {
   const vaultPopupListTableFiltersService = {
     restoreFilters$: jest.fn().mockReturnValue(of({})),
     saveFilters: jest.fn(),
-    filterDialogOpen: signal(false),
+    filterMenuOpen: signal(false),
+    pinnedFilters: signal([] as string[]),
+    setPinnedFilters: jest.fn().mockResolvedValue(undefined),
     selectedFilters$: of({
       cipherType: null,
       organization: [] as string[],
@@ -243,11 +246,11 @@ describe("VaultPopupListTableComponent", () => {
   /** No tour step is active; the filters tour is covered by its own spec. */
   const coachmarkService = mock<CoachmarkService>({ isStepActive: () => false });
   /** Whether the tour holds the filter dialog open. */
-  const tourFilterDialogOpen = signal(false);
+  const tourFilterMenuOpen = signal(false);
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    tourFilterDialogOpen.set(false);
+    tourFilterMenuOpen.set(false);
     // `clearAllMocks` resets calls but not implementations, so restore the default open state.
     vaultPopupSectionService.getOpenDisplayStateForSection.mockReturnValue(() => true);
     configService.getFeatureFlag.mockResolvedValue(false);
@@ -268,7 +271,7 @@ describe("VaultPopupListTableComponent", () => {
     organizationNames$.next(new Map());
     collections$.next([]);
     folders$.next([]);
-    vaultPopupListTableFiltersService.filterDialogOpen.set(false);
+    vaultPopupListTableFiltersService.filterMenuOpen.set(false);
     vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(of({}));
     itemFilter = null;
     rowIcon = null;
@@ -291,7 +294,7 @@ describe("VaultPopupListTableComponent", () => {
         { provide: CoachmarkService, useValue: coachmarkService },
         {
           provide: VaultPopupTourService,
-          useValue: { sharedFoldersRow: signal(null), filterDialogOpen: tourFilterDialogOpen },
+          useValue: { sharedFoldersRow: signal(null), filterMenuOpen: tourFilterMenuOpen },
         },
         { provide: WINDOW, useValue: window },
         {
@@ -1375,71 +1378,81 @@ describe("VaultPopupListTableComponent", () => {
     });
   });
 
-  describe("filter dialog state", () => {
-    // `DialogModule` provides its own instance, so spy on the class rather than the TestBed mock.
-    let open: jest.SpyInstance;
+  describe("filter menu state", () => {
     const originalResizeObserver = globalThis.ResizeObserver;
+    const originalRect = HTMLElement.prototype.getBoundingClientRect;
+
+    const toolbar = (page: ComponentFixture<VaultPopupListTableComponent>) =>
+      page.debugElement.query(By.directive(BitTableToolbarComponent))
+        .componentInstance as BitTableToolbarComponent;
 
     beforeEach(() => {
-      open = jest.spyOn(DialogService.prototype, "open");
-      // JSDOM has no layout; report a narrow width so the toolbar collapses and opens the restored dialog.
+      // JSDOM has no layout: a narrow row, a short item count and wide chips, so the second chip
+      // lands behind "More".
       globalThis.ResizeObserver = class {
         constructor(private readonly callback: ResizeObserverCallback) {}
         observe(target: Element) {
-          const entry = { target, contentRect: { width: 360 } } as unknown as ResizeObserverEntry;
+          const width = target.tagName === "SPAN" ? 40 : 360;
+          const entry = { target, contentRect: { width } } as unknown as ResizeObserverEntry;
           this.callback([entry], this as unknown as ResizeObserver);
         }
         unobserve() {}
         disconnect() {}
       } as unknown as typeof ResizeObserver;
+      HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        const width = this.tagName === "BIT-FILTER-MENU" ? 300 : 0;
+        return { ...originalRect.call(this), width } as DOMRect;
+      };
+      organizations$.next([{ value: { id: "org-1" } as Organization, label: "Org 1" }]);
     });
     afterEach(() => {
-      open.mockRestore();
       globalThis.ResizeObserver = originalResizeObserver;
+      HTMLElement.prototype.getBoundingClientRect = originalRect;
     });
 
-    it("doesn't reopen a closed dialog when the vault page is recreated", async () => {
-      // The popup opened with the dialog left open, and the snapshot keeps saying so.
-      viewCacheSnapshot["vault-filter-dialog-open"] = true;
-      vaultPopupListTableFiltersService.filterDialogOpen.set(true);
+    it("doesn't reopen a closed menu when the vault page is recreated", async () => {
+      // The popup opened with the menu left open, and the snapshot keeps saying so.
+      viewCacheSnapshot["vault-filter-menu-open"] = true;
+      vaultPopupListTableFiltersService.filterMenuOpen.set(true);
 
       const first = TestBed.createComponent(VaultPopupListTableComponent);
       first.autoDetectChanges();
       await first.whenStable();
-      expect(open).toHaveBeenCalledTimes(1);
+      expect(toolbar(first).filterMenuOpen()).toBe(true);
 
-      open.mock.results[0].value.close();
+      toolbar(first).filterMenuOpen.set(false);
+      await first.whenStable();
       first.destroy();
 
       // Navigating back rebuilds the page: `NoRouteReuseStrategy` never reuses it.
       const second = TestBed.createComponent(VaultPopupListTableComponent);
       second.autoDetectChanges();
       await second.whenStable();
-      expect(open).toHaveBeenCalledTimes(1);
+      expect(toolbar(second).filterMenuOpen()).toBe(false);
     });
 
-    it("opens the dialog for the tour without caching it as left open", async () => {
-      tourFilterDialogOpen.set(true);
+    it("opens the menu for the tour without caching it as left open", async () => {
+      tourFilterMenuOpen.set(true);
 
       const page = TestBed.createComponent(VaultPopupListTableComponent);
       page.autoDetectChanges();
       await page.whenStable();
 
-      expect(open).toHaveBeenCalledTimes(1);
-      expect(vaultPopupListTableFiltersService.filterDialogOpen()).toBe(false);
+      expect(toolbar(page).filterMenuOpen()).toBe(true);
+      expect(vaultPopupListTableFiltersService.filterMenuOpen()).toBe(false);
     });
 
-    it("releases the tour's hold when the user closes the dialog", async () => {
-      tourFilterDialogOpen.set(true);
+    it("releases the tour's hold when the user closes the menu", async () => {
+      tourFilterMenuOpen.set(true);
 
       const page = TestBed.createComponent(VaultPopupListTableComponent);
       page.autoDetectChanges();
       await page.whenStable();
-      open.mock.results[0].value.close();
+      toolbar(page).filterMenuOpen.set(false);
       await page.whenStable();
 
-      expect(tourFilterDialogOpen()).toBe(false);
-      expect(vaultPopupListTableFiltersService.filterDialogOpen()).toBe(false);
+      expect(tourFilterMenuOpen()).toBe(false);
+      expect(vaultPopupListTableFiltersService.filterMenuOpen()).toBe(false);
     });
   });
 

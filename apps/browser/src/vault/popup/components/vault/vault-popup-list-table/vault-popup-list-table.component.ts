@@ -402,19 +402,25 @@ export class VaultPopupListTableComponent {
     ),
   );
 
-  /** Whether the user left the toolbar's filter dialog open; restored when the popup reopens. */
-  private readonly filterDialogOpen = this.listFiltersService.filterDialogOpen;
+  /** Whether the user left the toolbar's "More" filter menu open; restored when the popup reopens. */
+  private readonly filterMenuOpen = this.listFiltersService.filterMenuOpen;
 
-  /** The filter dialog is up while the user or the tour holds it open. */
-  protected readonly showFilterDialog = computed(
-    () => this.filterDialogOpen() || this.vaultTourService.filterDialogOpen(),
+  /** The "More" filter menu is up while the user or the tour holds it open. */
+  protected readonly showFilterMenu = computed(
+    () => this.filterMenuOpen() || this.vaultTourService.filterMenuOpen(),
   );
 
-  /** Closing the dialog releases the tour's hold too, which ends the tour on its step. */
-  protected setFilterDialogOpen(open: boolean) {
-    this.filterDialogOpen.set(open);
+  protected readonly pinnedFilters = this.listFiltersService.pinnedFilters;
+
+  protected setPinnedFilters(keys: readonly string[]) {
+    void this.listFiltersService.setPinnedFilters(keys);
+  }
+
+  /** Closing the menu releases the tour's hold too, which ends the tour on its step. */
+  protected setFilterMenuOpen(open: boolean) {
+    this.filterMenuOpen.set(open);
     if (!open) {
-      this.vaultTourService.filterDialogOpen.set(false);
+      this.vaultTourService.filterMenuOpen.set(false);
     }
   }
 

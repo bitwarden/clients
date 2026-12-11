@@ -7,6 +7,7 @@ import {
   signal,
 } from "@angular/core";
 
+import type { OverflowItemDirective } from "../overflow-list";
 import { BitwardenIcon } from "../shared/icon";
 
 // Type-only: the components import this module for their tokens, so a value import
@@ -107,6 +108,11 @@ export interface FilterPresenter {
   deselect(value: unknown): void;
   /** Reset this filter's selection. */
   clear(): void;
+  /**
+   * The chip's entry in the `bitOverflowList` row it is projected into, so a surface can tell
+   * whether the chip is on screen. `undefined` for a presenter that isn't laid out in such a row.
+   */
+  readonly overflowItem?: OverflowItemDirective;
 }
 
 /** Provided by a filter chip / toggle; injected by the responsive filter dialog. */

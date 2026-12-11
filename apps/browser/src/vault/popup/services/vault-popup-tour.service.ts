@@ -36,11 +36,11 @@ export class VaultPopupTourService {
   readonly sharedFoldersRow = this._sharedFoldersRow.asReadonly();
 
   /**
-   * Whether the tour holds the filter dialog open for its shared folders step. Kept apart from the
-   * view-cached `VaultPopupListTableFiltersService.filterDialogOpen`, which would reopen the dialog
-   * after the popup closes mid-step, when the tour itself is gone.
+   * Whether the tour holds the toolbar's "More" filter menu open for its shared folders step. Kept
+   * apart from the view-cached `VaultPopupListTableFiltersService.filterMenuOpen`, which would
+   * reopen the menu after the popup closes mid-step, when the tour itself is gone.
    */
-  readonly filterDialogOpen = signal(false);
+  readonly filterMenuOpen = signal(false);
 
   /**
    * Starts the tour and marks it complete straight away: its progress lives only in memory, so a

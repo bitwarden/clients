@@ -22,20 +22,26 @@ describe("VaultFiltersTourComponent", () => {
   const coachmarkService = mock<CoachmarkService>({
     isStepActive: (stepId: CoachmarkStepId) => activeStep() === stepId,
   });
-  /** The filter dialog row the tour picked for its shared folders step. */
+  /** The filter the tour picked for its shared folders step. */
   const sharedFoldersRow = signal<SharedFoldersRow | null>("collection");
-  /** Whether the tour holds the filter dialog open. */
-  const filterDialogOpen = signal(false);
+  /** Whether the tour holds the "More" filter menu open. */
+  const filterMenuOpen = signal(false);
   const popoverService = mock<PopoverService>();
 
-  /** Stands in for the toolbar's anchors, which only render in a laid-out filter dialog. */
-  const filterButton = signal(new ElementRef(document.createElement("button")));
+  /** Stands in for the toolbar's anchors, which only render in a laid-out chip row. */
+  const filterChips = signal(new ElementRef(document.createElement("div")));
   const rows = {
     collection: signal(new ElementRef(document.createElement("div"))),
     folder: signal(new ElementRef(document.createElement("div"))),
   };
+  /** The inline chips; `undefined` while a chip is off the row, behind the "More" button. */
+  const chips = {
+    collection: signal<ElementRef<HTMLElement> | undefined>(undefined),
+    folder: signal<ElementRef<HTMLElement> | undefined>(undefined),
+  };
   const toolbar = {
-    filterButton,
+    filterChips,
+    filterChip: (key: SharedFoldersRow) => chips[key],
     filterRow: (key: SharedFoldersRow) => rows[key],
   } as unknown as BitTableToolbarComponent;
 
@@ -43,7 +49,8 @@ describe("VaultFiltersTourComponent", () => {
     jest.clearAllMocks();
     activeStep.set(null);
     sharedFoldersRow.set("collection");
-    filterDialogOpen.set(false);
+    filterMenuOpen.set(false);
+    chips.collection.set(undefined);
     popoverRef = new PopoverRef(() => {});
     jest.spyOn(popoverRef, "close");
     popoverService.open.mockReturnValue(popoverRef);
@@ -52,7 +59,7 @@ describe("VaultFiltersTourComponent", () => {
       imports: [VaultFiltersTourComponent],
       providers: [
         { provide: CoachmarkService, useValue: coachmarkService },
-        { provide: VaultPopupTourService, useValue: { sharedFoldersRow, filterDialogOpen } },
+        { provide: VaultPopupTourService, useValue: { sharedFoldersRow, filterMenuOpen } },
         { provide: PopoverService, useValue: popoverService },
         { provide: I18nService, useValue: mock<I18nService>() },
       ],
@@ -67,25 +74,38 @@ describe("VaultFiltersTourComponent", () => {
     expect(popoverService.open).not.toHaveBeenCalled();
   });
 
-  it("anchors the filters step to the toolbar's filter button", () => {
+  it("anchors the filters step to the toolbar's chip row", () => {
     activeStep.set("filters");
     fixture.detectChanges();
 
     expect(popoverService.open).toHaveBeenCalledWith(
       expect.anything(),
-      filterButton,
+      filterChips,
       expect.objectContaining({ spotlight: true }),
     );
   });
 
-  it("opens the filter dialog and anchors the Shared folders row for the shared folders step", () => {
+  it("opens the More menu and anchors its Shared folders row when the chip is off the row", () => {
     activeStep.set("sharedFolders");
     fixture.detectChanges();
 
-    expect(filterDialogOpen()).toBe(true);
+    expect(filterMenuOpen()).toBe(true);
     expect(popoverService.open).toHaveBeenCalledWith(
       expect.anything(),
       rows.collection,
+      expect.objectContaining({ spotlight: true }),
+    );
+  });
+
+  it("anchors the inline Shared folders chip without opening the More menu when it fits", () => {
+    chips.collection.set(new ElementRef(document.createElement("div")));
+    activeStep.set("sharedFolders");
+    fixture.detectChanges();
+
+    expect(filterMenuOpen()).toBe(false);
+    expect(popoverService.open).toHaveBeenCalledWith(
+      expect.anything(),
+      chips.collection,
       expect.objectContaining({ spotlight: true }),
     );
   });
@@ -102,16 +122,16 @@ describe("VaultFiltersTourComponent", () => {
     );
   });
 
-  it("leaves the filter dialog closed when the tour has no row for the shared folders step", () => {
+  it("leaves the More menu closed when the tour has no row for the shared folders step", () => {
     sharedFoldersRow.set(null);
     activeStep.set("sharedFolders");
     fixture.detectChanges();
 
-    expect(filterDialogOpen()).toBe(false);
+    expect(filterMenuOpen()).toBe(false);
     expect(popoverService.open).not.toHaveBeenCalled();
   });
 
-  it("closes the filter dialog when the tour leaves the shared folders step", () => {
+  it("closes the More menu when the tour leaves the shared folders step", () => {
     activeStep.set("sharedFolders");
     fixture.detectChanges();
 
@@ -119,15 +139,15 @@ describe("VaultFiltersTourComponent", () => {
     fixture.detectChanges();
 
     expect(popoverRef.close).toHaveBeenCalled();
-    expect(filterDialogOpen()).toBe(false);
+    expect(filterMenuOpen()).toBe(false);
     expect(coachmarkService.completeTour).not.toHaveBeenCalled();
   });
 
-  it("ends the tour when the user closes the filter dialog during the shared folders step", () => {
+  it("ends the tour when the user closes the More menu during the shared folders step", () => {
     activeStep.set("sharedFolders");
     fixture.detectChanges();
 
-    filterDialogOpen.set(false);
+    filterMenuOpen.set(false);
     fixture.detectChanges();
 
     expect(coachmarkService.completeTour).toHaveBeenCalled();
