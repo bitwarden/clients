@@ -20,11 +20,14 @@ export class WebAuthnKeyResponse extends BaseResponse {
   name: string;
   id: number;
   migrated: boolean;
+  /** Whether the user should review the key. */
+  needsReview: boolean;
 
   constructor(response: any) {
     super(response);
     this.name = this.getResponseProperty("Name");
     this.id = this.getResponseProperty("Id");
     this.migrated = this.getResponseProperty("Migrated");
+    this.needsReview = this.getResponseProperty("NeedsReview") === true;
   }
 }

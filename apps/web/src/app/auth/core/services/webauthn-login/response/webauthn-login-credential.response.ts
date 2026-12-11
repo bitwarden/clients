@@ -14,6 +14,8 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
   id: string;
   name: string;
   prfStatus: WebauthnLoginCredentialPrfStatus;
+  /** Whether the user should review the credential. */
+  needsReview: boolean;
   encryptedPublicKey?: string;
   encryptedUserKey?: string;
 
@@ -22,6 +24,7 @@ export class WebauthnLoginCredentialResponse extends BaseResponse {
     this.id = this.getResponseProperty("Id");
     this.name = this.getResponseProperty("Name");
     this.prfStatus = this.getResponseProperty("PrfStatus");
+    this.needsReview = this.getResponseProperty("NeedsReview") === true;
     this.encryptedPublicKey = this.getResponseProperty("EncryptedPublicKey");
     this.encryptedUserKey = this.getResponseProperty("EncryptedUserKey");
   }
