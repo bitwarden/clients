@@ -188,6 +188,18 @@ describe("EventService organization name personalization", () => {
   // [EventType, fallbackKey, withNameKey, event response fields]
   const cases: [EventType, string, string, Partial<EventResponse>][] = [
     [
+      EventType.ProviderOrganization_NameChanged,
+      "editedOrganizationIdName",
+      "editedOrganizationIdNameWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
+    [
+      EventType.ProviderOrganization_SeatsChanged,
+      "changedSeatsForOrganizationId",
+      "changedSeatsForOrganizationIdWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
+    [
       EventType.Cipher_Shared,
       "movedItemIdToOrg",
       "movedItemIdToOrgWithName",
@@ -399,6 +411,35 @@ describe("EventService shortcode escaping", () => {
 
     expect(info.message).toContain("<code>&lt;script&gt;</code>");
     expect(info.message).not.toContain("<code><script></code>");
+  });
+});
+
+describe("EventService provider member events", () => {
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+  let sut: EventService;
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const providerId = "aaaa1111-2222-3333-4444-555566667777";
+  const providerUserId = "bbbb1111-2222-3333-4444-555566667777";
+
+  it.each([
+    [EventType.ProviderUser_Reinvited, "resentInviteToUserId"],
+    [EventType.ProviderUser_Accepted, "acceptedInvitationUserId"],
+  ])("renders %s with the provider member's short id", async (type, key) => {
+    const info = await sut.getEventInfo({ type, providerId, providerUserId } as EventResponse);
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(`href="#/providers/${providerId}/manage/`);
+    expect(info.message).toContain("search=bbbb1111");
+    expect(info.humanReadableMessage).toBe(`${key}bbbb1111`);
   });
 });
 
