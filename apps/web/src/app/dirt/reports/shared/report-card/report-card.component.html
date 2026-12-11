@@ -10,7 +10,9 @@
         <bit-svg [content]="icon" aria-hidden="true" class="tw-h-full"></bit-svg>
       </div>
     </div>
-    <bit-card-content class="tw-flex tw-grow tw-flex-col">
+    <bit-card-content
+      class="tw-flex tw-grow tw-flex-col [&>div]:tw-flex [&>div]:tw-grow [&>div]:tw-flex-col"
+    >
       <h3 class="tw-mb-4 tw-text-xl tw-font-medium">{{ title }}</h3>
       <p class="tw-mb-4">{{ description }}</p>
       <!-- after:tw-inset-0 stretches the link over the card so a click anywhere still opens the report -->
@@ -29,14 +31,6 @@
       <app-premium-badge
         class="tw-pointer-events-none tw-absolute tw-right-2 tw-top-2"
       ></app-premium-badge>
-    } @else if (requiresUpgrade) {
-      <span
-        bitBadge
-        variant="primary"
-        class="tw-pointer-events-none tw-absolute tw-right-2 tw-top-2"
-      >
-        {{ "upgrade" | i18n }}
-      </span>
     }
   </bit-base-card>
 } @else {
