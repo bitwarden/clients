@@ -2,17 +2,19 @@
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
 import {
+  afterNextRender,
   ChangeDetectorRef,
   Component,
+  computed,
   DestroyRef,
   inject,
+  Injector,
   NgZone,
   OnDestroy,
   OnInit,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   firstValueFrom,
@@ -23,30 +25,17 @@ import {
   Observable,
   BehaviorSubject,
   combineLatest,
-  debounceTime,
   distinctUntilChanged,
+  skip,
 } from "rxjs";
 import { filter, map, shareReplay, concatMap, tap } from "rxjs/operators";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
-import { SearchPipe } from "@bitwarden/angular/pipes/search.pipe";
-import {
-  NoResults,
-  DeactivatedOrg,
-  EmptyTrash,
-  FavoritesIcon,
-  ItemTypes,
-  BitSvg,
-} from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
-import { CollectionView, Unassigned } from "@bitwarden/common/admin-console/models/collections";
+import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import {
-  getNestedCollectionTree,
-  getFlatCollectionTree,
-} from "@bitwarden/common/admin-console/utils";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -58,80 +47,106 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherId, OrganizationId, UserId, CollectionId } from "@bitwarden/common/types/guid";
-import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType, toCipherType } from "@bitwarden/common/vault/enums";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
-import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
-import { DialogRef, DialogService, ToastService, SearchModule } from "@bitwarden/components";
+import {
+  DialogRef,
+  DialogService,
+  ToastService,
+  IconTileComponent,
+  SideNavService,
+} from "@bitwarden/components";
+import { isGuid } from "@bitwarden/guid";
+import { importQueryParamsForVault } from "@bitwarden/importer-ui";
 import {
   AddEditFolderDialogComponent,
   AddEditFolderDialogResult,
   AddItemDialogCloseResult,
   AddItemDialogComponent,
   AddItemDialogResult,
-  AttachmentsV2Component,
-  AttachmentDialogResult,
+  CipherActionService,
   CipherFormConfig,
   CipherFormConfigService,
   CollectionAssignmentResult,
   DecryptionFailureDialogComponent,
   DefaultCipherFormConfigService,
   DefaultVaultItemsTransferService,
+  NewExperienceDialogService,
   PasswordRepromptService,
-  ArchiveCipherUtilitiesService,
-  VaultFilter,
-  VaultFilterServiceAbstraction as VaultFilterService,
-  RoutedVaultFilterBridgeService,
-  RoutedVaultFilterService,
   VaultItemDialogComponent,
   VaultItemDialogMode,
   VaultItemDialogResult,
-  createFilterFunction,
-  All,
   VaultItemsTransferService,
-  NewCipherMenuComponent,
   ASSIGN_COLLECTIONS_DIALOG,
   BULK_DELETE_DIALOG,
   VaultBatchActionComponent,
   VaultBatchBarService,
   VaultOrganizationUserNotificationsComponent,
+  ALL_ITEMS_SCOPE,
+  cipherInScope,
+  collectionInScope,
+  CollectionMenuTarget,
+  collectionMenuTargetForScope,
+  CollectionOptionsMenuComponent,
+  FilterFunction,
+  folderNameForScope,
+  hasMultipleVaults,
+  importStartedFrom,
+  MY_ITEMS_ROUTE,
+  organizationInScope,
+  organizationNameForScope,
+  organizationVaultPage,
+  OrganizationVaultPage,
+  resolveVaultScope,
+  routeVaultScope,
+  scopeKey,
+  scopedFolderId,
+  CardGridComponent,
+  MyFolderBreadcrumbsComponent,
+  MyFolderMenuComponent,
+  VaultBreadcrumbsComponent,
+  VaultRemountOnDirective,
+  sharedFolderNameForScope,
+  VaultNavService,
+  vaultScopeCommands,
+  vaultScopeHeaderTile,
+  vaultScopeTitle,
+  VaultScopeType,
+  defaultUserCollectionId,
+  VAULT_RENDERED_MARK,
 } from "@bitwarden/vault";
 
 import { DesktopHeaderComponent } from "../../../app/layout/header/desktop-header.component";
+import { ImportDesktopComponent } from "../../../app/tools/import/import-desktop.component";
 import { AssignCollectionsDesktopComponent } from "../vault/assign-collections";
 
 import { AssignCollectionsDesktopDialogAdapter } from "./bulk-action-dialogs/assign-collections-desktop-dialog.adapter";
 import { BulkDeleteDialogDesktopAdapter } from "./bulk-action-dialogs/bulk-delete-dialog-desktop.adapter";
 import { VaultItemEvent } from "./vault-items/vault-item-event";
-import { VaultListComponent } from "./vault-list.component";
+import { vaultListCiphers$ } from "./vault-list-ciphers";
+import { VaultListTableComponent } from "./vault-list-table/vault-list-table.component";
 
 const BroadcasterSubscriptionId = "VaultComponent";
 
-type EmptyStateType = "trash" | "favorites" | "archive";
-
-type EmptyStateItem = {
-  title: string;
-  description: string;
-  icon: BitSvg;
-};
-
-type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
+/**
+ * Screenshots of the redesigned vault, shown in the new experience dialog. Relative to the
+ * renderer document, which webpack emits alongside the copied `images` directory.
+ */
+const NEW_EXPERIENCE_LIGHT_IMG = "images/new-experience/new-experience.light.png";
+const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -140,13 +155,17 @@ type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
   templateUrl: "vault.component.html",
   imports: [
     CommonModule,
-    VaultListComponent,
+    VaultListTableComponent,
     DesktopHeaderComponent,
-    NewCipherMenuComponent,
-    SearchModule,
-    FormsModule,
     VaultBatchActionComponent,
     VaultOrganizationUserNotificationsComponent,
+    CardGridComponent,
+    VaultBreadcrumbsComponent,
+    CollectionOptionsMenuComponent,
+    MyFolderBreadcrumbsComponent,
+    MyFolderMenuComponent,
+    IconTileComponent,
+    VaultRemountOnDirective,
   ],
   providers: [
     { provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService },
@@ -167,8 +186,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private syncService = inject(SyncService);
   private configService = inject(ConfigService);
   private eventCollectionService = inject(EventCollectionService);
-  private searchService = inject(SearchService);
-  private searchPipe = inject(SearchPipe);
   private passwordRepromptService = inject(PasswordRepromptService);
   private dialogService = inject(DialogService);
   private billingAccountProfileStateService = inject(BillingAccountProfileStateService);
@@ -177,41 +194,32 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private cipherService = inject(CipherService);
   private premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private collectionService = inject(CollectionService);
-  private logService = inject(LogService);
   private organizationService = inject(OrganizationService);
   private restrictedItemTypesService = inject(RestrictedItemTypesService);
-  private cipherArchiveService = inject(CipherArchiveService);
   private policyService = inject(PolicyService);
-  private archiveCipherUtilitiesService = inject(ArchiveCipherUtilitiesService);
-  private routedVaultFilterBridgeService = inject(RoutedVaultFilterBridgeService);
-  private vaultFilterService = inject(VaultFilterService);
-  private routedVaultFilterService = inject(RoutedVaultFilterService);
+  private logService = inject(LogService);
+  private injector = inject(Injector);
+  private cipherActionService = inject(CipherActionService);
   private vaultItemTransferService: VaultItemsTransferService = inject(VaultItemsTransferService);
   private platformUtilsService = inject(PlatformUtilsService);
   private totpService = inject(TotpService);
+  private folderService = inject(FolderService);
+  private vaultNavService = inject(VaultNavService);
 
   private destroyRef = inject(DestroyRef);
   private cipherFormConfigService = inject(CipherFormConfigService);
-  private vaultBatchBarService = inject(VaultBatchBarService, { optional: true });
+  private newExperienceDialogService = inject(NewExperienceDialogService);
+  private sideNavService = inject(SideNavService);
+  private vaultBatchBarService = inject(VaultBatchBarService);
   private activeDrawerRef?: DialogRef<VaultItemDialogResult>;
 
-  protected activeFilter: VaultFilter = new VaultFilter();
   protected cipherRepromptId: string | null = null;
   protected showingModal = false;
 
   protected readonly cipher = signal<CipherView | null>(null);
 
   private activeUserId: UserId | null = null;
-  private passwordReprompted: boolean = false;
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
-  showPremiumCallout$: Observable<boolean> = this.userId$.pipe(
-    switchMap((userId) =>
-      combineLatest([
-        this.routedVaultFilterBridgeService.activeFilter$,
-        this.cipherArchiveService.showSubscriptionEndedMessaging$(userId),
-      ]).pipe(map(([activeFilter, showMessaging]) => activeFilter.isArchived && showMessaging)),
-    ),
-  );
 
   readonly userHasPremium = toSignal(
     this.accountService.activeAccount$.pipe(
@@ -223,36 +231,182 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     { initialValue: false },
   );
 
-  protected readonly vaultBatchBarFeatureFlag = toSignal(
-    combineLatest([
-      this.configService.getFeatureFlag$(FeatureFlag.PM37785_VaultBatchBar),
-      this.configService.getFeatureFlag$(FeatureFlag.PM37785_DesktopVaultBatchBar),
-    ]).pipe(map(([batchBarFlag, desktopBatchBarFlag]) => batchBarFlag && desktopBatchBarFlag)),
-    { initialValue: false },
+  protected readonly folders = toSignal(
+    this.accountService.activeAccount$.pipe(
+      map((a) => a?.id),
+      filterOutNullish(),
+      switchMap((userId) => this.folderService.folderViews$(userId)),
+      // Filter out "No folder" option, the table provides it by default.
+      map((folders) => folders.filter((f) => f.id)),
+    ),
+    { initialValue: [] },
   );
 
   private organizations$: Observable<Organization[]> = this.accountService.activeAccount$.pipe(
     map((a) => a?.id),
     filterOutNullish(),
-    switchMap((id) => this.organizationService.organizations$(id)),
+    switchMap((id) => this.organizationService.memberOrganizations$(id)),
   );
 
-  protected readonly showAddCipherBtn$ = combineLatest([
-    this.routedVaultFilterService.filter$,
+  /** The account's vaults nav view model — {@link vaultScope$} resolves against this. */
+  private readonly vaultNav$ = this.userId$.pipe(
+    switchMap((userId) => this.vaultNavService.viewModel$(userId)),
+    shareReplay({ refCount: true, bufferSize: 1 }),
+  );
+
+  /**
+   * The vault the `:vaultId` segment scopes this page to, and the shared folder within it the
+   * route's collection segment has drilled into.
+   */
+  private readonly vaultScope$ = combineLatest([
+    this.route.paramMap,
+    this.route.data,
+    this.vaultNav$,
+  ]).pipe(
+    map(
+      ([params, data, nav]) =>
+        resolveVaultScope(routeVaultScope(params, data), nav) ?? ALL_ITEMS_SCOPE,
+    ),
+    shareReplay({ refCount: true, bufferSize: 1 }),
+  );
+
+  /** {@link vaultScope$} for the template — the card grid renders the folder it has drilled into. */
+  protected readonly vaultScope = toSignal(this.vaultScope$, { initialValue: ALL_ITEMS_SCOPE });
+
+  /**
+   * The scope key the vault table's filter state belongs to. Read from the route rather than from
+   * {@link vaultScope$}, which resolves a second time as the nav loads.
+   */
+  protected readonly filterScopeKey = toSignal(
+    combineLatest([this.route.paramMap, this.route.data]).pipe(
+      map(([params, data]) => scopeKey(routeVaultScope(params, data) ?? ALL_ITEMS_SCOPE)),
+    ),
+    { initialValue: scopeKey(ALL_ITEMS_SCOPE) },
+  );
+
+  /** The account's active My vault items, for the Vault chip's My vault count on an org page. */
+  protected readonly myVaultItemCount = toSignal(
+    combineLatest([
+      this.userId$.pipe(switchMap((userId) => this.cipherService.cipherListViews$(userId))),
+      this.restrictedItemTypesService.restricted$,
+    ]).pipe(
+      map(
+        ([ciphers, restrictedTypes]) =>
+          (ciphers ?? []).filter(
+            (cipher) =>
+              cipherInScope(cipher, { type: VaultScopeType.MyVault }) &&
+              !this.restrictedItemTypesService.isCipherRestricted(cipher, restrictedTypes),
+          ).length,
+      ),
+    ),
+    { initialValue: 0 },
+  );
+
+  /** {@link vaultNav$} as a signal for use in computed properties. */
+  private readonly vaultNav = toSignal(this.vaultNav$);
+
+  /** The organization the page's scope is pinned to, if any. */
+  protected readonly selectedOrganization$ = combineLatest([
+    this.vaultScope$,
     this.organizations$,
   ]).pipe(
-    map(([filter, organizations]) => {
-      const selectedOrg = organizations?.find((org) => org.id === filter?.organizationId);
-      if (selectedOrg && !selectedOrg.enabled) {
+    map(([scope, organizations]) =>
+      scope.type === VaultScopeType.Organization
+        ? organizations?.find((org) => org.id === scope.organizationId)
+        : undefined,
+    ),
+  );
+
+  /** The scope's page title. */
+  protected readonly title = toSignal(
+    combineLatest([this.vaultScope$, this.vaultNav$, toObservable(this.folders)]).pipe(
+      map(
+        ([scope, nav, folders]) =>
+          vaultScopeTitle(scope, this.i18nService, nav) ?? folderNameForScope(scope, folders),
+      ),
+    ),
+  );
+
+  /** The folder the scope names, for the empty state. */
+  protected readonly emptyFolderName = computed(() =>
+    folderNameForScope(this.vaultScope(), this.folders()),
+  );
+
+  /**
+   * Whether the scope is a vault an "empty vault" message makes sense for. Trash and Archive are
+   * not — an account with e.g. only one organization vault would otherwise show "No items in
+   * {org}" (and its Add item button) over an empty Trash or Archive, which is not a vault at all.
+   */
+  private readonly isVaultBrowsingScope$ = this.vaultScope$.pipe(
+    map((scope) => scope.type !== VaultScopeType.Trash && scope.type !== VaultScopeType.Archive),
+  );
+
+  /**
+   * The vault-scope display-name facts {@link EmptyVaultComponent} needs for its copy, relayed
+   * through `app-vault-list-table` untouched.
+   *
+   * Gated by {@link isVaultBrowsingScope$}: Trash and Archive are not vaults an "Add item" message
+   * makes sense for, even for an account these facts would otherwise resolve non-empty for.
+   */
+  protected readonly emptyVaultOrganizationName = toSignal(
+    combineLatest([this.vaultScope$, this.vaultNav$, this.isVaultBrowsingScope$]).pipe(
+      map(([scope, nav, browsing]) =>
+        browsing ? organizationNameForScope(scope, nav) : undefined,
+      ),
+    ),
+  );
+
+  protected readonly headerTile = toSignal(
+    combineLatest([this.vaultScope$, this.vaultNav$]).pipe(
+      map(([scope, nav]) => vaultScopeHeaderTile(scope, nav)),
+    ),
+  );
+
+  /** Only a shared folder trails a breadcrumb; every other page reads as a plain title. */
+  protected readonly showBreadcrumbs = toSignal(
+    combineLatest([this.vaultScope$, this.vaultNav$]).pipe(
+      map(
+        ([scope, nav]) => organizationVaultPage(scope, nav) === OrganizationVaultPage.SharedFolder,
+      ),
+    ),
+    { initialValue: false },
+  );
+
+  protected readonly scopedFolderId = computed(() => scopedFolderId(this.vaultScope()));
+
+  protected readonly hasMultipleVaults = toSignal(
+    combineLatest([this.vaultNav$, this.isVaultBrowsingScope$]).pipe(
+      map(([nav, browsing]) => browsing && hasMultipleVaults(nav)),
+    ),
+    { initialValue: false },
+  );
+
+  protected readonly defaultCollectionId = computed(() => {
+    const scope = this.vaultScope();
+    if (scope.type !== VaultScopeType.Organization) {
+      return undefined;
+    }
+    return defaultUserCollectionId(scope.organizationId, this.vaultNav());
+  });
+
+  protected get collectionMenu(): CollectionMenuTarget | undefined {
+    return collectionMenuTargetForScope(
+      this.vaultScope(),
+      this.scopedCollections,
+      this.allOrganizations,
+    );
+  }
+
+  protected readonly showAddCipherBtn$ = combineLatest([
+    this.vaultScope$,
+    this.selectedOrganization$,
+  ]).pipe(
+    map(([scope, selectedOrganization]) => {
+      if (selectedOrganization && !selectedOrganization.enabled) {
         return false;
       }
 
-      const emptyStateTypes: EmptyStateType[] = ["trash", "favorites", "archive"];
-      if (filter?.type && emptyStateTypes.includes(filter.type as EmptyStateType)) {
-        return false;
-      }
-
-      return true;
+      return scope.type !== VaultScopeType.Trash && scope.type !== VaultScopeType.Archive;
     }),
   );
 
@@ -260,41 +414,29 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
    * Whether a new cipher can be created in the currently selected organization.
    * `false` when the target organization is suspended, since items cannot be saved to it.
    */
-  protected readonly canCreateCipher$ = combineLatest([
-    this.routedVaultFilterService.filter$,
-    this.organizations$,
-  ]).pipe(
-    map(([filter, organizations]) => {
-      const selectedOrg = organizations?.find((org) => org.id === filter?.organizationId);
-      return !selectedOrg || selectedOrg.enabled;
-    }),
+  protected readonly canCreateCipher$ = this.selectedOrganization$.pipe(
+    map((selectedOrganization) => !selectedOrganization || selectedOrganization.enabled),
   );
 
-  protected deactivatedOrgIcon = DeactivatedOrg;
-  protected emptyTrashIcon = EmptyTrash;
-  protected favoritesIcon = FavoritesIcon;
-  protected itemTypesIcon = ItemTypes;
-  protected noResultsIcon = NoResults;
   protected performingInitialLoad = true;
   protected refreshing = false;
   protected allOrganizations: Organization[] = [];
   protected allCollections: CollectionView[] = [];
-  protected collectionsToDisplay: CollectionView[] = [];
-  protected searchPlaceholderText: string;
+  protected scopedOrganizations: Organization[] = [];
+  protected scopedCollections: CollectionView[] = [];
+
+  /**
+   * The shared folder the current vault scope has drilled into, by name — relayed through
+   * `app-vault-list-table` to {@link EmptyVaultComponent} untouched. `undefined` outside an
+   * organization vault's shared-folder route.
+   */
+  protected emptySharedFolderName?: string;
+
   protected ciphers: C[] = [];
-  protected isEmpty: boolean;
-  protected currentSearchText$: Observable<string> = this.route.queryParams.pipe(
-    map((queryParams) => queryParams.search),
-  );
-  private searchText$ = new Subject<string>();
+  /** Every allowed item, unfiltered by the page, for the card grid's item counts. */
+  protected allCiphers: CipherViewLike[] = [];
   private refresh$ = new BehaviorSubject<void>(null);
   private destroy$ = new Subject<void>();
-
-  protected userCanArchive$ = this.userId$.pipe(
-    switchMap((userId) => {
-      return this.cipherArchiveService.userCanArchive$(userId);
-    }),
-  );
 
   protected enforceOrgDataOwnershipPolicy$ = this.userId$.pipe(
     switchMap((userId) =>
@@ -302,80 +444,15 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     ),
   );
 
-  emptyState$ = combineLatest([
-    this.currentSearchText$,
-    this.routedVaultFilterService.filter$,
-    this.organizations$,
-  ]).pipe(
-    map(([searchText, filter, organizations]) => {
-      const selectedOrg = organizations?.find((org) => org.id === filter.organizationId);
-      const isOrgDisabled = selectedOrg && !selectedOrg.enabled;
-
-      if (isOrgDisabled) {
-        return {
-          title: "organizationIsSuspended",
-          description: "organizationIsSuspendedDesc",
-          icon: this.deactivatedOrgIcon,
-        };
-      }
-
-      if (searchText) {
-        return {
-          title: "noSearchResults",
-          description: "clearFiltersOrTryAnother",
-          icon: this.noResultsIcon,
-        };
-      }
-
-      const emptyStateMap: EmptyStateMap = {
-        trash: {
-          title: "noItemsInTrash",
-          description: "noItemsInTrashDesc",
-          icon: this.emptyTrashIcon,
-        },
-        favorites: {
-          title: "emptyFavorites",
-          description: "emptyFavoritesDesc",
-          icon: this.favoritesIcon,
-        },
-        archive: {
-          title: "noItemsInArchive",
-          description: "noItemsInArchiveDesc",
-          icon: this.itemTypesIcon,
-        },
-      };
-
-      if (filter?.type && filter.type in emptyStateMap) {
-        return emptyStateMap[filter.type as EmptyStateType];
-      }
-
-      return {
-        title: "noItemsInVault",
-        description: "emptyVaultDescription",
-        icon: this.itemTypesIcon,
-      };
-    }),
-  );
-
   async ngOnInit() {
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     this.activeUserId = activeUserId;
 
-    // Clear cipher selection on page load/reload to prevent flash of content
     const currentParams = await firstValueFrom(this.route.queryParams);
 
     const incomingAddType = toCipherType(currentParams.addType);
     if (currentParams.action === "add" && incomingAddType) {
       await this.addCipher(incomingAddType).catch(() => {});
-    }
-
-    // Clear cipher selection on page load/reload to prevent flash of content
-    if (currentParams.itemId || currentParams.cipherId) {
-      await this.router.navigate([], {
-        queryParams: { itemId: null, cipherId: null, action: null },
-        queryParamsHandling: "merge",
-        replaceUrl: true,
-      });
     }
 
     this.broadcasterService.subscribe(BroadcasterSubscriptionId, (message: any) => {
@@ -461,42 +538,23 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       });
     });
 
-    this.routedVaultFilterBridgeService.activeFilter$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((activeFilter) => {
-        this.activeFilter = activeFilter;
-        this.searchPlaceholderText = this.i18nService.t(
-          this.calculateSearchBarLocalizationString(activeFilter),
-        );
-      });
+    /** Whether the current view is Trash. */
+    const inTrash$ = this.vaultScope$.pipe(map((scope) => scope.type === VaultScopeType.Trash));
 
-    const filter$ = this.routedVaultFilterService.filter$;
-
-    const allCollections$ = this.collectionService.decryptedCollections$(activeUserId);
-    const nestedCollections$ = allCollections$.pipe(
-      map((collections) => getNestedCollectionTree(collections)),
+    /** Rows come from the route's scope. */
+    const rowFilter$ = this.vaultScope$.pipe(
+      map(
+        (scope): FilterFunction =>
+          (cipher) =>
+            cipherInScope(cipher, scope),
+      ),
     );
 
-    this.searchText$
-      .pipe(
-        debounceTime(SearchTextDebounceInterval),
-        distinctUntilChanged(),
-        takeUntil(this.destroy$),
-      )
-      .subscribe((searchText) =>
-        this.router.navigate([], {
-          queryParams: { search: Utils.isNullOrEmpty(searchText) ? null : searchText },
-          queryParamsHandling: "merge",
-          replaceUrl: true,
-          state: {
-            focusMainAfterNav: false,
-          },
-        }),
-      );
+    const allCollections$ = this.collectionService.decryptedCollections$(activeUserId);
 
-    const _ciphers = this.cipherService
-      .cipherListViews$(activeUserId)
-      .pipe(filter((c) => c !== null));
+    const _ciphers = vaultListCiphers$(this.cipherService, activeUserId).pipe(
+      filter((c) => c !== null),
+    );
 
     /**
      * This observable filters the ciphers based on the active user ID and the restricted item types.
@@ -512,65 +570,16 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       ),
     );
 
-    const ciphers$ = combineLatest([allowedCiphers$, filter$, this.currentSearchText$]).pipe(
-      filter(([ciphers, filter]) => ciphers != undefined && filter != undefined),
-      concatMap(async ([ciphers, filter, searchText]) => {
+    // The table searches the rows itself, so the page only narrows them to the scope.
+    const ciphers$ = combineLatest([allowedCiphers$, rowFilter$]).pipe(
+      filter(([ciphers, filterFunction]) => ciphers != undefined && filterFunction != undefined),
+      concatMap(async ([ciphers, filterFunction]) => {
         const failedCiphers =
           (await firstValueFrom(this.cipherService.failedToDecryptCiphers$(activeUserId))) ?? [];
-        const filterFunction = createFilterFunction(filter);
         // Append any failed to decrypt ciphers to the top of the cipher list
         const allCiphers = [...failedCiphers, ...ciphers];
 
-        if (await this.searchService.isSearchable(searchText)) {
-          const result = await this.searchService.searchCiphers<C>(
-            activeUserId,
-            null,
-            searchText,
-            allCiphers as C[],
-          );
-          return result.filter(filterFunction);
-        }
-
         return allCiphers.filter(filterFunction) as C[];
-      }),
-      shareReplay({ refCount: true, bufferSize: 1 }),
-    );
-
-    const collections$ = combineLatest([nestedCollections$, filter$, this.currentSearchText$]).pipe(
-      filter(([collections, filter]) => collections != undefined && filter != undefined),
-      concatMap(async ([collections, filter, searchText]) => {
-        if (filter.collectionId === undefined || filter.collectionId === Unassigned) {
-          return [];
-        }
-        let searchableCollectionNodes: TreeNode<CollectionView>[] = [];
-        if (filter.organizationId !== undefined && filter.collectionId === All) {
-          searchableCollectionNodes = collections.filter(
-            (c) => c.node.organizationId === filter.organizationId,
-          );
-        } else if (filter.collectionId === All) {
-          searchableCollectionNodes = collections;
-        } else {
-          const selectedCollection = ServiceUtils.getTreeNodeObjectFromList(
-            collections,
-            filter.collectionId,
-          );
-          searchableCollectionNodes = selectedCollection?.children ?? [];
-        }
-
-        if (await this.searchService.isSearchable(searchText)) {
-          // Flatten the tree for searching through all levels
-          const flatCollectionTree: CollectionView[] =
-            getFlatCollectionTree(searchableCollectionNodes);
-
-          return this.searchPipe.transform(
-            flatCollectionTree,
-            searchText,
-            (collection) => collection.name,
-            (collection) => collection.id,
-          );
-        }
-
-        return searchableCollectionNodes.map((treeNode: TreeNode<CollectionView>) => treeNode.node);
       }),
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
@@ -579,42 +588,96 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       .pipe(
         tap(() => (this.refreshing = true)),
         switchMap(() =>
-          combineLatest([allCollections$, this.organizations$, ciphers$, collections$]),
+          combineLatest([
+            allCollections$,
+            this.organizations$,
+            ciphers$,
+            this.vaultScope$,
+            allowedCiphers$,
+          ]),
         ),
         takeUntil(this.destroy$),
       )
-      .subscribe(([allCollections, allOrganizations, ciphers, collections]) => {
+      .subscribe(([allCollections, allOrganizations, ciphers, scope, allowedCiphers]) => {
         this.allCollections = allCollections;
         this.allOrganizations = allOrganizations;
+        this.scopedCollections = allCollections.filter((collection) =>
+          collectionInScope(collection, scope),
+        );
+        this.emptySharedFolderName = sharedFolderNameForScope(scope, this.scopedCollections);
+        this.scopedOrganizations = allOrganizations.filter((organization) =>
+          organizationInScope(organization, scope),
+        );
         this.ciphers = ciphers;
-        this.collectionsToDisplay = collections;
-        this.isEmpty = collections?.length === 0 && ciphers?.length === 0;
+        this.allCiphers = allowedCiphers;
+        const initialLoad = this.performingInitialLoad;
         this.performingInitialLoad = false;
         this.refreshing = false;
 
-        // Explicitly mark for check to ensure the view is updated
-        // Some sources are not always emitted within the Angular zone (e.g. ciphers updated via WS server notifications)
-        this.changeDetectorRef.markForCheck();
+        // WS server notifications emit outside the Angular zone; force change detection so the list updates.
+        this.changeDetectorRef.detectChanges();
+
+        // Marks when the first vault list is painted, the end point of unlock/login perf traces
+        if (initialLoad) {
+          afterNextRender(() => this.logService.mark(VAULT_RENDERED_MARK), {
+            injector: this.injector,
+          });
+        }
       });
 
-    combineLatest([allCollections$, ciphers$.pipe(map((c) => c.length > 0))])
+    combineLatest([allCollections$, ciphers$.pipe(map((c) => c.length > 0)), inTrash$])
       .pipe(takeUntil(this.destroy$))
-      .subscribe(([allCollections, hasCiphers]) =>
-        this.vaultBatchBarService?.setConfig({ isOrgVault: false, allCollections, hasCiphers }),
+      .subscribe(([allCollections, hasCiphers, inTrash]) =>
+        this.vaultBatchBarService.setConfig({
+          isOrgVault: false,
+          allCollections,
+          hasCiphers,
+          inTrash,
+        }),
       );
 
-    this.vaultBatchBarService?.completed$
+    this.vaultScope$
+      .pipe(
+        map((scope) => vaultScopeCommands(scope).join("/")),
+        distinctUntilChanged(),
+        skip(1),
+        takeUntil(this.destroy$),
+      )
+      .subscribe(() => this.vaultBatchBarService.clearSelection());
+
+    this.vaultBatchBarService.completed$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.refresh());
 
-    void this.vaultItemTransferService.enforceOrganizationDataOwnership(this.activeUserId);
+    this.cipherActionService.cipherModified$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.refresh());
+
+    await this.vaultItemTransferService.enforceOrganizationDataOwnership(this.activeUserId);
+
+    // Desktop has no prompt service to sequence onboarding, so the page opens this itself.
+    const newExperienceResult = await this.newExperienceDialogService.conditionallyOpen(
+      activeUserId,
+      {
+        lightImgSrc: NEW_EXPERIENCE_LIGHT_IMG,
+        darkImgSrc: NEW_EXPERIENCE_DARK_IMG,
+      },
+    );
+
+    if ((currentParams.itemId || currentParams.cipherId) && newExperienceResult == null) {
+      const id = currentParams.itemId ?? currentParams.cipherId;
+      const userId = await firstValueFrom(this.userId$);
+      await this.openDeepLinkedCipher(userId, id);
+    }
+    if (newExperienceResult != null) {
+      this.sideNavService.open.set(true);
+    }
   }
 
   ngOnDestroy() {
     this.broadcasterService.unsubscribe(BroadcasterSubscriptionId);
     this.destroy$.next();
     this.destroy$.complete();
-    this.vaultFilterService.clearOrganizationFilter();
     void this.activeDrawerRef?.close();
   }
 
@@ -624,21 +687,28 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
         await this.viewCipher(event.item);
         break;
       case "viewAttachments":
-        await this.openAttachmentsDialog(event.item.id as CipherId, event.item.edit);
+        await this.cipherActionService.viewAttachments(event.item);
+        break;
+      case "restore":
+        await this.cipherActionService.restore(event.items[0]);
+        break;
+      case "delete":
+        if (event.items[0].cipher) {
+          await this.cipherActionService.delete(event.items[0].cipher);
+        }
+        break;
+      case "archive":
+        await this.cipherActionService.archive(event.items[0]);
+        break;
+      case "unarchive":
+        await this.cipherActionService.unarchive(event.items[0]);
+        break;
+      case "toggleFavorite":
+        await this.cipherActionService.toggleFavorite(event.item);
         break;
       case "clone": {
         const cipher = await this.cipherService.getFullCipherView(event.item);
         await this.cloneCipher(cipher);
-        break;
-      }
-      case "restore": {
-        const cipher = await this.cipherService.getFullCipherView(event.items[0]);
-        await this.handleRestoreEvent(cipher);
-        break;
-      }
-      case "delete": {
-        const cipher = await this.cipherService.getFullCipherView(event.items[0].cipher);
-        await this.handleDeleteEvent(cipher);
         break;
       }
       case "assignToCollections":
@@ -646,32 +716,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           const cipher = await this.cipherService.getFullCipherView(event.items[0]);
           await this.shareCipher(cipher);
         }
-        break;
-      case "archive":
-        if (event.items.length === 1) {
-          const cipher = await this.cipherService.getFullCipherView(event.items[0]);
-          if (!cipher.isDeleted && !cipher.isArchived) {
-            if (!(await firstValueFrom(this.userCanArchive$))) {
-              await this.premiumUpgradePromptService.promptForPremium();
-              return;
-            }
-
-            await this.archiveCipherUtilitiesService.archiveCipher(cipher);
-            this.refresh();
-          }
-        }
-        break;
-      case "unarchive":
-        if (event.items.length === 1) {
-          const cipher = await this.cipherService.getFullCipherView(event.items[0]);
-          if (cipher.isArchived && !cipher.isDeleted) {
-            await this.archiveCipherUtilitiesService.unarchiveCipher(cipher);
-            this.refresh();
-          }
-        }
-        break;
-      case "toggleFavorite":
-        await this.handleFavoriteEvent(event.item);
         break;
       case "editCipher": {
         const fullCipher = await this.cipherService.getFullCipherView(event.item);
@@ -702,20 +746,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
   }
 
-  async openAttachmentsDialog(cipherId: CipherId, canEditCipher: boolean) {
-    if (!this.userHasPremium()) {
-      return;
-    }
-    const dialogRef = AttachmentsV2Component.open(this.dialogService, { cipherId, canEditCipher });
-    const result = await firstValueFrom(dialogRef.closed);
-    if (
-      result?.action === AttachmentDialogResult.Removed ||
-      result?.action === AttachmentDialogResult.Uploaded
-    ) {
-      this.refresh();
-    }
-  }
-
   async shouldReprompt(cipher: CipherView): Promise<boolean> {
     return !(await this.passwordReprompt(cipher));
   }
@@ -743,9 +773,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       cipher.id as CipherId,
       cipher.type,
     );
-    if (await this.openDialog("form", formConfig)) {
-      this.cipher.set(cipher);
-    }
+    await this.openDialog("form", formConfig);
   }
 
   async shareCipher(cipher: CipherView) {
@@ -779,24 +807,20 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   }
 
   async addCipher(type?: CipherType) {
-    const cipherType = type ?? this.activeFilter.cipherType;
-
     let organizationId: OrganizationId | null = null;
     let collectionIds: CollectionId[] = [];
     let folderId: string | undefined;
 
-    if (this.activeFilter.collectionId != null) {
-      const collection = this.allCollections.find((c) => c.id === this.activeFilter.collectionId);
-      if (collection) {
-        organizationId = collection.organizationId as OrganizationId;
-        collectionIds = [this.activeFilter.collectionId as CollectionId];
+    // The route can scope to an organization and optionally to a collection within it, or to a
+    // folder — see `vaultScope$`.
+    const scope = this.vaultScope();
+    if (scope.type === VaultScopeType.Organization) {
+      organizationId = scope.organizationId;
+      if (scope.collectionId != null && scope.collectionId !== MY_ITEMS_ROUTE) {
+        collectionIds = [scope.collectionId];
       }
-    } else if (this.activeFilter.organizationId && this.activeFilter.organizationId !== "MyVault") {
-      organizationId = this.activeFilter.organizationId as OrganizationId;
-    }
-
-    if (this.activeFilter.folderId && this.activeFilter.selectedFolderNode) {
-      folderId = this.activeFilter.folderId;
+    } else if (scope.type === VaultScopeType.Folder) {
+      folderId = scope.folderId;
     }
 
     const organization = organizationId
@@ -807,7 +831,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       return;
     }
 
-    const formConfig = await this.cipherFormConfigService.buildConfig("add", undefined, cipherType);
+    const formConfig = await this.cipherFormConfigService.buildConfig("add", undefined, type);
     formConfig.initialValues = {
       folderId,
       organizationId: organizationId ?? undefined,
@@ -825,92 +849,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   }
 
   restore = async (c: CipherViewLike) => {
-    await this.handleRestoreEvent(c as CipherView);
+    await this.cipherActionService.restore(c);
   };
-
-  async handleRestoreEvent(cipher: CipherView): Promise<boolean> {
-    let toastMessage;
-    if (!cipher.isDeleted) {
-      return false;
-    }
-
-    if (cipher.isArchived) {
-      toastMessage = this.i18nService.t("archivedItemRestored");
-    } else {
-      toastMessage = this.i18nService.t("restoredItem");
-    }
-
-    try {
-      await this.cipherService.restoreWithServer(cipher.id, this.activeUserId);
-      this.toastService.showToast({
-        variant: "success",
-        message: toastMessage,
-      });
-      this.refresh();
-    } catch (e) {
-      this.logService.error(e);
-    }
-
-    return true;
-  }
-
-  async handleFavoriteEvent(cipher: C) {
-    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const cipherFullView = await this.cipherService.getFullCipherView(cipher);
-    cipherFullView.favorite = !cipherFullView.favorite;
-    await this.cipherService.updateWithServer(cipherFullView, activeUserId);
-
-    this.toastService.showToast({
-      variant: "success",
-      title: null,
-      message: this.i18nService.t(
-        cipherFullView.favorite ? "itemAddedToFavorites" : "itemRemovedFromFavorites",
-      ),
-    });
-
-    this.refresh();
-  }
-
-  async handleDeleteEvent(cipher: CipherView): Promise<boolean> {
-    if (!(await this.promptPassword(cipher))) {
-      return false;
-    }
-
-    const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "deleteItem" },
-      content: {
-        key: cipher.isDeleted ? "permanentlyDeleteItemConfirmation" : "deleteItemConfirmation",
-      },
-      type: "warning",
-    });
-
-    if (!confirmed) {
-      return false;
-    }
-
-    try {
-      await (cipher.isDeleted
-        ? this.cipherService.deleteWithServer(cipher.id, this.activeUserId)
-        : this.cipherService.softDeleteWithServer(cipher.id, this.activeUserId));
-      this.toastService.showToast({
-        variant: "success",
-        message: this.i18nService.t(cipher.isDeleted ? "permanentlyDeletedItem" : "deletedItem"),
-      });
-      this.refresh();
-    } catch (e) {
-      this.logService.error(e);
-    }
-
-    return true;
-  }
-
-  protected async promptPassword(cipher: CipherView): Promise<boolean> {
-    if (cipher.reprompt === CipherRepromptType.None || this.passwordReprompted) {
-      return true;
-    }
-
-    return (this.passwordReprompted = await this.passwordRepromptService.showPasswordPrompt());
-  }
 
   private getAvailableCollections(cipher: CipherView): CollectionView[] {
     const orgId = cipher.organizationId;
@@ -922,62 +862,11 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     return this.allCollections.filter((c) => c.organizationId === organization?.id && !c.readOnly);
   }
 
-  private calculateSearchBarLocalizationString(vaultFilter: VaultFilter): string {
-    if (vaultFilter.isFavorites) {
-      return "searchFavorites";
-    }
-    if (vaultFilter.isArchived) {
-      return "searchArchive";
-    }
-    if (vaultFilter.isDeleted) {
-      return "searchTrash";
-    }
-    if (vaultFilter.cipherType != null) {
-      if (vaultFilter.cipherType === CipherType.Login) {
-        return "searchLogin";
-      }
-      if (vaultFilter.cipherType === CipherType.Card) {
-        return "searchCard";
-      }
-      if (vaultFilter.cipherType === CipherType.Identity) {
-        return "searchIdentity";
-      }
-      if (vaultFilter.cipherType === CipherType.SecureNote) {
-        return "searchSecureNote";
-      }
-      if (vaultFilter.cipherType === CipherType.SshKey) {
-        return "searchSshKey";
-      }
-      if (vaultFilter.cipherType === CipherType.Passport) {
-        return "searchPassport";
-      }
-      if (vaultFilter.cipherType === CipherType.BankAccount) {
-        return "searchBankAccount";
-      }
-      return "searchType";
-    }
-    if (vaultFilter.folderId != null && vaultFilter.folderId !== "none") {
-      return "searchFolder";
-    }
-    if (vaultFilter.collectionId != null) {
-      return "searchCollection";
-    }
-    if (vaultFilter.organizationId != null) {
-      if (vaultFilter.isMyVaultSelected) {
-        return "searchMyVault";
-      } else {
-        return "searchOrganization";
-      }
-    }
-    if (vaultFilter.isMyVaultSelected) {
-      return "searchMyVault";
-    }
-    return "searchVault";
-  }
-
   async addFolder() {
     if (await this.configService.getFeatureFlag(FeatureFlag.PM32009NewItemTypes)) {
-      const folderRef = AddEditFolderDialogComponent.open(this.dialogService);
+      const folderRef = AddEditFolderDialogComponent.open(this.dialogService, {
+        parentFolderId: this.scopedFolderId(),
+      });
       const folderResult = await firstValueFrom(folderRef.closed);
       if (folderResult === AddEditFolderDialogResult.Created) {
         await this.syncService.fullSync(false);
@@ -1008,8 +897,31 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
   }
 
-  filterSearchText(searchText: string) {
-    this.searchText$.next(searchText);
+  protected async openImport(): Promise<void> {
+    const scope = this.vaultScope();
+    const startedFrom = importStartedFrom(scope, this.vaultNav());
+    const defaultOrganizationId =
+      scope.type === VaultScopeType.Organization ? scope.organizationId : undefined;
+    const defaultCollectionId =
+      scope.type === VaultScopeType.Organization && scope.collectionId && isGuid(scope.collectionId)
+        ? scope.collectionId
+        : undefined;
+
+    if (await this.configService.getFeatureFlag(FeatureFlag.ImportUpgrade)) {
+      const queryParams = importQueryParamsForVault(
+        defaultOrganizationId,
+        defaultCollectionId,
+        startedFrom,
+      );
+      await (queryParams == null
+        ? this.router.navigate(["/import"])
+        : this.router.navigate(["/import"], { queryParams }));
+      return;
+    }
+
+    this.dialogService.open(ImportDesktopComponent, {
+      data: { defaultOrganizationId, defaultCollectionId },
+    });
   }
 
   /** Trigger a refresh of the vault data */
@@ -1019,6 +931,23 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   private dirtyInput(): boolean {
     return document.querySelectorAll("vault-cipher-form .ng-dirty").length > 0;
+  }
+
+  /**
+   * Opens the cipher a deep link points at.
+   */
+  private async openDeepLinkedCipher(userId: UserId, id: string): Promise<void> {
+    const views: CipherViewLike[] = await firstValueFrom(
+      this.cipherService.cipherListViews$(userId).pipe(filterOutNullish()),
+    );
+    if (!views.some((view) => CipherViewLikeUtils.getId(view) === id)) {
+      return;
+    }
+
+    const [cipher] = await this.cipherService.decryptByIds(userId, [id]);
+    if (cipher) {
+      await this.viewCipher(cipher);
+    }
   }
 
   private async wantsToSaveChanges(): Promise<boolean> {
@@ -1045,6 +974,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       mode,
       formConfig,
       restore: this.restore,
+      cipherSaved: (cipher) => this.cipher.set(cipher),
     });
     this.activeDrawerRef = drawerRef;
     drawerRef?.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {

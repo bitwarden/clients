@@ -3,20 +3,20 @@ import { of } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 import { UserKeyRotationServiceAbstraction } from "@bitwarden/user-crypto-management";
 
 import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
-import { SymmetricCryptoKey } from "../../../platform/models/domain/symmetric-crypto-key";
 import { SyncService } from "../../../platform/sync";
 import { UserId } from "../../../types/guid";
 import { UserKey } from "../../../types/key";
 import { CipherService } from "../../../vault/abstractions/cipher.service";
 import { AttachmentView } from "../../../vault/models/view/attachment.view";
 import { CipherView } from "../../../vault/models/view/cipher.view";
-import { EncString } from "../../crypto/models/enc-string";
 import { MasterPasswordServiceAbstraction } from "../../master-password/abstractions/master-password.service.abstraction";
 
 import { V2KeyRotationMigration } from "./v2-key-rotation-migration";
@@ -32,6 +32,12 @@ describe("V2KeyRotationMigration", () => {
   const mockSdkService = mock<SdkService>();
 
   let sut: V2KeyRotationMigration;
+  let mockUserCryptoMgmt: {
+    get_untrusted_organization_public_keys: jest.Mock;
+    get_untrusted_emergency_access_public_keys: jest.Mock;
+    should_regenerate_public_key_encryption_key_pair: jest.Mock;
+    request_permission_to_migrate_to_v2: jest.Mock;
+  };
 
   const mockUserId = "00000000-0000-0000-0000-000000000000" as UserId;
   const mockMasterPassword = "masterPassword";
@@ -44,34 +50,35 @@ describe("V2KeyRotationMigration", () => {
     return cipher;
   };
 
-  const makeAttachment = (hasEncryptedKey: boolean): AttachmentView => {
+  const makeAttachment = (hasKey: boolean): AttachmentView => {
     const a = new AttachmentView();
-    a.encryptedKey = hasEncryptedKey
-      ? new EncString("2.abc|def|ghi")
-      : (undefined as unknown as EncString);
+    a.key = hasKey ? mock<SymmetricCryptoKey>() : undefined;
     return a;
   };
 
   /**
-   * Backs the three SDK methods reached via `withPasswordManagerSdk`:
-   * organization-recovery enrollment, granted emergency access, and
-   * corrupted-private-key detection.
+   * Backs the four SDK methods reached via `withPasswordManagerSdk`:
+   * organization-recovery enrollment, granted emergency access,
+   * corrupted-private-key detection, and grace-period permission.
    */
   const arrangeSdkResult = ({
     orgKeys = [] as unknown[],
     emergencyKeys = [] as unknown[],
     shouldRegenerate = false,
+    migrationPermission = "Migrate",
   }: {
     orgKeys?: unknown[];
     emergencyKeys?: unknown[];
     shouldRegenerate?: boolean;
+    migrationPermission?: string;
   } = {}) => {
-    const mockUserCryptoMgmt = {
+    mockUserCryptoMgmt = {
       get_untrusted_organization_public_keys: jest.fn().mockResolvedValue(orgKeys),
       get_untrusted_emergency_access_public_keys: jest.fn().mockResolvedValue(emergencyKeys),
       should_regenerate_public_key_encryption_key_pair: jest
         .fn()
         .mockResolvedValue(shouldRegenerate),
+      request_permission_to_migrate_to_v2: jest.fn().mockResolvedValue(migrationPermission),
     };
     mockSdkService.userClient$.mockReturnValue(
       of({
@@ -168,6 +175,57 @@ describe("V2KeyRotationMigration", () => {
       );
     });
 
+    it("returns 'noMigrationNeeded' when the user is inside the grace period", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Wait" });
+
+      const result = await sut.needsMigration(mockUserId);
+
+      expect(result).toBe("noMigrationNeeded");
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).toHaveBeenCalled();
+      expect(mockSyncService.fullSync).not.toHaveBeenCalled();
+      expect(mockLogService.info).toHaveBeenCalledWith(
+        `[V2KeyRotationMigration] User ${mockUserId} is inside the v2 migration grace period. Skipping.`,
+      );
+    });
+
+    it("continues past the grace period gate once permission is granted", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Migrate" });
+
+      const result = await sut.needsMigration(mockUserId);
+
+      expect(result).toBe("needsMigrationWithMasterPassword");
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).toHaveBeenCalled();
+    });
+
+    it("throws on an unrecognized migration permission", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Unrecognized" });
+
+      await expect(sut.needsMigration(mockUserId)).rejects.toThrow(
+        "Unhandled migration permission",
+      );
+    });
+
+    it("does not arm the grace period when the feature flag is disabled", async () => {
+      arrangeHappyPath();
+      mockConfigService.getFeatureFlag.mockResolvedValue(false);
+
+      await sut.needsMigration(mockUserId);
+
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).not.toHaveBeenCalled();
+    });
+
+    it("does not arm the grace period when the user key is already v2", async () => {
+      arrangeHappyPath();
+      mockKeyService.userKey$.mockReturnValue(of(mockUserKeyV2));
+
+      await sut.needsMigration(mockUserId);
+
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).not.toHaveBeenCalled();
+    });
+
     it("returns 'noMigrationNeeded' when user is enrolled in account recovery", async () => {
       arrangeHappyPath();
       arrangeSdkResult({ orgKeys: [{}] });
@@ -176,6 +234,16 @@ describe("V2KeyRotationMigration", () => {
 
       expect(result).toBe("noMigrationNeeded");
       expect(mockSyncService.fullSync).toHaveBeenCalledWith(false);
+    });
+
+    it("requests untrusted organization public keys for a CreateIfNeeded rotation", async () => {
+      arrangeHappyPath();
+
+      await sut.needsMigration(mockUserId);
+
+      expect(mockUserCryptoMgmt.get_untrusted_organization_public_keys).toHaveBeenCalledWith(
+        "CreateIfNeeded",
+      );
     });
 
     it("returns 'noMigrationNeeded' when user has granted emergency access", async () => {

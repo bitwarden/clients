@@ -9,6 +9,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  output,
   ViewChild,
 } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -18,6 +19,7 @@ import {
   map,
   Observable,
   shareReplay,
+  startWith,
   Subject,
   switchMap,
   takeUntil,
@@ -40,8 +42,7 @@ import {
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -50,15 +51,19 @@ import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
+  BitwardenIcon,
   ButtonComponent,
   ButtonModule,
   DialogModule,
   FormFieldModule,
+  IconTileOptions,
   MultiSelectModule,
   SelectItemView,
   SelectModule,
   ToastService,
 } from "@bitwarden/components";
+
+import { orgIconTile } from "../models/vault-icon-tile";
 
 export interface CollectionAssignmentParams {
   organizationId: OrganizationId;
@@ -97,6 +102,11 @@ export const CollectionAssignmentResult = {
 export type CollectionAssignmentResult = UnionOfValues<typeof CollectionAssignmentResult>;
 
 const MY_VAULT_ID = "MyVault";
+
+// Sentinel substituted for the organization name so a fully translated sentence can be split
+// around it, letting the org name be italicized in the template without embedding markup in (or
+// splitting up) the translated string.
+const ORG_NAME_TOKEN = "\uFFFC";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -141,6 +151,13 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onCollectionAssign = new EventEmitter<CollectionAssignmentResult>();
 
+  /**
+   * Emits the text that the host's submit button should display. The button lives in the host
+   * template (as projected content), so the resolved label is pushed out from here where the
+   * relevant state (the personal item count) is known.
+   */
+  readonly submitButtonTextChange = output<string>();
+
   formGroup = this.formBuilder.group({
     selectedOrg: [null],
     collections: [<SelectItemView[]>[], [Validators.required]],
@@ -160,6 +177,14 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
   protected orgName: string;
   protected showOrgSelector: boolean = false;
 
+  /**
+   * Icon tiles per organization id, colored to match the vault's tile in the side nav, item table,
+   * and item form. Rebuilt whenever the org list emits so each template binding gets a stable
+   * object — `bit-select` maps its options in an `afterRenderEffect` that re-runs on a changed
+   * reference, so a fresh tile per change detection would loop.
+   */
+  protected orgIconTiles = new Map<string, IconTileOptions>();
+
   protected organizations$: Observable<Organization[]> = this.accountService.activeAccount$.pipe(
     switchMap((account) =>
       this.organizationService.organizations$(account?.id).pipe(
@@ -169,6 +194,10 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
             .sort((a, b) => a.name.localeCompare(b.name)),
         ),
         tap((orgs) => {
+          this.orgIconTiles = new Map(
+            orgs.map((org) => [org.id, orgIconTile(org.productTierType)]),
+          );
+
           if (orgs.length > 0 && this.showOrgSelector) {
             // Using setTimeout to defer the patchValue call until the next event loop cycle
             setTimeout(() => {
@@ -186,6 +215,19 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     ),
   );
 
+  protected getOrgIcon = (org: Organization): BitwardenIcon => {
+    switch (org.productTierType) {
+      case ProductTierType.Free:
+      case ProductTierType.Families:
+        return "bwi-family";
+      case ProductTierType.Teams:
+      case ProductTierType.Enterprise:
+      case ProductTierType.TeamsStarter:
+      default:
+        return "bwi-business";
+    }
+  };
+
   protected transferWarningText = (orgName: string, itemsCount: number) => {
     const haveOrgName = !!orgName;
 
@@ -193,12 +235,36 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       return this.i18nService.t("personalItemsWithOrgTransferWarningPlural", itemsCount, orgName);
     }
     if (itemsCount > 1 && !haveOrgName) {
-      return this.i18nService.t("personalItemsTransferWarningPlural", itemsCount);
+      return this.i18nService.t("personalItemsVaultTransferWarningPlural", itemsCount);
     }
     if (itemsCount === 1 && haveOrgName) {
       return this.i18nService.t("personalItemWithOrgTransferWarningSingular", orgName);
     }
-    return this.i18nService.t("personalItemTransferWarningSingular");
+    return this.i18nService.t("personalItemVaultTransferWarningSingular");
+  };
+
+  /**
+   * Breaks the transfer-warning sentence into display segments so the organization name can be
+   * italicized. A sentinel is substituted for the org name and the fully translated sentence is
+   * split around it, so word order stays correct in every language and the org name is always
+   * rendered as plain text rather than markup.
+   */
+  protected transferWarningSegments = (orgName: string, itemsCount: number) => {
+    if (!orgName) {
+      return { italicize: false as const, text: this.transferWarningText(orgName, itemsCount) };
+    }
+
+    const sentence =
+      itemsCount > 1
+        ? this.i18nService.t(
+            "personalItemsWithOrgTransferWarningPlural",
+            itemsCount,
+            ORG_NAME_TOKEN,
+          )
+        : this.i18nService.t("personalItemWithOrgTransferWarningSingular", ORG_NAME_TOKEN);
+
+    const [before, after = ""] = sentence.split(ORG_NAME_TOKEN);
+    return { italicize: true as const, before, orgName, after };
   };
 
   private editableItems: CipherView[] = [];
@@ -217,7 +283,6 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     private formBuilder: FormBuilder,
     private toastService: ToastService,
     private accountService: AccountService,
-    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
@@ -228,6 +293,8 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     }
 
     await this.initializeItems(this.selectedOrgId);
+
+    this.submitButtonTextChange.emit(this.submitButtonText);
 
     if (this.selectedOrgId && this.selectedOrgId !== MY_VAULT_ID) {
       await this.handleOrganizationCiphers(this.selectedOrgId);
@@ -245,13 +312,19 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       this.submitBtn.loading.set(loading);
     });
 
-    this.bitSubmit.disabled$.pipe(takeUntil(this.destroy$)).subscribe((disabled) => {
-      if (!this.submitBtn) {
-        return;
-      }
+    // Disable the submit button while the form is submitting or invalid.
+    combineLatest([
+      this.bitSubmit.disabled$,
+      this.formGroup.statusChanges.pipe(startWith(this.formGroup.status)),
+    ])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(([disabled, status]) => {
+        if (!this.submitBtn) {
+          return;
+        }
 
-      this.submitBtn.disabled.set(disabled);
-    });
+        this.submitBtn.disabled.set(disabled || status === "INVALID");
+      });
   }
 
   ngOnDestroy(): void {
@@ -263,6 +336,14 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     const currentCollections = this.formGroup.controls.collections.value as SelectItemView[];
     const updatedCollections = [...currentCollections, ...items].sort(this.sortItems);
     this.formGroup.patchValue({ collections: updatedCollections });
+  }
+
+  /**
+   * The label shown on the host's submit button. When at least 1 personal item would be
+   * transferred, use transferAndAdd, otherwise use add.
+   */
+  private get submitButtonText(): string {
+    return this.i18nService.t(this.personalItemsCount > 0 ? "transferAndAdd" : "add");
   }
 
   submit = async () => {
@@ -297,22 +378,11 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
         ? this.updateAssignedCollections(this.editableItems[0], activeUserId)
         : this.bulkUpdateCollections(cipherIds, activeUserId));
 
-      const batchBarEnabled = await this.configService.getFeatureFlag(
-        FeatureFlag.PM37785_VaultBatchBar,
-      );
       const selectedCollectionsCount = this.formGroup.controls.collections.value.length;
       const ciphersCount = this.params.ciphers.length;
-      let assignedMessageKey: string;
-
-      if (batchBarEnabled) {
-        assignedMessageKey = this.collectionAssignmentToastKey(
-          ciphersCount,
-          selectedCollectionsCount,
-        );
-      } else {
-        assignedMessageKey = "successfullyAssignedCollections";
-      }
-      const assignedMessage = this.i18nService.t(assignedMessageKey);
+      const assignedMessage = this.i18nService.t(
+        this.collectionAssignmentToastKey(ciphersCount, selectedCollectionsCount),
+      );
 
       this.toastService.showToast({
         variant: "success",
@@ -362,8 +432,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
         );
       })
       .map((c) => ({
-        icon:
-          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
+        icon: c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder",
         id: c.id,
         labelName: c.name,
         listName: c.name,
@@ -376,7 +445,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     if (this.params.activeCollection) {
       this.selectCollections([
         {
-          icon: "bwi-collection-shared",
+          icon: "bwi-shared-folder",
           id: this.params.activeCollection.id,
           labelName: this.params.activeCollection.name,
           listName: this.params.activeCollection.name,
@@ -469,8 +538,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       )
       .subscribe((collections) => {
         this.availableCollections = collections.map((c) => ({
-          icon:
-            c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
+          icon: c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder",
           id: c.id,
           labelName: c.name,
           listName: c.name,
@@ -514,9 +582,9 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
 
   private collectionAssignmentToastKey(ciphersCount: number, collectionsCount: number): string {
     if (ciphersCount === 1) {
-      return collectionsCount === 1 ? "itemMovedToCollection" : "itemMovedToCollections";
+      return collectionsCount === 1 ? "itemAddedToSharedFolder" : "itemAddedToSharedFolders";
     }
-    return collectionsCount === 1 ? "itemsMovedToCollection" : "itemsMovedToCollections";
+    return collectionsCount === 1 ? "itemsAddedToSharedFolder" : "itemsAddedToSharedFolders";
   }
 
   private async moveToOrganization(
@@ -532,28 +600,13 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       userId,
     );
 
-    const batchBarEnabled = await this.configService.getFeatureFlag(
-      FeatureFlag.PM37785_VaultBatchBar,
-    );
-
-    if (batchBarEnabled) {
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t(
-          this.collectionAssignmentToastKey(shareableCiphers.length, selectedCollectionIds.length),
-        ),
-      });
-    } else {
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t(
-          shareableCiphers.length === 1 ? "itemMovedToOrg" : "itemsMovedToOrg",
-          this.orgName ?? this.i18nService.t("organization"),
-        ),
-      });
-    }
+    this.toastService.showToast({
+      variant: "success",
+      title: null,
+      message: this.i18nService.t(
+        this.collectionAssignmentToastKey(shareableCiphers.length, selectedCollectionIds.length),
+      ),
+    });
   }
 
   private async bulkUpdateCollections(cipherIds: CipherId[], userId: UserId) {

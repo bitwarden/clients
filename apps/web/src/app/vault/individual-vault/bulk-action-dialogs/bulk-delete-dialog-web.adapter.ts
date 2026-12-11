@@ -1,9 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { lastValueFrom } from "rxjs";
-import { map } from "rxjs/operators";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, ToastService, Translation } from "@bitwarden/components";
 import {
@@ -11,37 +8,27 @@ import {
   BulkDeleteDialogRef,
   BulkDeleteDialogResult,
   BulkDeleteService,
+  openDeleteSharedFolderDialog,
 } from "@bitwarden/vault";
-
-import { openBulkDeleteDialog } from "./bulk-delete-dialog/bulk-delete-dialog.component";
 
 @Injectable()
 export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
   private readonly dialogService = inject(DialogService);
-  private readonly configService = inject(ConfigService);
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly bulkDelete = inject(BulkDeleteService);
 
   async open(params: BulkDeleteDialogParams): Promise<BulkDeleteDialogResult> {
-    const batchBarEnabled = await this.configService.getFeatureFlag(
-      FeatureFlag.PM37785_VaultBatchBar,
-    );
-
-    if (batchBarEnabled) {
-      if (this.hasItems(params) && this.hasCollections(params)) {
-        return this.confirmAndDeleteMixed(params);
-      }
-      if (this.hasCollections(params)) {
-        return this.confirmAndDeleteCollections(params);
-      }
-      if (this.hasItems(params)) {
-        return this.confirmAndDeleteItems(params);
-      }
+    if (this.hasItems(params) && this.hasCollections(params)) {
+      return this.confirmAndDeleteMixed(params);
     }
-
-    const dialog = openBulkDeleteDialog(this.dialogService, { data: params });
-    return lastValueFrom(dialog.closed.pipe(map((r) => r ?? BulkDeleteDialogResult.Canceled)));
+    if (this.hasCollections(params)) {
+      return this.confirmAndDeleteCollections(params);
+    }
+    if (this.hasItems(params)) {
+      return this.confirmAndDeleteItems(params);
+    }
+    return BulkDeleteDialogResult.Canceled;
   }
 
   private hasItems(params: BulkDeleteDialogParams): boolean {
@@ -109,16 +96,19 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
     const collections = params.collections ?? [];
     const count = collections.length;
 
-    const confirmed = await this.dialogService.openSimpleDialog({
-      type: "danger",
-      title:
-        count === 1
-          ? { key: "deleteCollection" }
-          : { key: "deleteCollectionsCount", placeholders: [count] },
-      content: { key: count === 1 ? "deleteCollectionDesc" : "deleteCollectionsDesc" },
-      acceptButtonText: { key: "delete" },
-      cancelButtonText: { key: "cancel" },
-    });
+    // A single shared folder uses a dedicated dialog so its name can be shown, italicized, in the body.
+    const confirmed =
+      count === 1
+        ? ((await lastValueFrom(
+            openDeleteSharedFolderDialog(this.dialogService, collections[0].name).closed,
+          )) ?? false)
+        : await this.dialogService.openSimpleDialog({
+            type: "danger",
+            title: { key: "deleteSharedFoldersCount", placeholders: [count] },
+            content: { key: "deleteSharedFoldersKeepItemsDesc" },
+            acceptButtonText: { key: "delete" },
+            cancelButtonText: { key: "cancel" },
+          });
 
     if (!confirmed) {
       return BulkDeleteDialogResult.Canceled;
@@ -128,7 +118,7 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(count === 1 ? "collectionDeleted" : "collectionsDeleted"),
+      message: this.i18nService.t(count === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted"),
     });
 
     return BulkDeleteDialogResult.Deleted;
@@ -149,7 +139,7 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
     const confirmed = await this.dialogService.openSimpleDialog({
       type: "danger",
       title: { key: "deleteSelection" },
-      content: { key: "deleteItemsAndCollectionsDesc" },
+      content: { key: "deleteItemsAndSharedFoldersDesc" },
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
     });
@@ -177,7 +167,7 @@ export class BulkDeleteDialogWebAdapter implements BulkDeleteDialogRef {
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t(
-        collections.length === 1 ? "collectionDeleted" : "collectionsDeleted",
+        collections.length === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted",
       ),
     });
 

@@ -1,28 +1,36 @@
 import { importProvidersFrom } from "@angular/core";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
+import { getByText, userEvent } from "storybook/test";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
-import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import {
   OrganizationUserStatusType,
   OrganizationUserType,
 } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { CollectionAccessSelectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ProblemDetailsErrorResponse } from "@bitwarden/common/models/response/problem-details-error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
-import { GroupApiService, OrganizationUserAdminView, UserAdminService } from "../../../core";
+import {
+  GroupApiService,
+  GroupView,
+  OrganizationUserAdminView,
+  UserAdminService,
+} from "../../../core";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { DeleteManagedMemberWarningService } from "../../services/delete-managed-member/delete-managed-member-warning.service";
 import { MemberActionsService } from "../../services/member-actions/member-actions.service";
 import { EditMemberDialogParams, MemberDialogTab } from "../member-dialog/member-dialog.types";
@@ -63,6 +71,7 @@ function mockUserDetails(
     ssoExternalId: "",
     permissions: new PermissionsApi(),
     accessSecretsManager: false,
+    accessPam: false,
     resetPasswordEnrolled: false,
     hasMasterPassword: true,
     claimedByOrganization: false,
@@ -70,18 +79,38 @@ function mockUserDetails(
   });
 }
 
-function defaultParams(overrides: Partial<EditMemberDialogParams> = {}): EditMemberDialogParams {
-  return {
-    kind: "Edit",
-    organizationId: ORG_ID,
-    organizationUserId: USER_ID,
-    name: "Alice Smith",
+function listMember(
+  overrides: Partial<
+    Pick<OrganizationUserView, "claimedByOrganization" | "hasMasterPassword">
+  > = {},
+): OrganizationUserView {
+  const member = new OrganizationUserView({
+    id: USER_ID,
+    userId: "other-account-id" as any,
     email: "alice@example.com",
+    type: OrganizationUserType.User,
+    revocationReason: undefined as any,
+    status: OrganizationUserStatusType.Confirmed,
+    permissions: new PermissionsApi(),
+    avatarColor: "",
+    name: "Alice Smith",
+    claimedByOrganization: overrides.claimedByOrganization ?? false,
+  });
+  member.hasMasterPassword = overrides.hasMasterPassword ?? true;
+  return member;
+}
+
+function defaultParams(
+  overrides: Partial<EditMemberDialogParams> = {},
+  memberOverrides: Parameters<typeof listMember>[0] = {},
+): EditMemberDialogParams {
+  return {
+    organization: mockOrganization(),
+    readonly: false,
+    member: listMember(memberOverrides),
     createdDate: new Date("2026-01-16T10:02:00Z"),
-    usesKeyConnector: false,
-    claimedByOrganization: false,
     isOnSecretsManagerStandalone: false,
-    initialTab: MemberDialogTab.Role,
+    initialTab: MemberDialogTab.Details,
     ...overrides,
   };
 }
@@ -104,6 +133,11 @@ const mockToastService = {
 
 const mockGroupApiService = {
   getAllDetails: () => Promise.resolve([]),
+  getAll: () =>
+    Promise.resolve([
+      new GroupView({ id: "grp-1", organizationId: ORG_ID, name: "Engineering" }),
+      new GroupView({ id: "grp-2", organizationId: ORG_ID, name: "Finance" }),
+    ]),
 };
 
 const mockUserAdminService = {
@@ -151,18 +185,15 @@ const mockLogService: Partial<LogService> = {
   error: () => {},
 };
 
-function makeConfigService(detailsTabEnabled: boolean) {
+const mockPlatformUtilsService: Partial<PlatformUtilsService> = {
+  copyToClipboard: () => {},
+};
+
+function makeConfigService() {
   return {
-    getFeatureFlag: (flag: FeatureFlag) =>
-      Promise.resolve(flag === FeatureFlag.PM28365_ChangeMemberEmail ? detailsTabEnabled : false),
+    getFeatureFlag: () => Promise.resolve(false),
   };
 }
-
-function makeOrganizationService(org: Organization) {
-  return { organizations$: () => of([org]) };
-}
-
-type StoryArgs = { detailsTabEnabled: boolean };
 
 const sharedDecorators = [
   moduleMetadata({
@@ -180,13 +211,17 @@ const sharedDecorators = [
         provide: DeleteManagedMemberWarningService,
         useValue: mockDeleteManagedMemberWarningService,
       },
-      { provide: BillingConstraintService, useValue: mockBillingConstraintService },
       {
         provide: OrganizationMetadataServiceAbstraction,
         useValue: mockOrganizationMetadataService,
       },
+      {
+        provide: BillingConstraintService,
+        useValue: mockBillingConstraintService,
+      },
       { provide: ValidationService, useValue: mockValidationService },
       { provide: LogService, useValue: mockLogService },
+      { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
     ],
   }),
   applicationConfig({
@@ -198,43 +233,31 @@ export default {
   title: "Admin Console/Organizations/Members/Edit Member Dialog",
   component: EditMemberDialogComponent,
   decorators: sharedDecorators,
-  argTypes: {
-    detailsTabEnabled: {
-      control: "boolean",
-      description: "Toggle between the legacy Role tab and the new Details tab (PM-28365)",
-      name: "Details tab (flag on)",
-    },
-  },
-  args: {
-    detailsTabEnabled: false,
-  },
-} as Meta<StoryArgs>;
+} as Meta;
 
-type Story = StoryObj<StoryArgs>;
+type Story = StoryObj;
 
 function makeRender(
   params: EditMemberDialogParams,
   org: Organization,
   userDetails?: OrganizationUserAdminView,
 ): Story["render"] {
-  return ({ detailsTabEnabled }) => ({
+  return () => ({
     moduleMetadata: {
       providers: [
         {
           provide: DIALOG_DATA,
           useValue: {
             ...params,
+            organization: org,
             initialTab:
               params.initialTab !== MemberDialogTab.Groups &&
               params.initialTab !== MemberDialogTab.Collections
-                ? detailsTabEnabled
-                  ? MemberDialogTab.Details
-                  : MemberDialogTab.Role
+                ? MemberDialogTab.Details
                 : params.initialTab,
           },
         },
-        { provide: OrganizationService, useValue: makeOrganizationService(org) },
-        { provide: ConfigService, useValue: makeConfigService(detailsTabEnabled) },
+        { provide: ConfigService, useValue: makeConfigService() },
         ...(userDetails
           ? [
               {
@@ -300,9 +323,24 @@ export const RevokedMember: Story = {
  */
 export const ClaimedByOrganization: Story = {
   render: makeRender(
-    defaultParams({ claimedByOrganization: true }),
+    defaultParams({}, { claimedByOrganization: true }),
     mockOrganization({ productTierType: ProductTierType.Enterprise }),
     mockUserDetails({ claimedByOrganization: true }),
+  ),
+};
+
+/**
+ * Member provisioned through Directory Connector and SSO — the read-only External ID and
+ * SSO External ID fields are shown on the Details tab.
+ */
+export const WithExternalIds: Story = {
+  render: makeRender(
+    defaultParams(),
+    mockOrganization(),
+    mockUserDetails({
+      externalId: "1308a41a-5c5b-46d3-9573-abad9b0608dc",
+      ssoExternalId: "alice@example.com",
+    }),
   ),
 };
 
@@ -316,67 +354,187 @@ export const CollectionsTab: Story = {
   ),
 };
 
-// ─── Flag ON (new Details tab design) ────────────────────────────────────────
-
 /**
- * Details tab — Name, Email, Member role select, Created date.
+ * Details tab with email editing enabled — member is claimed by the org and has no master
+ * password, so the email field is editable.
  */
-export const DetailsTab: Story = {
-  args: { detailsTabEnabled: true },
-  render: makeRender(defaultParams(), mockOrganization()),
-};
-
-/**
- * Details tab with Secrets Manager checkbox visible.
- */
-export const DetailsTabWithSecretsManager: Story = {
-  args: { detailsTabEnabled: true },
-  render: makeRender(defaultParams(), mockOrganization({ useSecretsManager: true })),
-};
-
-/**
- * Details tab with custom permissions — Custom option selectable in role select.
- */
-export const DetailsTabWithCustomPermissions: Story = {
-  args: { detailsTabEnabled: true },
+export const DetailsTabEditEmail: Story = {
   render: makeRender(
-    defaultParams(),
-    mockOrganization({ useCustomPermissions: true, productTierType: ProductTierType.Enterprise }),
-  ),
-};
-
-/**
- * Details tab, revoked member — "Revoked" badge in header; More actions shows Restore.
- */
-export const DetailsTabRevokedMember: Story = {
-  args: { detailsTabEnabled: true },
-  render: makeRender(
-    defaultParams(),
-    mockOrganization(),
-    mockUserDetails({ status: OrganizationUserStatusType.Revoked }),
-  ),
-};
-
-/**
- * Details tab, member claimed by the organization — More actions shows Delete instead of Remove.
- */
-export const DetailsTabClaimedByOrganization: Story = {
-  args: { detailsTabEnabled: true },
-  render: makeRender(
-    defaultParams({ claimedByOrganization: true }),
+    defaultParams({}, { claimedByOrganization: true, hasMasterPassword: false }),
     mockOrganization({ productTierType: ProductTierType.Enterprise }),
-    mockUserDetails({ claimedByOrganization: true }),
+    mockUserDetails({ claimedByOrganization: true, hasMasterPassword: false }),
   ),
 };
 
 /**
- * Details tab with groups — Groups tab visible alongside Details and Collections.
+ * Details tab — server rejects the email change with a domain-not-claimed error, showing the
+ * inline field error after submit.
  */
-export const DetailsTabWithGroups: Story = {
-  args: { detailsTabEnabled: true },
-  render: makeRender(
-    defaultParams(),
-    mockOrganization({ useGroups: true }),
-    mockUserDetails({ groups: ["grp-1"] }),
-  ),
+export const DetailsTabEditEmailError: Story = {
+  render: () => ({
+    moduleMetadata: {
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: defaultParams(
+            {
+              initialTab: MemberDialogTab.Details,
+              organization: mockOrganization({ productTierType: ProductTierType.Enterprise }),
+            },
+            { claimedByOrganization: true, hasMasterPassword: false },
+          ),
+        },
+        { provide: ConfigService, useValue: makeConfigService() },
+        {
+          provide: UserAdminService,
+          useValue: {
+            ...mockUserAdminService,
+            get: () =>
+              Promise.resolve(
+                mockUserDetails({ claimedByOrganization: true, hasMasterPassword: false }),
+              ),
+            saveV2: () =>
+              Promise.reject(
+                new ProblemDetailsErrorResponse(
+                  {
+                    errors: {
+                      email: [
+                        { type: "new_email_domain_not_claimed", detail: "Domain not claimed" },
+                      ],
+                    },
+                  },
+                  400,
+                ),
+              ),
+          },
+        },
+      ],
+    },
+    template: `<app-edit-member-dialog></app-edit-member-dialog>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const submitButton = getByText(canvasElement, "Save");
+    await userEvent.click(submitButton);
+  },
+};
+
+// ─── Read only (an admin who can't manage users, like one who can only recover accounts) ───
+
+function access(id: string, readOnly = false): CollectionAccessSelectionView {
+  return new CollectionAccessSelectionView({ id, readOnly, hidePasswords: false, manage: false });
+}
+
+/**
+ * Alice is a custom member in the Engineering group, assigned Marketing directly and Engineering
+ * through the group.
+ */
+function mockMember(): OrganizationUserView {
+  const member = new OrganizationUserView({
+    id: USER_ID,
+    userId: "other-account-id" as any,
+    email: "alice@example.com",
+    type: OrganizationUserType.Custom,
+    revocationReason: undefined as any,
+    status: OrganizationUserStatusType.Confirmed,
+    permissions: Object.assign(new PermissionsApi(), {
+      accessReports: true,
+      manageResetPassword: true,
+    }),
+    avatarColor: "",
+    name: "Alice Smith",
+  });
+  member.groups = ["grp-1"];
+  member.hasMasterPassword = true;
+  member.accessSecretsManager = true;
+  return member;
+}
+
+const readOnlyCollectionAdminService = {
+  collectionAdminViews$: () =>
+    of([
+      {
+        id: "col-1",
+        name: "Engineering",
+        canEditUserAccess: () => false,
+        users: [],
+        groups: [access("grp-1")],
+      },
+      {
+        id: "col-2",
+        name: "Marketing",
+        canEditUserAccess: () => false,
+        users: [access(USER_ID, true)],
+        groups: [],
+      },
+      {
+        id: "col-3",
+        name: "Finance",
+        canEditUserAccess: () => false,
+        users: [],
+        groups: [access("grp-2")],
+      },
+    ]),
+};
+
+function makeReadOnlyRender(initialTab: MemberDialogTab): Story["render"] {
+  const render = makeRender(
+    defaultParams({ readonly: true, member: mockMember(), initialTab }),
+    mockOrganization({
+      useGroups: true,
+      useSecretsManager: true,
+      useCustomPermissions: true,
+      productTierType: ProductTierType.Enterprise,
+      permissions: Object.assign(new PermissionsApi(), { manageResetPassword: true }),
+      canEditAnyCollection: false,
+      allowAdminAccessToAllCollectionItems: false,
+    }),
+  );
+  return (args, context) => {
+    const story = render!(args, context);
+    return {
+      ...story,
+      moduleMetadata: {
+        ...story.moduleMetadata,
+        providers: [
+          ...(story.moduleMetadata?.providers ?? []),
+          { provide: CollectionAdminService, useValue: readOnlyCollectionAdminService },
+          {
+            provide: UserAdminService,
+            useValue: {
+              get: () => Promise.reject(new Error("Read only reads the members list row")),
+            },
+          },
+        ],
+      },
+    };
+  };
+}
+
+/**
+ * Details tab, read only: the role, custom permissions and Secrets Manager access are disabled,
+ * and the footer has only Close — no Save, Remove or Revoke.
+ */
+export const ReadOnlyDetailsTab: Story = {
+  name: "Read only: Details tab",
+  render: makeReadOnlyRender(MemberDialogTab.Details),
+};
+
+/**
+ * Groups tab, read only: the member's groups are listed without the group picker or remove
+ * buttons.
+ */
+export const ReadOnlyGroupsTab: Story = {
+  name: "Read only: Groups tab",
+  render: makeReadOnlyRender(MemberDialogTab.Groups),
+};
+
+/**
+ * Collections tab, read only: Marketing, assigned directly, and Engineering, through the
+ * Engineering group, are listed with their permissions and no collection picker or remove
+ * buttons. Finance, assigned only to a group the member isn't in, isn't listed.
+ */
+export const ReadOnlyCollectionsTab: Story = {
+  name: "Read only: Collections tab",
+  render: makeReadOnlyRender(MemberDialogTab.Collections),
 };

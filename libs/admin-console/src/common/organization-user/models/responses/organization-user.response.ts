@@ -6,7 +6,8 @@ import {
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { SelectionReadOnlyResponse } from "@bitwarden/common/admin-console/models/response/selection-read-only.response";
 import { BaseResponse } from "@bitwarden/common/models/response/base.response";
-import { KdfType } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { KdfType } from "@bitwarden/legacy-crypto";
 
 export class OrganizationUserResponse extends BaseResponse {
   id: string;
@@ -15,8 +16,9 @@ export class OrganizationUserResponse extends BaseResponse {
   revocationReason: RevocationReasonType;
   status: OrganizationUserStatusType;
   permissions: PermissionsApi;
-  externalId: string;
+  externalId?: string;
   accessSecretsManager: boolean;
+  accessPam: boolean;
   resetPasswordEnrolled: boolean;
   hasMasterPassword: boolean;
   collections: SelectionReadOnlyResponse[] = [];
@@ -32,6 +34,7 @@ export class OrganizationUserResponse extends BaseResponse {
     this.permissions = new PermissionsApi(this.getResponseProperty("Permissions"));
     this.externalId = this.getResponseProperty("ExternalId");
     this.accessSecretsManager = this.getResponseProperty("AccessSecretsManager") ?? false;
+    this.accessPam = this.getResponseProperty("AccessPam") ?? false;
     this.resetPasswordEnrolled = this.getResponseProperty("ResetPasswordEnrolled") ?? false;
     this.hasMasterPassword = this.getResponseProperty("HasMasterPassword") ?? false;
 
@@ -75,7 +78,7 @@ export class OrganizationUserUserDetailsResponse extends OrganizationUserRespons
 
 export class OrganizationUserDetailsResponse extends OrganizationUserResponse {
   claimedByOrganization: boolean;
-  ssoExternalId: string;
+  ssoExternalId?: string;
 
   constructor(response: any) {
     super(response);
@@ -93,6 +96,7 @@ export class OrganizationUserResetPasswordDetailsResponse extends BaseResponse {
   masterPasswordSalt: string | undefined;
   resetPasswordKey: string;
   encryptedPrivateKey: string;
+  isMemberOfOtherOrganizations: boolean;
 
   constructor(response: any) {
     super(response);
@@ -104,5 +108,7 @@ export class OrganizationUserResetPasswordDetailsResponse extends BaseResponse {
     this.masterPasswordSalt = this.getResponseProperty("MasterPasswordSalt");
     this.resetPasswordKey = this.getResponseProperty("ResetPasswordKey");
     this.encryptedPrivateKey = this.getResponseProperty("EncryptedPrivateKey");
+    this.isMemberOfOtherOrganizations =
+      this.getResponseProperty("IsMemberOfOtherOrganizations") ?? false;
   }
 }

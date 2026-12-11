@@ -111,7 +111,7 @@ export class BulkDeleteDialogComponent {
       this.toastService.showToast({
         variant: "success",
         title: null,
-        message: this.i18nService.t("deletedCollections"),
+        message: this.i18nService.t("deletedSharedFolders"),
       });
     }
     this.close(BulkDeleteDialogResult.Deleted);

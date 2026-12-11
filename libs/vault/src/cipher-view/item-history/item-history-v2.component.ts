@@ -9,10 +9,11 @@ import { ViewPasswordHistoryService } from "@bitwarden/common/vault/abstractions
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
-  CardComponent,
-  LinkModule,
+  ButtonModule,
+  CardContentComponent,
   SectionComponent,
   SectionHeaderComponent,
+  SegmentedCardComponent,
   TypographyModule,
 } from "@bitwarden/components";
 
@@ -25,11 +26,12 @@ import {
     CommonModule,
     JslibModule,
     RouterModule,
-    CardComponent,
+    CardContentComponent,
     SectionComponent,
     SectionHeaderComponent,
+    SegmentedCardComponent,
     TypographyModule,
-    LinkModule,
+    ButtonModule,
   ],
 })
 export class ItemHistoryV2Component {
@@ -41,6 +43,17 @@ export class ItemHistoryV2Component {
 
   get isLogin() {
     return this.cipher.type === CipherType.Login;
+  }
+
+  protected get historyRows(): { labelKey: string; date: Date | null | undefined }[] {
+    const rows: { labelKey: string; date: Date | null | undefined }[] = [
+      { labelKey: "lastEdited", date: this.cipher.revisionDate },
+      { labelKey: "dateCreated", date: this.cipher.creationDate },
+    ];
+    if (this.cipher.passwordRevisionDisplayDate) {
+      rows.push({ labelKey: "datePasswordUpdated", date: this.cipher.passwordRevisionDisplayDate });
+    }
+    return rows;
   }
 
   /**

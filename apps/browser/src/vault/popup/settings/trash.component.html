@@ -17,17 +17,11 @@
         [ciphers]="deletedItems"
       ></app-trash-list-items-container>
     } @else {
-      <bit-no-items
-        [icon]="emptyTrashIcon"
+      <vault-empty-vault
         class="tw-flex tw-h-full tw-items-center tw-justify-center"
-      >
-        <ng-container slot="title">
-          {{ "noItemsInTrash" | i18n }}
-        </ng-container>
-        <ng-container slot="description">
-          {{ "noItemsInTrashDesc" | i18n }}
-        </ng-container>
-      </bit-no-items>
+        [hasItems]="false"
+        [scope]="trashScope"
+      ></vault-empty-vault>
     }
   }
 </popup-page>

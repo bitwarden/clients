@@ -5,7 +5,6 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -62,7 +61,6 @@ describe("FoldersComponent", () => {
       imports: [FoldersComponent],
       providers: [
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
-        { provide: ConfigService, useValue: mock<ConfigService>() },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: FolderService, useValue: { folderViews$: () => folderViews$ } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
@@ -105,6 +103,31 @@ describe("FoldersComponent", () => {
     });
   });
 
+  it("filters out the id-less 'My Folder' entry", (done) => {
+    folderViews$.next([
+      { id: "1", name: "Folder 1" },
+      { id: "2", name: "Folder 2" },
+      { id: "", name: "No Folder" },
+    ] as FolderView[]);
+    fixture.detectChanges();
+
+    component.folders$.subscribe((folders) => {
+      expect(folders).toEqual([
+        { id: "1", name: "Folder 1" },
+        { id: "2", name: "Folder 2" },
+      ]);
+      done();
+    });
+  });
+
+  it("shows the empty state when only the id-less 'My Folder' entry remains", () => {
+    folderViews$.next([{ id: "", name: "No Folder" }] as FolderView[]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain("youHaveNoFoldersV2");
+    expect(fixture.nativeElement.textContent).toContain("emptyFoldersDescriptionV2");
+  });
+
   it("opens edit dialog for existing folder", () => {
     const folder = { id: "1", name: "Folder 1" } as FolderView;
     const editButton = fixture.debugElement.query(By.css('[data-testid="edit-folder-button"]'));
@@ -114,11 +137,8 @@ describe("FoldersComponent", () => {
     expect(open).toHaveBeenCalledWith(mockDialogService, { editFolderConfig: { folder } });
   });
 
-  it("opens add dialog for new folder when there are no folders", () => {
-    folderViews$.next([]);
-    fixture.detectChanges();
-
-    const addButton = fixture.debugElement.query(By.css('[data-testid="empty-new-folder-button"]'));
+  it("opens add dialog for new folder from the floating action button", () => {
+    const addButton = fixture.debugElement.query(By.css('button[slot="floating-action"]'));
 
     addButton.triggerEventHandler("click");
 

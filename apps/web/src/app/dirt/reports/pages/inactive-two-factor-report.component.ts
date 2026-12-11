@@ -29,6 +29,8 @@ import { CipherReportComponent } from "./cipher-report.component";
   standalone: false,
 })
 export class InactiveTwoFactorReportComponent extends CipherReportComponent implements OnInit {
+  protected readonly reportTitleKey = "inactive2faReport";
+
   services = new Map<string, string>();
   cipherDocs = new Map<string, string>();
   disabled = true;

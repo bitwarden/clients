@@ -42,11 +42,13 @@ import {
   VaultFilter,
 } from "@bitwarden/vault";
 
+import { VaultFilterSharedModule } from "../../../../vault/individual-vault/vault-filter/shared/vault-filter-shared.module";
+
 @Component({
   selector: "app-organization-vault-filter",
   templateUrl: "./vault-filter.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [VaultFilterSharedModule],
 })
 export class VaultFilterComponent {
   private readonly vaultFilterService = inject(VaultFilterServiceAbstraction);
@@ -103,7 +105,7 @@ export class VaultFilterComponent {
       return "searchDriversLicense";
     }
     if (filter.selectedCollectionNode?.node) {
-      return "searchCollection";
+      return "searchSharedFolder";
     }
     return "searchVault";
   }
@@ -159,16 +161,16 @@ export class VaultFilterComponent {
       data$: this.vaultFilterService.buildTypeTree(
         {
           id: "AllCollections",
-          name: "collections",
+          name: "sharedFolders",
           type: "all",
-          icon: "bwi-collection-shared",
+          icon: "bwi-shared-folder",
         },
         [
           {
             id: "AllCollections",
-            name: "Collections",
+            name: "Shared folders",
             type: "all",
-            icon: "bwi-collection-shared",
+            icon: "bwi-shared-folder",
           },
         ],
       ),

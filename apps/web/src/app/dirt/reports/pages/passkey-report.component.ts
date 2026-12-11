@@ -17,6 +17,7 @@ import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-repromp
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
   BadgeModule,
+  ButtonModule,
   CalloutModule,
   ChipFilterComponent,
   ContainerComponent,
@@ -26,12 +27,13 @@ import {
   TableDataSource,
   TableModule,
   ToggleGroupModule,
+  BreadcrumbsModule,
+  BerryComponent,
 } from "@bitwarden/components";
 import {
   CipherFormConfig,
   CipherFormConfigService,
   GetOrgNameFromIdPipe,
-  OrganizationNameBadgeComponent,
   PasswordRepromptService,
   VaultItemDialogComponent,
   VaultItemDialogMode,
@@ -66,7 +68,9 @@ import {
     TableModule,
     ToggleGroupModule,
     GetOrgNameFromIdPipe,
-    OrganizationNameBadgeComponent,
+    BreadcrumbsModule,
+    ButtonModule,
+    BerryComponent,
   ],
   providers: [PasskeyReportService],
 })
@@ -92,7 +96,7 @@ export class PasskeyReportComponent implements OnInit {
   // Filter state
   protected readonly filterStatus = signal<(number | string)[]>([0]);
   protected readonly showFilterToggle = signal(false);
-  protected readonly reportDescriptionKey = signal("passkeyLoginFoundReportDesc");
+  protected readonly infoBannerSuffixKey = signal("passkeyLoginFoundInfoSuffixSingular");
   protected readonly chipSelectOptions = signal<{ label: string; value: string | number }[]>([]);
   protected readonly selectedFilterChip = "0";
   private readonly maxItemsToSwitchToChipSelect = 5;
@@ -108,6 +112,8 @@ export class PasskeyReportComponent implements OnInit {
   private readonly userId = toSignal(this.accountService.activeAccount$.pipe(getUserId), {
     requireSync: true,
   });
+
+  protected readonly reportTitleKey = "passkeyLoginReport";
 
   protected readonly currentFilterStatus = signal<number | string>(0);
   private readonly passkeyServices = signal<Map<string, PasskeyServiceEntry>>(new Map());
@@ -178,10 +184,13 @@ export class PasskeyReportComponent implements OnInit {
       return this.i18nService.t("all");
     }
     if (filterId === 1) {
-      return this.i18nService.t("me");
+      return this.i18nService.t("myVault");
     }
 
-    return this.organizations()?.find((org) => org.id === filterId)?.name ?? "";
+    return this.i18nService.t(
+      "orgNameVault",
+      this.organizations()?.find((org) => org.id === filterId)?.name ?? "",
+    );
   }
 
   protected getCount(filterId: string | number): number {
@@ -251,9 +260,7 @@ export class PasskeyReportComponent implements OnInit {
     if (action === "saved") {
       const userId = this.userId();
       const updatedCipher = await this.cipherService.get(cipher.id, userId);
-      updatedCipherView = await updatedCipher.decrypt(
-        await this.cipherService.getKeyForCipherKeyDecryption(updatedCipher, userId),
-      );
+      updatedCipherView = await this.cipherService.decrypt(updatedCipher, userId);
     }
 
     const updatedRows = this.passkeyReportService.applyDialogResult(
@@ -285,10 +292,10 @@ export class PasskeyReportComponent implements OnInit {
 
     if (statuses.length > 2) {
       this.showFilterToggle.set(true);
-      this.reportDescriptionKey.set("passkeyLoginFoundReportDescPlural");
+      this.infoBannerSuffixKey.set("passkeyLoginFoundInfoSuffixPlural");
     } else {
       this.showFilterToggle.set(false);
-      this.reportDescriptionKey.set("passkeyLoginFoundReportDesc");
+      this.infoBannerSuffixKey.set("passkeyLoginFoundInfoSuffixSingular");
     }
 
     this.chipSelectOptions.set(this.setupChipSelectOptions(statuses));

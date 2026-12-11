@@ -3,20 +3,19 @@ import { Component } from "@angular/core";
 import { filter, map, Observable, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { NoFolders } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import {
   AsyncActionsModule,
-  ButtonModule,
   DialogService,
   IconButtonModule,
   ItemModule,
-  NoItemsModule,
+  StatusLockupComponent,
+  IconComponent,
 } from "@bitwarden/components";
-import { AddEditFolderDialogComponent } from "@bitwarden/vault";
+import { AddEditFolderDialogComponent, VaultFabComponent } from "@bitwarden/vault";
 
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
@@ -33,16 +32,16 @@ import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.co
     PopupPageComponent,
     PopupHeaderComponent,
     ItemModule,
-    NoItemsModule,
+    StatusLockupComponent,
     IconButtonModule,
-    ButtonModule,
     AsyncActionsModule,
+    VaultFabComponent,
+    IconComponent,
   ],
 })
 export class FoldersComponent {
   folders$: Observable<FolderView[]>;
 
-  NoFoldersIcon = NoFolders;
   private activeUserId$ = this.accountService.activeAccount$.pipe(map((a) => a?.id));
 
   constructor(
@@ -50,9 +49,11 @@ export class FoldersComponent {
     private dialogService: DialogService,
     private accountService: AccountService,
   ) {
+    // The id-less "My Folder" placeholder is not a real folder, so it is not listed.
     this.folders$ = this.activeUserId$.pipe(
       filter((userId): userId is UserId => userId !== null),
       switchMap((userId) => this.folderService.folderViews$(userId)),
+      map((folders) => folders.filter((folder) => folder.id)),
     );
   }
 

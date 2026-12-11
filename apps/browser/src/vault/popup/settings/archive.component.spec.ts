@@ -98,10 +98,8 @@ describe("ArchiveComponent", () => {
             canDeleteCipher$: jest.fn().mockReturnValue(of(true)),
           },
         },
-        {
-          provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(false)) },
-        },
+        // `bit-icon` reads feature flags.
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
     })
       .overrideProvider(DialogService, { useValue: mock<DialogService>() })
@@ -113,6 +111,18 @@ describe("ArchiveComponent", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe("empty state", () => {
+    it("renders vault-empty-vault, scoped to archive, when there are no archived items", () => {
+      archivedCiphers$.mockReturnValue(of([]));
+      fixture.detectChanges();
+
+      const emptyVault = fixture.debugElement.query(By.css("vault-empty-vault"));
+      expect(emptyVault).not.toBeNull();
+      expect(emptyVault.componentInstance.scope()?.type).toBe("archive");
+      expect(emptyVault.componentInstance.hasItems()).toBe(false);
+    });
   });
 
   describe("canAssignCollections$", () => {

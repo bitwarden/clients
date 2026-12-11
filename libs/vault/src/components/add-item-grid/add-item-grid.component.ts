@@ -81,8 +81,8 @@ export class AddItemGridComponent {
 
     if (this.canCreateCollection()) {
       items.push({
-        icon: "bwi-collection-shared",
-        labelKey: "collection",
+        icon: "bwi-shared-folder",
+        labelKey: "sharedFolder",
         subtitleKey: "collectionSubtitle",
         action: () => this.itemSelected.emit({ result: AddItemGridResult.Collection }),
       });

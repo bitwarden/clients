@@ -10,8 +10,6 @@ import {
   RoutedVaultFilterModel,
 } from "../models/routed-vault-filter.model";
 
-import { Vfo1TerminologyService } from "./vfo1-terminology.service";
-
 /**
  * Injection token for the base route path used in vault filter navigation.
  */
@@ -28,7 +26,6 @@ export const VAULT_FILTER_BASE_ROUTE = new SafeInjectionToken<string>("VaultFilt
 export class RoutedVaultFilterService implements OnDestroy {
   private onDestroy = new Subject<void>();
   private baseRoute: string = inject(VAULT_FILTER_BASE_ROUTE, { optional: true }) ?? "";
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   /**
    * Filter values extracted from the URL.
@@ -43,7 +40,11 @@ export class RoutedVaultFilterService implements OnDestroy {
         const type = isRoutedVaultFilterItemType(unsafeType) ? unsafeType : undefined;
 
         return {
-          collectionId: (queryParams.get("collectionId") as CollectionId) ?? undefined,
+          // Accept the legacy param names too, so bookmarks from before the shared-folder rename
+          // keep working.
+          collectionId:
+            ((queryParams.get("sharedFolderId") ??
+              queryParams.get("collectionId")) as CollectionId | null) ?? undefined,
           folderId: queryParams.get("folderId") ?? undefined,
           organizationId:
             (params.get("organizationId") as OrganizationId) ??
@@ -53,6 +54,7 @@ export class RoutedVaultFilterService implements OnDestroy {
           organizationIdParamType:
             params.get("organizationId") != undefined ? ("path" as const) : ("query" as const),
           type,
+          controlledAccess: queryParams.get("controlledAccess") ?? undefined,
         };
       }),
       takeUntil(this.onDestroy),
@@ -80,12 +82,13 @@ export class RoutedVaultFilterService implements OnDestroy {
       filter.organizationIdParamType === "path" ? null : (filter.organizationId ?? null);
     const extras: NavigationExtras = {
       queryParams: {
-        collectionId: filter.collectionId ?? null,
+        sharedFolderId: filter.collectionId ?? null,
+        collectionId: null,
         folderId: filter.folderId ?? null,
-        ...(this.vfo1TerminologyService.enabled()
-          ? { vaultId: organizationId, organizationId: null }
-          : { organizationId, vaultId: null }),
+        vaultId: organizationId,
+        organizationId: null,
         type: filter.type ?? null,
+        controlledAccess: filter.controlledAccess ?? null,
       },
       queryParamsHandling: "merge",
       state: {

@@ -26,6 +26,8 @@ import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-repromp
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
   BadgeComponent,
+  BreadcrumbsModule,
+  ButtonModule,
   CalloutComponent,
   ContainerComponent,
   DialogService,
@@ -79,6 +81,8 @@ import {
     LinkComponent,
     TableModule,
     BadgeComponent,
+    BreadcrumbsModule,
+    ButtonModule,
   ],
 })
 export class OrgPasskeyReportComponent {
@@ -94,6 +98,7 @@ export class OrgPasskeyReportComponent {
   private readonly adminConsoleCipherFormConfigService = inject(
     AdminConsoleCipherFormConfigService,
   );
+  protected readonly reportTitleKey = "passkeyLoginReport";
 
   // Reactive state
   protected readonly loading = signal(false);
@@ -243,9 +248,7 @@ export class OrgPasskeyReportComponent {
         (await this.adminConsoleCipherFormConfigService.getCipher(cipher.id as CipherId, org)) ??
         (await this.cipherService.get(cipher.id, this.userId()));
 
-      updatedCipherView = await updatedCipher.decrypt(
-        await this.cipherService.getKeyForCipherKeyDecryption(updatedCipher, this.userId()),
-      );
+      updatedCipherView = await this.cipherService.decrypt(updatedCipher, this.userId());
     }
 
     const updatedRows = this.passkeyReportService.applyDialogResult(

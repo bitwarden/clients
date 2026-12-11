@@ -1,10 +1,17 @@
 import { mock } from "jest-mock-extended";
+import { nothing, render } from "lit";
 
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { BrowserApi } from "../../../../../platform/browser/browser-api";
 import { InlineMenuCipherData } from "../../../../background/abstractions/overlay.background";
+import { ActionButton } from "../../../../content/components/buttons/action-button";
+import {
+  InlineMenuCipherList,
+  InlineMenuPasswordGenerator,
+  InlineMenuPrompt,
+} from "../../../../content/components/inline-menu";
 import {
   createAutofillOverlayCipherDataMock,
   createInitAutofillInlineMenuListMessageMock,
@@ -13,6 +20,25 @@ import { flushPromises, postWindowMessage } from "../../../../spec/testing-utils
 import { EventSecurity } from "../../../../utils/event-security";
 
 import { AutofillInlineMenuList } from "./autofill-inline-menu-list";
+
+jest.mock("lit", () => ({ render: jest.fn(), nothing: Symbol("nothing") }));
+jest.mock("@emotion/css", () => ({ css: jest.fn(() => "") }));
+jest.mock("../../../../content/components/inline-menu", () => ({
+  InlineMenuContainer: jest.fn(({ children }) => children),
+  InlineMenuPrompt: jest.fn(() => "prompt"),
+  InlineMenuCipherList: jest.fn(() => "cipher-list"),
+  InlineMenuPasswordGenerator: jest.fn(() => "password-generator"),
+}));
+jest.mock("../../../../content/components/buttons/action-button", () => ({
+  ActionButton: jest.fn(() => "action-button"),
+}));
+jest.mock("../../../../content/components/icons", () => ({
+  Lock: jest.fn(),
+  Plus: jest.fn(),
+  ExternalLink: jest.fn(),
+  Key: jest.fn(),
+  Refresh: jest.fn(),
+}));
 
 describe("AutofillInlineMenuList", () => {
   const generatedPassword = "generatedPassword!1";
@@ -62,6 +88,719 @@ describe("AutofillInlineMenuList", () => {
 
       const container = autofillInlineMenuList["inlineMenuListContainer"];
       expect(container.classList.contains("no-animations")).toBe(true);
+    });
+
+    it("stores useLitComponents from the init message when enabled", async () => {
+      postWindowMessage(
+        createInitAutofillInlineMenuListMessageMock({
+          authStatus: AuthenticationStatus.Unlocked,
+          ciphers: [],
+          portKey,
+          useLitComponents: true,
+        }),
+      );
+      await flushPromises();
+
+      expect(autofillInlineMenuList["useLitComponents"]).toBe(true);
+    });
+
+    it("defaults useLitComponents to false when omitted from the init message", async () => {
+      postWindowMessage(
+        createInitAutofillInlineMenuListMessageMock({
+          authStatus: AuthenticationStatus.Unlocked,
+          ciphers: [],
+          portKey,
+        }),
+      );
+      await flushPromises();
+
+      expect(autofillInlineMenuList["useLitComponents"]).toBe(false);
+    });
+
+    describe("Lit prompt rendering when useLitComponents is enabled", () => {
+      it("renders the Lit locked prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Locked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dataTestId: "inline-menu-locked-state",
+            actionDataTestId: "inline-menu-unlock-button",
+          }),
+        );
+        const [, promptHost] = jest.mocked(render).mock.calls[0];
+        expect(promptHost).toBe(
+          autofillInlineMenuList["inlineMenuListContainer"].firstElementChild,
+        );
+      });
+
+      it("allows the user to unlock the vault from the Lit locked prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Locked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleAction } = (InlineMenuPrompt as jest.Mock).mock.calls[0][0];
+        handleAction(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          { command: "unlockVault", portKey, token: "test-token" },
+          expectedOrigin,
+        );
+      });
+
+      it("renders the Lit empty-state prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dataTestId: "inline-menu-empty-state",
+            actionDataTestId: "inline-menu-new-item-button",
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".no-items"),
+        ).toBeNull();
+      });
+
+      it("renders the Lit show all items action with the new item action when the empty list is filtered", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            actionDataTestId: "inline-menu-new-item-button",
+            handleKeyUp: expect.any(Function),
+            secondaryAction: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
+      it("renders the Lit show all items action below a filtered cipher list", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            onListEdgeReached: expect.any(Function),
+            newItem: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
+      it("allows the user to add a vault item from the Lit empty-state prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleAction } = (InlineMenuPrompt as jest.Mock).mock.calls[0][0];
+        handleAction(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "addNewVaultItem",
+            portKey,
+            addNewCipherType: CipherType.Login,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
+      it("keeps the legacy empty-state DOM when useLitComponents is false", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: false,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).not.toHaveBeenCalled();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".no-items"),
+        ).not.toBeNull();
+      });
+
+      it("renders the Lit save-login prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+            showSaveLoginMenu: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dataTestId: "inline-menu-save-login",
+            actionDataTestId: "inline-menu-save-login-button",
+            handleKeyUp: expect.any(Function),
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".save-login"),
+        ).toBeNull();
+      });
+
+      it("refocuses the Lit save-login button on ArrowDown", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+            showSaveLoginMenu: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleKeyUp } = (InlineMenuPrompt as jest.Mock).mock.calls[0][0];
+        const target = document.createElement("button");
+        const focusSpy = jest.spyOn(target, "focus");
+        const event = new KeyboardEvent("keyup", { code: "ArrowDown" });
+        Object.defineProperty(event, "target", { value: target });
+
+        handleKeyUp(event);
+
+        expect(focusSpy).toHaveBeenCalled();
+      });
+
+      it("keeps the legacy locked DOM when useLitComponents is false", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Locked,
+            ciphers: [],
+            portKey,
+            useLitComponents: false,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).not.toHaveBeenCalled();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#unlock-button"),
+        ).not.toBeNull();
+      });
+    });
+
+    describe("Lit cipher list rendering when useLitComponents is enabled", () => {
+      it("renders the Lit cipher list instead of the legacy list DOM", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+            showPasskeysLabels: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            ciphers,
+            showPasskeysLabels: true,
+            handleFillCipher: expect.any(Function),
+            handleViewCipher: expect.any(Function),
+            onTotpPeriodElapsed: expect.any(Function),
+          }),
+        );
+        const [, listHost] = jest.mocked(render).mock.calls[0];
+        expect(listHost).toBe(autofillInlineMenuList["inlineMenuListContainer"].firstElementChild);
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".inline-menu-list-actions",
+          ),
+        ).toBeNull();
+      });
+
+      it("renders the Lit new item action when account creation is enabled", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+            showInlineMenuAccountCreation: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            newItem: expect.objectContaining({
+              actionDataTestId: "inline-menu-new-item-button",
+            }),
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
+        ).toBeNull();
+      });
+
+      it("adds a vault item from the Lit cipher list new item action", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+            showInlineMenuAccountCreation: true,
+          }),
+        );
+        await flushPromises();
+
+        const { newItem } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        newItem.handleAction(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "addNewVaultItem",
+            portKey,
+            addNewCipherType: CipherType.Login,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
+      it("fills a cipher from the Lit cipher list", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleFillCipher } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        handleFillCipher(ciphers[0], new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "fillAutofillInlineMenuCipher",
+            inlineMenuCipherId: "1",
+            usePasskey: false,
+            portKey,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
+      it("renders the Lit action button loader when a passkey cipher is filled", async () => {
+        const ciphers = [
+          createAutofillOverlayCipherDataMock(1, {
+            login: {
+              username: "username1",
+              passkey: {
+                rpName: "https://example.com",
+                userName: "username1",
+              },
+            },
+          }),
+        ];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleFillCipher } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        handleFillCipher(ciphers[0], new Event("click"));
+
+        expect(ActionButton).toHaveBeenCalledWith(
+          expect.objectContaining({
+            isLoading: true,
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".passkey-authenticating-loader",
+          ),
+        ).toBeNull();
+      });
+
+      it("views a cipher from the Lit cipher list", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleViewCipher } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        handleViewCipher(ciphers[0], new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "viewSelectedCipher",
+            inlineMenuCipherId: "1",
+            portKey,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
+      it("refreshes overlay ciphers when a Lit TOTP period elapses", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { onTotpPeriodElapsed } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        onTotpPeriodElapsed();
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          { command: "refreshOverlayCiphers", portKey, token: "test-token" },
+          expectedOrigin,
+        );
+      });
+
+      it("does not duplicate cipher lists on updates when Lit is enabled", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+        const [, initialHost] = jest.mocked(render).mock.calls[0];
+        jest.mocked(InlineMenuCipherList).mockClear();
+        jest.mocked(render).mockClear();
+
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(2)],
+          token: "test-token",
+        });
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledTimes(1);
+        expect(render).toHaveBeenCalledTimes(2);
+        expect(render).toHaveBeenNthCalledWith(1, nothing, initialHost);
+        expect(render).toHaveBeenNthCalledWith(2, "cipher-list", initialHost);
+        expect(autofillInlineMenuList["inlineMenuListContainer"].firstElementChild).toBe(
+          initialHost,
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll("ul").length,
+        ).toBe(0);
+      });
+
+      it("renders only the first page of Lit ciphers", async () => {
+        const ciphers = Array.from({ length: 8 }, (_, index) =>
+          createAutofillOverlayCipherDataMock(index + 1),
+        );
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            ciphers: ciphers.slice(0, 6),
+          }),
+        );
+        expect(autofillInlineMenuList["currentCipherIndex"]).toBe(6);
+      });
+
+      it("loads more Lit ciphers when the user scrolls near the bottom", async () => {
+        jest.useFakeTimers();
+        const ciphers = Array.from({ length: 8 }, (_, index) =>
+          createAutofillOverlayCipherDataMock(index + 1),
+        );
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const scrollEl = document.createElement("div");
+        scrollEl.setAttribute("data-cipher-list-scroll", "");
+        Object.defineProperty(scrollEl, "offsetHeight", { value: 100 });
+        Object.defineProperty(scrollEl, "scrollHeight", { value: 500 });
+        scrollEl.scrollTop = 400;
+        autofillInlineMenuList["litHost"].appendChild(scrollEl);
+        autofillInlineMenuList["setupLitCipherListScrollListeners"]();
+        jest.mocked(InlineMenuCipherList).mockClear();
+
+        scrollEl.dispatchEvent(new Event("scroll"));
+        jest.runAllTimers();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            ciphers,
+          }),
+        );
+        expect(autofillInlineMenuList["currentCipherIndex"]).toBe(8);
+        jest.useRealTimers();
+      });
+
+      it("debounces the Lit cipher list scroll handler", async () => {
+        jest.useFakeTimers();
+        const ciphers = Array.from({ length: 8 }, (_, index) =>
+          createAutofillOverlayCipherDataMock(index + 1),
+        );
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const scrollEl = document.createElement("div");
+        scrollEl.setAttribute("data-cipher-list-scroll", "");
+        Object.defineProperty(scrollEl, "offsetHeight", { value: 100 });
+        Object.defineProperty(scrollEl, "scrollHeight", { value: 500 });
+        scrollEl.scrollTop = 400;
+        autofillInlineMenuList["litHost"].appendChild(scrollEl);
+        autofillInlineMenuList["setupLitCipherListScrollListeners"]();
+        autofillInlineMenuList["cipherListScrollDebounceTimeout"] = setTimeout(jest.fn, 0);
+        const handleDebouncedLitScrollEventSpy = jest.spyOn(
+          autofillInlineMenuList as any,
+          "handleDebouncedLitScrollEvent",
+        );
+
+        scrollEl.dispatchEvent(new Event("scroll"));
+        jest.advanceTimersByTime(100);
+        scrollEl.dispatchEvent(new Event("scroll"));
+        jest.advanceTimersByTime(100);
+        scrollEl.dispatchEvent(new Event("scroll"));
+        jest.advanceTimersByTime(400);
+
+        expect(handleDebouncedLitScrollEventSpy).toHaveBeenCalledTimes(1);
+        jest.useRealTimers();
+      });
+
+      it("keeps the legacy cipher list DOM when useLitComponents is false", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            portKey,
+            useLitComponents: false,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).not.toHaveBeenCalled();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".inline-menu-list-actions",
+          ),
+        ).not.toBeNull();
+      });
+    });
+
+    describe("Lit password generator rendering when useLitComponents is enabled", () => {
+      it("renders the Lit password generator instead of the legacy DOM", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            generatedPassword,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPasswordGenerator).toHaveBeenCalledWith(
+          expect.objectContaining({
+            password: generatedPassword,
+            handleFillPassword: expect.any(Function),
+            handleRefreshPassword: expect.any(Function),
+          }),
+        );
+        const [, listHost] = jest.mocked(render).mock.calls[0];
+        expect(listHost).toBe(autofillInlineMenuList["inlineMenuListContainer"].firstElementChild);
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".password-generator-container",
+          ),
+        ).toBeNull();
+      });
+
+      it("fills the generated password from the Lit password generator", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            generatedPassword,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleFillPassword } = (InlineMenuPasswordGenerator as jest.Mock).mock.calls[0][0];
+        handleFillPassword(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          { command: "fillGeneratedPassword", portKey, token: "test-token" },
+          expectedOrigin,
+        );
+      });
+
+      it("refreshes the generated password from the Lit password generator", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            generatedPassword,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleRefreshPassword } = (InlineMenuPasswordGenerator as jest.Mock).mock
+          .calls[0][0];
+        handleRefreshPassword(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          { command: "refreshGeneratedPassword", portKey, token: "test-token" },
+          expectedOrigin,
+        );
+      });
+
+      it("re-renders the Lit password generator when the password is updated", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            generatedPassword,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+        jest.mocked(InlineMenuPasswordGenerator).mockClear();
+        jest.mocked(render).mockClear();
+
+        const updatedPassword = "updatedPassword!2";
+        postWindowMessage({
+          command: "updateAutofillInlineMenuGeneratedPassword",
+          generatedPassword: updatedPassword,
+          token: "test-token",
+        });
+        await flushPromises();
+
+        expect(InlineMenuPasswordGenerator).toHaveBeenCalledWith(
+          expect.objectContaining({ password: updatedPassword }),
+        );
+        expect(render).toHaveBeenCalledWith("password-generator", expect.any(HTMLElement));
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".password-generator-container",
+          ),
+        ).toBeNull();
+      });
+
+      it("keeps the legacy password generator DOM when useLitComponents is false", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            generatedPassword,
+            portKey,
+            useLitComponents: false,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPasswordGenerator).not.toHaveBeenCalled();
+        expect(autofillInlineMenuList["passwordGeneratorContainer"]).not.toBeNull();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".password-generator-container",
+          ),
+        ).not.toBeNull();
+      });
     });
 
     describe("the locked inline menu for an unauthenticated user", () => {
@@ -159,6 +898,155 @@ describe("AutofillInlineMenuList", () => {
             addNewCipherType: CipherType.Login,
             token: "test-token",
           },
+          expectedOrigin,
+        );
+      });
+    });
+
+    describe("the show all items button for a filtered list", () => {
+      const getShowAllItemsButton = () =>
+        autofillInlineMenuList["inlineMenuListContainer"].querySelector("#show-all-items-button");
+
+      beforeEach(() => {
+        postWindowMessage(createInitAutofillInlineMenuListMessageMock());
+      });
+
+      it("does not render the button when the list is not filtered", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          token: "test-token",
+        });
+        await flushPromises();
+
+        expect(getShowAllItemsButton()).toBeNull();
+      });
+
+      it("renders the button when the list is filtered, including when nothing matches", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
+        ).not.toBeNull();
+      });
+
+      describe("keyboard navigation when the filter matches nothing", () => {
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              ciphers: [],
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+        });
+
+        it("moves focus from the new item button to the button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalledTimes(2);
+        });
+
+        it("moves focus from the button to the new item button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(newItemButton, "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(newItemButton.focus).toHaveBeenCalledTimes(2);
+        });
+      });
+
+      describe("keyboard navigation", () => {
+        let fillCipherElements: NodeListOf<HTMLElement>;
+
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+          fillCipherElements =
+            autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll<HTMLElement>(
+              ".fill-cipher-button",
+            );
+        });
+
+        it("focuses the button when ArrowDown is pressed on the last cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[fillCipherElements.length - 1].dispatchEvent(
+            new KeyboardEvent("keyup", { code: "ArrowDown" }),
+          );
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("focuses the button when ArrowUp is pressed on the first cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[0].dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("moves focus to the first cipher on ArrowDown and the last cipher on ArrowUp", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(fillCipherElements[0], "focus");
+          jest.spyOn(fillCipherElements[fillCipherElements.length - 1], "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(fillCipherElements[0].focus).toHaveBeenCalled();
+          expect(fillCipherElements[fillCipherElements.length - 1].focus).toHaveBeenCalled();
+        });
+      });
+
+      it("asks the background to show all items when clicked", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+
+        getShowAllItemsButton().dispatchEvent(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ command: "showAllInlineMenuItems", token: "test-token" }),
           expectedOrigin,
         );
       });

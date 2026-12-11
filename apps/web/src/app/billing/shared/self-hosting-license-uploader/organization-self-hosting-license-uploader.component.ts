@@ -10,13 +10,13 @@ import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { EncryptService } from "@bitwarden/common/key-management/crypto/abstractions/encrypt.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrgKey } from "@bitwarden/common/types/key";
 import { ToastService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { AbstractSelfHostingLicenseUploaderComponent } from "../../shared/self-hosting-license-uploader/abstract-self-hosting-license-uploader.component";
 
@@ -47,7 +47,7 @@ export class OrganizationSelfHostingLicenseUploaderComponent extends AbstractSel
     protected readonly tokenService: TokenService,
     private readonly apiService: ApiService,
     private readonly encryptService: EncryptService,
-    private readonly keyService: KeyService,
+    private readonly legacyCompatKeyService: LegacyCompatKeyService,
     private readonly organizationApiService: OrganizationApiServiceAbstraction,
     private readonly syncService: SyncService,
     private readonly accountService: AccountService,
@@ -58,14 +58,14 @@ export class OrganizationSelfHostingLicenseUploaderComponent extends AbstractSel
   protected async submit(): Promise<void> {
     await super.submit();
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-    const orgKey = await this.keyService.makeOrgKey<OrgKey>(activeUserId);
+    const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId);
     const key = orgKey[0].encryptedString;
     const collection = await this.encryptService.encryptString(
-      this.i18nService.t("defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       orgKey[1],
     );
     const collectionCt = collection.encryptedString;
-    const orgKeys = await this.keyService.makeKeyPair(orgKey[1]);
+    const orgKeys = await this.legacyCompatKeyService.makeKeyPair(orgKey[1]);
 
     const fd = new FormData();
     fd.append("license", this.formValue.file);

@@ -20,11 +20,14 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  RestrictedCipherAction,
+  RestrictedCipherPolicy,
+} from "@bitwarden/common/vault/utils/restricted-cipher-policy";
+import {
   DialogService,
   IconButtonModule,
   ItemModule,
   MenuModule,
-  NoItemsModule,
   SectionComponent,
   SectionHeaderComponent,
   ToastService,
@@ -36,8 +39,11 @@ import {
 import {
   CanDeleteCipherDirective,
   DecryptionFailureDialogComponent,
+  EmptyVaultComponent,
   OrgIconDirective,
   PasswordRepromptService,
+  VaultScope,
+  VaultScopeType,
 } from "@bitwarden/vault";
 
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
@@ -56,7 +62,7 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
-    NoItemsModule,
+    EmptyVaultComponent,
     ItemModule,
     MenuModule,
     IconButtonModule,
@@ -84,6 +90,8 @@ export class ArchiveComponent {
   private collectionService = inject(CollectionService);
 
   private userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
+
+  protected readonly archiveScope: VaultScope = { type: VaultScopeType.Archive };
 
   private readonly orgMap = toSignal(
     this.userId$.pipe(
@@ -113,6 +121,12 @@ export class ArchiveComponent {
     switchMap((userId) => this.cipherArchiveService.userCanArchive$(userId)),
   );
   protected CipherViewLikeUtils = CipherViewLikeUtils;
+  protected RestrictedCipherAction = RestrictedCipherAction;
+
+  /** False when the restricted-cipher rule blocks the action, as for a PAM-gated item. */
+  protected allows(cipher: CipherViewLike, action: RestrictedCipherAction): boolean {
+    return RestrictedCipherPolicy.allows(cipher, action);
+  }
 
   protected loading$ = this.archivedCiphers$.pipe(
     map(() => false),

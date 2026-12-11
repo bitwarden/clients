@@ -1,5 +1,8 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -15,8 +18,10 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import {
   DialogService,
   AsyncActionsModule,
+  BreadcrumbsModule,
   ButtonModule,
   FormFieldModule,
+  IconModule,
 } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -30,7 +35,7 @@ import { cipherData } from "./reports-ciphers.mock";
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: "app-header",
-  template: "<div></div>",
+  template: "<ng-content select='[slot=breadcrumbs]'></ng-content><ng-content></ng-content>",
   standalone: false,
 })
 class MockHeaderComponent {}
@@ -59,14 +64,30 @@ describe("ExposedPasswordsReportComponent", () => {
     auditService = mock<AuditService>();
     organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(of([]));
+
     await TestBed.configureTestingModule({
       declarations: [
         ExposedPasswordsReportComponent,
         MockHeaderComponent,
         MockBitContainerComponent,
       ],
-      imports: [I18nPipe, AsyncActionsModule, ButtonModule, FormFieldModule],
+      imports: [
+        I18nPipe,
+        AsyncActionsModule,
+        ButtonModule,
+        FormFieldModule,
+        BreadcrumbsModule,
+        IconModule,
+      ],
       providers: [
+        provideRouter([
+          {
+            path: "reports",
+            children: [
+              { path: "exposed-passwords-report", component: ExposedPasswordsReportComponent },
+            ],
+          },
+        ]),
         {
           provide: CipherService,
           useValue: mock<CipherService>(),
@@ -127,6 +148,23 @@ describe("ExposedPasswordsReportComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("should render a header breadcrumb that navigates back to the reports home page", async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(
+      "/reports/exposed-passwords-report",
+      ExposedPasswordsReportComponent,
+    );
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    expect(breadcrumbs).not.toBeNull();
+
+    const links = breadcrumbs.queryAll(By.css("a[href]"));
+    expect(links).toHaveLength(1);
+    expect(links[0].nativeElement.getAttribute("href")).toBe("/reports");
+  });
+
   it('should get only ciphers with exposed passwords that the user has "Can Edit" access to', async () => {
     const expectedIdOne: any = "cbea34a8-bde4-46ad-9d19-b05001228ab2";
     const expectedIdTwo = "cbea34a8-bde4-46ad-9d19-b05001228cd3";
@@ -144,5 +182,23 @@ describe("ExposedPasswordsReportComponent", () => {
 
   it("should call fullSync method of syncService", () => {
     expect(syncServiceMock.fullSync).toHaveBeenCalledWith(false);
+  });
+
+  it("should render the current page breadcrumb", async () => {
+    const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
+    i18nService.t.mockImplementation((key) => key);
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(
+      "/reports/exposed-passwords-report",
+      ExposedPasswordsReportComponent,
+    );
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    const crumbs = breadcrumbs.queryAll(By.css("span[bitOverflowItem]"));
+    expect(crumbs).toHaveLength(2);
+    expect(crumbs[1].nativeElement.textContent.trim()).toBe("exposedPasswordsReport");
   });
 });

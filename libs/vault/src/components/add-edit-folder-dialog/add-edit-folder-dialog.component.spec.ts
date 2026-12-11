@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
+import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
@@ -31,7 +32,7 @@ describe("AddEditFolderDialogComponent", () => {
   const save = jest.fn().mockResolvedValue(null);
   const deleteFolder = jest.fn().mockResolvedValue(null);
   const openSimpleDialog = jest.fn().mockResolvedValue(true);
-  const getUserKey = jest.fn().mockResolvedValue("");
+  const userKey$ = jest.fn().mockReturnValue(of(""));
   const error = jest.fn();
   const close = jest.fn();
   const showToast = jest.fn();
@@ -40,7 +41,21 @@ describe("AddEditFolderDialogComponent", () => {
     close,
   };
 
+  let folders$: BehaviorSubject<FolderView[]>;
+  let showCallout$: BehaviorSubject<boolean>;
+  const nudgesService = mock<NudgesService>();
+
+  const buildFolder = (id: string | null, name: string) =>
+    Object.assign(new FolderView(), { id, name });
+
   beforeEach(async () => {
+    // Shared across specs; the edit variant sets it and would otherwise leak into later tests.
+    delete dialogData.editFolderConfig;
+    delete dialogData.parentFolderId;
+    folders$ = new BehaviorSubject<FolderView[]>([]);
+    showCallout$ = new BehaviorSubject<boolean>(false);
+    nudgesService.showNudgeSpotlight$.mockReturnValue(showCallout$);
+    nudgesService.dismissNudge.mockClear();
     encrypt.mockClear();
     save.mockClear();
     deleteFolder.mockClear();
@@ -55,7 +70,8 @@ describe("AddEditFolderDialogComponent", () => {
       imports: [AddEditFolderDialogComponent, NoopAnimationsModule],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: FolderService, useValue: { encrypt } },
+        { provide: FolderService, useValue: { encrypt, folderViews$: () => folders$ } },
+        { provide: NudgesService, useValue: nudgesService },
         { provide: FolderApiServiceAbstraction, useValue: { save, delete: deleteFolder } },
         {
           provide: AccountService,
@@ -64,14 +80,13 @@ describe("AddEditFolderDialogComponent", () => {
         {
           provide: KeyService,
           useValue: {
-            getUserKey,
+            userKey$,
           },
         },
         { provide: LogService, useValue: { error } },
         { provide: ToastService, useValue: { showToast } },
         { provide: DIALOG_DATA, useValue: dialogData },
         { provide: DialogRef, useValue: dialogRef },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
     })
       .overrideProvider(DialogService, { useValue: { openSimpleDialog } })
@@ -113,7 +128,7 @@ describe("AddEditFolderDialogComponent", () => {
       await component.submit();
 
       expect(showToast).toHaveBeenCalledWith({
-        message: "editedFolder",
+        message: "addedFolder",
         title: "",
         variant: "success",
       });
@@ -144,10 +159,10 @@ describe("AddEditFolderDialogComponent", () => {
     folderView.id = "1";
     folderView.name = "Folder 1";
 
-    beforeEach(() => {
+    beforeEach(async () => {
       dialogData.editFolderConfig = { folder: folderView };
 
-      component.ngOnInit();
+      await component.ngOnInit();
     });
 
     it("populates form with folder name", () => {
@@ -177,6 +192,195 @@ describe("AddEditFolderDialogComponent", () => {
         message: "deletedFolder",
       });
       expect(close).toHaveBeenCalledWith(AddEditFolderDialogResult.Deleted);
+    });
+  });
+
+  describe("name rules", () => {
+    it("reports a missing name with its own message", async () => {
+      await component.submit();
+
+      const errors = component.folderForm.controls.name.errors ?? {};
+      // `bit-error` renders `Object.keys(errors)[0]`, so this error has to win over the native
+      // `required` the input's attribute also registers.
+      expect(Object.keys(errors)[0]).toBe("folderNameRequired");
+      expect(errors.folderNameRequired).toEqual({ message: "enterAName" });
+      expect(encrypt).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("nesting", () => {
+    /** Builds a fresh dialog so the dialog data is in place before it initializes. */
+    const createDialog = async () => {
+      fixture = TestBed.createComponent(AddEditFolderDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      await component.ngOnInit();
+      fixture.detectChanges();
+    };
+
+    const parentOptions = () => component["parentOptions"]();
+
+    beforeEach(() => {
+      folders$.next([
+        buildFolder(null, "No folder"),
+        buildFolder("family", "Family"),
+        buildFolder("house", "Family/House"),
+        buildFolder("garage", "Family/House/Garage"),
+        buildFolder("work", "/Work/"),
+      ]);
+    });
+
+    describe("adding a folder", () => {
+      it("offers every folder path, sorted, without the no-folder entry", async () => {
+        await createDialog();
+
+        expect(parentOptions()).toEqual(["Family", "Family/House", "Family/House/Garage", "Work"]);
+      });
+
+      it("prefills the parent from the folder it was opened from", async () => {
+        dialogData.parentFolderId = "house";
+
+        await createDialog();
+
+        expect(component.folderForm.controls.parent.value).toBe("Family/House");
+      });
+
+      it("leaves the parent empty when the given folder does not exist", async () => {
+        dialogData.parentFolderId = "missing";
+
+        await createDialog();
+
+        expect(component.folderForm.controls.parent.value).toBeNull();
+      });
+
+      it("saves the name nested under the selected parent", async () => {
+        await createDialog();
+        component.folderForm.patchValue({ name: " Kids ", parent: "Family" });
+
+        await component.submit();
+
+        expect(encrypt).toHaveBeenCalledWith(expect.objectContaining({ name: "Family/Kids" }), "");
+      });
+
+      it("saves a top-level folder when no parent is selected", async () => {
+        await createDialog();
+        component.folderForm.patchValue({ name: "Kids" });
+
+        await component.submit();
+
+        expect(encrypt).toHaveBeenCalledWith(expect.objectContaining({ name: "Kids" }), "");
+      });
+
+      it("rejects a slash in the name", async () => {
+        await createDialog();
+        component.folderForm.controls.name.setValue("Family/Kids");
+
+        await component.submit();
+
+        expect(component.folderForm.controls.name.errors).toEqual({
+          folderNameSlashNotAllowed: { message: "folderNameSlashNotAllowed" },
+        });
+        expect(encrypt).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("editing a nested folder", () => {
+      beforeEach(() => {
+        dialogData.editFolderConfig = { folder: buildFolder("house", "Family/House") };
+      });
+
+      it("splits the stored name across the name field and the parent select", async () => {
+        await createDialog();
+
+        expect(component.folderForm.controls.name.value).toBe("House");
+        expect(component.folderForm.controls.parent.value).toBe("Family");
+      });
+
+      it("does not offer the folder itself or anything nested under it", async () => {
+        await createDialog();
+
+        expect(parentOptions()).toEqual(["Family", "Work"]);
+      });
+
+      it("shows a parent that no folder holds as deleted rather than as an option", async () => {
+        dialogData.editFolderConfig = { folder: buildFolder("kids", "Relatives/Kids") };
+
+        await createDialog();
+
+        expect(component["deletedParent"]()).toBe("Relatives");
+        expect(parentOptions()).not.toContain("Relatives");
+        expect(component.folderForm.controls.parent.value).toBe("Relatives");
+      });
+
+      it("keeps the deleted parent when saving without changes", async () => {
+        dialogData.editFolderConfig = { folder: buildFolder("kids", "Relatives/Kids") };
+        await createDialog();
+
+        await component.submit();
+
+        expect(encrypt).toHaveBeenCalledWith(
+          expect.objectContaining({ name: "Relatives/Kids" }),
+          "",
+        );
+      });
+
+      it("has no deleted parent when the parent folder exists", async () => {
+        await createDialog();
+
+        expect(component["deletedParent"]()).toBeUndefined();
+      });
+
+      it("saves the stored name unchanged when nothing was edited", async () => {
+        await createDialog();
+
+        await component.submit();
+
+        expect(encrypt).toHaveBeenCalledWith(
+          expect.objectContaining({ id: "house", name: "Family/House" }),
+          "",
+        );
+      });
+
+      it("moves the folder when a different parent is selected", async () => {
+        await createDialog();
+        component.folderForm.controls.parent.setValue("Work");
+
+        await component.submit();
+
+        expect(encrypt).toHaveBeenCalledWith(expect.objectContaining({ name: "Work/House" }), "");
+      });
+    });
+
+    describe("nesting callout", () => {
+      it("shows while the nudge is pending", async () => {
+        showCallout$.next(true);
+
+        await createDialog();
+
+        expect(component["showNestingCallout"]()).toBe(true);
+        expect(nudgesService.showNudgeSpotlight$).toHaveBeenCalledWith(
+          NudgeType.Vfo1FolderNestingCallout,
+          "",
+        );
+      });
+
+      it("stays hidden once the nudge is dismissed", async () => {
+        await createDialog();
+
+        expect(component["showNestingCallout"]()).toBe(false);
+      });
+
+      it("dismisses the nudge from the close button", async () => {
+        showCallout$.next(true);
+        await createDialog();
+
+        await component["dismissNestingCallout"]();
+
+        expect(nudgesService.dismissNudge).toHaveBeenCalledWith(
+          NudgeType.Vfo1FolderNestingCallout,
+          "",
+        );
+      });
     });
   });
 });

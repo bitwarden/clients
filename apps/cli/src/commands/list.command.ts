@@ -53,10 +53,13 @@ export class ListCommand {
       case "items":
         return await this.listCiphers(normalizedOptions);
       case "folders":
+      case "my-folders":
         return await this.listFolders(normalizedOptions);
       case "collections":
+      case "shared-folders":
         return await this.listCollections(normalizedOptions);
       case "org-collections":
+      case "org-shared-folders":
         return await this.listOrganizationCollections(normalizedOptions);
       case "org-members":
         return await this.listOrganizationMembers(normalizedOptions);
@@ -81,7 +84,11 @@ export class ListCommand {
     if (options.url != null && options.url.trim() !== "") {
       ciphers = await this.cipherService.getAllDecryptedForUrl(options.url, activeUserId);
     } else {
-      ciphers = await this.cipherService.getAllDecrypted(activeUserId);
+      // The cached stream, so repeated requests (`bw serve`) do not decrypt the vault each time.
+      // Null once a write failed after clearing it: nothing re-emits, so decrypt directly.
+      ciphers =
+        (await firstValueFrom(this.cipherService.cipherViews$(activeUserId))) ??
+        (await this.cipherService.getAllDecrypted(activeUserId));
     }
 
     if (
@@ -265,16 +272,17 @@ export class ListCommand {
     try {
       const response = await this.organizationUserApiService.getAllUsers(options.organizationId);
       const res = new ListResponse(
-        response.data.map((r) => {
-          const u = new OrganizationUserResponse();
-          u.email = r.email;
-          u.name = r.name;
-          u.id = r.id;
-          u.status = r.status;
-          u.type = r.type;
-          u.twoFactorEnabled = r.twoFactorEnabled;
-          return u;
-        }),
+        response.data.map(
+          (r) =>
+            new OrganizationUserResponse({
+              id: r.id,
+              email: r.email,
+              name: r.name,
+              status: r.status,
+              type: r.type,
+              twoFactorEnabled: r.twoFactorEnabled,
+            }),
+        ),
       );
       return Response.success(res);
     } catch (e) {
@@ -321,7 +329,11 @@ class Options {
 
   constructor(passedOptions: Record<string, any>) {
     this.organizationId = passedOptions?.organizationid || passedOptions?.organizationId;
-    this.collectionId = passedOptions?.collectionid || passedOptions?.collectionId;
+    this.collectionId =
+      passedOptions?.collectionid ||
+      passedOptions?.collectionId ||
+      passedOptions?.sharedfolderid ||
+      passedOptions?.sharedFolderId;
     this.folderId = passedOptions?.folderid || passedOptions?.folderId;
     this.search = passedOptions?.search;
     this.url = passedOptions?.url;

@@ -92,7 +92,9 @@ describe("AddItemGridComponent", () => {
     expect(items.map((i) => i.labelKey)).not.toEqual(
       expect.arrayContaining(["typeLogin", "typeCard", "typeSshKey"]),
     );
-    expect(items.map((i) => i.labelKey)).toEqual(expect.arrayContaining(["folder", "collection"]));
+    expect(items.map((i) => i.labelKey)).toEqual(
+      expect.arrayContaining(["folder", "sharedFolder"]),
+    );
   });
 
   it("shows folder when canCreateFolder=true", () => {
@@ -117,7 +119,7 @@ describe("AddItemGridComponent", () => {
     expect(items.map((i) => i.labelKey)).not.toContain("folder");
   });
 
-  it("shows collection when canCreateCollection=true", () => {
+  it("shows the shared folder tile when canCreateCollection=true", () => {
     createComponent({
       canCreateFolder: false,
       canCreateCollection: true,
@@ -125,7 +127,7 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).toContain("collection");
+    expect(items.map((i) => i.labelKey)).toContain("sharedFolder");
   });
 
   it("hides collection when canCreateCollection=false", () => {
@@ -136,7 +138,7 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).not.toContain("collection");
+    expect(items.map((i) => i.labelKey)).not.toContain("sharedFolder");
   });
 
   it("excludes restricted cipher types", () => {
@@ -198,7 +200,7 @@ describe("AddItemGridComponent", () => {
     const itemSelected = jest.fn();
     component.itemSelected.subscribe(itemSelected);
 
-    const collectionItem = component["items"]().find((i) => i.labelKey === "collection");
+    const collectionItem = component["items"]().find((i) => i.labelKey === "sharedFolder");
     collectionItem!.action();
 
     expect(itemSelected).toHaveBeenCalledWith({ result: AddItemGridResult.Collection });

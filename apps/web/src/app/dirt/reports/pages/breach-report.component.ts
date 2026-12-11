@@ -17,6 +17,8 @@ import { LogService } from "@bitwarden/logging";
   standalone: false,
 })
 export class BreachReportComponent implements OnInit {
+  protected readonly reportTitleKey = "dataBreachReport";
+
   loading = false;
   error = false;
   checkedEmail: string;

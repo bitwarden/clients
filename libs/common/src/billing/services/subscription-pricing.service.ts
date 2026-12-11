@@ -55,6 +55,14 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       }),
     );
 
+  getPremiumSubscriptionPricingTier$ = (): Observable<PersonalSubscriptionPricingTier> =>
+    this.premium$.pipe(
+      catchError((error: unknown) => {
+        this.logService.error("Failed to load premium subscription pricing tier", error);
+        return throwError(() => error);
+      }),
+    );
+
   /**
    * Gets business subscription pricing tiers (Teams, Enterprise, and Custom).
    * Throws any errors that occur during api request so callers must handle errors.
@@ -165,7 +173,7 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
             features: [
               this.featureTranslations.premiumAccounts(),
               this.featureTranslations.familiesUnlimitedSharing(),
-              this.featureTranslations.familiesUnlimitedCollections(),
+              this.featureTranslations.familiesUnlimitedSharedFolders(),
               this.featureTranslations.familiesSharedStorage(),
             ],
           },
@@ -186,7 +194,7 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
           type: "free",
           features: [
             this.featureTranslations.limitedUsersV2(freePlan?.PasswordManager?.maxSeats),
-            this.featureTranslations.limitedCollectionsV2(
+            this.featureTranslations.limitedSharedFoldersV2(
               freePlan?.PasswordManager?.maxCollections,
             ),
             this.featureTranslations.alwaysFree(),
@@ -331,9 +339,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "familiesUnlimitedSharing",
       value: this.i18nService.t("familiesUnlimitedSharing"),
     }),
-    familiesUnlimitedCollections: () => ({
-      key: "familiesUnlimitedCollections",
-      value: this.i18nService.t("familiesUnlimitedCollections"),
+    familiesUnlimitedSharedFolders: () => ({
+      key: "familiesUnlimitedSharedFolders",
+      value: this.i18nService.t("familiesUnlimitedSharedFolders"),
     }),
     familiesSharedStorage: () => ({
       key: "familiesSharedStorage",
@@ -343,9 +351,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "limitedUsersV2",
       value: this.i18nService.t("limitedUsersV2", users),
     }),
-    limitedCollectionsV2: (collections?: number) => ({
-      key: "limitedCollectionsV2",
-      value: this.i18nService.t("limitedCollectionsV2", collections),
+    limitedSharedFoldersV2: (collections?: number) => ({
+      key: "limitedSharedFoldersV2",
+      value: this.i18nService.t("limitedSharedFoldersV2", collections),
     }),
     alwaysFree: () => ({
       key: "alwaysFree",

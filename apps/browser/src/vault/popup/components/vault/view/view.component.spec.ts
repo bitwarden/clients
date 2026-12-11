@@ -2,9 +2,10 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from "@angular/core
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { NudgesService } from "@bitwarden/angular/vault";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -16,6 +17,7 @@ import {
 } from "@bitwarden/common/autofill/constants";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -31,6 +33,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { CipherRiskService } from "@bitwarden/common/vault/abstractions/cipher-risk.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
@@ -38,7 +41,9 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { TaskService } from "@bitwarden/common/vault/tasks";
+import { RestrictedCipherAction } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   ArchiveCipherUtilitiesService,
   CopyCipherFieldService,
@@ -113,14 +118,22 @@ describe("ViewComponent", () => {
 
   const mockCipherService = {
     cipherViews$: jest.fn().mockImplementation((userId) => of([mockCipher])),
-    getKeyForCipherKeyDecryption: jest.fn().mockResolvedValue({}),
+    // Reads through `cipherViews$`, so each test's `cipherViews$` override still applies.
+    getAllDecryptedForIdsIncludingRestricted: jest
+      .fn()
+      .mockImplementation(async (userId: UserId, ids: string[]) => {
+        const ciphers: CipherView[] = await firstValueFrom(mockCipherService.cipherViews$(userId));
+        return ciphers.filter((c) => ids.includes(c.id));
+      }),
     deleteWithServer: jest.fn().mockResolvedValue(undefined),
     softDeleteWithServer: jest.fn().mockResolvedValue(undefined),
   };
 
   const cipherArchiveService = mock<CipherArchiveService>();
+  const revealedCipherService = mock<RevealedCipherService>();
 
   beforeEach(async () => {
+    revealedCipherService.displayView$.mockImplementation((_userId, stored) => of(stored));
     mockCipherService.cipherViews$.mockClear();
     mockCipherService.deleteWithServer.mockClear();
     mockCipherService.softDeleteWithServer.mockClear();
@@ -143,6 +156,7 @@ describe("ViewComponent", () => {
       imports: [ViewComponent],
       providers: [
         { provide: Router, useValue: { navigate: mockNavigate } },
+        { provide: RevealedCipherService, useValue: revealedCipherService },
         { provide: CipherService, useValue: mockCipherService },
         { provide: LogService, useValue: mock<LogService>() },
         {
@@ -257,6 +271,12 @@ describe("ViewComponent", () => {
           provide: ChangeLoginPasswordService,
           useValue: mock<ChangeLoginPasswordService>(),
         },
+        {
+          provide: ShareLinkService,
+          useValue: { cipherCanBeShared$: () => of(false) },
+        },
+        { provide: NudgesService, useValue: mock<NudgesService>() },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
       ],
     })
       .overrideProvider(DialogService, {
@@ -288,28 +308,28 @@ describe("ViewComponent", () => {
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderLogin");
+      expect(component.headerText).toEqual("viewItemHeaderLoginSentenceCase");
 
       // Set header text for a card
       mockCipher.type = CipherType.Card;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderCard");
+      expect(component.headerText).toEqual("viewItemHeaderCardSentenceCase");
 
       // Set header text for an identity
       mockCipher.type = CipherType.Identity;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderIdentity");
+      expect(component.headerText).toEqual("viewItemHeaderIdentitySentenceCase");
 
       // Set header text for a secure note
       mockCipher.type = CipherType.SecureNote;
       params$.next({ cipherId: mockCipher.id });
       flush(); // Resolve all promises
 
-      expect(component.headerText).toEqual("viewItemHeaderNote");
+      expect(component.headerText).toEqual("viewItemHeaderNoteSentenceCase");
 
       // Set header text for a passport
       mockCipher.type = CipherType.Passport;
@@ -474,6 +494,81 @@ describe("ViewComponent", () => {
       expect(closeSpy).toHaveBeenCalledTimes(1);
     }));
   });
+
+  describe("restricted ciphers", () => {
+    const stored = { ...mockCipher, partial: true } as CipherView;
+    const revealed = { ...mockCipher, partial: false, edit: true } as CipherView;
+    let display$: BehaviorSubject<CipherView>;
+
+    beforeEach(() => {
+      display$ = new BehaviorSubject<CipherView>(revealed);
+      mockCipherService.cipherViews$.mockImplementation(() => of([stored]));
+    });
+
+    afterEach(() => {
+      mockCipherService.cipherViews$.mockImplementation(() => of([mockCipher]));
+    });
+
+    it("shows the revealed view and allows edit and delete, but not share or clone", fakeAsync(() => {
+      revealedCipherService.displayView$.mockReturnValue(display$);
+
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      expect(component.cipher).toBe(revealed);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(true);
+      expect(component["allows"](RestrictedCipherAction.Share)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.Clone)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.Delete)).toBe(true);
+      expect(component.showAutofillButton()).toBe(true);
+    }));
+
+    it("shows a restricted cipher without a revealed view read-only, with nothing to fill", fakeAsync(() => {
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      expect(component.cipher).toEqual(stored);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(false);
+      expect(component["allows"](RestrictedCipherAction.UserFields)).toBe(true);
+      expect(component.showAutofillButton()).toBe(false);
+    }));
+
+    it("shows the Edit button disabled while the restricted cipher is not revealed", fakeAsync(() => {
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+      fixture.detectChanges();
+
+      const edit = fixture.debugElement
+        .queryAll(By.css("popup-footer button[bitbutton]"))
+        .find((button) => button.nativeElement.textContent.trim() === "edit");
+      expect(edit).toBeTruthy();
+      expect(
+        edit!.nativeElement.disabled || edit!.nativeElement.getAttribute("aria-disabled"),
+      ).toBeTruthy();
+    }));
+
+    it("falls back to the stored view in place when the reveal ends", fakeAsync(() => {
+      revealedCipherService.displayView$.mockReturnValue(display$);
+      params$.next({ cipherId: mockCipher.id });
+      flush();
+
+      display$.next(stored);
+      flush();
+
+      expect(component.cipher).toEqual(stored);
+      expect(component["allows"](RestrictedCipherAction.Edit)).toBe(false);
+      expect(collect).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  it("allows the TOTP upgrade callout in the item's login credentials", fakeAsync(() => {
+    component.cipher = mockCipher;
+    tick();
+    fixture.detectChanges();
+
+    const credentials = fixture.debugElement.query(By.css("app-login-credentials-view"));
+    expect(credentials.componentInstance.allowPremiumUpgradeCallout()).toBe(true);
+  }));
 
   describe("archive button", () => {
     it("shows the archive button when the user can archive and the cipher can be archived", fakeAsync(() => {
@@ -847,7 +942,7 @@ describe("ViewComponent", () => {
       expect(result).toBe(false);
     }));
 
-    it("returns false for SshKey type", fakeAsync(() => {
+    it("returns true for SshKey type", fakeAsync(() => {
       autofillAllowed$.next(true);
 
       // Recreate component to pick up the signal values
@@ -866,7 +961,7 @@ describe("ViewComponent", () => {
 
       const result = component.showAutofillButton();
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
     }));
 
     it("returns false when cipher is archived", fakeAsync(() => {

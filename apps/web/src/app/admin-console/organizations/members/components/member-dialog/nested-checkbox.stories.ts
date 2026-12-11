@@ -9,7 +9,7 @@ import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { NestedCheckboxComponent } from "./nested-checkbox.component";
 
 export default {
-  title: "Web/Organizations/Members/Nested Checkbox",
+  title: "Admin Console/Organizations/Members/Nested Checkbox",
   decorators: [
     moduleMetadata({
       imports: [NestedCheckboxComponent, ReactiveFormsModule, CheckboxModule, FormFieldModule],
@@ -20,7 +20,7 @@ export default {
   ],
 } as Meta;
 
-type Story = StoryObj<NestedCheckboxComponent>;
+type Story = StoryObj;
 
 const makeGroup = (parentChecked: boolean, childValues: boolean[]) =>
   new FormGroup({
@@ -30,11 +30,11 @@ const makeGroup = (parentChecked: boolean, childValues: boolean[]) =>
     deleteAnyCollection: new FormControl<boolean>(childValues[2], { nonNullable: true }),
   } as Record<string, FormControl<boolean>>);
 
-export const AllUnchecked: Story = {
-  render: () => ({
+function makeRender(parentChecked: boolean, childValues: boolean[]): Story["render"] {
+  return () => ({
     props: {
       parentId: "manageAllCollections",
-      checkboxes: makeGroup(false, [false, false, false]),
+      checkboxes: makeGroup(parentChecked, childValues),
     },
     template: `
       <app-nested-checkbox
@@ -42,35 +42,17 @@ export const AllUnchecked: Story = {
         [checkboxes]="checkboxes"
       ></app-nested-checkbox>
     `,
-  }),
+  });
+}
+
+export const AllUnchecked: Story = {
+  render: makeRender(false, [false, false, false]),
 };
 
 export const AllChecked: Story = {
-  render: () => ({
-    props: {
-      parentId: "manageAllCollections",
-      checkboxes: makeGroup(true, [true, true, true]),
-    },
-    template: `
-      <app-nested-checkbox
-        parentId="manageAllCollections"
-        [checkboxes]="checkboxes"
-      ></app-nested-checkbox>
-    `,
-  }),
+  render: makeRender(true, [true, true, true]),
 };
 
 export const Indeterminate: Story = {
-  render: () => ({
-    props: {
-      parentId: "manageAllCollections",
-      checkboxes: makeGroup(false, [true, false, false]),
-    },
-    template: `
-      <app-nested-checkbox
-        parentId="manageAllCollections"
-        [checkboxes]="checkboxes"
-      ></app-nested-checkbox>
-    `,
-  }),
+  render: makeRender(false, [true, false, false]),
 };

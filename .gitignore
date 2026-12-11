@@ -62,3 +62,16 @@ apps/**/config/local.json
 # DevContainer generated files
 .devcontainer/native-gui/docker-compose.override.yml
 .devcontainer/common/.env
+
+# Debug run artifacts (profiles, sockets, browser downloads)
+.debug/**
+!.debug/**/
+!.debug/**/.gitkeep
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+.abacus-runs/

@@ -17,6 +17,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
   BerryComponent,
+  BreadcrumbsModule,
   ChipActionComponent,
   ChipFilterComponent,
   DialogService,
@@ -56,6 +57,7 @@ import { InactiveTwoFactorReportComponent as BaseInactiveTwoFactorReportComponen
     ChipFilterComponent,
     ChipActionComponent,
     BerryComponent,
+    BreadcrumbsModule,
   ],
 })
 export class InactiveTwoFactorReportComponent

@@ -1,10 +1,11 @@
 import { Observable } from "rxjs";
 
+// eslint-disable-next-line no-restricted-imports
+import { EncString } from "@bitwarden/legacy-crypto";
+
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
-import { OtherDeviceKeysUpdateRequest } from "../../../auth/models/request/update-devices-trust.request";
 import { UserId } from "../../../types/guid";
 import { DeviceKey, UserKey } from "../../../types/key";
-import { EncString } from "../../crypto/models/enc-string";
 
 export abstract class DeviceTrustServiceAbstraction {
   /**
@@ -45,19 +46,9 @@ export abstract class DeviceTrustServiceAbstraction {
     encryptedUserKey: EncString,
     deviceKey: DeviceKey,
   ): Promise<UserKey | null>;
-  abstract rotateDevicesTrust(
-    userId: UserId,
-    newUserKey: UserKey,
-    masterPasswordHash: string,
-  ): Promise<void>;
   /**
    * Notifies the server that the device has a device key, but didn't receive any associated decryption keys.
    * Note: For debugging purposes only.
    */
   abstract recordDeviceTrustLoss(): Promise<void>;
-  abstract getRotatedData(
-    oldUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<OtherDeviceKeysUpdateRequest[]>;
 }

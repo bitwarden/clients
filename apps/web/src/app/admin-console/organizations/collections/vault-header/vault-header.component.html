@@ -1,28 +1,26 @@
 <app-header [title]="title()" [icon]="icon()">
   @if (showBreadcrumbs()) {
-    <bit-breadcrumbs slot="breadcrumbs" showTrailingArrow>
-      <bit-breadcrumb
-        [route]="[]"
-        [queryParams]="{ organizationId: organization().id, collectionId: null }"
-        queryParamsHandling="merge"
-      >
-        {{ organization().name }}
-        <span>
-          {{ "collections" | i18n | lowercase }}
-        </span>
+    <bit-breadcrumbs slot="breadcrumbs">
+      <bit-breadcrumb [route]="[]" [queryParams]="orgRootQueryParams()" queryParamsHandling="merge">
+        {{ "sharedFolders" | i18n }}
       </bit-breadcrumb>
-      <ng-container>
-        @for (collection of collections(); track collection) {
-          <bit-breadcrumb
-            icon="bwi-collection-shared"
-            [route]="[]"
-            [queryParams]="{ collectionId: collection.id }"
-            queryParamsHandling="merge"
-          >
-            {{ collection.name }}
-          </bit-breadcrumb>
-        }
-      </ng-container>
+      @for (collection of collections(); track collection.id) {
+        <bit-breadcrumb
+          [icon]="icon()"
+          [route]="[]"
+          [queryParams]="collectionQueryParams(collection.id)"
+          queryParamsHandling="merge"
+        >
+          {{ collection.name }}
+        </bit-breadcrumb>
+      }
+      <!--
+        `[route]="[]"` plus `merge` resolves to the current URL, so this crumb is always the active
+        one: it renders as non-linked text and `bit-header` promotes it to the page heading.
+      -->
+      <bit-breadcrumb [icon]="icon()" [route]="[]" queryParamsHandling="merge">
+        {{ title() }}
+      </bit-breadcrumb>
     </bit-breadcrumbs>
   }
 
@@ -37,7 +35,7 @@
           [bitMenuTriggerFor]="editCollectionMenu"
           size="small"
           type="button"
-          [label]="'editCollection' | i18n"
+          [label]="'editSharedFolder' | i18n"
         ></button>
         <bit-menu #editCollectionMenu>
           @if (canEditCollection()) {
@@ -104,7 +102,7 @@
       class="tw-grow"
       [ngModel]="searchText()"
       (ngModelChange)="onSearchTextChanged($event)"
-      [placeholder]="'searchCollection' | i18n"
+      [placeholder]="'searchSharedFolder' | i18n"
     ></bit-search>
   }
 

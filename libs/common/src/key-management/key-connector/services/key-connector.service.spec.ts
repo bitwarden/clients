@@ -7,10 +7,17 @@ import {
   InternalUserDecryptionOptionsServiceAbstraction,
   UserDecryptionOptions,
 } from "@bitwarden/auth/common";
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { Argon2KdfConfig, KdfType, KeyService, PBKDF2KdfConfig } from "@bitwarden/key-management";
-import { BitwardenClient, PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  Argon2KdfConfig,
+  EncString,
+  KdfType,
+  LegacyCompatKeyService,
+  PBKDF2KdfConfig,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
+import { KeyConnectorRegistrationResult, PureCrypto } from "@bitwarden/sdk-internal";
+import { UnlockService } from "@bitwarden/unlock";
 
 import { FakeAccountService, FakeStateProvider, mockAccountServiceWith } from "../../../../spec";
 import { ApiService } from "../../../abstractions/api.service";
@@ -19,22 +26,24 @@ import { OrganizationUserType } from "../../../admin-console/enums";
 import { OrganizationData } from "../../../admin-console/models/data/organization.data";
 import { Organization } from "../../../admin-console/models/domain/organization";
 import { ProfileOrganizationResponse } from "../../../admin-console/models/response/profile-organization.response";
-import { KeyConnectorUserKeyResponse } from "../../../auth/models/response/key-connector-user-key.response";
 import { TokenService } from "../../../auth/services/token.service";
+import {
+  SsoJitProvisionFinishApiService,
+  SsoJitProvisionFinishService,
+  SsoJitProvisionFinishSetKeyConnectorKeyRequest,
+} from "../../../auth/sso-jit-provision-finish";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { KeysRequest } from "../../../models/request/keys.request";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { LogService } from "../../../platform/abstractions/log.service";
-import { RegisterSdkService } from "../../../platform/abstractions/sdk/register-sdk.service";
 import { SdkLoadService } from "../../../platform/abstractions/sdk/sdk-load.service";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
-import { Rc } from "../../../platform/misc/reference-counting/rc";
 import { Utils } from "../../../platform/misc/utils";
-import { SymmetricCryptoKey } from "../../../platform/models/domain/symmetric-crypto-key";
 import { OrganizationId, UserId } from "../../../types/guid";
 import { MasterKey, UserKey } from "../../../types/key";
 import { AccountCryptographicStateService } from "../../account-cryptography/account-cryptographic-state.service";
-import { EncString } from "../../crypto/models/enc-string";
 import { FakeMasterPasswordService } from "../../master-password/services/fake-master-password.service";
+import { MasterPasswordSalt } from "../../master-password/types/master-password.types";
 import { KeyConnectorUserKeyRequest } from "../models/key-connector-user-key.request";
 import { NewSsoUserKeyConnectorConversion } from "../models/new-sso-user-key-connector-conversion";
 import { SetKeyConnectorKeyRequest } from "../models/set-key-connector-key.request";
@@ -48,17 +57,19 @@ import {
 describe("KeyConnectorService", () => {
   let keyConnectorService: KeyConnectorService;
 
-  const keyService = mock<KeyService>();
+  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
   const apiService = mock<ApiService>();
   const tokenService = mock<TokenService>();
   const logService = mock<LogService>();
   const organizationService = mock<OrganizationService>();
   const logoutCallback = jest.fn();
   const configService = mock<ConfigService>();
-  const registerSdkService = mock<RegisterSdkService>();
+  const ssoJitProvisionFinishService = mock<SsoJitProvisionFinishService>();
+  const ssoJitProvisionFinishApiService = mock<SsoJitProvisionFinishApiService>();
   const accountCryptographicStateService = mock<AccountCryptographicStateService>();
   const userDecryptionOptionsService = mock<InternalUserDecryptionOptionsServiceAbstraction>();
   const sdkService = mock<SdkService>();
+  const unlockService = mock<UnlockService>();
 
   let stateProvider: FakeStateProvider;
 
@@ -69,16 +80,15 @@ describe("KeyConnectorService", () => {
   const mockSsoOrgIdentifier = "test-sso-org-id";
   const mockOrgId = Utils.newGuid() as OrganizationId;
 
-  const mockMasterKeyResponse: KeyConnectorUserKeyResponse = new KeyConnectorUserKeyResponse({
-    key: "eO9nVlVl3I3sU6O+CyK0kEkpGtl/auT84Hig2WTXmZtDTqYtKpDvUPfjhgMOHf+KQzx++TVS2AOLYq856Caa7w==",
-  });
+  const mockMasterKeyB64 =
+    "eO9nVlVl3I3sU6O+CyK0kEkpGtl/auT84Hig2WTXmZtDTqYtKpDvUPfjhgMOHf+KQzx++TVS2AOLYq856Caa7w==";
 
   const keyConnectorUrl = "https://key-connector-url.com";
 
   const conversion: NewSsoUserKeyConnectorConversion = {
     kdfConfig: new PBKDF2KdfConfig(600_000),
     keyConnectorUrl,
-    organizationId: mockSsoOrgIdentifier,
+    organizationSsoIdentifier: mockSsoOrgIdentifier,
   };
 
   beforeEach(() => {
@@ -91,7 +101,7 @@ describe("KeyConnectorService", () => {
     keyConnectorService = new KeyConnectorService(
       accountService,
       masterPasswordService,
-      keyService,
+      legacyCompatKeyService,
       apiService,
       tokenService,
       logService,
@@ -99,10 +109,12 @@ describe("KeyConnectorService", () => {
       logoutCallback,
       stateProvider,
       configService,
-      registerSdkService,
+      ssoJitProvisionFinishService,
+      ssoJitProvisionFinishApiService,
       accountCryptographicStateService,
       sdkService,
       userDecryptionOptionsService,
+      unlockService,
     );
   });
 
@@ -224,76 +236,39 @@ describe("KeyConnectorService", () => {
     });
   });
 
-  describe("setMasterKeyFromUrl", () => {
-    it("should set the master key from the provided URL", async () => {
-      // Arrange
-      const url = keyConnectorUrl;
-
-      apiService.getMasterKeyFromKeyConnector.mockResolvedValue(mockMasterKeyResponse);
-
-      // Hard to mock these, but we can generate the same keys
-      const keyArr = Utils.fromB64ToArray(mockMasterKeyResponse.key);
-      const masterKey = new SymmetricCryptoKey(keyArr) as MasterKey;
-
-      // Act
-      await keyConnectorService.setMasterKeyFromUrl(url, mockUserId);
-
-      // Assert
-      expect(apiService.getMasterKeyFromKeyConnector).toHaveBeenCalledWith(url);
-      expect(masterPasswordService.mock.setMasterKey).toHaveBeenCalledWith(masterKey, mockUserId);
-    });
-
-    it("should handle errors thrown during the process", async () => {
-      // Arrange
-      const url = keyConnectorUrl;
-
-      const error = new Error("Failed to get master key");
-      apiService.getMasterKeyFromKeyConnector.mockRejectedValue(error);
-      jest.spyOn(logService, "error");
-
-      try {
-        // Act
-        await keyConnectorService.setMasterKeyFromUrl(url, mockUserId);
-      } catch {
-        // Assert
-        expect(logService.error).toHaveBeenCalledWith(error);
-        expect(apiService.getMasterKeyFromKeyConnector).toHaveBeenCalledWith(url);
-      }
-    });
-  });
-
   describe("migrateUser", () => {
+    const mockUserDecryptionOptions = {
+      hasMasterPassword: true,
+      keyConnectorOption: undefined,
+    } as UserDecryptionOptions;
+
+    let migrateToKeyConnector: jest.Mock;
+
     beforeEach(() => {
-      configService.getFeatureFlag$.mockReturnValue(of(false));
-    });
+      migrateToKeyConnector = jest.fn().mockResolvedValue(undefined);
 
-    it("should migrate the user to the key connector", async () => {
-      // Arrange
-      const masterKey = getMockMasterKey();
-      masterPasswordService.masterKeySubject.next(masterKey);
-      const keyConnectorRequest = new KeyConnectorUserKeyRequest(
-        Utils.fromBufferToB64(masterKey.inner().encryptionKey),
-      );
+      const mockSdkRef = {
+        value: {
+          user_crypto_management: jest.fn().mockReturnValue({
+            migrate_to_key_connector: migrateToKeyConnector,
+          }),
+        },
+        [Symbol.dispose]: jest.fn(),
+      } as any;
 
-      const mockUserDecryptionOptions = {
-        hasMasterPassword: true,
-        keyConnectorOption: undefined,
-      } as UserDecryptionOptions;
-
-      jest.spyOn(apiService, "postUserKeyToKeyConnector").mockResolvedValue();
+      sdkService.userClient$.mockReturnValue(of({ take: () => mockSdkRef } as any));
       userDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(
         of(mockUserDecryptionOptions),
       );
+    });
 
+    it("should migrate the user to the key connector", async () => {
       // Act
       await keyConnectorService.migrateUser(keyConnectorUrl, mockUserId);
 
       // Assert
-      expect(apiService.postUserKeyToKeyConnector).toHaveBeenCalledWith(
-        keyConnectorUrl,
-        keyConnectorRequest,
-      );
-      expect(apiService.postConvertToKeyConnector).toHaveBeenCalled();
+      expect(sdkService.userClient$).toHaveBeenCalledWith(mockUserId);
+      expect(migrateToKeyConnector).toHaveBeenCalledWith(keyConnectorUrl);
       expect(masterPasswordService.mock.clearMasterPasswordUnlockData).toHaveBeenCalledWith(
         mockUserId,
       );
@@ -313,29 +288,19 @@ describe("KeyConnectorService", () => {
 
     it("should handle errors thrown during migration", async () => {
       // Arrange
-      const masterKey = getMockMasterKey();
-      const keyConnectorRequest = new KeyConnectorUserKeyRequest(
-        Utils.fromBufferToB64(masterKey.inner().encryptionKey),
-      );
-      masterPasswordService.masterKeySubject.next(masterKey);
-      const error = new Error("Failed to post user key to key connector");
-      jest.spyOn(apiService, "postUserKeyToKeyConnector").mockRejectedValue(error);
-      jest.spyOn(logService, "error");
+      const error = new Error("Failed to migrate to key connector");
+      migrateToKeyConnector.mockRejectedValue(error);
 
-      try {
-        // Act
-        await keyConnectorService.migrateUser(keyConnectorUrl, mockUserId);
-      } catch {
-        // Assert
-        expect(logService.error).toHaveBeenCalledWith(error);
-        expect(apiService.postUserKeyToKeyConnector).toHaveBeenCalledWith(
-          keyConnectorUrl,
-          keyConnectorRequest,
-        );
-        // Verify state clearing operations were not called due to error
-        expect(masterPasswordService.mock.clearMasterPasswordUnlockData).not.toHaveBeenCalled();
-        expect(userDecryptionOptionsService.setUserDecryptionOptionsById).not.toHaveBeenCalled();
-      }
+      // Act
+      await expect(keyConnectorService.migrateUser(keyConnectorUrl, mockUserId)).rejects.toThrow(
+        "Key Connector error",
+      );
+
+      // Assert
+      expect(logService.error).toHaveBeenCalledWith(error);
+      // Verify state clearing operations were not called due to error
+      expect(masterPasswordService.mock.clearMasterPasswordUnlockData).not.toHaveBeenCalled();
+      expect(userDecryptionOptionsService.setUserDecryptionOptionsById).not.toHaveBeenCalled();
     });
   });
 
@@ -479,72 +444,50 @@ describe("KeyConnectorService", () => {
       const mockSignedPublicKey = "mockSignedPublicKey";
       const mockSecurityState = "mockSecurityState";
 
-      let mockSdkRef: any;
-      let mockSdk: any;
+      const registration = {
+        key_connector_key: mockKeyConnectorKey,
+        user_key: mockUserKeyString,
+        key_connector_key_wrapped_user_key: mockKeyConnectorKeyWrappedUserKey,
+        account_cryptographic_state: {
+          V2: {
+            private_key: mockPrivateKey,
+            signing_key: mockSigningKey,
+            signed_public_key: mockSignedPublicKey,
+            security_state: mockSecurityState,
+          },
+        },
+      } as unknown as KeyConnectorRegistrationResult;
 
       beforeEach(() => {
         configService.getFeatureFlag$.mockReturnValue(of(true));
-
-        mockSdkRef = {
-          value: {
-            auth: jest.fn().mockReturnValue({
-              registration: jest.fn().mockReturnValue({
-                post_keys_for_key_connector_registration: jest.fn().mockResolvedValue({
-                  key_connector_key: mockKeyConnectorKey,
-                  user_key: mockUserKeyString,
-                  key_connector_key_wrapped_user_key: mockKeyConnectorKeyWrappedUserKey,
-                  account_cryptographic_state: {
-                    V2: {
-                      private_key: mockPrivateKey,
-                      signing_key: mockSigningKey,
-                      signed_public_key: mockSignedPublicKey,
-                      security_state: mockSecurityState,
-                    },
-                  },
-                }),
-              }),
-            }),
-          },
-          [Symbol.dispose]: jest.fn(),
-        };
-
-        mockSdk = {
-          take: jest.fn().mockReturnValue(mockSdkRef),
-        };
-
-        registerSdkService.registerClient$.mockReturnValue(of(mockSdk));
+        ssoJitProvisionFinishService.finishKeyConnector.mockResolvedValue({
+          registration,
+          organizationInviteAccepted: true,
+        });
       });
 
       it("should set up a new SSO user with key connector using V2", async () => {
+        // Arrange
         const conversionState = stateProvider.singleUser.getFake(
           mockUserId,
           NEW_SSO_USER_KEY_CONNECTOR_CONVERSION,
         );
         conversionState.nextState(conversion);
 
-        await keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId);
+        // Act
+        await keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId);
 
-        expect(registerSdkService.registerClient$).toHaveBeenCalledWith(mockUserId);
-        expect(mockSdk.take).toHaveBeenCalled();
-        expect(mockSdkRef.value.auth).toHaveBeenCalled();
+        // Assert
+        expect(ssoJitProvisionFinishService.finishKeyConnector).toHaveBeenCalledWith({
+          userId: mockUserId,
+          orgId: mockOrgId,
+          orgSsoIdentifier: mockSsoOrgIdentifier,
+          keyConnectorUrl,
+        });
+        expect(ssoJitProvisionFinishService.shouldAcceptOrganizationInvite).not.toHaveBeenCalled();
+        expect(ssoJitProvisionFinishApiService.postKeyConnector).not.toHaveBeenCalled();
+        expect(apiService.postSetKeyConnectorKey).not.toHaveBeenCalled();
 
-        const mockRegistration = mockSdkRef.value
-          .auth()
-          .registration().post_keys_for_key_connector_registration;
-        expect(mockRegistration).toHaveBeenCalledWith(keyConnectorUrl, mockSsoOrgIdentifier);
-
-        expect(masterPasswordService.mock.setMasterKey).toHaveBeenCalledWith(
-          expect.any(SymmetricCryptoKey),
-          mockUserId,
-        );
-        expect(keyService.setUserKey).toHaveBeenCalledWith(
-          expect.any(SymmetricCryptoKey),
-          mockUserId,
-        );
-        expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).toHaveBeenCalledWith(
-          expect.any(EncString),
-          mockUserId,
-        );
         expect(accountCryptographicStateService.setAccountCryptographicState).toHaveBeenCalledWith(
           {
             V2: {
@@ -556,47 +499,48 @@ describe("KeyConnectorService", () => {
           },
           mockUserId,
         );
+        expect(unlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(
+          mockUserId,
+          expect.any(SymmetricCryptoKey),
+        );
         expect(await firstValueFrom(conversionState.state$)).toBeNull();
       });
 
-      it("should throw error when SDK is not available", async () => {
-        registerSdkService.registerClient$.mockReturnValue(
-          of(null as unknown as Rc<BitwardenClient>),
-        );
+      it.each([true, false])(
+        "should return organizationInviteAccepted (%s) from finishKeyConnector",
+        async (organizationInviteAccepted) => {
+          // Arrange
+          stateProvider.singleUser
+            .getFake(mockUserId, NEW_SSO_USER_KEY_CONNECTOR_CONVERSION)
+            .nextState(conversion);
+          ssoJitProvisionFinishService.finishKeyConnector.mockResolvedValue({
+            registration,
+            organizationInviteAccepted,
+          });
 
-        const conversionState = stateProvider.singleUser.getFake(
-          mockUserId,
-          NEW_SSO_USER_KEY_CONNECTOR_CONVERSION,
-        );
-        conversionState.nextState(conversion);
+          // Act
+          const result = await keyConnectorService.convertNewSsoUserToKeyConnector(
+            mockUserId,
+            mockOrgId,
+          );
 
-        await expect(
-          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId),
-        ).rejects.toThrow("SDK not available");
-
-        expect(await firstValueFrom(conversionState.state$)).toEqual(conversion);
-        expect(masterPasswordService.mock.setMasterKey).not.toHaveBeenCalled();
-        expect(keyService.setUserKey).not.toHaveBeenCalled();
-        expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).not.toHaveBeenCalled();
-        expect(
-          accountCryptographicStateService.setAccountCryptographicState,
-        ).not.toHaveBeenCalled();
-      });
+          // Assert
+          expect(result).toBe(organizationInviteAccepted);
+        },
+      );
 
       it("should throw error when account cryptographic state is not V2", async () => {
-        mockSdkRef.value
-          .auth()
-          .registration()
-          .post_keys_for_key_connector_registration.mockResolvedValue({
-            key_connector_key: mockKeyConnectorKey,
-            user_key: mockUserKeyString,
-            key_connector_key_wrapped_user_key: mockKeyConnectorKeyWrappedUserKey,
+        ssoJitProvisionFinishService.finishKeyConnector.mockResolvedValue({
+          registration: {
+            ...registration,
             account_cryptographic_state: {
               V1: {
                 private_key: mockPrivateKey,
               },
             },
-          });
+          } as unknown as KeyConnectorRegistrationResult,
+          organizationInviteAccepted: true,
+        });
 
         const conversionState = stateProvider.singleUser.getFake(
           mockUserId,
@@ -605,24 +549,19 @@ describe("KeyConnectorService", () => {
         conversionState.nextState(conversion);
 
         await expect(
-          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId),
+          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId),
         ).rejects.toThrow("Unexpected account cryptographic state version");
 
         expect(await firstValueFrom(conversionState.state$)).toEqual(conversion);
-        expect(masterPasswordService.mock.setMasterKey).not.toHaveBeenCalled();
-        expect(keyService.setUserKey).not.toHaveBeenCalled();
-        expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).not.toHaveBeenCalled();
+        expect(unlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
         expect(
           accountCryptographicStateService.setAccountCryptographicState,
         ).not.toHaveBeenCalled();
       });
 
-      it("should throw error when post_keys_for_key_connector_registration fails", async () => {
+      it("should throw error when finishKeyConnector fails", async () => {
         const sdkError = new Error("Key Connector registration failed");
-        mockSdkRef.value
-          .auth()
-          .registration()
-          .post_keys_for_key_connector_registration.mockRejectedValue(sdkError);
+        ssoJitProvisionFinishService.finishKeyConnector.mockRejectedValue(sdkError);
 
         const conversionState = stateProvider.singleUser.getFake(
           mockUserId,
@@ -631,13 +570,11 @@ describe("KeyConnectorService", () => {
         conversionState.nextState(conversion);
 
         await expect(
-          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId),
+          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId),
         ).rejects.toThrow("Key Connector registration failed");
 
         expect(await firstValueFrom(conversionState.state$)).toEqual(conversion);
-        expect(masterPasswordService.mock.setMasterKey).not.toHaveBeenCalled();
-        expect(keyService.setUserKey).not.toHaveBeenCalled();
-        expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).not.toHaveBeenCalled();
+        expect(unlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
         expect(
           accountCryptographicStateService.setAccountCryptographicState,
         ).not.toHaveBeenCalled();
@@ -648,6 +585,8 @@ describe("KeyConnectorService", () => {
       const passwordKey = new SymmetricCryptoKey(new Uint8Array(64));
       const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
       const mockEmail = "test@example.com";
+      // Deliberately distinct from mockEmail so assertions prove the salt came from emailToSalt.
+      const mockEmailSalt = "salt-for-test@example.com" as MasterPasswordSalt;
       const mockMasterKey = getMockMasterKey();
       const mockKeyPair = ["mockPubKey", new EncString("mockEncryptedPrivKey")] as [
         string,
@@ -666,11 +605,14 @@ describe("KeyConnectorService", () => {
         });
         jest.spyOn(PureCrypto, "make_aes256_cbc_hmac_key").mockReturnValue({} as any);
         jest.spyOn(SymmetricCryptoKey, "fromSdk").mockReturnValue(passwordKey);
-        keyService.makeMasterKey.mockResolvedValue(mockMasterKey);
-        keyService.makeUserKey.mockResolvedValue(mockMakeUserKeyResult);
-        keyService.makeKeyPair.mockResolvedValue(mockKeyPair);
+        legacyCompatKeyService.makeMasterKey.mockResolvedValue(mockMasterKey);
+        legacyCompatKeyService.makeUserKey.mockResolvedValue(mockMakeUserKeyResult);
+        legacyCompatKeyService.makeKeyPair.mockResolvedValue(mockKeyPair);
         tokenService.getEmail.mockResolvedValue(mockEmail);
+        masterPasswordService.mock.emailToSalt.mockReturnValue(mockEmailSalt);
         configService.getFeatureFlag$.mockReturnValue(of(false));
+        configService.getFeatureFlag.mockResolvedValue(false);
+        ssoJitProvisionFinishService.shouldAcceptOrganizationInvite.mockResolvedValue(true);
       });
 
       it.each([
@@ -687,7 +629,7 @@ describe("KeyConnectorService", () => {
           const conversion: NewSsoUserKeyConnectorConversion = {
             kdfConfig: expectedKdfConfig,
             keyConnectorUrl: keyConnectorUrl,
-            organizationId: mockSsoOrgIdentifier,
+            organizationSsoIdentifier: mockSsoOrgIdentifier,
           };
           const conversionState = stateProvider.singleUser.getFake(
             mockUserId,
@@ -695,25 +637,33 @@ describe("KeyConnectorService", () => {
           );
           conversionState.nextState(conversion);
 
-          await keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId);
+          const result = await keyConnectorService.convertNewSsoUserToKeyConnector(
+            mockUserId,
+            mockOrgId,
+          );
 
+          expect(result).toBe(true);
+          expect(ssoJitProvisionFinishService.shouldAcceptOrganizationInvite).toHaveBeenCalledWith(
+            mockOrgId,
+          );
           expect(PureCrypto.make_aes256_cbc_hmac_key).toHaveBeenCalled();
-          expect(keyService.makeMasterKey).toHaveBeenCalledWith(
+          expect(legacyCompatKeyService.makeMasterKey).toHaveBeenCalledWith(
             passwordKey.keyB64,
-            mockEmail,
+            mockEmailSalt,
             expectedKdfConfig,
           );
-          expect(masterPasswordService.mock.setMasterKey).toHaveBeenCalledWith(
-            mockMasterKey,
+          expect(legacyCompatKeyService.makeUserKey).toHaveBeenCalledWith(mockMasterKey);
+          expect(
+            accountCryptographicStateService.setAccountCryptographicState,
+          ).toHaveBeenCalledWith(
+            { V1: { private_key: mockKeyPair[1].encryptedString } },
             mockUserId,
           );
-          expect(keyService.makeUserKey).toHaveBeenCalledWith(mockMasterKey);
-          expect(keyService.setUserKey).toHaveBeenCalledWith(mockUserKey, mockUserId);
-          expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).toHaveBeenCalledWith(
-            mockMakeUserKeyResult[1],
+          expect(unlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(
             mockUserId,
+            mockUserKey,
           );
-          expect(keyService.makeKeyPair).toHaveBeenCalledWith(mockMakeUserKeyResult[0]);
+          expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockMakeUserKeyResult[0]);
           expect(apiService.postUserKeyToKeyConnector).toHaveBeenCalledWith(
             keyConnectorUrl,
             new KeyConnectorUserKeyRequest(
@@ -728,11 +678,88 @@ describe("KeyConnectorService", () => {
               new KeysRequest(mockKeyPair[0], mockKeyPair[1].encryptedString!),
             ),
           );
+          expect(ssoJitProvisionFinishApiService.postKeyConnector).not.toHaveBeenCalled();
 
           // Verify that conversion data is cleared from conversionState
           expect(await firstValueFrom(conversionState.state$)).toBeNull();
         },
       );
+
+      it.each([true, false])(
+        "posts to the SSO JIT provision finish endpoint with acceptOrganizationInvite %s when the invite link auto-confirm flag is on",
+        async (organizationInviteAccepted) => {
+          // Arrange
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag === FeatureFlag.InviteLinkAutoConfirm,
+          );
+          ssoJitProvisionFinishService.shouldAcceptOrganizationInvite.mockResolvedValue(
+            organizationInviteAccepted,
+          );
+          const conversionState = stateProvider.singleUser.getFake(
+            mockUserId,
+            NEW_SSO_USER_KEY_CONNECTOR_CONVERSION,
+          );
+          conversionState.nextState(conversion);
+
+          // Act
+          const result = await keyConnectorService.convertNewSsoUserToKeyConnector(
+            mockUserId,
+            mockOrgId,
+          );
+
+          // Assert
+          expect(result).toBe(organizationInviteAccepted);
+          expect(ssoJitProvisionFinishService.shouldAcceptOrganizationInvite).toHaveBeenCalledWith(
+            mockOrgId,
+          );
+          expect(ssoJitProvisionFinishApiService.postKeyConnector).toHaveBeenCalledWith(
+            new SsoJitProvisionFinishSetKeyConnectorKeyRequest(
+              new SetKeyConnectorKeyRequest(
+                mockMakeUserKeyResult[1].encryptedString!,
+                conversion.kdfConfig,
+                mockSsoOrgIdentifier,
+                new KeysRequest(mockKeyPair[0], mockKeyPair[1].encryptedString!),
+              ),
+              organizationInviteAccepted,
+            ),
+          );
+          expect(apiService.postSetKeyConnectorKey).not.toHaveBeenCalled();
+          expect(ssoJitProvisionFinishService.finishKeyConnector).not.toHaveBeenCalled();
+          expect(
+            accountCryptographicStateService.setAccountCryptographicState,
+          ).toHaveBeenCalledWith(
+            { V1: { private_key: mockKeyPair[1].encryptedString } },
+            mockUserId,
+          );
+          expect(unlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(
+            mockUserId,
+            mockMakeUserKeyResult[0],
+          );
+          expect(await firstValueFrom(conversionState.state$)).toBeNull();
+        },
+      );
+
+      it("does not write state when the SSO JIT provision finish endpoint fails", async () => {
+        // Arrange
+        configService.getFeatureFlag.mockResolvedValue(true);
+        ssoJitProvisionFinishApiService.postKeyConnector.mockRejectedValue(new Error("API error"));
+        const conversionState = stateProvider.singleUser.getFake(
+          mockUserId,
+          NEW_SSO_USER_KEY_CONNECTOR_CONVERSION,
+        );
+        conversionState.nextState(conversion);
+
+        // Act
+        const promise = keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId);
+
+        // Assert
+        await expect(promise).rejects.toThrow("API error");
+        expect(
+          accountCryptographicStateService.setAccountCryptographicState,
+        ).not.toHaveBeenCalled();
+        expect(unlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
+        expect(await firstValueFrom(conversionState.state$)).toEqual(conversion);
+      });
 
       it("handles api error", async () => {
         apiService.postUserKeyToKeyConnector.mockRejectedValue(new Error("API error"));
@@ -744,26 +771,22 @@ describe("KeyConnectorService", () => {
         conversionState.nextState(conversion);
 
         await expect(
-          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId),
+          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId),
         ).rejects.toThrow(new Error("Key Connector error"));
 
         expect(PureCrypto.make_aes256_cbc_hmac_key).toHaveBeenCalled();
-        expect(keyService.makeMasterKey).toHaveBeenCalledWith(
+        expect(legacyCompatKeyService.makeMasterKey).toHaveBeenCalledWith(
           passwordKey.keyB64,
-          mockEmail,
+          mockEmailSalt,
           new PBKDF2KdfConfig(600_000),
         );
-        expect(masterPasswordService.mock.setMasterKey).toHaveBeenCalledWith(
-          mockMasterKey,
-          mockUserId,
-        );
-        expect(keyService.makeUserKey).toHaveBeenCalledWith(mockMasterKey);
-        expect(keyService.setUserKey).toHaveBeenCalledWith(mockUserKey, mockUserId);
-        expect(masterPasswordService.mock.setMasterKeyEncryptedUserKey).toHaveBeenCalledWith(
-          mockMakeUserKeyResult[1],
-          mockUserId,
-        );
-        expect(keyService.makeKeyPair).toHaveBeenCalledWith(mockMakeUserKeyResult[0]);
+        expect(legacyCompatKeyService.makeUserKey).toHaveBeenCalledWith(mockMasterKey);
+        // The conversion failed, so the user is left locked with no local key pair.
+        expect(
+          accountCryptographicStateService.setAccountCryptographicState,
+        ).not.toHaveBeenCalled();
+        expect(unlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
+        expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockMakeUserKeyResult[0]);
         expect(apiService.postUserKeyToKeyConnector).toHaveBeenCalledWith(
           keyConnectorUrl,
           new KeyConnectorUserKeyRequest(
@@ -784,14 +807,15 @@ describe("KeyConnectorService", () => {
         conversionState.nextState(null);
 
         await expect(
-          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId),
+          keyConnectorService.convertNewSsoUserToKeyConnector(mockUserId, mockOrgId),
         ).rejects.toThrow(new Error("Key Connector conversion not found"));
 
         // Verify that no key generation or API calls were made
         expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
-        expect(keyService.makeMasterKey).not.toHaveBeenCalled();
+        expect(legacyCompatKeyService.makeMasterKey).not.toHaveBeenCalled();
         expect(apiService.postUserKeyToKeyConnector).not.toHaveBeenCalled();
         expect(apiService.postSetKeyConnectorKey).not.toHaveBeenCalled();
+        expect(ssoJitProvisionFinishService.shouldAcceptOrganizationInvite).not.toHaveBeenCalled();
       });
     });
   });
@@ -817,7 +841,7 @@ describe("KeyConnectorService", () => {
       const existingConversion: NewSsoUserKeyConnectorConversion = {
         kdfConfig: new Argon2KdfConfig(3, 64, 4),
         keyConnectorUrl: "https://old.example.com",
-        organizationId: "old-org-id" as OrganizationId,
+        organizationSsoIdentifier: "old-sso-org-id",
       };
       state.nextState(existingConversion);
 
@@ -840,7 +864,7 @@ describe("KeyConnectorService", () => {
 
       expect(data).toEqual({
         keyConnectorUrl: conversion.keyConnectorUrl,
-        organizationSsoIdentifier: conversion.organizationId,
+        organizationSsoIdentifier: conversion.organizationSsoIdentifier,
       });
     });
 
@@ -939,8 +963,39 @@ describe("KeyConnectorService", () => {
   }
 
   function getMockMasterKey(): MasterKey {
-    const keyArr = Utils.fromB64ToArray(mockMasterKeyResponse.key);
+    const keyArr = Utils.fromB64ToArray(mockMasterKeyB64);
     const masterKey = new SymmetricCryptoKey(keyArr) as MasterKey;
     return masterKey;
   }
+});
+
+describe("NEW_SSO_USER_KEY_CONNECTOR_CONVERSION", () => {
+  it.each([
+    ["PBKDF2", new PBKDF2KdfConfig(600_000), PBKDF2KdfConfig],
+    ["Argon2", new Argon2KdfConfig(3, 64, 4), Argon2KdfConfig],
+  ])(
+    "deserializes stored conversion data with the %s KDF",
+    (_, kdfConfig, expectedKdfConfigClass) => {
+      const stored = JSON.parse(
+        JSON.stringify({
+          kdfConfig,
+          keyConnectorUrl: "https://key-connector-url.com",
+          organizationSsoIdentifier: "test-sso-org-id",
+        }),
+      );
+
+      const result = NEW_SSO_USER_KEY_CONNECTOR_CONVERSION.deserializer(stored);
+
+      expect(result).toEqual({
+        kdfConfig,
+        keyConnectorUrl: "https://key-connector-url.com",
+        organizationSsoIdentifier: "test-sso-org-id",
+      });
+      expect(result!.kdfConfig).toBeInstanceOf(expectedKdfConfigClass);
+    },
+  );
+
+  it("deserializes null to null", () => {
+    expect(NEW_SSO_USER_KEY_CONNECTOR_CONVERSION.deserializer(null)).toBeNull();
+  });
 });

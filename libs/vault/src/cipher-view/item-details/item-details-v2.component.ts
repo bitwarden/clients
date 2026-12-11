@@ -1,7 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, computed, input, signal } from "@angular/core";
+import { Component, computed, inject, input, signal } from "@angular/core";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 import { toSignal } from "@angular/core/rxjs-interop";
 import { fromEvent, map, startWith } from "rxjs";
@@ -23,6 +23,8 @@ import {
 } from "@bitwarden/components";
 
 import { OrgIconDirective } from "../../components/org-icon.directive";
+import { ITEM_DETAILS_BADGE, ItemDetailsBadge } from "../../tokens/item-details-badge.token";
+import { sharedFolderDisplayName } from "../../utils/shared-folder-name";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -40,11 +42,19 @@ import { OrgIconDirective } from "../../components/org-icon.directive";
   ],
 })
 export class ItemDetailsV2Component {
+  /** Optional host-provided badge on the item name row; null when unprovided. */
+  protected readonly badgeComponent: ItemDetailsBadge | null = inject(ITEM_DETAILS_BADGE, {
+    optional: true,
+  });
+
   readonly hideOwner = input<boolean>(false);
+  /** Whether the item is open in the Admin Console. Relayed to the badge. */
+  readonly isAdminConsole = input(false);
   readonly cipher = input.required<CipherView>();
   readonly organization = input<Organization | undefined>();
   readonly folder = input<FolderView | undefined>();
   readonly collections = input<CollectionView[] | undefined>();
+  readonly showEmptyDetails = input<boolean>(true);
   readonly showAllDetails = signal(false);
 
   readonly showOwnership = computed(() => {
@@ -95,20 +105,25 @@ export class ItemDetailsV2Component {
 
   getAriaLabel(item: Organization | CollectionView | FolderView): string {
     if (item instanceof Organization) {
-      return this.i18nService.t("owner") + item.name;
+      return this.i18nService.t("vaultAriaLabel", item.name);
     } else if (item instanceof CollectionView) {
-      return this.i18nService.t("collection") + item.name;
+      return this.i18nService.t("sharedFolderAriaLabel", this.getItemName(item));
     } else if (item instanceof FolderView) {
-      return this.i18nService.t("folder") + item.name;
+      return this.i18nService.t("myFolderAriaLabel", item.name);
     }
     return "";
   }
 
+  /** The item's name, a shared folder's as {@link sharedFolderDisplayName} gives it. */
+  getItemName(item: Organization | CollectionView | FolderView): string {
+    return item instanceof CollectionView
+      ? sharedFolderDisplayName(item, this.i18nService)
+      : item.name;
+  }
+
   getIconClass(item: Organization | CollectionView | FolderView): string {
     if (item instanceof CollectionView) {
-      return item.type === CollectionTypes.DefaultUserCollection
-        ? "bwi-user"
-        : "bwi-collection-shared";
+      return item.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder";
     } else if (item instanceof FolderView) {
       return "bwi-folder";
     }
@@ -117,9 +132,9 @@ export class ItemDetailsV2Component {
 
   getItemTitle(item: Organization | CollectionView | FolderView): string {
     if (item instanceof CollectionView) {
-      return this.i18nService.t("collection");
+      return this.i18nService.t("sharedFolder");
     } else if (item instanceof FolderView) {
-      return this.i18nService.t("folder");
+      return this.i18nService.t("myFolder");
     }
     return "";
   }

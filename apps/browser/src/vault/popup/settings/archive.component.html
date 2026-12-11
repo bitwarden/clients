@@ -71,21 +71,26 @@
                   [bitMenuTriggerFor]="moreOptions"
                 ></button>
                 <bit-menu #moreOptions>
-                  <button type="button" bitMenuItem (click)="edit(cipher)">
-                    {{ "edit" | i18n }}
-                  </button>
-                  @if (userHasPremium$ | async) {
+                  @if (allows(cipher, RestrictedCipherAction.Edit)) {
+                    <button type="button" bitMenuItem (click)="edit(cipher)">
+                      {{ "edit" | i18n }}
+                    </button>
+                  }
+                  @if ((userHasPremium$ | async) && allows(cipher, RestrictedCipherAction.Clone)) {
                     <button type="button" bitMenuItem (click)="clone(cipher)">
                       {{ "clone" | i18n }}
                     </button>
                   }
-                  @if (canAssignCollections$ | async) {
+                  @if (
+                    (canAssignCollections$ | async) &&
+                    allows(cipher, RestrictedCipherAction.AssignCollections)
+                  ) {
                     <button
                       type="button"
                       bitMenuItem
                       (click)="conditionallyNavigateToAssignCollections(cipher)"
                     >
-                      {{ "assignToCollections" | i18n }}
+                      {{ "addToSharedFolder" | i18n }}
                     </button>
                   }
                   <button type="button" bitMenuItem (click)="unarchive(cipher)">
@@ -107,14 +112,11 @@
         </bit-item-group>
       </bit-section>
     } @else {
-      <bit-no-items class="tw-flex tw-h-full tw-items-center tw-justify-center">
-        <ng-container slot="title">
-          {{ "noItemsInArchive" | i18n }}
-        </ng-container>
-        <ng-container slot="description">
-          {{ "noItemsInArchiveDesc" | i18n }}
-        </ng-container>
-      </bit-no-items>
+      <vault-empty-vault
+        class="tw-flex tw-h-full tw-items-center tw-justify-center"
+        [hasItems]="false"
+        [scope]="archiveScope"
+      ></vault-empty-vault>
     }
   }
 </popup-page>

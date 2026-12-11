@@ -3,12 +3,18 @@ import "module-alias/register";
 
 import { randomUUID } from "crypto";
 
-import { EncString } from "@bitwarden/common/key-management/crypto/models/enc-string";
-import { EncryptServiceImplementation } from "@bitwarden/common/key-management/crypto/services/encrypt.service.implementation";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { SymmetricCryptoKey } from "@bitwarden/common/platform/models/domain/symmetric-crypto-key";
 import { ConsoleLogService } from "@bitwarden/common/platform/services/console-log.service";
-import { NodeCryptoFunctionService } from "@bitwarden/node/services/node-crypto-function.service";
+// eslint-disable-next-line no-restricted-imports
+import {
+  EncryptServiceImplementation,
+  EncString,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
+// eslint-disable-next-line no-restricted-imports
+import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 // eslint-disable-next-line no-restricted-imports
 import { DecryptedCommandData } from "../../src/models/native-messaging/decrypted-command-data";
@@ -38,6 +44,11 @@ type HandshakeResponse = {
 
 const CONFIRMATION_MESSAGE_TIMEOUT = 100 * 1000; // 100 seconds
 
+/**
+ * @deprecated DuckDuckGo dropped support for the integration here
+ * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a transition
+ * period.
+ */
 export default class NativeMessageService {
   private ipcService: IPCService;
   private nodeCryptoFunctionService: NodeCryptoFunctionService;
@@ -236,8 +247,7 @@ export default class NativeMessageService {
     const dataBuffer = Utils.fromB64ToArray(key);
     const privKey = Utils.fromB64ToArray(config.testRsaPrivateKey);
 
-    return new SymmetricCryptoKey(
-      await this.nodeCryptoFunctionService.rsaDecrypt(dataBuffer, privKey, "sha1"),
-    );
+    await SdkLoadService.Ready;
+    return new SymmetricCryptoKey(PureCrypto.rsa_decrypt_data(dataBuffer, privKey));
   }
 }

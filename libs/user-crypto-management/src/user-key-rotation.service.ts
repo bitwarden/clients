@@ -35,7 +35,7 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
     // First, the provided organizations and emergency access users need to be verified;
     // this is currently done by providing the user a manual confirmation dialog.
     const { wasTrustDenied, trustedOrganizationPublicKeys, trustedEmergencyAccessUserPublicKeys } =
-      await this.verifyTrust(userId);
+      await this.verifyTrust(userId, "Skip");
     if (wasTrustDenied) {
       this.logService.info("[Userkey rotation] Trust was denied by user. Aborting!");
       return false;
@@ -43,19 +43,14 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
 
     return await withPasswordManagerSdk(userId, this.sdkService, async (sdk) => {
       this.logService.info("[UserKey Rotation] Re-encrypting user data with new user key...");
-      try {
-        await sdk.user_crypto_management().password_change_and_rotate_user_keys({
-          old_password: currentMasterPassword,
-          password: newMasterPassword,
-          hint: hint,
-          trusted_emergency_access_public_keys: trustedEmergencyAccessUserPublicKeys,
-          trusted_organization_public_keys: trustedOrganizationPublicKeys,
-        } as PasswordChangeAndRotateUserKeysRequest);
-        return true;
-      } catch (error) {
-        this.logService.error(`Failed to rotate user keys: ${error}`);
-        return false;
-      }
+      await sdk.user_crypto_management().password_change_and_rotate_user_keys({
+        old_password: currentMasterPassword,
+        password: newMasterPassword,
+        hint: hint,
+        trusted_emergency_access_public_keys: trustedEmergencyAccessUserPublicKeys,
+        trusted_organization_public_keys: trustedOrganizationPublicKeys,
+      } as PasswordChangeAndRotateUserKeysRequest);
+      return true;
     });
   }
 
@@ -65,7 +60,7 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
     userId: UserId,
   ): Promise<boolean> {
     const { wasTrustDenied, trustedOrganizationPublicKeys, trustedEmergencyAccessUserPublicKeys } =
-      await this.verifyTrust(userId);
+      await this.verifyTrust(userId, upgradeTokenAction);
     if (wasTrustDenied) {
       this.logService.info("[UserKeyRotationService] Trust was denied by user. Aborting!");
       return false;
@@ -83,7 +78,10 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
     });
   }
 
-  async verifyTrust(userId: UserId): Promise<TrustVerificationResult> {
+  async verifyTrust(
+    userId: UserId,
+    upgradeTokenAction: UpgradeTokenAction,
+  ): Promise<TrustVerificationResult> {
     // Since currently the joined organizations and emergency access grantees are
     // not signed, manual trust prompts are required, to verify that the server
     // does not inject public keys here.
@@ -95,7 +93,9 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
       userId,
       this.sdkService,
       async (sdk) => {
-        const untrustedMemberships = await sdk.user_crypto_management().get_untrusted_memberships();
+        const untrustedMemberships = await sdk
+          .user_crypto_management()
+          .get_untrusted_memberships(upgradeTokenAction);
         return [
           untrustedMemberships.emergency_access_memberships,
           untrustedMemberships.organization_memberships,

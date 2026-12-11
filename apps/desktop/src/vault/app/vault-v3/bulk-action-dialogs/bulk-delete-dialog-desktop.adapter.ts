@@ -88,11 +88,8 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
 
     const confirmed = await this.dialogService.openSimpleDialog({
       type: "danger",
-      title:
-        count === 1
-          ? { key: "deleteCollection" }
-          : { key: "deleteCollectionsCount", placeholders: [count] },
-      content: { key: count === 1 ? "deleteCollectionDesc" : "deleteCollectionsDesc" },
+      title: this.collectionDeleteTitle(count),
+      content: this.collectionDeleteContent(count),
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
     });
@@ -105,7 +102,7 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(count === 1 ? "collectionDeleted" : "collectionsDeleted"),
+      message: this.collectionDeletedMessage(count),
     });
 
     return BulkDeleteDialogResult.Deleted;
@@ -121,7 +118,7 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
     const confirmed = await this.dialogService.openSimpleDialog({
       type: "danger",
       title: { key: "deleteSelection" },
-      content: { key: "deleteItemsAndCollectionsDesc" },
+      content: { key: "deleteItemsAndSharedFoldersDesc" },
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
     });
@@ -148,9 +145,7 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
     });
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(
-        collections.length === 1 ? "collectionDeleted" : "collectionsDeleted",
-      ),
+      message: this.collectionDeletedMessage(collections.length),
     });
 
     return BulkDeleteDialogResult.Deleted;
@@ -171,5 +166,26 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
       return { key: count === 1 ? "deleteItemPermanentlyDesc" : "deleteItemsPermanentlyDesc" };
     }
     return { key: count === 1 ? "deleteItemDesc" : "deleteItemsDesc" };
+  }
+
+  private collectionDeleteTitle(count: number): Translation {
+    if (count === 1) {
+      return { key: "deleteSharedFolder" };
+    }
+    return {
+      key: "deleteSharedFoldersCount",
+      placeholders: [count],
+    };
+  }
+
+  private collectionDeleteContent(count: number): Translation {
+    if (count === 1) {
+      return { key: "deleteSharedFolderKeepItemsDesc" };
+    }
+    return { key: "deleteSharedFoldersKeepItemsDesc" };
+  }
+
+  private collectionDeletedMessage(count: number): string {
+    return this.i18nService.t(count === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted");
   }
 }

@@ -1,15 +1,16 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import "core-js/proposals/explicit-resource-management";
-
 import * as path from "path";
 
 import { app } from "electron";
 import { Subject, firstValueFrom } from "rxjs";
 
-import { SsoUrlService } from "@bitwarden/auth/common";
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { DefaultOrganizationService } from "@bitwarden/common/admin-console/services/organization/default-organization.service";
+import { DefaultPolicyService } from "@bitwarden/common/admin-console/services/policy/default-policy.service";
 import { AccountServiceImplementation } from "@bitwarden/common/auth/services/account.service";
 import { DefaultActiveUserAccessor } from "@bitwarden/common/auth/services/default-active-user.accessor";
+import { SsoUrlService } from "@bitwarden/common/auth/sso-login";
 import { ClientType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
@@ -27,8 +28,13 @@ import { DefaultGovModeService } from "@bitwarden/common/platform/services/defau
 import { MemoryStorageService } from "@bitwarden/common/platform/services/memory-storage.service";
 import { MigrationBuilderService } from "@bitwarden/common/platform/services/migration-builder.service";
 import { MigrationRunner } from "@bitwarden/common/platform/services/migration-runner";
+import { DefaultSdkClientFactory } from "@bitwarden/common/platform/services/sdk/default-sdk-client-factory";
 import { DefaultBiometricStateService } from "@bitwarden/key-management";
-import { NodeCryptoFunctionService } from "@bitwarden/node/services/node-crypto-function.service";
+// eslint-disable-next-line no-restricted-imports
+import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
+import { FlightRecorderLogRecorder } from "@bitwarden/logging";
+import { DefaultManagedSettingsService } from "@bitwarden/managed-settings";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   DefaultActiveUserStateProvider,
   DefaultDerivedStateProvider,
@@ -41,6 +47,7 @@ import { SerializedMemoryStorageService, StorageServiceProvider } from "@bitward
 
 import { SSOLocalhostCallbackService } from "./auth/services/sso-localhost-callback.service";
 import { DesktopAutofillMain } from "./autofill/main/main-desktop-autofill.service";
+import { MainDesktopAutotypeMvpService } from "./autofill/main/main-desktop-autotype-mvp.service";
 import { MainDesktopAutotypeService } from "./autofill/main/main-desktop-autotype.service";
 import { MainSshAgentService } from "./autofill/main/main-ssh-agent.service";
 import { DesktopAutofillSettingsService } from "./autofill/services/desktop-autofill-settings.service";
@@ -50,18 +57,29 @@ import { MainBiometricsService } from "./key-management/biometrics/main-biometri
 import { MenuMain } from "./main/menu/menu.main";
 import { AUTOSTART_FLAG, MessagingMain } from "./main/messaging.main";
 import { NativeMessagingMain } from "./main/native-messaging.main";
+import { isMacAppStore } from "./main/platform-utils.main";
 import { PowerMonitorMain } from "./main/power-monitor.main";
 import { SsoCookieMain } from "./main/sso-cookie.main";
 import { ChromiumImporterService } from "./main/tools/import/chromium-importer.service";
+import { OnePasswordSsoMain } from "./main/tools/import/onepassword-sso.main";
 import { TrayMain } from "./main/tray.main";
 import { UpdaterMain } from "./main/updater.main";
-import { WindowMain } from "./main/window.main";
+import {
+  shouldBypassXdgPortalFileDialogs,
+  WindowMain,
+  XDG_PORTAL_BYPASS_REQUIRED_VERSION,
+} from "./main/window.main";
+import { flagEnabled } from "./platform/flags";
 import { ClipboardMain } from "./platform/main/clipboard.main";
 import { DesktopCredentialStorageListener } from "./platform/main/desktop-credential-storage-listener";
 import { ElectronStorageService } from "./platform/main/electron-storage.service";
+import { FilePickerMain } from "./platform/main/file-picker.main";
+import { MainSdkService } from "./platform/main/main-sdk.service";
 import { SafeShell } from "./platform/main/safe-shell.main";
 import { CachedBackend } from "./platform/main/storage/cached-backend";
 import { ElectronStoreBackend } from "./platform/main/storage/electron-store-backend";
+import { JsonFileBackend } from "./platform/main/storage/json-file-backend";
+import { StorageBackend } from "./platform/main/storage/storage-backend";
 import { VersionMain } from "./platform/main/version.main";
 import { DesktopSettingsService } from "./platform/services/desktop-settings.service";
 import { ElectronLogMainService } from "./platform/services/electron-log.main.service";
@@ -70,7 +88,6 @@ import { I18nMainService } from "./platform/services/i18n.main.service";
 import { IpcMainService } from "./platform/services/ipc.main.service";
 import { ElectronMainMessagingService } from "./services/electron-main-messaging.service";
 import { MainSdkLoadService } from "./services/main-sdk-load-service";
-import { isMacAppStore } from "./utils";
 
 export class Main {
   logService: ElectronLogMainService;
@@ -97,6 +114,7 @@ export class Main {
   biometricsService: DesktopBiometricsService;
   nativeMessagingMain: NativeMessagingMain;
   clipboardMain: ClipboardMain;
+  filePickerMain: FilePickerMain;
   desktopAutofillMain: DesktopAutofillMain;
   desktopAutofillSettingsService: DesktopAutofillSettingsService;
   sharedUnlockSettingsService: SharedUnlockSettingsService;
@@ -104,9 +122,14 @@ export class Main {
   shell: SafeShell;
   sshAgentService: MainSshAgentService;
   sdkLoadService: SdkLoadService;
+  mainDesktopAutotypeMvpService: MainDesktopAutotypeMvpService;
   mainDesktopAutotypeService: MainDesktopAutotypeService;
   ssoCookieMain: SsoCookieMain;
   ipcService: IpcService;
+  /** Read-only: main must not write policy state, the renderer would not observe it. */
+  policyService: PolicyService;
+  /** Set when another instance holds the single-instance lock. This process only quits. */
+  private secondInstance = false;
 
   constructor() {
     // Set paths for portable builds
@@ -119,6 +142,14 @@ export class Main {
       appDataPath = path.join(process.env.SNAP_USER_DATA, "appdata");
     }
 
+    // Chromium reads its command line switches before "ready", so this has to happen here.
+    if (shouldBypassXdgPortalFileDialogs()) {
+      app.commandLine.appendSwitch(
+        "xdg-portal-required-version",
+        XDG_PORTAL_BYPASS_REQUIRED_VERSION,
+      );
+    }
+
     app.on("ready", () => {
       // on ready stuff...
     });
@@ -127,6 +158,15 @@ export class Main {
       app.setPath("userData", appDataPath);
     }
     app.setPath("logs", path.join(app.getPath("userData"), "logs"));
+
+    // The lock lives in userData, so it's taken after the path is set, and before storage so a
+    // second instance never reads or writes data.json. Its argv reaches the running instance
+    // through `second-instance`.
+    if (!isMacAppStore() && !app.requestSingleInstanceLock()) {
+      this.secondInstance = true;
+      app.quit();
+      return;
+    }
 
     const args = process.argv.slice(1);
     const watch = args.some((val) => val === "--watch");
@@ -140,26 +180,35 @@ export class Main {
       });
     }
 
-    this.logService = new ElectronLogMainService(null, app.getPath("userData"));
-
-    const electronStoreBackend = new ElectronStoreBackend(app.getPath("userData"));
-    const cachedBackend = new CachedBackend(electronStoreBackend);
-
-    // Main doesn't have access to ConfigService or the feature flags easily at this
-    // early stage, so instead we try to read the raw feature flag value directly
-    // from the storage to determine whether to use the cached backend or not.
-    let isCacheEnabled = false;
-    try {
-      isCacheEnabled = Object.values(
-        (electronStoreBackend.read() as any)?.global_config_byServer ?? {},
-      ).some((s: any) => s?.featureStates?.[FeatureFlag.ElectronStorageCache] === true);
-    } catch {
-      // Ignore errors
-    }
-    this.logService.info(`Electron storage cache enabled: ${isCacheEnabled}`);
-    this.storageService = new ElectronStorageService(
-      isCacheEnabled ? cachedBackend : electronStoreBackend,
+    // Always read through JsonFileBackend, so a corrupt file is deleted before electron-store
+    // parses it. The flag only picks which backend writes.
+    const jsonFileBackend = new JsonFileBackend(app.getPath("userData"));
+    const jsonFileStorageEnabled = cachedFlagEnabled(
+      jsonFileBackend,
+      FeatureFlag.PM47525_DesktopJsonFileStorage,
     );
+    // logService is created below, but flushes only run from timers after construction.
+    const storageBackend = new CachedBackend(
+      jsonFileStorageEnabled ? jsonFileBackend : new ElectronStoreBackend(app.getPath("userData")),
+      (error) => this.logService.error("Failed to write the storage file, will retry", error),
+    );
+
+    const flightRecorderEnabled = cachedFlagEnabled(
+      storageBackend,
+      FeatureFlag.PM30935_FlightRecorderTsLogging,
+    );
+    const flightRecorder = new FlightRecorderLogRecorder(
+      SdkLoadService.Ready.then(() => new FlightRecorderClient()),
+    );
+    flightRecorder.setEnabled(flightRecorderEnabled);
+
+    this.logService = new ElectronLogMainService(null, app.getPath("userData"), flightRecorder);
+    this.logService.info(`JSON file storage enabled: ${jsonFileStorageEnabled}`);
+    for (const message of jsonFileBackend.startupErrors) {
+      this.logService.error(message);
+    }
+
+    this.storageService = new ElectronStorageService(storageBackend);
     this.memoryStorageService = new MemoryStorageService();
     this.memoryStorageForStateProviders = new SerializedMemoryStorageService();
     const storageServiceProvider = new StorageServiceProvider(
@@ -191,8 +240,6 @@ export class Main {
     );
 
     const accountService = new AccountServiceImplementation(
-      MessageSender.EMPTY,
-      this.logService,
       globalStateProvider,
       singleUserStateProvider,
     );
@@ -217,6 +264,18 @@ export class Main {
 
     this.govModeService = new DefaultGovModeService(this.environmentService);
 
+    const sdkService = new MainSdkService(
+      new DefaultSdkClientFactory(),
+      this.environmentService,
+      new DefaultManagedSettingsService(SdkLoadService.Ready),
+    );
+    this.policyService = new DefaultPolicyService(
+      stateProvider,
+      new DefaultOrganizationService(stateProvider),
+      accountService,
+      () => sdkService,
+    );
+
     this.migrationRunner = new MigrationRunner(
       this.storageService,
       this.logService,
@@ -224,7 +283,7 @@ export class Main {
       ClientType.Desktop,
     );
 
-    this.desktopSettingsService = new DesktopSettingsService(stateProvider);
+    this.desktopSettingsService = new DesktopSettingsService(stateProvider, isMacAppStore());
     const biometricStateService = new DefaultBiometricStateService(stateProvider);
 
     this.shell = new SafeShell(this.logService);
@@ -303,7 +362,7 @@ export class Main {
     );
 
     this.desktopCredentialStorageListener = new DesktopCredentialStorageListener(
-      "Bitwarden",
+      app.getName(),
       this.logService,
     );
     this.mainBiometricsIpcListener = new MainBiometricsIPCListener(
@@ -333,6 +392,9 @@ export class Main {
     this.clipboardMain = new ClipboardMain();
     this.clipboardMain.init();
 
+    this.filePickerMain = new FilePickerMain(this.i18nService);
+    this.filePickerMain.init();
+
     this.sshAgentService = new MainSshAgentService(this.logService, this.messagingService);
 
     new EphemeralValueStorageService();
@@ -345,22 +407,33 @@ export class Main {
     );
 
     new ChromiumImporterService();
+    new OnePasswordSsoMain(this.logService, this.windowMain);
 
     this.desktopAutofillMain = new DesktopAutofillMain(this.logService, this.windowMain);
     void this.desktopAutofillMain.init();
 
-    this.mainDesktopAutotypeService = new MainDesktopAutotypeService(
+    this.mainDesktopAutotypeMvpService = new MainDesktopAutotypeMvpService(
       this.logService,
       this.windowMain,
     );
 
+    this.mainDesktopAutotypeService = new MainDesktopAutotypeService(
+      this.logService,
+      this.windowMain,
+      this.ipcService,
+    );
+
     app.on("will-quit", () => {
+      this.mainDesktopAutotypeMvpService.dispose();
       this.mainDesktopAutotypeService.dispose();
       this.storageService.dispose();
     });
   }
 
   bootstrap() {
+    if (this.secondInstance) {
+      return;
+    }
     this.desktopCredentialStorageListener.init();
     this.mainBiometricsIpcListener.init();
     // Run migrations first, then other things
@@ -376,6 +449,20 @@ export class Main {
         // https://bugs.kde.org/show_bug.cgi?id=520724. Until it is fixed we must never call show when
         // autostart is enabled.
         const showWindow = !isAutostart;
+
+        // Main-process bitwarden-ipc handlers should be registered after `ipcService.init()` and
+        // before `windowMain.init()`, so the renderer always finds main's IPC client and handlers ready.
+        await this.sdkLoadService.loadAndInit();
+        await this.ipcService.init();
+        // Collects the renderer's flight recorder events. Not flag-gated: the renderer checks the
+        // flag before forwarding.
+        try {
+          await enableFlightRecorderCollection(this.ipcService.client, "DesktopMain");
+        } catch (e) {
+          this.logService.error("[FlightRecorder] Failed to enable collection", e);
+        }
+        await this.mainDesktopAutotypeService.init();
+
         await this.windowMain.init(showWindow);
         this.ssoCookieMain.init(this.windowMain.session);
         await this.i18nService.init();
@@ -383,7 +470,10 @@ export class Main {
         // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
         this.menuMain.init();
-        await this.trayMain.init("Bitwarden", [
+        const trayName = this.i18nService.t(
+          flagEnabled("prereleaseBuild") ? "bitwardenBeta" : "bitwarden",
+        );
+        await this.trayMain.init(trayName, [
           {
             label: this.i18nService.t("lockVault"),
             enabled: false,
@@ -419,9 +509,14 @@ export class Main {
 
         try {
           await this.nativeMessagingMain.generateManifests();
+        } catch (err) {
+          this.logService.error("Error while writing native messaging manifests:", err);
+        }
+
+        try {
           await this.nativeMessagingMain.listen();
         } catch (err) {
-          this.logService.error("Error while setting up native messaging:", err);
+          this.logService.error("Error while starting the native messaging server:", err);
         }
 
         app.removeAsDefaultProtocolClient("bitwarden");
@@ -448,9 +543,6 @@ export class Main {
         this.windowMain.win.on("minimize", () => {
           this.messagingService.send("windowHidden");
         });
-
-        await this.sdkLoadService.loadAndInit();
-        await this.ipcService.init();
       },
       (e: any) => {
         this.logService.error("Error while running migrations:", e);
@@ -488,5 +580,21 @@ export class Main {
         app.disableHardwareAcceleration();
       }
     }
+  }
+}
+
+/**
+ * Whether any cached server config enables `flag`. Main has no ConfigService, so it reads the
+ * configs the renderer stored.
+ */
+function cachedFlagEnabled(storageBackend: StorageBackend, flag: FeatureFlag): boolean {
+  try {
+    const configs = (storageBackend.read().global_config_byServer ?? {}) as Record<
+      string,
+      { featureStates?: Record<string, unknown> }
+    >;
+    return Object.values(configs).some((config) => config?.featureStates?.[flag] === true);
+  } catch {
+    return false;
   }
 }

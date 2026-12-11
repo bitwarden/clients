@@ -29,6 +29,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import {
   AsyncActionsModule,
+  BreadcrumbsModule,
   ButtonModule,
   ContainerComponent,
   FormFieldModule,
@@ -38,6 +39,7 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../layouts/header/header.module";
 import { FreeFamiliesPolicyService } from "../services/free-families-policy.service";
@@ -55,20 +57,21 @@ interface RequestSponsorshipForm {
   selector: "app-sponsored-families",
   templateUrl: "sponsored-families.component.html",
   imports: [
-    JslibModule,
-
     AsyncActionsModule,
+    BreadcrumbsModule,
     ButtonModule,
     CommonModule,
     ContainerComponent,
     FormFieldModule,
     HeaderModule,
     I18nPipe,
+    JslibModule,
     ReactiveFormsModule,
     SelectModule,
     SponsoringOrgRowComponent,
     TableModule,
     TypographyModule,
+    Vfo1I18nPipe,
   ],
 })
 export class SponsoredFamiliesComponent implements OnInit, OnDestroy {
@@ -152,7 +155,7 @@ export class SponsoredFamiliesComponent implements OnInit, OnDestroy {
       .organizations$(userId)
       .pipe(
         map((orgs) =>
-          orgs.filter((o) => o.familySponsorshipFriendlyName !== null && !o.isAdminInitiated),
+          orgs.filter((o) => o.familySponsorshipFriendlyName !== undefined && !o.isAdminInitiated),
         ),
       );
     this.anyActiveSponsorships$ = this.activeSponsorshipOrgs$.pipe(map((orgs) => orgs.length > 0));

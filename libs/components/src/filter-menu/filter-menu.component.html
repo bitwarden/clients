@@ -1,168 +1,266 @@
 <bit-chip-content size="large">
   <button
     bit-chip-content
-    [endIcon]="active() ? undefined : menuTrigger.isOpen ? 'bwi-angle-up' : 'bwi-angle-down'"
+    [startIcon]="icon()"
+    [endIcon]="active() ? undefined : menuTrigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
     type="button"
-    class="tw-w-full tw-truncate tw-border-none tw-bg-transparent tw-ps-2 tw-text-[length:inherit] tw-text-[color:inherit] tw-outline-none hover:tw-bg-transparent"
+    class="tw-w-full tw-truncate tw-border-none tw-bg-transparent tw-text-[length:inherit] tw-text-[color:inherit] tw-outline-none hover:tw-bg-transparent -tw-my-px"
+    [class]="triggerPaddingClass()"
     [class.tw-cursor-not-allowed]="disabled()"
     [bitMenuTriggerFor]="menu"
-    [disabled]="disabled()"
-    [title]="displayLabel()"
+    [attr.aria-disabled]="disabled() || null"
+    [class.tw-pointer-events-auto]="showDisabledReason()"
+    [bitTooltip]="triggerTooltip()"
+    [addTooltipToDescribedby]="showDisabledReason()"
     #menuTrigger="menuTrigger"
+    #chipTrigger
   >
-    <span class="tw-block tw-min-w-0 tw-truncate">{{ displayLabel() }}</span>
+    <!-- The berry sits inside the trigger, after the label, so it hugs the text instead of
+         being pushed to the chip's far edge by the full-width button. -->
+    <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
+      <span class="tw-min-w-0 tw-truncate">{{ displayLabel() }}</span>
+      <bit-berry class="tw-flex-none" [value]="committedCount()"></bit-berry>
+    </span>
   </button>
-  <bit-berry slot="end" [value]="committedCount()"></bit-berry>
   @if (active()) {
     <button
       bit-chip-dismiss-button
       slot="end"
-      class="tw-relative tw-bottom-[1px]"
       type="button"
       [attr.aria-label]="'removeItem' | i18n: displayLabel()"
       [disabled]="disabled()"
-      (click)="clear()"
+      (click)="clearFromChip()"
     ></button>
   }
 </bit-chip-content>
 
-<!--
-  Hidden: instantiates the projected `bit-filter-option`/`bit-filter-section`
-  declarations so their data (labels, counts) is available before the menu or dialog
-  opens. The chip draws the visible rows below from this data — never by re-projecting
-  — so the same options render independently in the popover and the responsive dialog.
--->
-<div class="tw-hidden"><ng-content></ng-content></div>
+<!-- Instantiates projected content so the chip can draw rows from it; data-driven options need no
+     such trick, since they're plain rows built from `options()`, never stamped as components. -->
+<div class="tw-hidden">
+  <ng-content></ng-content>
+</div>
 
-<!-- Selection indicator: a check for a checkbox, a filled dot for a radio. -->
-<ng-template #indicator let-selected>
-  <span
-    class="tw-flex tw-size-4 tw-flex-none tw-items-center tw-justify-center tw-border tw-border-solid tw-border-border-base"
-    [class.tw-rounded]="multiple()"
-    [class.tw-rounded-full]="!multiple()"
-    [class.tw-bg-primary-600]="multiple() && selected"
-    [class.tw-border-primary-600]="selected"
-  >
-    @if (selected) {
-      @if (multiple()) {
-        <bit-icon
-          name="bwi-check"
-          class="tw-text-xs tw-text-contrast"
-          aria-hidden="true"
-        ></bit-icon>
-      } @else {
-        <span class="tw-size-1.5 tw-rounded-full tw-bg-primary-600"></span>
-      }
-    }
-  </span>
-</ng-template>
-
-<!-- One option row, drawn by the chip (data only) so it re-stamps cleanly per surface. -->
+<!-- Single-select rows are flat: nesting requires `multiple`, enforced in the component. -->
 <ng-template #optionRow let-option>
-  @let optionSelected = isSelected(option.value());
-  <button
-    type="button"
-    [attr.role]="multiple() ? 'menuitemcheckbox' : 'menuitemradio'"
-    [attr.aria-checked]="optionSelected"
-    [disabled]="option.disabled()"
-    (click)="toggle(option.value())"
-    [class]="optionRowClasses"
-  >
-    <ng-container
-      *ngTemplateOutlet="indicator; context: { $implicit: optionSelected }"
-    ></ng-container>
-    <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ option.label() }}</span>
-    @let count = optionCounts().get(option);
-    @if (count != null) {
-      <span class="tw-flex-none tw-text-muted">{{ count }}</span>
-    }
-  </button>
+  <div data-filter-option-row [class]="optionRowClasses">
+    <!-- Tooltip on the row, not the label span: the span isn't focusable, and `focusin` from the
+         radio bubbles up here, so the full name is also reachable by keyboard. -->
+    <label
+      class="tw-mb-0 tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-2"
+      [bitTooltip]="option.label()"
+    >
+      <input
+        type="radio"
+        [class]="radioInputClasses"
+        [attr.name]="radioName"
+        [checked]="optionSelected(option)"
+        [disabled]="option.disabled()"
+        (change)="toggleOption(option)"
+      />
+      @if (option.iconTile(); as tile) {
+        <!-- Flex on the host: an inline host adds descender space below the tile, pushing it
+             above the row's center. -->
+        <bit-icon-tile
+          class="!tw-flex tw-flex-none"
+          [icon]="tile.icon"
+          [variant]="tileVariant(option)"
+          [color]="tileColor(option)"
+          [emphasis]="tile.emphasis ?? 'subtle'"
+          size="xs"
+        />
+      }
+      <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ option.label() }}</span>
+      @let count = optionCounts().get(option);
+      @if (count != null) {
+        <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+          count
+        }}</span>
+      }
+    </label>
+  </div>
 </ng-template>
 
-<ng-template #optionsBody>
+<ng-template #noResultsState>
+  <div class="tw-flex tw-flex-col tw-items-center tw-gap-3 tw-p-4">
+    <bit-icon name="bwi-search" class="tw-text-xl tw-leading-none tw-text-fg-body"></bit-icon>
+    <!-- Capped so break-words can wrap a long unbroken term inside the centered column. -->
+    <span
+      bitTypography="body2"
+      class="tw-line-clamp-2 tw-font-medium tw-max-w-full tw-break-words tw-text-center tw-text-fg-body"
+      >{{ "noFiltersMatchTerm" | i18n: searchTerm() }}</span
+    >
+    <button
+      bitButton
+      buttonType="secondary"
+      size="small"
+      type="button"
+      startIcon="bwi-clear"
+      (click)="clearSearch($event)"
+    >
+      {{ "clearSearch" | i18n }}
+    </button>
+  </div>
+</ng-template>
+
+<!-- A virtualized list scrolls itself unless it is given `scrollElement`. Anything that renders
+     this inside its own scroll area, as the filter dialog does, has to pass that element.
+     `cards` is for a surface that draws each group as a card.
+     Avoids: a list left to scroll itself inside another scroll area, where it would grow to its
+     full height and render every row. -->
+<ng-template #optionsBody let-scrollElement="scrollElement" let-cards="cards">
   @if (showSearch()) {
-    <div class="tw-px-2 tw-pb-1">
-      <bit-search [ngModel]="searchTerm()" (ngModelChange)="setSearchTerm($event)"></bit-search>
+    <div data-filter-search-row class="tw-p-1">
+      <bit-search
+        data-filter-search
+        [ngModel]="searchTerm()"
+        (ngModelChange)="setSearchTerm($event)"
+      ></bit-search>
     </div>
   }
-  <div class="tw-min-h-0 tw-flex-1 tw-overflow-y-auto tw-py-1">
-    <!-- Single-select always offers "All" at the top; selecting it clears the chip. -->
-    @if (!multiple()) {
-      @let allSelected = isSelected(clearValue);
-      <button
-        type="button"
-        role="menuitemradio"
-        [attr.aria-checked]="allSelected"
-        (click)="toggle(clearValue)"
-        [class]="optionRowClasses"
-      >
-        <ng-container
-          *ngTemplateOutlet="indicator; context: { $implicit: allSelected }"
-        ></ng-container>
-        <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ unsetLabel() ?? ("all" | i18n) }}</span>
-      </button>
+  @if (resultCount() != null) {
+    <div
+      data-filter-result-count
+      class="tw-px-4 tw-pb-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle"
+      aria-live="polite"
+    >
+      {{
+        resultCount() === 1 ? ("oneFilterResult" | i18n) : ("filterResults" | i18n: resultCount())
+      }}
+    </div>
+  }
+  @if (multiple()) {
+    <bit-filter-tree
+      [nodes]="treeNodes()"
+      [label]="placeholderText()"
+      [virtualized]="virtualized()"
+      [scrollElement]="scrollElement"
+      [cards]="!!cards"
+      [searching]="searchTerm().trim() !== ''"
+    ></bit-filter-tree>
+    @if (noResults()) {
+      <ng-container *ngTemplateOutlet="noResultsState"></ng-container>
     }
-
-    @for (entry of entries(); track $index) {
-      @if (asSection(entry); as section) {
-        @if (sectionVisible(section)) {
-          @if (section.collapsible()) {
-            <button
-              type="button"
-              class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-border-none tw-bg-transparent tw-px-3 tw-py-1.5 tw-text-start tw-text-sm tw-font-semibold tw-text-main hover:tw-bg-secondary-100 focus-visible:tw-z-10 focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus"
-              [attr.aria-expanded]="section.open()"
-              (click)="section.toggle()"
-            >
-              <bit-icon
-                [name]="section.open() ? 'bwi-angle-up' : 'bwi-angle-down'"
-                class="tw-flex-none tw-text-muted"
-                aria-hidden="true"
-              ></bit-icon>
-              <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ section.label() }}</span>
-              <bit-berry [value]="sectionSelectedCount(section)"></bit-berry>
-            </button>
-          } @else {
-            <div
-              class="tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-muted"
-            >
-              <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ section.label() }}</span>
-              <bit-berry [value]="sectionSelectedCount(section)"></bit-berry>
-            </div>
+  } @else {
+    <div
+      role="group"
+      [attr.aria-label]="placeholderText()"
+      class="tw-min-h-0 tw-flex-1 tw-overflow-y-auto"
+      data-filter-option-list
+      data-filter-scroll
+    >
+      @if (!multiple()) {
+        @let allSelected = isSelected(clearValue);
+        <label
+          data-filter-option-row
+          [class]="optionRowClasses"
+          [bitTooltip]="unsetLabel() ?? ('all' | i18n)"
+        >
+          <input
+            type="radio"
+            [class]="radioInputClasses"
+            [attr.name]="radioName"
+            [checked]="allSelected"
+            (change)="toggle(clearValue)"
+          />
+          <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ unsetLabel() ?? ("all" | i18n) }}</span>
+          @if (unsetCount() != null) {
+            <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+              unsetCount()
+            }}</span>
           }
-          @if (section.open()) {
-            @for (option of section.options(); track option.value()) {
-              @if (optionVisible(option)) {
-                <ng-container
-                  *ngTemplateOutlet="optionRow; context: { $implicit: option }"
-                ></ng-container>
+        </label>
+      }
+
+      @for (entry of entries(); track $index) {
+        @if (asSection(entry); as section) {
+          @if (rowVisible(section)) {
+            @if (section.collapsible()) {
+              <button
+                type="button"
+                class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-border-none tw-bg-transparent tw-px-3 tw-py-1.5 tw-text-start tw-text-sm tw-font-semibold tw-text-fg-heading hover:tw-bg-bg-brand-softer focus-visible:tw-z-10 focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus"
+                [attr.aria-expanded]="section.open()"
+                [bitTooltip]="section.label()"
+                (click)="section.toggleExpanded()"
+              >
+                <span bitTypography="helper" class="tw-min-w-0 tw-flex-1 tw-truncate">{{
+                  section.label()
+                }}</span>
+                <bit-berry [value]="sectionSelectedCount(section)"></bit-berry>
+                <bit-icon
+                  [name]="section.open() ? 'bwi-angle-up' : 'bwi-angle-down'"
+                  class="tw-flex-none tw-text-base tw-text-fg-body-subtle"
+                  aria-hidden="true"
+                ></bit-icon>
+              </button>
+            } @else {
+              <div
+                class="tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-fg-body-subtle"
+                [bitTooltip]="section.label()"
+              >
+                <span bitTypography="helper" class="tw-min-w-0 tw-flex-1 tw-truncate">{{
+                  section.label()
+                }}</span>
+                <bit-berry [value]="sectionSelectedCount(section)"></bit-berry>
+              </div>
+            }
+            @if (section.open()) {
+              @for (option of section.children(); track option.value()) {
+                @if (rowVisible(option)) {
+                  <ng-container
+                    *ngTemplateOutlet="optionRow; context: { $implicit: option }"
+                  ></ng-container>
+                }
               }
             }
           }
-        }
-      } @else if (asOption(entry); as option) {
-        @if (optionVisible(option)) {
-          <ng-container
-            *ngTemplateOutlet="optionRow; context: { $implicit: option }"
-          ></ng-container>
+        } @else if (entry.kind === "divider") {
+          <!-- Gated so a search can't leave a rule with nothing on one side of it. -->
+          @if (dividerVisible($index)) {
+            <bit-menu-divider data-filter-divider></bit-menu-divider>
+          }
+        } @else if (asOption(entry); as option) {
+          @if (rowVisible(option)) {
+            <ng-container
+              *ngTemplateOutlet="optionRow; context: { $implicit: option }"
+            ></ng-container>
+          }
         }
       }
-    }
 
-    @if (noResults()) {
-      <div class="tw-px-3 tw-py-2 tw-text-sm tw-text-muted">{{ "noMatchingItems" | i18n }}</div>
-    }
-  </div>
+      @if (noResults()) {
+        <ng-container *ngTemplateOutlet="noResultsState"></ng-container>
+      }
+    </div>
+  }
 </ng-template>
 
-<bit-menu #menu (closed)="onMenuClosed()">
-  <div class="tw-flex tw-max-h-96 tw-min-w-52 tw-max-w-80 tw-flex-col">
-    <ng-container *ngTemplateOutlet="optionsBody"></ng-container>
-    @if (multiple() && active()) {
-      <div class="tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-px-2 tw-pt-2">
-        <button bitButton buttonType="secondary" size="small" type="button" (click)="clear()">
-          {{ "clear" | i18n }}
-        </button>
-      </div>
+<bit-menu #menu ariaRole="dialog" [ariaLabel]="placeholderText()" (closed)="onMenuClosed()">
+  <!-- The list bleeds into the menu's padding so its scrollbars and dividers reach the popover's edge.
+       The 3.25rem keeps the menu, padding and border included, inside the 1rem viewport margins. -->
+  <div
+    class="tw-flex tw-max-h-96 tw-min-w-72 tw-max-w-[min(32rem,calc(100vw-3.25rem))] tw-flex-col [&_[data-filter-scroll]]:-tw-mx-2 [&_[data-filter-scroll]]:-tw-mb-2 [&_[data-filter-scroll]]:tw-px-2 [&_[data-filter-scroll]]:tw-pb-2"
+  >
+    <!-- Gated on open: the overlay keeps this view alive between openings, so ungated rows would
+         outlive their popover and still count as the menu's once the dialog owns the options. -->
+    @if (menuTrigger.isOpen()) {
+      <ng-container *ngTemplateOutlet="optionsBody"></ng-container>
     }
   </div>
+  @if (multiple() && active()) {
+    <div slot="footer" class="tw-flex tw-items-center tw-gap-2">
+      <span class="tw-flex-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+        "filtersSelected" | i18n: selectedCount()
+      }}</span>
+      <button
+        bitButton
+        buttonType="subtleGhost"
+        size="small"
+        type="button"
+        startIcon="bwi-clear"
+        (click)="clearFromMenu($event)"
+      >
+        {{ "clear" | i18n }}
+      </button>
+    </div>
+  }
 </bit-menu>

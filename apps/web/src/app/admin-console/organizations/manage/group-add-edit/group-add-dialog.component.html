@@ -1,0 +1,67 @@
+<form [formGroup]="groupForm" [bitSubmit]="submit" bit-dialog dialogSize="large">
+  <span bitDialogTitle>{{ title() }}</span>
+  <div bitDialogContent>
+    @if (loaded$ | async) {
+      <bit-tab-group [selectedIndex]="tabIndex()" (selectedIndexChange)="tabIndex.set($event)">
+        <bit-tab label="{{ 'groupInfo' | i18n }}">
+          <bit-form-field>
+            <bit-label>{{ "name" | i18n }}</bit-label>
+            <input bitInput appAutofocus type="text" formControlName="name" />
+            <bit-hint>{{ "characterMaximum" | i18n: 100 }}</bit-hint>
+          </bit-form-field>
+        </bit-tab>
+
+        <bit-tab label="{{ 'members' | i18n }}">
+          <p>
+            {{ "editGroupMembersDescSharedFolders" | i18n }}
+            @if (cannotAddSelfToGroup$ | async) {
+              <span>{{ "restrictedGroupAccessDesc" | i18n }}</span>
+            }
+          </p>
+          <bit-access-selector
+            formControlName="members"
+            [items]="(members$ | async) ?? []"
+            [showMemberRoles]="true"
+            [permissionMode]="PermissionMode.Hidden"
+            [columnHeader]="'member' | i18n"
+            [selectorLabelText]="'selectMembers' | i18n"
+            [emptySelectionText]="'noMembersAdded' | i18n"
+          ></bit-access-selector>
+        </bit-tab>
+
+        <bit-tab label="{{ 'sharedFolders' | i18n }}">
+          <p>
+            {{ "editGroupSharedFoldersDesc" | i18n }}
+            @if (!(canAssignAccessToAnyCollection$ | async)) {
+              <span>
+                {{ "restrictedSharedFolderAssignmentDesc" | i18n }}
+              </span>
+            }
+          </p>
+          <bit-access-selector
+            formControlName="collections"
+            [items]="(collections$ | async) ?? []"
+            [permissionMode]="PermissionMode.Edit"
+            [columnHeader]="'sharedFolder' | i18n"
+            [selectorLabelText]="'selectSharedFolders' | i18n"
+            [emptySelectionText]="'noSharedFoldersAdded' | i18n"
+          ></bit-access-selector>
+        </bit-tab>
+      </bit-tab-group>
+    } @else {
+      <bit-icon
+        name="bwi-spinner"
+        class="bwi-spin tw-text-muted"
+        [ariaLabel]="'loading' | i18n"
+      ></bit-icon>
+    }
+  </div>
+  <ng-container bitDialogFooter>
+    <button bitButton buttonType="primary" bitFormButton type="submit">
+      {{ "save" | i18n }}
+    </button>
+    <button bitButton buttonType="secondary" type="button" [bitDialogClose]="ResultType.Canceled">
+      {{ "cancel" | i18n }}
+    </button>
+  </ng-container>
+</form>

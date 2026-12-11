@@ -13,8 +13,10 @@ export class OrganizationUserAdminView {
   organizationId: OrganizationId;
   type: OrganizationUserType;
   status: OrganizationUserStatusType;
-  externalId: string;
-  ssoExternalId: string;
+  /** Only set when the member was provisioned by SCIM or Directory Connector. */
+  externalId?: string;
+  /** Only set when the member is linked to an SSO identity. */
+  ssoExternalId?: string;
   permissions: PermissionsApi;
   resetPasswordEnrolled: boolean;
   hasMasterPassword: boolean;
@@ -24,6 +26,7 @@ export class OrganizationUserAdminView {
   groups: string[] = [];
 
   accessSecretsManager: boolean;
+  accessPam: boolean;
 
   constructor(c: {
     id: Guid;
@@ -33,10 +36,11 @@ export class OrganizationUserAdminView {
     groups: string[];
     type: OrganizationUserType;
     status: OrganizationUserStatusType;
-    externalId: string;
-    ssoExternalId: string;
+    externalId?: string;
+    ssoExternalId?: string;
     permissions: PermissionsApi;
     accessSecretsManager: boolean;
+    accessPam: boolean;
     resetPasswordEnrolled: boolean;
     hasMasterPassword: boolean;
     claimedByOrganization: boolean;
@@ -52,6 +56,7 @@ export class OrganizationUserAdminView {
     this.ssoExternalId = c.ssoExternalId;
     this.permissions = c.permissions;
     this.accessSecretsManager = c.accessSecretsManager;
+    this.accessPam = c.accessPam;
     this.resetPasswordEnrolled = c.resetPasswordEnrolled;
     this.hasMasterPassword = c.hasMasterPassword;
     this.claimedByOrganization = c.claimedByOrganization;
@@ -78,6 +83,7 @@ export class OrganizationUserAdminView {
       ssoExternalId: response.ssoExternalId,
       permissions: response.permissions,
       accessSecretsManager: response.accessSecretsManager ?? false,
+      accessPam: response.accessPam ?? false,
       resetPasswordEnrolled: response.resetPasswordEnrolled ?? false,
       hasMasterPassword: response.hasMasterPassword ?? false,
       claimedByOrganization: response.claimedByOrganization ?? false,

@@ -23,6 +23,7 @@ const ALLOWED_BG_COMMANDS = new Set<string>([
   "redirectAutofillInlineMenuFocusOut",
   "refreshGeneratedPassword",
   "refreshOverlayCiphers",
+  "showAllInlineMenuItems",
   "triggerDelayedAutofillInlineMenuClosure",
   "updateAutofillInlineMenuColorScheme",
   "updateAutofillInlineMenuListHeight",
@@ -56,7 +57,7 @@ export class AutofillInlineMenuContainer {
     pointerEvents: "auto",
     margin: "0",
     padding: "0",
-    colorScheme: "normal",
+    colorScheme: "auto",
   };
   private readonly defaultIframeAttributes: Record<string, string> = {
     src: "",

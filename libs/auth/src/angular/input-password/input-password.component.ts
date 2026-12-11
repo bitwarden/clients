@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule, FormBuilder, Validators, FormControl } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
+import { applyMasterPasswordPolicyToGeneratorOptions } from "@bitwarden/angular/auth/password-management/password-generation";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   PasswordStrengthScore,
@@ -44,7 +45,9 @@ import {
   Translation,
 } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
-import { DEFAULT_KDF_CONFIG, KdfConfig, KdfConfigService } from "@bitwarden/key-management";
+import { KdfConfigService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { DEFAULT_KDF_CONFIG, KdfConfig } from "@bitwarden/legacy-crypto";
 
 import { PasswordCalloutComponent } from "../password-callout/password-callout.component";
 import { compareInputs, ValidationGoal } from "../validators/compare-inputs.validator";
@@ -594,7 +597,17 @@ export class InputPasswordComponent implements OnInit {
   }
 
   protected async generatePassword() {
-    const options = (await this.passwordGenerationService.getOptions())?.[0] ?? {};
+    const savedOptions = (await this.passwordGenerationService.getOptions())?.[0] ?? {};
+
+    // The saved options belong to the user operating the form, which for
+    // delegated flows is not the user the password is being set for. Raise them
+    // to the policy floor so that what we generate can pass the same check
+    // verifyNewPassword() applies on submit.
+    const options = applyMasterPasswordPolicyToGeneratorOptions(
+      savedOptions,
+      this.masterPasswordPolicyOptions,
+    );
+
     this.formGroup.patchValue({
       newPassword: await this.passwordGenerationService.generatePassword(options),
     });

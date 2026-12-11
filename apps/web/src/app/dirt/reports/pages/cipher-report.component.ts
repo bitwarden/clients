@@ -83,22 +83,16 @@ export abstract class CipherReportComponent implements OnDestroy {
     this.destroyed$.complete();
   }
 
-  getName(filterId: string | number) {
-    let orgName: any;
-
+  getName(filterId: string | number): string {
     if (filterId === 0) {
-      orgName = this.i18nService.t("all");
-    } else if (filterId === 1) {
-      orgName = this.i18nService.t("me");
-    } else {
-      this.organizations.filter((org: Organization) => {
-        if (org.id === filterId) {
-          orgName = org.name;
-          return org;
-        }
-      });
+      return this.i18nService.t("all");
     }
-    return orgName;
+    if (filterId === 1) {
+      return this.i18nService.t("myVault");
+    }
+
+    const name = this.organizations.find((org) => org.id === filterId)?.name;
+    return this.i18nService.t("orgNameVault", name ?? "");
   }
 
   getCount(filterId: string | number) {
@@ -251,9 +245,7 @@ export abstract class CipherReportComponent implements OnDestroy {
       }
 
       // convert cipher to cipher view model
-      const updatedCipherView = await updatedCipher.decrypt(
-        await this.cipherService.getKeyForCipherKeyDecryption(updatedCipher, activeUserId),
-      );
+      const updatedCipherView = await this.cipherService.decrypt(updatedCipher, activeUserId);
 
       // request downstream report status if the cipher was updated
       // this will return a null if the updated cipher does not meet the criteria for the report

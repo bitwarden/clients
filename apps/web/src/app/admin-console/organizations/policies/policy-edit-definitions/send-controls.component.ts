@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   OnInit,
   signal,
@@ -19,13 +20,14 @@ import {
   ValidatorFn,
   Validators,
 } from "@angular/forms";
-import { firstValueFrom, Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 
 import { ControlsOf } from "@bitwarden/angular/types/controls-of";
 import { OrgDomainApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization-domain/org-domain-api.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { SavePolicyRequest } from "@bitwarden/common/admin-console/models/request/save-policy.request";
+import { PolicyStatusResponse } from "@bitwarden/common/admin-console/models/response/policy-status.response";
 import { PolicyResponse } from "@bitwarden/common/admin-console/models/response/policy.response";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -51,18 +53,22 @@ import { BasePolicyEditDefinition, BasePolicyEditComponent } from "../base-polic
 import { PolicyCategory } from "../pipes/policy-category";
 
 export class SendControlsPolicy extends BasePolicyEditDefinition {
-  name = "manageSend";
-  description = "sendControlsPolicyDescV4";
+  name = "manageSendV2";
+  description = "sendControlsPolicyDescListVfo1";
+  drawerDescription = "sendControlsPolicyDescV5";
   type = PolicyType.SendControls;
   category = PolicyCategory.DataControl;
   priority = 30;
   component = SendControlsPolicyComponent;
 
-  override display$(organization: Organization, configService: ConfigService): Observable<boolean> {
-    return configService.getFeatureFlag$(FeatureFlag.SendControls);
+  override display$(
+    _organization: Organization,
+    _configService: ConfigService,
+  ): Observable<boolean> {
+    return of(true);
   }
 
-  override enabled(policy: PolicyResponse): boolean {
+  override enabled(policy: PolicyResponse | PolicyStatusResponse): boolean {
     // This policy is always enabled, and is driven entirely through its `policy.data` configuration.
     // The 'enabled' UI reflects whether the Send feature is enabled, rather than whether the policy is enabled.
 
@@ -114,22 +120,38 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
 
   protected readonly sendFeatureAllowed = computed(() => !this.dataFormValue()?.disableSend);
 
-  protected readonly allSendTypeOptions = signal<(SelectItemView & { value: SendType })[]>([
-    {
-      id: SendType.Text.toString(),
-      icon: "bwi-file-text",
-      listName: this.i18nService.t("sendTypeText"),
-      labelName: this.i18nService.t("sendTypeText"),
-      value: SendType.Text,
-    },
-    {
-      id: SendType.File.toString(),
-      icon: "bwi-file",
-      listName: this.i18nService.t("sendTypeFile"),
-      labelName: this.i18nService.t("sendTypeFile"),
-      value: SendType.File,
-    },
-  ]).asReadonly();
+  protected readonly temporaryItemSharingEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
+  );
+
+  protected readonly allSendTypeOptions = computed(() => {
+    const options: (SelectItemView & { value: SendType })[] = [
+      {
+        id: SendType.Text.toString(),
+        icon: "bwi-file-text",
+        listName: this.i18nService.t("sendTypeText"),
+        labelName: this.i18nService.t("sendTypeText"),
+        value: SendType.Text,
+      },
+      {
+        id: SendType.File.toString(),
+        icon: "bwi-file",
+        listName: this.i18nService.t("sendTypeFile"),
+        labelName: this.i18nService.t("sendTypeFile"),
+        value: SendType.File,
+      },
+    ];
+    if (this.temporaryItemSharingEnabled()) {
+      options.push({
+        id: SendType.Item.toString(),
+        icon: "bwi-lock",
+        listName: this.i18nService.t("vaultItems"),
+        labelName: this.i18nService.t("vaultItems"),
+        value: SendType.Item,
+      });
+    }
+    return options;
+  });
 
   protected readonly sendAccessOptions: Option<WhoCanAccessType>[] = [
     { label: this.i18nService.t("any"), value: WhoCanAccessType.Any },
@@ -161,6 +183,7 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
     private readonly formBuilder: UntypedFormBuilder,
     private readonly orgDomainApiService: OrgDomainApiServiceAbstraction,
     private readonly i18nService: I18nService,
+    private readonly configService: ConfigService,
   ) {
     super();
     this.deletionHoursOptions = [
@@ -172,6 +195,15 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
       { label: this.i18nService.t("days", "14"), value: SendDeletionDatePreset.FourteenDays },
       { label: this.i18nService.t("days", "30"), value: SendDeletionDatePreset.ThirtyDays },
     ];
+    // The possible values for Send Type options depend on whether the temporary item sharing feature flag is enabled
+    // Therefore we use this effect to re-initialize the form whenever those options or the policy data from the server change
+    effect(() => {
+      const allSendTypeOptions = this.allSendTypeOptions();
+      const policyResponse = this.policyResponse();
+      if (allSendTypeOptions && policyResponse) {
+        this.loadData();
+      }
+    });
   }
 
   async ngOnInit() {
@@ -230,9 +262,12 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
   protected override loadData(): void {
     const policyResponseData =
       (this.policyResponse()?.data as SendControlsPolicyData) ?? new SendControlsPolicyData();
-    if (policyResponseData.allowedSendTypes == null) {
-      policyResponseData.allowedSendTypes = [SendType.Text, SendType.File];
-    }
+    const allowedSendTypes = policyResponseData.allowedSendTypes ?? [
+      SendType.Text,
+      SendType.File,
+      ...(this.temporaryItemSharingEnabled() ? [SendType.Item] : []),
+    ];
+    policyResponseData.allowedSendTypes = allowedSendTypes;
     if (policyResponseData.whoCanAccess == null) {
       policyResponseData.whoCanAccess = WhoCanAccessType.Any;
     }
@@ -242,8 +277,8 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
     // The two separate form controls (enabled toggle and Send Types multi-select) must be initialized separately
     this.enableSendControl.patchValue(!(policyResponseData.disableSend ?? false));
     this.allowedSendTypesMultiSelectControl.patchValue(
-      this.allSendTypeOptions().filter((asto) =>
-        policyResponseData.allowedSendTypes.some((st) => st.toString() === asto.id),
+      this.allSendTypeOptions().filter((sto) =>
+        policyResponseData.allowedSendTypes.includes(sto.value),
       ),
     );
   }
@@ -256,14 +291,6 @@ export class SendControlsPolicyComponent extends BasePolicyEditComponent impleme
     const orgId = this.policyResponse()?.organizationId;
     const hasExistingDomains = this.policyResponse()?.data?.allowedDomains != null;
     if (!orgId || hasExistingDomains) {
-      return;
-    }
-
-    // Claimed domains come from an SSO/domain-gated endpoint. A user without that permission
-    // (e.g. a custom role with only Manage policies) gets a 401, which ApiService turns into a
-    // forced logout before this method's catch can run.
-    const organization = await firstValueFrom(this.organization$);
-    if (!organization?.canManageDomainVerification) {
       return;
     }
 

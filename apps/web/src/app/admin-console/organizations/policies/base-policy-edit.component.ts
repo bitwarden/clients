@@ -21,19 +21,15 @@ import { DialogConfig, DialogRef, DialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
 import { PolicyCategory } from "./pipes/policy-category";
-import type { PolicyEditDialogData, PolicyEditDialogResult } from "./policy-edit-dialog.component";
 import type { PolicyStep, PolicyStepResult } from "./policy-edit-dialogs/models";
+import type { PolicyEditDialogData, PolicyEditDialogResult } from "./policy-edit-drawer.component";
 
 /**
  * Interface for policy dialog components.
  * Any component that implements this interface can be used as a custom policy edit dialog.
  */
 export interface PolicyDialogComponent {
-  open: (
-    dialogService: DialogService,
-    config: DialogConfig<PolicyEditDialogData>,
-  ) => DialogRef<PolicyEditDialogResult>;
-  openDrawer?: (
+  openDrawer: (
     dialogService: DialogService,
     config: DialogConfig<PolicyEditDialogData>,
   ) => Promise<DialogRef<PolicyEditDialogResult> | undefined>;
@@ -50,9 +46,22 @@ export abstract class BasePolicyEditDefinition {
   abstract name: string;
   /**
    * i18n string for the policy description.
-   * This is shown in the list of policies and in the modal edit dialog.
+   * This is shown in the list of policies and in the policy edit drawer.
    */
   abstract description: string;
+  /**
+   * Optional i18n key for the description in the policy edit drawer/dialog body.
+   * Falls back to {@link description} when not set.
+   */
+  drawerDescription?: string;
+  /** Overrides {@link name} when set; left for subclasses outside Admin Console until their flag cleanup lands. */
+  nameVfo1?: string;
+  /** Overrides {@link nameVfo1} in the drawer title when set; left for subclasses outside Admin Console. */
+  drawerNameVfo1?: string;
+  /** Overrides {@link description} when set; left for subclasses outside Admin Console. */
+  descriptionVfo1?: string;
+  /** Overrides {@link drawerDescription} when set; left for subclasses outside Admin Console. */
+  drawerDescriptionVfo1?: string;
 
   /**
    * The PolicyType enum that this policy represents.
@@ -86,43 +95,26 @@ export abstract class BasePolicyEditDefinition {
   showDescription: boolean = true;
 
   /**
-   * If true, the dialog header shows an On/Off badge reflecting the saved policy state
-   * and uses the policy name as the sole title (no "Edit policy" label).
-   */
-  showEnabledBadge: boolean = false;
-
-  /**
    * Optional i18n key for a warning callout rendered by {@link PolicyEditDrawerComponent}
    * above the policy form.
    */
   warningKey?: string;
+  /** Overrides {@link warningKey} when set; left for subclasses outside Admin Console. */
+  warningKeyVfo1?: string;
+  /** If true, hides the {@link warningKey} callout; left for subclasses outside Admin Console. */
+  hideWarningVfo1?: boolean;
 
   /**
-   * Optional drawer-specific configuration for this policy.
-   * When set, {@link PolicyEditDrawerComponent} is used in place of the standard
-   * modal dialog, loading {@link v2.component} and rendering the drawer-specific layout.
-   * Drawer routing is gated globally by {@link FeatureFlag.PolicyDrawers} in
-   * {@link PoliciesComponent} — there is no per-policy flag.
+   * Optional i18n key for a prerequisite info callout rendered by {@link PolicyEditDrawerComponent}
+   * above the policy form.
    */
-  v2?: {
-    /** Component to render inside the drawer instead of {@link component}. */
-    component: Constructor<BasePolicyEditComponent>;
-    /** Drawer-only title. Falls back to {@link name} when not set. */
-    name?: string;
-    /** Drawer-only description. Falls back to {@link description} when not set. */
-    description?: string;
-    /**
-     * When set, overrides {@link showDescription} for the drawer only.
-     * Set to false when the v2 component renders its own description (e.g. with an inline link).
-     */
-    showDescription?: boolean;
-    /** i18n key for a prerequisite info callout rendered by {@link PolicyEditDrawerComponent} above the policy form. */
-    prerequisiteKey?: string;
-    /** URL for an optional "learn more" link inside the prerequisite callout. */
-    prerequisiteLinkHref?: string;
-    /** i18n key for the text of {@link prerequisiteLinkHref}. */
-    prerequisiteLinkTextKey?: string;
-  };
+  prerequisiteKey?: string;
+  /** Overrides {@link prerequisiteKey} when set; left for subclasses outside Admin Console. */
+  prerequisiteKeyVfo1?: string;
+  /** URL for an optional "learn more" link inside the prerequisite callout. */
+  prerequisiteLinkHref?: string;
+  /** i18n key for the text of {@link prerequisiteLinkHref}. */
+  prerequisiteLinkTextKey?: string;
 
   /**
    * A method that determines whether to display this policy in the Admin Console Policies page.
@@ -144,13 +136,43 @@ export abstract class BasePolicyEditDefinition {
 
    * Note: this only affects policy editing in Admin Console, it does not affect its enforcement.
    */
-  enabled(policy: PolicyResponse): boolean {
+  enabled(policy: PolicyResponse | PolicyStatusResponse): boolean {
     return policy.enabled;
   }
 }
 
+/** i18n key for a policy's title in the policies list and the success toast. */
+export function policyTitleKey(policy: BasePolicyEditDefinition): string {
+  return policy.nameVfo1 ?? policy.name;
+}
+
+/** i18n key for a policy's title in the drawer/dialog. */
+export function policyDrawerTitleKey(policy: BasePolicyEditDefinition): string {
+  return policy.drawerNameVfo1 ?? policyTitleKey(policy);
+}
+
+/** i18n key for a policy's description in the policies list. */
+export function policyDescriptionKey(policy: BasePolicyEditDefinition): string {
+  return policy.descriptionVfo1 ?? policy.description;
+}
+
+/** i18n key for a policy's description in the drawer/dialog body. */
+export function policyDrawerDescriptionKey(policy: BasePolicyEditDefinition): string {
+  return policy.drawerDescriptionVfo1 ?? policy.drawerDescription ?? policyDescriptionKey(policy);
+}
+
+/** i18n key for a policy's prerequisite callout, if one is configured. */
+export function policyPrerequisiteKey(policy: BasePolicyEditDefinition): string | undefined {
+  return policy.prerequisiteKeyVfo1 ?? policy.prerequisiteKey;
+}
+
+/** i18n key for a policy's warning callout, if one is configured and not hidden. */
+export function policyWarningKey(policy: BasePolicyEditDefinition): string | undefined {
+  return policy.hideWarningVfo1 ? undefined : (policy.warningKeyVfo1 ?? policy.warningKey);
+}
+
 /**
- * A component used to edit the policy settings in Admin Console. It is rendered inside the PolicyEditDialogComponent.
+ * A component used to edit the policy settings in Admin Console. It is rendered inside the PolicyEditDrawerComponent.
  * This should contain the form controls used to edit the policy (including the Enabled checkbox) and any additional
  * warnings or callouts.
  * See existing implementations as a guide.

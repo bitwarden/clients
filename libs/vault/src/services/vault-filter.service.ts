@@ -25,7 +25,9 @@ import {
   CollectionView,
   CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { ProfileOrganizationResponse } from "@bitwarden/common/admin-console/models/response/profile-organization.response";
 import { cloneCollection } from "@bitwarden/common/admin-console/utils/collection-utils";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -33,7 +35,6 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { SingleUserState, StateProvider } from "@bitwarden/common/platform/state";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
@@ -44,14 +45,17 @@ import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { COLLAPSED_GROUPINGS } from "@bitwarden/common/vault/services/key-state/collapsed-groupings.state";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { SingleUserState, StateProvider } from "@bitwarden/state";
 
+import { VaultFilterService as VaultFilterServiceAbstraction } from "../abstractions/vault-filter.service";
 import {
-  VaultFilterServiceAbstraction,
   CipherTypeFilter,
   CollectionFilter,
   FolderFilter,
   OrganizationFilter,
-} from "..";
+} from "../models/vault-filter.type";
+
+import { Vfo1TerminologyService } from "./vfo1-terminology.service";
 
 const NestingDelimiter = "/";
 
@@ -86,11 +90,20 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
 
   protected _organizationFilter = new BehaviorSubject<Organization>(null);
 
+  /**
+   * Ciphers that decide which folders have items under an org filter. Excludes PAM-gated
+   * ("partial") rows so a gated cipher never surfaces a folder; the web individual vault overrides
+   * this to include them.
+   */
+  protected folderFilterCiphers$(userId: UserId): Observable<CipherView[] | CipherListView[]> {
+    return this.cipherService.cipherListViews$(userId);
+  }
+
   filteredFolders$: Observable<FolderView[]> = this.activeUserId$.pipe(
     switchMap((userId) =>
       combineLatest([
         this.folderService.folderViews$(userId),
-        this.cipherService.cipherListViews$(userId),
+        this.folderFilterCiphers$(userId),
         this._organizationFilter,
       ]),
     ),
@@ -211,6 +224,8 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
     protected collectionService: CollectionService,
     protected accountService: AccountService,
     protected configService: ConfigService,
+    // TODO PM-46732: No longer read; remove once the Admin Console and desktop callers stop passing it.
+    protected vfo1TerminologyService: Vfo1TerminologyService,
   ) {}
 
   async getCollectionNodeFromTree(id: string) {
@@ -286,14 +301,22 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
     return headNode;
   }
 
+  private buildEmptyOrganization(): Organization {
+    const data = new OrganizationData(new ProfileOrganizationResponse(null), {
+      isMember: false,
+      isProviderUser: false,
+    });
+    return new Organization(data);
+  }
+
   protected getOrganizationFilterHead(): TreeNode<OrganizationFilter> {
-    const head = new Organization() as OrganizationFilter;
+    const head = this.buildEmptyOrganization() as OrganizationFilter;
     head.enabled = true;
     return new TreeNode<OrganizationFilter>(head, null, "allVaults", "AllVaults");
   }
 
   protected getOrganizationFilterMyVault(): TreeNode<OrganizationFilter> {
-    const myVault = new Organization() as OrganizationFilter;
+    const myVault = this.buildEmptyOrganization() as OrganizationFilter;
     myVault.id = "MyVault" as OrganizationId;
     myVault.icon = "bwi-user";
     myVault.enabled = true;
@@ -340,8 +363,10 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
         const collectionCopy = cloneCollection(
           new CollectionView({ ...c, name: c.name }),
         ) as CollectionFilter;
+        // `new CollectionView(...)` resets `hasEnabledAccessRule`, so copy it explicitly.
+        collectionCopy.hasEnabledAccessRule = c.hasEnabledAccessRule;
         collectionCopy.icon =
-          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared";
+          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder";
         const parts = c.name ? c.name.replace(/^\/+|\/+$/g, "").split(NestingDelimiter) : [];
         ServiceUtils.nestedTraverse(nodes, 0, parts, collectionCopy, undefined, NestingDelimiter);
       }
@@ -358,7 +383,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
 
   protected getCollectionFilterHead(): TreeNode<CollectionFilter> {
     const head = CollectionView.vaultFilterHead() as CollectionFilter;
-    return new TreeNode<CollectionFilter>(head, null, "collections", "AllCollections");
+    return new TreeNode<CollectionFilter>(head, null, "sharedFolders", "AllCollections");
   }
 
   protected async filterFolders(
@@ -401,7 +426,7 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
 
   protected getFolderFilterHead(): TreeNode<FolderFilter> {
     const head = new FolderView() as FolderFilter;
-    return new TreeNode<FolderFilter>(head, null, "folders", "AllFolders");
+    return new TreeNode<FolderFilter>(head, null, "myFolders", "AllFolders");
   }
 
   protected buildCipherTypeTree(): Observable<TreeNode<CipherTypeFilter>> {

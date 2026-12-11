@@ -4,16 +4,16 @@ use std::{
 };
 
 use autofill_provider::{
-    CallbackError, PasskeyAssertionRequest, PasskeyAssertionResponse,
-    PasskeyAssertionWithoutUserInterfaceRequest, Position, TimedCallback, UserVerification,
-    WindowDetails,
+    BitwardenError, CallbackError, PasskeyAssertionRequest, PasskeyAssertionResponse, Position,
+    TimedCallback, UserVerification, WindowDetails,
 };
-use win_webauthn::{plugin::PluginGetAssertionRequest, CborWriter};
+use desktop_core::autofill::create_context_string;
+use win_webauthn::{
+    plugin::{PluginError, PluginGetAssertionRequest},
+    CborWriter,
+};
 
-use crate::{
-    ipc::IpcClient,
-    util::{create_context_string, HwndExt},
-};
+use crate::{ipc::IpcClient, util::HwndExt};
 
 pub fn get_assertion(
     ipc_client: &dyn IpcClient,
@@ -55,9 +55,9 @@ pub fn get_assertion(
     };
 
     tracing::debug!(
-        "Get assertion request - RP: {}, Allowed credentials: {:?}",
+        "Get assertion request - RP: {}, Allowed credentials count: {}",
         rp_id,
-        allowed_credential_ids
+        allowed_credential_ids.len()
     );
     let context = create_context_string(request.transaction_id, request.operation_request_hash());
 
@@ -71,9 +71,14 @@ pub fn get_assertion(
         context,
     };
     let passkey_response =
-        send_assertion_request(ipc_client, assertion_request, cancellation_token)
-            .map_err(|err| format!("Failed to get assertion response from IPC channel: {err}"))?;
-    tracing::debug!("Assertion response received: {:?}", passkey_response);
+        send_assertion_request(ipc_client, assertion_request, cancellation_token)?;
+    tracing::debug!(
+        "Assertion response received - Credential ID: {} bytes, Authenticator data: {} bytes, Signature: {} bytes, User handle: {} bytes",
+        passkey_response.credential_id.len(),
+        passkey_response.authenticator_data.len(),
+        passkey_response.signature.len(),
+        passkey_response.user_handle.len(),
+    );
 
     // Create proper WebAuthn response from passkey_response
     tracing::debug!("Creating WebAuthn get assertion response");
@@ -92,35 +97,16 @@ fn send_assertion_request(
     ipc_client: &dyn IpcClient,
     request: PasskeyAssertionRequest,
     cancellation_token: Receiver<()>,
-) -> Result<PasskeyAssertionResponse, String> {
+) -> Result<PasskeyAssertionResponse, Box<dyn std::error::Error>> {
     tracing::debug!(
-        "Assertion request data - RP ID: {}, Client data hash: {} bytes, Allowed credentials: {:?}",
+        "Assertion request data - RP ID: {}, Client data hash: {} bytes, Allowed credentials count: {}",
         request.rp_id,
         request.client_data_hash.len(),
-        request.allowed_credentials,
+        request.allowed_credentials.len(),
     );
 
     let callback = Arc::new(TimedCallback::new());
-    if request.allowed_credentials.len() == 1 {
-        // Copy details into without user interface. On Windows, we don't
-        // require any extra fields, but we use a separate method/type to signal
-        // to the desktop app to try resolving this without the UI.
-        let request = PasskeyAssertionWithoutUserInterfaceRequest {
-            rp_id: request.rp_id,
-            credential_id: request.allowed_credentials[0].clone(),
-            client_data_hash: request.client_data_hash,
-            user_verification: request.user_verification,
-            client_window: request.client_window,
-            context: request.context,
-            // These are currently only used on macOS
-            record_identifier: None,
-            user_name: None,
-            user_handle: None,
-        };
-        ipc_client.prepare_passkey_assertion_without_user_interface(request, callback.clone());
-    } else {
-        ipc_client.prepare_passkey_assertion(request, callback.clone());
-    }
+    ipc_client.prepare_passkey_assertion(request, callback.clone());
     let wait_time = Duration::from_secs(600);
     callback
         .wait_for_response(wait_time, Some(cancellation_token))
@@ -128,7 +114,12 @@ fn send_assertion_request(
             CallbackError::Timeout => "Assertion request timed out".to_string(),
             CallbackError::Cancelled => "Assertion request cancelled".to_string(),
         })?
-        .map_err(|err| err.to_string())
+        .map_err(|err| -> Box<dyn std::error::Error> {
+            match err {
+                BitwardenError::CredentialNotFound => Box::new(PluginError::CredentialNotFound),
+                err => format!("Failed to get assertion response from IPC channel: {err}").into(),
+            }
+        })
 }
 
 /// Creates a WebAuthn get assertion response from Bitwarden's assertion response
@@ -176,16 +167,59 @@ fn create_get_assertion_response(
     writer.write_number(5)?;
     writer.write_number(1)?;
 
-    // Encode to CBOR with error handling
-    tracing::debug!("Formatted CBOR assertion response: {:?}", cbor_data);
+    tracing::debug!(
+        "Formatted CBOR assertion response: {} bytes",
+        cbor_data.len()
+    );
     Ok(cbor_data)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::mpsc;
+
     use win_webauthn::{CborParser, CborValue};
 
-    use super::create_get_assertion_response;
+    use super::*;
+    use crate::ipc::test_util::FailingIpcClient;
+
+    fn assertion_request() -> PasskeyAssertionRequest {
+        PasskeyAssertionRequest {
+            rp_id: "example.com".to_string(),
+            client_data_hash: vec![0; 32],
+            allowed_credentials: vec![vec![4, 5, 6]],
+            user_verification: UserVerification::Preferred,
+            client_window: WindowDetails {
+                position: Position { x: 0, y: 0 },
+                handle: None,
+            },
+            context: "context".to_string(),
+        }
+    }
+
+    fn send_failing_assertion(error: fn() -> BitwardenError) -> Box<dyn std::error::Error> {
+        let (_cancel_tx, cancel_rx) = mpsc::channel();
+        send_assertion_request(&FailingIpcClient { error }, assertion_request(), cancel_rx)
+            .expect_err("assertion should fail")
+    }
+
+    #[test]
+    fn reports_a_missing_credential_as_a_plugin_error() {
+        let err = send_failing_assertion(|| BitwardenError::CredentialNotFound);
+
+        assert!(matches!(
+            err.downcast_ref::<PluginError>(),
+            Some(PluginError::CredentialNotFound)
+        ));
+    }
+
+    #[test]
+    fn reports_other_assertion_failures_as_generic_errors() {
+        let err = send_failing_assertion(|| BitwardenError::Internal("boom".to_string()));
+
+        assert!(err.downcast_ref::<PluginError>().is_none());
+        assert!(err.to_string().contains("boom"));
+    }
 
     #[test]
     fn test_create_native_assertion_response() {

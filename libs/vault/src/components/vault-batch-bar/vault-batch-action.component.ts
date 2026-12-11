@@ -86,8 +86,8 @@ export class VaultBatchActionComponent implements OnDestroy {
     if (this.service.canAssignToCollections()) {
       actions.push({
         action: this.service.bulkAssignToCollections.bind(this.service),
-        icon: "bwi-collection",
-        label: this.i18nService.t("assignToCollections"),
+        icon: "bwi-shared-folder",
+        label: this.i18nService.t("addToSharedFolder"),
       });
     }
     if (this.service.canEditCollectionAccess()) {

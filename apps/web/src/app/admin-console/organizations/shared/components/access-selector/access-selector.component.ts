@@ -43,6 +43,7 @@ import {
   CollectionPermission,
   getPermissionList,
   Permission,
+  permissionLabelId,
 } from "./access-selector.models";
 import { UserTypePipe } from "./user-type.pipe";
 
@@ -398,7 +399,7 @@ export class AccessSelectorComponent implements ControlValueAccessor {
   protected itemIcon(item: AccessItemView) {
     switch (item.type) {
       case AccessItemType.Collection:
-        return "bwi-collection-shared";
+        return "bwi-shared-folder";
       case AccessItemType.Group:
         return "bwi-users";
       case AccessItemType.Member:
@@ -406,8 +407,10 @@ export class AccessSelectorComponent implements ControlValueAccessor {
     }
   }
 
-  protected permissionLabelId(perm: CollectionPermission) {
-    return this.permissionList.find((p) => p.perm == perm)?.labelId;
+  protected readonlyPermissionLabel(perm: CollectionPermission): string {
+    const permission = this.permissionList.find((p) => p.perm == perm);
+    const labelId = permissionLabelId(permission, true);
+    return labelId == null ? "" : this.i18nService.t(labelId);
   }
 
   protected canEditItemPermission(item: AccessItemView) {

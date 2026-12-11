@@ -1,7 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { CryptoFunctionService } from "@bitwarden/common/key-management/crypto/abstractions/crypto-function.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { Account, Chunk, ParserOptions, SharedFolder } from "../models";
 
@@ -16,10 +17,7 @@ const AllowedSecureNoteTypes = new Set<string>([
 ]);
 
 export class Parser {
-  constructor(
-    private cryptoFunctionService: CryptoFunctionService,
-    private cryptoUtils: CryptoUtils,
-  ) {}
+  constructor(private cryptoUtils: CryptoUtils) {}
 
   /*
   May return null when the chunk does not represent an account.
@@ -289,11 +287,8 @@ export class Parser {
       // Key
       const folderKey = this.readItem(reader);
       const rsaEncryptedFolderKey = Utils.fromHexToArray(Utils.fromArrayToUtf8(folderKey));
-      const decFolderKey = await this.cryptoFunctionService.rsaDecrypt(
-        rsaEncryptedFolderKey,
-        rsaKey,
-        "sha1",
-      );
+      await SdkLoadService.Ready;
+      const decFolderKey = PureCrypto.rsa_decrypt_data(rsaEncryptedFolderKey, rsaKey);
       const key = Utils.fromHexToArray(Utils.fromArrayToUtf8(decFolderKey));
 
       // Name

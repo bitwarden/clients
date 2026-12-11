@@ -70,7 +70,7 @@ export default {
   ],
 } as Meta;
 
-type Story = StoryObj<BulkDeleteDialogComponent>;
+type Story = StoryObj;
 
 /**
  * Before submitting, lists the members to be deleted along with a warning description.

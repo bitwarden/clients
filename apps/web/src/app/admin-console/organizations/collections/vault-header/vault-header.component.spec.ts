@@ -104,11 +104,11 @@ describe("VaultHeaderComponent", () => {
 
     mockI18nService.t.mockImplementation((key: string, ...args: any[]) => {
       const map: Record<string, string> = {
-        collections: "Collections",
+        sharedFolders: "Shared folders",
         unassigned: "Unassigned",
         upgradeOrganization: "Upgrade Organization",
-        freeOrgMaxCollectionReachedManageBilling: "Max collections reached (billing)",
-        freeOrgMaxCollectionReachedNoManageBilling: "Max collections reached",
+        freeOrgMaxSharedFolderReachedManageBilling: "Max shared folders reached (billing)",
+        freeOrgMaxSharedFolderReachedNoManageBilling: "Max shared folders reached",
         upgrade: "Upgrade",
         ok: "Ok",
       };
@@ -147,16 +147,6 @@ describe("VaultHeaderComponent", () => {
       expect((component as any).title()).toBe("Unassigned");
     });
 
-    it("returns '<OrgName> collections' when at org root with a named org", () => {
-      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
-      expect((component as any).title()).toBe("Acme Corp collections");
-    });
-
-    it("returns 'Collections' when org has no name", () => {
-      setInputs({ organization: makeOrg({ name: "" }) });
-      expect((component as any).title()).toBe("Collections");
-    });
-
     it("collection name takes priority over Unassigned filter", () => {
       setInputs({
         filter: { organizationId: orgId, collectionId: Unassigned },
@@ -164,17 +154,22 @@ describe("VaultHeaderComponent", () => {
       });
       expect((component as any).title()).toBe("Special");
     });
+
+    it("titles the org root page with the shared folders term alone", () => {
+      setInputs({ organization: makeOrg({ name: "Acme Corp" }) });
+      expect((component as any).title()).toBe(mockI18nService.t("sharedFolders"));
+    });
   });
 
   describe("icon", () => {
-    it("returns 'bwi-collection-shared' when a collectionId is set", () => {
+    it("returns 'bwi-shared-folder' when a collectionId is set", () => {
       setInputs({ filter: { organizationId: orgId, collectionId: "col-1" as any } });
-      expect((component as any).icon()).toBe("bwi-collection-shared");
+      expect((component as any).icon()).toBe("bwi-shared-folder");
     });
 
-    it("returns empty string when no collectionId is set", () => {
+    it("returns undefined when no collectionId is set", () => {
       setInputs({ filter: { organizationId: orgId } });
-      expect((component as any).icon()).toBe("");
+      expect((component as any).icon()).toBe(undefined);
     });
   });
 
@@ -192,6 +187,16 @@ describe("VaultHeaderComponent", () => {
     it("is false when collectionId equals All", () => {
       setInputs({ filter: { organizationId: orgId, collectionId: All } });
       expect((component as any).showBreadcrumbs()).toBe(false);
+    });
+  });
+
+  describe("orgRootQueryParams", () => {
+    it("clears both the shared folder and collection params", () => {
+      setInputs({});
+      expect((component as any).orgRootQueryParams()).toEqual({
+        collectionId: null,
+        sharedFolderId: null,
+      });
     });
   });
 
@@ -465,6 +470,39 @@ describe("VaultHeaderComponent", () => {
 
       expect(mockDialogService.openSimpleDialogRef).toHaveBeenCalled();
       expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("shows the shared folder upgrade dialog content to a billing manager", async () => {
+      const col1 = makeCollection("Col1", { id: "c1" as any });
+      const col2 = makeCollection("Col2", { id: "c2" as any });
+      mockCollectionAdminService.collectionAdminViews$.mockReturnValue(of([col1, col2]));
+      mockAccountService.activeAccountSubject.next({
+        id: userId,
+        email: "test@example.com",
+        name: "Test",
+        emailVerified: true,
+      });
+
+      const closedSubject = new BehaviorSubject<SimpleDialogCloseType | undefined>(undefined);
+      mockDialogService.openSimpleDialogRef.mockReturnValue({
+        closed: closedSubject.asObservable(),
+      } as any);
+
+      setInputs({
+        organization: makeOrg({
+          productTierType: ProductTierType.Free,
+          maxCollections: 2,
+          canEditSubscription: true,
+        }),
+      });
+
+      const promise = component.handleAddCollection();
+      closedSubject.next(false as any);
+      await promise;
+
+      expect(mockDialogService.openSimpleDialogRef).toHaveBeenCalledWith(
+        expect.objectContaining({ content: "Max shared folders reached (billing)" }),
+      );
     });
 
     it("navigates to billing when free org owner accepts upgrade dialog", async () => {

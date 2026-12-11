@@ -28,6 +28,8 @@ import { CipherReportComponent } from "./cipher-report.component";
   standalone: false,
 })
 export class UnsecuredWebsitesReportComponent extends CipherReportComponent implements OnInit {
+  protected readonly reportTitleKey = "unsecuredWebsitesReport";
+
   disabled = true;
 
   constructor(

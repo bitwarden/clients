@@ -1,0 +1,128 @@
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { ActivatedRoute, RouterModule } from "@angular/router";
+import { of } from "rxjs";
+
+import { InitiationPath, ProductType } from "@bitwarden/common/billing/enums";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { I18nPipe } from "@bitwarden/ui-common";
+
+import { OrganizationPlansComponent } from "../../billing";
+import { HeaderModule } from "../../layouts/header/header.module";
+import { SharedModule } from "../../shared";
+
+import { CreateOrganizationComponent } from "./create-organization.component";
+
+@Component({
+  selector: "app-header",
+  template: '<ng-content select="[slot=breadcrumbs]"></ng-content>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockHeaderComponent {}
+
+@Component({
+  selector: "app-organization-plans",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockOrganizationPlansComponent {
+  readonly enableSecretsManagerByDefault = input<unknown>();
+  readonly initialPlan = input<unknown>();
+  readonly initialProductTier = input<unknown>();
+  readonly trialLength = input<unknown>();
+  readonly initiationPath = input<unknown>();
+}
+
+@Component({
+  selector: "bit-container",
+  template: "<ng-content></ng-content>",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockContainerComponent {}
+
+describe("CreateOrganizationComponent", () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CreateOrganizationComponent, RouterModule.forRoot([])],
+      providers: [
+        { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+      ],
+    })
+      .overrideComponent(CreateOrganizationComponent, {
+        remove: { imports: [SharedModule, OrganizationPlansComponent, HeaderModule] },
+        add: {
+          imports: [
+            MockHeaderComponent,
+            MockOrganizationPlansComponent,
+            MockContainerComponent,
+            I18nPipe,
+          ],
+        },
+      })
+      .compileComponents();
+  });
+
+  function render(): ComponentFixture<CreateOrganizationComponent> {
+    const fixture = TestBed.createComponent(CreateOrganizationComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function createComponent(queryParams: Record<string, unknown>): CreateOrganizationComponent {
+    const route = { queryParams: of(queryParams) } as unknown as ActivatedRoute;
+    return new CreateOrganizationComponent(route);
+  }
+
+  describe("initiationPath derivation from the product query param", () => {
+    it("marks a Password Manager marketing trial when the product param is Password Manager", () => {
+      const component = createComponent({ product: `${ProductType.PasswordManager}` });
+
+      component.ngOnInit();
+
+      expect(component["initiationPath"]).toBe(
+        InitiationPath.PasswordManagerTrialFromMarketingWebsite,
+      );
+    });
+
+    it("marks a Secrets Manager marketing trial when the product param is Secrets Manager", () => {
+      const component = createComponent({ product: `${ProductType.SecretsManager}` });
+
+      component.ngOnInit();
+
+      expect(component["initiationPath"]).toBe(
+        InitiationPath.SecretsManagerTrialFromMarketingWebsite,
+      );
+    });
+
+    it("stays in-product when no product param is present", () => {
+      const component = createComponent({ plan: "teams" });
+
+      component.ngOnInit();
+
+      expect(component["initiationPath"]).toBe(InitiationPath.NewOrganizationCreationInProduct);
+    });
+  });
+
+  describe("breadcrumbs", () => {
+    function renderBreadcrumbs() {
+      return render().debugElement.query(By.css("bit-breadcrumbs[slot=breadcrumbs]"));
+    }
+
+    it("renders a header breadcrumb that navigates back to settings", () => {
+      const breadcrumbs = renderBreadcrumbs();
+      expect(breadcrumbs).not.toBeNull();
+
+      const links = breadcrumbs.queryAll(By.css("a[href]"));
+      expect(links).toHaveLength(1);
+      expect(links[0].nativeElement.getAttribute("href")).toBe("/settings");
+    });
+
+    it("renders the current page breadcrumb", () => {
+      const crumbs = renderBreadcrumbs().queryAll(By.css("span[bitOverflowItem]"));
+      expect(crumbs).toHaveLength(2);
+      expect(crumbs[1].nativeElement.textContent.trim()).toBe("addPlan");
+    });
+  });
+});

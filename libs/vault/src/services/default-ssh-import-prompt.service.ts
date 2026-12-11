@@ -25,6 +25,8 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
     "ecdsa-sha2-nistp521",
   ];
 
+  private static readonly POST_QUANTUM_KEY_TYPES = ["ssh-mldsa44-ed25519", "ssh-mldsa87-p384"];
+
   constructor(
     private dialogService: DialogService,
     private toastService: ToastService,
@@ -48,11 +50,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       if (error.variant === "PasswordRequired" || error.variant === "WrongPassword") {
         isPasswordProtectedSshKey = true;
       } else {
-        this.toastService.showToast({
-          variant: "error",
-          title: "",
-          message: this.i18nService.t(this.sshImportErrorVariantToI18nKey(error.variant)),
-        });
+        this.reportImportFailure(error.variant);
         return null;
       }
     }
@@ -70,11 +68,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
         } catch (e) {
           const error = e as SshKeyImportError;
           if (error.variant !== "WrongPassword") {
-            this.toastService.showToast({
-              variant: "error",
-              title: "",
-              message: this.i18nService.t(this.sshImportErrorVariantToI18nKey(error.variant)),
-            });
+            this.reportImportFailure(error.variant);
             return null;
           }
         }
@@ -87,14 +81,27 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
     if (isEcdsaKey) {
       const ecdsaEnabled = await this.configService.getFeatureFlag(FeatureFlag.SSHecdsa);
       if (!ecdsaEnabled) {
-        this.logService.error("ECDSA SSH key import blocked: SSHecdsa feature flag is not enabled");
+        this.reportImportFailure(
+          "UnsupportedKeyType",
+          "ECDSA key type is disabled by the SSHecdsa feature flag",
+        );
 
-        const variant = "UnsupportedKeyType";
-        this.toastService.showToast({
-          variant: "error",
-          title: "",
-          message: this.i18nService.t(this.sshImportErrorVariantToI18nKey(variant)),
-        });
+        return null;
+      }
+    }
+
+    const isPostQuantumKey = DefaultSshImportPromptService.POST_QUANTUM_KEY_TYPES.some((type) =>
+      parsedKey!.publicKey.startsWith(type),
+    );
+    if (isPostQuantumKey) {
+      const postQuantumEnabled = await this.configService.getFeatureFlag(
+        FeatureFlag.PostQuantumSshKeys,
+      );
+      if (!postQuantumEnabled) {
+        this.reportImportFailure(
+          "UnsupportedKeyType",
+          "Post-quantum key type is disabled by the PostQuantumSshKeys feature flag",
+        );
 
         return null;
       }
@@ -113,6 +120,21 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
         keyFingerprint: parsedKey!.fingerprint,
       }),
     );
+  }
+
+  /**
+   * Logs the failure to the app log and shows the matching localized toast.
+   *
+   * Only the variant and an optional non-sensitive reason are logged — never the key itself.
+   */
+  private reportImportFailure(variant: string, reason?: string) {
+    this.logService.error(`SSH key import failed: ${reason ?? variant}`);
+
+    this.toastService.showToast({
+      variant: "error",
+      title: "",
+      message: this.i18nService.t(this.sshImportErrorVariantToI18nKey(variant)),
+    });
   }
 
   private sshImportErrorVariantToI18nKey(variant: string): string {
