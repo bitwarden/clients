@@ -39,28 +39,26 @@ export class VaultDisplaySettingsSectionComponent implements OnInit {
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    enableFavicons: false,
+    showFavicons: false,
     showQuickCopyActions: false,
   });
 
   async ngOnInit() {
     const values = await firstValueFrom(
       combineLatest({
-        enableFavicons: this.domainSettingsService.showFavicons$,
+        showFavicons: this.domainSettingsService.showFavicons$,
         showQuickCopyActions: this.vaultCopyButtonsService.showQuickCopyActions$,
       }),
     );
     this.form.setValue(values, { emitEvent: false });
   }
 
-  protected async saveFavicons() {
-    await this.domainSettingsService.setShowFavicons(this.form.controls.enableFavicons.value);
+  protected async saveFavicons(show: boolean) {
+    await this.domainSettingsService.setShowFavicons(show);
     this.messagingService.send("refreshCiphers");
   }
 
-  protected async saveQuickCopyActions() {
-    await this.vaultCopyButtonsService.setShowQuickCopyActions(
-      this.form.controls.showQuickCopyActions.value,
-    );
+  protected async saveQuickCopyActions(show: boolean) {
+    await this.vaultCopyButtonsService.setShowQuickCopyActions(show);
   }
 }

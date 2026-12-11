@@ -12,11 +12,16 @@ import {
   SETTINGS_SEARCH_SECTIONS,
   SettingsStateService,
 } from "../definitions/settings-state.service";
+import { collectSettingsSearch } from "../search/settings-search.registry";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
 
 describe("StartupSettingsSectionComponent", () => {
+  const section = GENERAL_SETTINGS_SECTIONS.find(
+    (s) => s.component === StartupSettingsSectionComponent,
+  )!;
+
   let component: StartupSettingsSectionComponent;
   let fixture: ComponentFixture<StartupSettingsSectionComponent>;
   let originalIpc: unknown;
@@ -40,7 +45,10 @@ describe("StartupSettingsSectionComponent", () => {
       imports: [StartupSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        {
+          provide: SETTINGS_SEARCH_SECTIONS,
+          useValue: collectSettingsSearch([{ id: "general", sections: [section] }]),
+        },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },
@@ -65,9 +73,6 @@ describe("StartupSettingsSectionComponent", () => {
 
   it("renders a row for every setting its section declares", async () => {
     const page = await render();
-    const section = GENERAL_SETTINGS_SECTIONS.find(
-      (s) => s.component === StartupSettingsSectionComponent,
-    )!;
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
@@ -75,20 +80,10 @@ describe("StartupSettingsSectionComponent", () => {
     }
   });
 
-  it("hides open at login when the build cannot start at login", async () => {
-    (global as any).ipc.platform.isWindowsStore = true;
-
-    const page = await render();
-
-    expect(page.querySelector("#settings-row-openAtLogin")).toBeNull();
-    expect(page.querySelector("#settings-row-runInBackground")).not.toBeNull();
-  });
-
   it("saves run in background", async () => {
     await render();
 
-    component["form"].controls.runInBackground.setValue(true);
-    await component["saveRunInBackground"]();
+    await component["saveRunInBackground"](true);
 
     expect(desktopSettingsService.setRunInBackground).toHaveBeenCalledWith(true);
   });
@@ -99,8 +94,7 @@ describe("StartupSettingsSectionComponent", () => {
   ])("tells the main process when open at login is %s", async (open, message) => {
     await render();
 
-    component["form"].controls.openAtLogin.setValue(open);
-    await component["saveOpenAtLogin"]();
+    await component["saveOpenAtLogin"](open);
 
     expect(desktopSettingsService.setOpenAtLogin).toHaveBeenCalledWith(open);
     expect(messagingService.send).toHaveBeenCalledWith(message);

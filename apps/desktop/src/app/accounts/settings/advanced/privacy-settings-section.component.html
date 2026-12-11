@@ -2,6 +2,6 @@
   <app-settings-switch-row
     [setting]="settings.allowScreenshots"
     formControlName="allowScreenshots"
-    (changed)="savePreventScreenshots()"
+    (changed)="saveAllowScreenshots($event)"
   />
 </bit-card-segmented>

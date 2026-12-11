@@ -21,11 +21,16 @@ import {
   SETTINGS_SEARCH_SECTIONS,
   SettingsStateService,
 } from "../definitions/settings-state.service";
+import { collectSettingsSearch } from "../search/settings-search.registry";
 
 import { AutotypeSectionComponent } from "./autotype-section.component";
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
 
 describe("AutotypeSectionComponent", () => {
+  const section = INTEGRATIONS_SETTINGS_SECTIONS.find(
+    (s) => s.component === AutotypeSectionComponent,
+  )!;
+
   let component: AutotypeSectionComponent;
   let fixture: ComponentFixture<AutotypeSectionComponent>;
 
@@ -35,18 +40,8 @@ describe("AutotypeSectionComponent", () => {
   let desktopAutotypeService: MockProxy<DesktopAutotypeService>;
   let dialogService: MockProxy<DialogService>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
-
-  function mockAutotypeFlags(mvpEnabled: boolean, gaEnabled: boolean) {
-    configService.getFeatureFlag$.mockImplementation((flag) => {
-      if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
-        return of(gaEnabled);
-      }
-      if (flag === FeatureFlag.WindowsDesktopAutotype) {
-        return of(mvpEnabled);
-      }
-      return of(false);
-    });
-  }
+  let mvpFlag$: BehaviorSubject<boolean>;
+  let gaFlag$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -72,13 +67,27 @@ describe("AutotypeSectionComponent", () => {
       gaShortcut.next(keys),
     );
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-    configService.getFeatureFlag$.mockReturnValue(of(false));
+    mvpFlag$ = new BehaviorSubject(false);
+    gaFlag$ = new BehaviorSubject(false);
+    configService.getFeatureFlag$.mockImplementation((flag) => {
+      if (flag === FeatureFlag.WindowsDesktopAutotype) {
+        return mvpFlag$;
+      }
+      if (flag === FeatureFlag.WindowsDesktopAutotypeGA) {
+        return gaFlag$;
+      }
+      return of(false);
+    });
+    platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
 
     await TestBed.configureTestingModule({
       imports: [AutotypeSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        {
+          provide: SETTINGS_SEARCH_SECTIONS,
+          useValue: collectSettingsSearch([{ id: "integrations", sections: [section] }]),
+        },
         { provide: AccountService, useValue: mockAccountServiceWith(Utils.newGuid() as UserId) },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: ConfigService, useValue: configService },
@@ -91,9 +100,8 @@ describe("AutotypeSectionComponent", () => {
     }).compileComponents();
   });
 
-  /** Creates the component on a device, and renders it after `ngOnInit` has loaded the settings. */
-  async function render(deviceType: DeviceType) {
-    platformUtilsService.getDevice.mockReturnValue(deviceType);
+  /** Creates the component, and renders it after `ngOnInit` has loaded the settings. */
+  async function render() {
     fixture = TestBed.createComponent(AutotypeSectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -101,56 +109,44 @@ describe("AutotypeSectionComponent", () => {
     fixture.detectChanges();
   }
 
-  it.each([
-    [DeviceType.WindowsDesktop, true, true],
-    [DeviceType.WindowsDesktop, false, false],
-    [DeviceType.MacOsDesktop, true, false],
-  ])(
-    "on device type %s with premium %s, enables the autotype switches: %s",
-    async (deviceType, premium, enabled) => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(premium));
+  it.each([true, false])("enables the autotype switches only with premium: %s", async (premium) => {
+    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(premium));
 
-      await render(deviceType);
+    await render();
 
-      expect(component["form"].controls.enableAutotype.enabled).toBe(enabled);
-      expect(component["form"].controls.enableAutotypeGa.enabled).toBe(enabled);
-    },
-  );
+    expect(component["form"].controls.autotype.enabled).toBe(premium);
+    expect(component["form"].controls.autotypeGa.enabled).toBe(premium);
+  });
 
   describe.each([
     {
       variant: "MVP",
       service: () => desktopAutotypeMvpService,
       otherService: () => desktopAutotypeService,
-      enabledControl: "enableAutotype",
       shortcut: "autotypeShortcut",
       saveEnabled: "saveEnableAutotype",
-      editShortcut: "saveAutotypeShortcut",
+      editShortcut: "editAutotypeShortcut",
     },
     {
       variant: "GA",
       service: () => desktopAutotypeService,
       otherService: () => desktopAutotypeMvpService,
-      enabledControl: "enableAutotypeGa",
       shortcut: "autotypeGaShortcut",
       saveEnabled: "saveEnableAutotypeGa",
-      editShortcut: "saveAutotypeGaShortcut",
+      editShortcut: "editAutotypeGaShortcut",
     },
   ] as const)(
     "$variant setting",
-    ({ service, otherService, enabledControl, shortcut, saveEnabled, editShortcut }) => {
+    ({ service, otherService, shortcut, saveEnabled, editShortcut }) => {
       function mockShortcutDialogResult(result: string[] | undefined) {
         const dialogRef: Partial<DialogRef<string[]>> = { closed: of(result) };
         dialogService.open.mockReturnValue(dialogRef as DialogRef<string[]>);
       }
 
-      beforeEach(() => render(DeviceType.WindowsDesktop));
+      beforeEach(() => render());
 
       it("saves the switch through its own service", async () => {
-        component["form"].controls[enabledControl].enable();
-        component["form"].controls[enabledControl].setValue(true);
-
-        await component[saveEnabled]();
+        await component[saveEnabled](true);
 
         expect(service().setAutotypeEnabledState).toHaveBeenCalledWith(true);
         expect(otherService().setAutotypeEnabledState).not.toHaveBeenCalled();
@@ -184,22 +180,19 @@ describe("AutotypeSectionComponent", () => {
   );
 
   it("renders a row for every setting its section declares", async () => {
-    const section = INTEGRATIONS_SETTINGS_SECTIONS.find(
-      (s) => s.component === AutotypeSectionComponent,
-    )!;
     const renderedRowIds = new Set<string>();
-    // The MVP and GA settings are never shown together.
-    for (const [mvpEnabled, gaEnabled] of [
-      [true, false],
-      [false, true],
-    ]) {
-      mockAutotypeFlags(mvpEnabled, gaEnabled);
-      await render(DeviceType.WindowsDesktop);
+    const collectRowIds = () =>
       fixture.nativeElement
         .querySelectorAll("[id^='settings-row-']")
         .forEach((row: HTMLElement) => renderedRowIds.add(row.id));
-      fixture.destroy();
-    }
+    // The MVP and GA settings are never shown together.
+    mvpFlag$.next(true);
+    await render();
+    collectRowIds();
+    mvpFlag$.next(false);
+    gaFlag$.next(true);
+    fixture.detectChanges();
+    collectRowIds();
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {

@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
@@ -69,13 +62,9 @@ export class SshAgentSettingsSectionComponent implements OnInit {
     enableSshAgent: false,
     sshAgentPromptBehavior: SshAgentPromptType.Always,
   });
-  protected readonly formValue = signal(this.form.value);
-
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
+  protected readonly formValue = toSignal(this.form.valueChanges, {
+    initialValue: this.form.value,
+  });
 
   async ngOnInit() {
     this.form.controls.sshAgentPromptBehavior.setValue(
@@ -95,7 +84,7 @@ export class SshAgentSettingsSectionComponent implements OnInit {
       .subscribe((enabled) => this.form.controls.enableSshAgent.setValue(enabled));
   }
 
-  protected async saveSshAgent() {
-    await this.desktopSettingsService.setSshAgentEnabled(this.form.controls.enableSshAgent.value);
+  protected async saveSshAgent(enabled: boolean) {
+    await this.desktopSettingsService.setSshAgentEnabled(enabled);
   }
 }

@@ -85,11 +85,8 @@ export class ClipboardSettingsSectionComponent implements OnInit {
       .subscribe();
   }
 
-  protected async saveMinOnCopyToClipboard() {
+  protected async saveMinOnCopyToClipboard(enabled: boolean) {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    await this.desktopSettingsService.setMinimizeOnCopy(
-      this.form.controls.minimizeOnCopyToClipboard.value,
-      userId,
-    );
+    await this.desktopSettingsService.setMinimizeOnCopy(enabled, userId);
   }
 }

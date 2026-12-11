@@ -2,13 +2,13 @@
   <app-settings-switch-row
     [setting]="settings.runInBackground"
     formControlName="runInBackground"
-    (changed)="saveRunInBackground()"
+    (changed)="saveRunInBackground($event)"
   />
-  @if (showOpenAtLoginOption) {
+  @if (isVisible()(settings.openAtLogin.id)) {
     <app-settings-switch-row
       [setting]="settings.openAtLogin"
       formControlName="openAtLogin"
-      (changed)="saveOpenAtLogin()"
+      (changed)="saveOpenAtLogin($event)"
     />
   }
 </bit-card-segmented>

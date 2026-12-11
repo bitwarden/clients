@@ -7,6 +7,6 @@
   <app-settings-switch-row
     [setting]="settings.minimizeOnCopyToClipboard"
     formControlName="minimizeOnCopyToClipboard"
-    (changed)="saveMinOnCopyToClipboard()"
+    (changed)="saveMinOnCopyToClipboard($event)"
   />
 </bit-card-segmented>

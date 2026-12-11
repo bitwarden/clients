@@ -31,17 +31,15 @@ export class PerformanceSettingsSectionComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    enableHardwareAcceleration: true,
+    hardwareAcceleration: true,
   });
 
   async ngOnInit() {
     const enabled = await firstValueFrom(this.desktopSettingsService.hardwareAcceleration$);
-    this.form.setValue({ enableHardwareAcceleration: enabled }, { emitEvent: false });
+    this.form.setValue({ hardwareAcceleration: enabled }, { emitEvent: false });
   }
 
-  protected async saveHardwareAcceleration() {
-    await this.desktopSettingsService.setHardwareAcceleration(
-      this.form.controls.enableHardwareAcceleration.value,
-    );
+  protected async saveHardwareAcceleration(enabled: boolean) {
+    await this.desktopSettingsService.setHardwareAcceleration(enabled);
   }
 }
