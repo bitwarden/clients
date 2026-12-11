@@ -9,7 +9,8 @@
   [selection]="selection()"
   [loading]="!firstLoaded()"
   [filter]="filter"
-  [filters]="initialFilters"
+  [filters]="initialFilters()"
+  [(sort)]="sort"
   queryParam="members"
 >
   @if (organization && canManage) {
@@ -360,7 +361,7 @@
               {{ "sharedFolders" | i18n }}
             </button>
             <bit-menu-divider></bit-menu-divider>
-            @if (organization.useEvents && row.status === userStatusType.Confirmed) {
+            @if (organization.useEvents) {
               <button
                 type="button"
                 bitMenuItem
@@ -453,5 +454,5 @@
     </bit-cell>
   </bit-column>
 
-  <bit-table-paginator [pageSize]="10"></bit-table-paginator>
+  <bit-table-paginator [(pageSize)]="pageSize"></bit-table-paginator>
 </bit-table-v2>

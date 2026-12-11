@@ -20,7 +20,7 @@ import {
 } from "@bitwarden/common/types/key";
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -417,19 +417,33 @@ describe("legacyCompatKeyService", () => {
 
     it("generates a key pair and returns public key and encrypted private key", async () => {
       const mockKey = new SymmetricCryptoKey(new Uint8Array(64));
-      const mockKeyPair: [Uint8Array, Uint8Array] = [new Uint8Array(256), new Uint8Array(256)];
+      const mockDecapsulationKey = new Uint8Array(256);
+      const mockEncapsulationKey = new Uint8Array(256);
       const mockPublicKeyB64 = "mockPublicKeyB64";
       const mockPrivateKeyEncString = makeEncString("encryptedPrivateKey");
 
-      cryptoFunctionService.rsaGenerateKeyPair.mockResolvedValue(mockKeyPair);
+      jest
+        .spyOn(PureCrypto, "make_public_key_encryption_private_key")
+        .mockReturnValue(mockDecapsulationKey);
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(mockEncapsulationKey);
       jest.spyOn(Utils, "fromBufferToB64").mockReturnValue(mockPublicKeyB64);
       encryptService.wrapDecapsulationKey.mockResolvedValue(mockPrivateKeyEncString);
 
       const [publicKey, privateKey] = await legacyCompatKeyService.makeKeyPair(mockKey);
 
-      expect(cryptoFunctionService.rsaGenerateKeyPair).toHaveBeenCalledWith(2048);
-      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockKeyPair[0]);
-      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(mockKeyPair[1], mockKey);
+      expect(PureCrypto.make_public_key_encryption_private_key).toHaveBeenCalledWith(
+        PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+      );
+      expect(PureCrypto.derive_public_key_encryption_public_key).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+      );
+      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockEncapsulationKey);
+      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+        mockKey,
+      );
       expect(publicKey).toBe(mockPublicKeyB64);
       expect(privateKey).toBe(mockPrivateKeyEncString);
     });

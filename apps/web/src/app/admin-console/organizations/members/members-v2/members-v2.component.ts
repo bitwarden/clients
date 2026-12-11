@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
@@ -12,6 +15,7 @@ import {
   combineLatest,
   concatMap,
   filter,
+  first,
   firstValueFrom,
   from,
   map,
@@ -44,6 +48,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { getById } from "@bitwarden/common/platform/misc";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   BerryComponent,
   BitCellComponent,
@@ -56,10 +61,12 @@ import {
   type BitwardenIcon,
   ChipGroupComponent,
   type ChipGroupItem,
+  type ColumnName,
   defineTable,
   FilterMenuModule,
   IconModule,
   type SelectionConfig,
+  type SortState,
   StatusLockupComponent,
   SvgComponent,
   type TableRowRange,
@@ -75,6 +82,7 @@ import {
 
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import { OrganizationTableStateService } from "../../manage/organization-table-state.service";
 import { SharedOrganizationModule } from "../../shared";
 import { MembersBulkActionsBarComponent } from "../bulk-actions/members-bulk-actions-bar.component";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
@@ -104,6 +112,24 @@ import {
   ROLE_OPTIONS,
   TwoFactorFilter,
 } from "./members-filter";
+import { hasFilterParams } from "./members-filter-scope";
+
+type MemberColumn = ColumnName<OrganizationUserView, "options">;
+
+const SORTABLE_COLUMNS: readonly MemberColumn[] = [
+  "name",
+  "status",
+  "type",
+  "groupNames",
+  "collectionNames",
+];
+
+function isSortableColumn(value: string | undefined): value is MemberColumn {
+  return SORTABLE_COLUMNS.some((column) => column === value);
+}
+
+/** The paginator's page size until the user picks another. */
+const DEFAULT_PAGE_SIZE = 10;
 
 /** Badge text and variant per status, listed in the order the Status column sorts. */
 const STATUS_BADGES = [
@@ -165,8 +191,16 @@ export class MembersV2Component {
   private readonly userNamePipe = inject(UserNamePipe);
   private readonly configService = inject(ConfigService);
   private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
+  private readonly tableState = inject(OrganizationTableStateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
+  private readonly userId = toSignal(this.userId$);
+
+  private readonly organizationId$ = this.route.params.pipe(
+    map((params): OrganizationId => params.organizationId),
+  );
+  private readonly organizationId = toSignal(this.organizationId$);
 
   protected readonly emptyIcon = RegistrationUserAddIcon;
   protected readonly noMatchesIcon = SearchFolder;
@@ -198,12 +232,15 @@ export class MembersV2Component {
   protected readonly firstLoaded = signal(false);
   protected readonly isProcessing = this.memberActionsService.isProcessing;
 
-  private readonly membersTable = viewChild(BitTableV2Component);
+  private readonly membersTable =
+    viewChild<BitTableV2Component<OrganizationUserView, "options", MemberFilters>>(
+      BitTableV2Component,
+    );
 
   /** Only in the default view do Accepted members come first. */
   private readonly defaultView = computed(() => {
     const table = this.membersTable();
-    return !table || isDefaultView(table.sort(), table.filterValues() as MemberFilters);
+    return !table || isDefaultView(table.sort(), table.filterValues());
   });
 
   /**
@@ -375,10 +412,45 @@ export class MembersV2Component {
    */
   private readonly deepLink: Params = this.route.snapshot.queryParams;
 
-  /** Seeds the table's search from `?search=`. The table prefers `members.search` when present. */
-  protected readonly initialFilters: MemberFilters = this.deepLink.search
-    ? { search: this.deepLink.search }
-    : {};
+  /**
+   * Whether the URL the page opened with states its own view — any `members.*` param, or an Event
+   * Logs deep link — so the remembered view isn't layered over it.
+   */
+  private readonly urlStatesView = hasFilterParams(this.deepLink);
+
+  /**
+   * The view this organization's members page was last left with this session, read once on load.
+   * Held in memory and cleared on lock and logout.
+   */
+  private readonly storedView = toSignal(
+    combineLatest([this.userId$, this.organizationId$]).pipe(
+      switchMap(([userId, organizationId]) =>
+        this.tableState.state$(userId, organizationId, "members").pipe(first()),
+      ),
+    ),
+  );
+
+  /**
+   * Seeds the table's search from `?search=`, else its search and filters from the remembered
+   * view. The table prefers `members.*` params when present.
+   */
+  protected readonly initialFilters = computed<MemberFilters>(() => {
+    if (this.deepLink.search) {
+      return { search: this.deepLink.search };
+    }
+    const stored = this.storedView();
+    if (stored == null || this.urlStatesView) {
+      return {};
+    }
+    return stored.filters ?? {};
+  });
+
+  protected readonly sort = signal<SortState<MemberColumn>>({ direction: "asc" });
+
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
+
+  /** The table's last filter values, kept so they can still be saved once it's torn down. */
+  private readonly lastFilterValues = signal<MemberFilters | undefined>(undefined);
 
   /**
    * Members matching the search on name, email or id and every filter: Status, Role, in any of
@@ -405,6 +477,58 @@ export class MembersV2Component {
     // Stripe is slow, so kick this off in the background but without blocking page load.
     // Anyone who needs it will still await the first emission.
     this.billingMetadata$.pipe(take(1), takeUntilDestroyed()).subscribe();
+
+    // Filters and search restore through `initialFilters`; sort and page size are restored here.
+    effect(() => {
+      const stored = this.storedView();
+      if (stored == null || this.urlStatesView) {
+        return;
+      }
+      untracked(() => {
+        if (isSortableColumn(stored.sortColumn)) {
+          this.sort.set({ column: stored.sortColumn, direction: stored.sortDirection ?? "asc" });
+        }
+        if (stored.pageSize != null && stored.pageSize > 0) {
+          this.pageSize.set(stored.pageSize);
+        }
+      });
+    });
+
+    effect(() => {
+      const filterValues = this.membersTable()?.filterValues();
+      if (filterValues != null) {
+        this.lastFilterValues.set(filterValues);
+      }
+    });
+
+    this.destroyRef.onDestroy(() => this.saveView());
+  }
+
+  /**
+   * Remembers the table's search, filters, sort and page size for the next visit this session.
+   * A search that came from an Event Logs deep link isn't remembered over the user's own.
+   */
+  private saveView(): void {
+    const userId = this.userId();
+    const organizationId = this.organizationId();
+    const filterValues = this.lastFilterValues();
+    if (userId == null || organizationId == null || filterValues == null) {
+      return;
+    }
+
+    const { column, direction } = this.sort();
+    const searchFromDeepLink =
+      this.deepLink.search != null && filterValues.search === this.deepLink.search;
+
+    void this.tableState.save(userId, organizationId, "members", {
+      filters: {
+        ...filterValues,
+        search: searchFromDeepLink ? this.storedView()?.filters?.search : filterValues.search,
+      },
+      sortColumn: column,
+      sortDirection: column != null ? direction : undefined,
+      pageSize: this.pageSize(),
+    });
   }
 
   /**
@@ -428,7 +552,7 @@ export class MembersV2Component {
   }
 
   /**
-   * Loads, opens the event log for a confirmed member named by `?viewEvents=`, then drops the
+   * Loads, opens the event log for the member named by `?viewEvents=`, then drops the
    * plain deep link keys without a history entry so a reload or Back doesn't reopen the dialog.
    */
   private async loadFromDeepLink(organization: Organization) {
@@ -440,7 +564,7 @@ export class MembersV2Component {
     }
 
     const member = this.members().find((m) => m.id === viewEvents);
-    if (member?.status === OrganizationUserStatusType.Confirmed) {
+    if (member != null) {
       this.openEventsDialog(member, organization);
     }
 

@@ -311,6 +311,13 @@ describe("ImportControlsComponent", () => {
         acceptedFileTypes: ["csv"],
         pasteFormats: ["csv"],
       }),
+      gnomejson: buildOption({
+        id: "gnomejson",
+        name: "GNOME/Seahorse (json)",
+        acceptedFileTypes: ["json"],
+        pasteFormats: ["json"],
+      }),
+      zohovaultcsv: buildOption({ id: "zohovaultcsv", name: "Zoho Vault (csv)" }),
     };
     importService = mock<ImportUpgradeServiceAbstraction>();
     importService.getImportOption.mockImplementation((id) => options[id]);
@@ -2013,6 +2020,22 @@ describe("ImportControlsComponent", () => {
       expect(link.nativeElement.getAttribute("href")).toBe(
         "https://bitwarden.com/help/import-from-chrome/",
       );
+    });
+
+    it("renders the GNOME export steps in manual mode", async () => {
+      await setup("gnomejson", ClientType.Web);
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.textContent).toContain("importGnomeInstructionsIntro");
+      expect(callout.nativeElement.textContent).toContain("my_passwords.json");
+    });
+
+    it("renders the Zoho export steps in manual mode", async () => {
+      await setup("zohovaultcsv", ClientType.Web);
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.textContent).toContain("importZohoInstructions");
+      expect(callout.nativeElement.textContent).toContain("zoho_export.csv");
     });
 
     it("ends the manual-mode callout at the help link, with no trailing period", async () => {
