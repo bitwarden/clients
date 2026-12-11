@@ -49,20 +49,21 @@
               {{ "emptyVaultDescription" | i18n }}
             </div>
           }
+          <!-- A trial user is offered importing here; adding an item stays in the header. -->
           @if (inPremiumTrial()) {
             <app-premium-trial-import-items slot="button" (selected)="navigateToImport()" />
+          } @else {
+            <a
+              slot="button"
+              bitButton
+              buttonType="secondary"
+              data-testid="empty-vault-new-login"
+              [routerLink]="['/add-cipher']"
+              [queryParams]="{ prefillNameAndURIFromTab: true }"
+            >
+              {{ "newLogin" | i18n }}
+            </a>
           }
-          <!-- Import is offered next to the usual way to add an item, not in place of it. -->
-          <a
-            slot="button"
-            bitButton
-            buttonType="secondary"
-            data-testid="empty-vault-new-login"
-            [routerLink]="['/add-cipher']"
-            [queryParams]="{ prefillNameAndURIFromTab: true }"
-          >
-            {{ "newLogin" | i18n }}
-          </a>
         </bit-status-lockup>
       </div>
     </vault-fade-in-out>

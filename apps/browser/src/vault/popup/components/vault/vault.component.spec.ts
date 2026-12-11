@@ -1492,8 +1492,8 @@ describe("VaultComponent", () => {
       expect(description(fixture)).not.toBeNull();
       expect(importItems(fixture)).not.toBeNull();
       expect(fixture.nativeElement.textContent).not.toContain("emptyVaultDescription");
-      // Import sits next to the usual way to add an item, not in place of it.
-      expect(byTestId(fixture, "empty-vault-new-login")).not.toBeNull();
+      // Design: importing is the one action offered here; adding an item stays in the header.
+      expect(byTestId(fixture, "empty-vault-new-login")).toBeNull();
       flush();
     }));
 
