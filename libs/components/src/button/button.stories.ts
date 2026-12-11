@@ -644,16 +644,44 @@ export const WithBerry: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
-      <span class="tw-flex tw-gap-8">
-        <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link">
-          Import items
-          <bit-berry type="status" variant="premium"></bit-berry>
-        </button>
-        <button type="button" bitButton buttonType="secondary">
-          Create Send
-          <bit-berry type="status" variant="premium"></bit-berry>
-        </button>
-      </span>
+      <div class="tw-flex tw-flex-col tw-gap-4">
+        <div class="tw-flex tw-gap-8">
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link" class="tw-test-hover">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link" class="tw-test-focus-visible">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+        <div class="tw-flex tw-gap-8">
+          <button type="button" bitButton buttonType="secondary">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="secondary" class="tw-test-hover">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="secondary" class="tw-test-focus-visible">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+      </div>
     `,
   }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
 };

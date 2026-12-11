@@ -173,14 +173,32 @@ export const WithBerry: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
-      <div class="tw-flex tw-gap-4 tw-p-2">
-        <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days">
-          <bit-berry type="status" variant="premium"></bit-berry>
-        </button>
-        <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="25 days">
-          <bit-berry [value]="1" variant="premium"></bit-berry>
-        </button>
+      <div class="tw-flex tw-flex-col tw-gap-4 tw-p-2">
+        <div class="tw-flex tw-gap-4">
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days" class="tw-test-hover">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="30 days" class="tw-test-focus-visible">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+        <div class="tw-flex tw-gap-4">
+          <button bit-chip-action variant="accent-primary" size="small" startIcon="bwi-premium" label="25 days">
+            <bit-berry [value]="1" variant="premium"></bit-berry>
+          </button>
+        </div>
       </div>
     `,
   }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
 };
