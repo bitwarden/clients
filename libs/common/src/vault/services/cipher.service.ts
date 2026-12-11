@@ -66,6 +66,9 @@ import {
 const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Vault Items";
 
+/** A `JSON.stringify` replacer that drops `null` values, so they serialize like `undefined`. */
+const omitNull = (_key: string, value: unknown) => (value === null ? undefined : value);
+
 // New cipher operations must go through the SDK (CipherSdkService/CipherEncryptionService), not ApiService/EncryptService.
 // See libs/common/src/vault/CONTRIBUTING.md.
 export class CipherService implements CipherServiceAbstraction {
@@ -912,10 +915,7 @@ export class CipherService implements CipherServiceAbstraction {
     storedView.folderId = cipherView.folderId;
     storedView.favorite = cipherView.favorite;
     const comparable = (view: CipherView) =>
-      JSON.stringify(
-        { ...view.toSdkUpdateCipherRequest(), revisionDate: undefined },
-        (_key, value: unknown) => (value === null ? undefined : value),
-      );
+      JSON.stringify({ ...view.toSdkUpdateCipherRequest(), revisionDate: undefined }, omitNull);
     return comparable(storedView) === comparable(cipherView);
   }
 
