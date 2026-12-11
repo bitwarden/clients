@@ -9802,5 +9802,54 @@
   },
   "premiumTrialWelcomeAddItem": {
     "message": "Add item manually"
+  },
+  "premiumTrialFeatureCompleted": {
+    "message": "Completed",
+    "description": "Shown beside a premium feature the user has already tried during their trial."
+  },
+  "premiumTrialFeaturesComplete": {
+    "message": "$COMPLETED$ of $TOTAL$ complete",
+    "description": "How many of the suggested premium features the user has tried, e.g. '3 of 3 complete'.",
+    "placeholders": {
+      "completed": {
+        "content": "$1",
+        "example": "3"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "premiumTrialExploreMore": {
+    "message": "Explore more"
+  },
+  "premiumTrialLearnMoreAbout": {
+    "message": "Learn more about $FEATURE$",
+    "description": "Read by screen readers for a 'Learn more' link beside a premium feature in the trial hub.",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "Emergency access"
+      }
+    }
+  },
+  "premiumTrialFileAttachmentsDesc": {
+    "message": "Attach files like images or notes to any item."
+  },
+  "premiumTrialArchiveDesc": {
+    "message": "Move items out of your vault without deleting them."
+  },
+  "premiumTrialVerificationCodesDesc": {
+    "message": "Store TOTP codes with your logins."
+  },
+  "premiumTrialEmergencyAccessDesc": {
+    "message": "Add a trusted contact as a backup."
+  },
+  "premiumTrialPrioritySupport": {
+    "message": "Priority support"
+  },
+  "premiumTrialPrioritySupportDesc": {
+    "message": "Get faster answers from our team."
   }
 }
