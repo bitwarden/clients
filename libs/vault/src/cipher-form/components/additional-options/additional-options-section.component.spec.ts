@@ -50,6 +50,7 @@ describe("AdditionalOptionsSectionComponent", () => {
 
     cipherFormProvider = mock<CipherFormContainer>({
       getInitialCipherView,
+      originalCipherView: null,
       config: { mode: "edit", cipherType: CipherType.Login } as CipherFormConfig,
     });
     passwordRepromptService = mock<PasswordRepromptService>();
@@ -110,7 +111,6 @@ describe("AdditionalOptionsSectionComponent", () => {
     const expectedCipher = new CipherView();
     expectedCipher.notes = "new notes";
     expectedCipher.reprompt = CipherRepromptType.Password;
-    expectedCipher.login.httpAuthenticationEnabled = false;
 
     expect(cipherFormProvider.patchCipher).toHaveBeenCalled();
     const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
@@ -321,13 +321,39 @@ describe("AdditionalOptionsSectionComponent", () => {
         return cipher;
       };
 
-      it.each([true, false])("patches the setting (%s) onto the login", (enabled) => {
+      const setOriginal = (httpAuthenticationEnabled: boolean | undefined) => {
+        const original = createCipher(CipherType.Login);
+        original.login.httpAuthenticationEnabled = httpAuthenticationEnabled;
+        (cipherFormProvider as { originalCipherView: CipherView | null }).originalCipherView =
+          original;
+      };
+
+      it.each([
+        [true, undefined, true],
+        [true, false, true],
+        [false, true, false],
+        [false, false, false],
+        [false, undefined, undefined],
+      ])(
+        "patches the setting (%s) onto a login whose original setting is %s as %s",
+        (enabled, original, expected) => {
+          setOriginal(original);
+          component.additionalOptionsForm.controls.httpAuthentication.setValue(enabled);
+
+          const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
+          const updated = patchFn(createCipher(CipherType.Login));
+
+          expect(updated.login.httpAuthenticationEnabled).toBe(expected);
+        },
+      );
+
+      it.each([true, false])("patches the setting (%s) onto a new login", (enabled) => {
         component.additionalOptionsForm.controls.httpAuthentication.setValue(enabled);
 
         const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
         const updated = patchFn(createCipher(CipherType.Login));
 
-        expect(updated.login.httpAuthenticationEnabled).toBe(enabled);
+        expect(updated.login.httpAuthenticationEnabled).toBe(enabled ? true : undefined);
       });
 
       it("patches the setting while the control is disabled", () => {
