@@ -2,8 +2,7 @@
   <app-header>
     <app-settings-search
       class="tw-w-44 md:tw-w-80"
-      [entries]="searchState.entries()"
-      [isVisible]="searchState.isVisible()"
+      [entries]="settingsState.entries()"
       (selected)="onSearchSelected($event)"
       (focusin)="searchRefresh.refresh()"
     />

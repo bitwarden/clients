@@ -20,7 +20,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { SettingsPageId, getSettingsPage, getSettingsPageGroup } from "../settings-pages";
 
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import { SettingsSearchEntry, SettingsSearchVisibility } from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search.registry";
 
 let nextId = 0;
 
@@ -52,13 +52,8 @@ export class SettingsSearchComponent {
   private readonly injector = inject(Injector);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Searchable settings. */
+  /** The settings search can find: those whose rows are shown. */
   readonly entries = input.required<readonly SettingsSearchEntry[]>();
-  /**
-   * Whether a setting row is currently rendered. Signals read inside the predicate are tracked,
-   * so results update when they change.
-   */
-  readonly isVisible = input<SettingsSearchVisibility>(() => true);
   readonly selected = output<SettingsSearchSelection>();
 
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>("searchInput");
@@ -71,14 +66,9 @@ export class SettingsSearchComponent {
 
   private readonly hasQuery = computed(() => normalizeSettingsSearchText(this.query()).length > 0);
 
-  protected readonly results = computed(() => {
-    return searchSettings(
-      this.entries(),
-      this.query(),
-      (key) => this.i18nService.t(key),
-      this.isVisible(),
-    );
-  });
+  protected readonly results = computed(() =>
+    searchSettings(this.entries(), this.query(), (key) => this.i18nService.t(key)),
+  );
 
   /** Resets when the results change, e.g. when a row is hidden, so it never points past the end. */
   protected readonly activeIndex = linkedSignal({ source: this.results, computation: () => -1 });

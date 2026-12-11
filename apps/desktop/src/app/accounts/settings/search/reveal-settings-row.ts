@@ -64,22 +64,13 @@ function highlightRow(row: HTMLElement): void {
 }
 
 /**
- * Scrolls the setting row with id `rowId` into view, briefly highlights it and moves focus to its
- * first focusable control, or to the row itself (without an outline) when it has none. Call it
- * after the row's page is no longer `[hidden]` (e.g. from `afterNextRender`), since hidden
- * elements cannot take focus.
+ * Scrolls `row` into view, briefly highlights it and moves focus to its first focusable control,
+ * or to the row itself (without an outline) when it has none. Call it after the row's page is no
+ * longer `[hidden]` (e.g. from `afterNextRender`), since hidden elements cannot take focus.
  *
  * Pass `focusVisible: true` for keyboard reveals, so the control keeps its focus ring.
- *
- * @returns `false` when no element with `rowId` exists, so the caller can fall back to focusing
- * the page heading.
  */
-export function revealSettingsRow(rowId: string, focusVisible = false): boolean {
-  const row = document.getElementById(rowId);
-  if (!row) {
-    return false;
-  }
-
+export function revealSettingsRow(row: HTMLElement, focusVisible = false): void {
   row.scrollIntoView?.({ block: "center" });
   highlightRow(row);
 
@@ -87,7 +78,7 @@ export function revealSettingsRow(rowId: string, focusVisible = false): boolean 
   if (control) {
     const controlFocusOptions: RevealFocusOptions = { preventScroll: true, focusVisible };
     control.focus(controlFocusOptions);
-    return true;
+    return;
   }
 
   // The row is a plain container: never show the browser's default outline on it.
@@ -109,7 +100,6 @@ export function revealSettingsRow(rowId: string, focusVisible = false): boolean 
   );
   const rowFocusOptions: RevealFocusOptions = { preventScroll: true, focusVisible: false };
   row.focus(rowFocusOptions);
-  return true;
 }
 
 /** How long to wait for a revealed row to appear, e.g. while its page loads its settings. */

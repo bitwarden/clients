@@ -1,8 +1,4 @@
-import {
-  SettingsSearchEntry,
-  SettingsSearchTranslate,
-  SettingsSearchVisibility,
-} from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search.registry";
 
 /** How strongly a result matched; lower ranks sort first. */
 const SettingsSearchRank = Object.freeze({
@@ -15,7 +11,7 @@ const SettingsSearchRank = Object.freeze({
 } as const);
 type SettingsSearchRank = (typeof SettingsSearchRank)[keyof typeof SettingsSearchRank];
 
-export interface SettingsSearchResult {
+interface SettingsSearchResult {
   readonly entry: SettingsSearchEntry;
   /** Translated label, for display. */
   readonly label: string;
@@ -27,7 +23,7 @@ export function normalizeSettingsSearchText(text: string): string {
 }
 
 /**
- * Finds the visible settings matching `query`. Every query word must appear somewhere in the
+ * Finds the settings matching `query`. Every query word must appear somewhere in the
  * translated label, description, or keywords (case and diacritic insensitive).
  * Results are ranked label prefix, then label contains, then other matches. Within a rank, rows
  * that need fewer query words matched only through their description come first, so a row whose
@@ -37,8 +33,7 @@ export function normalizeSettingsSearchText(text: string): string {
 export function searchSettings(
   entries: readonly SettingsSearchEntry[],
   query: string,
-  translate: SettingsSearchTranslate,
-  isVisible: SettingsSearchVisibility,
+  translate: (key: string) => string,
 ): SettingsSearchResult[] {
   const normalizedQuery = normalizeSettingsSearchText(query);
   if (normalizedQuery.length === 0) {
@@ -51,10 +46,6 @@ export function searchSettings(
     descriptionOnlyTokens: number;
   })[] = [];
   for (const entry of entries) {
-    if (!isVisible(entry.id)) {
-      continue;
-    }
-
     const label = translate(entry.labelKey);
 
     const normalizedLabel = normalizeSettingsSearchText(label);

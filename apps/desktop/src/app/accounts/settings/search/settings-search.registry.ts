@@ -1,21 +1,17 @@
-import { SettingBinding, SettingsSection } from "../definitions/setting-definition";
+import {
+  SettingBinding,
+  SettingDeclaration,
+  SettingsSection,
+} from "../definitions/setting-definition";
 import { SettingsPageId } from "../settings-pages";
 
-export interface SettingsSearchEntry {
-  readonly id: string;
+/** A setting as search finds it. Its keywords include its section's heading. */
+export interface SettingsSearchEntry extends SettingDeclaration {
   readonly page: SettingsPageId;
-  /** i18n key of the row's visible label. */
-  readonly labelKey: string;
-  /** i18n key of the row's visible description, if any. */
-  readonly descriptionKey?: string;
-  /** i18n keys of extra searchable text: the card heading, alternate labels, and localized synonyms. */
-  readonly keywords?: readonly string[];
 }
 
 /** Decides whether a setting row is currently shown. */
 export type SettingsSearchVisibility = (entryId: string) => boolean;
-
-export type SettingsSearchTranslate = (key: string) => string;
 
 /** The search entries of one section, and how to read their search bindings. */
 export interface SettingsSearchSection {

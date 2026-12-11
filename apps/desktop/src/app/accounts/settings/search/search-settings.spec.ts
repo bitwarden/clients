@@ -15,7 +15,6 @@ const TRANSLATIONS: Record<string, string> = {
 };
 
 const translate = (key: string) => TRANSLATIONS[key] ?? key;
-const allVisible = () => true;
 
 function entry(
   id: string,
@@ -49,27 +48,25 @@ describe("normalizeSettingsSearchText", () => {
 
 describe("searchSettings", () => {
   it.each(["", "   ", "\t"])("returns nothing for a blank query (%j)", (query) => {
-    expect(searchSettings(ENTRIES, query, translate, allVisible)).toEqual([]);
+    expect(searchSettings(ENTRIES, query, translate)).toEqual([]);
   });
 
   it("matches case- and diacritic-insensitively in both directions", () => {
-    expect(ids(searchSettings(ENTRIES, "THEME", translate, allVisible))).toEqual(["theme"]);
+    expect(ids(searchSettings(ENTRIES, "THEME", translate))).toEqual(["theme"]);
     const accented = [entry("theme", "general", "accentLabel")];
-    expect(ids(searchSettings(accented, "preference", translate, allVisible))).toEqual(["theme"]);
-    expect(ids(searchSettings(ENTRIES, "thème", translate, allVisible))).toEqual(["theme"]);
+    expect(ids(searchSettings(accented, "preference", translate))).toEqual(["theme"]);
+    expect(ids(searchSettings(ENTRIES, "thème", translate))).toEqual(["theme"]);
   });
 
   it("requires every query word to match (AND), across fields", () => {
-    expect(ids(searchSettings(ENTRIES, "theme dark", translate, allVisible))).toEqual(["theme"]);
-    expect(searchSettings(ENTRIES, "theme nonexistentword", translate, allVisible)).toEqual([]);
+    expect(ids(searchSettings(ENTRIES, "theme dark", translate))).toEqual(["theme"]);
+    expect(searchSettings(ENTRIES, "theme nonexistentword", translate)).toEqual([]);
   });
 
   it("matches descriptions and translated keywords, but not page ids", () => {
-    expect(ids(searchSettings(ENTRIES, "capture", translate, allVisible))).toEqual([
-      "allowScreenshots",
-    ]);
-    expect(ids(searchSettings(ENTRIES, "light mode", translate, allVisible))).toEqual(["theme"]);
-    expect(searchSettings(ENTRIES, "advanced", translate, allVisible)).toEqual([]);
+    expect(ids(searchSettings(ENTRIES, "capture", translate))).toEqual(["allowScreenshots"]);
+    expect(ids(searchSettings(ENTRIES, "light mode", translate))).toEqual(["theme"]);
+    expect(searchSettings(ENTRIES, "advanced", translate)).toEqual([]);
   });
 
   it("ranks label prefix, then label contains, then other matches", () => {
@@ -81,7 +78,6 @@ describe("searchSettings", () => {
       ],
       "pin",
       (key) => (key === "pinCodeLabel" ? "PIN code" : translate(key)),
-      allVisible,
     );
 
     expect(ids(results)).toEqual(["language", "unlockWithPin", "theme"]);
@@ -98,10 +94,7 @@ describe("searchSettings", () => {
     const tr = (key: string) =>
       ({ ...TRANSLATIONS, descBoth: "ssh agent", kwSsh: "ssh" })[key] ?? key;
 
-    expect(ids(searchSettings(entries, "ssh agent", tr, allVisible))).toEqual([
-      "language",
-      "theme",
-    ]);
+    expect(ids(searchSettings(entries, "ssh agent", tr))).toEqual(["language", "theme"]);
   });
 
   it("only ranks as label contains when every word is in the label", () => {
@@ -111,26 +104,18 @@ describe("searchSettings", () => {
     ];
     const tr = (key: string) => (key === "darkThemeLabel" ? "Dark theme" : translate(key));
 
-    expect(ids(searchSettings(entries, "theme dark", tr, allVisible))).toEqual([
-      "language",
-      "theme",
-    ]);
+    expect(ids(searchSettings(entries, "theme dark", tr))).toEqual(["language", "theme"]);
   });
 
   it("keeps registry order for equal ranks (stable)", () => {
-    const results = searchSettings(ENTRIES, "change", translate, allVisible);
+    const results = searchSettings(ENTRIES, "change", translate);
     expect(ids(results)).toEqual(["language", "theme"]);
-    const reversed = searchSettings([...ENTRIES].reverse(), "change", translate, allVisible);
+    const reversed = searchSettings([...ENTRIES].reverse(), "change", translate);
     expect(ids(reversed)).toEqual(["theme", "language"]);
   });
 
-  it("excludes entries the host reports as not visible", () => {
-    const isVisible = (id: string) => id !== "theme";
-    expect(ids(searchSettings(ENTRIES, "appearance", translate, isVisible))).toEqual(["language"]);
-  });
-
   it("returns the entry and its translated label", () => {
-    const [result] = searchSettings(ENTRIES, "screenshots", translate, allVisible);
+    const [result] = searchSettings(ENTRIES, "screenshots", translate);
     expect(result).toEqual({ entry: ENTRIES[3], label: "Allow screenshots" });
   });
 });

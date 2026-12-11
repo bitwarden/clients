@@ -42,7 +42,7 @@ describe("settings search registry", () => {
     const translate = (key: string) =>
       (messages[key] as { message?: string } | undefined)?.message ?? key;
     const search = (query: string) =>
-      searchSettings(SETTINGS_SEARCH_ENTRIES, query, translate, () => true).map((r) => r.entry.id);
+      searchSettings(SETTINGS_SEARCH_ENTRIES, query, translate).map((r) => r.entry.id);
 
     it.each(SETTINGS_SEARCH_ENTRIES.map((e) => [e.id, e] as const))(
       "finds %s by its full visible label and by each word of it",

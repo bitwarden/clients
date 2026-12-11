@@ -5,9 +5,9 @@
   data-testid="settings-select-row"
 >
   <bit-form-field disableMargin class="tw-w-48 tw-flex-none">
-    <bit-label class="tw-sr-only">{{ labelText() }}</bit-label>
+    <bit-label class="tw-sr-only">{{ text.label() }}</bit-label>
     <bit-select [formControl]="selectControl" [items]="items()" />
-    @if (descriptionText(); as description) {
+    @if (text.description(); as description) {
       <bit-hint class="tw-sr-only">{{ description }}</bit-hint>
     }
   </bit-form-field>

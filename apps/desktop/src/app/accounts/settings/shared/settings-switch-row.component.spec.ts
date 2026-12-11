@@ -27,7 +27,7 @@ import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
       <app-settings-switch-row [setting]="settings.overridden" formControlName="overridden" />
       <app-settings-switch-row
         [setting]="settings.projected"
-        [hint]="null"
+        hideDescription
         formControlName="projected"
       >
         <span slot="label-end">Projected label end</span>
@@ -102,24 +102,19 @@ describe("SettingsSwitchRowComponent", () => {
   it.each([
     [true, "turnedOn"],
     [false, "turnedOff"],
-  ])("shows a bound value of %s on the switch and as %s text", (value, text) => {
-    host.form.controls.enabled.setValue(value);
-    fixture.detectChanges();
+  ])(
+    "shows a bound value of %s on the switch and as %s text, without emitting changed",
+    (value, text) => {
+      fixture.detectChanges();
 
-    expect(switchInput().checked).toBe(value);
-    expect(stateText()).toBe(text);
-  });
+      host.form.controls.enabled.setValue(value);
+      fixture.detectChanges();
 
-  it("follows a programmatic write to the bound control without emitting changed", () => {
-    fixture.detectChanges();
-
-    host.form.controls.enabled.setValue(true);
-    fixture.detectChanges();
-
-    expect(switchInput().checked).toBe(true);
-    expect(stateText()).toBe("turnedOn");
-    expect(host.changes).toEqual([]);
-  });
+      expect(switchInput().checked).toBe(value);
+      expect(stateText()).toBe(text);
+      expect(host.changes).toEqual([]);
+    },
+  );
 
   it("updates the bound control, then emits changed once, when the user toggles the switch", () => {
     fixture.detectChanges();
@@ -155,7 +150,7 @@ describe("SettingsSwitchRowComponent", () => {
     expect(texts("#settings-row-overridden bit-hint")).toEqual(["stateDesc"]);
   });
 
-  it("shows content after the label, and only the projected hint when the hint is null", () => {
+  it("shows content after the label, and only the projected hint when the description is hidden", () => {
     fixture.detectChanges();
 
     expect(query("#settings-row-projected bit-label").textContent).toContain("projectedLabel");

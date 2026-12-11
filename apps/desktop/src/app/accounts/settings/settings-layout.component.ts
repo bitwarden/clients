@@ -84,7 +84,7 @@ export class SettingsLayoutComponent {
   private readonly location = inject(Location);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  protected readonly searchState = inject(SettingsStateService);
+  protected readonly settingsState = inject(SettingsStateService);
   protected readonly searchRefresh = inject(SettingsSearchRefresh);
 
   protected readonly navGroups = SETTINGS_PAGE_GROUPS.map((group) => ({
@@ -131,10 +131,11 @@ export class SettingsLayoutComponent {
     if (entry.page !== this.page()) {
       await this.router.navigate([entry.page], { relativeTo: this.route, replaceUrl: true });
     }
-    const rowId = settingsRowId(entry.id);
-    const row = await waitForElement(rowId, SETTINGS_ROW_WAIT_MS);
-    if (row == null || !revealSettingsRow(rowId, viaKeyboard)) {
+    const row = await waitForElement(settingsRowId(entry.id), SETTINGS_ROW_WAIT_MS);
+    if (row == null) {
       this.focusHeading();
+    } else {
+      revealSettingsRow(row, viaKeyboard);
     }
   }
 

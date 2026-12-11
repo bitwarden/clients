@@ -90,10 +90,7 @@ describe("SettingsLayoutComponent", () => {
   const accountService = mockAccountServiceWith("user-id" as UserId, {
     email: "user@example.com",
   });
-  const searchState = {
-    entries: signal(ENTRIES),
-    isVisible: signal(() => true),
-  };
+  const settingsState = { entries: signal(ENTRIES) };
   const searchRefresh = { refresh: jest.fn() };
 
   let harness: RouterTestingHarness;
@@ -117,7 +114,7 @@ describe("SettingsLayoutComponent", () => {
     TestBed.overrideComponent(SettingsLayoutComponent, {
       set: {
         providers: [
-          { provide: SettingsStateService, useValue: searchState },
+          { provide: SettingsStateService, useValue: settingsState },
           { provide: SettingsSearchRefresh, useValue: searchRefresh },
         ],
       },

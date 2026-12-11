@@ -1,8 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  booleanAttribute,
   computed,
-  inject,
   input,
   output,
   signal,
@@ -15,12 +15,12 @@ import {
   ReactiveFormsModule,
 } from "@angular/forms";
 
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FormFieldModule, SwitchComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
-import { SettingsStateService } from "../definitions/settings-state.service";
+
+import { settingText } from "./setting-text";
 
 /**
  * The row of `setting`, with a switch, its On/Off text, and the setting's label and description.
@@ -40,31 +40,17 @@ import { SettingsStateService } from "../definitions/settings-state.service";
   },
 })
 export class SettingsSwitchRowComponent implements ControlValueAccessor {
-  private readonly i18nService = inject(I18nService);
-  private readonly settingsState = inject(SettingsStateService);
-
   readonly setting = input.required<SettingDeclaration>();
-  /**
-   * Replaces the setting's description shown as the hint. `null` shows none, e.g. when the row
-   * projects its own `bit-hint`.
-   */
-  readonly hint = input<string | null>();
+  /** Hides the setting's description, e.g. when the row projects its own `bit-hint`. */
+  readonly hideDescription = input(false, { transform: booleanAttribute });
   /** Emits the new value when the user toggles the switch, after the bound control is updated. */
   readonly changed = output<boolean>();
 
   protected readonly rowId = computed(() => settingsRowId(this.setting().id));
-  private readonly text = computed(
-    () => this.settingsState.text()(this.setting().id) ?? this.setting(),
+  protected readonly text = settingText(this.setting);
+  protected readonly hintText = computed(() =>
+    this.hideDescription() ? undefined : this.text.description(),
   );
-  protected readonly labelText = computed(() => this.i18nService.t(this.text().labelKey));
-  protected readonly hintText = computed(() => {
-    const hint = this.hint();
-    if (hint !== undefined) {
-      return hint;
-    }
-    const key = this.text().descriptionKey;
-    return key == null ? null : this.i18nService.t(key);
-  });
 
   protected readonly switchControl = new FormControl(false, { nonNullable: true });
   protected readonly on = signal(false);

@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  booleanAttribute,
-  computed,
-  inject,
-  input,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
@@ -15,12 +7,11 @@ import {
   ReactiveFormsModule,
 } from "@angular/forms";
 
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FormFieldModule, Option, SelectModule } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsStateService } from "../definitions/settings-state.service";
 
+import { settingText } from "./setting-text";
 import { SettingsRowComponent } from "./settings-row.component";
 
 /**
@@ -39,22 +30,12 @@ import { SettingsRowComponent } from "./settings-row.component";
   },
 })
 export class SettingsSelectRowComponent<T> implements ControlValueAccessor {
-  private readonly i18nService = inject(I18nService);
-  private readonly settingsState = inject(SettingsStateService);
-
   readonly setting = input.required<SettingDeclaration>();
   readonly items = input.required<Option<T>[]>();
   /** Indents the text, for a row that refines the row above it. */
   readonly indent = input(false, { transform: booleanAttribute });
 
-  private readonly text = computed(
-    () => this.settingsState.text()(this.setting().id) ?? this.setting(),
-  );
-  protected readonly labelText = computed(() => this.i18nService.t(this.text().labelKey));
-  protected readonly descriptionText = computed(() => {
-    const key = this.text().descriptionKey;
-    return key == null ? undefined : this.i18nService.t(key);
-  });
+  protected readonly text = settingText(this.setting);
 
   protected readonly selectControl = new FormControl<T | null>(null);
 
