@@ -6,7 +6,9 @@
   [ariaCurrentValue]="archiveActive() ? 'page' : undefined"
   (mainContentClicked)="selectArchive()"
 >
-  @if (showArchivePremiumBadge()) {
+  @if (featureBasedUpgradePaths() && showArchivePremiumBadge() && !hasArchivedCiphers()) {
+    <app-premium-badge slot="end" />
+  } @else if (!featureBasedUpgradePaths() && showArchivePremiumBadge()) {
     <button
       type="button"
       slot="end"
