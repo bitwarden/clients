@@ -1,7 +1,8 @@
 import { Component, computed, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { combineLatest, map, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService } from "@bitwarden/angular/vault";
 import {
   VaultInactive,
@@ -47,6 +48,14 @@ export class TabsV2Component {
   private healthAccessService = inject(HealthAccessService);
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly vaultBasePath = inject(VAULT_BASE_ROUTE);
+
+  /**
+   * Shows the reverse Premium trial's reminder and trial-ended prompt on whichever tab the popup
+   * opens on. Every tab route requires a signed-in user with an unlocked vault.
+   */
+  private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
+    .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
+    .subscribe();
 
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
   private hasActiveBadges$ = this.userId$.pipe(

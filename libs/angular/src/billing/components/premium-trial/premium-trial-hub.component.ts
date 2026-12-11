@@ -1,18 +1,14 @@
-import { CurrencyPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
-import { catchError, map, of, switchMap } from "rxjs";
+import { of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   BitwardenIcon,
@@ -27,6 +23,10 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial-hub-features";
+import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+
+/** With this many days or fewer left, the hub says the trial is almost over. */
+export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
 
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium
@@ -36,19 +36,15 @@ import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
-  providers: [CurrencyPipe],
 })
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
-  private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
-  private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
-  private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
 
   /** Supplied by the host app, which knows its own routes and which features this user can open. */
   protected readonly topFeatures = toSignal(
@@ -86,7 +82,20 @@ export class PremiumTrialHubComponent {
     });
   }
 
-  /** "Day 5 of 30 · No payment required". `null` when there is no trial to describe. */
+  /** In the last days of the trial the hub says so in its title. */
+  private readonly almostOver = computed(() => {
+    const trial = this.trial();
+    return trial != null && trial.daysRemaining <= PREMIUM_TRIAL_ALMOST_OVER_DAYS;
+  });
+
+  protected readonly title = computed(() =>
+    this.i18nService.t(this.almostOver() ? "premiumTrialAlmostOverTitle" : "premiumTrialHubTitle"),
+  );
+
+  /**
+   * "Day 5 of 30 · No payment required", or in the last days how long until access ends. `null`
+   * when there is no trial to describe.
+   */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
@@ -96,35 +105,18 @@ export class PremiumTrialHubComponent {
     if (lengthDays == null) {
       return this.i18nService.t("premiumTrialNoPaymentRequired");
     }
-    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining + 1));
-    return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
-  });
-
-  /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */
-  private readonly monthlyPrice = toSignal(
-    this.subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
-      map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
-      map((tier) => tier?.passwordManager.annualPrice),
-      map((annualPrice) =>
-        annualPrice == null
-          ? null
-          : this.currencyPipe.transform(annualPrice / 12, "USD", "symbol", "1.2-2"),
-      ),
-      // The hub is still useful without the price, so a failed lookup only drops it from the button.
-      catchError(() => of(null)),
-    ),
-    { initialValue: null },
-  );
-
-  protected readonly keepPremiumLabel = computed(() => {
-    const price = this.monthlyPrice();
-    if (price == null) {
-      return this.i18nService.t("premiumTrialKeepPremium");
+    // The designs count the day as the days used so far: 25 days left is day 5, 2 days left is
+    // day 28, and the first day is day 1.
+    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining));
+    if (!this.almostOver()) {
+      return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
     }
-    // A "$1" in a substitution crashes the Safari extension, as in `premium-v2.component.ts`.
-    const safePrice = this.platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
-    return this.i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
+    return trial.daysRemaining <= 1
+      ? this.i18nService.t("premiumTrialAlmostOverSubtitleOneDay", day, lengthDays)
+      : this.i18nService.t("premiumTrialAlmostOverSubtitle", day, lengthDays, trial.daysRemaining);
   });
+
+  protected readonly keepPremiumLabel = injectKeepPremiumLabel();
 
   static open(dialogService: DialogService) {
     return dialogService.open(PremiumTrialHubComponent);

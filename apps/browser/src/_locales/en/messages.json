@@ -9709,5 +9709,83 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "premiumTrialEndedTitle": {
+    "message": "Your Premium trial has ended"
+  },
+  "premiumTrialEndedBody": {
+    "message": "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan."
+  },
+  "premiumTrialReminderTitle": {
+    "message": "Your Premium trial ends in $DAYS$ days",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "premiumTrialReminderBody": {
+    "message": "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan."
+  },
+  "premiumTrialAlmostOverTitle": {
+    "message": "Your Premium trial is almost over"
+  },
+  "premiumTrialAlmostOverSubtitle": {
+    "message": "Day $DAY$ of $TOTAL$ · Access to Premium ends in $DAYS$ days",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "28"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      },
+      "days": {
+        "content": "$3",
+        "example": "2"
+      }
+    }
+  },
+  "premiumTrialAlmostOverSubtitleOneDay": {
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium features will end in 1 day.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "29"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialEndedLoseAccess": {
+    "message": "You'll lose access to"
+  },
+  "premiumTrialEndedDowngrade": {
+    "message": "Downgrade to Free"
+  },
+  "premiumTrialEndedTotpWarning": {
+    "message": "Verification codes for $COUNT$ logins will stop generating",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "premiumTrialEndedTotpWarningOne": {
+    "message": "Verification codes for 1 login will stop generating"
+  },
+  "premiumTrialFreePlanTitle": {
+    "message": "You're on a Free plan now"
+  },
+  "premiumTrialFreePlanBody": {
+    "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
+  },
+  "premiumTrialFreePlanHowToUpgrade": {
+    "message": "To upgrade, go to Settings and select More from Bitwarden."
   }
 }
