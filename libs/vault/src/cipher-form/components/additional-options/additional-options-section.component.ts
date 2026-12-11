@@ -118,10 +118,11 @@ export class AdditionalOptionsSectionComponent implements OnInit {
         cipher.notes = value.notes;
         cipher.reprompt = value.reprompt ? CipherRepromptType.Password : CipherRepromptType.None;
 
-        // Read from the control because a disabled control is left out of the form's `value`
-        if (cipher.type === CipherType.Login && cipher.login != null) {
-          cipher.login.httpAuthenticationEnabled =
-            this.additionalOptionsForm.controls.httpAuthentication.value;
+        // Read from the control because a disabled control is left out of the form's `value`.
+        // Written only once the user changes it, so an unset setting is not saved as `false`.
+        const { httpAuthentication } = this.additionalOptionsForm.controls;
+        if (cipher.type === CipherType.Login && cipher.login != null && httpAuthentication.dirty) {
+          cipher.login.httpAuthenticationEnabled = httpAuthentication.value;
         }
 
         return cipher;
@@ -168,8 +169,8 @@ export class AdditionalOptionsSectionComponent implements OnInit {
     );
 
     if (confirmed === true) {
-      httpAuthentication.setValue(true);
       httpAuthentication.markAsDirty();
+      httpAuthentication.setValue(true);
     }
   }
 
