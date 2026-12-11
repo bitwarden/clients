@@ -49,7 +49,7 @@ export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
       {
         id: "runInBackground",
         labelKey: "runInBackground",
-        descriptionKey: "runInBackgroundDescVfo1",
+        descriptionKey: "runInBackgroundDesc",
       },
       { id: "openAtLogin", labelKey: "openAtLogin", descriptionKey: "openAtLoginDesc" },
     ],

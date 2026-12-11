@@ -83,8 +83,8 @@ describe("StartupSettingsSectionComponent", () => {
   });
 
   it.each([
-    [DeviceType.MacOsDesktop, "runInBackgroundDescMacVfo1"],
-    [DeviceType.WindowsDesktop, "runInBackgroundDescVfo1"],
+    [DeviceType.MacOsDesktop, "runInBackgroundDescMac"],
+    [DeviceType.WindowsDesktop, "runInBackgroundDesc"],
   ])("describes run in background for device type %s", async (device, descriptionKey) => {
     platformUtilsService.getDevice.mockReturnValue(device);
 

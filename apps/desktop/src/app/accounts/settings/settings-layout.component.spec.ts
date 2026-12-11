@@ -217,7 +217,7 @@ describe("SettingsLayoutComponent", () => {
       expect(heading().tagName).toBe("H2");
       expect(heading().getAttribute("tabindex")).toBe("-1");
       expect(heading().textContent?.trim()).toBe("vault");
-      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeVaultDesc");
+      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
     });
 
     it("moves focus to the new page heading when a page is selected", async () => {
