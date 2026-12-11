@@ -2218,12 +2218,6 @@
   "runInBackground": {
     "message": "Keep Bitwarden running in the background"
   },
-  "runInBackgroundDescVfo1": {
-    "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
-  },
-  "runInBackgroundDescMacVfo1": {
-    "message": "When you close the window, Bitwarden is accessible from the menu bar. Recommended when using the SSH agent or browser integration."
-  },
   "runInBackgroundDesc": {
     "message": "When you close the window, Bitwarden is accessible from the tray. Recommended when using the SSH agent or browser integration."
   },
@@ -2968,10 +2962,7 @@
   "settingsNavDevice": {
     "message": "Desktop app settings"
   },
-  "settingsScopeSecurityDesc": {
-    "message": "These settings apply to your account on this device only."
-  },
-  "settingsScopeVaultDesc": {
+  "settingsScopeAccountDesc": {
     "message": "These settings apply to your account on this device only."
   },
   "settingsScopeDeviceDesc": {

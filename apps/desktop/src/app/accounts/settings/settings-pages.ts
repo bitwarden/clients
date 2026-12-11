@@ -50,14 +50,14 @@ export const SETTINGS_PAGE_GROUPS: readonly SettingsPageGroup[] = [
       {
         id: "security",
         labelKey: "security",
-        descriptionKey: "settingsScopeSecurityDesc",
+        descriptionKey: "settingsScopeAccountDesc",
         icon: "bwi-lock",
         sections: SECURITY_SETTINGS_SECTIONS,
       },
       {
         id: "vault",
         labelKey: "vault",
-        descriptionKey: "settingsScopeVaultDesc",
+        descriptionKey: "settingsScopeAccountDesc",
         icon: "bwi-vault",
         sections: VAULT_SETTINGS_SECTIONS,
       },
