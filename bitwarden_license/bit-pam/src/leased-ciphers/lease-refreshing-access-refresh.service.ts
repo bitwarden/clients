@@ -1,14 +1,16 @@
-import { AccessEventService, DefaultAccessRefreshService } from "@bitwarden/bit-pam";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { MessageSender } from "@bitwarden/common/platform/messaging";
 
-import { requestLeaseRefresh } from "../lease-messages";
+import { AccessEventService } from "../abstractions/access-event.service";
+import { DefaultAccessRefreshService } from "../services/default-access-refresh.service";
+
+import { requestLeaseRefresh } from "./lease-messages";
 
 /**
- * Also asks the background to re-read leases after a popup action, so it fetches or drops the
- * leased copy the item view swaps in without waiting for the push.
+ * Also asks `PamLeaseRefreshService` to re-read leases after a local action, so it fetches or drops
+ * the leased copy the item view swaps in without waiting for the push.
  */
-export class BrowserAccessRefreshService extends DefaultAccessRefreshService {
+export class LeaseRefreshingAccessRefreshService extends DefaultAccessRefreshService {
   constructor(
     accessEventService: AccessEventService,
     private readonly accountService: AccountService,

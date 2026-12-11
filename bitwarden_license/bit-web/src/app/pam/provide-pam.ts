@@ -1,4 +1,4 @@
-import { NgZone } from "@angular/core";
+import { APP_INITIALIZER, NgZone } from "@angular/core";
 
 import {
   AccessEventService,
@@ -13,8 +13,9 @@ import {
   AccessRulesSdkService,
   ApprovalsSdkService,
   DefaultAccessEventService,
-  DefaultAccessRefreshService,
   DefaultLeasingErrorService,
+  LeaseRefreshingAccessRefreshService,
+  PamLeaseRefreshService,
 } from "@bitwarden/bit-pam";
 import {
   AccessBadgeTickerService,
@@ -25,6 +26,7 @@ import {
   ControlledAccessVaultFilterService,
   MyAccessRequestsService,
   MyLeasesService,
+  ZonedPamRevealedCipherService,
 } from "@bitwarden/bit-pam-components";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -35,10 +37,15 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { MessageListener, MessageSender } from "@bitwarden/common/platform/messaging";
+import { TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
+import { StateProvider } from "@bitwarden/common/platform/state";
+import { SyncService } from "@bitwarden/common/platform/sync";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { SafeProvider, safeProvider } from "@bitwarden/ui-common";
+import { SafeInjectionToken, SafeProvider, safeProvider } from "@bitwarden/ui-common";
 import {
   CIPHER_VIEW_BANNER,
   ITEM_DETAILS_BADGE,
@@ -68,7 +75,6 @@ import { RotationSdkService } from "./rotation/rotation-sdk.service";
 import { GovernedCollectionsService } from "./services/governed-collections.service";
 import { DefaultPamNavBadgeService } from "./services/pam-nav-badge.service";
 import { PamRevealableCiphersService } from "./services/pam-revealable-ciphers.service";
-import { PamRevealedCipherService } from "./services/pam-revealed-cipher.service";
 import { DefaultVaultRowAccessActionsService } from "./services/vault-row-access-actions.service";
 import { GovernedSharedFolderIconComponent } from "./shared-folder-decoration/governed-shared-folder-icon.component";
 import { GatedCollectionFilterIndicatorComponent } from "./vault-filter-gated-collection/gated-collection-filter-indicator.component";
@@ -215,8 +221,8 @@ export function providePam(): SafeProvider[] {
     }),
     safeProvider({
       provide: AccessRefreshService,
-      useClass: DefaultAccessRefreshService,
-      deps: [AccessEventService],
+      useClass: LeaseRefreshingAccessRefreshService,
+      deps: [AccessEventService, AccountService, MessageSender],
     }),
     safeProvider({
       provide: PamNavBadgeService,
@@ -240,18 +246,34 @@ export function providePam(): SafeProvider[] {
     }),
     safeProvider({
       provide: RevealedCipherService,
-      useClass: PamRevealedCipherService,
+      useClass: ZonedPamRevealedCipherService,
+      deps: [StateProvider, AuthService, CipherService, MessageSender, LogService, NgZone],
+    }),
+    safeProvider({
+      provide: PamLeaseRefreshService,
+      useClass: PamLeaseRefreshService,
       deps: [
-        AccessRequestSdkService,
-        AccessRefreshService,
-        AccessBadgeTickerService,
-        AccessLeaseSdkService,
-        AccountService,
+        StateProvider,
         AuthService,
+        ConfigService,
+        OrganizationService,
+        AccessLeaseSdkService,
+        CipherService,
         ServerNotificationsService,
-        NgZone,
+        SyncService,
+        MessageListener,
+        TaskSchedulerService,
         LogService,
       ],
+    }),
+    safeProvider({
+      // Kept outside the zone, so a lease's end timer does not hold the app unstable.
+      provide: APP_INITIALIZER as SafeInjectionToken<() => void>,
+      useFactory: (refresh: PamLeaseRefreshService, ngZone: NgZone) => () => {
+        ngZone.runOutsideAngular(() => refresh.start());
+      },
+      deps: [PamLeaseRefreshService, NgZone],
+      multi: true,
     }),
     safeProvider({
       provide: REVEALABLE_CIPHERS,

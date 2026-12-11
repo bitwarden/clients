@@ -1,22 +1,22 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { Subject } from "rxjs";
 
-import { AccessEventService } from "@bitwarden/bit-pam";
 import { MessageSender } from "@bitwarden/common/platform/messaging";
 import { awaitAsync, FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { PAM_REFRESH_LEASES } from "../lease-messages";
+import { AccessEventService } from "../abstractions/access-event.service";
 
-import { BrowserAccessRefreshService } from "./browser-access-refresh.service";
+import { PAM_REFRESH_LEASES } from "./lease-messages";
+import { LeaseRefreshingAccessRefreshService } from "./lease-refreshing-access-refresh.service";
 
-describe("BrowserAccessRefreshService", () => {
+describe("LeaseRefreshingAccessRefreshService", () => {
   const userId = "user-id" as UserId;
 
   let accountService: FakeAccountService;
   let messageSender: MockProxy<MessageSender>;
   let accessEvents$: Subject<void>;
-  let service: BrowserAccessRefreshService;
+  let service: LeaseRefreshingAccessRefreshService;
 
   beforeEach(() => {
     accountService = mockAccountServiceWith(userId);
@@ -24,10 +24,14 @@ describe("BrowserAccessRefreshService", () => {
     accessEvents$ = new Subject<void>();
     const accessEventService = mock<AccessEventService>();
     accessEventService.accessChanged$.mockReturnValue(accessEvents$);
-    service = new BrowserAccessRefreshService(accessEventService, accountService, messageSender);
+    service = new LeaseRefreshingAccessRefreshService(
+      accessEventService,
+      accountService,
+      messageSender,
+    );
   });
 
-  it("asks the background to refresh the active user's leases", async () => {
+  it("asks for a refresh of the active user's leases", async () => {
     service.notifyAccessChanged("cipher-id");
     await awaitAsync();
 
@@ -44,7 +48,7 @@ describe("BrowserAccessRefreshService", () => {
     expect(ticks).toBe(1);
   });
 
-  it("merges the popup's access events", () => {
+  it("merges the access events", () => {
     let ticks = 0;
     const subscription = service.accessChanged$("cipher-id").subscribe(() => ticks++);
 
