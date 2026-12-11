@@ -22224,22 +22224,10 @@
     "message": "Connected apps"
   },
   "loginWithBitwardenConnectionsDescription": {
-    "message": "Apps you have authorized to connect to your Bitwarden account. Revoke access at any time."
-  },
-  "loginWithBitwardenConsentDescription": {
-    "message": "$APPNAME$ wants to connect to your Bitwarden account.",
-    "placeholders": {
-      "appname": {
-        "content": "$1",
-        "example": "Acme Bot"
-      }
-    }
+    "message": "These apps can access your Bitwarden account. You can disconnect an app at any time."
   },
   "loginWithBitwardenConnectionNameLabel": {
     "message": "Connection name"
-  },
-  "loginWithBitwardenScopesTitle": {
-    "message": "This app will be able to access"
   },
   "loginWithBitwardenScopeOpenid": {
     "message": "Verify your identity"
@@ -22251,31 +22239,66 @@
     "message": "Your email address"
   },
   "loginWithBitwardenApprove": {
-    "message": "Approve"
+    "message": "Allow"
   },
   "loginWithBitwardenDeny": {
-    "message": "Deny"
+    "message": "Cancel"
   },
   "loginWithBitwardenRequestInvalid": {
     "message": "This authorization request is invalid or has expired."
   },
   "loginWithBitwardenConsentFailed": {
-    "message": "Could not complete the authorization. Please try again."
+    "message": "Something went wrong. Try again."
   },
   "loginWithBitwardenCompleting": {
-    "message": "Finishing up, please wait..."
+    "message": "Finishing up"
   },
   "loginWithBitwardenCompleteFailed": {
     "message": "Could not return to the app. You can close this window and try again."
   },
   "loginWithBitwardenNoConnections": {
-    "message": "You have not connected any apps yet."
+    "message": "No connected apps"
   },
-  "loginWithBitwardenRevokeTitle": {
-    "message": "Revoke access"
+  "loginWithBitwardenRevoked": {
+    "message": "App disconnected"
   },
-  "loginWithBitwardenRevokeConfirm": {
-    "message": "Are you sure you want to revoke access for $APPNAME$?",
+  "loginWithBitwardenUnknownApp": {
+    "message": "An app",
+    "description": "Fallback when the requesting app has no name"
+  },
+  "loginWithBitwardenRequestInvalidTitle": {
+    "message": "This request isn't valid",
+    "description": "Danger callout title for invalid or expired request"
+  },
+  "loginWithBitwardenConsentFailedTitle": {
+    "message": "Couldn't connect the app",
+    "description": "Danger callout title when approval fails"
+  },
+  "loginWithBitwardenGoToVault": {
+    "message": "Go to my vault",
+    "description": "Secondary button on the invalid-request state"
+  },
+  "loginWithBitwardenNoConnectionsDescription": {
+    "message": "When you approve an app to use your Bitwarden account, it shows up here.",
+    "description": "Empty state description."
+  },
+  "loginWithBitwardenConnectedOn": {
+    "message": "Connected on $DATE$",
+    "description": "Secondary text on each connected app row.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 11, 2026"
+      }
+    }
+  },
+  "loginWithBitwardenDisconnect": {
+    "message": "Disconnect",
+    "description": "Row button label and dialog confirm button."
+  },
+  "loginWithBitwardenDisconnectApp": {
+    "message": "Disconnect $APPNAME$",
+    "description": "Screen reader label for each row's Disconnect button.",
     "placeholders": {
       "appname": {
         "content": "$1",
@@ -22283,7 +22306,66 @@
       }
     }
   },
-  "loginWithBitwardenRevoked": {
-    "message": "Access revoked"
+  "loginWithBitwardenDisconnectTitle": {
+    "message": "Disconnect app",
+    "description": "Confirm dialog title."
+  },
+  "loginWithBitwardenDisconnectConfirm": {
+    "message": "$APPNAME$ will lose access to your Bitwarden account. You can connect it again later.",
+    "description": "Confirm dialog body.",
+    "placeholders": {
+      "appname": {
+        "content": "$1",
+        "example": "Acme Bot"
+      }
+    }
+  },
+  "oauthConnected": {
+    "message": "App connected",
+    "description": "Title shown after an app has been successfully connected to Bitwarden."
+  },
+  "oauthConnectedMessage": {
+    "message": "Your app is now connected to Bitwarden.",
+    "description": "Body text on the success screen after the OAuth flow completes."
+  },
+  "oauthConnectionFailed": {
+    "message": "Connection failed",
+    "description": "Title shown when connecting an app to Bitwarden did not work."
+  },
+  "oauthAuthorizationFailedMessage": {
+    "message": "Bitwarden couldn't connect your app. Go back to your app and try again.",
+    "description": "Body text when the authorization server returned an error."
+  },
+  "oauthMissingResponseMessage": {
+    "message": "We didn't get a response from the sign-in. Go back to your app and try again.",
+    "description": "Body text when the redirect has no state or no authorization code."
+  },
+  "oauthMissingHandoffMessage": {
+    "message": "Bitwarden couldn't finish connecting your app. Go back to your app and try again.",
+    "description": "Body text when the saved handoff data for this connection is missing from the browser session."
+  },
+  "oauthErrorCode": {
+    "message": "Error code: $CODE$",
+    "description": "Small line showing the raw error code returned by the authorization server.",
+    "placeholders": {
+      "code": {
+        "content": "$1",
+        "example": "access_denied"
+      }
+    }
+  },
+  "loginWithBitwardenWantsAccess": {
+    "message": "$APP$ wants to access your Bitwarden account",
+    "description": "Consent page heading",
+    "placeholders": {
+      "app": {
+        "content": "$1",
+        "example": "Lantern Desk Agent"
+      }
+    }
+  },
+  "loginWithBitwardenAllowList": {
+    "message": "This will allow the app to:",
+    "description": "Introduces the list of what the connected app can do"
   }
 }

@@ -8,7 +8,7 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ConnectedAppType } from "@bitwarden/common/tools/connected-app/models/connected-app-type";
 import { ConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
-import { ToastService } from "@bitwarden/components";
+import { AvatarComponent, SpinnerLockupComponent } from "@bitwarden/components";
 
 import { SharedModule } from "../../shared";
 
@@ -29,13 +29,16 @@ import { OAuthBrokerStateService } from "./services/oauth-broker-state.service";
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
-  imports: [SharedModule],
+  imports: [SharedModule, AvatarComponent, SpinnerLockupComponent],
   templateUrl: "oauth-authorize.component.html",
 })
 export class OAuthAuthorizeComponent implements OnInit {
   protected loading = true;
   protected submitting = false;
+  protected consentFailed = false;
   protected context?: AuthorizeContext;
+
+  protected readonly account$ = this.accountService.activeAccount$;
 
   /** User-chosen name for the connection; defaults to the partner's name once the context loads. */
   protected nameControl = new FormControl<string>("", {
@@ -56,7 +59,6 @@ export class OAuthAuthorizeComponent implements OnInit {
     private connectedAppService: ConnectedAppService,
     private accountService: AccountService,
     private i18nService: I18nService,
-    private toastService: ToastService,
     private changeDetectorRef: ChangeDetectorRef,
   ) {}
 
@@ -68,10 +70,7 @@ export class OAuthAuthorizeComponent implements OnInit {
       this.context = await this.brokerApiService.getAuthorizeContext(this.returnUrl);
       this.nameControl.setValue(this.context.clientName ?? "");
     } catch {
-      this.toastService.showToast({
-        variant: "error",
-        message: this.i18nService.t("loginWithBitwardenRequestInvalid"),
-      });
+      this.context = undefined;
     } finally {
       this.loading = false;
       // getAuthorizeContext uses native fetch, which can resolve outside Angular's zone, so force a
@@ -107,6 +106,7 @@ export class OAuthAuthorizeComponent implements OnInit {
     if (this.nameControl.invalid) {
       return;
     }
+    this.consentFailed = false;
     this.submitting = true;
     // Id of the connection once it has been persisted, so a later failure can roll it back.
     let createdConnectionId: string | undefined;
@@ -152,10 +152,7 @@ export class OAuthAuthorizeComponent implements OnInit {
       }
       this.submitting = false;
       this.brokerStateService.clear(this.state);
-      this.toastService.showToast({
-        variant: "error",
-        message: this.i18nService.t("loginWithBitwardenConsentFailed"),
-      });
+      this.consentFailed = true;
       this.changeDetectorRef.detectChanges();
     }
   }

@@ -2,10 +2,10 @@
 <html class="theme_light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=1010" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#175DDC" />
 
-    <title>Bitwarden Web vault</title>
+    <title>Bitwarden</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="../images/icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="../images/icons/favicon-32x32.png" />
@@ -15,16 +15,42 @@
   </head>
 
   <body class="layout_frontend">
-    <div class="tw-p-8 tw-flex tw-flex-col tw-items-center tw-gap-4">
+    <main
+      class="tw-min-h-screen tw-flex tw-flex-col tw-items-center tw-justify-center tw-gap-8 tw-p-6"
+    >
       <img class="new-logo-themed" alt="Bitwarden" />
-      <div id="spinner" class="spinner-container tw-justify-center">
-        <i
-          class="bwi bwi-spinner bwi-spin bwi-3x tw-text-muted"
-          title="Loading"
-          aria-hidden="true"
-        ></i>
-      </div>
-      <p id="message" class="tw-text-muted"></p>
-    </div>
+      <section
+        id="status"
+        class="tw-flex tw-flex-col tw-items-center tw-gap-4 tw-w-full tw-max-w-md tw-p-8 tw-text-center tw-bg-bg-primary tw-border tw-border-solid tw-border-border-base tw-rounded-2xl tw-shadow"
+        role="status"
+        aria-live="polite"
+      >
+        <div id="icon" aria-hidden="true">
+          <div id="icon-pending" class="tw-text-fg-body-subtle">
+            <i class="bwi bwi-spinner bwi-spin bwi-3x"></i>
+          </div>
+          <div id="icon-success" class="tw-hidden tw-text-fg-success">
+            <i class="bwi bwi-check bwi-3x"></i>
+          </div>
+          <div id="icon-error" class="tw-hidden tw-text-fg-danger">
+            <i class="bwi bwi-error bwi-3x"></i>
+          </div>
+        </div>
+        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+        <h1
+          id="title"
+          class="tw-m-0 tw-text-2xl tw-font-medium tw-text-fg-heading tw-break-words"
+        ></h1>
+        <p id="message" class="tw-m-0 tw-text-base tw-text-fg-body tw-break-words"></p>
+        <p
+          id="detail"
+          class="tw-m-0 tw-text-sm tw-text-fg-body-subtle tw-break-words tw-hidden"
+        ></p>
+        <p
+          id="hint"
+          class="tw-m-0 tw-pt-4 tw-w-full tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-text-sm tw-text-fg-body-subtle tw-hidden"
+        ></p>
+      </section>
+    </main>
   </body>
 </html>

@@ -182,7 +182,8 @@ const routes: Routes = [
             (m) => m.OAuthAuthorizeComponent,
           ),
         data: {
-          pageIcon: UserLockIcon,
+          hidePageIcon: true,
+          hideBackgroundIllustration: true,
           titleId: "loginWithBitwarden",
           pageTitle: { key: "loginWithBitwarden" },
           doNotSaveUrl: true,

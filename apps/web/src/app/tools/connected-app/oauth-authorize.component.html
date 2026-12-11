@@ -1,56 +1,111 @@
 @if (loading) {
-  <div class="tw-text-center">
-    <i
-      class="bwi bwi-spinner bwi-spin bwi-2x tw-text-muted"
-      title="{{ 'loading' | i18n }}"
-      aria-hidden="true"
-    ></i>
-    <span class="tw-sr-only">{{ "loading" | i18n }}</span>
+  <div class="tw-flex tw-justify-center tw-py-6">
+    <bit-spinner-lockup size="base" orientation="vertical" role="status">
+      <span slot="title">{{ "loading" | i18n }}</span>
+    </bit-spinner-lockup>
   </div>
 } @else if (context) {
-  <p bitTypography="body1">
-    {{ "loginWithBitwardenConsentDescription" | i18n: context.clientName }}
-  </p>
-
-  <bit-form-field class="tw-mt-4">
-    <bit-label>{{ "loginWithBitwardenConnectionNameLabel" | i18n }}</bit-label>
-    <input bitInput type="text" [formControl]="nameControl" id="oauth-authorize_input_name" />
-  </bit-form-field>
-
-  <p bitTypography="body1" class="tw-mb-2 tw-font-bold">
-    {{ "loginWithBitwardenScopesTitle" | i18n }}
-  </p>
-  <ul class="tw-mb-6 tw-flex tw-list-none tw-flex-col tw-gap-2 tw-pl-0">
-    @for (scope of context.scopes; track scope) {
-      <li class="tw-flex tw-items-center tw-gap-2">
-        <i class="bwi bwi-check tw-text-success" aria-hidden="true"></i>
-        <span bitTypography="body1">{{ scopeLabel(scope) }}</span>
-      </li>
+  <div class="tw-flex tw-flex-col tw-gap-8">
+    @if (consentFailed) {
+      <bit-callout
+        type="danger"
+        role="alert"
+        [title]="'loginWithBitwardenConsentFailedTitle' | i18n"
+      >
+        {{ "loginWithBitwardenConsentFailed" | i18n }}
+      </bit-callout>
     }
-  </ul>
 
-  <div class="tw-flex tw-flex-col tw-gap-2">
-    <button
-      bitButton
-      type="button"
-      buttonType="primary"
-      block
-      [loading]="submitting"
-      (click)="approve()"
-    >
-      {{ "loginWithBitwardenApprove" | i18n }}
-    </button>
-    <button
-      bitButton
-      type="button"
-      buttonType="secondary"
-      block
-      [disabled]="submitting"
-      (click)="deny()"
-    >
-      {{ "loginWithBitwardenDeny" | i18n }}
-    </button>
+    <div class="tw-flex tw-flex-col tw-items-center tw-gap-4 tw-text-center">
+      <bit-avatar
+        size="2xl"
+        [text]="context.clientName || ('loginWithBitwardenUnknownApp' | i18n)"
+        [id]="context.clientName"
+      ></bit-avatar>
+      <h2 bitTypography="h3" class="tw-mb-0 tw-line-clamp-3 tw-break-words">
+        {{
+          "loginWithBitwardenWantsAccess"
+            | i18n: context.clientName || ("loginWithBitwardenUnknownApp" | i18n)
+        }}
+      </h2>
+      @if (account$ | async; as account) {
+        <div
+          class="tw-inline-flex tw-max-w-full tw-items-center tw-gap-2 tw-rounded-full tw-border tw-border-solid tw-border-secondary-300 tw-py-1 tw-pl-1 tw-pr-3"
+        >
+          <bit-avatar size="sm" [text]="account.name || account.email" [id]="account.id">
+          </bit-avatar>
+          <span class="tw-truncate" bitTypography="body2">{{ account.email }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="tw-flex tw-flex-col tw-gap-4">
+      <p bitTypography="body2" class="tw-mb-0 tw-text-muted">
+        {{ "loginWithBitwardenAllowList" | i18n }}
+      </p>
+      <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-4 tw-p-0">
+        @for (scope of context.scopes; track scope) {
+          <li class="tw-flex tw-items-center tw-gap-3">
+            <bit-icon name="bwi-check" class="tw-text-success-600"></bit-icon>
+            <span>{{ scopeLabel(scope) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <bit-form-field disableMargin>
+      <bit-label>{{ "loginWithBitwardenConnectionNameLabel" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="text"
+        autocomplete="off"
+        [formControl]="nameControl"
+        [readonly]="submitting"
+        id="oauth-authorize_input_name"
+      />
+    </bit-form-field>
+
+    <div class="tw-flex tw-gap-2">
+      <button
+        bitButton
+        type="button"
+        buttonType="secondary"
+        class="tw-flex-1"
+        [disabled]="submitting"
+        (click)="deny()"
+      >
+        {{ "loginWithBitwardenDeny" | i18n }}
+      </button>
+      <button
+        bitButton
+        type="button"
+        buttonType="primary"
+        class="tw-flex-1"
+        [loading]="submitting"
+        (click)="approve()"
+      >
+        {{ "loginWithBitwardenApprove" | i18n }}
+      </button>
+    </div>
+
+    @if (submitting) {
+      <div
+        role="status"
+        aria-live="polite"
+        class="tw-text-center tw-text-muted"
+        bitTypography="helper"
+      >
+        {{ "loginWithBitwardenCompleting" | i18n }}
+      </div>
+    }
   </div>
 } @else {
-  <p bitTypography="body1">{{ "loginWithBitwardenRequestInvalid" | i18n }}</p>
+  <div class="tw-flex tw-flex-col tw-gap-4">
+    <bit-callout type="danger" [title]="'loginWithBitwardenRequestInvalidTitle' | i18n">
+      {{ "loginWithBitwardenRequestInvalid" | i18n }}
+    </bit-callout>
+    <button bitButton type="button" buttonType="secondary" block (click)="deny()">
+      {{ "loginWithBitwardenGoToVault" | i18n }}
+    </button>
+  </div>
 }

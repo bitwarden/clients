@@ -6,7 +6,16 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ConnectedAppView } from "@bitwarden/common/tools/connected-app/models/view/connected-app.view";
 import { ConnectedAppService } from "@bitwarden/common/tools/connected-app/services/connected-app.service.abstraction";
-import { DialogService, ToastService } from "@bitwarden/components";
+import {
+  DialogService,
+  IconTileComponent,
+  ItemModule,
+  SkeletonComponent,
+  SkeletonGroupComponent,
+  SkeletonTextComponent,
+  StatusLockupComponent,
+  ToastService,
+} from "@bitwarden/components";
 
 import { HeaderModule } from "../../layouts/header/header.module";
 import { SharedModule } from "../../shared";
@@ -19,7 +28,16 @@ import { SharedModule } from "../../shared";
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
-  imports: [SharedModule, HeaderModule],
+  imports: [
+    SharedModule,
+    HeaderModule,
+    ItemModule,
+    IconTileComponent,
+    SkeletonComponent,
+    SkeletonGroupComponent,
+    SkeletonTextComponent,
+    StatusLockupComponent,
+  ],
   templateUrl: "connected-apps.component.html",
 })
 export class ConnectedAppsComponent {
@@ -36,10 +54,10 @@ export class ConnectedAppsComponent {
 
   async revoke(connection: ConnectedAppView): Promise<void> {
     const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "loginWithBitwardenRevokeTitle" },
-      content: { key: "loginWithBitwardenRevokeConfirm", placeholders: [connection.name] },
-      type: "warning",
-      acceptButtonText: { key: "revoke" },
+      title: { key: "loginWithBitwardenDisconnectTitle" },
+      content: { key: "loginWithBitwardenDisconnectConfirm", placeholders: [connection.name] },
+      type: "danger",
+      acceptButtonText: { key: "loginWithBitwardenDisconnect" },
     });
     if (!confirmed) {
       return;

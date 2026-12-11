@@ -16,6 +16,19 @@ import {
   OAUTH_BROKER_REDIRECT_KEY_PREFIX,
 } from "../app/tools/connected-app/services/oauth-broker.constants";
 
+import { TranslationService } from "./translation.service";
+
+type StateKind = "success" | "error";
+
+// This standalone page has no access to the user's saved theme, so it follows the system setting.
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+const applyTheme = () => {
+  document.documentElement.classList.toggle("theme_dark", systemDark.matches);
+  document.documentElement.classList.toggle("theme_light", !systemDark.matches);
+};
+applyTheme();
+systemDark.addEventListener("change", applyTheme);
+
 window.addEventListener("load", () => {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("code");
@@ -26,11 +39,11 @@ window.addEventListener("load", () => {
   const iss = params.get("iss");
 
   if (!state) {
-    showMessage(
-      error != null
-        ? `Authorization failed: ${error}`
-        : "Missing authorization response. You can close this window.",
-    );
+    if (error != null) {
+      void showState("error", "oauthAuthorizationFailedMessage", error);
+    } else {
+      void showState("error", "oauthMissingResponseMessage");
+    }
     return;
   }
 
@@ -50,18 +63,18 @@ window.addEventListener("load", () => {
         buildQuery({ error, error_description: errorDescription, state, iss }),
       );
     } else {
-      showMessage(`Authorization failed: ${error}`);
+      void showState("error", "oauthAuthorizationFailedMessage", error);
     }
     return;
   }
 
   if (!code) {
-    showMessage("Missing authorization response. You can close this window.");
+    void showState("error", "oauthMissingResponseMessage");
     return;
   }
 
   if (psk == null) {
-    showMessage("Could not complete the connection (missing handoff). You can close this window.");
+    void showState("error", "oauthMissingHandoffMessage");
     return;
   }
 
@@ -73,7 +86,7 @@ window.addEventListener("load", () => {
 
   // No (valid) agent loopback available — e.g. a manual/dev run. Confirm completion without ever
   // rendering the PSK, which has already been consumed from sessionStorage.
-  showMessage("Authorization complete. You can return to the app.");
+  void showState("success", "oauthConnectedMessage");
 });
 
 /** Navigates to the agent loopback, appending the query and, when present, the PSK in the fragment. */
@@ -109,13 +122,51 @@ function isLoopback(url: string): boolean {
   }
 }
 
-function showMessage(message: string): void {
-  const spinner = document.getElementById("spinner");
-  if (spinner != null) {
-    spinner.style.display = "none";
+function setText(id: string, text: string, visible = true): void {
+  const el = document.getElementById(id);
+  if (el == null) {
+    return;
   }
-  const messageEl = document.getElementById("message");
-  if (messageEl != null) {
-    messageEl.textContent = message;
+  el.textContent = text;
+  el.classList.toggle("tw-hidden", !visible);
+}
+
+const FALLBACK_MESSAGES: Record<string, string> = {
+  oauthConnected: "App connected",
+  oauthConnectedMessage: "Your app is now connected to Bitwarden.",
+  oauthConnectionFailed: "Connection failed",
+  oauthAuthorizationFailedMessage:
+    "Bitwarden couldn't connect your app. Go back to your app and try again.",
+  oauthMissingResponseMessage:
+    "We didn't get a response from the sign-in. Go back to your app and try again.",
+  oauthMissingHandoffMessage:
+    "Bitwarden couldn't finish connecting your app. Go back to your app and try again.",
+  oauthErrorCode: "Error code: __PLACEHOLDER__",
+  youMayCloseThisWindow: "You may close this window",
+};
+
+async function showState(kind: StateKind, messageKey: string, errorCode?: string): Promise<void> {
+  const i18n = new TranslationService(navigator.language, "locales");
+  let translate: (id: string, p1?: string) => string = (id, p1) =>
+    FALLBACK_MESSAGES[id]?.replace("__PLACEHOLDER__", p1 ?? "") ?? id;
+  try {
+    await i18n.init();
+    translate = (id, p1) => i18n.t(id, p1);
+  } catch {
+    // Fall back to the English strings below so the pending state is always replaced.
   }
+
+  document.getElementById("icon-pending")?.classList.add("tw-hidden");
+  document.getElementById("icon-success")?.classList.toggle("tw-hidden", kind !== "success");
+  document.getElementById("icon-error")?.classList.toggle("tw-hidden", kind !== "error");
+  document.getElementById("status")?.setAttribute("role", kind === "error" ? "alert" : "status");
+
+  setText("title", translate(kind === "success" ? "oauthConnected" : "oauthConnectionFailed"));
+  setText("message", translate(messageKey));
+  setText(
+    "detail",
+    errorCode != null ? translate("oauthErrorCode", errorCode) : "",
+    errorCode != null,
+  );
+  setText("hint", translate("youMayCloseThisWindow"));
 }
