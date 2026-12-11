@@ -194,7 +194,7 @@ describe("PremiumTrialTourComponent", () => {
   const bodyOf = (coachMark: HTMLElement) =>
     coachMark.querySelector<HTMLElement>('[data-testid="premium-trial-tour-body"]')!;
 
-  it("sets the menu option's name in bold in the share via link coach mark", async () => {
+  it("sets the more options icon and the menu option's name in bold in the share via link coach mark", async () => {
     addItem();
     dueStop$.next(ShareViaLink);
     await render();
@@ -204,8 +204,13 @@ describe("PremiumTrialTourComponent", () => {
     expect([...body.querySelectorAll("strong")].map((e) => e.textContent)).toEqual([
       "shareViaLink",
     ]);
-    // The translation is called with a stand-in for the name, which must not reach the page.
-    expect(body.textContent).toBe("premiumTrialTourShareBody:shareViaLink");
+    // The "More options" icon stands in the sentence in place of the button's name.
+    const icon = body.querySelector(
+      '[data-testid="premium-trial-tour-more-options-icon"] bit-icon',
+    )!;
+    expect(icon.getAttribute("aria-label")).toBe("moreOptionsLabelNoPlaceholder");
+    // None of the stand-ins used while translating reaches the page.
+    expect(body.textContent).not.toMatch(/[\uE000-\uE002]/);
   });
 
   describe("a coach mark asked for from the hub", () => {
