@@ -180,7 +180,7 @@ export class PremiumTrialHubComponent {
       return;
     }
     await this.dialogRef.close();
-    await feature.beforeOpen?.();
+    await this.hubFeatures.openExploreFeature?.(feature);
     await this.router.navigate(feature.route);
   }
 

@@ -30,14 +30,11 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
 
   // Neither has a screen of its own to open: attachments are added from an item's edit screen and
   // an item is archived from its menu. Each leads to the vault, where a coach mark points the way.
-  private readonly fileAttachments: PremiumTrialExploreFeature = {
-    ...PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]),
-    beforeOpen: () =>
-      this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.FileAttachments),
-  };
-  private readonly archive: PremiumTrialExploreFeature = {
-    ...PremiumTrialExploreFeatures.archive(["/tabs/vault"]),
-    beforeOpen: () => this.premiumTrialTourService.request(PremiumTrialExploreCoachMark.Archive),
+  private readonly fileAttachments = PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]);
+  private readonly archive = PremiumTrialExploreFeatures.archive(["/tabs/vault"]);
+  private readonly coachMarks: Record<string, PremiumTrialExploreCoachMark | undefined> = {
+    [this.fileAttachments.testId]: PremiumTrialExploreCoachMark.FileAttachments,
+    [this.archive.testId]: PremiumTrialExploreCoachMark.Archive,
   };
 
   private readonly learnMore = [
@@ -68,5 +65,13 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
           ...this.learnMore,
         ]),
       );
+  }
+
+  /** Asks the vault for the coach mark of a feature that has one. */
+  openExploreFeature(feature: PremiumTrialExploreFeature): void {
+    const coachMark = this.coachMarks[feature.testId];
+    if (coachMark != null) {
+      this.premiumTrialTourService.request(coachMark);
+    }
   }
 }

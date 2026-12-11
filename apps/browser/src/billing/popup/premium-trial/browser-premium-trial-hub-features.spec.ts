@@ -115,9 +115,17 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   ])("asks for the %s coach mark when the feature is selected", async (_, index, coachMark) => {
     const feature = (await exploreMore())[index];
 
-    await feature.beforeOpen?.();
+    sut.openExploreFeature(feature);
 
     expect(premiumTrialTourService.request).toHaveBeenCalledWith(coachMark);
+  });
+
+  it("asks for no coach mark for a feature that is only read about", async () => {
+    const [, , ...learnMore] = await exploreMore();
+
+    learnMore.forEach((feature) => sut.openExploreFeature(feature));
+
+    expect(premiumTrialTourService.request).not.toHaveBeenCalled();
   });
 
   it("marks file attachments and archive completed from the user's progress", async () => {
