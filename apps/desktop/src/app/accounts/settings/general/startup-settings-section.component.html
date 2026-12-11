@@ -2,7 +2,6 @@
   <app-settings-switch-row
     [setting]="settings.runInBackground"
     formControlName="runInBackground"
-    [hint]="runInBackgroundDescKey | i18n"
     (changed)="saveRunInBackground()"
   />
   @if (showOpenAtLoginOption) {

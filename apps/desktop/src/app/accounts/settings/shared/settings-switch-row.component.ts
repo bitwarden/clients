@@ -20,9 +20,10 @@ import { FormFieldModule, SwitchComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
+import { SettingsStateService } from "../definitions/settings-state.service";
 
 /**
- * The row of `setting`, with a switch, its On/Off text, and the declared label and description.
+ * The row of `setting`, with a switch, its On/Off text, and the setting's label and description.
  * Bind it with `formControlName`. Content with `slot="label-end"` renders after the label, a
  * projected `bit-hint` after the hint, and other projected content below the switch.
  */
@@ -40,12 +41,11 @@ import { SettingDeclaration, settingsRowId } from "../definitions/setting-defini
 })
 export class SettingsSwitchRowComponent implements ControlValueAccessor {
   private readonly i18nService = inject(I18nService);
+  private readonly settingsState = inject(SettingsStateService);
 
   readonly setting = input.required<SettingDeclaration>();
-  /** Replaces the declared label, for copy that depends on the device or state. */
-  readonly label = input<string>();
   /**
-   * Replaces the declared description shown as the hint. `null` shows none, e.g. when the row
+   * Replaces the setting's description shown as the hint. `null` shows none, e.g. when the row
    * projects its own `bit-hint`.
    */
   readonly hint = input<string | null>();
@@ -53,15 +53,16 @@ export class SettingsSwitchRowComponent implements ControlValueAccessor {
   readonly changed = output<boolean>();
 
   protected readonly rowId = computed(() => settingsRowId(this.setting().id));
-  protected readonly labelText = computed(
-    () => this.label() ?? this.i18nService.t(this.setting().labelKey),
+  private readonly text = computed(
+    () => this.settingsState.text()(this.setting().id) ?? this.setting(),
   );
+  protected readonly labelText = computed(() => this.i18nService.t(this.text().labelKey));
   protected readonly hintText = computed(() => {
     const hint = this.hint();
     if (hint !== undefined) {
       return hint;
     }
-    const key = this.setting().descriptionKey;
+    const key = this.text().descriptionKey;
     return key == null ? null : this.i18nService.t(key);
   });
 

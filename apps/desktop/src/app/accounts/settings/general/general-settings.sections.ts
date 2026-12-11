@@ -38,9 +38,9 @@ export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     settings: Object.values(STARTUP_SETTINGS),
     setup: () => ({
       [STARTUP_SETTINGS.runInBackground.id]: {
-        copy: signal({
-          descriptionKey: runInBackgroundDescriptionKey(inject(PlatformUtilsService).getDevice()),
-        }),
+        descriptionKey: signal(
+          runInBackgroundDescriptionKey(inject(PlatformUtilsService).getDevice()),
+        ),
       },
       [STARTUP_SETTINGS.openAtLogin.id]: { visible: signal(showOpenAtLogin()) },
     }),

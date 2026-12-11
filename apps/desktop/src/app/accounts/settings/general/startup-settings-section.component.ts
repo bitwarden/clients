@@ -3,17 +3,15 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SegmentedCardComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
-import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
+import { showOpenAtLogin } from "./startup-settings";
 
-/** The run in background description depends on the device; see `runInBackgroundDescriptionKey`. */
+/** The run in background description depends on the device; the section's setup supplies it. */
 export const STARTUP_SETTINGS = {
   runInBackground: {
     id: "runInBackground",
@@ -28,7 +26,7 @@ export const STARTUP_SETTINGS = {
   selector: "app-startup-settings-section",
   templateUrl: "startup-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class StartupSettingsSectionComponent implements OnInit {
   protected readonly settings = STARTUP_SETTINGS;
@@ -38,10 +36,6 @@ export class StartupSettingsSectionComponent implements OnInit {
   private readonly messagingService = inject(MessagingService);
 
   protected readonly showOpenAtLoginOption = showOpenAtLogin();
-  protected readonly runInBackgroundDescKey = runInBackgroundDescriptionKey(
-    inject(PlatformUtilsService).getDevice(),
-  );
-
   protected readonly form = this.formBuilder.nonNullable.group({
     runInBackground: false,
     openAtLogin: false,

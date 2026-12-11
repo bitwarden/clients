@@ -6,6 +6,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { ADVANCED_SETTINGS_SECTIONS } from "./advanced-settings.sections";
 import { PerformanceSettingsSectionComponent } from "./performance-settings-section.component";
@@ -26,6 +30,8 @@ describe("PerformanceSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [PerformanceSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
       ],

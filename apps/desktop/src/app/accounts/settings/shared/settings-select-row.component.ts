@@ -19,6 +19,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { FormFieldModule, Option, SelectModule } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsStateService } from "../definitions/settings-state.service";
 
 import { SettingsRowComponent } from "./settings-row.component";
 
@@ -39,15 +40,19 @@ import { SettingsRowComponent } from "./settings-row.component";
 })
 export class SettingsSelectRowComponent<T> implements ControlValueAccessor {
   private readonly i18nService = inject(I18nService);
+  private readonly settingsState = inject(SettingsStateService);
 
   readonly setting = input.required<SettingDeclaration>();
   readonly items = input.required<Option<T>[]>();
   /** Indents the text, for a row that refines the row above it. */
   readonly indent = input(false, { transform: booleanAttribute });
 
-  protected readonly labelText = computed(() => this.i18nService.t(this.setting().labelKey));
+  private readonly text = computed(
+    () => this.settingsState.text()(this.setting().id) ?? this.setting(),
+  );
+  protected readonly labelText = computed(() => this.i18nService.t(this.text().labelKey));
   protected readonly descriptionText = computed(() => {
-    const key = this.setting().descriptionKey;
+    const key = this.text().descriptionKey;
     return key == null ? undefined : this.i18nService.t(key);
   });
 

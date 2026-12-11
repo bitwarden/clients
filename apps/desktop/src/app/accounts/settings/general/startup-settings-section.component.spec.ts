@@ -8,6 +8,10 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
@@ -35,6 +39,8 @@ describe("StartupSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [StartupSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

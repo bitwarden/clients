@@ -24,6 +24,10 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { SettingBinding, settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
 import { SECURITY_SETTINGS_SECTIONS } from "./security-settings.sections";
@@ -73,6 +77,8 @@ describe("Security settings", () => {
 
     TestBed.configureTestingModule({
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         SettingsSearchRefresh,
         { provide: AccountService, useValue: mockAccountServiceWith(userId) },
         { provide: DesktopBiometricsService, useValue: biometricsService },
@@ -192,12 +198,12 @@ describe("Security settings", () => {
       policyService.policiesByType$.mockReturnValue(policies$);
       // A read that never settles shows the label does not depend on the stored state.
       biometricsService.canEnableBiometricUnlock.mockReturnValue(new Promise(() => {}));
-      const copy = latest(searchSetup()["requireMasterPasswordOnAppRestart"].copy);
-      expect(copy()).toEqual({ labelKey: "requireMasterPasswordOrPinOnAppRestart" });
+      const labelKey = latest(searchSetup()["requireMasterPasswordOnAppRestart"].labelKey);
+      expect(labelKey()).toBe("requireMasterPasswordOrPinOnAppRestart");
 
       policies$.next([makePolicy(true)]);
 
-      expect(copy()).toEqual({ labelKey: "requireMasterPasswordOnAppRestart" });
+      expect(labelKey()).toBe("requireMasterPasswordOnAppRestart");
     });
 
     it.each([
@@ -207,15 +213,15 @@ describe("Security settings", () => {
     ])("labels biometric unlock with the platform's mechanism on %s", (device, labelKey) => {
       platformUtilsService.getDevice.mockReturnValue(device);
 
-      const copy = latest(searchSetup()["unlockWithBiometrics"].copy);
+      const biometricLabelKey = latest(searchSetup()["unlockWithBiometrics"].labelKey);
 
-      expect(copy()).toEqual({ labelKey });
+      expect(biometricLabelKey()).toBe(labelKey);
     });
 
     it("keeps the default biometric label on a device that is not a desktop", () => {
       platformUtilsService.getDevice.mockReturnValue(DeviceType.ChromeExtension);
 
-      expect(searchSetup()["unlockWithBiometrics"].copy).toBeUndefined();
+      expect(searchSetup()["unlockWithBiometrics"].labelKey).toBeUndefined();
     });
   });
 
@@ -231,6 +237,8 @@ describe("Security settings", () => {
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       await TestBed.configureTestingModule({
         providers: [
+          SettingsStateService,
+          { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
           { provide: AutoUnlockService, useValue: mock<AutoUnlockService>() },
           { provide: BiometricStateService, useValue: biometricStateService },
           { provide: DialogService, useValue: mock<DialogService>() },

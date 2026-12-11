@@ -9,6 +9,10 @@ import { StateService } from "@bitwarden/common/platform/abstractions/state.serv
 import { DesktopAutofillSettingsService } from "../../../../autofill/services/desktop-autofill-settings.service";
 import { NativeMessagingManifestService } from "../../../services/native-messaging-manifest.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { BrowserIntegrationSettingsSectionComponent } from "./browser-integration-settings-section.component";
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
@@ -36,6 +40,8 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [BrowserIntegrationSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopAutofillSettingsService, useValue: desktopAutofillSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },

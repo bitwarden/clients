@@ -36,16 +36,14 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
 
 import {
   UnlockSettingsState,
-  biometricUnlockLabelKey,
   pinAllowedByPolicy$,
-  requireMasterPasswordOnAppRestartLabelKey,
   showAutoPromptBiometrics,
   showRequireMasterPasswordOnAppRestart,
   showUnlockWithBiometrics,
   showUnlockWithPin,
 } from "./unlock-settings";
 
-/** Biometric and restart labels depend on the device and PIN policy; see `unlock-settings.ts`. */
+/** Biometric and restart labels depend on the device and PIN policy; the section's setup supplies them. */
 export const UNLOCK_SETTINGS = {
   unlockWithPin: { id: "unlockWithPin", labelKey: "unlockWithPin" },
   unlockWithBiometrics: {
@@ -155,11 +153,6 @@ export class UnlockSettingsSectionComponent implements OnInit {
   );
   protected readonly showAutoPromptBiometrics = computed(() =>
     showAutoPromptBiometrics(this.unlockState()),
-  );
-
-  protected readonly biometricLabelKey = computed(() => biometricUnlockLabelKey(this.device));
-  protected readonly requireMasterPasswordOnAppRestartLabelKey = computed(() =>
-    requireMasterPasswordOnAppRestartLabelKey(this.pinAllowedByPolicy()),
   );
 
   constructor() {

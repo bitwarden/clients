@@ -7,6 +7,10 @@ import { DialogRef, DialogService } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { ADVANCED_SETTINGS_SECTIONS } from "./advanced-settings.sections";
 import { PrivacySettingsSectionComponent } from "./privacy-settings-section.component";
@@ -29,6 +33,8 @@ describe("PrivacySettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [PrivacySettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },

@@ -4,10 +4,9 @@ import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
-import { SettingsSearchStateService } from "../search/settings-search-state.service";
-
 import { SettingsSection } from "./setting-definition";
 import { SettingsSectionsComponent } from "./settings-sections.component";
+import { SettingsStateService } from "./settings-state.service";
 
 @Component({
   template: `<div id="settings-row-first">first</div>`,
@@ -52,7 +51,7 @@ describe("SettingsSectionsComponent", () => {
       providers: [
         { provide: I18nService, useValue: i18nService },
         {
-          provide: SettingsSearchStateService,
+          provide: SettingsStateService,
           useValue: { isVisible: () => (id: string) => !hidden().has(id) },
         },
       ],

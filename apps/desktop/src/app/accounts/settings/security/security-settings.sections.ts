@@ -105,15 +105,13 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
         [UNLOCK_SETTINGS.unlockWithPin.id]: { visible: shownWhen(showUnlockWithPin) },
         [UNLOCK_SETTINGS.unlockWithBiometrics.id]: {
           visible: shownWhen(showUnlockWithBiometrics),
-          copy: DESKTOP_DEVICES.includes(device)
-            ? signal({ labelKey: biometricUnlockLabelKey(device) })
+          labelKey: DESKTOP_DEVICES.includes(device)
+            ? signal(biometricUnlockLabelKey(device))
             : undefined,
         },
         [UNLOCK_SETTINGS.requireMasterPasswordOnAppRestart.id]: {
           visible: shownWhen(showRequireMasterPasswordOnAppRestart),
-          copy: computed(() => ({
-            labelKey: requireMasterPasswordOnAppRestartLabelKey(pinAllowed()),
-          })),
+          labelKey: computed(() => requireMasterPasswordOnAppRestartLabelKey(pinAllowed())),
         },
         [UNLOCK_SETTINGS.autoPromptBiometrics.id]: { visible: shownWhen(showAutoPromptBiometrics) },
       };

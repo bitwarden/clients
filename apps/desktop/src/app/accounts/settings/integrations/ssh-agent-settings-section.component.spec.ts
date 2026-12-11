@@ -7,6 +7,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { SshAgentPromptType } from "../../../../autofill/models/ssh-agent-setting";
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
 import { SshAgentSettingsSectionComponent } from "./ssh-agent-settings-section.component";
@@ -29,6 +33,8 @@ describe("SshAgentSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [SshAgentSettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
       ],

@@ -8,6 +8,10 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { settingsRowId } from "../definitions/setting-definition";
+import {
+  SETTINGS_SEARCH_SECTIONS,
+  SettingsStateService,
+} from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import { VaultDisplaySettingsSectionComponent } from "./vault-display-settings-section.component";
@@ -33,6 +37,8 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       imports: [VaultDisplaySettingsSectionComponent],
       providers: [
+        SettingsStateService,
+        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DomainSettingsService, useValue: domainSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

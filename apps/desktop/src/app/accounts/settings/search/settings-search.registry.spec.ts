@@ -38,7 +38,7 @@ describe("settings search registry", () => {
   });
 
   describe("findability", () => {
-    // Searches the real English copy so label and keyword changes are covered.
+    // Searches the real English text so label and keyword changes are covered.
     const translate = (key: string) =>
       (messages[key] as { message?: string } | undefined)?.message ?? key;
     const search = (query: string) =>
