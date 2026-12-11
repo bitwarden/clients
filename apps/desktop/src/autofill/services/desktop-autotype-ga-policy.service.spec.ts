@@ -1,33 +1,29 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, take } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, take } from "rxjs";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { AutotypeFeatureFlagState } from "@bitwarden/common/desktop-native/enums/autotype-feature-flag-state.enum";
-import { autotypeFeatureFlagState$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
+import { autotypeFeatureFlagStateForUser$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { Account, UserId } from "@bitwarden/common/platform/models/domain/account";
-import { mockAccountInfoWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 
 import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.service";
 
 jest.mock("@bitwarden/common/desktop-native/services/autotype-feature-flags", () => ({
-  autotypeFeatureFlagState$: jest.fn(),
+  autotypeFeatureFlagStateForUser$: jest.fn(),
 }));
 
 describe("DesktopAutotypeGaPolicyService", () => {
   let service: DesktopAutotypeGaPolicyService;
-  let accountService: MockProxy<AccountService>;
   let authService: MockProxy<AuthService>;
   let policyService: MockProxy<PolicyService>;
   let configService: MockProxy<ConfigService>;
 
-  let mockAccountSubject: BehaviorSubject<Account | null>;
   let featureFlagSubject: BehaviorSubject<AutotypeFeatureFlagState>;
   let mockAuthStatusSubject: BehaviorSubject<AuthenticationStatus>;
   let mockPolicyAppliesSubject: BehaviorSubject<boolean>;
@@ -35,14 +31,13 @@ describe("DesktopAutotypeGaPolicyService", () => {
 
   const mockUserId = "user-123" as UserId;
 
+  function record<T>(observable$: Observable<T>) {
+    const emissions: T[] = [];
+    const subscription = observable$.subscribe((value) => emissions.push(value));
+    return { emissions, subscription };
+  }
+
   beforeEach(() => {
-    mockAccountSubject = new BehaviorSubject<Account | null>({
-      id: mockUserId,
-      ...mockAccountInfoWith({
-        email: "test@example.com",
-        name: "Test User",
-      }),
-    });
     featureFlagSubject = new BehaviorSubject<AutotypeFeatureFlagState>(AutotypeFeatureFlagState.Ga);
     mockAuthStatusSubject = new BehaviorSubject<AuthenticationStatus>(
       AuthenticationStatus.Unlocked,
@@ -50,13 +45,13 @@ describe("DesktopAutotypeGaPolicyService", () => {
     mockPolicyAppliesSubject = new BehaviorSubject<boolean>(false);
     mockPoliciesSubject = new BehaviorSubject<Policy[]>([]);
 
-    accountService = mock<AccountService>();
     authService = mock<AuthService>();
     policyService = mock<PolicyService>();
     configService = mock<ConfigService>();
 
-    accountService.activeAccount$ = mockAccountSubject.asObservable();
-    jest.mocked(autotypeFeatureFlagState$).mockReturnValue(featureFlagSubject.asObservable());
+    jest
+      .mocked(autotypeFeatureFlagStateForUser$)
+      .mockReturnValue(featureFlagSubject.asObservable());
     authService.authStatusFor$ = jest
       .fn()
       .mockImplementation((_: UserId) => mockAuthStatusSubject.asObservable());
@@ -68,7 +63,6 @@ describe("DesktopAutotypeGaPolicyService", () => {
     TestBed.configureTestingModule({
       providers: [
         DesktopAutotypeGaPolicyService,
-        { provide: AccountService, useValue: accountService },
         { provide: AuthService, useValue: authService },
         { provide: PolicyService, useValue: policyService },
         { provide: ConfigService, useValue: configService },
@@ -80,82 +74,59 @@ describe("DesktopAutotypeGaPolicyService", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-    mockAccountSubject.complete();
     featureFlagSubject.complete();
     mockAuthStatusSubject.complete();
     mockPolicyAppliesSubject.complete();
     mockPoliciesSubject.complete();
   });
 
-  describe("autotypeGaDefaultSetting$", () => {
-    const collectEmissions = () => {
-      const emissions: (boolean | null)[] = [];
-      const subscription = service.autotypeGaDefaultSetting$.subscribe((value) =>
-        emissions.push(value),
-      );
-      return { emissions, subscription };
-    };
+  describe("autotypeGaDefaultSettingFor$", () => {
+    const latest = (userId = mockUserId) =>
+      firstValueFrom(service.autotypeGaDefaultSettingFor$(userId).pipe(take(1)));
 
     it("should emit null when feature flag is disabled", async () => {
       featureFlagSubject.next(AutotypeFeatureFlagState.Off);
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-      expect(result).toBeNull();
-      expect(autotypeFeatureFlagState$).toHaveBeenCalledWith(configService);
+
+      expect(await latest()).toBeNull();
+      expect(autotypeFeatureFlagStateForUser$).toHaveBeenCalledWith(configService, mockUserId);
     });
 
     it("should emit null when the resolved feature flag state is Off even if the policy applies", async () => {
       mockPolicyAppliesSubject.next(true);
       featureFlagSubject.next(AutotypeFeatureFlagState.Off);
 
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-
-      expect(result).toBeNull();
+      expect(await latest()).toBeNull();
     });
 
     it("should emit null when the resolved feature flag state is Mvp even if the policy applies", async () => {
       mockPolicyAppliesSubject.next(true);
       featureFlagSubject.next(AutotypeFeatureFlagState.Mvp);
 
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-
-      expect(result).toBeNull();
+      expect(await latest()).toBeNull();
       expect(policyService.policyAppliesToUser$).not.toHaveBeenCalled();
-    });
-
-    it("does not emit until an account appears", () => {
-      mockAccountSubject.next(null);
-      mockPolicyAppliesSubject.next(true);
-
-      const { emissions, subscription } = collectEmissions();
-      expect(emissions).toEqual([]);
-
-      mockAccountSubject.next({ id: mockUserId } as Account);
-      expect(emissions).toEqual([true]);
-
-      subscription.unsubscribe();
     });
 
     it("should emit null when user is not unlocked", async () => {
       mockAuthStatusSubject.next(AuthenticationStatus.Locked);
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-      expect(result).toBeNull();
+
+      expect(await latest()).toBeNull();
     });
 
     it("should emit null when the policy does not apply to the user", async () => {
       mockPolicyAppliesSubject.next(false);
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-      expect(result).toBeNull();
+
+      expect(await latest()).toBeNull();
     });
 
     it("should emit true when the policy applies to the user", async () => {
       mockPolicyAppliesSubject.next(true);
-      const result = await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
-      expect(result).toBe(true);
+
+      expect(await latest()).toBe(true);
     });
 
     it("should react to authentication status changes", () => {
       mockPolicyAppliesSubject.next(true);
-      const { emissions, subscription } = collectEmissions();
+      const { emissions, subscription } = record(service.autotypeGaDefaultSettingFor$(mockUserId));
 
       mockAuthStatusSubject.next(AuthenticationStatus.Locked);
       mockAuthStatusSubject.next(AuthenticationStatus.Unlocked);
@@ -164,39 +135,9 @@ describe("DesktopAutotypeGaPolicyService", () => {
       subscription.unsubscribe();
     });
 
-    it("should react to account changes", () => {
-      const newUserId = "user-456" as UserId;
-      const newUserAuthStatusSubject = new BehaviorSubject<AuthenticationStatus>(
-        AuthenticationStatus.Locked,
-      );
-      authService.authStatusFor$.mockImplementation((userId: UserId) =>
-        userId === newUserId
-          ? newUserAuthStatusSubject.asObservable()
-          : mockAuthStatusSubject.asObservable(),
-      );
-      mockPolicyAppliesSubject.next(true);
-      const { emissions, subscription } = collectEmissions();
-
-      mockAccountSubject.next({ id: newUserId } as Account);
-
-      expect(emissions).toEqual([true, null]);
-      expect(authService.authStatusFor$).toHaveBeenCalledWith(newUserId);
-
-      newUserAuthStatusSubject.next(AuthenticationStatus.Unlocked);
-
-      expect(emissions).toEqual([true, null, true]);
-      expect(policyService.policyAppliesToUser$).toHaveBeenCalledWith(
-        PolicyType.AutotypeGaPolicy,
-        newUserId,
-      );
-
-      subscription.unsubscribe();
-      newUserAuthStatusSubject.complete();
-    });
-
     it("should react to policy changes", () => {
       mockPolicyAppliesSubject.next(false);
-      const { emissions, subscription } = collectEmissions();
+      const { emissions, subscription } = record(service.autotypeGaDefaultSettingFor$(mockUserId));
 
       mockPolicyAppliesSubject.next(true);
       mockPolicyAppliesSubject.next(false);
@@ -207,7 +148,7 @@ describe("DesktopAutotypeGaPolicyService", () => {
 
     it("emits null again if the feature flag turns off after emitting", () => {
       mockPolicyAppliesSubject.next(true);
-      const { emissions, subscription } = collectEmissions();
+      const { emissions, subscription } = record(service.autotypeGaDefaultSettingFor$(mockUserId));
 
       featureFlagSubject.next(AutotypeFeatureFlagState.Off);
 
@@ -215,64 +156,65 @@ describe("DesktopAutotypeGaPolicyService", () => {
       subscription.unsubscribe();
     });
 
-    it("replays the latest value to late subscribers without resubscribing upstream", () => {
-      mockPolicyAppliesSubject.next(true);
-      const first = collectEmissions();
-
-      const late = collectEmissions();
-
-      expect(late.emissions).toEqual([true]);
-      expect(policyService.policyAppliesToUser$).toHaveBeenCalledTimes(1);
-
-      first.subscription.unsubscribe();
-      late.subscription.unsubscribe();
-    });
-
     it("does not re-emit when the effective value is unchanged", () => {
       mockPolicyAppliesSubject.next(true);
-      const { emissions, subscription } = collectEmissions();
+      const { emissions, subscription } = record(service.autotypeGaDefaultSettingFor$(mockUserId));
 
       mockPolicyAppliesSubject.next(true);
       mockAuthStatusSubject.next(AuthenticationStatus.Unlocked);
-      mockAccountSubject.next({ id: mockUserId } as Account);
 
       expect(emissions).toEqual([true]);
       subscription.unsubscribe();
     });
 
-    it("wires dependencies with initial user id", async () => {
+    it("reads the flag, lock state and policy of the given user", async () => {
       mockPolicyAppliesSubject.next(true);
-      await firstValueFrom(service.autotypeGaDefaultSetting$.pipe(take(1)));
 
+      await latest();
+
+      expect(autotypeFeatureFlagStateForUser$).toHaveBeenCalledWith(configService, mockUserId);
       expect(authService.authStatusFor$).toHaveBeenCalledWith(mockUserId);
       expect(policyService.policyAppliesToUser$).toHaveBeenCalledWith(
         PolicyType.AutotypeGaPolicy,
         mockUserId,
       );
     });
+
+    it("keeps each user's result separate", async () => {
+      const lockedUserId = "user-456" as UserId;
+      const lockedUserAuthStatusSubject = new BehaviorSubject<AuthenticationStatus>(
+        AuthenticationStatus.Locked,
+      );
+      authService.authStatusFor$.mockImplementation((userId: UserId) =>
+        userId === lockedUserId
+          ? lockedUserAuthStatusSubject.asObservable()
+          : mockAuthStatusSubject.asObservable(),
+      );
+      mockPolicyAppliesSubject.next(true);
+
+      expect(await latest(mockUserId)).toBe(true);
+      expect(await latest(lockedUserId)).toBeNull();
+
+      lockedUserAuthStatusSubject.complete();
+    });
   });
 
-  describe("autotypeGaDefaultKeyboardShortcut$", () => {
+  describe("autotypeGaDefaultKeyboardShortcutFor$", () => {
     const policyWith = (data: unknown, enabled = true, organizationId = "org-1") =>
       ({ enabled, data, organizationId }) as Policy;
 
     const custom = (defaultKeyboardShortcut: unknown, organizationId = "org-1", enabled = true) =>
       policyWith({ shortcutOption: "custom", defaultKeyboardShortcut }, enabled, organizationId);
 
-    const latest = () => firstValueFrom(service.autotypeGaDefaultKeyboardShortcut$.pipe(take(1)));
+    const latest = () =>
+      firstValueFrom(service.autotypeGaDefaultKeyboardShortcutFor$(mockUserId).pipe(take(1)));
 
-    const record = () => {
-      const emissions: (string[] | null)[] = [];
-      const subscription = service.autotypeGaDefaultKeyboardShortcut$.subscribe((value) =>
-        emissions.push(value),
-      );
-      return { emissions, subscription };
-    };
-
-    it("emits the enabled custom shortcut for the active user", async () => {
+    it("emits the enabled custom shortcut for the given user", async () => {
       mockPoliciesSubject.next([custom(["Super", "K"])]);
 
       expect(await latest()).toEqual(["Super", "K"]);
+      expect(autotypeFeatureFlagStateForUser$).toHaveBeenCalledWith(configService, mockUserId);
+      expect(authService.authStatusFor$).toHaveBeenCalledWith(mockUserId);
       expect(policyService.policiesByType$).toHaveBeenCalledWith(
         PolicyType.AutotypeGaPolicy,
         mockUserId,
@@ -280,7 +222,9 @@ describe("DesktopAutotypeGaPolicyService", () => {
     });
 
     it("skips policies that do not yield a registerable custom shortcut", () => {
-      const { emissions, subscription } = record();
+      const { emissions, subscription } = record(
+        service.autotypeGaDefaultKeyboardShortcutFor$(mockUserId),
+      );
 
       for (const policies of [
         [],
@@ -337,7 +281,9 @@ describe("DesktopAutotypeGaPolicyService", () => {
 
     it("emits null while locked and the shortcut again after unlock", () => {
       mockPoliciesSubject.next([custom(["Super", "K"])]);
-      const { emissions, subscription } = record();
+      const { emissions, subscription } = record(
+        service.autotypeGaDefaultKeyboardShortcutFor$(mockUserId),
+      );
 
       mockAuthStatusSubject.next(AuthenticationStatus.Locked);
       mockAuthStatusSubject.next(AuthenticationStatus.Unlocked);
@@ -347,11 +293,12 @@ describe("DesktopAutotypeGaPolicyService", () => {
     });
   });
 
-  describe("autotypeGaAlwaysAskBeforeFilling$", () => {
+  describe("autotypeGaAlwaysAskBeforeFillingFor$", () => {
     const policyWith = (data: unknown, enabled = true, organizationId = "org-1"): Policy =>
       ({ enabled, data, organizationId }) as Policy;
 
-    const latest = () => firstValueFrom(service.autotypeGaAlwaysAskBeforeFilling$.pipe(take(1)));
+    const latest = () =>
+      firstValueFrom(service.autotypeGaAlwaysAskBeforeFillingFor$(mockUserId).pipe(take(1)));
 
     it("is true when any enabled policy has an explicit true", async () => {
       mockPoliciesSubject.next([
@@ -361,6 +308,12 @@ describe("DesktopAutotypeGaPolicyService", () => {
       ]);
 
       expect(await latest()).toBe(true);
+      expect(autotypeFeatureFlagStateForUser$).toHaveBeenCalledWith(configService, mockUserId);
+      expect(authService.authStatusFor$).toHaveBeenCalledWith(mockUserId);
+      expect(policyService.policiesByType$).toHaveBeenCalledWith(
+        PolicyType.AutotypeGaPolicy,
+        mockUserId,
+      );
     });
 
     it("is false when no enabled policy requires it", async () => {
