@@ -660,8 +660,8 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   });
 
   /**
-   * Under data ownership the nav drops My vault, so on an org page the Vault chip is the only way
-   * back to its items.
+   * Under data ownership an org page's rows leave out My vault items, so the Vault chip offers them
+   * from there too.
    */
   private readonly myVaultOutsideScope = computed(
     () =>

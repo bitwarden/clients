@@ -529,6 +529,19 @@ describe("VaultNavSectionComponent", () => {
 
       expect(navItem(group, "myItemsV2")).toBeUndefined();
     });
+
+    it("renders My vault under a Vaults header while personal items await migration", () => {
+      viewModel$.next({
+        ...orgDataOwnership,
+        vaults: [personalItem, ...orgDataOwnership.vaults],
+      });
+      fixture.detectChanges();
+      const text = navText();
+
+      expect(text).toContain("vaults");
+      expect(text.indexOf("vaults")).toBeLessThan(text.indexOf("My vault"));
+      expect(text.indexOf("My vault")).toBeLessThan(text.indexOf("Acme corporation"));
+    });
   });
 
   describe("a suspended organization", () => {
