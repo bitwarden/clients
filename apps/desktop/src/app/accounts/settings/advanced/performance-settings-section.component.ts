@@ -3,19 +3,30 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
 import { SegmentedCardComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+
+export const PERFORMANCE_SETTINGS = {
+  hardwareAcceleration: {
+    id: "hardwareAcceleration",
+    labelKey: "enableHardwareAcceleration",
+    descriptionKey: "enableHardwareAccelerationDescVfo1",
+    keywords: ["settingsSearchKeywordsHardwareAccelerationVfo1"],
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /** The Performance card: hardware acceleration. */
 @Component({
   selector: "app-performance-settings-section",
   templateUrl: "performance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
 })
 export class PerformanceSettingsSectionComponent implements OnInit {
+  protected readonly settings = PERFORMANCE_SETTINGS;
+
   private readonly desktopSettingsService = inject(DesktopSettingsService);
   private readonly formBuilder = inject(FormBuilder);
 

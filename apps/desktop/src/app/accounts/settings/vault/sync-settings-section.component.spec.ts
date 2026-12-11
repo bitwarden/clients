@@ -28,7 +28,9 @@ describe("SyncSettingsSectionComponent", () => {
     platformUtilsService = mock<PlatformUtilsService>();
     syncService = mock<SyncService>();
 
-    i18nService.t.mockImplementation((key: string) => key);
+    i18nService.t.mockImplementation((key: string, ...args: unknown[]) =>
+      [key, ...args.filter((arg) => arg != null)].join(" "),
+    );
     syncService.lastSync$.mockReturnValue(of(null));
 
     await TestBed.configureTestingModule({
@@ -59,7 +61,9 @@ describe("SyncSettingsSectionComponent", () => {
 
   describe("last sync", () => {
     const lastSyncText = (): string =>
-      fixture.nativeElement.querySelector("[data-testid='settings-last-sync']").textContent.trim();
+      fixture.nativeElement
+        .querySelector("#settings-row-syncVault [data-testid='settings-row-description']")
+        .textContent.trim();
 
     it("shows never when the vault has not synced", () => {
       expect(lastSyncText()).toBe("lastSyncLabel never");

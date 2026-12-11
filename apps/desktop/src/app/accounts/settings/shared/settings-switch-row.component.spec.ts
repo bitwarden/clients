@@ -6,6 +6,8 @@ import { mock } from "jest-mock-extended";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FormFieldModule } from "@bitwarden/components";
 
+import { SettingDeclaration } from "../definitions/setting-definition";
+
 import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
 
 @Component({
@@ -14,21 +16,38 @@ import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
   template: `
     <form [formGroup]="form">
       <app-settings-switch-row
-        id="plain"
+        [setting]="settings.declared"
         formControlName="enabled"
-        label="Plain label"
-        hint="Plain hint"
         (changed)="onChanged($event)"
       />
-      <app-settings-switch-row id="projected" formControlName="other">
-        <span slot="label">Projected label</span>
+      <app-settings-switch-row
+        [setting]="settings.overridden"
+        formControlName="overridden"
+        label="Override label"
+        hint="Override hint"
+      />
+      <app-settings-switch-row
+        [setting]="settings.projected"
+        [hint]="null"
+        formControlName="projected"
+      >
+        <span slot="label-end">Projected label end</span>
         <bit-hint>Projected hint</bit-hint>
       </app-settings-switch-row>
     </form>
   `,
 })
 class TestHostComponent {
-  readonly form = new FormBuilder().nonNullable.group({ enabled: false, other: false });
+  readonly settings = {
+    declared: { id: "declared", labelKey: "declaredLabel", descriptionKey: "declaredDesc" },
+    overridden: { id: "overridden", labelKey: "overriddenLabel", descriptionKey: "overriddenDesc" },
+    projected: { id: "projected", labelKey: "projectedLabel", descriptionKey: "projectedDesc" },
+  } satisfies Record<string, SettingDeclaration>;
+  readonly form = new FormBuilder().nonNullable.group({
+    enabled: false,
+    overridden: false,
+    projected: false,
+  });
   /** Each `changed` emission, with the bound control's value at that moment. */
   readonly changes: { emitted: boolean; control: boolean }[] = [];
 
@@ -56,8 +75,13 @@ describe("SettingsSwitchRowComponent", () => {
 
   const query = <T extends Element>(selector: string): T =>
     fixture.nativeElement.querySelector(selector);
-  const switchInput = () => query<HTMLInputElement>("#plain input[role='switch']");
-  const stateText = () => query("#plain [data-testid='settings-switch-state']").textContent!.trim();
+  const switchInput = () => query<HTMLInputElement>("#settings-row-declared input[role='switch']");
+  const stateText = () =>
+    query("#settings-row-declared [data-testid='settings-switch-state']").textContent!.trim();
+  const texts = (selector: string) =>
+    Array.from(fixture.nativeElement.querySelectorAll(selector), (el: Element) =>
+      el.textContent!.trim(),
+    );
 
   it.each([
     [true, "turnedOn"],
@@ -101,13 +125,25 @@ describe("SettingsSwitchRowComponent", () => {
     expect(switchInput().getAttribute("aria-disabled")).toBe("true");
   });
 
-  it.each([
-    ["plain", "Plain label", "Plain hint"],
-    ["projected", "Projected label", "Projected hint"],
-  ])("renders the %s label and hint", (row, label, hint) => {
+  it("gives the row its setting's id and shows the declared label and description", () => {
     fixture.detectChanges();
 
-    expect(query(`#${row} bit-label`).textContent).toContain(label);
-    expect(query(`#${row} bit-hint`).textContent).toContain(hint);
+    expect(query("#settings-row-declared bit-label").textContent!.trim()).toBe("declaredLabel");
+    expect(texts("#settings-row-declared bit-hint")).toEqual(["declaredDesc"]);
+  });
+
+  it("shows the label and hint that replace the declared ones", () => {
+    fixture.detectChanges();
+
+    expect(query("#settings-row-overridden bit-label").textContent!.trim()).toBe("Override label");
+    expect(texts("#settings-row-overridden bit-hint")).toEqual(["Override hint"]);
+  });
+
+  it("shows content after the label, and only the projected hint when the hint is null", () => {
+    fixture.detectChanges();
+
+    expect(query("#settings-row-projected bit-label").textContent).toContain("projectedLabel");
+    expect(query("#settings-row-projected bit-label").textContent).toContain("Projected label end");
+    expect(texts("#settings-row-projected bit-hint")).toEqual(["Projected hint"]);
   });
 });

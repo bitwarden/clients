@@ -1,9 +1,7 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
-    id="settings-row-allowScreenshots"
+    [setting]="settings.allowScreenshots"
     formControlName="allowScreenshots"
-    [label]="'allowScreenshots' | i18n"
-    [hint]="'allowScreenshotsDescVfo1' | i18n"
     (changed)="savePreventScreenshots()"
   />
 </bit-card-segmented>

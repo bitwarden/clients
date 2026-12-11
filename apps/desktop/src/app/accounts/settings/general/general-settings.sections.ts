@@ -4,62 +4,45 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 import { SettingsSection } from "../definitions/setting-definition";
 
-import { AppearanceSettingsSectionComponent } from "./appearance-settings-section.component";
+import {
+  APPEARANCE_SETTINGS,
+  AppearanceSettingsSectionComponent,
+} from "./appearance-settings-section.component";
 import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
-import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
-import { VaultDisplaySettingsSectionComponent } from "./vault-display-settings-section.component";
+import {
+  STARTUP_SETTINGS,
+  StartupSettingsSectionComponent,
+} from "./startup-settings-section.component";
+import {
+  VAULT_DISPLAY_SETTINGS,
+  VaultDisplaySettingsSectionComponent,
+} from "./vault-display-settings-section.component";
 
 export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: "appearance",
     headingKey: "appearanceHeader",
     component: AppearanceSettingsSectionComponent,
-    settings: [
-      {
-        id: "theme",
-        labelKey: "theme",
-        descriptionKey: "themeDescVfo1",
-        keywords: ["settingsSearchKeywordsThemeVfo1"],
-      },
-      { id: "language", labelKey: "language", descriptionKey: "languageDescVfo1" },
-    ],
+    settings: Object.values(APPEARANCE_SETTINGS),
   },
   {
     id: "vaultDisplay",
     headingKey: "vaultDisplayHeader",
     component: VaultDisplaySettingsSectionComponent,
-    settings: [
-      {
-        id: "showFavicons",
-        labelKey: "showIconsChangePasswordUrls",
-        descriptionKey: "showIconsChangePasswordUrlsDesc",
-      },
-      {
-        id: "showQuickCopyActions",
-        labelKey: "showQuickCopyActionsInVault",
-        descriptionKey: "showQuickCopyActionsInVaultDesc",
-      },
-    ],
+    settings: Object.values(VAULT_DISPLAY_SETTINGS),
   },
   {
     id: "startup",
     headingKey: "startupHeader",
     component: StartupSettingsSectionComponent,
-    settings: [
-      {
-        id: "runInBackground",
-        labelKey: "runInBackground",
-        descriptionKey: "runInBackgroundDesc",
-      },
-      { id: "openAtLogin", labelKey: "openAtLogin", descriptionKey: "openAtLoginDesc" },
-    ],
+    settings: Object.values(STARTUP_SETTINGS),
     setup: () => ({
-      runInBackground: {
+      [STARTUP_SETTINGS.runInBackground.id]: {
         copy: signal({
           descriptionKey: runInBackgroundDescriptionKey(inject(PlatformUtilsService).getDevice()),
         }),
       },
-      openAtLogin: { visible: signal(showOpenAtLogin()) },
+      [STARTUP_SETTINGS.openAtLogin.id]: { visible: signal(showOpenAtLogin()) },
     }),
   },
 ];

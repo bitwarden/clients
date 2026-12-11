@@ -12,18 +12,24 @@ import { EMPTY, from, fromEvent } from "rxjs";
 import { catchError, switchMap } from "rxjs/operators";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import {
-  BadgeComponent,
-  ButtonModule,
-  TypographyModule,
-  SegmentedCardComponent,
-} from "@bitwarden/components";
+import { BadgeComponent, ButtonModule, SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import {
   DesktopAutofillService,
   PasskeyProviderState,
 } from "../../../../autofill/services/desktop-autofill.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsRowComponent } from "../shared/settings-row.component";
+
+export const PASSKEY_SETTINGS = {
+  passkeyProvider: {
+    id: "passkeyProvider",
+    labelKey: "passkeyProvider",
+    descriptionKey: "passkeyProviderDesc",
+    keywords: ["manageInSystemSettings"],
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /**
  * The Passkeys card: whether Bitwarden is the OS passkey provider, with a button to change it.
@@ -33,9 +39,11 @@ import {
   selector: "app-passkey-provider-section",
   templateUrl: "passkey-provider-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedCardComponent, BadgeComponent, ButtonModule, I18nPipe, TypographyModule],
+  imports: [SegmentedCardComponent, BadgeComponent, ButtonModule, I18nPipe, SettingsRowComponent],
 })
 export class PasskeyProviderSectionComponent implements OnInit {
+  protected readonly settings = PASSKEY_SETTINGS;
+
   private readonly desktopAutofillService = inject(DesktopAutofillService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly logService = inject(LogService);

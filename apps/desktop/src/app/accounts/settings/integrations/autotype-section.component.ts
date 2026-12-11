@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
-import { switchMap } from "rxjs/operators";
+import { map, switchMap } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import {
@@ -35,9 +35,25 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop-autotype-mvp.service";
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { DesktopPremiumUpgradePromptService } from "../../../../billing/services/desktop-premium-upgrade-prompt.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import { autotypeVisibility$ } from "./integration-settings";
+
+export const AUTOTYPE_SETTINGS = {
+  autotype: {
+    id: "autotype",
+    labelKey: "enableAutotypeShortcutPreviewVfo1",
+    descriptionKey: "enableAutotypeShortcutDescription",
+    keywords: ["settingsSearchKeywordsAutotypeVfo1"],
+  },
+  autotypeGa: {
+    id: "autotypeGa",
+    labelKey: "enableAutotypeGaShortcut",
+    descriptionKey: "enableAutotypeShortcutDescription",
+    keywords: ["settingsSearchKeywordsAutotypeVfo1"],
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /**
  * The Autotype card. Shows the MVP or the GA setting, depending on the feature flags, with the
@@ -61,6 +77,8 @@ import { autotypeVisibility$ } from "./integration-settings";
   ],
 })
 export class AutotypeSectionComponent implements OnInit {
+  protected readonly settings = AUTOTYPE_SETTINGS;
+
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly desktopAutotypeMvpService = inject(DesktopAutotypeMvpService);
@@ -83,14 +101,25 @@ export class AutotypeSectionComponent implements OnInit {
       value: false,
       disabled: true,
     }),
-    autotypeShortcut: [null as string | null],
     enableAutotypeGa: this.formBuilder.nonNullable.control<boolean>({
       value: false,
       disabled: true,
     }),
-    autotypeGaShortcut: [null as string | null],
   });
   protected readonly formValue = signal(this.form.value);
+
+  protected readonly autotypeShortcut = toSignal(
+    this.desktopAutotypeMvpService.autotypeKeyboardShortcut$.pipe(
+      map((shortcut) => formatAutotypeShortcut(shortcut)),
+    ),
+    { initialValue: null },
+  );
+  protected readonly autotypeGaShortcut = toSignal(
+    this.desktopAutotypeService.autotypeKeyboardShortcut$.pipe(
+      map((shortcut) => formatAutotypeShortcut(shortcut)),
+    ),
+    { initialValue: null },
+  );
 
   constructor() {
     this.form.valueChanges
@@ -99,22 +128,13 @@ export class AutotypeSectionComponent implements OnInit {
   }
 
   async ngOnInit() {
-    const { autotypeShortcut, autotypeGaShortcut, ...values } = await firstValueFrom(
+    const values = await firstValueFrom(
       combineLatest({
         enableAutotype: this.desktopAutotypeMvpService.autotypeEnabledUserSetting$,
-        autotypeShortcut: this.desktopAutotypeMvpService.autotypeKeyboardShortcut$,
         enableAutotypeGa: this.desktopAutotypeService.autotypeEnabledUserSetting$,
-        autotypeGaShortcut: this.desktopAutotypeService.autotypeKeyboardShortcut$,
       }),
     );
-    this.form.setValue(
-      {
-        ...values,
-        autotypeShortcut: this.formatShortcut(autotypeShortcut),
-        autotypeGaShortcut: this.formatShortcut(autotypeGaShortcut),
-      },
-      { emitEvent: false },
-    );
+    this.form.setValue(values, { emitEvent: false });
     this.formValue.set(this.form.value);
 
     // Autotype is only available on Windows
@@ -141,12 +161,6 @@ export class AutotypeSectionComponent implements OnInit {
     await this.desktopAutotypeMvpService.setAutotypeEnabledState(
       this.form.controls.enableAutotype.value,
     );
-    const currentShortcut = await firstValueFrom(
-      this.desktopAutotypeMvpService.autotypeKeyboardShortcut$,
-    );
-    if (currentShortcut) {
-      this.form.controls.autotypeShortcut.setValue(this.formatShortcut(currentShortcut));
-    }
   }
 
   protected async saveAutotypeShortcut() {
@@ -167,7 +181,6 @@ export class AutotypeSectionComponent implements OnInit {
       return;
     }
 
-    this.form.controls.autotypeShortcut.setValue(this.formatShortcut(newShortcutArray));
     await this.desktopAutotypeMvpService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
@@ -175,12 +188,6 @@ export class AutotypeSectionComponent implements OnInit {
     await this.desktopAutotypeService.setAutotypeEnabledState(
       this.form.controls.enableAutotypeGa.value,
     );
-    const currentShortcut = await firstValueFrom(
-      this.desktopAutotypeService.autotypeKeyboardShortcut$,
-    );
-    if (currentShortcut) {
-      this.form.controls.autotypeGaShortcut.setValue(this.formatShortcut(currentShortcut));
-    }
   }
 
   protected async saveAutotypeGaShortcut() {
@@ -201,11 +208,6 @@ export class AutotypeSectionComponent implements OnInit {
       return;
     }
 
-    this.form.controls.autotypeGaShortcut.setValue(this.formatShortcut(newShortcutArray));
     await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
-  }
-
-  private formatShortcut(shortcut: string[] | null | undefined): string | null {
-    return shortcut ? formatAutotypeShortcut(shortcut) : null;
   }
 }

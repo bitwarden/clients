@@ -1,17 +1,14 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
-    id="settings-row-runInBackground"
+    [setting]="settings.runInBackground"
     formControlName="runInBackground"
-    [label]="'runInBackground' | i18n"
     [hint]="runInBackgroundDescKey | i18n"
     (changed)="saveRunInBackground()"
   />
   @if (showOpenAtLoginOption) {
     <app-settings-switch-row
-      id="settings-row-openAtLogin"
+      [setting]="settings.openAtLogin"
       formControlName="openAtLogin"
-      [label]="'openAtLogin' | i18n"
-      [hint]="'openAtLoginDesc' | i18n"
       (changed)="saveOpenAtLogin()"
     />
   }

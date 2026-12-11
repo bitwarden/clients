@@ -11,27 +11,29 @@ import { DesktopSettingsService } from "../../../../platform/services/desktop-se
 import { SettingsSection } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
-import { AutotypeSectionComponent } from "./autotype-section.component";
-import { BrowserIntegrationSettingsSectionComponent } from "./browser-integration-settings-section.component";
+import { AUTOTYPE_SETTINGS, AutotypeSectionComponent } from "./autotype-section.component";
+import {
+  BROWSER_SETTINGS,
+  BrowserIntegrationSettingsSectionComponent,
+} from "./browser-integration-settings-section.component";
 import { autotypeVisibility$, showDuckDuckGoIntegration } from "./integration-settings";
-import { PasskeyProviderSectionComponent } from "./passkey-provider-section.component";
-import { SshAgentSettingsSectionComponent } from "./ssh-agent-settings-section.component";
+import {
+  PASSKEY_SETTINGS,
+  PasskeyProviderSectionComponent,
+} from "./passkey-provider-section.component";
+import {
+  SSH_AGENT_SETTINGS,
+  SshAgentSettingsSectionComponent,
+} from "./ssh-agent-settings-section.component";
 
 export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: "sshAgent",
     headingKey: "sshAgentHeader",
     component: SshAgentSettingsSectionComponent,
-    settings: [
-      { id: "enableSshAgent", labelKey: "enableSshAgent", descriptionKey: "enableSshAgentDesc" },
-      {
-        id: "sshAgentPromptBehavior",
-        labelKey: "sshAgentPromptBehaviorVfo1",
-        descriptionKey: "sshAgentPromptBehaviorDesc",
-      },
-    ],
+    settings: Object.values(SSH_AGENT_SETTINGS),
     setup: () => ({
-      sshAgentPromptBehavior: {
+      [SSH_AGENT_SETTINGS.sshAgentPromptBehavior.id]: {
         visible: toSignal(inject(DesktopSettingsService).sshAgentEnabled$, { initialValue: false }),
       },
     }),
@@ -40,15 +42,9 @@ export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "browsers",
     headingKey: "browsersHeader",
     component: BrowserIntegrationSettingsSectionComponent,
-    settings: [
-      {
-        id: "duckDuckGoBrowserIntegration",
-        labelKey: "enableDuckDuckGoBrowserIntegration",
-        descriptionKey: "enableDuckDuckGoBrowserIntegrationDesc",
-      },
-    ],
+    settings: Object.values(BROWSER_SETTINGS),
     setup: () => ({
-      duckDuckGoBrowserIntegration: {
+      [BROWSER_SETTINGS.duckDuckGoBrowserIntegration.id]: {
         visible: signal(showDuckDuckGoIntegration(inject(PlatformUtilsService).getDevice())),
       },
     }),
@@ -57,18 +53,11 @@ export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "passkeys",
     headingKey: "passkeysHeader",
     component: PasskeyProviderSectionComponent,
-    settings: [
-      {
-        id: "passkeyProvider",
-        labelKey: "passkeyProvider",
-        descriptionKey: "passkeyProviderDesc",
-        keywords: ["manageInSystemSettings"],
-      },
-    ],
+    settings: Object.values(PASSKEY_SETTINGS),
     setup: () => {
       const desktopAutofillService = inject(DesktopAutofillService);
       return {
-        passkeyProvider: {
+        [PASSKEY_SETTINGS.passkeyProvider.id]: {
           // Registration has no observable, so it is re-read whenever the user starts a search.
           visible: toSignal(
             inject(SettingsSearchRefresh).refreshes$.pipe(
@@ -89,28 +78,15 @@ export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     id: "autotype",
     headingKey: "autotypeHeader",
     component: AutotypeSectionComponent,
-    settings: [
-      {
-        id: "autotype",
-        labelKey: "enableAutotypeShortcutPreviewVfo1",
-        descriptionKey: "enableAutotypeShortcutDescription",
-        keywords: ["settingsSearchKeywordsAutotypeVfo1"],
-      },
-      {
-        id: "autotypeGa",
-        labelKey: "enableAutotypeGaShortcut",
-        descriptionKey: "enableAutotypeShortcutDescription",
-        keywords: ["settingsSearchKeywordsAutotypeVfo1"],
-      },
-    ],
+    settings: Object.values(AUTOTYPE_SETTINGS),
     setup: () => {
       const visibility = toSignal(
         autotypeVisibility$(inject(ConfigService), inject(PlatformUtilsService).getDevice()),
         { initialValue: { mvp: false, ga: false } },
       );
       return {
-        autotype: { visible: computed(() => visibility().mvp) },
-        autotypeGa: { visible: computed(() => visibility().ga) },
+        [AUTOTYPE_SETTINGS.autotype.id]: { visible: computed(() => visibility().mvp) },
+        [AUTOTYPE_SETTINGS.autotypeGa.id]: { visible: computed(() => visibility().ga) },
       };
     },
   },

@@ -1,9 +1,7 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
-    id="settings-row-duckDuckGoBrowserIntegration"
+    [setting]="settings.duckDuckGoBrowserIntegration"
     formControlName="enableDuckDuckGoBrowserIntegration"
-    [label]="'enableDuckDuckGoBrowserIntegration' | i18n"
-    [hint]="'enableDuckDuckGoBrowserIntegrationDesc' | i18n"
     (changed)="saveDdgBrowserIntegration()"
   />
 </bit-card-segmented>

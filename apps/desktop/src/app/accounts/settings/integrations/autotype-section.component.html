@@ -2,13 +2,13 @@
   <bit-card-segmented [formGroup]="form">
     @if (showEnableAutotype()) {
       <app-settings-switch-row
-        id="settings-row-autotype"
+        [setting]="settings.autotype"
+        [hint]="null"
         formControlName="enableAutotype"
         (changed)="saveEnableAutotype()"
       >
-        <span slot="label" class="tw-flex tw-items-center tw-gap-2">
-          {{ "enableAutotypeShortcutPreviewVfo1" | i18n }}
-          <code>{{ formValue().autotypeShortcut }}</code>
+        <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
+          <code>{{ autotypeShortcut() }}</code>
           <app-premium-badge />
         </span>
         @if (formValue().enableAutotype) {
@@ -31,13 +31,13 @@
 
     @if (showEnableAutotypeGa()) {
       <app-settings-switch-row
-        id="settings-row-autotypeGa"
+        [setting]="settings.autotypeGa"
+        [hint]="null"
         formControlName="enableAutotypeGa"
         (changed)="saveEnableAutotypeGa()"
       >
-        <span slot="label" class="tw-flex tw-items-center tw-gap-2">
-          {{ "enableAutotypeGaShortcut" | i18n }}
-          <code>{{ formValue().autotypeGaShortcut }}</code>
+        <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
+          <code>{{ autotypeGaShortcut() }}</code>
           <app-premium-badge />
         </span>
         @if (formValue().enableAutotypeGa) {

@@ -1,16 +1,12 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-select-row
-    id="settings-row-theme"
+    [setting]="settings.theme"
     formControlName="theme"
-    [label]="'theme' | i18n"
-    [description]="'themeDescVfo1' | i18n"
     [items]="themeOptions"
   />
   <app-settings-select-row
-    id="settings-row-language"
+    [setting]="settings.language"
     formControlName="locale"
-    [label]="'language' | i18n"
-    [description]="'languageDescVfo1' | i18n"
     [items]="localeOptions"
   />
 </bit-card-segmented>

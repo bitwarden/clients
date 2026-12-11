@@ -9,18 +9,30 @@ import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums/theme-type.e
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { Option, SegmentedCardComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
+
+export const APPEARANCE_SETTINGS = {
+  theme: {
+    id: "theme",
+    labelKey: "theme",
+    descriptionKey: "themeDescVfo1",
+    keywords: ["settingsSearchKeywordsThemeVfo1"],
+  },
+  language: { id: "language", labelKey: "language", descriptionKey: "languageDescVfo1" },
+} satisfies Record<string, SettingDeclaration>;
 
 /** The Appearance card: theme and language. */
 @Component({
   selector: "app-appearance-settings-section",
   templateUrl: "appearance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, ReactiveFormsModule, SegmentedCardComponent, SettingsSelectRowComponent],
+  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSelectRowComponent],
 })
 export class AppearanceSettingsSectionComponent implements OnInit {
+  protected readonly settings = APPEARANCE_SETTINGS;
+
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
   private readonly i18nService = inject(I18nService);

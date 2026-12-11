@@ -31,6 +31,7 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import {
@@ -43,6 +44,32 @@ import {
   showUnlockWithBiometrics,
   showUnlockWithPin,
 } from "./unlock-settings";
+
+/** Biometric and restart labels depend on the device and PIN policy; see `unlock-settings.ts`. */
+export const UNLOCK_SETTINGS = {
+  unlockWithPin: { id: "unlockWithPin", labelKey: "unlockWithPin" },
+  unlockWithBiometrics: {
+    id: "unlockWithBiometrics",
+    labelKey: "unlockWithBiometrics",
+    keywords: [
+      "unlockWithTouchId",
+      "unlockWithWindowsHello",
+      "unlockWithPolkit",
+      "settingsSearchKeywordsBiometricsVfo1",
+    ],
+  },
+  requireMasterPasswordOnAppRestart: {
+    id: "requireMasterPasswordOnAppRestart",
+    labelKey: "requireMasterPasswordOnAppRestart",
+    descriptionKey: "requireMasterPasswordOnAppRestartDescVfo1",
+    keywords: ["requireMasterPasswordOrPinOnAppRestart"],
+  },
+  autoPromptBiometrics: {
+    id: "autoPromptBiometrics",
+    labelKey: "autoPromptTouchId",
+    keywords: ["settingsSearchKeywordsBiometricsVfo1"],
+  },
+} satisfies Record<string, SettingDeclaration>;
 
 /** The Unlock methods card: unlock with PIN or biometrics, and their restart options. */
 @Component({
@@ -58,6 +85,8 @@ import {
   ],
 })
 export class UnlockSettingsSectionComponent implements OnInit {
+  protected readonly settings = UNLOCK_SETTINGS;
+
   private readonly accountService = inject(AccountService);
   private readonly autoUnlockService = inject(AutoUnlockService);
   private readonly biometricStateService = inject(BiometricStateService);
