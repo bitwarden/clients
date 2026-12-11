@@ -11,6 +11,7 @@
 <span
   class="tw-absolute tw-flex tw-pointer-events-none -tw-mt-px -tw-me-px"
   [class]="berryOffset()"
+  [class.tw-hidden]="disabledAttr()"
 >
   <ng-content select="bit-berry"></ng-content>
 </span>

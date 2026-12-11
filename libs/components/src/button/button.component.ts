@@ -68,6 +68,7 @@ export class ButtonComponent implements ButtonLikeAbstraction {
   );
 
   protected readonly showLoadingStyle = this.baseButton.showLoadingStyle;
+  protected readonly disabledAttr = this.baseButton.disabledAttr;
 
   protected readonly classList = computed(() => {
     const classes: string[] = [];

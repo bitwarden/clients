@@ -538,8 +538,7 @@ export const InteractionStates: Story = {
 };
 
 export const WithBerry: Story = {
-  render: (args) => ({
-    props: args,
+  render: () => ({
     template: /*html*/ `
       <div class="tw-flex tw-flex-col tw-gap-4">
         <div class="tw-flex tw-items-center tw-gap-4">
@@ -570,6 +569,9 @@ export const WithBerry: Story = {
             <bit-berry type="status" variant="premium"></bit-berry>
           </button>
           <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options, new" class="tw-test-focus-visible">
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitIconButton="bwi-ellipsis-v" size="small" label="More options" disabled>
             <bit-berry type="status" variant="premium"></bit-berry>
           </button>
         </div>

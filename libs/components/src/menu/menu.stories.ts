@@ -202,7 +202,7 @@ export const ActionMenu: Story = {
 export const WithBerry: Story = {
   render: () => ({
     template: /*html*/ `
-      <div class="tw-h-52">
+      <div class="tw-h-64">
         <div class="cdk-overlay-pane bit-menu-panel">
           <ng-container *ngTemplateOutlet="berryMenu.templateRef()"></ng-container>
         </div>
@@ -219,6 +219,11 @@ export const WithBerry: Story = {
           <bit-berry type="status" variant="premium"></bit-berry>
         </button>
         <button type="button" bitMenuItem class="tw-test-focus-visible">
+          <bit-icon name="bwi-pencil-square" slot="start" />
+          Edit
+          <bit-berry type="status" variant="premium"></bit-berry>
+        </button>
+        <button type="button" bitMenuItem disabled>
           <bit-icon name="bwi-pencil-square" slot="start" />
           Edit
           <bit-berry type="status" variant="premium"></bit-berry>
