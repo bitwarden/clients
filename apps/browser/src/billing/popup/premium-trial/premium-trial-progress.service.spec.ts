@@ -246,6 +246,25 @@ describe("PremiumTrialProgressService", () => {
     expect(emissions.at(-1)).toEqual(nothingTried);
   });
 
+  it.each([
+    [SendType.Item, { shareViaLink: true, sendFiles: false }],
+    [SendType.File, { shareViaLink: false, sendFiles: true }],
+  ])("remembers a lone Send of type %i after it is deleted", async (type, expected) => {
+    const emissions = watch();
+    sends$.next([send(type)]);
+    await settle();
+
+    sends$.next([]);
+    await settle();
+
+    expect(await firstValueFrom(remembered().state$)).toEqual({
+      fileAttachments: false,
+      archive: false,
+      ...expected,
+    });
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, ...expected });
+  });
+
   it("starts from what was remembered on an earlier open of the popup", async () => {
     await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
 
