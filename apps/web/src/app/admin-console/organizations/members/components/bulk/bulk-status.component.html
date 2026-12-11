@@ -1,67 +1,58 @@
-<bit-dialog dialogSize="large" [title]="title">
+<bit-dialog [title]="title">
   <ng-container bitDialogContent>
     @if (summary) {
       <p
-        bitTypography="helper"
-        class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-text-muted"
+        bitTypography="body2"
+        class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-text-fg-body-subtle"
         data-testid="bulk-status-summary"
       >
-        <span class="tw-inline-flex tw-items-center tw-gap-1">
-          <bit-icon name="bwi-error" class="tw-text-danger" />
+        <span class="tw-flex tw-items-center tw-gap-1">
+          <bit-icon name="bwi-error" class="tw-text-fg-danger"></bit-icon>
           {{ summary.failed }}
         </span>
-        @if (summary.succeeded) {
-          <span
-            aria-hidden="true"
-            class="tw-h-3 tw-border-0 tw-border-l tw-border-solid tw-border-border-base"
-          ></span>
-          <span class="tw-inline-flex tw-items-center tw-gap-1">
-            <bit-icon name="bwi-check-circle" class="tw-text-success" />
-            {{ summary.succeeded }}
-          </span>
-        }
+        <span aria-hidden="true">|</span>
+        <span class="tw-flex tw-items-center tw-gap-1">
+          <bit-icon name="bwi-check-circle" class="tw-text-fg-success"></bit-icon>
+          {{ summary.succeeded }}
+        </span>
       </p>
     }
-    @if (loading()) {
-      <div class="tw-text-center">
-        <i class="bwi bwi-spinner bwi-spin" title="{{ 'loading' | i18n }}" aria-hidden="true"></i>
-        {{ "loading" | i18n }}
-      </div>
-    }
-    @if (!loading()) {
-      <bit-table-v2 [tableDef]="table">
-        <bit-column>
-          <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
-          <bit-cell *bitCellDef="table.columns.user; let item">
-            <bit-avatar
-              slot="start"
-              size="sm"
-              [text]="item.user | userName"
-              [id]="item.user | avatarId"
-              [color]="item.user.avatarColor"
-            ></bit-avatar>
-            {{ item.user.name ?? item.user.email }}
-            @if (item.user.name) {
-              <span slot="secondary">{{ item.user.email }}</span>
-            }
-          </bit-cell>
-        </bit-column>
-        <bit-column>
-          <bit-header-cell>{{ statusHeader | i18n }}</bit-header-cell>
-          <bit-cell *bitCellDef="table.columns.message; let item" [truncate]="false">
-            @if (item.error) {
-              <bit-icon slot="start" name="bwi-error" class="tw-text-danger" />
-            } @else {
-              <bit-icon slot="start" name="bwi-check-circle" class="tw-text-success" />
-            }
-            {{ item.message }}
-          </bit-cell>
-        </bit-column>
-      </bit-table-v2>
-    }
+    <bit-table-v2 [tableDef]="table" [loading]="loading()">
+      <bit-column>
+        <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.member; let row">
+          <bit-avatar
+            slot="start"
+            size="sm"
+            [text]="row.user | userName"
+            [id]="row.user | avatarId"
+            [color]="row.user.avatarColor"
+          ></bit-avatar>
+          {{ row.user.name ?? row.user.email }}
+          @if (row.user.name) {
+            <span slot="secondary">{{ row.user.email }}</span>
+          }
+        </bit-cell>
+      </bit-column>
+      <bit-column>
+        <bit-header-cell>{{ (allFailed() ? "reason" : "status") | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.status; let row" [truncate]="false">
+          @if (row.error) {
+            <bit-icon slot="start" name="bwi-error" class="tw-text-fg-danger"></bit-icon>
+          }
+          <span data-testid="bulk-status-message">{{ row.message }}</span>
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
   </ng-container>
   <ng-container bitDialogFooter>
-    <button bitButton type="button" buttonType="primary" bitDialogClose>
+    <button
+      id="bulk-status_button_close"
+      bitButton
+      type="button"
+      buttonType="primary"
+      bitDialogClose
+    >
       {{ "close" | i18n }}
     </button>
   </ng-container>
