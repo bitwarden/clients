@@ -83,12 +83,13 @@ export class BerryComponent {
 
   // A pulsing berry draws the dot inside bit-pulse so the halo sits behind it; the host only lays out.
   protected readonly containerClasses = computed(() =>
-    this.pulsing() ? "tw-inline-flex tw-align-middle" : this.berryClasses(),
+    this.pulsing() ? "tw-inline-flex tw-shrink-0 tw-align-middle" : this.berryClasses(),
   );
 
   protected readonly berryClasses = computed(() => {
     const baseClasses = [
       "tw-inline-flex",
+      "tw-shrink-0",
       "tw-items-center",
       "tw-justify-center",
       "tw-align-middle",
