@@ -7,6 +7,7 @@ import { disableFlags, enableFlags, FeatureFlag } from "../feature-flags";
 import { LoginPage, logInToWebVault } from "../login";
 import { Play } from "../seeder/play";
 import {
+  OrganizationUserPermissions,
   OrganizationUserScene,
   OrganizationUserStatusType,
   OrganizationUserType,
@@ -20,8 +21,12 @@ import { skipOnboardingDialogs } from "./onboarding";
 
 const MEMBERS_OPTIONS_BUTTON = (organizationUserId: string) =>
   `#members-v2_button_options-${organizationUserId}`;
+const MEMBERS_EDIT_MENU_ITEM = (organizationUserId: string) =>
+  `#members-v2_menu-item_edit-member-${organizationUserId}`;
 const MEMBERS_RECOVER_ACCOUNT_MENU_ITEM = (organizationUserId: string) =>
   `#members-v2_menu-item_recover-account-${organizationUserId}`;
+const MEMBERS_RECOVER_ACCOUNT_BUTTON = (organizationUserId: string) =>
+  `#members-v2_button_recover-account-${organizationUserId}`;
 const CURRENT_PASSWORD_INPUT = "#input-password-form_current-password";
 const NEW_PASSWORD_INPUT = "#input-password-form_new-password";
 const NEW_PASSWORD_CONFIRM_INPUT = "#input-password-form_new-password-confirm";
@@ -50,9 +55,17 @@ const PolicyType = Object.freeze({
 } as const);
 type PolicyType = (typeof PolicyType)[keyof typeof PolicyType];
 
+/** The SDK's `UpgradeTokenAction` for a key rotation. */
+export type UpgradeTokenAction = "CreateIfNeeded" | "Skip";
+
 /** The part of the SDK's `PasswordManagerClient` that a V2 upgrade calls. */
 type RotatingSdkClient = {
-  user_crypto_management(): { rotate_user_keys(request: unknown): Promise<void> };
+  user_crypto_management(): {
+    get_untrusted_organization_public_keys(
+      upgradeTokenAction: UpgradeTokenAction,
+    ): Promise<{ public_key: string }[]>;
+    rotate_user_keys(request: unknown): Promise<void>;
+  };
 };
 
 /** The page's automation driver, reduced to the `sdk` capability (libs/automation-driver). */
@@ -117,13 +130,42 @@ export async function seedAccountRecoveryOrganization(
   };
 }
 
+/** A confirmed Admin or Custom member of `organization`, not enrolled in account recovery. */
+export async function seedAccountRecoveryAdministrator(
+  play: Play,
+  organization: AccountRecoveryOrganization,
+  type: OrganizationUserType,
+  permissions?: OrganizationUserPermissions,
+): Promise<Account> {
+  const user = await play.scene(
+    new SingleUserScene({
+      email: "account-recovery-administrator@example.com",
+      password: randomUUID(),
+      kdfIterations: KDF_ITERATIONS,
+    }),
+  );
+  await play.scene(
+    new OrganizationUserScene({
+      userId: user.result.userId,
+      organizationId: organization.organizationId,
+      organizationKeyB64: organization.organizationKeyB64,
+      organizationUserType: type,
+      organizationUserStatusType: OrganizationUserStatusType.Confirmed,
+      permissions,
+    }),
+  );
+
+  return seededAccount(user);
+}
+
 /**
- * A confirmed User of `organization` with a V1 user key, enrolled in account recovery, and a login
- * item in the member's individual vault.
+ * A confirmed User of `organization` with a V1 user key and a login item in the member's
+ * individual vault. The member is enrolled in account recovery unless `enrolled` is false.
  */
 export async function seedAccountRecoveryMember(
   play: Play,
   organization: AccountRecoveryOrganization,
+  { enrolled }: { enrolled: boolean } = { enrolled: true },
 ): Promise<AccountRecoveryMember> {
   const user = await play.scene(
     new SingleUserScene({
@@ -148,7 +190,7 @@ export async function seedAccountRecoveryMember(
       organizationKeyB64: organization.organizationKeyB64,
       organizationUserType: OrganizationUserType.User,
       organizationUserStatusType: OrganizationUserStatusType.Confirmed,
-      userKeyB64: user.result.decryptedKeyB64,
+      userKeyB64: enrolled ? user.result.decryptedKeyB64 : undefined,
     }),
   );
 
@@ -196,26 +238,32 @@ async function openLoginPage(page: Page) {
 }
 
 /**
- * Logs the Owner in with the V2 upgrade off. With it on, the Owner's unlock upgrades the members'
- * account recovery keys, which removes their V2 upgrade tokens.
+ * Logs the administrator in with the V2 upgrade off. With it on, the unlock of an Owner or Admin
+ * upgrades the members' account recovery keys, which removes their V2 upgrade tokens.
  */
-export async function logInAsOwner(page: Page, owner: Account) {
+export async function logInAsAdministrator(page: Page, administrator: Account) {
   await openLoginPage(page);
   await disableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
-  await logInToWebVault(page, owner);
+  await logInToWebVault(page, administrator);
 }
 
 /**
- * Logs the member in and upgrades the member to user encryption V2 with a key rotation that creates
- * a V2 upgrade token. The account recovery key keeps the V1 user key, until an Owner or Admin
- * upgrades it.
+ * Logs the member in and upgrades the member to user encryption V2 with a key rotation.
  *
- * The web vault cannot do this: its key rotation dialog re-encapsulates the account recovery key
- * and creates no V2 upgrade token, and the automatic V2 upgrade skips members enrolled in account
- * recovery. So the test calls the SDK through the dev-only `sdk` automation capability, as the
- * background V2 upgrade would. The server signs the member out afterwards.
+ * With `CreateIfNeeded`, the key rotation creates a V2 upgrade token, and the account recovery key
+ * keeps the V1 user key until an Owner or Admin upgrades it. With `Skip`, the key rotation creates
+ * no V2 upgrade token and re-encrypts the account recovery key with the V2 user key.
+ *
+ * The web vault's key rotation creates no V2 upgrade token, and the automatic V2 upgrade skips
+ * members enrolled in account recovery. So the test calls the SDK through the dev-only `sdk`
+ * automation capability, as the background V2 upgrade would. The server signs the member out
+ * afterwards.
  */
-export async function upgradeToUserEncryptionV2(page: Page, member: AccountRecoveryMember) {
+export async function upgradeToUserEncryptionV2(
+  page: Page,
+  member: AccountRecoveryMember,
+  upgradeTokenAction: UpgradeTokenAction,
+) {
   // The SDK reads the flag when the member's client starts, at login.
   await openLoginPage(page);
   await enableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
@@ -223,34 +271,61 @@ export async function upgradeToUserEncryptionV2(page: Page, member: AccountRecov
 
   // `automationDriver` cannot pass the callback, which must run in the page.
   await page.evaluate(
-    async ([userId, password]) => {
+    async ([userId, password, upgradeTokenAction]) => {
       const sdk = (window as unknown as SdkAutomationWindow).bitwardenAutomationDriver.get("sdk");
       await sdk.forUser(userId, async (client) => {
-        await client.user_crypto_management().rotate_user_keys({
+        const userCryptoManagement = client.user_crypto_management();
+        // Empty when the key rotation creates a V2 upgrade token.
+        const organizations =
+          await userCryptoManagement.get_untrusted_organization_public_keys(upgradeTokenAction);
+        await userCryptoManagement.rotate_user_keys({
           key_rotation_method: { Password: { password } },
           trusted_emergency_access_public_keys: [],
-          trusted_organization_public_keys: [],
-          upgrade_token_action: "CreateIfNeeded",
+          trusted_organization_public_keys: organizations.map(({ public_key }) => public_key),
+          upgrade_token_action: upgradeTokenAction,
         });
       });
     },
-    [member.userId, member.account.password] as const,
+    [member.userId, member.account.password, upgradeTokenAction] as const,
   );
 }
 
-/** Sets a new master password for `member` from the Members page of the logged-in Owner. */
+/** Opens the Members page of the logged-in user. */
+export async function openMembersPage(page: Page, organizationId: string) {
+  // The v2 table has template ids for its row menus; the default one has none.
+  await enableFlags(page, [FeatureFlag.MembersTableV2]);
+  await page.goto(`/#/organizations/${organizationId}/members`);
+}
+
+/** Opens the options menu of the member's row on the Members page. */
+export async function openMemberOptions(page: Page, member: AccountRecoveryMember) {
+  await page.locator(MEMBERS_OPTIONS_BUTTON(member.organizationUserId)).click();
+
+  return {
+    edit: page.locator(MEMBERS_EDIT_MENU_ITEM(member.organizationUserId)),
+    recoverAccount: page.locator(MEMBERS_RECOVER_ACCOUNT_MENU_ITEM(member.organizationUserId)),
+  };
+}
+
+/** Sets a new master password for `member` from the Members page of the logged-in administrator. */
 export async function recoverOrganizationMemberAccount(
   page: Page,
   organizationId: string,
   member: AccountRecoveryMember,
   newMasterPassword: string,
 ) {
-  // The v2 table has template ids for its row menus; the default one has none.
-  await enableFlags(page, [FeatureFlag.MembersTableV2]);
-  await page.goto(`/#/organizations/${organizationId}/members`);
+  await openMembersPage(page, organizationId);
 
-  await page.locator(MEMBERS_OPTIONS_BUTTON(member.organizationUserId)).click();
-  await page.locator(MEMBERS_RECOVER_ACCOUNT_MENU_ITEM(member.organizationUserId)).click();
+  // Without the permission to manage users, the row has a Recover button instead of the options
+  // menu.
+  const options = page.locator(MEMBERS_OPTIONS_BUTTON(member.organizationUserId));
+  const recoverButton = page.locator(MEMBERS_RECOVER_ACCOUNT_BUTTON(member.organizationUserId));
+  await expect(options.or(recoverButton)).toBeVisible();
+  if (await recoverButton.isVisible()) {
+    await recoverButton.click();
+  } else {
+    await (await openMemberOptions(page, member)).recoverAccount.click();
+  }
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -261,13 +336,24 @@ export async function recoverOrganizationMemberAccount(
 }
 
 /**
+ * Opens a page for the member that does not connect to the notifications hub.
+ *
+ * The server pushes a logout to the member's sessions after the account recovery, and again after
+ * the member changes the master password. It can deliver the push seconds later, to the session of
+ * the next login, which logs the member out mid-test.
+ */
+export async function newMemberPage(newPage: () => Promise<Page>) {
+  const page = await newPage();
+  await page.routeWebSocket(NOTIFICATIONS_HUB, (webSocket) => webSocket.close());
+
+  return page;
+}
+
+/**
  * Logs the member in with the master password an administrator set. The web vault then asks the
  * member to change it, before it opens the vault.
  */
 export async function logInAfterAccountRecovery(page: Page, account: Account) {
-  // The recovery pushes a logout to the member's sessions. The server can deliver it seconds later,
-  // to the session this login opens, which logs the member out mid-test.
-  await page.routeWebSocket(NOTIFICATIONS_HUB, (webSocket) => webSocket.close());
   await skipOnboardingDialogs(page);
   await page.goto("/");
   await new LoginPage(page).logIn(account);
