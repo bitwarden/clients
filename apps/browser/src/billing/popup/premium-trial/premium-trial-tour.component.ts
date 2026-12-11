@@ -26,14 +26,6 @@ import {
   withLatestFrom,
 } from "rxjs";
 
-import {
-  BitSvg,
-  PremiumTrialTourArchive,
-  PremiumTrialTourFileAttachments,
-  PremiumTrialTourHealth,
-  PremiumTrialTourSendFiles,
-  PremiumTrialTourShareViaLink,
-} from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -44,94 +36,18 @@ import {
   PopoverModule,
   PopoverRef,
   PopoverService,
-  PositionIdentifier,
   SvgModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
   PremiumTrialCoachMark,
   PremiumTrialExploreCoachMark,
   PremiumTrialTourService,
 } from "./premium-trial-tour.service";
-
-/**
- * Something set into a coach mark's body where its translation has a placeholder: the name of a
- * menu option in bold, or the icon of an item's "More options" button.
- */
-type BodyInsert = { bold: string } | "moreOptionsIcon";
-
-type BodyPart =
-  { kind: "text" | "bold"; text: string } | { kind: "moreOptionsIcon"; text?: undefined };
-
-type TourStop = {
-  titleKey: string;
-  bodyKey: string;
-  /** What goes at the body's placeholders, in their order. At most three. */
-  bodyInserts?: BodyInsert[];
-  /** The design's illustration, shown above the title. Decorative. */
-  illustration: BitSvg;
-  /** Finds the element in the popup that the coach mark points at. */
-  anchorSelector: string;
-  position: PositionIdentifier;
-};
-
-/**
- * Stand in for the inserts while a body is translated, to find where each goes. From the private
- * use area, so none can be part of a translation.
- */
-const INSERT_MARKS = ["\uE000", "\uE001", "\uE002"];
-const INSERT_MARK_PATTERN = /([\uE000-\uE002])/;
-
-/** The first item in the list stands for "any item". */
-const FIRST_ITEM_MORE_OPTIONS = "app-item-more-options button";
-
-const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
-  [PremiumTrialFeature.Health]: {
-    titleKey: "premiumTrialTourHealthTitle",
-    bodyKey: "premiumTrialTourHealthBody",
-    illustration: PremiumTrialTourHealth,
-    anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
-    // Health is the fourth of five tabs. Centred on it, the coach mark would run off the popup
-    // and be pushed back in, which leaves its arrow, fixed at the middle, off the tab. Opening
-    // towards the start keeps the arrow on Health at the popup's default and wide widths. At the
-    // narrow width the coach mark fills the popup and no placement puts the arrow on the tab.
-    position: "above-end",
-  },
-  [PremiumTrialFeature.ShareViaLink]: {
-    titleKey: "premiumTrialTourShareTitle",
-    bodyKey: "premiumTrialTourShareBody",
-    bodyInserts: [{ bold: "shareViaLink" }],
-    illustration: PremiumTrialTourShareViaLink,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-  [PremiumTrialFeature.SendFiles]: {
-    titleKey: "premiumTrialTourSendTitle",
-    bodyKey: "premiumTrialTourSendBody",
-    illustration: PremiumTrialTourSendFiles,
-    anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/send"]',
-    position: "above-center",
-  },
-  [PremiumTrialExploreCoachMark.FileAttachments]: {
-    titleKey: "premiumTrialTourAttachmentsTitle",
-    bodyKey: "premiumTrialTourAttachmentsBody",
-    bodyInserts: ["moreOptionsIcon", { bold: "edit" }, { bold: "attachments" }],
-    illustration: PremiumTrialTourFileAttachments,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-  [PremiumTrialExploreCoachMark.Archive]: {
-    titleKey: "premiumTrialTourArchiveTitle",
-    bodyKey: "premiumTrialTourArchiveBody",
-    bodyInserts: ["moreOptionsIcon", { bold: "archiveVerb" }],
-    illustration: PremiumTrialTourArchive,
-    anchorSelector: FIRST_ITEM_MORE_OPTIONS,
-    position: "above-end",
-  },
-};
 
 /** How long to wait for the element a coach mark points at, such as the first item in the list. */
 const ANCHOR_WAIT_MS = 2000;
@@ -171,7 +87,7 @@ const ANCHOR_POLL_MS = 100;
         @for (part of body(); track $index) {
           @switch (part.kind) {
             @case ("bold") {
-              <strong>{{ part.text }}</strong>
+              <strong>{{ part.key | i18n }}</strong>
             }
             @case ("moreOptionsIcon") {
               <span
@@ -245,19 +161,7 @@ export class PremiumTrialTourComponent {
     }
     const { bodyKey, bodyInserts = [] } = TOUR_STOPS[stop];
     const marks = INSERT_MARKS.slice(0, bodyInserts.length) as [string?, string?, string?];
-    return this.i18nService
-      .t(bodyKey, ...marks)
-      .split(INSERT_MARK_PATTERN)
-      .filter((text) => text !== "")
-      .map((text): BodyPart => {
-        const insert = bodyInserts[INSERT_MARKS.indexOf(text)];
-        if (insert == null) {
-          return { kind: "text", text };
-        }
-        return insert === "moreOptionsIcon"
-          ? { kind: "moreOptionsIcon" }
-          : { kind: "bold", text: this.i18nService.t(insert.bold) };
-      });
+    return splitBody(this.i18nService.t(bodyKey, ...marks), bodyInserts);
   });
 
   constructor() {
