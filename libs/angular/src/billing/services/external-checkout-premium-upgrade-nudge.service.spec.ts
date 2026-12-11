@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -19,7 +19,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
 
 import {
   PremiumUpgradeNudgeComponent,
@@ -182,6 +182,71 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       await service.hasPremiumOrShowUpgradeNudge(options);
 
       expect(openSpy.mock.calls[0][1].disableClose).toBe(false);
+    });
+  });
+
+  describe("onDismissed", () => {
+    let closed$: Subject<unknown>;
+    let onDismissed: jest.Mock;
+
+    const closeNudge = async (): Promise<void> => {
+      closed$.next(undefined);
+      closed$.complete();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+
+    beforeEach(() => {
+      closed$ = new Subject<unknown>();
+      onDismissed = jest.fn();
+      const dialogRef = mock<DialogRef<unknown, PremiumUpgradeNudgeComponent>>();
+      Object.defineProperty(dialogRef, "closed", { value: closed$ });
+      openSpy.mockReturnValue(dialogRef);
+    });
+
+    it("is called when the nudge closes without an upgrade", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await closeNudge();
+
+      expect(onDismissed).toHaveBeenCalledTimes(1);
+    });
+
+    it("is called when the nudge closes after checkout fails to start", async () => {
+      billingApiService.createPremiumCheckoutSession.mockRejectedValue(new Error("api failed"));
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(onDismissed).toHaveBeenCalledTimes(1);
+    });
+
+    it("is not called when the nudge closes after checkout starts", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(checkoutSessionUrl);
+      expect(onDismissed).not.toHaveBeenCalled();
+    });
+
+    it("is not called when the nudge closes after the web vault subscription page is launched", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options, onDismissed);
+
+      await openedData().upgrade();
+      await closeNudge();
+
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
+      expect(onDismissed).not.toHaveBeenCalled();
+    });
+
+    it("does not observe the close when no onDismissed is given", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(closed$.observed).toBe(false);
     });
   });
 

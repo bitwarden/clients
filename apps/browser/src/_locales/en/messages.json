@@ -9651,6 +9651,12 @@
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
