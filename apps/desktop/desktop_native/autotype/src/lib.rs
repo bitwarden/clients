@@ -25,11 +25,17 @@ pub fn execute_autotype(
     let current = get_active_app()?;
 
     if current != expected {
+        // Says what changed, not the values: an app's name and path can include the user's name,
+        // so they must never reach a release build's logs.
         tracing::error!(
-            %expected,
-            %current,
+            window_changed = current.app_metadata.id != expected.app_metadata.id,
+            process_changed = current.app_metadata.pid != expected.app_metadata.pid,
+            app_changed = current.app_data != expected.app_data,
             "active application changed since verification; cancelling."
         );
+        // Dev builds only: both apps in full. Release builds don't compile this line.
+        #[cfg(debug_assertions)]
+        tracing::debug!(%expected, %current, "active application changed since verification");
         return Err(anyhow::anyhow!(
             "active application changed since verification; cancelling."
         ));
