@@ -4,7 +4,21 @@ import { FieldRect } from "../background/abstractions/overlay.background";
 import { AutofillPort } from "../enums/autofill-port.enum";
 import type { AutofillFieldReadonlyDisabledState } from "../models/autofill-field";
 import type { SubFrameOffsetWindowMessageData } from "../services/abstractions/autofill-overlay-content.service";
-import { FillableFormFieldElement, FormElementWithAttribute, FormFieldElement } from "../types";
+import type {
+  FillableFormFieldElement,
+  FormElementWithAttribute,
+  FormFieldElement,
+  IdentifiedTab,
+} from "../types";
+
+/**
+ * Whether the browser has given the tab an id.
+ *
+ * @param tab - The tab to check; `undefined` has no id.
+ */
+export function isIdentifiedTab(tab: chrome.tabs.Tab | undefined): tab is IdentifiedTab {
+  return tab?.id != null;
+}
 
 /**
  * Generates a random string of characters.
@@ -401,14 +415,14 @@ export function throttle<TypeContext, Args extends unknown[]>(
  * @param delay - The time in milliseconds to debounce the callback.
  * @param immediate - Determines whether the callback should run immediately.
  */
-export function debounce<FunctionType extends (...args: unknown[]) => unknown>(
-  callback: FunctionType,
+export function debounce<CallbackArguments extends unknown[], CallbackThis = unknown>(
+  callback: (this: CallbackThis, ...args: CallbackArguments) => unknown,
   delay: number,
   immediate?: boolean,
-): (this: ThisParameterType<FunctionType>, ...args: Parameters<FunctionType>) => void {
+): (this: CallbackThis, ...args: CallbackArguments) => void {
   let timeout: ReturnType<typeof setTimeout> | null = null;
 
-  return function (this: ThisParameterType<FunctionType>, ...args: Parameters<FunctionType>) {
+  return function (this: CallbackThis, ...args: CallbackArguments) {
     const callImmediately = !!immediate && !timeout;
 
     if (timeout) {

@@ -9,7 +9,6 @@ import {
   BulkDeleteDialogRef,
   BulkDeleteDialogResult,
   BulkDeleteService,
-  Vfo1TerminologyService,
 } from "@bitwarden/vault";
 
 @Injectable()
@@ -18,7 +17,6 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly bulkDelete = inject(BulkDeleteService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly logService = inject(LogService);
   private readonly validationService = inject(ValidationService);
 
@@ -135,11 +133,7 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
     const confirmed = await this.dialogService.openSimpleDialog({
       type: "danger",
       title: { key: "deleteSelection" },
-      content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteItemsAndSharedFoldersDesc"
-          : "deleteItemsAndCollectionsDesc",
-      },
+      content: { key: "deleteItemsAndSharedFoldersDesc" },
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
     });
@@ -190,29 +184,23 @@ export class BulkDeleteDialogDesktopAdapter implements BulkDeleteDialogRef {
   }
 
   private collectionDeleteTitle(count: number): Translation {
-    const sharedFolder = this.vfo1TerminologyService.enabled();
     if (count === 1) {
-      return { key: sharedFolder ? "deleteSharedFolder" : "deleteCollection" };
+      return { key: "deleteSharedFolder" };
     }
     return {
-      key: sharedFolder ? "deleteSharedFoldersCount" : "deleteCollectionsCount",
+      key: "deleteSharedFoldersCount",
       placeholders: [count],
     };
   }
 
   private collectionDeleteContent(count: number): Translation {
-    const sharedFolder = this.vfo1TerminologyService.enabled();
     if (count === 1) {
-      return { key: sharedFolder ? "deleteSharedFolderKeepItemsDesc" : "deleteCollectionDesc" };
+      return { key: "deleteSharedFolderKeepItemsDesc" };
     }
-    return { key: sharedFolder ? "deleteSharedFoldersKeepItemsDesc" : "deleteCollectionsDesc" };
+    return { key: "deleteSharedFoldersKeepItemsDesc" };
   }
 
   private collectionDeletedMessage(count: number): string {
-    const sharedFolder = this.vfo1TerminologyService.enabled();
-    if (count === 1) {
-      return this.i18nService.t(sharedFolder ? "sharedFolderDeleted" : "collectionDeleted");
-    }
-    return this.i18nService.t(sharedFolder ? "sharedFoldersDeleted" : "collectionsDeleted");
+    return this.i18nService.t(count === 1 ? "sharedFolderDeleted" : "sharedFoldersDeleted");
   }
 }

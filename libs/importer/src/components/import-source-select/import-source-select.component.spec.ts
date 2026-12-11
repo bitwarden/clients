@@ -220,20 +220,66 @@ describe("ImportSourceSelectComponent", () => {
     expect(cardLabels()).toEqual(["Zoho Vault"]);
   });
 
-  it("keeps a single source of truth for the disclosure's open state across search and manual toggle", () => {
-    component["searchControl"].setValue("zoho");
-    fixture.detectChanges();
-    expect(cardLabels()).toContain("Zoho Vault");
+  describe("while searching", () => {
+    function headings(): string[] {
+      return fixture.debugElement
+        .queryAll(By.css("p[bitTypography=h6]"))
+        .map((el) => (el.nativeElement.textContent ?? "").trim());
+    }
 
-    // Manually collapsing while a search is active must actually take effect, not be silently
-    // overridden by the search-driven default on the next change detection pass.
-    const showAllButton = fixture.debugElement.query(By.css("button[bitLink]"));
-    showAllButton.nativeElement.click();
-    fixture.detectChanges();
+    const showAllButton = () => fixture.debugElement.query(By.css("button[bitLink]"));
 
-    expect(cardLabels()).not.toContain("Zoho Vault");
-    const disclosure = fixture.debugElement.query(By.css("bit-disclosure"));
-    expect((disclosure.nativeElement as HTMLElement).classList).toContain("tw-hidden");
+    function search(text: string) {
+      component["searchControl"].setValue(text);
+      fixture.detectChanges();
+    }
+
+    it("labels password managers that only match from the Show all list", () => {
+      search("zoho");
+
+      expect(cardLabels()).toEqual(["Zoho Vault"]);
+      expect(headings()).toEqual(["importSourcePasswordManagers"]);
+    });
+
+    it("labels password managers that only match from the featured list", () => {
+      search("lastpass");
+
+      expect(headings()).toEqual(["importSourcePasswordManagers"]);
+    });
+
+    it("labels only the categories that have matches", () => {
+      search("chrome");
+
+      expect(headings()).toEqual(["importSourceBrowsers"]);
+    });
+
+    it("hides Show all/Show less, whichever list the matches come from", () => {
+      search("zoho");
+      expect(showAllButton()).toBeNull();
+
+      search("lastpass");
+      expect(showAllButton()).toBeNull();
+
+      search("pass");
+      expect(showAllButton()).toBeNull();
+    });
+
+    it("shows every match from both lists without truncation", () => {
+      search("pass");
+
+      expect(cardLabels()).toEqual(
+        expect.arrayContaining(["1Password", "LastPass", "Password Dragon"]),
+      );
+    });
+
+    it("brings Show all back once the search is cleared", () => {
+      search("zoho");
+      search("");
+
+      expect(showAllButton()).not.toBeNull();
+      expect(showAllButton().nativeElement.textContent).toContain("importSourceShowAll");
+      expect(cardLabels()).not.toContain("Zoho Vault");
+    });
   });
 
   it("keeps a selection made from Show all visible after the search that revealed it is cleared", () => {
@@ -268,12 +314,27 @@ describe("ImportSourceSelectComponent", () => {
     expect(cardLabels()).not.toContain("Zoho Vault");
   });
 
-  it("shows a no-results message when the search matches nothing", () => {
+  it("shows the empty state when the search matches nothing", () => {
     component["searchControl"].setValue("nonexistent-vendor-xyz");
     fixture.detectChanges();
 
     expect(cardLabels()).toEqual([]);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain("noMatchingItems");
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain("noSourcesMatch");
+    expect(fixture.debugElement.query(By.css("bit-status-lockup"))).not.toBeNull();
+    expect(component["searchValue"]()).toBe("nonexistent-vendor-xyz");
+  });
+
+  it("clears the search from the empty state and lists the sources again", () => {
+    component["searchControl"].setValue("nonexistent-vendor-xyz");
+    fixture.detectChanges();
+
+    const clear = fixture.debugElement.query(By.css("#import-source-select_button_clear-search"));
+    (clear.nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component["searchControl"].value).toBe("");
+    expect(fixture.debugElement.query(By.css("bit-status-lockup"))).toBeNull();
+    expect(cardLabels().length).toBeGreaterThan(0);
   });
 
   it("keeps Continue disabled until a source is selected, then emits it", () => {

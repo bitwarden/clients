@@ -18,7 +18,9 @@
           [canRemove]="uriControls.length > 1 && autofillOptionsForm.enabled"
           [defaultMatchDetection]="defaultMatchDetection$ | async"
           [index]="i"
-          [showAppLabel]="showAddAppDropdown()"
+          [recognizeDesktopApps]="recognizeDesktopApps()"
+          [desktopAppRow]="desktopAppRows.get(uri) ?? null"
+          [runningApps]="runningApps()"
         ></vault-autofill-uri-option>
       }
     </ng-container>
@@ -32,6 +34,7 @@
           [class.tw-mb-6]="autofillOnPageLoadEnabled$ | async"
           startIcon="bwi-plus"
           [bitMenuTriggerFor]="addUriMenu"
+          (click)="refreshRunningApps()"
         >
           {{ "addWebsiteOrApp" | i18n }}
         </button>
@@ -43,12 +46,8 @@
           >
             {{ "website" | i18n }}
           </button>
-          <button
-            type="button"
-            bitMenuItem
-            (click)="addUri({ uri: desktopAppUriPrefix, matchDetection: null }, true)"
-          >
-            {{ "app" | i18n }}
+          <button type="button" bitMenuItem (click)="addDesktopAppUriFromUser()">
+            {{ "desktopApp" | i18n }}
           </button>
         </bit-menu>
       } @else {

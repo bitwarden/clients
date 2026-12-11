@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, NO_ERRORS_SCHEMA } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
-import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, ParamMap, Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Observable, Subject, of } from "rxjs";
+import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
@@ -38,6 +38,7 @@ import { TaskService } from "@bitwarden/common/vault/tasks";
 import { DialogService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
 import {
+  ALL_ITEMS_SCOPE,
   DecryptionFailureDialogComponent,
   DefaultVaultItemsTransferService,
   NewExperienceDialogComponent,
@@ -46,16 +47,17 @@ import {
   VaultItemsTransferService,
   VaultNavService,
   VaultOrganizationUserNotificationsComponent,
+  VaultScopeType,
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
 import { BrowserApi } from "../../../../platform/browser/browser-api";
 import BrowserPopupUtils from "../../../../platform/browser/browser-popup-utils";
+import { ImportConfirmationPopupService } from "../../../../tools/popup/settings/import/import-confirmation-popup.service";
 import { ImportUpgradeNavigationService } from "../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../services/vault-popup-items.service";
-import { VaultPopupListFiltersService } from "../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../services/vault-popup-list-table-filters.service";
 import { VaultPopupListTableService } from "../../services/vault-popup-list-table.service";
 import { VaultPopupLoadingService } from "../../services/vault-popup-loading.service";
@@ -63,12 +65,8 @@ import { VaultPopupScrollPositionService } from "../../services/vault-popup-scro
 import { VaultPopupTourService } from "../../services/vault-popup-tour.service";
 import { AtRiskPasswordCalloutComponent } from "../at-risk-callout/at-risk-password-callout.component";
 
-import { AutofillVaultListItemsComponent } from "./autofill-vault-list-items/autofill-vault-list-items.component";
 import { BlockedInjectionBanner } from "./blocked-injection-banner/blocked-injection-banner.component";
 import { FillAssistActiveBannerComponent } from "./fill-assist-active-banner/fill-assist-active-banner.component";
-import { NewItemDropdownComponent } from "./new-item-dropdown/new-item-dropdown.component";
-import { VaultHeaderComponent } from "./vault-header/vault-header.component";
-import { VaultListItemsContainerComponent } from "./vault-list-items-container/vault-list-items-container.component";
 import { VaultPopupListTableComponent } from "./vault-popup-list-table/vault-popup-list-table.component";
 import { VaultSwitcherComponent } from "./vault-switcher/vault-switcher.component";
 import { VaultComponent } from "./vault.component";
@@ -82,14 +80,6 @@ import { VaultComponent } from "./vault.component";
 export class PopupHeaderStubComponent {
   readonly pageTitle = input("");
 }
-
-@Component({
-  selector: "app-vault-header",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class VaultHeaderStubComponent {}
 
 @Component({
   selector: "app-vault-switcher",
@@ -108,17 +98,6 @@ export class VaultSwitcherStubComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class CurrentAccountStubComponent {}
-
-@Component({
-  selector: "app-new-item-dropdown",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class NewItemDropdownStubComponent {
-  readonly initialValues = input();
-  readonly canCreateCipher = input();
-}
 
 @Component({
   selector: "app-pop-out",
@@ -161,28 +140,6 @@ class VaultAtRiskCalloutStubComponent {}
 class VaultOrganizationUserNotificationsStubComponent {}
 
 @Component({
-  selector: "app-autofill-vault-list-items",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class AutofillVaultListItemsStubComponent {}
-
-@Component({
-  selector: "app-vault-list-items-container",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class VaultListItemsContainerStubComponent {
-  readonly title = input<string>();
-  readonly ciphers = input<any[]>();
-  readonly id = input<string>();
-  readonly disableSectionMargin = input<boolean>();
-  readonly collapsibleKey = input<string>();
-}
-
-@Component({
   selector: "app-vault-popup-list-table",
   standalone: true,
   template: "",
@@ -191,6 +148,9 @@ class VaultListItemsContainerStubComponent {
 class VaultPopupListTableStubComponent {
   /** Declares `scope` so the page's binding resolves with the real table removed. */
   readonly scope = input<unknown>(null);
+
+  /** Restores from a field initializer, as the real table does, so the page's scope must be set first. */
+  protected readonly restored = inject(VaultPopupListTableFiltersService).restoreFilters$();
 }
 
 const mockDialogRef = {
@@ -232,30 +192,26 @@ describe("VaultComponent", () => {
 
   const itemsSvc: any = {
     emptyVault$: new BehaviorSubject<boolean>(false),
-    noFilteredResults$: new BehaviorSubject<boolean>(false),
-    showDeactivatedOrg$: new BehaviorSubject<boolean>(false),
-    favoriteCiphers$: new BehaviorSubject<any[]>([]),
-    remainingCiphers$: new BehaviorSubject<any[]>([]),
-    filteredCiphers$: new BehaviorSubject<any[]>([]),
-    cipherCount$: new BehaviorSubject<number>(0),
-    hasSearchText$: new BehaviorSubject<boolean>(false),
   } as Partial<VaultPopupItemsService>;
 
   /** Rows as the list table service builds them; the header counts the `allItems` section. */
   const itemCount$ = new BehaviorSubject<number>(0);
-  const listTableSvc = { setScope: jest.fn(), itemCount$ };
+  /** Whether the vault in view is suspended, which gates the FAB. */
+  const suspendedVault$ = new BehaviorSubject<boolean>(false);
+  const listTableSvc = { setScope: jest.fn(), itemCount$, suspendedVault$ };
+
+  /** The chip filter cache, which the page points at the route's vault. */
+  const listTableFiltersSvc = {
+    cachedFilters: jest.fn().mockReturnValue({}),
+    restoreFilters$: jest.fn().mockReturnValue(of({})),
+    setScope: jest.fn(),
+    setCachedVaultScopeId: jest.fn(),
+  };
+
+  const routeParams$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
 
   /** The account's vaults, as the header reads them to decide whether to show a page title. */
   const vaultNav$ = new BehaviorSubject<any>({ vaults: [], organizationDataOwnership: false });
-
-  const filtersSvc: any = {
-    allFilters$: new Subject<any>(),
-    filters$: new BehaviorSubject<any>({}),
-    // Read by the vault switcher in the header; empty keeps it hidden by default.
-    organizations$: new BehaviorSubject<any[]>([]),
-    filterVisibilityState$: new BehaviorSubject<any>({}),
-    numberOfAppliedFilters$: new BehaviorSubject<number>(0),
-  };
 
   const loadingSvc: any = {
     loading$: new BehaviorSubject<boolean>(false),
@@ -308,13 +264,17 @@ describe("VaultComponent", () => {
 
   const serverSettings$ = new BehaviorSubject<ServerSettings>(new ServerSettings());
 
+  /** Reports `vfo1-foundation` on, as it is in production. */
+  const defaultGetFeatureFlag$ = (flag: string) => of(flag === FeatureFlag.VFO1Foundation);
+
   const configSvc = {
-    getFeatureFlag$: jest.fn().mockImplementation((_flag: string) => of(false)),
+    getFeatureFlag$: jest.fn().mockImplementation(defaultGetFeatureFlag$),
     getFeatureFlag: jest.fn().mockResolvedValue(false),
     serverSettings$,
   };
 
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
+  const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -330,13 +290,19 @@ describe("VaultComponent", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    // No import result is pending unless a test says so.
+    importConfirmationPopupSvc.conditionallyOpen.mockReset();
+    importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
+    configSvc.getFeatureFlag$.mockImplementation(defaultGetFeatureFlag$);
+    suspendedVault$.next(false);
+    routeParams$.next(convertToParamMap({}));
+    vaultNav$.next({ vaults: [], organizationDataOwnership: false });
     await TestBed.configureTestingModule({
       imports: [VaultComponent, RouterTestingModule],
       providers: [
         provideNoopAnimations(),
         { provide: VaultPopupItemsService, useValue: itemsSvc },
-        { provide: VaultPopupListFiltersService, useValue: filtersSvc },
         {
           // Read by the vault switcher; empty organizations keep it hidden by default.
           provide: VaultPopupListTableFiltersService,
@@ -379,16 +345,10 @@ describe("VaultComponent", () => {
         { provide: Vfo1TourCalloutService, useValue: mock<Vfo1TourCalloutService>() },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: RestrictedItemTypesService, useValue: { restricted$: new BehaviorSubject([]) } },
-        {
-          provide: VaultPopupListTableFiltersService,
-          useValue: {
-            cachedFilters: jest.fn().mockReturnValue({}),
-            setCachedVaultScopeId: jest.fn(),
-          },
-        },
+        { provide: VaultPopupListTableFiltersService, useValue: listTableFiltersSvc },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: AvatarService, useValue: mock<AvatarService>() },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({})) } },
+        { provide: ActivatedRoute, useValue: { paramMap: routeParams$, data: of({}) } },
         { provide: AuthService, useValue: mock<AuthService>() },
         { provide: AutofillService, useValue: mock<AutofillService>() },
         {
@@ -405,6 +365,10 @@ describe("VaultComponent", () => {
         {
           provide: ImportUpgradeNavigationService,
           useValue: importUpgradeNavigationSvc,
+        },
+        {
+          provide: ImportConfirmationPopupService,
+          useValue: importConfirmationPopupSvc,
         },
         {
           provide: SearchService,
@@ -435,15 +399,11 @@ describe("VaultComponent", () => {
       remove: {
         imports: [
           PopupHeaderComponent,
-          VaultHeaderComponent,
           CurrentAccountComponent,
-          NewItemDropdownComponent,
           PopOutComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
-          AutofillVaultListItemsComponent,
-          VaultListItemsContainerComponent,
           VaultOrganizationUserNotificationsComponent,
           VaultPopupListTableComponent,
           VaultSwitcherComponent,
@@ -455,15 +415,11 @@ describe("VaultComponent", () => {
       add: {
         imports: [
           PopupHeaderStubComponent,
-          VaultHeaderStubComponent,
           CurrentAccountStubComponent,
-          NewItemDropdownStubComponent,
           PopOutStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
-          AutofillVaultListItemsStubComponent,
-          VaultListItemsContainerStubComponent,
           VaultOrganizationUserNotificationsStubComponent,
           VaultPopupListTableStubComponent,
           VaultSwitcherStubComponent,
@@ -476,47 +432,24 @@ describe("VaultComponent", () => {
     component = defaultFixture.componentInstance;
   });
 
-  describe("vaultState", () => {
-    type ExpectedKey = "Empty" | "DeactivatedOrg" | "NoResults" | null;
+  describe("emptyVault", () => {
+    it("is false when the vault has items", fakeAsync(() => {
+      (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(false);
+      tick();
 
-    const cases: [string, boolean, boolean, boolean, ExpectedKey][] = [
-      ["null when none true", false, false, false, null],
-      ["Empty when empty true only", true, false, false, "Empty"],
-      ["DeactivatedOrg when only deactivated true", false, false, true, "DeactivatedOrg"],
-      ["NoResults when only noResults true", false, true, false, "NoResults"],
-    ];
+      expect(component["emptyVault"]()).toBe(false);
+    }));
 
-    it.each(cases)(
-      "%s",
-      fakeAsync(
-        (
-          _label: string,
-          empty: boolean,
-          noResults: boolean,
-          deactivated: boolean,
-          expectedKey: ExpectedKey,
-        ) => {
-          const empty$ = itemsSvc.emptyVault$ as BehaviorSubject<boolean>;
-          const noResults$ = itemsSvc.noFilteredResults$ as BehaviorSubject<boolean>;
-          const deactivated$ = itemsSvc.showDeactivatedOrg$ as BehaviorSubject<boolean>;
+    it("is true when the vault is empty", fakeAsync(() => {
+      (itemsSvc.emptyVault$ as BehaviorSubject<boolean>).next(true);
+      tick();
 
-          empty$.next(empty);
-          noResults$.next(noResults);
-          deactivated$.next(deactivated);
-          tick();
-
-          const expectedValue =
-            expectedKey === null ? null : (component as any).VaultStateEnum[expectedKey];
-
-          expect((component as any).vaultState).toBe(expectedValue);
-        },
-      ),
-    );
+      expect(component["emptyVault"]()).toBe(true);
+    }));
   });
 
-  it("loading$ is true when items loading or filters missing; false when both ready", () => {
+  it("loading$ is true while the vault loads or initializes; false when both are done", () => {
     const vaultLoading$ = loadingSvc.loading$ as unknown as BehaviorSubject<boolean>;
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
     const readySubject$ = component["readySubject"] as unknown as BehaviorSubject<boolean>;
 
     const values: boolean[] = [];
@@ -526,8 +459,6 @@ describe("VaultComponent", () => {
     const sub = getObs<boolean>(component, "loading$").subscribe((v) => values.push(!!v));
 
     vaultLoading$.next(true);
-
-    allFilters$.next({});
 
     vaultLoading$.next(false);
 
@@ -570,7 +501,6 @@ describe("VaultComponent", () => {
 
     const readySubject$ = component["readySubject"] as unknown as BehaviorSubject<boolean>;
     const vaultLoading$ = loadingSvc.loading$ as unknown as BehaviorSubject<boolean>;
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
 
     fixture.detectChanges();
     tick();
@@ -582,37 +512,26 @@ describe("VaultComponent", () => {
     // Unblock loading
     vaultLoading$.next(false);
     readySubject$.next(true);
-    allFilters$.next({});
     tick();
 
     expect(scrollSvc.start).toHaveBeenCalledWith(scrollRegion);
   }));
 
-  describe("vfo1-foundation presentation gate", () => {
+  describe("presentation", () => {
     /**
-     * The flag signal is read in a field initializer, so the mock has to be set before the
-     * component is constructed. The shared `beforeEach`'s fixture is torn down first so its
-     * subscriptions don't react to state pushed for this test.
+     * Creates the page in the populated, settled state. The shared `beforeEach`'s fixture is torn
+     * down first so its subscriptions don't react to state pushed for this test.
      */
-    function createWithFlag(enabled: boolean) {
+    function createSettled() {
       defaultFixture.destroy();
 
-      configSvc.getFeatureFlag$.mockImplementation((flag: string) =>
-        of(flag === FeatureFlag.VFO1Foundation ? enabled : false),
-      );
-
-      // The populated, settled state, so the list branch renders.
       itemsSvc.emptyVault$.next(false);
-      itemsSvc.noFilteredResults$.next(false);
-      itemsSvc.showDeactivatedOrg$.next(false);
-      itemsSvc.hasSearchText$.next(false);
       loadingSvc.loading$.next(false);
 
       const fixture = TestBed.createComponent(VaultComponent);
 
       // Unblock loading
       fixture.componentInstance["readySubject"].next(true);
-      (filtersSvc.allFilters$ as Subject<any>).next({});
 
       tick();
       fixture.detectChanges();
@@ -621,7 +540,7 @@ describe("VaultComponent", () => {
     }
 
     it("shows the list table's item count in the header", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+      const fixture = createSettled();
 
       itemCount$.next(10);
 
@@ -635,7 +554,7 @@ describe("VaultComponent", () => {
 
     /** The count tracks the rows, so narrowing to a vault moves it too. */
     it("tracks the count as the rows narrow", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+      const fixture = createSettled();
 
       const seen: number[] = [];
       fixture.componentInstance["cipherCount$"].subscribe((c: number) => seen.push(c));
@@ -662,7 +581,7 @@ describe("VaultComponent", () => {
           organizationDataOwnership: false,
         });
 
-        const fixture = createWithFlag(true);
+        const fixture = createSettled();
 
         expect(title(fixture)).toBe("");
 
@@ -673,7 +592,7 @@ describe("VaultComponent", () => {
       it("keeps the title when there is only one vault to switch between", fakeAsync(() => {
         vaultNav$.next({ vaults: [{ id: "user-1" }], organizationDataOwnership: false });
 
-        const fixture = createWithFlag(true);
+        const fixture = createSettled();
 
         expect(title(fixture)).toBe("vault");
 
@@ -681,15 +600,16 @@ describe("VaultComponent", () => {
         fixture.destroy();
       }));
 
-      it("keeps the title with the flag off", fakeAsync(() => {
+      /** The organization and its "My items" are two destinations, so the switcher renders. */
+      it("drops the title for a lone organization with My items", fakeAsync(() => {
         vaultNav$.next({
-          vaults: [{ id: "user-1" }, { id: "org-1" }],
-          organizationDataOwnership: false,
+          vaults: [{ id: "org-1", defaultUserCollectionId: "my-items-1" }],
+          organizationDataOwnership: true,
         });
 
-        const fixture = createWithFlag(false);
+        const fixture = createSettled();
 
-        expect(title(fixture)).toBe("vault");
+        expect(title(fixture)).toBe("");
 
         flush();
         fixture.destroy();
@@ -697,7 +617,7 @@ describe("VaultComponent", () => {
     });
 
     it("publishes the route's vault scope to the list table service", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+      const fixture = createSettled();
 
       expect(listTableSvc.setScope).toHaveBeenCalledWith(
         expect.objectContaining({ type: "allItems" }),
@@ -707,94 +627,115 @@ describe("VaultComponent", () => {
       fixture.destroy();
     }));
 
-    it("renders the table and drops the legacy header and list when the flag is on", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+    /** Each vault keeps its own chips, so the cache must be pointed at it before the table restores. */
+    describe("chip filter scope", () => {
+      const ORG_ID = "11111111-1111-4111-8111-111111111111";
+
+      /** Routes the page fresh, without the shared fixture also reacting to the new params. */
+      function createOnRoute(params: Record<string, string>) {
+        defaultFixture.destroy();
+        routeParams$.next(convertToParamMap(params));
+        listTableFiltersSvc.setScope.mockClear();
+        listTableFiltersSvc.restoreFilters$.mockClear();
+
+        return createSettled();
+      }
+
+      it("is set from the route before the table restores its chips", fakeAsync(() => {
+        const fixture = createOnRoute({ vaultId: ORG_ID });
+
+        expect(listTableFiltersSvc.setScope).toHaveBeenCalledWith({
+          type: VaultScopeType.Organization,
+          organizationId: ORG_ID,
+        });
+        expect(listTableFiltersSvc.restoreFilters$).toHaveBeenCalledTimes(1);
+        expect(listTableFiltersSvc.setScope.mock.invocationCallOrder[0]).toBeLessThan(
+          listTableFiltersSvc.restoreFilters$.mock.invocationCallOrder[0],
+        );
+
+        flush();
+        fixture.destroy();
+      }));
+
+      it("is All items on the unscoped route", fakeAsync(() => {
+        const fixture = createOnRoute({});
+
+        expect(listTableFiltersSvc.setScope).toHaveBeenCalledWith(ALL_ITEMS_SCOPE);
+
+        flush();
+        fixture.destroy();
+      }));
+
+      /**
+       * A personal-only account resolves All items to My vault once its vaults load; keying by that
+       * would save under one key and restore from the other on the next open.
+       */
+      it("keys by the route rather than the resolved scope", fakeAsync(() => {
+        vaultNav$.next({ vaults: [{ id: "user-1" }], organizationDataOwnership: false });
+
+        const fixture = createOnRoute({});
+
+        // The rows narrow to the resolved scope, while the chips stay keyed by the route.
+        expect(listTableSvc.setScope).toHaveBeenLastCalledWith({ type: VaultScopeType.MyVault });
+        expect(listTableFiltersSvc.setScope).toHaveBeenCalledTimes(1);
+        expect(listTableFiltersSvc.setScope).toHaveBeenCalledWith(ALL_ITEMS_SCOPE);
+
+        flush();
+        fixture.destroy();
+      }));
+    });
+
+    it("renders the table", fakeAsync(() => {
+      const fixture = createSettled();
 
       expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
-      expect(fixture.nativeElement.querySelector("app-vault-header")).toBeNull();
-      expect(fixture.nativeElement.querySelector("app-vault-list-items-container")).toBeNull();
 
       flush();
     }));
 
-    // With the flag on the table's toolbar holds the only search input, so unmounting it on a
-    // zero-result search would strand the user with no way to clear the term.
-    it("keeps the table mounted when a search returns no results", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+    // The table owns the whole-account-empty case via its own empty state.
+    it("keeps the table mounted when the vault is empty", fakeAsync(() => {
+      const fixture = createSettled();
 
-      itemsSvc.hasSearchText$.next(true);
-      itemsSvc.noFilteredResults$.next(true);
+      itemsSvc.emptyVault$.next(true);
       tick();
       fixture.detectChanges();
 
-      expect(fixture.componentInstance["vaultState"]).toBe(
-        fixture.componentInstance["VaultStateEnum"].NoResults,
-      );
       expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
 
       flush();
     }));
 
-    it("defers to the table's own empty state instead of the page-level one", fakeAsync(() => {
-      const fixture = createWithFlag(true);
-
-      itemsSvc.noFilteredResults$.next(true);
-      tick();
-      fixture.detectChanges();
-
-      // The table is stubbed here, so the copy it renders is covered in its own spec.
-      expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
-      expect(fixture.nativeElement.textContent).not.toContain("noItemsMatchSearch");
-
-      flush();
-    }));
-
-    // The table carries the organization filter that produces this state, and renders the notice
-    // itself, so the page-level block stands down rather than showing the message twice.
+    // The table renders the deactivated notice itself; the page only stays out of its way.
     it("keeps the table mounted in the deactivated-org state", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+      const fixture = createSettled();
 
-      itemsSvc.showDeactivatedOrg$.next(true);
+      suspendedVault$.next(true);
       tick();
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeTruthy();
-      // The table is stubbed here, so the notice it renders is covered in its own spec.
-      expect(fixture.nativeElement.textContent).not.toContain("organizationIsDeactivated");
 
       flush();
     }));
 
-    it("still renders the page-level deactivated-org notice when the flag is off", fakeAsync(() => {
-      const fixture = createWithFlag(false);
+    it("offers the new item button when the vault in view can take items", fakeAsync(() => {
+      const fixture = createSettled();
 
-      itemsSvc.showDeactivatedOrg$.next(true);
+      expect(fixture.nativeElement.querySelector("app-vault-fab")).toBeTruthy();
+
+      flush();
+    }));
+
+    // Items cannot be saved to a suspended organization.
+    it("hides the new item button when the vault in view is suspended", fakeAsync(() => {
+      const fixture = createSettled();
+
+      suspendedVault$.next(true);
       tick();
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.textContent).toContain("organizationIsDeactivated");
-
-      flush();
-    }));
-
-    it("still shows the page-level no-results state when the flag is off", fakeAsync(() => {
-      const fixture = createWithFlag(false);
-
-      itemsSvc.noFilteredResults$.next(true);
-      tick();
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.textContent).toContain("noItemsMatchSearch");
-
-      flush();
-    }));
-
-    it("renders the legacy header and list and no table when the flag is off", fakeAsync(() => {
-      const fixture = createWithFlag(false);
-
-      expect(fixture.nativeElement.querySelector("app-vault-popup-list-table")).toBeNull();
-      expect(fixture.nativeElement.querySelector("app-vault-header")).toBeTruthy();
-      expect(fixture.nativeElement.querySelector("app-vault-list-items-container")).toBeTruthy();
+      expect(fixture.nativeElement.querySelector("app-vault-fab")).toBeNull();
 
       flush();
     }));
@@ -807,19 +748,8 @@ describe("VaultComponent", () => {
       fixture.detectChanges();
     }
 
-    it("shows the page-level skeleton while loading when the flag is off", fakeAsync(() => {
-      const fixture = createWithFlag(false);
-
-      enterLoading(fixture);
-
-      expect(fixture.nativeElement.querySelector("vault-loading-skeleton")).toBeTruthy();
-
-      (loadingSvc.loading$ as BehaviorSubject<boolean>).next(false);
-      flush();
-    }));
-
-    it("suppresses the page-level skeleton when the flag is on", fakeAsync(() => {
-      const fixture = createWithFlag(true);
+    it("leaves the loading skeleton to the table", fakeAsync(() => {
+      const fixture = createSettled();
 
       enterLoading(fixture);
 
@@ -877,6 +807,19 @@ describe("VaultComponent", () => {
     flush();
   }));
 
+  it("ngOnInit shows the active user's own result of an import that finished in a tab", fakeAsync(() => {
+    importConfirmationPopupSvc.conditionallyOpen.mockClear();
+    activeAccount$.next({ id: "user-xyz" });
+
+    void component.ngOnInit();
+    tick();
+
+    expect(importConfirmationPopupSvc.conditionallyOpen).toHaveBeenCalledTimes(1);
+    expect(importConfirmationPopupSvc.conditionallyOpen).toHaveBeenCalledWith("user-xyz");
+
+    flush();
+  }));
+
   it("dismissVaultNudgeSpotlight forwards to NudgesService with active user id", fakeAsync(() => {
     const spy = jest.spyOn(nudgesSvc, "dismissNudge").mockResolvedValue(undefined);
 
@@ -897,12 +840,8 @@ describe("VaultComponent", () => {
       creationDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
     } as any);
 
-    itemsSvc.cipherCount$.next(10);
-
     hasPremiumFromAnySource$.next(false);
     premiumUpsellSvc.showUpsell.mockReturnValue(true);
-
-    configSvc.getFeatureFlag$.mockImplementation((_flag: string) => of(true));
 
     nudgesSvc.showNudgeSpotlight$.mockImplementation((type: NudgeType) =>
       of(type === NudgeType.PremiumUpgrade),
@@ -934,9 +873,7 @@ describe("VaultComponent", () => {
     expect(PremiumUpgradeDialogComponent.open).toHaveBeenCalledTimes(1);
   }));
 
-  it("renders Empty-Vault spotlight when vaultState is Empty and nudge is on", fakeAsync(() => {
-    configSvc.getFeatureFlag$.mockImplementation((_flag: string) => of(false));
-
+  it("renders Empty-Vault spotlight when the vault is empty and nudge is on", fakeAsync(() => {
     itemsSvc.emptyVault$.next(true);
 
     nudgesSvc.showNudgeSpotlight$.mockImplementation((type: NudgeType) => {
@@ -975,23 +912,6 @@ describe("VaultComponent", () => {
       id: "user-1",
       creationDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
     } as any);
-    itemsSvc.cipherCount$.next(10);
-    hasPremiumFromAnySource$.next(false);
-
-    (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
-      return of(type === NudgeType.PremiumUpgrade);
-    });
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    fixture.detectChanges();
-    tick();
-
-    const spotlights = queryAllSpotlights(fixture);
-    expect(spotlights.length).toBe(0);
-  }));
-
-  it("does not render Premium spotlight when vault has less than 5 items", fakeAsync(() => {
-    itemsSvc.cipherCount$.next(3);
     hasPremiumFromAnySource$.next(false);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
@@ -1007,7 +927,6 @@ describe("VaultComponent", () => {
   }));
 
   it("does not render Premium spotlight when user already has premium", fakeAsync(() => {
-    itemsSvc.cipherCount$.next(10);
     hasPremiumFromAnySource$.next(true);
 
     (nudgesSvc.showNudgeSpotlight$ as jest.Mock).mockImplementation((type: NudgeType) => {
@@ -1020,127 +939,6 @@ describe("VaultComponent", () => {
 
     const spotlights = queryAllSpotlights(fixture);
     expect(spotlights.length).toBe(0);
-  }));
-
-  it("does not render app-autofill-vault-list-items or favorites item container when hasSearchText$ is true", () => {
-    itemsSvc.hasSearchText$.next(true);
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    component = fixture.componentInstance;
-
-    const readySubject$ = component["readySubject"];
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
-
-    // Unblock loading
-    readySubject$.next(true);
-    allFilters$.next({});
-    fixture.detectChanges();
-
-    const autofillElement = fixture.debugElement.query(By.css("app-autofill-vault-list-items"));
-    expect(autofillElement).toBeFalsy();
-
-    const favoritesElement = fixture.debugElement.query(By.css("#favorites"));
-    expect(favoritesElement).toBeFalsy();
-  });
-
-  it("does render app-autofill-vault-list-items and favorites item container when hasSearchText$ is false", () => {
-    // Ensure vaultState is null (not Empty, NoResults, or DeactivatedOrg)
-    itemsSvc.emptyVault$.next(false);
-    itemsSvc.noFilteredResults$.next(false);
-    itemsSvc.showDeactivatedOrg$.next(false);
-    itemsSvc.hasSearchText$.next(false);
-    loadingSvc.loading$.next(false);
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    component = fixture.componentInstance;
-
-    const readySubject$ = component["readySubject"];
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
-
-    // Unblock loading
-    readySubject$.next(true);
-    allFilters$.next({});
-    fixture.detectChanges();
-
-    const autofillElement = fixture.debugElement.query(By.css("app-autofill-vault-list-items"));
-    expect(autofillElement).toBeTruthy();
-
-    const favoritesElement = fixture.debugElement.query(By.css("#favorites"));
-    expect(favoritesElement).toBeTruthy();
-  });
-
-  it("does set the title for allItems container to allItems when hasSearchText$ and numberOfAppliedFilters$ are false and 0 respectively", () => {
-    // Ensure vaultState is null (not Empty, NoResults, or DeactivatedOrg)
-    itemsSvc.emptyVault$.next(false);
-    itemsSvc.noFilteredResults$.next(false);
-    itemsSvc.showDeactivatedOrg$.next(false);
-    itemsSvc.hasSearchText$.next(false);
-    filtersSvc.numberOfAppliedFilters$.next(0);
-    loadingSvc.loading$.next(false);
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    component = fixture.componentInstance;
-
-    const readySubject$ = component["readySubject"];
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
-
-    // Unblock loading
-    readySubject$.next(true);
-    allFilters$.next({});
-    fixture.detectChanges();
-
-    const allItemsElement = fixture.debugElement.query(By.css("#allItems"));
-    const allItemsTitle = allItemsElement.componentInstance.title();
-    expect(allItemsTitle).toBe("allItems");
-  });
-
-  it("does set the title for allItems container to searchResults when hasSearchText$ is true", () => {
-    // Ensure vaultState is null (not Empty, NoResults, or DeactivatedOrg)
-    itemsSvc.emptyVault$.next(false);
-    itemsSvc.noFilteredResults$.next(false);
-    itemsSvc.showDeactivatedOrg$.next(false);
-    itemsSvc.hasSearchText$.next(true);
-    loadingSvc.loading$.next(false);
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    component = fixture.componentInstance;
-
-    const readySubject$ = component["readySubject"];
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
-
-    // Unblock loading
-    readySubject$.next(true);
-    allFilters$.next({});
-    fixture.detectChanges();
-
-    const allItemsElement = fixture.debugElement.query(By.css("#allItems"));
-    const allItemsTitle = allItemsElement.componentInstance.title();
-    expect(allItemsTitle).toBe("searchResults");
-  });
-
-  it("does set the title for allItems container to items when numberOfAppliedFilters$ is > 0", fakeAsync(() => {
-    // Ensure vaultState is null (not Empty, NoResults, or DeactivatedOrg)
-    itemsSvc.emptyVault$.next(false);
-    itemsSvc.noFilteredResults$.next(false);
-    itemsSvc.showDeactivatedOrg$.next(false);
-    itemsSvc.hasSearchText$.next(false);
-    filtersSvc.numberOfAppliedFilters$.next(1);
-    loadingSvc.loading$.next(false);
-
-    const fixture = TestBed.createComponent(VaultComponent);
-    component = fixture.componentInstance;
-
-    const readySubject$ = component["readySubject"];
-    const allFilters$ = filtersSvc.allFilters$ as unknown as Subject<any>;
-
-    // Unblock loading
-    readySubject$.next(true);
-    allFilters$.next({});
-    fixture.detectChanges();
-
-    const allItemsElement = fixture.debugElement.query(By.css("#allItems"));
-    const allItemsTitle = allItemsElement.componentInstance.title();
-    expect(allItemsTitle).toBe("items");
   }));
 
   describe("AutoConfirmExtensionSetupDialog", () => {
@@ -1279,16 +1077,12 @@ describe("VaultComponent", () => {
       nudgesSvc.showNudgeSpotlight$.mockImplementation((type: NudgeType) =>
         of(type === NudgeType.Vfo1NewExperience),
       );
-      configSvc.getFeatureFlag$.mockImplementation((flag: string) =>
-        of(flag === FeatureFlag.VFO1Foundation),
-      );
       introCarouselState$.next(true);
       serverSettings$.next(new ServerSettings());
     });
 
     afterEach(() => {
       nudgesSvc.showNudgeSpotlight$.mockImplementation((_type: NudgeType) => of(false));
-      configSvc.getFeatureFlag$.mockImplementation((_flag: string) => of(false));
     });
 
     it("opens the dialog when the nudge is active and onboarding was already dismissed", fakeAsync(() => {
@@ -1302,6 +1096,63 @@ describe("VaultComponent", () => {
           darkImgSrc: expect.stringContaining("new-experience.dark.png"),
         }),
       );
+    }));
+
+    it("holds the dialog back on an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
+    }));
+
+    it("opens the dialog when there was no import result to show", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(false);
+
+      initVault();
+
+      expect(newExperienceDialogSpy).toHaveBeenCalled();
+    }));
+
+    it("looks for an import result only after data ownership enforcement has finished", fakeAsync(() => {
+      let finish!: () => void;
+      (vaultItemsTransferSvc.enforceOrganizationDataOwnership as jest.Mock).mockReturnValueOnce(
+        new Promise<void>((resolve) => (finish = resolve)),
+      );
+
+      initVault();
+
+      expect(importConfirmationPopupSvc.conditionallyOpen).not.toHaveBeenCalled();
+
+      finish();
+      tick();
+
+      expect(importConfirmationPopupSvc.conditionallyOpen).toHaveBeenCalledTimes(1);
+    }));
+
+    it("leaves the nudge undismissed on an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(nudgesSvc.dismissNudge).not.toHaveBeenCalledWith(
+        NudgeType.Vfo1NewExperience,
+        expect.anything(),
+      );
+    }));
+
+    it("opens the dialog on the next open, after an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(false);
+
+      initVault();
+
+      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
+
+      initVault();
+
+      expect(newExperienceDialogSpy).toHaveBeenCalledTimes(1);
     }));
 
     it("leaves dismissing the nudge to the dialog's actions", fakeAsync(() => {
@@ -1333,14 +1184,6 @@ describe("VaultComponent", () => {
 
     it("does not open the dialog when the server suppresses onboarding interstitials", fakeAsync(() => {
       serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
-
-      initVault();
-
-      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
-    }));
-
-    it("does not open the dialog when the vfo1-foundation flag is off", fakeAsync(() => {
-      configSvc.getFeatureFlag$.mockImplementation((_flag: string) => of(false));
 
       initVault();
 

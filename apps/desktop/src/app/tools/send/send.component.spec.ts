@@ -21,6 +21,7 @@ import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
+import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
@@ -32,6 +33,8 @@ import {
   SendAddEditDialogComponent,
   SendFormConfig,
   SendFormService,
+  SendItemDialogResult,
+  SendSuccessDrawerComponent,
 } from "@bitwarden/send-ui";
 
 import { DesktopHeaderComponent } from "../../layout/header";
@@ -109,6 +112,7 @@ describe("SendComponent", () => {
     // Mock activeAccount$ observable
     accountService.activeAccount$ = of({ id: "test-user-id" } as any);
     policyService.policyAppliesToUser$ = jest.fn().mockReturnValue(of(false));
+    policyService.policiesByType$ = jest.fn().mockReturnValue(of([]));
 
     // Mock SearchService methods needed by base component
     const mockSearchService = mock<SearchService>();
@@ -228,6 +232,34 @@ describe("SendComponent", () => {
     });
   });
 
+  describe("success drawer", () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it("opens the success drawer with the created Send", async () => {
+      const createdSend = new SendView();
+      createdSend.id = "created-send-id";
+      const mockConfig = { mode: "add", sendType: SendType.Text } as SendFormConfig;
+      const mockDialogRef = {
+        closed: of({ result: SendItemDialogResult.Created, send: createdSend }),
+      };
+
+      sendFormConfigService.buildConfig.mockResolvedValue(mockConfig);
+      jest.spyOn(SendAddEditDialogComponent, "openDrawer").mockReturnValue(mockDialogRef as any);
+      // The component resolves its own DialogService instance (see the onRemoveAuth tests).
+      const openDrawerSpy = jest
+        .spyOn(component["dialogService"], "openDrawer")
+        .mockResolvedValue(undefined);
+
+      await component["addSend"](SendType.Text);
+
+      expect(openDrawerSpy).toHaveBeenCalledWith(SendSuccessDrawerComponent, {
+        data: { send: createdSend },
+      });
+    });
+  });
+
   describe("selectSend", () => {
     beforeEach(() => {
       jest.clearAllMocks();
@@ -280,9 +312,62 @@ describe("SendComponent", () => {
       );
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "success",
-        title: null,
         message: expect.any(String),
       });
+    });
+  });
+
+  describe("onRemoveAuth", () => {
+    // The component resolves its own DialogService instance (provided by an imported module), so
+    // stub the instance it actually uses rather than the root-level mock.
+    let openSimpleDialog: jest.SpyInstance;
+
+    beforeEach(() => {
+      openSimpleDialog = jest.spyOn(component["dialogService"], "openSimpleDialog");
+    });
+
+    it("uses email verification text for email-verified Sends", async () => {
+      openSimpleDialog.mockResolvedValue(true);
+      const mockSend = { id: "send-id", authType: AuthType.Email } as SendView;
+
+      await component["onRemoveAuth"](mockSend);
+
+      expect(openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: { key: "removeEmailVerification" },
+          content: { key: "removeSendEmailVerificationConfirmation" },
+        }),
+      );
+      expect(sendApiService.removeAuth).toHaveBeenCalledWith("send-id");
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removedEmailVerification" }),
+      );
+    });
+
+    it("uses password text for password-protected Sends", async () => {
+      openSimpleDialog.mockResolvedValue(true);
+      const mockSend = { id: "send-id", authType: AuthType.Password } as SendView;
+
+      await component["onRemoveAuth"](mockSend);
+
+      expect(openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: { key: "removePassword" },
+          content: { key: "removeSendPasswordConfirmation" },
+        }),
+      );
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removedPassword" }),
+      );
+    });
+
+    it("does not remove authentication when the user cancels", async () => {
+      openSimpleDialog.mockResolvedValue(false);
+      const mockSend = { id: "send-id", authType: AuthType.Email } as SendView;
+
+      await component["onRemoveAuth"](mockSend);
+
+      expect(sendApiService.removeAuth).not.toHaveBeenCalled();
     });
   });
 });

@@ -4,8 +4,10 @@ This folder holds the vault's route helpers, in two groups:
 
 - **Scope routing** — which vault a URL shows, and which `:vaultId` URLs are valid:
   [`vault-scope.guard.ts`](./vault-scope.guard.ts),
-  [`organization-vault.guard.ts`](./organization-vault.guard.ts), and
-  [`scoped-collection.ts`](./scoped-collection.ts).
+  [`organization-vault.guard.ts`](./organization-vault.guard.ts),
+  [`route-vault-scope.ts`](./route-vault-scope.ts),
+  [`scoped-collection.ts`](./scoped-collection.ts), and
+  [`import-return.ts`](./import-return.ts).
 - **Filter state** — the subject of this document: record the filters each vault was last viewed
   with, restore them on the next visit, and rewrite URLs written before the filters moved into a
   namespace.
@@ -46,7 +48,6 @@ opts in with, and `vaultScopeOf()`, which resolves an activated route to a scope
 {
   path: ":vaultId",
   canActivate: [
-    canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
     vaultScopeGuard,
     vaultFilterRestoreGuard,
   ],
@@ -55,8 +56,8 @@ opts in with, and `vaultScopeOf()`, which resolves an activated route to a scope
 }
 ```
 
-`scopedCollectionSegment()` supplies the collection segment, so a shared folder route and the "My
-items" route resolve the way they do for `vaultScopeGuard`.
+`routeVaultScope()` reads the route's segments, so a shared folder route, the "My items" route,
+and a folder's page resolve the way they do for `vaultScopeGuard`.
 
 A route without a `:vaultId` resolves to `ALL_ITEMS_SCOPE`. A route that does not opt in resolves to
 `null`, and the memory ignores it.
@@ -95,10 +96,8 @@ link that carried the params itself would restore for one of these and not the r
 Register the guard after `vaultFilterLegacyRedirectGuard`. The legacy rewrite produces namespaced
 params, which take precedence over the memory.
 
-Register the guard only where the VFO1 vault renders. The web vault's `""` route declares it under
-`featureFlaggedRoute`'s `flaggedRouteOptions`; each `:vaultId` route runs `canAccessFeature` first
-in `canActivate`. Angular runs `canActivate` in order, so the flag is decided before the guard runs
-and the guard does not check the flag itself.
+Register the guard only on routes that render the vault: the web vault's `""` route and each
+`:vaultId` route.
 
 The guard awaits the read. The memory is on disk, so the first vault navigation of a session has not
 loaded it yet — and a bookmark or the post-unlock landing is exactly that arrival. A synchronous
@@ -141,7 +140,7 @@ sessions, so a clear on lock would leave nothing to restore.
 Vault filters used to live in un-namespaced params (`?type=login&folderId=…&vaultId=…`), and
 bookmarks, emails, and links from other clients still carry that form.
 [`vault-filter-legacy-redirect.guard.ts`](./vault-filter-legacy-redirect.guard.ts) rewrites them and
-redirects when `FeatureFlag.VFO1Foundation` is on:
+redirects:
 
 ```
 ?type=login&folderId=abc     →    ?vault.type=1&vault.folder=abc
@@ -149,10 +148,6 @@ redirects when `FeatureFlag.VFO1Foundation` is on:
 
 The guard passes through params it does not own (`cipherId`, `action`, …). It leaves a `type` it
 cannot translate — `trash`, `archive` — in place, so the legacy filter can still apply it.
-
-This guard checks the flag itself, unlike `vaultFilterRestoreGuard`. Desktop registers it on a plain
-`/vault` route rather than a `featureFlaggedRoute`, and the web vault registers it on the unflagged
-route as well as the flagged one, so no route decides the flag for it.
 
 ## Files
 
@@ -166,3 +161,4 @@ route as well as the flagged one, so no route decides the flag for it.
 | [`organization-vault.guard.ts`](./organization-vault.guard.ts)                     | Narrows the `:vaultId` routes to organization vaults         |
 | [`scoped-collection.ts`](./scoped-collection.ts)                                   | Reads the collection segment a vault route names             |
 | [`exact-path.ts`](./exact-path.ts)                                                 | `IsActiveMatchOptions` for an exact vault nav link match     |
+| [`import-return.ts`](./import-return.ts)                                           | Carries the page an import started from, and returns to it   |

@@ -94,6 +94,15 @@ const SHOW_INLINE_MENU_SSH_KEYS = new UserKeyDefinition(
   },
 );
 
+const FILTER_INLINE_MENU_BY_FIELD_VALUE = new UserKeyDefinition(
+  AUTOFILL_SETTINGS_DISK,
+  "filterInlineMenuByFieldValue",
+  {
+    deserializer: (value: boolean) => value ?? false,
+    clearOn: [],
+  },
+);
+
 const HONOR_BITWARDEN_IGNORE_ATTRIBUTE = new KeyDefinition(
   AUTOFILL_SETTINGS_DISK_LOCAL,
   "honorBitwardenIgnoreAttribute",
@@ -107,15 +116,6 @@ const HONOR_BITWARDEN_AUTOFILL_ATTRIBUTE = new KeyDefinition(
   "honorBitwardenAutofillAttribute",
   {
     deserializer: (value: boolean) => value ?? false,
-  },
-);
-
-const ENABLE_BASIC_AUTH_RESPONSE = new UserKeyDefinition(
-  AUTOFILL_SETTINGS_DISK,
-  "enableBasicAuthResponse",
-  {
-    deserializer: (value: boolean) => value ?? false,
-    clearOn: [],
   },
 );
 
@@ -170,25 +170,25 @@ export abstract class AutofillSettingsServiceAbstraction {
   setShowInlineMenuCards: (newValue: boolean) => Promise<void>;
   showInlineMenuSshKeys$: Observable<boolean>;
   setShowInlineMenuSshKeys: (newValue: boolean) => Promise<void>;
+  /**
+   * Whether the user has enabled filtering the inline menu by the entered field value.
+   * Emits `undefined` when the feature is unavailable, per the
+   * {@link FeatureFlag.EnableInlineMenuFiltering} flag.
+   */
+  filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
+  setFilterInlineMenuByFieldValue: (newValue: boolean) => Promise<void>;
   honorBitwardenIgnoreAttribute$: Observable<boolean>;
   setHonorBitwardenIgnoreAttribute: (newValue: boolean) => Promise<void>;
   honorBitwardenAutofillAttribute$: Observable<boolean>;
   setHonorBitwardenAutofillAttribute: (newValue: boolean) => Promise<void>;
   /**
-   * User-controlled setting for whether or not HTTP auth challenges should be
-   * answered with a matching vault credential.
-   */
-  enableBasicAuthResponse$: Observable<boolean>;
-  setEnableBasicAuthResponse: (newValue: boolean) => Promise<void>;
-  /**
-   * Resolved state for answering HTTP auth challenges for the active user: the
-   * user setting, gated on the {@link FeatureFlag.EnableBasicAuthResponse} flag.
+   * Whether HTTP authentication challenges may be answered from the active user's vault, gated on
+   * the {@link FeatureFlag.EnableBasicAuthResponse} flag. This reports availability only; a login is
+   * offered only when it has HTTP authentication turned on in its own settings.
    *
-   * Emits `false` while there is no active user. Each subscription resolves the
-   * setting of the user active when it subscribes, and follows later changes of
-   * active user.
+   * Emits `false` while there is no active user, and follows changes of active user.
    */
-  resolvedEnableBasicAuthResponse$: Observable<boolean>;
+  httpAuthenticationAvailable$: Observable<boolean>;
   enableContextMenu$: Observable<boolean>;
   setEnableContextMenu: (newValue: boolean) => Promise<void>;
   clearClipboardDelay$: Observable<ClearClipboardDelaySetting>;
@@ -229,15 +229,16 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
   private showInlineMenuSshKeysState: ActiveUserState<boolean>;
   readonly showInlineMenuSshKeys$: Observable<boolean>;
 
+  private filterInlineMenuByFieldValueState: ActiveUserState<boolean>;
+  readonly filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
+
   private honorBitwardenIgnoreAttributeState: GlobalState<boolean>;
   readonly honorBitwardenIgnoreAttribute$: Observable<boolean>;
 
   private honorBitwardenAutofillAttributeState: GlobalState<boolean>;
   readonly honorBitwardenAutofillAttribute$: Observable<boolean>;
 
-  private enableBasicAuthResponseState: ActiveUserState<boolean>;
-  readonly enableBasicAuthResponse$: Observable<boolean>;
-  readonly resolvedEnableBasicAuthResponse$: Observable<boolean>;
+  readonly httpAuthenticationAvailable$: Observable<boolean>;
 
   private enableContextMenuState: GlobalState<boolean>;
   readonly enableContextMenu$: Observable<boolean>;
@@ -326,6 +327,21 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
       ),
     );
 
+    this.filterInlineMenuByFieldValueState = this.stateProvider.getActive(
+      FILTER_INLINE_MENU_BY_FIELD_VALUE,
+    );
+    this.filterInlineMenuByFieldValue$ = this.configService
+      .getFeatureFlag$(FeatureFlag.EnableInlineMenuFiltering)
+      .pipe(
+        map((featureFlag) => featureFlag === true),
+        distinctUntilChanged(),
+        switchMap((available) =>
+          available
+            ? this.filterInlineMenuByFieldValueState.state$.pipe(map((enabled) => enabled ?? false))
+            : of(undefined),
+        ),
+      );
+
     this.honorBitwardenIgnoreAttributeState = this.stateProvider.getGlobal(
       HONOR_BITWARDEN_IGNORE_ATTRIBUTE,
     );
@@ -340,27 +356,14 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
       map((x) => x ?? false),
     );
 
-    this.enableBasicAuthResponseState = this.stateProvider.getActive(ENABLE_BASIC_AUTH_RESPONSE);
-    this.enableBasicAuthResponse$ = this.enableBasicAuthResponseState.state$.pipe(
-      map((x) => x ?? false),
-    );
-
-    // The active user is resolved here rather than through `enableBasicAuthResponseState`,
-    // and the result is not shared, so that each subscription reads the setting of the user
-    // active at subscription time. A shared replay would hand a new subscriber the previous
-    // user's value until the newly active user's setting has been read from storage.
-    this.resolvedEnableBasicAuthResponse$ = this.accountService.activeAccount$.pipe(
+    this.httpAuthenticationAvailable$ = this.accountService.activeAccount$.pipe(
       getOptionalUserId,
       switchMap((userId) =>
         userId == null
           ? of(false)
-          : combineLatest([
-              // A future org policy would also be resolved here
-              this.stateProvider.getUser(userId, ENABLE_BASIC_AUTH_RESPONSE).state$,
-              this.configService.getFeatureFlag$(FeatureFlag.EnableBasicAuthResponse),
-            ]).pipe(
-              map(([userSetting, featureFlag]) => featureFlag === true && userSetting === true),
-            ),
+          : this.configService
+              .getFeatureFlag$(FeatureFlag.EnableBasicAuthResponse)
+              .pipe(map((featureFlag) => featureFlag === true)),
       ),
       distinctUntilChanged(),
     );
@@ -436,16 +439,16 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
     await this.showInlineMenuSshKeysState.update(() => newValue);
   }
 
+  async setFilterInlineMenuByFieldValue(newValue: boolean): Promise<void> {
+    await this.filterInlineMenuByFieldValueState.update(() => newValue);
+  }
+
   async setHonorBitwardenIgnoreAttribute(newValue: boolean): Promise<void> {
     await this.honorBitwardenIgnoreAttributeState.update(() => newValue);
   }
 
   async setHonorBitwardenAutofillAttribute(newValue: boolean): Promise<void> {
     await this.honorBitwardenAutofillAttributeState.update(() => newValue);
-  }
-
-  async setEnableBasicAuthResponse(newValue: boolean): Promise<void> {
-    await this.enableBasicAuthResponseState.update(() => newValue);
   }
 
   async setEnableContextMenu(newValue: boolean): Promise<void> {

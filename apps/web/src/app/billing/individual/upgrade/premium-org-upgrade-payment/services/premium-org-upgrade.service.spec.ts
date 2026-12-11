@@ -7,15 +7,12 @@ import {
   BusinessSubscriptionPricingTierIds,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { AccountBillingClient } from "../../../../clients/account-billing.client";
-import { PreviewInvoiceClient } from "../../../../clients/preview-invoice.client";
 import { SubscriberBillingClient } from "../../../../clients/subscriber-billing.client";
 import { BillingAddress } from "../../../../payment/types";
 import { InvoicePreviewService } from "../../../../services/invoice-preview.service";
@@ -29,13 +26,11 @@ import {
 describe("PremiumOrgUpgradeService", () => {
   let service: PremiumOrgUpgradeService;
   let accountBillingClient: jest.Mocked<AccountBillingClient>;
-  let previewInvoiceClient: jest.Mocked<PreviewInvoiceClient>;
   let subscriberBillingClient: jest.Mocked<SubscriberBillingClient>;
   let syncService: jest.Mocked<SyncService>;
   let legacyCompatKeyService: jest.Mocked<LegacyCompatKeyService>;
   let encryptService: jest.Mocked<EncryptService>;
   let i18nService: jest.Mocked<I18nService>;
-  let configService: jest.Mocked<ConfigService>;
   let invoicePreviewService: any;
 
   const mockAccount = { id: "user-id", email: "test@bitwarden.com" } as Account;
@@ -64,11 +59,6 @@ describe("PremiumOrgUpgradeService", () => {
     accountBillingClient = {
       upgradePremiumToOrganization: jest.fn().mockResolvedValue("new-org-id"),
     } as any;
-    previewInvoiceClient = {
-      previewProrationForPremiumUpgrade: jest
-        .fn()
-        .mockResolvedValue({ tax: 5, total: 55, credit: 0 }),
-    } as any;
     subscriberBillingClient = {
       getPaymentMethod: jest.fn().mockResolvedValue({
         type: "card",
@@ -94,9 +84,6 @@ describe("PremiumOrgUpgradeService", () => {
     i18nService = {
       t: jest.fn().mockReturnValue("Default Collection"),
     } as any;
-    configService = {
-      getFeatureFlag: jest.fn().mockResolvedValue(false),
-    } as any;
     invoicePreviewService = {
       previewPremiumOrgUpgradeCart: jest.fn().mockResolvedValue({
         passwordManager: {
@@ -109,14 +96,12 @@ describe("PremiumOrgUpgradeService", () => {
       providers: [
         PremiumOrgUpgradeService,
         { provide: AccountBillingClient, useValue: accountBillingClient },
-        { provide: PreviewInvoiceClient, useValue: previewInvoiceClient },
         { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
         { provide: SyncService, useValue: syncService },
         { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
         { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
         { provide: EncryptService, useValue: encryptService },
         { provide: I18nService, useValue: i18nService },
-        { provide: ConfigService, useValue: configService },
         { provide: InvoicePreviewService, useValue: invoicePreviewService },
       ],
     });
@@ -153,9 +138,7 @@ describe("PremiumOrgUpgradeService", () => {
       expect(result).toBe("new-org-id");
     });
 
-    it("names the default collection using the collection terminology when the VFO1 flag is off", async () => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-
+    it("names the default collection using the shared-folder terminology", async () => {
       await service.upgradeToOrganization(
         mockAccount,
         "Test Organization",
@@ -163,21 +146,6 @@ describe("PremiumOrgUpgradeService", () => {
         mockBillingAddress,
       );
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
-    });
-
-    it("names the default collection using the shared-folder terminology when the VFO1 flag is on", async () => {
-      configService.getFeatureFlag.mockResolvedValue(true);
-
-      await service.upgradeToOrganization(
-        mockAccount,
-        "Test Organization",
-        mockPlanDetails.tier,
-        mockBillingAddress,
-      );
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
     });
 
@@ -459,27 +427,6 @@ describe("PremiumOrgUpgradeService", () => {
         "Invalid plan tier for organization upgrade",
       );
       expect(invoicePreviewService.previewPremiumOrgUpgradeCart).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("previewProratedInvoice", () => {
-    it("should call previewProrationForPremiumUpgrade and return invoice preview", async () => {
-      const result = await service.previewProratedInvoice(mockPlanDetails, mockBillingAddress);
-
-      expect(result).toEqual({ tax: 5, total: 55, credit: 0 });
-      expect(previewInvoiceClient.previewProrationForPremiumUpgrade).toHaveBeenCalledWith(
-        2, // ProductTierType.Teams
-        mockBillingAddress,
-      );
-    });
-
-    it("should throw an error if invoice preview fails", async () => {
-      previewInvoiceClient.previewProrationForPremiumUpgrade.mockRejectedValue(
-        new Error("Invoice API error"),
-      );
-      await expect(
-        service.previewProratedInvoice(mockPlanDetails, mockBillingAddress),
-      ).rejects.toThrow("Invoice API error");
     });
   });
 

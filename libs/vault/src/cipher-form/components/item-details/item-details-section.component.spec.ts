@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { signal, WritableSignal } from "@angular/core";
 import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
@@ -27,7 +26,6 @@ import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Option, SelectComponent } from "@bitwarden/components";
 
-import { Vfo1TerminologyService } from "../../../services/vfo1-terminology.service";
 import {
   CipherFormConfig,
   OptionalInitialValues,
@@ -74,7 +72,6 @@ describe("ItemDetailsSectionComponent", () => {
   let mockPlatformUtilsService: MockProxy<PlatformUtilsService>;
   let mockCipherArchiveService: MockProxy<CipherArchiveService>;
   let mockAvatarService: MockProxy<AvatarService>;
-  let mockVfo1Enabled: WritableSignal<boolean>;
 
   const activeAccount$ = new BehaviorSubject<{ email: string }>({ email: "test@example.com" });
   const getInitialCipherView = jest.fn<CipherView | null, []>(() => null);
@@ -101,7 +98,7 @@ describe("ItemDetailsSectionComponent", () => {
 
     mockConfigService = mock<ConfigService>();
     mockConfigService.getFeatureFlag$.mockReturnValue(of(false));
-    mockVfo1Enabled = signal(false);
+    i18nService.t.calledWith("myVault").mockReturnValue("My vault");
     mockPolicyService = mock<PolicyService>();
     mockPolicyService.policiesByType$.mockReturnValue(of([]));
     mockPlatformUtilsService = mock<PlatformUtilsService>();
@@ -120,7 +117,6 @@ describe("ItemDetailsSectionComponent", () => {
         { provide: PolicyService, useValue: mockPolicyService },
         { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: CipherArchiveService, useValue: mockCipherArchiveService },
-        { provide: Vfo1TerminologyService, useFactory: () => ({ enabled: mockVfo1Enabled }) },
       ],
     }).compileComponents();
 
@@ -284,7 +280,7 @@ describe("ItemDetailsSectionComponent", () => {
       const { value, label } = select.componentInstance.items()[0];
 
       expect(value).toBeNull();
-      expect(label).toBe("test@example.com");
+      expect(label).toBe("My vault");
     });
 
     it("should show organization data ownership when the control is disabled", async () => {
@@ -300,7 +296,7 @@ describe("ItemDetailsSectionComponent", () => {
 
       const { value, label } = select.componentInstance.items()[0];
       expect(value).toBeNull();
-      expect(label).toBe("test@example.com");
+      expect(label).toBe("My vault");
     });
   });
 
@@ -583,6 +579,46 @@ describe("ItemDetailsSectionComponent", () => {
       await fixture.whenStable();
 
       expect(component["collectionOptions"].map((c) => c.id)).toEqual(["col1", "col2", "col3"]);
+    });
+
+    it("names the member's own My items collection from i18n and keeps other members' emails", async () => {
+      i18nService.t.calledWith("myItemsV2").mockReturnValue("My items");
+      component.config.admin = true;
+      component.config.organizationDataOwnershipDisabled = true;
+      component.config.organizations = [{ id: "org1" } as Organization];
+      const ownMyItems = createMockCollection("col1", "My Items", "org1");
+      const otherMyItems = Object.assign(createMockCollection("col2", "My Items", "org1"), {
+        defaultUserCollectionEmail: "member@example.com",
+      });
+      const shared = createMockCollection(
+        "col3",
+        "Engineering",
+        "org1",
+        false,
+        true,
+        CollectionTypes.SharedCollection,
+      );
+      component.config.collections = [ownMyItems, otherMyItems, shared];
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.itemDetailsForm.controls.organizationId.setValue("org1");
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(
+        component["collectionOptions"].map(({ id, listName, labelName }) => ({
+          id,
+          listName,
+          labelName,
+        })),
+      ).toEqual([
+        { id: "col1", listName: "My items", labelName: "My items" },
+        { id: "col2", listName: "member@example.com", labelName: "member@example.com" },
+        { id: "col3", listName: "Engineering", labelName: "Engineering" },
+      ]);
     });
   });
 
@@ -889,12 +925,7 @@ describe("ItemDetailsSectionComponent", () => {
     });
   });
 
-  describe("when VFO1Foundation flag is enabled", () => {
-    beforeEach(() => {
-      mockVfo1Enabled.set(true);
-      i18nService.t.calledWith("myVault").mockReturnValue("My vault");
-    });
-
+  describe("ownership options", () => {
     it("shows 'My vault' as the personal ownership option label", async () => {
       component.config.mode = "edit";
       component.config.organizationDataOwnershipDisabled = true;

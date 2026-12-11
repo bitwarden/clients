@@ -71,21 +71,26 @@
                   [bitMenuTriggerFor]="moreOptions"
                 ></button>
                 <bit-menu #moreOptions>
-                  <button type="button" bitMenuItem (click)="edit(cipher)">
-                    {{ "edit" | i18n }}
-                  </button>
-                  @if (userHasPremium$ | async) {
+                  @if (allows(cipher, RestrictedCipherAction.Edit)) {
+                    <button type="button" bitMenuItem (click)="edit(cipher)">
+                      {{ "edit" | i18n }}
+                    </button>
+                  }
+                  @if ((userHasPremium$ | async) && allows(cipher, RestrictedCipherAction.Clone)) {
                     <button type="button" bitMenuItem (click)="clone(cipher)">
                       {{ "clone" | i18n }}
                     </button>
                   }
-                  @if (canAssignCollections$ | async) {
+                  @if (
+                    (canAssignCollections$ | async) &&
+                    allows(cipher, RestrictedCipherAction.AssignCollections)
+                  ) {
                     <button
                       type="button"
                       bitMenuItem
                       (click)="conditionallyNavigateToAssignCollections(cipher)"
                     >
-                      {{ "assignToCollections" | vfo1I18n: "addToSharedFolder" }}
+                      {{ "addToSharedFolder" | i18n }}
                     </button>
                   }
                   <button type="button" bitMenuItem (click)="unarchive(cipher)">
@@ -106,22 +111,12 @@
           }
         </bit-item-group>
       </bit-section>
-    } @else if (vfo1Enabled()) {
+    } @else {
       <vault-empty-vault
         class="tw-flex tw-h-full tw-items-center tw-justify-center"
         [hasItems]="false"
         [scope]="archiveScope"
       ></vault-empty-vault>
-    } @else {
-      <bit-status-lockup class="tw-flex tw-h-full tw-items-center tw-justify-center">
-        <bit-svg slot="graphic" [content]="noItemsIcon"></bit-svg>
-        <ng-container slot="title">
-          {{ "noItemsInArchive" | i18n }}
-        </ng-container>
-        <ng-container slot="description">
-          {{ "noItemsInArchiveDesc" | i18n }}
-        </ng-container>
-      </bit-status-lockup>
     }
   }
 </popup-page>

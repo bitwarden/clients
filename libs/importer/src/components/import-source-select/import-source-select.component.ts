@@ -15,7 +15,7 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { map } from "rxjs";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
-import { BitSvg } from "@bitwarden/assets/svg";
+import { BitSvg, SearchFolder } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import {
@@ -28,6 +28,7 @@ import {
   RadioButtonModule,
   SearchModule,
   SegmentedCardComponent,
+  StatusLockupComponent,
   SvgModule,
   TypographyModule,
 } from "@bitwarden/components";
@@ -62,6 +63,7 @@ import {
     RadioButtonModule,
     SearchModule,
     SegmentedCardComponent,
+    StatusLockupComponent,
     SvgModule,
     TypographyModule,
   ],
@@ -98,6 +100,17 @@ export class ImportSourceSelectComponent implements OnInit {
   protected readonly normalizedSearch = computed(() =>
     (this.searchText() ?? "").trim().toLowerCase(),
   );
+
+  protected readonly searching = computed(() => this.normalizedSearch().length > 0);
+
+  protected readonly searchFolder = SearchFolder;
+
+  /** What was typed, as typed, for the no-results message. */
+  protected readonly searchValue = computed(() => (this.searchText() ?? "").trim());
+
+  protected clearSearch(): void {
+    this.searchControl.setValue("");
+  }
 
   private matchesSearch(option: ImportOption): boolean {
     const search = this.normalizedSearch();
@@ -158,7 +171,7 @@ export class ImportSourceSelectComponent implements OnInit {
   );
 
   protected readonly disclosureOpen = linkedSignal<boolean>(() => {
-    if (this.normalizedSearch().length > 0) {
+    if (this.searching()) {
       return true;
     }
     return untracked(() => this.isSelectionInRemaining());
@@ -166,6 +179,18 @@ export class ImportSourceSelectComponent implements OnInit {
 
   protected readonly visibleRemainingPasswordManagers = computed(() =>
     this.disclosureOpen() ? this.remainingPasswordManagers() : [],
+  );
+
+  /** Matches can come from the featured list, the Show all list, or both; label either way. */
+  protected readonly passwordManagersHeadingVisible = computed(
+    () =>
+      this.featuredPasswordManagers().length > 0 ||
+      this.visibleRemainingPasswordManagers().length > 0,
+  );
+
+  /** Search results always show in full, so there is nothing for Show all to expand. */
+  protected readonly showAllVisible = computed(
+    () => !this.searching() && this.hasRemainingPasswordManagers(),
   );
 
   protected readonly showAllLabel = computed(() =>

@@ -17,6 +17,8 @@ import {
   VaultHealthReportStatus,
 } from "@bitwarden/common/dirt/vault-health/models";
 import { VaultHealthReportService } from "@bitwarden/common/dirt/vault-health/services";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ChangeLoginPasswordService } from "@bitwarden/common/vault/abstractions/change-login-password.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -50,6 +52,11 @@ import {
   HealthDeleteAtRiskItemDialogComponent,
   HealthDeleteAtRiskItemDialogData,
 } from "./components/health-delete-at-risk-item-dialog/health-delete-at-risk-item-dialog.component";
+import {
+  HealthExcludeAtRiskItemDialogComponent,
+  HealthExcludeAtRiskItemDialogData,
+} from "./components/health-exclude-at-risk-item-dialog/health-exclude-at-risk-item-dialog.component";
+import { HealthExcludedItemsListComponent } from "./components/health-excluded-items-list/health-excluded-items-list.component";
 import { HealthScanErrorComponent } from "./components/health-scan-error/health-scan-error.component";
 import { HealthScanningComponent } from "./components/health-scanning/health-scanning.component";
 import { HealthScanService } from "./services/health-scan.service";
@@ -82,6 +89,7 @@ const HEALTH_OVERVIEW_ROUTE = "/tabs/health";
     ScrollingModule,
     CdkVirtualScrollViewport,
     ScrollLayoutDirective,
+    HealthExcludedItemsListComponent,
   ],
 })
 export class HealthRiskCategoryDetailComponent {
@@ -96,6 +104,12 @@ export class HealthRiskCategoryDetailComponent {
   readonly dialogService = inject(DialogService);
   private readonly healthScanService = inject(HealthScanService);
   private readonly compactModeService = inject(CompactModeService);
+  private readonly configService = inject(ConfigService);
+
+  protected readonly exclusionsEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.HealthReportExclusions),
+    { initialValue: false },
+  );
 
   readonly category = toSignal<RiskCategory>(
     this.route.params.pipe(map((params) => params["category"])),
@@ -195,6 +209,12 @@ export class HealthRiskCategoryDetailComponent {
       .filter((row) => row.cipher != null);
   });
 
+  // TODO: update implementation to use actual excluded items from VaultHealthReportService when available instead of all rows
+  protected readonly excludedItems = computed(() => this.rows().map((row) => row.cipher));
+  protected readonly hasExcludedItems = computed(
+    () => this.exclusionsEnabled() && this.excludedItems().length > 0,
+  );
+
   protected readonly trackByCipherId = (
     _: number,
     row: { health: CipherHealthView; cipher: CipherView },
@@ -226,6 +246,16 @@ export class HealthRiskCategoryDetailComponent {
     });
   };
 
+  readonly onExcludeItem = (health: CipherHealthView) => {
+    this.dialogService.open(HealthExcludeAtRiskItemDialogComponent, {
+      positionStrategy: new CenterPositionStrategy(),
+      data: {
+        item: health,
+        currentCategory: this.category()!,
+      } satisfies HealthExcludeAtRiskItemDialogData,
+    });
+  };
+
   readonly onDeleteItem = async (health: CipherHealthView, cipher: CipherView) => {
     const repromptPassed = await this.passwordRepromptService.passwordRepromptCheck(cipher);
     if (!repromptPassed) {
@@ -239,6 +269,10 @@ export class HealthRiskCategoryDetailComponent {
         currentCategory: this.category()!,
       } satisfies HealthDeleteAtRiskItemDialogData,
     });
+  };
+
+  readonly onRestoreItem = async (cipherId: string) => {
+    // TODO: implementation that calls VaultHealthReportService to restore the excluded item
   };
 
   readonly HEALTH_DETAIL_CONTENTS = {

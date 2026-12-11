@@ -1,20 +1,19 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, DestroyRef, NgZone, OnDestroy, OnInit } from "@angular/core";
+import { Component, DestroyRef, inject, NgZone, OnDestroy, OnInit } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { filter, firstValueFrom, lastValueFrom, map, Subject, takeUntil, timeout } from "rxjs";
 
-import { AccountDeletionService } from "@bitwarden/angular/auth/account-deletion/account-deletion.service";
+import { AccountDeletionDialogService } from "@bitwarden/angular/auth/account-deletion";
+import { FingerprintDialogComponent } from "@bitwarden/angular/auth/fingerprint-dialog";
 import { LoginApprovalDialogComponent } from "@bitwarden/angular/auth/login-approval";
 import { DeviceTrustToastService } from "@bitwarden/angular/auth/services/device-trust-toast.service.abstraction";
+import { PremiumCheckoutReturnService } from "@bitwarden/angular/billing/services/premium-checkout-return.service";
 import { DocumentLangSetter } from "@bitwarden/angular/platform/i18n";
 import { ModalService } from "@bitwarden/angular/services/modal.service";
-import { FingerprintDialogComponent } from "@bitwarden/auth/angular";
 import {
   AuthRequestServiceAbstraction,
-  DESKTOP_SSO_CALLBACK,
-  LogoutReason,
   UserDecryptionOptionsServiceAbstraction,
 } from "@bitwarden/auth/common";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -25,10 +24,11 @@ import { TokenService } from "@bitwarden/common/auth/abstractions/token.service"
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { AccountSwitcherService } from "@bitwarden/common/auth/account-switcher";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { LogoutReason } from "@bitwarden/common/auth/logout";
 import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
 import { PendingAuthRequestsStateService } from "@bitwarden/common/auth/services/auth-request-answering/pending-auth-requests.state";
+import { DESKTOP_SSO_CALLBACK } from "@bitwarden/common/auth/sso-login";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { PremiumCheckoutPendingService } from "@bitwarden/common/billing/abstractions/account/premium-checkout-pending.service";
 import { EventUploadService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
@@ -106,6 +106,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private accountCleanUpInProgress: { [userId: string]: boolean } = {};
 
+  private readonly premiumCheckoutReturnService = inject(PremiumCheckoutReturnService);
+
   constructor(
     private broadcasterService: BroadcasterService,
     private folderService: InternalFolderService,
@@ -147,8 +149,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private authRequestService: AuthRequestServiceAbstraction,
     private authRequestAnsweringService: AuthRequestAnsweringService,
     private ssoLoginService: SsoLoginServiceAbstraction,
-    private accountDeletionService: AccountDeletionService,
-    private premiumCheckoutPendingService: PremiumCheckoutPendingService,
+    private accountDeletionDialogService: AccountDeletionDialogService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private accountSwitcherService: AccountSwitcherService,
   ) {
@@ -391,14 +392,11 @@ export class AppComponent implements OnInit, OnDestroy {
               const userId = await firstValueFrom(
                 getOptionalUserId(this.accountService.activeAccount$),
               );
-              if (
-                userId != null &&
-                (await this.premiumCheckoutPendingService.consumeCheckoutPending(userId))
-              ) {
-                await this.syncService.fullSync(true);
+              if (userId != null) {
+                await this.premiumCheckoutReturnService.handleReturn(userId);
               }
             } catch (e) {
-              this.logService.error("Failed to sync after returning from premium checkout", e);
+              this.logService.error("Failed to handle the return from premium checkout", e);
             }
             break;
           }
@@ -620,10 +618,6 @@ export class AppComponent implements OnInit, OnDestroy {
             hasMasterPassword: await this.userVerificationService.hasMasterPassword(userId),
             hasPremium: await firstValueFrom(
               this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
-            ),
-            // TODO: PM-32419 - remove multiClientPasswordManagement flag and logic once the feature is fully rolled out
-            multiClientPasswordManagement: await firstValueFrom(
-              this.configService.getFeatureFlag$(FeatureFlag.PM32413_MultiClientPasswordManagement),
             ),
             // TODO: PM-34438 - remove desktopAddDevices flag read and MenuAccount field population
             desktopAddDevices: await firstValueFrom(
@@ -928,7 +922,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private async deleteAccount() {
-    await this.accountDeletionService.openDeleteAccountFlow();
+    await this.accountDeletionDialogService.openDeleteAccountFlow();
   }
 
   private async processPendingAuthRequests() {

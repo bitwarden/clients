@@ -20,6 +20,8 @@ import { AdminConsoleCipherFormConfigService } from "../../../vault/org-vault/se
 
 import { CipherReportComponent } from "./cipher-report.component";
 
+class TestCipherReportComponent extends CipherReportComponent {}
+
 describe("CipherReportComponent", () => {
   let component: CipherReportComponent;
   let mockAccountService: MockProxy<AccountService>;
@@ -44,7 +46,7 @@ describe("CipherReportComponent", () => {
     mockAccountService.activeAccount$ = of({ id: "user1" } as any);
     mockAdminConsoleCipherFormConfigService = mock<AdminConsoleCipherFormConfigService>();
 
-    component = new CipherReportComponent(
+    component = new TestCipherReportComponent(
       mockCipherService,
       mock<DialogService>(),
       mock<PasswordRepromptService>(),

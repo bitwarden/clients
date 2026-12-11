@@ -23,8 +23,9 @@ jobs:
       pull-requests: write # sticky comment
 
     env:
-      _BOT_NAME: "bw-ghapp[bot]"
       _BOT_EMAIL: "178206702+bw-ghapp[bot]@users.noreply.github.com"
+      _AGENT_ID: "209825114"
+      _AGENT_NAME: "claude[bot]"
 
     steps:
       - name: Skip if this bump was already evaluated
@@ -71,9 +72,9 @@ jobs:
       - name: Generate GH App token
         id: app-token
         if: steps.gate.outputs.skip == 'false'
-        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-ID }}
+          client-id: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-ID }}
           private-key: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-KEY }}
           permission-contents: write
           permission-pull-requests: write
@@ -104,7 +105,7 @@ jobs:
 
       - name: Set up Node
         if: steps.gate.outputs.skip == 'false'
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: "npm"
           cache-dependency-path: "**/package-lock.json"
@@ -114,12 +115,14 @@ jobs:
         if: steps.gate.outputs.skip == 'false'
         run: npm ci
 
-      # Any commit the agent makes has to be bot-authored or the next bump run's author guard fails.
+      # Agent commits use their own identity so sdk-update.yml's author guard freezes the branch until
+      # the fix is reviewed and merged, the same way a human fix commit does. claude-code-action sets
+      # the same identity from bot_id/bot_name; this covers it continuing past a failed git setup.
       - name: Configure git identity
         if: steps.gate.outputs.skip == 'false'
         run: |
-          git config user.name "$_BOT_NAME"
-          git config user.email "$_BOT_EMAIL"
+          git config user.name "$_AGENT_NAME"
+          git config user.email "${_AGENT_ID}+${_AGENT_NAME}@users.noreply.github.com"
 
       - name: Run the baseline type check
         id: baseline
@@ -150,8 +153,8 @@ jobs:
         with:
           anthropic_api_key: ${{ steps.get-kv-secrets.outputs.ANTHROPIC-RESPONSE-API-KEY }}
           allowed_bots: "bw-ghapp"
-          bot_id: "178206702"
-          bot_name: "bw-ghapp[bot]"
+          bot_id: ${{ env._AGENT_ID }}
+          bot_name: ${{ env._AGENT_NAME }}
           track_progress: true
           use_sticky_comment: true
           plugin_marketplaces: "https://github.com/bitwarden/ai-plugins.git"

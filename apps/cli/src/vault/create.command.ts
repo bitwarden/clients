@@ -24,6 +24,10 @@ import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstraction
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { Folder } from "@bitwarden/common/vault/models/domain/folder";
+import {
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
@@ -51,6 +55,7 @@ export class CreateCommand {
     private accountService: AccountService,
     private cliRestrictedItemTypesService: CliRestrictedItemTypesService,
     private configService: ConfigService,
+    private sshKeyImporter: SshKeyImporter,
   ) {}
 
   async run(
@@ -90,8 +95,10 @@ export class CreateCommand {
       case "attachment":
         return await this.createAttachment(normalizedOptions, additionalData);
       case "folder":
+      case "my-folder":
         return await this.createFolder(req);
       case "org-collection":
+      case "org-shared-folder":
         return await this.createOrganizationCollection(req, normalizedOptions);
       default:
         return Response.badRequest("Unknown object.");
@@ -102,11 +109,7 @@ export class CreateCommand {
     try {
       const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
-      const allowDerivedSshKeys = await firstValueFrom(
-        this.configService.getFeatureFlag$(FeatureFlag.PM40201_DeriveSSHKeys),
-      );
-
-      const cipherView = CipherExport.toView(req, undefined, allowDerivedSshKeys);
+      const cipherView = CipherExport.toView(req);
 
       if (
         cipherView.type === CipherType.BankAccount ||
@@ -128,10 +131,20 @@ export class CreateCommand {
         return Response.error("Creating this item type is restricted by organizational policy.");
       }
 
-      const newCipher = await this.cipherService.createWithServer(
-        CipherExport.toView(req, undefined, allowDerivedSshKeys),
-        activeUserId,
-      );
+      // Stores the key as the SDK re-encodes it, the same as the UI's SSH key import.
+      if (cipherView.type === CipherType.SshKey) {
+        try {
+          await this.sshKeyImporter.loadFeatureFlags();
+          cipherView.sshKey = this.sshKeyImporter.import(cipherView.sshKey.privateKey);
+        } catch (e) {
+          if (e instanceof SshKeyImportError) {
+            return Response.badRequest(`The SSH key could not be imported: ${e.failure}`);
+          }
+          throw e;
+        }
+      }
+
+      const newCipher = await this.cipherService.createWithServer(cipherView, activeUserId);
       const res = new CipherResponse(newCipher);
       return Response.success(res);
     } catch (e) {

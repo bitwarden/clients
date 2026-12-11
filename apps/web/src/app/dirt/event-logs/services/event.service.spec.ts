@@ -4,7 +4,6 @@ import { of } from "rxjs";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { EventResponse, EventType } from "@bitwarden/common/dirt/event-logs";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
 import { EventOptions, EventService } from "./event.service";
@@ -24,10 +23,8 @@ describe("EventService Send events", () => {
     policyService.policies$.mockReturnValue(of([]));
     const accountService = mock<AccountService>();
     (accountService as any).activeAccount$ = of({ id: "user-id" });
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag.mockResolvedValue(false);
 
-    sut = new EventService(i18n, policyService, accountService, configService);
+    sut = new EventService(i18n, policyService, accountService);
   });
 
   const sendId = "send-1234-5678";
@@ -95,133 +92,100 @@ describe("EventService Send events", () => {
   });
 });
 
-describe("EventService collection/shared folder terminology (vfo1-foundation)", () => {
+describe("EventService shared folder terminology", () => {
   const i18n = mock<I18nService>();
   i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
 
-  function createSut(vfo1Enabled: boolean): EventService {
+  function createSut(): EventService {
     const policyService = mock<PolicyService>();
     policyService.policies$.mockReturnValue(of([]));
     const accountService = mock<AccountService>();
     (accountService as any).activeAccount$ = of({ id: "user-id" });
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag.mockResolvedValue(vfo1Enabled);
 
-    return new EventService(i18n, policyService, accountService, configService);
+    return new EventService(i18n, policyService, accountService);
   }
 
-  const cases: [EventType, string, string, Partial<EventResponse>][] = [
+  const cases: [EventType, string, Partial<EventResponse>][] = [
     [
       EventType.Collection_Created,
-      "createdCollectionId",
       "createdSharedFolderId",
       { collectionId: "collection-1", organizationId: "org" },
     ],
     [
       EventType.Collection_Updated,
-      "editedCollectionId",
       "editedSharedFolderId",
       { collectionId: "collection-1", organizationId: "org" },
     ],
     [
       EventType.Collection_Deleted,
-      "deletedCollectionId",
       "deletedSharedFolderId",
       { collectionId: "collection-1", organizationId: "org" },
     ],
-    [
-      EventType.Cipher_UpdatedCollections,
-      "editedCollectionsForItem",
-      "editedSharedFoldersForItem",
-      { cipherId: "cipher-1" },
-    ],
+    [EventType.Cipher_UpdatedCollections, "editedSharedFoldersForItem", { cipherId: "cipher-1" }],
     [
       EventType.Organization_CollectionManagementUpdated,
-      "modifiedCollectionManagement",
       "modifiedSharedFolderManagement",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_LimitCollectionCreationEnabled,
-      "limitCollectionCreationEnabled",
       "limitSharedFolderCreationEnabled",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_LimitCollectionCreationDisabled,
-      "limitCollectionCreationDisabled",
       "limitSharedFolderCreationDisabled",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_LimitCollectionDeletionEnabled,
-      "limitCollectionDeletionEnabled",
       "limitSharedFolderDeletionEnabled",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_LimitCollectionDeletionDisabled,
-      "limitCollectionDeletionDisabled",
       "limitSharedFolderDeletionDisabled",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsEnabled,
-      "allowAdminAccessToAllCollectionItemsEnabled",
       "allowAdminAccessToAllSharedFolderItemsEnabled",
       { organizationId: "org" },
     ],
     [
       EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsDisabled,
-      "allowAdminAccessToAllCollectionItemsDisabled",
       "allowAdminAccessToAllSharedFolderItemsDisabled",
       { organizationId: "org" },
     ],
   ];
 
-  it.each(cases)(
-    "uses the legacy 'collection' key for %s when vfo1-foundation is off",
-    async (type, legacyKey, _nextKey, evFields) => {
-      const sut = createSut(false);
+  it.each(cases)("uses the 'shared folder' key for %s", async (type, key, evFields) => {
+    const sut = createSut();
 
-      const info = await sut.getEventInfo({ type, ...evFields } as EventResponse);
+    const info = await sut.getEventInfo({ type, ...evFields } as EventResponse);
 
-      expect(info.humanReadableMessage).toContain(legacyKey);
-    },
-  );
-
-  it.each(cases)(
-    "uses the 'shared folder' key for %s when vfo1-foundation is on",
-    async (type, _legacyKey, nextKey, evFields) => {
-      const sut = createSut(true);
-
-      const info = await sut.getEventInfo({ type, ...evFields } as EventResponse);
-
-      expect(info.humanReadableMessage).toContain(nextKey);
-    },
-  );
+    expect(info.humanReadableMessage).toContain(key);
+  });
 });
 
-describe("EventService organization name personalization (vfo1-foundation)", () => {
+describe("EventService organization name personalization", () => {
   const i18n = mock<I18nService>();
   i18n.t.mockImplementation(
     (id: string, p1?: string, p2?: string) => `${id}|${p1 ?? ""}|${p2 ?? ""}`,
   );
 
-  function createSut(vfo1Enabled: boolean): EventService {
+  function createSut(): EventService {
     const policyService = mock<PolicyService>();
     policyService.policies$.mockReturnValue(of([]));
     const accountService = mock<AccountService>();
     (accountService as any).activeAccount$ = of({ id: "user-id" });
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag.mockResolvedValue(vfo1Enabled);
 
-    return new EventService(i18n, policyService, accountService, configService);
+    return new EventService(i18n, policyService, accountService);
   }
 
   const orgName = "Acme Inc";
 
-  // [EventType, legacyKey, nextKey, event response fields]
+  // [EventType, fallbackKey, withNameKey, event response fields]
   const cases: [EventType, string, string, Partial<EventResponse>][] = [
     [
       EventType.Cipher_Shared,
@@ -322,56 +286,42 @@ describe("EventService organization name personalization (vfo1-foundation)", () 
   ];
 
   it.each(cases)(
-    "uses the legacy key (not the 'with name' key) for %s when vfo1-foundation is off, even with an org name resolver",
-    async (type, legacyKey, nextKey, evFields) => {
-      const sut = createSut(false);
+    "uses the 'with name' key and interpolates the resolved organization name for %s",
+    async (type, _fallbackKey, withNameKey, evFields) => {
+      const sut = createSut();
       const options = new EventOptions();
       options.getOrganizationName = () => orgName;
 
       const info = await sut.getEventInfo({ type, ...evFields } as EventResponse, options);
 
-      expect(info.humanReadableMessage).toContain(`${legacyKey}|`);
-      expect(info.humanReadableMessage).not.toContain(nextKey);
-    },
-  );
-
-  it.each(cases)(
-    "uses the 'with name' key and interpolates the resolved organization name for %s when vfo1-foundation is on",
-    async (type, _legacyKey, nextKey, evFields) => {
-      const sut = createSut(true);
-      const options = new EventOptions();
-      options.getOrganizationName = () => orgName;
-
-      const info = await sut.getEventInfo({ type, ...evFields } as EventResponse, options);
-
-      expect(info.humanReadableMessage).toContain(nextKey);
+      expect(info.humanReadableMessage).toContain(withNameKey);
       expect(info.humanReadableMessage).toContain(orgName);
     },
   );
 
   it.each(cases)(
-    "falls back to the legacy key for %s when vfo1-foundation is on but no org name resolver is provided",
-    async (type, legacyKey, nextKey, evFields) => {
-      const sut = createSut(true);
+    "falls back to the key without the name for %s when no org name resolver is provided",
+    async (type, fallbackKey, withNameKey, evFields) => {
+      const sut = createSut();
 
       const info = await sut.getEventInfo({ type, ...evFields } as EventResponse);
 
-      expect(info.humanReadableMessage).toContain(`${legacyKey}|`);
-      expect(info.humanReadableMessage).not.toContain(nextKey);
+      expect(info.humanReadableMessage).toContain(`${fallbackKey}|`);
+      expect(info.humanReadableMessage).not.toContain(withNameKey);
     },
   );
 
   it.each(cases)(
-    "falls back to the legacy key for %s when vfo1-foundation is on but the resolver returns undefined",
-    async (type, legacyKey, nextKey, evFields) => {
-      const sut = createSut(true);
+    "falls back to the key without the name for %s when the resolver returns undefined",
+    async (type, fallbackKey, withNameKey, evFields) => {
+      const sut = createSut();
       const options = new EventOptions();
       options.getOrganizationName = () => undefined;
 
       const info = await sut.getEventInfo({ type, ...evFields } as EventResponse, options);
 
-      expect(info.humanReadableMessage).toContain(`${legacyKey}|`);
-      expect(info.humanReadableMessage).not.toContain(nextKey);
+      expect(info.humanReadableMessage).toContain(`${fallbackKey}|`);
+      expect(info.humanReadableMessage).not.toContain(withNameKey);
     },
   );
 });
@@ -389,10 +339,8 @@ describe("EventService shortcode escaping", () => {
     policyService.policies$.mockReturnValue(of([]));
     const accountService = mock<AccountService>();
     (accountService as any).activeAccount$ = of({ id: "user-id" });
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag.mockResolvedValue(false);
 
-    sut = new EventService(i18n, policyService, accountService, configService);
+    sut = new EventService(i18n, policyService, accountService);
   });
 
   // getShortId only keeps the first 8 characters, so the payloads below are crafted so those first
@@ -451,5 +399,142 @@ describe("EventService shortcode escaping", () => {
 
     expect(info.message).toContain("<code>&lt;script&gt;</code>");
     expect(info.message).not.toContain("<code><script></code>");
+  });
+});
+
+describe("EventService PAM events", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation(
+    (id: string, p1?: string, p2?: string) => `${id}${p1 ?? ""}${p2 ?? ""}`,
+  );
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const organizationId = "org-1111-2222";
+  const cipherId = "1a2b3c4d-1111-2222-3333-444455556666";
+  const accessRequestId = "4a1b2c3d-1111-2222-3333-444455556666";
+  const accessLeaseId = "9f8e7d6c-1111-2222-3333-444455556666";
+
+  function pamEvent(type: EventType): EventResponse {
+    return { type, cipherId, accessRequestId, accessLeaseId, organizationId } as EventResponse;
+  }
+
+  it.each([
+    [EventType.Pam_AccessRequest_Submitted, "pamEventRequestedAccess", accessRequestId],
+    [EventType.Pam_AccessRequest_Approved, "pamEventApprovedAccessRequest", accessRequestId],
+    [EventType.Pam_AccessRequest_Denied, "pamEventDeniedAccessRequest", accessRequestId],
+    [EventType.Pam_AccessRequest_Cancelled, "pamEventCancelledAccessRequest", accessRequestId],
+    [EventType.Pam_AccessLease_Activated, "pamEventActivatedAccess", accessLeaseId],
+    [
+      EventType.Pam_AccessLease_ActivationRejected,
+      "pamEventRejectedAccessLeaseActivation",
+      accessRequestId,
+    ],
+    [EventType.Pam_AccessLease_Extended, "pamEventExtendedAccess", accessLeaseId],
+    [EventType.Pam_AccessLease_Revoked, "pamEventRevokedAccess", accessLeaseId],
+    [EventType.Pam_AccessLease_Expired, "pamEventExpiredAccess", accessLeaseId],
+  ])("renders %s with its own message and the subject id", async (type, key, subjectId) => {
+    const info = await sut.getEventInfo(pamEvent(type as EventType));
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(`<code>${(subjectId as string).substring(0, 8)}</code>`);
+  });
+
+  it("renders a refused submission naming only the item", async () => {
+    const info = await sut.getEventInfo(pamEvent(EventType.Pam_AccessRequest_SubmissionRejected));
+
+    expect(info.message).toContain("pamEventRejectedAccessRequestSubmission");
+    expect(info.message).toContain(`<code>${cipherId.substring(0, 8)}</code>`);
+  });
+
+  // A rotation has no request or lease, so the message names only the item.
+  it.each([
+    [EventType.Pam_Rotation_Succeeded, "pamEventRotatedCredential"],
+    [EventType.Pam_Rotation_Failed, "pamEventFailedCredentialRotation"],
+  ])("renders %s naming only the item", async (type, key) => {
+    const info = await sut.getEventInfo(pamEvent(type as EventType));
+
+    expect(info.message).toContain(`<code>${cipherId.substring(0, 8)}</code>`);
+    expect(info.humanReadableMessage).toBe(`${key}${cipherId.substring(0, 8)}`);
+  });
+
+  // A rule spans collections and has no id column on the event, so the message names no subject.
+  it.each([
+    [EventType.Pam_AccessRule_Created, "pamEventCreatedAccessRule"],
+    [EventType.Pam_AccessRule_Updated, "pamEventUpdatedAccessRule"],
+    [EventType.Pam_AccessRule_Deleted, "pamEventDeletedAccessRule"],
+  ])("renders %s with no subject id", async (type, key) => {
+    const info = await sut.getEventInfo(pamEvent(type as EventType));
+
+    expect(info.message).toBe(key);
+    expect(info.humanReadableMessage).toBe(key);
+  });
+
+  it("names the item and links it into the vault", async () => {
+    const info = await sut.getEventInfo(pamEvent(EventType.Pam_AccessRequest_Submitted));
+
+    expect(info.message).toContain(cipherId.substring(0, 8));
+    expect(info.message).toContain(`viewEvents=${cipherId}`);
+  });
+
+  // The request-detail page needs a different permission than AccessEventLogs, so no link.
+  it("renders the subject id as plain code, never a link", async () => {
+    const info = await sut.getEventInfo(pamEvent(EventType.Pam_AccessLease_Revoked));
+
+    expect(info.message).toContain(`<code>${accessLeaseId.substring(0, 8)}</code>`);
+    expect(info.message).not.toContain(
+      `href="#/organizations/${organizationId}/vault?search=${accessLeaseId}`,
+    );
+  });
+
+  it("keeps the human-readable (export) message plain text", async () => {
+    const info = await sut.getEventInfo(pamEvent(EventType.Pam_AccessRequest_Submitted));
+
+    expect(info.humanReadableMessage).not.toContain("<code>");
+    expect(info.humanReadableMessage).not.toContain("href");
+    expect(info.humanReadableMessage).toContain(cipherId.substring(0, 8));
+    expect(info.humanReadableMessage).toContain(accessRequestId.substring(0, 8));
+  });
+});
+
+describe("EventService invite reminder and resend events", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const organizationUserId = "7c1d2e3f-1111-2222-3333-444455556666";
+
+  it.each([
+    [EventType.OrganizationUser_InviteReminderSent, "sentInviteReminderToUserId"],
+    [EventType.OrganizationUser_Reinvited, "resentInviteToUserId"],
+  ])("renders %s with the member's short id", async (type, key) => {
+    const info = await sut.getEventInfo({
+      type,
+      organizationUserId,
+      organizationId: "org-1111-2222",
+    } as EventResponse);
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(organizationUserId.substring(0, 8));
+    expect(info.humanReadableMessage).toBe(`${key}${organizationUserId.substring(0, 8)}`);
   });
 });

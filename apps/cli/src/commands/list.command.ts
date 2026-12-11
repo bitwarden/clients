@@ -53,10 +53,13 @@ export class ListCommand {
       case "items":
         return await this.listCiphers(normalizedOptions);
       case "folders":
+      case "my-folders":
         return await this.listFolders(normalizedOptions);
       case "collections":
+      case "shared-folders":
         return await this.listCollections(normalizedOptions);
       case "org-collections":
+      case "org-shared-folders":
         return await this.listOrganizationCollections(normalizedOptions);
       case "org-members":
         return await this.listOrganizationMembers(normalizedOptions);
@@ -81,7 +84,11 @@ export class ListCommand {
     if (options.url != null && options.url.trim() !== "") {
       ciphers = await this.cipherService.getAllDecryptedForUrl(options.url, activeUserId);
     } else {
-      ciphers = await this.cipherService.getAllDecrypted(activeUserId);
+      // The cached stream, so repeated requests (`bw serve`) do not decrypt the vault each time.
+      // Null once a write failed after clearing it: nothing re-emits, so decrypt directly.
+      ciphers =
+        (await firstValueFrom(this.cipherService.cipherViews$(activeUserId))) ??
+        (await this.cipherService.getAllDecrypted(activeUserId));
     }
 
     if (
@@ -322,7 +329,11 @@ class Options {
 
   constructor(passedOptions: Record<string, any>) {
     this.organizationId = passedOptions?.organizationid || passedOptions?.organizationId;
-    this.collectionId = passedOptions?.collectionid || passedOptions?.collectionId;
+    this.collectionId =
+      passedOptions?.collectionid ||
+      passedOptions?.collectionId ||
+      passedOptions?.sharedfolderid ||
+      passedOptions?.sharedFolderId;
     this.folderId = passedOptions?.folderid || passedOptions?.folderId;
     this.search = passedOptions?.search;
     this.url = passedOptions?.url;

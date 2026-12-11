@@ -11,8 +11,6 @@ import {
   PersonalSubscriptionPricingTierIds,
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrgKey } from "@bitwarden/common/types/key";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -26,11 +24,7 @@ import {
 import { Cart } from "@bitwarden/pricing";
 import { UserId } from "@bitwarden/user-core";
 
-import {
-  AccountBillingClient,
-  PreviewInvoiceClient,
-  SubscriberBillingClient,
-} from "../../../../clients";
+import { AccountBillingClient, SubscriberBillingClient } from "../../../../clients";
 import {
   BillingAddress,
   MaskedPaymentMethod,
@@ -56,47 +50,19 @@ export type PaymentFormValues = {
   };
 };
 
-export interface InvoicePreview {
-  tax: number;
-  total: number;
-  credit: number;
-  newPlanProratedMonths: number;
-  newPlanProratedAmount?: number;
-}
-
 @Injectable({ providedIn: "root" })
 export class PremiumOrgUpgradeService {
   constructor(
     private accountBillingClient: AccountBillingClient,
-    private previewInvoiceClient: PreviewInvoiceClient,
     private subscriberBillingClient: SubscriberBillingClient,
     private legacyCompatKeyService: LegacyCompatKeyService,
     private i18nService: I18nService,
     private encryptService: EncryptService,
     private syncService: SyncService,
-    private configService: ConfigService,
     private invoicePreviewService: InvoicePreviewService,
   ) {}
 
-  async previewProratedInvoice(
-    planDetails: PremiumOrgUpgradePlanDetails,
-    billingAddress: BillingAddress,
-  ): Promise<InvoicePreview> {
-    const tier: ProductTierType = this.ProductTierTypeFromSubscriptionTierId(planDetails.tier);
-
-    const invoicePreviewResponse =
-      await this.previewInvoiceClient.previewProrationForPremiumUpgrade(tier, billingAddress);
-
-    return {
-      tax: invoicePreviewResponse.tax,
-      total: invoicePreviewResponse.total,
-      credit: invoicePreviewResponse.credit,
-      newPlanProratedMonths: invoicePreviewResponse.newPlanProratedMonths,
-      newPlanProratedAmount: invoicePreviewResponse.newPlanProratedAmount,
-    };
-  }
-
-  /** Flag-on counterpart of {@link previewProratedInvoice}: returns the server-built cart for the upgrade. */
+  /** Returns the server-built cart for the upgrade. */
   async previewInvoiceCart(
     planDetails: PremiumOrgUpgradePlanDetails,
     billingAddress: BillingAddress,
@@ -207,9 +173,8 @@ export class PremiumOrgUpgradeService {
   }> {
     const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId);
     const key = orgKey[0].encryptedString as string;
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const collection = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       orgKey[1],
     );
     const collectionCt = collection.encryptedString as string;

@@ -1,6 +1,8 @@
 import { mock } from "jest-mock-extended";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { BankAccountType } from "@bitwarden/common/vault/enums";
 import { CipherType } from "@bitwarden/common/vault/enums/cipher-type";
@@ -17,6 +19,7 @@ import {
   LegacyTestData,
   EnterpriseTestData,
 } from "../spec-data/keeper-json/testdata.json";
+import { EcdsaP256PrivateKey } from "../spec-data/ssh-key-test-data";
 
 import { KeeperJsonImporter } from "./keeper-json-importer";
 
@@ -668,6 +671,39 @@ describe("Keeper Json Importer", () => {
     });
   });
 
+  describe("ECDSA sshKeys", () => {
+    const data = JSON.stringify({
+      records: [
+        {
+          title: "ECDSA key",
+          $type: "sshKeys",
+          custom_fields: { $keyPair: { privateKey: EcdsaP256PrivateKey, publicKey: "" } },
+        },
+      ],
+    });
+
+    beforeEach(() => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+    });
+
+    it("parses as an SSH key while the SSHecdsa flag is on", async () => {
+      configService.getFeatureFlag.mockImplementation(
+        async (flag: FeatureFlag) => flag === FeatureFlag.SSHecdsa,
+      );
+
+      const result = await makeImporter().parse(data);
+
+      expect(result.ciphers[0].type).toEqual(CipherType.SshKey);
+      expect(result.ciphers[0].sshKey.publicKey).toMatch(/^ecdsa-sha2-nistp256 /);
+    });
+
+    it("parses as a secure note while the SSHecdsa flag is off", async () => {
+      const result = await makeImporter().parse(data);
+
+      expect(result.ciphers[0].type).toEqual(CipherType.SecureNote);
+    });
+  });
+
   it("should parse ssnCard", async () => {
     [cliResult, webResult].forEach((result) => {
       // Cipher
@@ -944,9 +980,12 @@ describe("Keeper Json Importer", () => {
   });
 
   it("should parse custom field keys", () => {
-    const importer = new KeeperJsonImporter({
-      getFeatureFlag: () => false,
-    } as any as ConfigService) as any; // Accessing private method for testing
+    const importer = new KeeperJsonImporter(
+      {
+        getFeatureFlag: () => false,
+      } as any as ConfigService,
+      mock<LogService>(),
+    ) as any; // Accessing private method for testing
 
     [
       [undefined, "", ""],
@@ -974,7 +1013,7 @@ describe("Keeper Json Importer", () => {
   //
 
   function makeImporter(orgId?: string): KeeperJsonImporter {
-    const importer = new KeeperJsonImporter(configService);
+    const importer = new KeeperJsonImporter(configService, mock<LogService>());
     if (orgId) {
       importer.organizationId = orgId as OrganizationId;
     }

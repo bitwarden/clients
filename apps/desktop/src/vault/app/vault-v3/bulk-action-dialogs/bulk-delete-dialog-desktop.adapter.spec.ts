@@ -1,9 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -27,7 +25,7 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
       name: `Collection ${id}`,
     });
 
-  const setup = (vfo1Enabled: boolean) => {
+  const setup = () => {
     TestBed.resetTestingModule();
     dialogService = mock<DialogService>();
     toastService = mock<ToastService>();
@@ -44,7 +42,6 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
         { provide: BulkDeleteService, useValue: bulkDeleteService },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: ValidationService, useValue: validationService },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(vfo1Enabled) } },
       ],
     });
 
@@ -56,43 +53,22 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
 
   describe("deleting shared folders only", () => {
     it.each([
-      [1, "deleteCollection", "deleteCollectionDesc", "collectionDeleted"],
-      [2, "deleteCollectionsCount", "deleteCollectionsDesc", "collectionsDeleted"],
-    ])(
-      "uses collection terminology for %i when the vfo1 flag is off",
-      async (count, title, content, toast) => {
-        setup(false);
-
-        await adapter.open({
-          collections: Array.from({ length: count }, (_, i) => collection(`c-${i}`)),
-        });
-
-        expect(dialogOptions().title).toMatchObject({ key: title });
-        expect(dialogOptions().content).toMatchObject({ key: content });
-        expect(toastMessages()).toEqual([toast]);
-      },
-    );
-
-    it.each([
       [1, "deleteSharedFolder", "deleteSharedFolderKeepItemsDesc", "sharedFolderDeleted"],
       [2, "deleteSharedFoldersCount", "deleteSharedFoldersKeepItemsDesc", "sharedFoldersDeleted"],
-    ])(
-      "uses shared folder terminology for %i when the vfo1 flag is on",
-      async (count, title, content, toast) => {
-        setup(true);
+    ])("uses shared folder terminology for %i", async (count, title, content, toast) => {
+      setup();
 
-        await adapter.open({
-          collections: Array.from({ length: count }, (_, i) => collection(`c-${i}`)),
-        });
+      await adapter.open({
+        collections: Array.from({ length: count }, (_, i) => collection(`c-${i}`)),
+      });
 
-        expect(dialogOptions().title).toMatchObject({ key: title });
-        expect(dialogOptions().content).toMatchObject({ key: content });
-        expect(toastMessages()).toEqual([toast]);
-      },
-    );
+      expect(dialogOptions().title).toMatchObject({ key: title });
+      expect(dialogOptions().content).toMatchObject({ key: content });
+      expect(toastMessages()).toEqual([toast]);
+    });
 
-    it("keeps the count placeholder when the vfo1 flag is on", async () => {
-      setup(true);
+    it("keeps the count placeholder", async () => {
+      setup();
 
       await adapter.open({ collections: [collection("c-0"), collection("c-1")] });
 
@@ -107,17 +83,8 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
     const openMixed = () =>
       adapter.open({ cipherIds: ["cipher-1" as CipherId], collections: [collection("c-0")] });
 
-    it("uses collection terminology when the vfo1 flag is off", async () => {
-      setup(false);
-
-      await openMixed();
-
-      expect(dialogOptions().content).toMatchObject({ key: "deleteItemsAndCollectionsDesc" });
-      expect(toastMessages()).toContain("collectionDeleted");
-    });
-
-    it("uses shared folder terminology when the vfo1 flag is on", async () => {
-      setup(true);
+    it("uses shared folder terminology", async () => {
+      setup();
 
       await openMixed();
 
@@ -127,8 +94,8 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
   });
 
   describe("deleting items only", () => {
-    it("is unaffected by the vfo1 flag", async () => {
-      setup(true);
+    it("uses item terminology", async () => {
+      setup();
 
       await adapter.open({ cipherIds: ["cipher-1" as CipherId] });
 
@@ -137,7 +104,7 @@ describe("BulkDeleteDialogDesktopAdapter", () => {
     });
 
     it("shows the error and reports canceled when the server rejects the delete", async () => {
-      setup(false);
+      setup();
       const error = new Error("You can only delete up to 500 items at once.");
       bulkDeleteService.deleteCiphers.mockRejectedValue(error);
 

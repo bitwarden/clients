@@ -3,13 +3,18 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import {
   Component,
+  computed,
+  effect,
   ElementRef,
   EventEmitter,
   forwardRef,
   Input,
   input,
   Output,
+  signal,
+  untracked,
   ViewChild,
+  viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
@@ -18,9 +23,12 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from "@angular/forms";
-import { concatMap, pairwise } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import {
+  DESKTOP_APP_URI_PREFIX,
+  DesktopAutotypePairingUri,
+} from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import {
   UriMatchStrategy,
   UriMatchStrategySetting,
@@ -34,9 +42,16 @@ import {
   SelectModule,
 } from "@bitwarden/components";
 
-import { DESKTOP_APP_URI_PREFIX } from "../../../models/desktop-app-uri.constants";
-
 import { AdvancedUriOptionDialogComponent } from "./advanced-uri-option-dialog.component";
+
+/** How a desktop app row was created */
+export const DesktopAppRow = Object.freeze({
+  /** Loaded from the cipher with a desktop app URI */
+  Saved: "saved",
+  /** Added by the user as a desktop app */
+  New: "new",
+} as const);
+export type DesktopAppRow = (typeof DesktopAppRow)[keyof typeof DesktopAppRow];
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -74,9 +89,81 @@ export class UriOptionComponent implements ControlValueAccessor {
   @ViewChild("matchDetectionSelect")
   private matchDetectionSelect: SelectComponent<UriMatchStrategySetting>;
 
+  private readonly appSelect = viewChild<SelectComponent<string>>("appSelect");
+
   protected uriForm = this.formBuilder.group({
     uri: [null as string],
     matchDetection: [null as UriMatchStrategySetting],
+  });
+
+  /** The row's URI, as last written by the parent form or selected by the user */
+  private readonly currentUri = signal<string | null>(null);
+
+  /** The pairing of the row's URI, or `null` if it isn't a valid pairing URI */
+  private readonly currentPairing = computed(() => {
+    const uri = this.currentUri();
+    return uri == null ? null : DesktopAutotypePairingUri.fromString(uri);
+  });
+
+  /**
+   * The desktop app of the row's URI, so the dropdown shows the app's name:
+   * - A saved desktop app keeps its saved URI. One that isn't a valid pairing URI is labeled as an
+   *   unsupported pairing if it's of a major version this client doesn't read, or as an invalid
+   *   pairing otherwise.
+   * - A new desktop app row keeps the app the user selected, even after a new list of running apps
+   *   arrives.
+   */
+  private readonly currentAppOption = computed(() => {
+    const uri = this.currentUri();
+    const appName = this.currentPairing()?.data.appData.name;
+
+    switch (this.desktopAppRow()) {
+      case DesktopAppRow.Saved: {
+        if (uri == null) {
+          return null;
+        }
+
+        const label =
+          appName ??
+          (DesktopAutotypePairingUri.hasUnsupportedVersion(uri)
+            ? this.i18nService.t("unsupportedAppPairing")
+            : this.i18nService.t("invalidAppPairing"));
+        // The saved string is the option's value, so the selection matches it exactly and it is
+        // saved unchanged
+        return { label, value: uri };
+      }
+      case DesktopAppRow.New:
+        return appName == null ? null : { label: appName, value: uri };
+      default:
+        return null;
+    }
+  });
+
+  /**
+   * The desktop apps that can be selected for a desktop app URI. Each option is labeled with the
+   * app's name, and its value is the Desktop Autotype Pairing URI string saved as the login URI. A
+   * new desktop app row also lists the running apps, except the one it already has selected.
+   */
+  protected readonly appOptions = computed(() => {
+    const currentAppOption = this.currentAppOption();
+    const options = currentAppOption == null ? [] : [currentAppOption];
+    if (this.desktopAppRow() !== DesktopAppRow.New) {
+      return options;
+    }
+
+    // A running app is the selected app when both its name and its path match. Apps can share an
+    // executable (e.g. browser PWAs), and Windows paths aren't case-sensitive.
+    const selectedApp = this.currentPairing()?.data.appData;
+    const isSelectedApp = (app: DesktopAutotypePairingUri) =>
+      selectedApp != null &&
+      app.data.appData.name === selectedApp.name &&
+      app.data.appData.normalizedPath.toLowerCase() === selectedApp.normalizedPath.toLowerCase();
+
+    const runningAppOptions = this.runningApps()
+      .filter((app) => !isSelectedApp(app))
+      .map((app) => ({ label: app.data.appData.name, value: app.toString() }));
+
+    return [...options, ...runningAppOptions];
   });
 
   protected uriMatchOptions: {
@@ -108,7 +195,8 @@ export class UriOptionComponent implements ControlValueAccessor {
   canReorder: boolean;
 
   /**
-   * Whether the URI can be removed from the form. If false, the remove button will be hidden.
+   * Whether a website row can be removed from the form. If false, its remove button is hidden.
+   * Desktop app rows don't use it (see `showRemoveButton`).
    */
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
@@ -141,11 +229,28 @@ export class UriOptionComponent implements ControlValueAccessor {
   @Input({ required: true }) index: number;
 
   /**
-   * When true, URIs prefixed with the desktop app scheme will display the "App (URI)" label
-   * instead of "Website (URI)". Should only be true when the WindowsDesktopAutotypeGA feature
-   * flag is enabled.
+   * When true, desktop app rows (see `desktopAppRow`) are shown as desktop apps: a dropdown of
+   * desktop app names labeled "Desktop app". When false, they're shown like any other URI, as a
+   * "Website (URI)" text input. Should only be true when the WindowsDesktopAutotypeGA feature flag
+   * is enabled.
    */
-  readonly showAppLabel = input(false);
+  readonly recognizeDesktopApps = input(false);
+
+  /**
+   * How this row was created, when it's a desktop app row. The parent sets it when it creates the
+   * row, so typing a desktop app URI into a website row doesn't make it a desktop app row. Desktop
+   * apps saved on the cipher are locked: they can be removed and reordered, but not changed.
+   */
+  readonly desktopAppRow = input<DesktopAppRow | null>(null);
+
+  /**
+   * The running apps a new desktop app row can be paired with. The parent form shares one list with
+   * every row, and only new desktop app rows list them.
+   */
+  readonly runningApps = input<DesktopAutotypePairingUri[]>([]);
+
+  /** Whether the whole row is disabled, e.g. because the cipher form is disabled. */
+  private rowDisabled = false;
 
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
@@ -160,24 +265,50 @@ export class UriOptionComponent implements ControlValueAccessor {
   @Output()
   remove = new EventEmitter<void>();
 
-  protected showMatchDetection = false;
+  /** Whether the user opened the match detection options with the toggle */
+  private matchDetectionOpen = false;
+
+  /** Whether the match detection options are shown. Desktop apps don't use match detection. */
+  protected get showMatchDetection(): boolean {
+    return this.matchDetectionOpen && !this.isAppUri;
+  }
+
+  /** The most recent match strategy, used to restore it when a change is declined or cancelled */
+  private lastMatchDetection: UriMatchStrategySetting = null;
 
   protected toggleMatchDetection() {
-    this.showMatchDetection = !this.showMatchDetection;
-    if (this.showMatchDetection) {
+    this.matchDetectionOpen = !this.matchDetectionOpen;
+    if (this.matchDetectionOpen) {
       setTimeout(() => this.matchDetectionSelect?.select()?.focus(), 0);
     }
   }
 
-  protected get uriLabel() {
-    const isAppUri =
-      this.showAppLabel() &&
-      (this.uriForm.controls.uri.value?.startsWith(DESKTOP_APP_URI_PREFIX) ?? false);
+  /**
+   * Returns true if this row is shown as a desktop app: desktop apps are recognized, the row was
+   * created as a desktop app row, and its URI starts with the desktop app scheme. The URI may not
+   * be a valid pairing.
+   */
+  protected get isAppUri(): boolean {
+    return (
+      this.recognizeDesktopApps() &&
+      this.desktopAppRow() != null &&
+      (this.uriForm.controls.uri.value?.startsWith(DESKTOP_APP_URI_PREFIX) ?? false)
+    );
+  }
 
-    if (isAppUri) {
+  /**
+   * Whether the remove button is shown. Website rows follow `canRemove`. A desktop app row can be
+   * removed whenever the row is enabled, even when it's the only URI.
+   */
+  protected get showRemoveButton(): boolean {
+    return this.isAppUri ? !this.rowDisabled : this.canRemove;
+  }
+
+  protected get uriLabel() {
+    if (this.isAppUri) {
       return this.index === 0
-        ? this.i18nService.t("appUri")
-        : this.i18nService.t("appUriCount", this.index + 1);
+        ? this.i18nService.t("desktopApp")
+        : this.i18nService.t("desktopAppCount", this.index + 1);
     }
 
     return this.index === 0
@@ -206,46 +337,76 @@ export class UriOptionComponent implements ControlValueAccessor {
     private formBuilder: FormBuilder,
     private i18nService: I18nService,
   ) {
-    this.uriForm.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.onChange(value);
+    // The raw value includes the URI of a locked desktop app, which is disabled
+    this.uriForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.currentUri.set(this.uriForm.controls.uri.value);
+      this.onChange(this.uriForm.getRawValue());
     });
 
     this.uriForm.statusChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.onTouched();
     });
 
+    effect(() => {
+      this.recognizeDesktopApps();
+      this.desktopAppRow();
+      untracked(() => this.applyAppUriLock());
+    });
+
     this.uriForm.controls.matchDetection.valueChanges
-      .pipe(
-        pairwise(),
-        concatMap(([previous, current]) => this.handleAdvancedMatch(previous, current)),
-        takeUntilDestroyed(),
-      )
-      .subscribe();
+      .pipe(takeUntilDestroyed())
+      .subscribe((current) => this.handleMatchDetectionChange(current));
   }
 
-  private async handleAdvancedMatch(
-    previous: UriMatchStrategySetting,
-    current: UriMatchStrategySetting,
-  ) {
-    const valueChange = previous !== current;
+  /**
+   * Compares a user-selected match strategy against the last known strategy, which `writeValue` and silent
+   * restores also keep current, and runs the confirmation for a newly selected advanced strategy.
+   */
+  private handleMatchDetectionChange(current: UriMatchStrategySetting) {
+    const previous = this.lastMatchDetection;
+    this.lastMatchDetection = current;
+
+    if (previous === current) {
+      return;
+    }
+
+    this.handleAdvancedMatch(previous, current);
+  }
+
+  private handleAdvancedMatch(previous: UriMatchStrategySetting, current: UriMatchStrategySetting) {
     const isAdvanced =
       current === UriMatchStrategy.StartsWith || current === UriMatchStrategy.RegularExpression;
 
-    if (!valueChange || !isAdvanced) {
+    if (!isAdvanced) {
       return;
     }
+
     AdvancedUriOptionDialogComponent.open(this.dialogService, {
       contentKey: this.advancedOptionWarningMap[current],
-      onContinue: () => {
-        this.uriForm.controls.matchDetection.setValue(current);
-      },
+      // The control already holds the selected advanced strategy
+      onContinue: () => {},
       onCancel: () => {
-        this.uriForm.controls.matchDetection.setValue(previous);
+        this.restoreMatchDetection(previous);
       },
     });
   }
 
+  /**
+   * Sets the match strategy without emitting a change, so restoring a declined strategy does not re-run the
+   * advanced option confirmation, then notifies the parent form of the restored value.
+   */
+  private restoreMatchDetection(value: UriMatchStrategySetting) {
+    this.uriForm.controls.matchDetection.setValue(value, { emitEvent: false });
+    this.lastMatchDetection = value;
+    this.onChange(this.uriForm.getRawValue());
+  }
+
   focusInput() {
+    if (this.isAppUri) {
+      this.appSelect()?.select()?.focus();
+      return;
+    }
+
     if (this.inputElement?.nativeElement) {
       this.inputElement.nativeElement.focus();
     }
@@ -265,6 +426,9 @@ export class UriOptionComponent implements ControlValueAccessor {
         },
         { emitEvent: false },
       );
+      this.lastMatchDetection = value.matchDetection ?? null;
+      this.currentUri.set(value.uri ?? null);
+      this.applyAppUriLock();
     }
   }
 
@@ -277,7 +441,29 @@ export class UriOptionComponent implements ControlValueAccessor {
   }
 
   setDisabledState?(isDisabled: boolean): void {
+    this.rowDisabled = isDisabled;
     isDisabled ? this.uriForm.disable() : this.uriForm.enable();
+    // Enabling the row enables every control, so a locked desktop app is locked again
+    this.applyAppUriLock();
+  }
+
+  /**
+   * Disables only the URI of a desktop app saved on the cipher, so the desktop app can't be changed
+   * but the row can still be removed and reordered.
+   */
+  private applyAppUriLock() {
+    const uriControl = this.uriForm.controls.uri;
+    const disabled =
+      this.rowDisabled || (this.desktopAppRow() === DesktopAppRow.Saved && this.isAppUri);
+    if (disabled === uriControl.disabled) {
+      return;
+    }
+
+    if (disabled) {
+      uriControl.disable({ emitEvent: false });
+    } else {
+      uriControl.enable({ emitEvent: false });
+    }
   }
 
   getMatchHints() {

@@ -1,6 +1,6 @@
 {
   "appLogoLabel": {
-    "message": "Bitwarden logo"
+    "message": "Bitwarden ロゴ"
   },
   "bitwarden": {
     "message": "Bitwarden"
@@ -123,8 +123,20 @@
   "resetSearch": {
     "message": "検索をリセット"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
-    "message": "Clear by clicking here or pressing Esc.",
+    "message": "ここをクリックするか、Esc キーを押すと消去します。",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
   },
   "addItem": {
@@ -167,8 +179,36 @@
       }
     }
   },
+  "foldersInParent": {
+    "message": "フォルダー $NAME$",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "folderCount": {
+    "message": "$COUNT$ フォルダー",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ フォルダー",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
   "nestedSharedFolderCount": {
-    "message": "$COUNT$ nested shared folders",
+    "message": "$COUNT$ 個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
     "placeholders": {
       "count": {
@@ -178,8 +218,22 @@
     }
   },
   "nestedSharedFolderSingular": {
-    "message": "1 nested shared folder",
+    "message": "1 個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ 個のネストされた共有フォルダー",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 個のネストされたフォルダー",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
     "message": "マイフォルダー"
@@ -901,6 +955,12 @@
   "edit": {
     "message": "編集"
   },
+  "editInfo": {
+    "message": "情報を編集"
+  },
+  "editAccess": {
+    "message": "Edit access"
+  },
   "authenticatorKeyTotp": {
     "message": "認証キー (TOTP)"
   },
@@ -923,18 +983,23 @@
       }
     }
   },
-  "appUri": {
-    "message": "アプリ (URI)"
+  "desktopApp": {
+    "message": "デスクトップアプリ",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "アプリ (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Desktop app $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
     "message": "ウェブサイトを追加しました"
@@ -944,9 +1009,6 @@
   },
   "addWebsiteOrApp": {
     "message": "ウェブサイトまたはアプリを追加"
-  },
-  "app": {
-    "message": "アプリ"
   },
   "deleteWebsite": {
     "message": "ウェブサイトを削除"
@@ -1180,6 +1242,15 @@
   },
   "deletedItem": {
     "message": "ごみ箱に移動しました"
+  },
+  "deleteItemError": {
+    "message": "アイテムを削除できませんでした。"
+  },
+  "restrictedItemChangeRefused": {
+    "message": "このアイテムは制限されています。変更を保存できませんでした。"
+  },
+  "controlledAccess": {
+    "message": "Controlled access"
   },
   "overwritePasswordConfirmation": {
     "message": "現在のパスワードを上書きしてもよろしいですか?"
@@ -1943,17 +2014,8 @@
   "syncNow": {
     "message": "今すぐ同期"
   },
-  "changeMasterPass": {
-    "message": "マスターパスワードの変更"
-  },
   "changeMasterPassword": {
     "message": "マスターパスワードの変更"
-  },
-  "continueToWebApp": {
-    "message": "ウェブアプリに進みますか?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Bitwarden ウェブアプリでマスターパスワードを変更できます。"
   },
   "fingerprintPhrase": {
     "message": "パスフレーズ",
@@ -2126,19 +2188,19 @@
     "message": "アプリで使用する言語を変更します。再起動が必要です。"
   },
   "passkeyProvider": {
-    "message": "Passkey provider"
+    "message": "パスキー プロバイダー"
   },
   "passkeyProviderDesc": {
-    "message": "Use Bitwarden to save and sign in with passkeys in other apps."
+    "message": "Bitwarden を使って、他のアプリでパスキーの保存やログインができます。"
   },
   "turnedOn": {
-    "message": "On"
+    "message": "オン"
   },
   "turnedOff": {
-    "message": "Off"
+    "message": "オフ"
   },
   "manageInSystemSettings": {
-    "message": "Manage in system settings"
+    "message": "システム設定で管理"
   },
   "mayOpenSystemSettings": {
     "message": "May open the system settings app.",
@@ -2376,6 +2438,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 アイテム",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
     "message": "すべて"
@@ -3318,6 +3384,10 @@
   "custom": {
     "message": "カスタム"
   },
+  "deleteSend": {
+    "message": "Send を削除",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "この Send を削除してもよろしいですか?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3347,14 +3417,34 @@
   "disabled": {
     "message": "無効"
   },
+  "removeAuth": {
+    "message": "Remove password or email verification"
+  },
+  "removedAuth": {
+    "message": "Password or email verification removed"
+  },
+  "removeAuthConfirmation": {
+    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+  },
   "removePassword": {
     "message": "パスワードを削除"
+  },
+  "removeEmailVerification": {
+    "message": "メール認証を削除"
   },
   "removedPassword": {
     "message": "パスワードを削除しました"
   },
-  "removePasswordConfirmation": {
-    "message": "パスワードを削除してもよろしいですか？"
+  "removedEmailVerification": {
+    "message": "メール認証を削除しました"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "最大アクセス数に達しました"
@@ -3933,11 +4023,11 @@
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Enter a valid URL",
+    "message": "有効な URL を入力してください",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
-    "message": "Unsafe URL detected",
+    "message": "安全でない URL を検出しました",
     "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderUnsafeUrlDialogContent": {
@@ -3945,7 +4035,7 @@
     "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderTrustUrl": {
-    "message": "Trust URL",
+    "message": "URL を信頼する",
     "description": "Accept button on the forwarder unsafe url confirmation dialog."
   },
   "forwarderUrlTrustedHint": {
@@ -4539,6 +4629,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "インポートに成功しました"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "ヒント:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "インポート中"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "合計"
   },
@@ -4681,7 +4807,7 @@
     "message": "ソースを選択"
   },
   "importData": {
-    "message": "Import data"
+    "message": "データをインポート"
   },
   "importSourceSelectTitle": {
     "message": "ソースを選択してください"
@@ -4713,6 +4839,167 @@
         "example": "3"
       }
     }
+  },
+  "selectVault": {
+    "message": "保管庫を選択",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "場所を選択",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "保管庫を選択"
+  },
+  "selectALocationTitle": {
+    "message": "場所を選択"
+  },
+  "importDestinationDescription": {
+    "message": "アイテムをインポートする場所を選択してください。"
+  },
+  "importMyItemsOption": {
+    "message": "マイアイテム",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Visible only to you"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "組織の保管庫"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Shared with one person"
+  },
+  "importFamilyVault": {
+    "message": "ファミリーの保管庫"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "すべてのアイテムを $ORGANIZATION$ 共有フォルダーに移動",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "すべてのアイテムを $ORGANIZATION$ 共有フォルダーに移動",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "すべてを親フォルダーに移動すると、ネストされたフォルダー構造が維持されます。"
+  },
+  "importSharedFolderRequired": {
+    "message": "共有フォルダーが必要です。"
+  },
+  "importIntoOrganization": {
+    "message": "Items will be imported into $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Move all items into a shared folder"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "Import $COUNT$ items",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "Import 1 item"
+  },
+  "importToOrganization": {
+    "message": "Import to $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Your data may be shared with members of this organization."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "ログイン",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "セキュアメモ",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "カード",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "identities",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "SSH キー",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "銀行口座",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "免許証",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "パスポート",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "アクセスインテリジェンスに移動"
   },
   "chooseFile": {
     "message": "ファイルを選択"
@@ -4823,31 +5110,31 @@
     "message": "ヘルプ センター"
   },
   "uploadFile": {
-    "message": "Upload file"
+    "message": "ファイルをアップロード"
   },
   "pasteAsPlainText": {
-    "message": "Paste as plain text"
+    "message": "書式なしテキストとして貼り付け"
   },
   "plainText": {
-    "message": "Plain text"
+    "message": "プレーンテキスト"
   },
   "profile": {
-    "message": "Profile"
+    "message": "プロフィール"
   },
   "importManuallyInstead": {
-    "message": "Import manually instead"
+    "message": "代わりに手動でインポート"
   },
   "directlyImportInstead": {
     "message": "Directly import instead"
   },
   "fastest": {
-    "message": "Fastest"
+    "message": "超高速"
   },
   "importDataTitle": {
-    "message": "Import your data"
+    "message": "データをインポート"
   },
   "importDataDirectTitle": {
-    "message": "Import your data in minutes"
+    "message": "データを数分でインポート"
   },
   "importDataDirectSubtitlePrefix": {
     "message": "Import your items directly from",
@@ -4870,7 +5157,7 @@
     "message": "Select the profile you wish to import passwords from."
   },
   "importDataLoginTitle": {
-    "message": "Log in to $VENDOR$",
+    "message": "$VENDOR$ にログイン",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -4879,7 +5166,7 @@
     }
   },
   "importDataLoginSubtitle": {
-    "message": "Your credentials are encrypted in transit and never stored."
+    "message": "資格情報は転送中に暗号化され、保存されません。"
   },
   "importDataSecureByDesignTitle": {
     "message": "Secure by design"
@@ -4906,13 +5193,37 @@
     }
   },
   "importDataEverythingTransfersTitle": {
-    "message": "Everything transfers"
+    "message": "すべてを転送"
   },
   "importDataEverythingTransfersBody": {
-    "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
+    "message": "フォルダー構造を維持したままログイン、カード、ID、セキュアメモ、TOTP を保存します。"
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "高速で安全"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "This process is end-to-end encrypted. No export file needed."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "All you need is your login"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "次のステップで $VENDOR$ のログイン情報を入力してください。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "What will transfer"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "ログイン情報、他のアイテム、フォルダーを転送します。パスキーと添付ファイルは除外される場合があります。"
   },
   "importAcceptedFormats": {
-    "message": "Accepted: $FORMATS$",
+    "message": "承認済み: $FORMATS$",
     "placeholders": {
       "formats": {
         "content": "$1",
@@ -4921,7 +5232,7 @@
     }
   },
   "importVendorFileType": {
-    "message": "$VENDOR$ file type",
+    "message": "$VENDOR$ ファイルタイプ",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5130,7 +5441,7 @@
     "message": "KeePass のマスターパスワード"
   },
   "keePassMasterPasswordV2": {
-    "message": "$VENDOR$ password",
+    "message": "$VENDOR$ パスワード",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5139,22 +5450,119 @@
     }
   },
   "kdbxPasswordRequired": {
-    "message": "Password is required."
+    "message": "パスワードが必要です。"
   },
   "filePasswordRequired": {
-    "message": "File password is required"
+    "message": "ファイルパスワードが必要です"
   },
   "filePasswordInvalid": {
-    "message": "Enter a valid file password."
+    "message": "有効なファイルパスワードを入力してください。"
+  },
+  "filePasswordInvalidV2": {
+    "message": "無効なファイルパスワードです。"
+  },
+  "importPasteContent": {
+    "message": "コンテンツを貼り付け"
+  },
+  "importFileLabel": {
+    "message": "ファイルをインポート"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "アップロードする $TYPES$ ファイルを選択してください。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "インポートファイルが空です"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "正しいパスワードを入力してください。"
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "正しいパスワードを入力してください。"
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "多要素認証がキャンセルされました。"
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "多要素認証に失敗しました。"
+  },
+  "noLastPassDataFoundV2": {
+    "message": "LastPass データが見つかりません。"
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "ユーザー名またはパスワードが正しくありません。"
   },
   "filePasswordProtectedSubtitle": {
-    "message": "The file uploaded is password protected. Enter the password to continue."
+    "message": "アップロードされたファイルはパスワードで保護されています。続行するにはパスワードを入力してください。"
   },
   "selectProfile": {
-    "message": "Select profile"
+    "message": "プロファイルを選択"
   },
   "kdbxPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "有効なパスワードを入力"
   },
   "importAccountMismatchError": {
     "message": "This file can only be imported into the account it was exported from."
@@ -5166,7 +5574,7 @@
     "message": "キーファイルのアップロード"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "キーファイル"
   },
   "kdbxFileUpload": {
     "message": "KDBX ファイルのアップロード"
@@ -5191,6 +5599,18 @@
   },
   "exportSuccessSkippedAttachment": {
     "message": "1 個の破損した添付ファイルはエクスポート中にスキップされました。その他のすべての保管庫データと添付ファイルは正常にエクスポートされました。"
+  },
+  "exportExcludedGatedItem": {
+    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
   },
   "exportSuccessSkippedAttachments": {
     "message": "$COUNT$ 個の破損した添付ファイルはエクスポート中にスキップされました。その他のすべての保管庫データと添付ファイルは正常にエクスポートされました。",
@@ -5231,8 +5651,92 @@
   "lastPassEmail": {
     "message": "LastPass メールアドレス"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "メールアドレスが必要です。"
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "正しいメールアドレスを入力してください。"
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "パスワードが必要です。"
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "正しいパスワードを入力してください"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "正しい認証コードを入力してください。"
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "LastPass のマスターパスワードを入力してください。"
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "SSO 認証を待機中"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "ログイン後、自動的にインポートを続行します。"
+  },
   "importingYourAccount": {
     "message": "アカウントをインポートしています..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "サーバー"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "メールアドレスが必要です。"
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "正しいメールアドレスを入力してください。"
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "サポートされていない 2 要素認証方法です。方法を切り替えるか、手動でインポートしてください。"
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "デバイスの承認方法"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "正しい認証コードを入力してください。"
+  },
+  "keeperLoginCodeResent": {
+    "message": "認証コードを再送信"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Keeper プッシュ通知を承認済みデバイスに送信しました。"
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "以下の方法を選択してこのデバイスを承認してください。"
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Please check your email and enter the verification code below."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Please enter the code from your authenticator app."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Please enter the code sent as a text message."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Keeper マスターパスワードを入力してください。"
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA を送信しました"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "デバイスで Keeper DNA 通知を承認してください。"
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "We’ve sent an admin approval request to your admin."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "パスワードが必要です。"
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "正しいパスワードを入力してください。"
   },
   "lastPassMFARequired": {
     "message": "LastPass の多要素認証が必要です"
@@ -5291,11 +5795,11 @@
   "onePasswordCheckCredentials": {
     "message": "An error has occurred. Check your credentials and try again."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Only login with password is supported."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Only login with password is supported. Try again or use a different import method."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Enter a valid email address or use a different import method."
@@ -5304,37 +5808,43 @@
     "message": "An error has occurred. Try again or use a different import method."
   },
   "emailIsRequired": {
-    "message": "Email is required."
+    "message": "メールアドレスが必要です。"
   },
   "enterValidEmailAddress": {
-    "message": "Enter a valid email address."
+    "message": "正しいメールアドレスを入力してください。"
   },
   "signInAddressIsRequired": {
     "message": "Sign-in address is required."
   },
   "enterValidSignInAddress": {
-    "message": "Enter a valid sign-in address."
+    "message": "正しいサインインアドレスを入力してください。"
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "1Password Emergency Kit で確認してください。"
   },
   "secretKeyIsRequired": {
-    "message": "Secret key is required."
+    "message": "秘密鍵が必要です。"
   },
   "enterValidSecretKey": {
-    "message": "Enter a valid secret key."
+    "message": "正しい秘密鍵を入力してください。"
   },
   "passwordIsRequired": {
-    "message": "Password is required."
+    "message": "パスワードが必要です。"
   },
   "enterValidVerificationCode": {
-    "message": "Enter a valid verification code."
+    "message": "正しい認証コードを入力してください。"
   },
   "signInAddress": {
-    "message": "Sign-in address"
+    "message": "サインインアドレス"
   },
   "onePasswordEmail": {
-    "message": "1Password email"
+    "message": "1Password メールアドレス"
   },
   "onePasswordEmailHint": {
-    "message": "Enter the email you use to log in to 1Password"
+    "message": "1Password にログインするために使用するメールアドレスを入力してください"
+  },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
   },
   "secretKey": {
     "message": "秘密鍵"
@@ -5344,6 +5854,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "お客様のアカウントは秘密鍵とパスワードで保護されています。続行するには、両方を入力する必要があります。"
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "SSO でログイン"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "暗号化キーの転送"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper メール"
@@ -5811,10 +6345,10 @@
     "message": "パスキーを保存"
   },
   "chooseCipherForPasskeySave": {
-    "message": "Choose a login to save this passkey to"
+    "message": "このパスキーを保存するログイン情報を選択してください"
   },
   "chooseCipherForPasskeyAuth": {
-    "message": "Choose a passkey to log in with"
+    "message": "ログインに使うパスキーを選択してください"
   },
   "saveNewPasskey": {
     "message": "新規のログイン情報として保存"
@@ -5845,7 +6379,7 @@
     "message": "このアプリケーションは重複をサポートしていません。"
   },
   "noPasskeysFoundForThisApplication": {
-    "message": "No passkeys found for this application."
+    "message": "このアプリにはパスキーがありません。"
   },
   "passkeyNotAllowedForBitwardenVault": {
     "message": "Passkeys for $DOMAIN$ can't be saved or used in Bitwarden.",
@@ -5883,9 +6417,6 @@
   "vulnerablePassword": {
     "message": "脆弱なパスワードです。"
   },
-  "changeNow": {
-    "message": "今すぐ変更"
-  },
   "missingPermissions": {
     "message": "この操作を行う権限がありません。"
   },
@@ -5919,8 +6450,35 @@
   "folderHintText": {
     "message": "親フォルダーの名前の後に「/」を追加するとフォルダをネストします。例: ソーシャル/フォーラム"
   },
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "なし",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (削除済み)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "sendsTitleNoItems": {
     "message": "機密情報を安全に送信",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -5929,6 +6487,9 @@
   "sendsBodyNoItems": {
     "message": "どのプラットフォームでも、誰とでも安全にファイルとデータを共有できます。流出を防止しながら、あなたの情報はエンドツーエンドで暗号化されます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "テキストやファイルを安全に誰とでも共有できます。あなたの情報はエンドツーエンドで暗号化されます。"
   },
   "sendsBodyNoSearchResults": {
     "message": "フィルタをクリアするか、別の検索ワードをお試しください"
@@ -6018,6 +6579,9 @@
     "message": "転送して追加"
   },
   "itemLower": {
+    "message": "アイテム"
+  },
+  "itemUpper": {
     "message": "アイテム"
   },
   "itemsLower": {
@@ -6291,6 +6855,12 @@
     "message": "アーカイブ",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "アーカイブ解除"
   },
@@ -6547,8 +7117,8 @@
   "howToManageMyVault": {
     "message": "保管庫を管理するにはどうすればよいですか?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "アイテムを $ORGANIZATION$ に転送",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6556,17 +7126,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ は、セキュリティとコンプライアンスのためにすべてのアイテムを組織が所有することを必要としています。",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "転送を承認するボタンを押すとアイテムの所有権を譲渡します。"
   },
   "openTransferItemsHelpArticle": {
     "message": "アイテムの転送に関するヘルプ記事を開く"
@@ -6624,6 +7191,20 @@
         "example": "Engineering"
       }
     }
+  },
+  "noItemsInFolder": {
+    "message": "No items in $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
   },
   "emptyMyItems": {
     "message": "マイアイテムにアイテムがありません"
@@ -6690,6 +7271,49 @@
   },
   "noSharedFoldersAddedDescription": {
     "message": "共有フォルダーを追加して、他のメンバーと保管庫アイテムを安全に共有します。"
+  },
+  "pinned": {
+    "message": "固定済み",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "サイドバーに固定",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "サイドバーから固定解除",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ pinned to sidebar",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ unpinned from sidebar",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "Find a shared folder in this vault and select",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "from the Options menu.",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "Pin shared folders to the sidebar to filter them here."
   },
   "sendPasswordHelperText": {
     "message": "この Send を表示するには、個人がパスワードを入力する必要があります",
@@ -6957,8 +7581,8 @@
   "makeACopy": {
     "message": "コピーを作成"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "複数のコレクションに含まれるアイテムは、マイアイテムにインポートできません"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "You cannot import items into My items that are part of multiple collections"
   },
   "driversLicenseDetails": {
     "message": "免許証の詳細"
@@ -7222,6 +7846,15 @@
   "unknownCipher": {
     "message": "不明なアイテムです。このアイテムにアクセスするには権限をリクエストする必要がある場合があります。"
   },
+  "viewSharedItem": {
+    "message": "View shared item"
+  },
+  "copyShareLink": {
+    "message": "Copy share link"
+  },
+  "unableToDetermineItemId": {
+    "message": "Unable to determine item ID"
+  },
   "newExperienceDialogTitle": {
     "message": "Bitwarden has a new look",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
@@ -7239,16 +7872,16 @@
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "customize": {
-    "message": "Customize"
+    "message": "カスタマイズ"
   },
   "customizeYourView": {
     "message": "Customize your view"
   },
   "showColumns": {
-    "message": "Show columns"
+    "message": "カラムを表示"
   },
   "resetToDefault": {
-    "message": "Reset to default"
+    "message": "初期設定に戻す"
   },
   "coachmarkImportTitle": {
     "message": "Quickly import your passwords"
@@ -7257,7 +7890,7 @@
     "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
   },
   "coachmarkAddItemTitle": {
-    "message": "Add an item"
+    "message": "項目を追加"
   },
   "coachmarkAddItemDescription": {
     "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
@@ -7278,7 +7911,7 @@
     "message": "Keep the security of your vault items strong by checking reports for vulnerabilities."
   },
   "whatsNew": {
-    "message": "What's new"
+    "message": "新着情報"
   },
   "tourTheNewVaultDescription": {
     "message": "With updated navigation and design, it's easier than ever to find what you need."
@@ -7286,14 +7919,20 @@
   "coachmarkVaultListTitle": {
     "message": "All your vaults in one place"
   },
-  "coachmarkVaultListDescription": {
-    "message": "Personal, family, and business vaults are listed here now."
+  "coachmarkVaultListDescriptionV2": {
+    "message": "Quickly see personal items or items in a vault you share with others."
   },
   "coachmarkSharedFoldersTitle": {
     "message": "Collections and folders have new names"
   },
   "coachmarkSharedFoldersDescription": {
     "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Mix and match filters"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
   },
   "coachmarkStepsIndicator": {
     "message": "$CURRENT$ of $TOTAL$",
@@ -7307,5 +7946,47 @@
         "example": "4"
       }
     }
+  },
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Change password"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "アイテム"
+  },
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }

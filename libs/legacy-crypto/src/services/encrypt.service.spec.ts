@@ -41,11 +41,19 @@ describe("EncryptService", () => {
     jest.spyOn(PureCrypto, "symmetric_decrypt_bytes").mockReturnValue(new Uint8Array(3));
     jest.spyOn(PureCrypto, "symmetric_encrypt_bytes").mockReturnValue("encrypted_bytes");
 
-    jest.spyOn(PureCrypto, "wrap_decapsulation_key").mockReturnValue("wrapped_decapsulation_key");
-    jest.spyOn(PureCrypto, "wrap_encapsulation_key").mockReturnValue("wrapped_encapsulation_key");
+    jest
+      .spyOn(PureCrypto, "wrap_public_key_encryption_private_key")
+      .mockReturnValue("wrapped_decapsulation_key");
+    jest
+      .spyOn(PureCrypto, "wrap_public_key_encryption_public_key")
+      .mockReturnValue("wrapped_encapsulation_key");
     jest.spyOn(PureCrypto, "wrap_symmetric_key").mockReturnValue("wrapped_symmetric_key");
-    jest.spyOn(PureCrypto, "unwrap_decapsulation_key").mockReturnValue(new Uint8Array(4));
-    jest.spyOn(PureCrypto, "unwrap_encapsulation_key").mockReturnValue(new Uint8Array(5));
+    jest
+      .spyOn(PureCrypto, "unwrap_public_key_encryption_private_key")
+      .mockReturnValue(new Uint8Array(4));
+    jest
+      .spyOn(PureCrypto, "unwrap_public_key_encryption_public_key")
+      .mockReturnValue(new Uint8Array(5));
     jest.spyOn(PureCrypto, "unwrap_symmetric_key").mockReturnValue(new Uint8Array(64));
 
     jest.spyOn(PureCrypto, "decapsulate_key_unsigned").mockReturnValue(new Uint8Array(64));
@@ -84,7 +92,7 @@ describe("EncryptService", () => {
       const decapsulationKey = makeStaticByteArray(10);
       const wrappingKey = new SymmetricCryptoKey(makeStaticByteArray(64));
       await encryptService.wrapDecapsulationKey(decapsulationKey, wrappingKey);
-      expect(PureCrypto.wrap_decapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.wrap_public_key_encryption_private_key).toHaveBeenCalledWith(
         decapsulationKey,
         wrappingKey.toEncoded(),
       );
@@ -108,7 +116,7 @@ describe("EncryptService", () => {
       const encapsulationKey = makeStaticByteArray(10);
       const wrappingKey = new SymmetricCryptoKey(makeStaticByteArray(64));
       await encryptService.wrapEncapsulationKey(encapsulationKey, wrappingKey);
-      expect(PureCrypto.wrap_encapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.wrap_public_key_encryption_public_key).toHaveBeenCalledWith(
         encapsulationKey,
         wrappingKey.toEncoded(),
       );
@@ -237,7 +245,7 @@ describe("EncryptService", () => {
       );
       const result = await encryptService.unwrapDecapsulationKey(encString, key);
       expect(result).toEqual(new Uint8Array(4));
-      expect(PureCrypto.unwrap_decapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.unwrap_public_key_encryption_private_key).toHaveBeenCalledWith(
         encString.encryptedString,
         key.toEncoded(),
       );
@@ -272,7 +280,7 @@ describe("EncryptService", () => {
       );
       const result = await encryptService.unwrapEncapsulationKey(encString, key);
       expect(result).toEqual(new Uint8Array(5));
-      expect(PureCrypto.unwrap_encapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.unwrap_public_key_encryption_public_key).toHaveBeenCalledWith(
         encString.encryptedString,
         key.toEncoded(),
       );

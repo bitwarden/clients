@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Repor pesquisa"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clique aqui ou prima Esc para limpar.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -167,6 +179,34 @@
       }
     }
   },
+  "foldersInParent": {
+    "message": "Pastas em $NAME$",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "folderCount": {
+    "message": "$COUNT$ pastas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ pasta",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
   "nestedSharedFolderCount": {
     "message": "$COUNT$ pastas partilhadas aninhadas",
     "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
@@ -180,6 +220,20 @@
   "nestedSharedFolderSingular": {
     "message": "1 pasta partilhada aninhada",
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ subpastas",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 subpasta",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
     "message": "A minha pasta"
@@ -901,6 +955,12 @@
   "edit": {
     "message": "Editar"
   },
+  "editInfo": {
+    "message": "Editar informações"
+  },
+  "editAccess": {
+    "message": "Editar acesso"
+  },
   "authenticatorKeyTotp": {
     "message": "Chave de autenticação (TOTP)"
   },
@@ -923,18 +983,23 @@
       }
     }
   },
-  "appUri": {
-    "message": "App (URI)"
+  "desktopApp": {
+    "message": "App para computador",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "App (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "App para computador $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Emparelhamento com a app inválido",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
     "message": "Site adicionado"
@@ -944,9 +1009,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Adicionar site ou app"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Eliminar site"
@@ -1180,6 +1242,15 @@
   },
   "deletedItem": {
     "message": "Item movido para o lixo"
+  },
+  "deleteItemError": {
+    "message": "Não foi possível eliminar o item."
+  },
+  "restrictedItemChangeRefused": {
+    "message": "Este item tem restrições. As alterações não foram guardadas."
+  },
+  "controlledAccess": {
+    "message": "Acesso controlado"
   },
   "overwritePasswordConfirmation": {
     "message": "Tem a certeza de que pretende substituir a palavra-passe atual?"
@@ -1842,19 +1913,19 @@
     "message": "As novas definições de encriptação recomendadas irão melhorar a segurança da sua conta. Introduza a sua palavra-passe mestra para atualizar agora."
   },
   "rotateAccountEncKey": {
-    "message": "Rotacionar também a chave de encriptação da minha conta"
+    "message": "Rodar também a chave de encriptação da minha conta"
   },
   "impactOfRotatingYourEncryptionKey": {
     "message": "Impacto da rotação da sua chave de encriptação"
   },
   "oldAttachmentsNeedFixDesc": {
-    "message": "Existem anexos antigos no seu cofre que precisam de ser corrigidos antes de poder rotacionar a chave de encriptação da sua conta."
+    "message": "Existem anexos antigos no seu cofre que têm de ser corrigidos antes de poder proceder à rotação da chave de encriptação da sua conta."
   },
   "rotateEncKeyTitle": {
-    "message": "Rotacionar chave de encriptação"
+    "message": "Rodar chave de encriptação"
   },
   "rotateEncKeyConfirmation": {
-    "message": "Tem a certeza de que pretende rotacionar a chave de encriptação da sua conta?"
+    "message": "Tem a certeza de que pretende proceder à rotação da chave de encriptação da sua conta?"
   },
   "updateEncryptionKeyWarning": {
     "message": "Após atualizar a sua chave de encriptação, terá de terminar a sessão e iniciar sessão novamente em todas as aplicações Bitwarden que está atualmente a utilizar (como a aplicação móvel ou as extensões do navegador). Não o fazer (o que permite descarregar a nova chave de encriptação) pode resultar em corrupção de dados. Tentaremos terminar a sua sessão automaticamente, no entanto, poderá sofrer algum atraso."
@@ -1943,17 +2014,8 @@
   "syncNow": {
     "message": "Sincronizar agora"
   },
-  "changeMasterPass": {
-    "message": "Alterar palavra-passe mestra"
-  },
   "changeMasterPassword": {
     "message": "Alterar palavra-passe mestra"
-  },
-  "continueToWebApp": {
-    "message": "Continuar para a aplicação web?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Pode alterar a sua palavra-passe mestra na aplicação web Bitwarden."
   },
   "fingerprintPhrase": {
     "message": "Frase de impressão digital",
@@ -2377,6 +2439,10 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "Tudo"
   },
@@ -2709,7 +2775,7 @@
     "message": "Esta exportação contém os dados do seu cofre num formato não encriptado. Não deve guardar nem enviar o ficheiro exportado através de canais não seguros (como o e-mail). Elimine-o imediatamente depois de terminar de o utilizar."
   },
   "encExportKeyWarningDesc": {
-    "message": "Esta exportação encripta os seus dados utilizando a chave de encriptação da sua conta. Se alguma vez rotacionar a sua chave de encriptação, deverá exportar novamente, uma vez que não conseguirá desencriptar este ficheiro de exportação."
+    "message": "Esta exportação encripta os seus dados com a chave de encriptação da sua conta. Se alguma vez alterar a chave de encriptação da sua conta através de um processo de rotação, deverá voltar a exportar os dados, pois deixará de conseguir desencriptar este ficheiro de exportação."
   },
   "encExportAccountWarningDesc": {
     "message": "As chaves de encriptação da conta são únicas para cada conta de utilizador Bitwarden, pelo que não é possível importar uma exportação encriptada para uma conta diferente."
@@ -3318,6 +3384,10 @@
   "custom": {
     "message": "Personalizado"
   },
+  "deleteSend": {
+    "message": "Eliminar Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "Tem a certeza de que pretende eliminar este Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3347,14 +3417,34 @@
   "disabled": {
     "message": "Desativado"
   },
+  "removeAuth": {
+    "message": "Remover a verificação por palavra-passe ou e-mail"
+  },
+  "removedAuth": {
+    "message": "Verificação por palavra-passe ou e-mail removida"
+  },
+  "removeAuthConfirmation": {
+    "message": "Tem a certeza de que pretende remover a obrigatoriedade de verificação por palavra-passe ou e-mail deste Send?"
+  },
   "removePassword": {
     "message": "Remover palavra-passe"
+  },
+  "removeEmailVerification": {
+    "message": "Remover a verificação por e-mail"
   },
   "removedPassword": {
     "message": "Palavra-passe removida"
   },
-  "removePasswordConfirmation": {
-    "message": "Tem a certeza de que pretende remover a palavra-passe?"
+  "removedEmailVerification": {
+    "message": "Verificação por e-mail removida"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Tem a certeza de que pretende remover a obrigatoriedade de verificação por palavra-passe deste Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Tem a certeza de que pretende remover a obrigatoriedade de verificação por e-mail deste Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "Número máximo de acessos atingido"
@@ -3381,7 +3471,7 @@
     "message": "Uma ou mais políticas da organização estão a afetar as suas opções do Send."
   },
   "emailVerificationRequired": {
-    "message": "Verificação de e-mail necessária"
+    "message": "Verificação por e-mail obrigatória"
   },
   "emailVerifiedV2": {
     "message": "E-mail verificado"
@@ -4043,7 +4133,7 @@
     "message": "aplicação web"
   },
   "notificationSentDevicePart2": {
-    "message": "Certifique-se de que a frase da impressão digital corresponde à frase abaixo indicada antes de a aprovar."
+    "message": "Certifique-se de que a frase da impressão digital corresponde à apresentada abaixo antes de a aprovar."
   },
   "needAnotherOptionV1": {
     "message": "Precisa de outra opção?"
@@ -4096,7 +4186,7 @@
     }
   },
   "youDeniedLoginAttemptFromAnotherDevice": {
-    "message": "Recusou uma tentativa de início de sessão de outro dispositivo. Se foi realmente o caso, tente iniciar sessão com o dispositivo novamente."
+    "message": "Foi recusada uma tentativa de início de sessão noutro dispositivo. Se foi uma tentativa sua, tente novamente iniciar sessão nesse dispositivo."
   },
   "webApp": {
     "message": "Aplicação web"
@@ -4139,7 +4229,7 @@
     "message": "Confirmar acesso"
   },
   "denyAccess": {
-    "message": "Recusar acesso"
+    "message": "Negar acesso"
   },
   "justNow": {
     "message": "Agora mesmo"
@@ -4539,6 +4629,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Importação concluída com sucesso"
+  },
+  "importConfirmationBody": {
+    "message": "Importou com sucesso $AMOUNT$ itens para o Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Importou com sucesso 1 item para o Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Dica:"
+  },
+  "importDeleteFileTip": {
+    "message": "Não se esqueça de eliminar o ficheiro $FILENAME$. Contém dados sensíveis e pode não estar encriptado.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Não se esqueça de eliminar o ficheiro de importação. Contém dados sensíveis e pode não estar encriptado."
+  },
+  "importingTitle": {
+    "message": "A importar"
+  },
+  "importingDescription": {
+    "message": "Este processo pode demorar alguns minutos."
+  },
   "total": {
     "message": "Total"
   },
@@ -4714,6 +4840,167 @@
       }
     }
   },
+  "selectVault": {
+    "message": "Selecionar cofre",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "Selecionar localização",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "Selecione um cofre"
+  },
+  "selectALocationTitle": {
+    "message": "Selecione uma localização"
+  },
+  "importDestinationDescription": {
+    "message": "Escolha onde pretende importar estes itens."
+  },
+  "importMyItemsOption": {
+    "message": "Os meus itens",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Visível apenas para si"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Propriedade de $ORGANIZATION$, mas visível apenas para si",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "Cofre da organização"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Partilhado com uma pessoa"
+  },
+  "importFamilyVault": {
+    "message": "Cofre da família"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "Mover todos os itens para uma pasta partilhada de $ORGANIZATION$",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "Mover todos os itens para uma pasta partilhada de $ORGANIZATION$",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "Mova tudo para uma pasta principal. A estrutura de pastas e subpastas será mantida."
+  },
+  "importSharedFolderRequired": {
+    "message": "É necessária uma pasta partilhada."
+  },
+  "importIntoOrganization": {
+    "message": "Os itens serão importados para $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Mover todos os itens para uma pasta partilhada"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta partilhada, e não gere nenhuma nessa organização. Escolha outra localização.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "Importar $COUNT$ itens",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "Importar 1 item"
+  },
+  "importToOrganization": {
+    "message": "Importar para $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Os seus dados poderão ser partilhados com os membros desta organização."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ não permite a importação de $ITEM_TYPES$. Se estiverem incluídos na importação, serão ignorados.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "credenciais",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "notas seguras",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "cartões",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "identidades",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "chaves SSH",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "contas bancárias",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "cartas de condução",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "passaportes",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "Ir para a Inteligência de acesso"
+  },
   "chooseFile": {
     "message": "Escolher ficheiro"
   },
@@ -4810,7 +5097,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "Consulte instruções detalhadas para $NAME$ no nosso",
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -4910,6 +5197,30 @@
   },
   "importDataEverythingTransfersBody": {
     "message": "Credenciais, cartões, identidades, notas seguras e códigos TOTP, mantendo a estrutura das pastas."
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "Rápido e seguro"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "Este processo é encriptado ponto a ponto. Não é necessário nenhum ficheiro de exportação."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "Só precisa das suas credenciais"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "No passo seguinte, terá de introduzir as suas credenciais do $VENDOR$.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "O que será transferido"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "As suas credenciais, os outros itens e as pastas serão transferidas. As chaves de acesso e os anexos poderão não ser incluídos."
   },
   "importAcceptedFormats": {
     "message": "Formatos aceites: $FORMATS$",
@@ -5147,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Introduza uma palavra-passe de ficheiro válida."
   },
+  "filePasswordInvalidV2": {
+    "message": "Palavra-passe do ficheiro inválida."
+  },
+  "importPasteContent": {
+    "message": "Colar conteúdo"
+  },
+  "importFileLabel": {
+    "message": "Importar ficheiro"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecione o ficheiro de exportação do $VENDOR$ ou copie e cole o respetivo conteúdo. Vamos analisá-lo e apresentar-lhe uma pré-visualização antes de o importar.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "site de ajuda"
+  },
+  "importPasteContentRequired": {
+    "message": "Adicione o texto que pretende importar."
+  },
+  "importFileRequired": {
+    "message": "Selecione um ficheiro $TYPES$ para carregar.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Este tipo de ficheiro não é suportado. Selecione um ficheiro $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Os dados estão num formato incorreto. Copie e cole os dados do ficheiro."
+  },
+  "importFileStructureInvalid": {
+    "message": "O ficheiro está num formato incorreto. Verifique o ficheiro e tente novamente."
+  },
+  "importFileEmpty": {
+    "message": "O ficheiro de importação está vazio"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "A chave de encriptação não corresponde à utilizada na exportação."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "A importação de ficheiros encriptados não é atualmente suportada."
+  },
+  "importTooMuchData": {
+    "message": "Este ficheiro contém demasiados itens para serem importados de uma só vez. Divida-o em ficheiros mais pequenos e tente novamente."
+  },
+  "noSourcesMatch": {
+    "message": "Não existem origens correspondentes a «$VALUE$»",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Autenticação multifator cancelada."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Falha na autenticação multifator."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Não foram encontrados dados do LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nome de utilizador ou palavra-passe incorretos."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "O ficheiro carregado está protegido por palavra-passe. Introduza a palavra-passe para continuar."
   },
@@ -5192,6 +5600,18 @@
   "exportSuccessSkippedAttachment": {
     "message": "1 anexo corrompido foi ignorado durante a exportação. Todos os restantes dados do cofre e anexos foram exportados com sucesso."
   },
+  "exportExcludedGatedItem": {
+    "message": "1 item não foi incluído nesta exportação porque está protegido por uma regra de acesso privilegiado. As respetivas credenciais não estão disponíveis neste dispositivo."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ itens não foram incluídos nesta exportação porque estão protegidos por regras de acesso privilegiado. As respetivas credenciais não estão disponíveis neste dispositivo.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "exportSuccessSkippedAttachments": {
     "message": "$COUNT$ anexos corrompidos foram ignorados durante a exportação. Todos os restantes dados do cofre e anexos foram exportados com sucesso.",
     "placeholders": {
@@ -5231,8 +5651,92 @@
   "lastPassEmail": {
     "message": "E-mail do LastPass"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "O e-mail é obrigatório."
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "Introduza um endereço de e-mail válido."
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "A palavra-passe é obrigatória."
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "Introduza uma palavra-passe válida"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "Introduza um código de verificação válido."
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "Introduza a sua palavra-passe mestra do LastPass."
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Introduza o código de verificação abaixo."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "A aguardar autenticação SSO"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "Após iniciar sessão, continuaremos a importação automaticamente."
+  },
   "importingYourAccount": {
     "message": "A importar a sua conta..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "Servidor"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "O e-mail é obrigatório."
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "Introduza um endereço de e-mail válido."
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "Método de autenticação de dois fatores não suportado. Altere o método ou faça a importação manualmente."
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "Método de aprovação do dispositivo"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "Introduza um código de verificação válido."
+  },
+  "keeperLoginCodeResent": {
+    "message": "Código de verificação reenviado"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Notificação do Keeper Push enviada para o dispositivo aprovado."
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "Aprove este dispositivo selecionando um dos métodos abaixo."
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Verifique o seu e-mail e introduza o código de verificação abaixo."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Introduza o código da sua app de autenticação."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Introduza o código enviado por SMS."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Introduza a sua palavra-passe mestra do Keeper."
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA enviado"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "Aprove a notificação do Keeper DNA no seu dispositivo."
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "O seu pedido de aprovação será cancelado. Tem a certeza de que pretende continuar?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "Enviámos um pedido de aprovação ao seu administrador."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "A palavra-passe é obrigatória."
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "Introduza uma palavra-passe válida."
   },
   "lastPassMFARequired": {
     "message": "Autenticação multifator do LastPass necessária"
@@ -5291,11 +5795,11 @@
   "onePasswordCheckCredentials": {
     "message": "Ocorreu um erro. Verifique as suas credenciais e tente novamente."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Só é possível iniciar sessão com palavra-passe."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Só é possível iniciar sessão com palavra-passe. Tente novamente ou utilize outro método de importação."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Esta conta do 1Password utiliza um método de início de sessão que não é suportado. Tente novamente ou utilize outro método de importação."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Introduza um endereço de e-mail válido ou utilize outro método de importação."
@@ -5314,6 +5818,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Introduza um endereço de início de sessão válido."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Encontre esta informação no seu Emergency Kit do 1Password."
   },
   "secretKeyIsRequired": {
     "message": "A chave secreta é obrigatória."
@@ -5336,6 +5843,9 @@
   "onePasswordEmailHint": {
     "message": "Introduza o endereço de e-mail que utiliza para iniciar sessão no 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Introduza o endereço de e-mail que utiliza para iniciar sessão no 1Password. Só é suportado o início de sessão com palavra-passe."
+  },
   "secretKey": {
     "message": "Chave secreta"
   },
@@ -5344,6 +5854,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "A sua conta está protegida por uma chave secreta e uma palavra-passe. Terá de introduzir ambas para continuar."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Iniciar sessão com SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Aceda à página de início de sessão com SSO para concluir a importação para o Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Transferência da chave de encriptação"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Inicie sessão no 1Password e aceda a Inícios de sessão pendentes para verificar este pedido."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Esse código não funcionou. Verifique se recebeu um novo código no outro dispositivo."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "A página de início de sessão com SSO foi fechada antes de concluir o início de sessão. Tente novamente para continuar a importação."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Este dispositivo não foi aprovado no outro dispositivo. Tente novamente ou utilize outro método de importação."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Foram introduzidos demasiados códigos de verificação incorretos. Tente novamente ou utilize outro método de importação."
   },
   "keeperEmail": {
     "message": "E-mail do Keeper"
@@ -5367,7 +5901,7 @@
     "message": "Introduza o código da sua app de autenticação"
   },
   "smsCodePrompt": {
-    "message": "Introduza o código enviado por mensagem de texto"
+    "message": "Introduza o código enviado por SMS"
   },
   "keeperDnaCodePrompt": {
     "message": "Introduza o código da sua app Keeper DNA"
@@ -5424,7 +5958,7 @@
     "message": "Método de dois fatores"
   },
   "emailVerification": {
-    "message": "Verificação de e-mail"
+    "message": "Verificação por e-mail"
   },
   "approvalEmailDesc": {
     "message": "Verifique o seu e-mail e introduza o código de verificação abaixo"
@@ -5523,7 +6057,7 @@
     "message": "Aprove a notificação push do Duo no seu dispositivo."
   },
   "duoSmsWaiting": {
-    "message": "Foi enviada uma mensagem de texto para o seu telemóvel. Introduza o código na app Duo para continuar."
+    "message": "Foi enviada uma SMS para o seu telemóvel. Introduza o código na app Duo para continuar."
   },
   "duoVoiceWaiting": {
     "message": "Atenda a chamada do Duo e siga as instruções."
@@ -5883,9 +6417,6 @@
   "vulnerablePassword": {
     "message": "Palavra-passe vulnerável."
   },
-  "changeNow": {
-    "message": "Alterar agora"
-  },
   "missingPermissions": {
     "message": "Não tem as permissões necessárias para realizar esta ação."
   },
@@ -5919,8 +6450,35 @@
   "folderHintText": {
     "message": "Crie uma subpasta adicionando o nome da pasta principal seguido de um \"/\". Exemplo: Redes Sociais/Fóruns"
   },
+  "nestFolderUnder": {
+    "message": "Criar subpasta em"
+  },
+  "nestFolderUnderNone": {
+    "message": "Nenhuma",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "Não é permitido utilizar / nos nomes das pastas. Remova o /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Para criar uma subpasta, escolha a pasta principal no campo Criar subpasta em. Já não precisa de adicionar uma barra ao nome."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Eliminada)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "sendsTitleNoItems": {
     "message": "Envie informações sensíveis com segurança",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Não tem Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -5929,6 +6487,9 @@
   "sendsBodyNoItems": {
     "message": "Partilhe ficheiros e dados de forma segura com qualquer pessoa, em qualquer plataforma. As suas informações permanecerão encriptadas ponto a ponto, limitando a exposição.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Partilhe texto ou ficheiros em segurança com qualquer pessoa. As suas informações serão encriptadas ponto a ponto."
   },
   "sendsBodyNoSearchResults": {
     "message": "Limpe os filtros ou tente outro termo de pesquisa"
@@ -6019,6 +6580,9 @@
   },
   "itemLower": {
     "message": "item"
+  },
+  "itemUpper": {
+    "message": "Item"
   },
   "itemsLower": {
     "message": "itens"
@@ -6291,6 +6855,12 @@
     "message": "Arquivar",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Organize o seu cofre com o Arquivo"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Oculte os itens que não quer ver nos resultados de pesquisa ou nas sugestões de preenchimento automático, sem os perder definitivamente."
+  },
   "unArchive": {
     "message": "Desarquivar"
   },
@@ -6547,8 +7117,8 @@
   "howToManageMyVault": {
     "message": "Como posso gerir o meu cofre?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Transferir itens para $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfira os seus itens para $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6556,17 +7126,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ exige que todos os itens pertençam à organização por motivos de segurança e conformidade.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ exige agora que todos os itens dos membros sejam propriedade da organização. Os seus itens pessoais serão movidos para uma pasta denominada Os meus itens, que só estará visível para si.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Clique em aceitar para transferir a titularidade dos seus itens."
   },
   "openTransferItemsHelpArticle": {
     "message": "Abrir artigo de ajuda sobre a transferência de itens"
@@ -6624,6 +7191,20 @@
         "example": "Engineering"
       }
     }
+  },
+  "noItemsInFolder": {
+    "message": "Não existem itens em $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Adicione itens a esta pasta para lhes aceder rapidamente através dos filtros do cofre.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
   },
   "emptyMyItems": {
     "message": "Não existem itens em Os meus itens"
@@ -6690,6 +7271,49 @@
   },
   "noSharedFoldersAddedDescription": {
     "message": "Adicione uma pasta partilhada para partilhar itens do cofre de forma segura com outros membros."
+  },
+  "pinned": {
+    "message": "Afixadas",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "Afixar na barra lateral",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "Desafixar da barra lateral",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ afixada na barra lateral",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ desafixada da barra lateral",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "Encontre uma pasta partilhada neste cofre e selecione",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "no menu Opções.",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "Afixe pastas partilhadas na barra lateral para as filtrar aqui."
   },
   "sendPasswordHelperText": {
     "message": "Os destinatários terão de introduzir a palavra-passe para ver este Send",
@@ -6957,7 +7581,7 @@
   "makeACopy": {
     "message": "Fazer uma cópia"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Não é possível importar itens para Os meus itens que façam parte de várias coleções"
   },
   "driversLicenseDetails": {
@@ -7222,6 +7846,15 @@
   "unknownCipher": {
     "message": "Item desconhecido. Poderá ter de pedir permissão para aceder a este item."
   },
+  "viewSharedItem": {
+    "message": "Ver item partilhado"
+  },
+  "copyShareLink": {
+    "message": "Copiar link de partilha"
+  },
+  "unableToDetermineItemId": {
+    "message": "Não foi possível determinar o ID do item"
+  },
   "newExperienceDialogTitle": {
     "message": "O Bitwarden tem um novo visual",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
@@ -7286,14 +7919,20 @@
   "coachmarkVaultListTitle": {
     "message": "Todos os seus cofres num só lugar"
   },
-  "coachmarkVaultListDescription": {
-    "message": "Os cofres pessoais, familiares e empresariais estão agora listados aqui."
+  "coachmarkVaultListDescriptionV2": {
+    "message": "Veja rapidamente os itens pessoais ou os itens de um cofre que partilha com outras pessoas."
   },
   "coachmarkSharedFoldersTitle": {
     "message": "As coleções e as pastas têm novos nomes"
   },
   "coachmarkSharedFoldersDescription": {
     "message": "As mesmas funcionalidades, com nomes mais claros. As coleções passam a chamar-se pastas partilhadas. As pastas passam a chamar-se As minhas pastas."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Combinar filtros"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Selecione vários filtros em simultâneo para obter exatamente os resultados que procura. Os filtros continuarão aplicados mesmo que saia desta página."
   },
   "coachmarkStepsIndicator": {
     "message": "$CURRENT$ de $TOTAL$",
@@ -7307,5 +7946,47 @@
         "example": "4"
       }
     }
+  },
+  "reused": {
+    "message": "Reutilizada",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposta",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Alterar palavra-passe"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Palavra-passe exposta numa violação de dados.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Palavra-passe demasiado curta ou simples.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Palavra-passe reutilizada em várias credenciais.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Em risco",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "A sua organização pediu-lhe que alterasse esta palavra-passe.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "Item"
+  },
+  "cancelAnytime": {
+    "message": "Cancele quando quiser",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Pagamento seguro através do Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
   }
 }

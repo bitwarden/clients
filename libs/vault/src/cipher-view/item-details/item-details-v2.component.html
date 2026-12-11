@@ -12,26 +12,33 @@
       </div>
       <h2
         bitTypography="h4"
-        class="tw-ml-2 tw-mt-2 tw-select-auto tw-flex-1 tw-break-all tw-line-clamp-2"
+        class="tw-ml-2 tw-mt-2 tw-select-auto tw-flex-1 tw-min-w-0 tw-break-all tw-line-clamp-2"
         data-testid="item-name"
       >
         {{ cipher().name }}
       </h2>
+      @if (badgeComponent) {
+        <ng-container
+          *ngComponentOutlet="
+            badgeComponent;
+            inputs: {
+              cipher: cipher(),
+              isAdminConsole: isAdminConsole(),
+            }
+          "
+        />
+      }
     </div>
     <ng-container>
       <div class="tw-flex tw-flex-col tw-mt-2 md:tw-flex-row md:tw-flex-wrap">
-        @if (!cipher().organizationId && !hideOwner() && vfo1Enabled()) {
+        @if (!cipher().organizationId && !hideOwner()) {
           <span
             class="tw-flex tw-items-center tw-mt-2 tw-mr-4"
             bitTypography="body2"
             [attr.aria-label]="'myVault' | i18n"
             data-testid="item-details-list"
           >
-            <i
-              class="bwi bwi-user bwi-lg"
-              aria-hidden="true"
-              [title]="'owner' | vfo1I18n: 'vault'"
-            ></i>
+            <i class="bwi bwi-user bwi-lg" aria-hidden="true" [title]="'vault' | i18n"></i>
             <span aria-hidden="true" class="tw-pl-1.5">{{ "myVault" | i18n }}</span>
           </span>
         }
@@ -48,7 +55,7 @@
                 appOrgIcon
                 [tierType]="organization().productTierType"
                 [size]="'large'"
-                [title]="'owner' | vfo1I18n: 'vault'"
+                [title]="'vault' | i18n"
               ></i>
             } @else {
               <i
@@ -59,11 +66,11 @@
               ></i>
             }
             <span aria-hidden="true" class="tw-pl-1.5">
-              {{ item.name }}
+              {{ getItemName(item) }}
             </span>
           </span>
         }
-        @if (allItems().length === 0) {
+        @if (allItems().length === 0 && showEmptyDetails()) {
           <span
             class="tw-flex tw-items-center tw-mt-2 tw-mr-4"
             bitTypography="body2"

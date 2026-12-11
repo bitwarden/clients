@@ -13,8 +13,8 @@
     "message": "Bitwarden - Менеджер паролей Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Дома, на работе или в пути - Bitwarden всегда защитит ваши пароли, passkeys и конфиденциальную информацию",
+  "extDescV2": {
+    "message": "Безопасно храните, передавайте и автоматически вводите пароли и ключи доступа где угодно.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -25,6 +25,12 @@
   },
   "createAccount": {
     "message": "Создать аккаунт"
+  },
+  "welcomeToBitwarden": {
+    "message": "Добро пожаловать в Bitwarden"
+  },
+  "createYourAccountOrLogIn": {
+    "message": "Создайте аккаунт или авторизуйтесь"
   },
   "newToBitwarden": {
     "message": "Впервые на Bitwarden?"
@@ -338,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "Помогите другим узнать, подходит ли им Bitwarden. Посетите магазин расширений вашего браузера и оставьте отзыв прямо сейчас."
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Изменить мастер-пароль можно в веб-приложении Bitwarden."
-  },
   "fingerprintPhrase": {
     "message": "Фраза отпечатка",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -432,6 +435,29 @@
   },
   "folderHintText": {
     "message": "Создайте вложенную папку, добавив название родительской папки и символ \"/\". Пример: Сообщества/Форумы"
+  },
+  "nestFolderUnder": {
+    "message": "Создать папку в подкаталоге"
+  },
+  "nestFolderUnderNone": {
+    "message": "Нет",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ не допускается в именах папок. Удалите /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Чтобы вложить папку, выберите ее родительскую папку в поле Вложить папку. Теперь не нужно добавлять слеш к названию."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (удалена)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "noFoldersAdded": {
     "message": "Нет добавленных папок"
@@ -560,6 +586,20 @@
   "noItemsInMyVault": {
     "message": "В моем хранилище нет элементов"
   },
+  "noItemsInFolder": {
+    "message": "Нет элементов в $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Добавьте элементы в эту папку. Вы сможете быстро получить к ним доступ с помощью фильтров хранилища.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
+  },
   "emptyMyItems": {
     "message": "В моих элементах нет элементов"
   },
@@ -663,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Сбросить поиск"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Чтобы очистить, нажмите здесь или клавишу Esc.",
@@ -1237,6 +1289,12 @@
   "deletedItem": {
     "message": "Элемент отправлен в корзину"
   },
+  "deleteItemError": {
+    "message": "Не удалось удалить элемент."
+  },
+  "restrictedItemChangeRefused": {
+    "message": "Доступ к этому элементу ограничен. Ваши изменения не были сохранены."
+  },
   "overwritePassword": {
     "message": "Перезаписать пароль"
   },
@@ -1478,27 +1536,16 @@
     "message": "О помощнике по заполнению"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
-    "message": "Allow websites to exclude fields to autofill"
+    "message": "Разрешить сайтам исключать поля для автозаполнения"
   },
   "honorDataBitwardenIgnoreAttributeHint": {
-    "message": "Skip fields that a website marks with the `data-bwignore` attribute."
+    "message": "Пропускать поля, которые сайт помечает атрибутом `data-bwignore`."
   },
   "honorDataBitwardenAutofillAttributeLabel": {
-    "message": "Allow websites to add fields to autofill"
+    "message": "Разрешить сайтам добавлять поля для автозаполнения"
   },
   "honorDataBitwardenAutofillAttributeHint": {
-    "message": "Use any span elements that a website marks with the `data-bwautofill` attribute."
-  },
-  "enableBasicAuthResponseLabel": {
-    "message": "Автозаполнение логинов в браузере",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "Отвечать на базовую HTTP-аутентификацию, когда логин в хранилище соответствует сайту."
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "Сайты могут запускать эти запросы без вашего ведома, что может привести к раскрытию ваших учетных данных.",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
+    "message": "Использовать все элементы `span`, которые на сайте помечены атрибутом `data-bwautofill`."
   },
   "enableContextMenuItem": {
     "message": "Показать опции контекстного меню"
@@ -1588,6 +1635,167 @@
         "example": "3"
       }
     }
+  },
+  "selectVault": {
+    "message": "Выберите хранилище",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "Выберите расположение",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "Выберите хранилище"
+  },
+  "selectALocationTitle": {
+    "message": "Выберите расположение"
+  },
+  "importDestinationDescription": {
+    "message": "Выберите, куда импортировать эти элементы."
+  },
+  "importMyItemsOption": {
+    "message": "Мои элементы",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Видите только вы"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Владелец $ORGANIZATION$, но видите только вы",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "Хранилище организации"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Поделились с одним человеком"
+  },
+  "importFamilyVault": {
+    "message": "Семейное хранилище"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "Переместить все элементы в общую папку $ORGANIZATION$",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "Переместить все элементы в общую папку $ORGANIZATION$",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "Переместите всё в родительскую папку; структура вложенных папок будет сохранена."
+  },
+  "importSharedFolderRequired": {
+    "message": "Требуется общая папка."
+  },
+  "importIntoOrganization": {
+    "message": "Элементы будут импортированы в $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Переместить все элементы в общую папку"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "Импортировать элементов: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "Импортировать 1 элемент"
+  },
+  "importToOrganization": {
+    "message": "Импортировать в $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Ваши данные могут быть переданы членам этой организации."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ не позволяет вам импортировать $ITEM_TYPES$. Если они присутствуют в вашем импорте, они будут пропущены.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "логины",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "защищенные заметки",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "карты",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "личная информация",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "ключи SSH",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "банковские счета",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "водительские удостоверения",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "паспорта",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "Перейти к Access Intelligence"
   },
   "importItems": {
     "message": "Импорт элементов"
@@ -2110,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Показывать предположения автозаполнения в полях формы"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Фильтровать предложения по введенным значениям полей"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Как Bitwarden защищает ваши данные от фишинга?"
@@ -3013,6 +3224,30 @@
     "message": "Хороший",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
+  "exposed": {
+    "message": "Скомпрометирован",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Пароль был скомпрометирован в результате утечки данных.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Пароль слишком короткий или простой.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Пароль повторно используется для нескольких логинов.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Подвержен риску",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Ваша организация попросила вас сменить этот пароль.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
   "weak": {
     "message": "Слабый",
     "description": "ex. A weak password. Scale: Weak -> Good -> Strong"
@@ -3632,6 +3867,33 @@
   "sendTypeFile": {
     "message": "Файл"
   },
+  "item": {
+    "message": "Элемент"
+  },
+  "sendsCount": {
+    "message": "Send: $COUNT$",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "oneSendCount": {
+    "message": "1 Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "У вас нет Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Безопасно делитесь текстовыми сообщениями или файлами с кем угодно. Ваша информация зашифрована сквозным шифрованием."
+  },
+  "pendingDeletion": {
+    "message": "Ожидание удаления"
+  },
   "allSends": {
     "message": "Все Send’ы",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3656,14 +3918,14 @@
     "message": "Скопировать ссылку на Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "removePassword": {
-    "message": "Удалить пароль"
+  "removeAuth": {
+    "message": "Удалить пароль или подтверждение по email"
   },
   "delete": {
     "message": "Удалить"
   },
-  "removedPassword": {
-    "message": "Пароль удален"
+  "removedAuth": {
+    "message": "Пароль или подтверждение по email удалены"
   },
   "deletedSend": {
     "message": "Send удалена",
@@ -3676,8 +3938,28 @@
   "disabled": {
     "message": "Отключено"
   },
-  "removePasswordConfirmation": {
-    "message": "Вы уверены, что хотите удалить пароль?"
+  "removeAuthConfirmation": {
+    "message": "Вы уверены, что хотите удалить требование ввода пароля или подтверждения по email для этой Send?"
+  },
+  "removePassword": {
+    "message": "Удалить пароль"
+  },
+  "removeEmailVerification": {
+    "message": "Удалить подтверждение по email"
+  },
+  "removedPassword": {
+    "message": "Пароль удален"
+  },
+  "removedEmailVerification": {
+    "message": "Подтверждение по email удалено"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Вы уверены, что хотите удалить требование ввода пароля для этой Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Вы уверены, что хотите удалить требование подтверждения по email для этой Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSend": {
     "message": "Удалить Send",
@@ -4541,7 +4823,7 @@
     "message": "Изменить ярлык"
   },
   "autofillKeyboardManagerShortcutsLabel": {
-    "message": "Управление ярлыками"
+    "message": "Управление сочетаниями клавиш"
   },
   "autofillShortcut": {
     "message": "Сочетание клавиш для автозаполнения"
@@ -4968,6 +5250,10 @@
     "message": "Новый элемент",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Показать все элементы",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Добавить новый элемент в хранилище",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5029,6 +5315,77 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Импорт выполнен успешно"
+  },
+  "importConfirmationBody": {
+    "message": "Вы успешно импортировали $AMOUNT$ элементов в Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Вы успешно импортировали 1 элемент в Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Совет:"
+  },
+  "importDeleteFileTip": {
+    "message": "Не забудьте удалить $FILENAME$. В нем содержатся конфиденциальные данные, и он может быть незашифрованным.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Не забудьте удалить файл импорта. В нем содержатся конфиденциальные данные, и он может быть незашифрованным."
+  },
+  "importingTitle": {
+    "message": "Импорт"
+  },
+  "importingDescription": {
+    "message": "Этот процесс может занять несколько минут."
+  },
+  "importingItemsTitle": {
+    "message": "Импорт $COUNT$ элементов!",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importingItemsTitleSingular": {
+    "message": "Импорт 1 элемента!"
+  },
+  "openingExtensionSubtitle": {
+    "message": "Открытие расширения браузера"
+  },
+  "openedExtensionTitle": {
+    "message": "Открыто расширение браузера"
+  },
+  "somethingWentWrong": {
+    "message": "Что-то пошло не так..."
+  },
+  "openingExtensionError": {
+    "message": "У нас возникли проблемы с открытием расширения для браузера Bitwarden. Нажмите на кнопку, чтобы открыть его сейчас."
+  },
+  "openExtension": {
+    "message": "Открыть расширение"
+  },
+  "openingExtensionToolbarErrorPart1": {
+    "message": "У нас возникли проблемы с открытием расширения для браузера Bitwarden. Нажмите на значок Bitwarden",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
+  },
+  "openingExtensionToolbarErrorPart2": {
+    "message": " на панели инструментов.",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
     "message": "Попробуйте снова"
@@ -5094,7 +5451,7 @@
     "message": "Формат данных некорректен. Проверьте импортируемый файл и повторите попытку."
   },
   "importUnsupportedKdfSettings": {
-    "message": "This file uses unsupported encryption settings and cannot be imported."
+    "message": "В этом файле используются неподдерживаемые настройки шифрования, поэтому его невозможно импортировать."
   },
   "importNothingError": {
     "message": "Ничего не было импортировано."
@@ -5395,6 +5752,30 @@
   "importDataEverythingTransfersBody": {
     "message": "Логины, карты, личная информация, защищенные заметки и TOTP с сохраненной структурой папок."
   },
+  "importDataSecureByDesignTitleV2": {
+    "message": "Быстро и безопасно"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "Этот процесс защищен сквозным шифрованием. Не требуется экспортировать файл."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "Все, что вам нужно, - это ваш логин"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "На следующем этапе вам будет предложено ввести свои учетные данные для авторизации в $VENDOR$.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "Что будет перенесено"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "Ваши логины, прочие элементы и папки будут перенесены. Passkey и вложения могут быть исключены."
+  },
   "importAcceptedFormats": {
     "message": "Принято: $FORMATS$",
     "placeholders": {
@@ -5631,6 +6012,103 @@
   "filePasswordInvalid": {
     "message": "Введите правильный пароль файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неверный пароль файла."
+  },
+  "importPasteContent": {
+    "message": "Вставить содержимое"
+  },
+  "importFileLabel": {
+    "message": "Импорт файла"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Выберите файл экспорта из $VENDOR$ или скопируйте и вставьте его содержимое. Мы обработаем его и покажем вам предварительный просмотр перед импортом.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ознакомьтесь с подробной инструкцией по $NAME$ на нашем сайте",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "сайт помощи"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавьте текст, который вы хотите импортировать."
+  },
+  "importFileRequired": {
+    "message": "Выберите файл $TYPES$ для загрузки.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Этот тип файла не поддерживается. Выберите файл $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данные отформатированы неверно. Скопируйте и вставьте данные файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файл отформатирован неверно. Проверьте файл и повторите попытку."
+  },
+  "importFileEmpty": {
+    "message": "Импортируемый файл пуст"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключ шифрования не совпадает с ключом, используемым для экспорта."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Импорт зашифрованных файлов в настоящее время не поддерживается."
+  },
+  "importTooMuchData": {
+    "message": "В этом файле слишком много элементов для импорта. Разделите на меньшие файлы и повторите попытку."
+  },
+  "noSourcesMatch": {
+    "message": "Нет источников, совпадающих с “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многофакторная аутентификация отменена."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Сбой многофакторной аутентификации."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Данные LastPass не найдены."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неверное имя пользователя или пароль."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Загруженный файл защищен паролем. Для продолжения введите пароль."
   },
@@ -5675,6 +6153,18 @@
   },
   "exportSuccessSkippedAttachment": {
     "message": "При экспорте было пропущено 1 поврежденное вложение. Все остальные данные хранилища и вложения были экспортированы успешно."
+  },
+  "exportExcludedGatedItem": {
+    "message": "1 элемент не был включен в этот экспорт. Он защищен правилом привилегированного доступа, поэтому учетные данные для него недоступны на этом устройстве."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ элемента(ов) не были включены в этот экспорт. Они защищены правилами привилегированного доступа, поэтому учетные данные для них недоступны на этом устройстве.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
   },
   "exportSuccessSkippedAttachments": {
     "message": "При экспорте было пропущено $COUNT$ поврежденных вложений. Все остальные данные хранилища и вложения были экспортированы успешно.",
@@ -5778,8 +6268,92 @@
   "lastPassEmail": {
     "message": "LastPass Email"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "Необходимо указать email."
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "Введите действительный адрес email."
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "Необходимо ввести пароль."
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "Введите правильный пароль"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "Введите правильный код подтверждения."
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "Пожалуйста, введите мастер-пароль LastPass."
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Введите код подтверждения ниже."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "Ожидание аутентификации SSO"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "После авторизации мы автоматически продолжим импорт."
+  },
   "importingYourAccount": {
     "message": "Импорт вашего аккаунта..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "Сервер"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "Необходимо указать email."
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "Введите действительный адрес email."
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "Неподдерживаемый метод двухфакторной аутентификации. Смените метод или импортируйте данные вручную."
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "Метод подтверждения устройства"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "Введите правильный код подтверждения."
+  },
+  "keeperLoginCodeResent": {
+    "message": "Повторно отправить код подтверждения"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Отправлено push-уведомление Keeper на авторизованное устройство."
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "Подтвердите это устройство, выбрав один из способов ниже."
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Пожалуйста, проверьте свою почту и введите код подтверждения ниже."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Введите код из приложения-аутентификатора."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Введите код, присланный в SMS."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Пожалуйста, введите мастер-пароль Keeper."
+  },
+  "keeperLoginDnaSent": {
+    "message": "Отправлен Keeper DNA"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "Подтвердите уведомление Keeper DNA на своем устройстве."
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "Ваш запрос на утверждение будет отменен. Вы действительно хотите продолжить?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "Мы отправили запрос на одобрение администратора вашему администратору."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "Необходимо ввести пароль."
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "Введите правильный пароль."
   },
   "lastPassMFARequired": {
     "message": "Требуется многофакторная аутентификация LastPass"
@@ -5832,11 +6406,11 @@
   "onePasswordCheckCredentials": {
     "message": "Произошла ошибка. Проверьте свои учетные данные и попробуйте еще раз."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Поддерживается только вход с использованием пароля."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Поддерживается только вход с использованием пароля. Попробуйте еще раз или воспользуйтесь другим способом импорта."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "В этом аккаунте 1Password используется неподдерживаемый способ авторизации. Попробуйте еще раз или воспользуйтесь другим способом импорта."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Введите действительный адрес email или воспользуйтесь другим способом импорта."
@@ -5855,6 +6429,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Введите действительный адрес входа."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Вы найдете это в своем 1Password Emergency."
   },
   "secretKeyIsRequired": {
     "message": "Требуется секретный ключ."
@@ -5877,6 +6454,9 @@
   "onePasswordEmailHint": {
     "message": "Введите адрес email, который вы используете для авторизации в 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Введите адрес email, который вы используете для входа в 1Password. Поддерживается авторизация только с помощью пароля."
+  },
   "secretKey": {
     "message": "Секретный ключ"
   },
@@ -5885,6 +6465,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Ваш аккаунт защищен секретным ключом и паролем. Для продолжения необходимо ввести и то, и другое."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Войти с помощью SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Перейдите на страницу входа через SSO, чтобы завершить импорт в Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Передача ключа шифрования"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Войдите в 1Password и перейдите в ожидающие входы, чтобы подтвердить этот запрос."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Этот код не сработал. Попробуйте ввести новый код на другом устройстве."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Страница входа через SSO была закрыта до того, как вы завершили авторизацию. Попробуйте еще раз, чтобы продолжить импорт."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Это устройство не было подтверждено на другом вашем устройстве. Попробуйте еще раз или воспользуйтесь другим способом импорта."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Введено слишком много неверных кодов подтверждения. Попробуйте еще раз или воспользуйтесь другим способом импорта."
   },
   "keeperEmail": {
     "message": "Адрес email Keeper"
@@ -6404,7 +7008,7 @@
   "copyAddress": {
     "message": "Скопировать адрес"
   },
-  "myItems": {
+  "myItemsV2": {
     "message": "Мои элементы"
   },
   "adminConsole": {
@@ -6748,18 +7352,23 @@
       }
     }
   },
-  "appUri": {
-    "message": "Приложение (URI)"
+  "desktopApp": {
+    "message": "Приложение для компьютера",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "Приложение (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Приложение для компьютера $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Неверное сопряжение приложения",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "websiteAdded": {
     "message": "Сайт добавлен"
@@ -6769,9 +7378,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Добавить сайт или приложение"
-  },
-  "app": {
-    "message": "Приложение"
   },
   "deleteWebsite": {
     "message": "Удалить сайт"
@@ -7452,9 +8058,6 @@
   "vulnerablePassword": {
     "message": "Уязвимый пароль."
   },
-  "changeNow": {
-    "message": "Изменить сейчас"
-  },
   "settingsVaultOptions": {
     "message": "Настройки хранилища"
   },
@@ -7483,10 +8086,10 @@
     }
   },
   "youHaveNoFoldersV2": {
-    "message": "You have no folders"
+    "message": "У вас нет папок"
   },
   "emptyFoldersDescriptionV2": {
-    "message": "Use folders to organize vault items. They're just for you. No one else will see or use them."
+    "message": "Используйте папки для организации элементов хранилища. Они предназначены только для вас. Никто другой не сможет их увидеть или использовать."
   },
   "introCarouselLabel": {
     "message": "Добро пожаловать в Bitwarden"
@@ -7859,8 +8462,8 @@
   "howToManageMyVault": {
     "message": "Как я могу управлять своим хранилищем?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Перенести элементы в $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Перенести ваши элементы в $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7868,17 +8471,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ требует, чтобы все элементы принадлежали организации в целях безопасности и соблюдения нормативных требований.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ теперь требует, чтобы все элементы пользователя принадлежали организации. Ваши личные элементы будут перемещены в папку Мои элементы, доступную только вам.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Нажмите Принять, чтобы передать право собственности на ваши элементы."
   },
   "openTransferItemsHelpArticle": {
     "message": "Открыть статью помощь по передаче элементов"
@@ -7941,17 +8541,11 @@
   "sharedUnlock": {
     "message": "Совместная разблокировка"
   },
-  "syncUnlockWithDesktop": {
-    "message": "Sync unlock with desktop app"
+  "syncUnlockWithDesktop1": {
+    "message": "Синхронизировать разблокировку с компьютером"
   },
-  "syncUnlockWithDesktopDescription": {
-    "message": "The Bitwarden browser extension and desktop app lock and unlock together."
-  },
-  "syncUnlockWithWeb": {
-    "message": "Sync unlock with web app"
-  },
-  "syncUnlockWithWebDescription": {
-    "message": "The Bitwarden browser extension and web app lock and unlock together."
+  "syncUnlockWithDesktopDescription1": {
+    "message": "Расширение для браузера и приложение Bitwarden для компьютера блокируются и разблокируются одновременно. При наличии возможности будет использоваться биометрия."
   },
   "sharedUnlockUnavailableUntrustedDevice": {
     "message": "Общая разблокировка недоступна, поскольку вы выбрали не запоминать это устройство. Чтобы включить эту настройку, попробуйте авторизоваться повторно."
@@ -8145,7 +8739,7 @@
     "message": "Эта Send автоматически истечет после установки даты удаления",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "В Мои элементы нельзя импортировать элементы, которые входят в несколько коллекций"
   },
   "cannotSaveItemNoConfirmedOrgs": {
@@ -8280,7 +8874,7 @@
     "description": "Section heading above the list of risk categories on the Health Overview."
   },
   "upgradeToViewPasswords": {
-    "message": "Обновите, чтобы просматривать пароли"
+    "message": "Перейдите на другой план, чтобы просматривать пароли"
   },
   "categoryHealthy": {
     "message": "Элементов, требующих внимания нет",
@@ -8329,6 +8923,15 @@
   },
   "passwordHasAdditionalRisks": {
     "message": "Этот пароль имеет дополнительные риски:"
+  },
+  "excludeFromList": {
+    "message": "Исключить из списка"
+  },
+  "excludeFromListDesc": {
+    "message": "Исключение не устраняет угрозу безопасности вашего пароля. Чтобы защитить свой аккаунт, сначала смените пароль."
+  },
+  "excludeAnyway": {
+    "message": "Все равно исключить"
   },
   "reused": {
     "message": "Повторный",
@@ -8450,6 +9053,15 @@
   "unknownCipher": {
     "message": "Неизвестный элемент. Вам может потребоваться запросить разрешение на доступ к этому элементу."
   },
+  "viewSharedItem": {
+    "message": "Просмотр общего элемента"
+  },
+  "copyShareLink": {
+    "message": "Скопировать ссылку для обмена"
+  },
+  "unableToDetermineItemId": {
+    "message": "Не удалось определить ID элемента"
+  },
   "newExperienceDialogTitle": {
     "message": "У Bitwarden новый облик!",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
@@ -8466,6 +9078,37 @@
     "message": "Исследуйте новое хранилище",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
+  "coachmarkStepsIndicator": {
+    "message": "$CURRENT$ из $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "coachmarkSwitchVaultsTitle": {
+    "message": "Переключение между хранилищами"
+  },
+  "coachmarkVaultSwitcherDescription": {
+    "message": "С помощью нового переключателя хранилищ вы можете быстро просматривать свои личные элементы или элементы в хранилище, которым вы делитесь с другими."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Комбинировать и сочетать фильтры"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Выберите сразу несколько фильтров, чтобы сузить поиск именно до тех результатов, которые вам нужны. Они останутся активными, даже если вы перейдете на другую страницу."
+  },
+  "coachmarkSharedFoldersTitle": {
+    "message": "Коллекции и папки получили новые названия"
+  },
+  "coachmarkSharedFoldersDescription": {
+    "message": "Те же функции, но с более понятными названиями. Коллекции теперь называются Общими папками». Папки теперь называются Моими папками."
+  },
   "customize": {
     "message": "Настроить"
   },
@@ -8477,5 +9120,500 @@
   },
   "resetToDefault": {
     "message": "Сбросить по умолчанию"
+  },
+  "fillLoginPopUpPromptsLabel": {
+    "message": "Fill browser login pop-up prompts",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
+  },
+  "fillLoginPopUpPromptsTitle": {
+    "message": "Filling pop-up prompts",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
+  },
+  "fillLoginPopUpPromptsWarning": {
+    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
+  },
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
+  },
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "Log in to $ORIGIN$",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
+  },
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "Choose a login for $ORIGIN$",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
+  },
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "Use browser instead",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
+  },
+  "vaultItem": {
+    "message": "Элемент хранилища"
+  },
+  "pamStartLeaseErrorWindowNotStarted": {
+    "message": "Одобренный доступ пока не начался."
+  },
+  "pamStartLeaseErrorWindowEnded": {
+    "message": "Одобренный доступ уже истек."
+  },
+  "pamStartLeaseErrorNotApproved": {
+    "message": "Этот запрос пока не одобрен."
+  },
+  "pamStartLeaseErrorNoLongerActivatable": {
+    "message": "Этот запрос больше не может быть активирован."
+  },
+  "pamStartLeaseErrorAlreadyUsed": {
+    "message": "Доступ по этому запросу уже был использован и больше не действует."
+  },
+  "pamStartLeaseErrorSingleActiveAccess": {
+    "message": "Одновременно активный доступ к этому элементу может иметь только 1 пользователь. Повторите попытку после завершения текущего доступа."
+  },
+  "pamStartLeaseErrorNetworkNotPermitted": {
+    "message": "Доступ к данному элементу из вашей текущей сети запрещен."
+  },
+  "pamStartLeaseErrorTimeNotPermitted": {
+    "message": "В настоящее время доступ к данному элементу запрещен."
+  },
+  "pamStartLeaseErrorNotPermitted": {
+    "message": "В данный момент доступ к этому элементу запрещен."
+  },
+  "requestAccessModalAlreadyApproved": {
+    "message": "У вас уже есть одобренный запрос на этот элемент."
+  },
+  "requestAccessModalAlreadyPending": {
+    "message": "У вас уже есть ожидающий запрос на этот элемент."
+  },
+  "pamLeaseExpires": {
+    "message": "Истекает $DATE$ в $TIME$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Nov 3, 2026"
+      },
+      "time": {
+        "content": "$2",
+        "example": "4:15 pm"
+      }
+    }
+  },
+  "pamLeaseExpiresToday": {
+    "message": "Истекает сегодня в $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:15 pm"
+      }
+    }
+  },
+  "pamStartLeaseButton": {
+    "message": "Начать доступ"
+  },
+  "pamStartLeaseSuccess": {
+    "message": "Доступ начат."
+  },
+  "pamStartLeaseError": {
+    "message": "Не удалось запустить доступ."
+  },
+  "pamEndLeaseButton": {
+    "message": "Завершить доступ"
+  },
+  "pamEndLeaseTitle": {
+    "message": "Завершить доступ?"
+  },
+  "pamEndLeaseConfirm": {
+    "message": "Это действие немедленно аннулирует ваш доступ. Это действие не может быть отменено."
+  },
+  "pamEndLeaseSuccess": {
+    "message": "Доступ прекращен."
+  },
+  "pamExtendLeaseButtonV2": {
+    "message": "Продлить доступ"
+  },
+  "pamExtendLeaseDialogTitle": {
+    "message": "Продлить доступ"
+  },
+  "pamExtendLeaseDurationLabel": {
+    "message": "Продолжительность продления"
+  },
+  "pamExtendLeaseReasonLabel": {
+    "message": "Причина"
+  },
+  "pamExtendLeaseSuccess": {
+    "message": "Доступ расширен."
+  },
+  "pamExtendLeaseError": {
+    "message": "Не удалось расширить доступ."
+  },
+  "pamExtendLeaseEnded": {
+    "message": "Ваш доступ истек до того, как его удалось продлить. Запрос сохранен в вашей истории."
+  },
+  "pamAccessBadgePrivileged": {
+    "message": "Привилегированный"
+  },
+  "pamAccessBadgePending": {
+    "message": "Ожидает подтверждения"
+  },
+  "pamAccessBadgeUnavailable": {
+    "message": "Недоступен"
+  },
+  "pamAccessBadgeReady": {
+    "message": "Готов к использованию"
+  },
+  "pamAccessBadgeTimeLeft": {
+    "message": "Осталось $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "18m"
+      }
+    }
+  },
+  "pamAccessBadgeEndingSoon": {
+    "message": "Скоро закончится •Осталось $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "4m"
+      }
+    }
+  },
+  "pamAccessBadgeEnded": {
+    "message": "Сессия завершена"
+  },
+  "pamActiveLeaseBannerTitleV2": {
+    "message": "Активный доступ • Осталось $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "20 days"
+      }
+    }
+  },
+  "pamActiveLeaseBannerEndingSoonTitleV2": {
+    "message": "Скоро закончится •Осталось $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "4 minutes"
+      }
+    }
+  },
+  "pamPendingRequestBannerHeading": {
+    "message": "Запрос на доступ ожидает утверждения"
+  },
+  "pamPendingSubmittedJustNow": {
+    "message": "Отправлено только сейчас"
+  },
+  "pamPendingSubmittedAgo": {
+    "message": "Отправлено $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "pamPrivilegedCredentialsHeading": {
+    "message": "Привилегированные учетные данные"
+  },
+  "pamLicenseNeededTooltip": {
+    "message": "Необходима лицензия на привилегированное управление",
+    "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamRequestToUse": {
+    "message": "Запрос на использование"
+  },
+  "pamUnavailableToRequest": {
+    "message": "Недоступно для запроса",
+    "description": "Subtitle of a vault row for a privileged item that cannot be requested right now, for example because another member holds it."
+  },
+  "pamExtendAccessMenuItem": {
+    "message": "Продлить доступ",
+    "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
+  },
+  "pamAccessBadgeLessThanMinuteLeft": {
+    "message": "Осталось <1 мин.",
+    "description": "Badge for a vault item whose access ends in under a minute."
+  },
+  "controlledAccess": {
+    "message": "Контролируемый доступ"
+  },
+  "pamControlledAccessFilterActive": {
+    "message": "Используется"
+  },
+  "pamControlledAccessFilterEndingSoon": {
+    "message": "Скоро закончится"
+  },
+  "pamEndedBannerHeading": {
+    "message": "Ваш доступ завершен"
+  },
+  "pamEndedBannerBody": {
+    "message": "Срок действия этих учетных данных истек. Эти учетные данные будут ротированы после окончания вашего доступа."
+  },
+  "pamUnavailableBannerHeading": {
+    "message": "Вы не можете запросить доступ прямо сейчас"
+  },
+  "pamUnavailableBannerBody": {
+    "message": "Правило доступа к этим учетным данным не разрешает запросы из вашей текущей сети или в данный момент."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Кто-то другой использует эти учетные данные",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Вы можете запросить доступ, но это не сохранит за вами эти учетные данные."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Вы можете начать использовать доступ после того, как они будут завершены."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Вы можете запросить доступ после того, как они будут завершены."
+  },
+  "pamApprovedRequestBannerHeadingV2": {
+    "message": "Готов к использованию"
+  },
+  "pamApprovedAccessUntilToday": {
+    "message": "Вы можете получить доступ к этим учетным данным до $TIME$ сегодня.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      }
+    }
+  },
+  "pamApprovedAccessUntil": {
+    "message": "Вы можете получить доступ к этим учетным данным до $TIME$ $DATE$.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Nov 6, 2026"
+      }
+    }
+  },
+  "pamRequestAccessBannerBody": {
+    "message": "Учетные данные остаются замаскированными до тех пор, пока не будет предоставлен доступ."
+  },
+  "pamRequestAccessBannerHeading": {
+    "message": "Вы можете запросить доступ"
+  },
+  "pamUnlicensedBannerHeadingV2": {
+    "message": "Вам нужна лицензия привилегированного управления для использования этого элемента",
+    "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamUnlicensedBannerRequestUnavailable": {
+    "message": "Запрос на доступ недоступен, пока у вас нет лицензии.",
+    "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
+  },
+  "pamUnlicensedBannerBodyV2": {
+    "message": "Попросите администратора активировать лицензию.",
+    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamLeaseErrorUnlicensed": {
+    "message": "Требуется лицензия привилегированного управления. Попросите администратора активировать вашу лицензию.",
+    "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamRequestAccessBannerMaxDuration": {
+    "message": "Доступ до $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "1 day"
+      }
+    }
+  },
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Доступ на срок до $DURATION$. Если вы соответствуете условиям, вы получите мгновенное одобрение.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "1 day"
+      }
+    }
+  },
+  "pamRequestAccessButton": {
+    "message": "Запросить доступ"
+  },
+  "pamRequestSlotTaken": {
+    "message": "В данный момент к этому элементу доступ имеет другой пользователь. Вы можете запросить доступ, но не сможете приступить к работе, пока он не закончит."
+  },
+  "pamRequestSlotTakenUntil": {
+    "message": "В данный момент к этому элементу доступ имеет другой пользователь. Вы можете запросить доступ, но приступить к работе с ним сможете только в $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "8/31/26, 10:52 AM"
+      }
+    }
+  },
+  "pendingStateCancelRequest": {
+    "message": "Отменить запрос"
+  },
+  "pamKeepRequest": {
+    "message": "Сохранить запрос"
+  },
+  "pamCancelRequestTitle": {
+    "message": "Отменить запрос на доступ"
+  },
+  "pamCancelRequestPendingConfirm": {
+    "message": "Это приведет к отзыву вашего запроса до того, как утверждающее лицо примет по нему решение. Вы сможете подать новый запрос в любое время."
+  },
+  "pamCancelRequestApprovedConfirm": {
+    "message": "Это приведет к отзыву уже предоставленного доступа. Вы можете подать новый запрос, но его снова нужно будет утвердить."
+  },
+  "pamCancelRequestCanceledToast": {
+    "message": "Запрос отменен"
+  },
+  "pendingStateCancelError": {
+    "message": "Не удалось отменить запрос."
+  },
+  "requestAccessModalSubmitV2": {
+    "message": "Отправить запрос"
+  },
+  "requestAccessModalDurationV2": {
+    "message": "Как долго вам это необходимо?"
+  },
+  "requestAccessModalDurationHint": {
+    "message": "После одобрения вы получите уведомление. Счет времени начнется только после того, как вы начнете использовать эти учетные данные."
+  },
+  "requestAccessModalDetailsHeading": {
+    "message": "Детали запроса"
+  },
+  "requestAccessModalStartDate": {
+    "message": "Дата начала"
+  },
+  "requestAccessModalStart": {
+    "message": "Время начала"
+  },
+  "requestAccessModalEndDate": {
+    "message": "Дата окончания"
+  },
+  "requestAccessModalEnd": {
+    "message": "Время окончания"
+  },
+  "requestAccessModalEndNotAfterStart": {
+    "message": "Окончание должно быть после начала."
+  },
+  "requestAccessModalStartNow": {
+    "message": "$TIME$ (сейчас)",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "10:57 AM"
+      }
+    }
+  },
+  "requestAccessModalCustomOption": {
+    "message": "Собственное время…"
+  },
+  "requestAccessModalCustomEndOption": {
+    "message": "Индивидуальные дата и время окончания…"
+  },
+  "requestAccessModalShowStartPresets": {
+    "message": "Показать рекомендуемое время начала"
+  },
+  "requestAccessModalShowEndPresets": {
+    "message": "Вернуться к предлагаемой продолжительности"
+  },
+  "requestAccessModalDurationUntil": {
+    "message": "$DURATION$ до $END$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "4 hours"
+      },
+      "end": {
+        "content": "$2",
+        "example": "2:57 PM"
+      }
+    }
+  },
+  "requestAccessModalWindowSummary": {
+    "message": "Запрос на доступ на срок $DURATION$: с $START$ по $END$",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "2 days, 22 hours"
+      },
+      "start": {
+        "content": "$2",
+        "example": "Tue, Sep 29, 10:57 AM"
+      },
+      "end": {
+        "content": "$3",
+        "example": "Thu, Oct 1, 9:00 AM"
+      }
+    }
+  },
+  "requestAccessModalWindowInPast": {
+    "message": "Запрошенное время уже истекло. Выберите более поздние дату или время."
+  },
+  "requestAccessModalWindowExceedsMax": {
+    "message": "Время не может превышать $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "30 minutes"
+      }
+    }
+  },
+  "requestAccessModalReasonRequiredV2": {
+    "message": "Зачем вам это нужно?"
+  },
+  "requestAccessModalReasonOptionalV2": {
+    "message": "Зачем вам это нужно?"
+  },
+  "requestAccessModalReasonPlaceholderV2": {
+    "message": "например, при ежеквартальном аудите необходимо выполнить несколько запросов только для чтения"
+  },
+  "requestAccessModalAutomaticReasonHintV2": {
+    "message": "Виден вашему утверждающему и сохраняется в журнале аудита."
+  },
+  "requestAccessModalHumanReasonHintV2": {
+    "message": "Виден вашему утверждающему и сохраняется в журнале аудита."
+  },
+  "requestAccessModalGenericError": {
+    "message": "Не удалось запросить доступ. Попробуйте еще раз."
+  },
+  "requestAccessModalAlreadyActive": {
+    "message": "У вас уже есть активный доступ к этому элементу."
+  },
+  "requestAccessModalApprovedSuccessV2": {
+    "message": "Доступ разрешен. Нажмите Начать доступ, чтобы приступить."
+  },
+  "requestAccessModalRequestCreatedSuccessV2": {
+    "message": "Доступ запрошен"
+  },
+  "cancelAnytime": {
+    "message": "Отменить в любое время",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Безопасная оплата через Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "Не сейчас",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "месяц"
   }
 }

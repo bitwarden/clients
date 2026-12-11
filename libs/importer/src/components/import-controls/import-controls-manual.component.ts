@@ -38,6 +38,7 @@ export class ImportControlsManualComponent {
   readonly vendorName = input.required<string>();
   readonly instructionKey = input<string>();
   readonly instructionLink = input<string>();
+  readonly instructionFormat = input<string>();
   readonly method = input.required<"file" | "paste">();
   readonly needsFilePassword = input.required<boolean>();
   readonly formatChoiceActive = input.required<boolean>();

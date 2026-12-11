@@ -1,6 +1,7 @@
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import type { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
@@ -19,7 +20,7 @@ import {
 } from "@bitwarden/common/types/key";
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -160,27 +161,27 @@ describe("legacyCompatKeyService", () => {
 
   describe("makeMasterKey", () => {
     const password = "testPassword";
-    let email = "test@example.com";
+    let salt = "test@example.com" as MasterPasswordSalt;
     const masterKey = makeSymmetricCryptoKey(32) as MasterKey;
     const kdfConfig = mock<KdfConfig>();
 
-    it("derives a master key from password and email", async () => {
+    it("derives a master key from password and salt", async () => {
       keyGenerationService.deriveKeyFromPassword.mockResolvedValue(masterKey);
 
-      const result = await legacyCompatKeyService.makeMasterKey(password, email, kdfConfig);
+      const result = await legacyCompatKeyService.makeMasterKey(password, salt, kdfConfig);
 
       expect(result).toEqual(masterKey);
     });
 
-    it("trims and lowercases the email for key generation call", async () => {
+    it("trims and lowercases the salt for key generation call", async () => {
       keyGenerationService.deriveKeyFromPassword.mockResolvedValue(masterKey);
-      email = "TEST@EXAMPLE.COM";
+      salt = "TEST@EXAMPLE.COM" as MasterPasswordSalt;
 
-      await legacyCompatKeyService.makeMasterKey(password, email, kdfConfig);
+      await legacyCompatKeyService.makeMasterKey(password, salt, kdfConfig);
 
       expect(keyGenerationService.deriveKeyFromPassword).toHaveBeenCalledWith(
         password,
-        email.trim().toLowerCase(),
+        salt.trim().toLowerCase(),
         kdfConfig,
       );
     });
@@ -189,7 +190,7 @@ describe("legacyCompatKeyService", () => {
       keyGenerationService.deriveKeyFromPassword.mockResolvedValue(masterKey);
       jest.spyOn(Date.prototype, "getTime").mockReturnValueOnce(1000).mockReturnValueOnce(1500);
 
-      await legacyCompatKeyService.makeMasterKey(password, email, kdfConfig);
+      await legacyCompatKeyService.makeMasterKey(password, salt, kdfConfig);
 
       expect(logService.info).toHaveBeenCalledWith(
         "[LegacyCompatKeyService] Deriving master key took 500ms",
@@ -416,19 +417,33 @@ describe("legacyCompatKeyService", () => {
 
     it("generates a key pair and returns public key and encrypted private key", async () => {
       const mockKey = new SymmetricCryptoKey(new Uint8Array(64));
-      const mockKeyPair: [Uint8Array, Uint8Array] = [new Uint8Array(256), new Uint8Array(256)];
+      const mockDecapsulationKey = new Uint8Array(256);
+      const mockEncapsulationKey = new Uint8Array(256);
       const mockPublicKeyB64 = "mockPublicKeyB64";
       const mockPrivateKeyEncString = makeEncString("encryptedPrivateKey");
 
-      cryptoFunctionService.rsaGenerateKeyPair.mockResolvedValue(mockKeyPair);
+      jest
+        .spyOn(PureCrypto, "make_public_key_encryption_private_key")
+        .mockReturnValue(mockDecapsulationKey);
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(mockEncapsulationKey);
       jest.spyOn(Utils, "fromBufferToB64").mockReturnValue(mockPublicKeyB64);
       encryptService.wrapDecapsulationKey.mockResolvedValue(mockPrivateKeyEncString);
 
       const [publicKey, privateKey] = await legacyCompatKeyService.makeKeyPair(mockKey);
 
-      expect(cryptoFunctionService.rsaGenerateKeyPair).toHaveBeenCalledWith(2048);
-      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockKeyPair[0]);
-      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(mockKeyPair[1], mockKey);
+      expect(PureCrypto.make_public_key_encryption_private_key).toHaveBeenCalledWith(
+        PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+      );
+      expect(PureCrypto.derive_public_key_encryption_public_key).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+      );
+      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockEncapsulationKey);
+      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+        mockKey,
+      );
       expect(publicKey).toBe(mockPublicKeyB64);
       expect(privateKey).toBe(mockPrivateKeyEncString);
     });

@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, NgZone, OnDestroy, OnInit } from "@angular/core";
+import { Component, inject, NgZone, OnDestroy, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router, ActivatedRoute } from "@angular/router";
 import {
@@ -16,16 +16,19 @@ import {
 } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { LogoutService } from "@bitwarden/auth/common";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
+import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { BroadcasterService } from "@bitwarden/common/platform/abstractions/broadcaster.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -97,6 +100,7 @@ const BIOMETRIC_UNLOCK_TEMPORARY_UNAVAILABLE_STATUSES = [
 @Component({
   selector: "bit-lock",
   templateUrl: "lock.component.html",
+  host: { "data-testid": "lock-screen" },
   imports: [
     CommonModule,
     JslibModule,
@@ -137,6 +141,9 @@ export class LockComponent implements OnInit, OnDestroy {
   }
 
   private invalidPinAttempts = 0;
+  private unlockingViaPin = false;
+  private readonly pinService = inject(PinServiceAbstraction);
+  private readonly authService = inject(AuthService);
 
   biometricUnlockBtnText?: string;
 
@@ -271,6 +278,13 @@ export class LockComponent implements OnInit, OnDestroy {
   }
 
   private async handleActiveAccountChange(activeAccount: Account) {
+    // The active account can still emit after it is logged out, before another account becomes
+    // active. A logged out account has nothing to unlock.
+    const status = await firstValueFrom(this.authService.authStatusFor$(activeAccount.id));
+    if (status === AuthenticationStatus.LoggedOut) {
+      return;
+    }
+
     // this account may be unlocked, prevent any prompts so we can redirect to vault
     if (await this.keyService.hasUserKey(activeAccount.id)) {
       return;
@@ -471,6 +485,23 @@ export class LockComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Tries the PIN as soon as it has as many characters as the PIN length the SDK stored, as if the
+   * user pressed Unlock: a wrong PIN counts as an attempt like any other.
+   */
+  protected async tryPinWhenComplete(pin: string, form: HTMLFormElement): Promise<void> {
+    if (this.activeAccount == null) {
+      return;
+    }
+
+    const pinLength = await this.pinService.getPinLength(this.activeAccount.id);
+    if (pinLength == null || pin.length !== pinLength) {
+      return;
+    }
+
+    form.requestSubmit();
+  }
+
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
@@ -489,6 +520,20 @@ export class LockComponent implements OnInit, OnDestroy {
   }
 
   private async unlockViaPin() {
+    // The PIN is tried as soon as it is typed; an Enter right after must not try it again.
+    if (this.unlockingViaPin) {
+      return;
+    }
+
+    this.unlockingViaPin = true;
+    try {
+      await this.tryPin();
+    } finally {
+      this.unlockingViaPin = false;
+    }
+  }
+
+  private async tryPin() {
     if (!this.validatePin() || this.formGroup == null || this.activeAccount == null) {
       return;
     }
@@ -518,6 +563,12 @@ export class LockComponent implements OnInit, OnDestroy {
         title: this.i18nService.t("errorOccurred"),
         message: this.i18nService.t("invalidPin"),
       });
+
+      // A full-length PIN was tried automatically; clear it so the next one can be typed right away.
+      const pinLength = await this.pinService.getPinLength(this.activeAccount.id);
+      if (pin.length === pinLength) {
+        this.formGroup.controls.pin.reset();
+      }
     }
   }
 
@@ -569,13 +620,15 @@ export class LockComponent implements OnInit, OnDestroy {
 
     await this.biometricStateService.resetUserPromptCancelled(this.activeAccount.id);
 
-    try {
-      await this.encryptedMigrator.runMigrations(
-        this.activeAccount.id,
-        afterUnlockActions.passwordEvaluation?.masterPassword ?? null,
-      );
-    } catch {
-      // Don't block login success on migration failure
+    const masterPassword = afterUnlockActions.passwordEvaluation?.masterPassword ?? null;
+    // Don't block login success on migration failure
+    const migrations = this.encryptedMigrator
+      .runMigrations(this.activeAccount.id, masterPassword)
+      .catch(() => {});
+    // Migrations that run without the master password can wait on the server. If the server is
+    // unreachable, waiting for them leaves the user on the lock screen until the requests time out.
+    if (masterPassword != null) {
+      await migrations;
     }
 
     this.messagingService.send("unlocked");

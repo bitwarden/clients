@@ -1,5 +1,4 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
-import { ScrollingModule } from "@angular/cdk/scrolling";
 import { CommonModule } from "@angular/common";
 import {
   afterNextRender,
@@ -13,7 +12,7 @@ import {
   OnInit,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { ActivatedRoute, Router, RouterModule } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import {
   BehaviorSubject,
   combineLatest,
@@ -34,7 +33,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
-import { DeactivatedOrg, NoResults, VaultOpen } from "@bitwarden/assets/svg";
 import {
   AutoConfirmExtensionSetupDialogComponent,
   AutoConfirmState,
@@ -49,18 +47,15 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
-import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import { skeletonLoadingDelay } from "@bitwarden/common/vault/utils/skeleton-loading.operator";
 import {
   ButtonModule,
   DialogService,
-  StatusLockupComponent,
   ScrollLayoutService,
-  SvgComponent,
   ToastService,
   TypographyModule,
   CalloutModule,
@@ -71,7 +66,10 @@ import {
   DefaultVaultItemsTransferService,
   NewExperienceDialogResult,
   NewExperienceDialogService,
+  offersVaultChoice,
   resolveVaultScope,
+  routeVaultScope,
+  scopedCollectionSegment,
   type VaultScope,
   VaultItemsTransferService,
   VaultNavService,
@@ -83,40 +81,22 @@ import { CurrentAccountComponent } from "../../../../auth/popup/account-switchin
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page.component";
+import { ImportConfirmationPopupService } from "../../../../tools/popup/settings/import/import-confirmation-popup.service";
 import { ImportUpgradeNavigationService } from "../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupItemsService } from "../../services/vault-popup-items.service";
-import { VaultPopupListFiltersService } from "../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../services/vault-popup-list-table-filters.service";
 import { VaultPopupListTableService } from "../../services/vault-popup-list-table.service";
 import { VaultPopupLoadingService } from "../../services/vault-popup-loading.service";
 import { VaultPopupScrollPositionService } from "../../services/vault-popup-scroll-position.service";
 import { VaultPopupTourService } from "../../services/vault-popup-tour.service";
 import { AtRiskPasswordCalloutComponent } from "../at-risk-callout/at-risk-password-callout.component";
-import { VaultFadeInOutComponent } from "../vault-fade-in-out/vault-fade-in-out.component";
-import { VaultFadeInOutSkeletonComponent } from "../vault-fade-in-out-skeleton/vault-fade-in-out-skeleton.component";
-import { VaultLoadingSkeletonComponent } from "../vault-loading-skeleton/vault-loading-skeleton.component";
 
 import { BlockedInjectionBanner } from "./blocked-injection-banner/blocked-injection-banner.component";
 import { FillAssistActiveBannerComponent } from "./fill-assist-active-banner/fill-assist-active-banner.component";
-import {
-  NewItemDropdownComponent,
-  NewItemInitialValues,
-} from "./new-item-dropdown/new-item-dropdown.component";
 import { AppVaultFabComponent } from "./vault-fab/vault-fab.component";
-import { VaultHeaderComponent } from "./vault-header/vault-header.component";
 import { VaultPopupListTableComponent } from "./vault-popup-list-table/vault-popup-list-table.component";
 import { VaultSwitcherComponent } from "./vault-switcher/vault-switcher.component";
-
-import { AutofillVaultListItemsComponent, VaultListItemsContainerComponent } from ".";
-
-const VaultState = {
-  Empty: 0,
-  NoResults: 1,
-  DeactivatedOrg: 2,
-} as const;
-
-type VaultState = UnionOfValues<typeof VaultState>;
 
 // Resolved against the popup document at the extension root, not this file.
 const NEW_EXPERIENCE_LIGHT_IMG = "../../../../images/new-experience/new-experience.light.png";
@@ -134,24 +114,13 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupHeaderComponent,
     PopOutComponent,
     CurrentAccountComponent,
-    StatusLockupComponent,
     JslibModule,
     CommonModule,
-    AutofillVaultListItemsComponent,
-    VaultListItemsContainerComponent,
     ButtonModule,
-    NewItemDropdownComponent,
     AppVaultFabComponent,
-    ScrollingModule,
-    VaultHeaderComponent,
     AtRiskPasswordCalloutComponent,
     CalloutModule,
-    RouterModule,
-    SvgComponent,
     TypographyModule,
-    VaultLoadingSkeletonComponent,
-    VaultFadeInOutSkeletonComponent,
-    VaultFadeInOutComponent,
     VaultOrganizationUserNotificationsComponent,
     VaultPopupListTableComponent,
     VaultSwitcherComponent,
@@ -212,17 +181,10 @@ export class VaultComponent implements OnInit, OnDestroy {
     }),
   );
 
-  protected readonly hasSearchText$ = this.vaultPopupItemsService.hasSearchText$;
-  protected readonly numberOfAppliedFilters$ =
-    this.vaultPopupListFiltersService.numberOfAppliedFilters$;
-
-  protected filteredCiphers$ = this.vaultPopupItemsService.filteredCiphers$;
-  protected favoriteCiphers$ = this.vaultPopupItemsService.favoriteCiphers$;
-  protected allFilters$ = this.vaultPopupListFiltersService.allFilters$;
   private readonly vaultPopupListTableService = inject(VaultPopupListTableService);
 
   /**
-   * The header's item count, off the list table's rows — `cipherCount$` counts the whole vault.
+   * The header's item count, off the list table's rows.
    */
   protected cipherCount$ = this.vaultPopupListTableService.itemCount$;
 
@@ -258,19 +220,6 @@ export class VaultComponent implements OnInit, OnDestroy {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  protected newItemItemValues$: Observable<NewItemInitialValues> =
-    this.vaultPopupListFiltersService.filters$.pipe(
-      switchMap(async (filter) => {
-        return {
-          organizationId: (filter.organization?.id ||
-            filter.collection?.organizationId) as OrganizationId,
-          collectionId: filter.collection?.id as CollectionId,
-          folderId: filter.folder?.id,
-        } as NewItemInitialValues;
-      }),
-      shareReplay({ refCount: true, bufferSize: 1 }),
-    );
-
   protected popupListFiltersValues = this.vaultPopupListTableFiltersService.cachedFilters;
 
   protected organizations$ = this.activeUserId$.pipe(
@@ -281,24 +230,16 @@ export class VaultComponent implements OnInit, OnDestroy {
   );
 
   /**
-   * Whether a new cipher can be created in the currently selected organization.
-   * `false` when the target organization is suspended, since items cannot be saved to it.
+   * Whether a new cipher can be created in the vault in view.
+   * `false` when that vault is suspended, since items cannot be saved to it.
    */
   protected canCreateCipher$: Observable<boolean> =
-    this.vaultPopupItemsService.showDeactivatedOrg$.pipe(map((isDeactivated) => !isDeactivated));
+    this.vaultPopupListTableService.suspendedVault$.pipe(map((suspended) => !suspended));
 
-  /** Visual state of the vault */
-  protected vaultState: VaultState | null = null;
-
-  /**
-   * When enabled, the popup renders `app-vault-popup-list-table`, which supplies its own search
-   * toolbar and section grouping. The legacy header and grouped list stay in the template behind
-   * the `@else` branches so the flag can be turned back off.
-   */
-  protected readonly vfo1Enabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
+  /** Whether the user's vault has no items. */
+  protected readonly emptyVault = toSignal(this.vaultPopupItemsService.emptyVault$, {
+    initialValue: false,
+  });
 
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly vaultNavService = inject(VaultNavService);
@@ -317,18 +258,17 @@ export class VaultComponent implements OnInit, OnDestroy {
   protected readonly vaultScope = toSignal(
     combineLatest([
       this.activatedRoute.paramMap,
+      this.activatedRoute.data,
       this.activeUserId$.pipe(
         switchMap((userId) => this.vaultNavService.viewModel$(userId)),
         startWith(undefined),
       ),
-    ]).pipe(map(([params, nav]) => resolveVaultScope(params.get("vaultId"), null, nav))),
+    ]).pipe(map(([params, data, nav]) => resolveVaultScope(routeVaultScope(params, data), nav))),
     { initialValue: ALL_ITEMS_SCOPE as VaultScope | null },
   );
 
   protected readonly pageTitle = computed(() =>
-    this.vfo1Enabled() && (this.vaultNav()?.vaults.length ?? 0) > 1
-      ? ""
-      : this.i18nService.t("vault"),
+    offersVaultChoice(this.vaultNav()) ? "" : this.i18nService.t("vault"),
   );
 
   /**
@@ -338,15 +278,8 @@ export class VaultComponent implements OnInit, OnDestroy {
     this.vaultPopupListTableService.setScope(this.vaultScope()),
   );
 
-  protected vaultIcon = VaultOpen;
-  protected deactivatedIcon = DeactivatedOrg;
-  protected noResultsIcon = NoResults;
-
-  protected VaultStateEnum = VaultState;
-
   constructor(
     private vaultPopupItemsService: VaultPopupItemsService,
-    private vaultPopupListFiltersService: VaultPopupListFiltersService,
     private vaultPopupListTableFiltersService: VaultPopupListTableFiltersService,
     private vaultScrollPositionService: VaultPopupScrollPositionService,
     private vaultPopupLoadingService: VaultPopupLoadingService,
@@ -371,50 +304,36 @@ export class VaultComponent implements OnInit, OnDestroy {
     private scrollLayoutService: ScrollLayoutService,
     private collectionService: CollectionService,
   ) {
-    this.activatedRoute.paramMap
+    // Keyed by the route's own scope rather than `vaultScope`, which turns All items into My vault
+    // once a personal-only account's vaults load, and so would save and restore under different
+    // keys. The route observables replay synchronously, so this lands before the table restores.
+    combineLatest([this.activatedRoute.paramMap, this.activatedRoute.data])
       .pipe(takeUntilDestroyed())
-      .subscribe((params) =>
-        this.vaultPopupListTableFiltersService.setCachedVaultScopeId(params.get("vaultId")),
-      );
-
-    combineLatest([
-      this.vaultPopupItemsService.emptyVault$,
-      this.vaultPopupItemsService.noFilteredResults$,
-      this.vaultPopupItemsService.showDeactivatedOrg$,
-    ])
-      .pipe(takeUntilDestroyed())
-      .subscribe(([emptyVault, noResults, deactivatedOrg]) => {
-        switch (true) {
-          case emptyVault:
-            this.vaultState = VaultState.Empty;
-            break;
-          case deactivatedOrg:
-            // The deactivated org state takes precedence over the no results state
-            this.vaultState = VaultState.DeactivatedOrg;
-            break;
-          case noResults:
-            this.vaultState = VaultState.NoResults;
-            break;
-          default:
-            this.vaultState = null;
+      .subscribe(([params, data]) => {
+        const vaultId = params.get("vaultId");
+        if (vaultId != null) {
+          // Only a scoped route records the selection: the unscoped one is also where the vault is
+          // opened from elsewhere, and choosing All items is recorded by the vault switcher.
+          void this.vaultPopupListTableFiltersService.setCachedVaultScopeId(
+            vaultId,
+            scopedCollectionSegment(params, data),
+          );
         }
+        this.vaultPopupListTableFiltersService.setScope(routeVaultScope(params, data));
       });
   }
 
   private readonly importUpgradeNavigationService = inject(ImportUpgradeNavigationService);
+  private readonly importConfirmationPopupService = inject(ImportConfirmationPopupService);
 
   /**
    * Follows the scroll region rather than latching it: the table claims it only once its rows
    * render, and `popup-page`'s region never scrolls.
    */
   private readonly _scrollPositionEffect = effect((onCleanup) => {
-    const sub = combineLatest([
-      this.scrollLayoutService.scrollableRef$,
-      this.allFilters$,
-      this.loading$,
-    ])
+    const sub = combineLatest([this.scrollLayoutService.scrollableRef$, this.loading$])
       .pipe(
-        filter(([ref, _filters, loading]) => !!ref?.nativeElement && !loading),
+        filter(([ref, loading]) => !!ref?.nativeElement && !loading),
         map(([ref]) => ref!.nativeElement),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
@@ -504,7 +423,13 @@ export class VaultComponent implements OnInit, OnDestroy {
 
     this.readySubject.next(true);
 
-    await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
+    // The next open gets the new experience prompt: it must not open over the import result.
+    const showedImportResult = await this.importConfirmationPopupService.conditionallyOpen(
+      this.activeUserId,
+    );
+    if (!showedImportResult) {
+      await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
+    }
   }
 
   /**

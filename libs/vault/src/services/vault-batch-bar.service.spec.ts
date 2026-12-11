@@ -165,7 +165,7 @@ describe("VaultBatchBarService", () => {
   });
 
   describe("without the routed filter services", () => {
-    // VFO1 hosts provide neither service; the bar must fall back to the config alone.
+    // Hosts that call setConfig() provide neither service; the bar must fall back to the config alone.
     beforeEach(() => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -406,14 +406,14 @@ describe("VaultBatchBarService", () => {
       expect(service.selectedCiphers()[0]).toBe(cipherItem.cipher);
     });
 
-    it("selectedCiphers excludes partial (PAM-gated) ciphers so no bulk action can modify them", () => {
+    it("selectedCiphers excludes restricted ciphers so no bulk action can modify them", () => {
       const normalItem = makeCipherItem();
-      const partialItem = makeCipherItem({
-        id: "partial" as unknown as CipherId,
+      const restrictedItem = makeCipherItem({
+        id: "restricted" as unknown as CipherId,
         partial: true,
       });
 
-      service.selection.select(normalItem, partialItem);
+      service.selection.select(normalItem, restrictedItem);
 
       expect(service.selectedCiphers()).toEqual([normalItem.cipher]);
     });
@@ -1098,10 +1098,10 @@ describe("VaultBatchBarService", () => {
       );
     });
 
-    it("excludes partial (PAM-gated) ciphers from the delete", async () => {
+    it("excludes restricted ciphers from the delete", async () => {
       service.selection.select(
         makeCipherItem({ id: "normal" as unknown as CipherId }),
-        makeCipherItem({ id: "partial" as unknown as CipherId, partial: true }),
+        makeCipherItem({ id: "restricted" as unknown as CipherId, partial: true }),
       );
       mockBulkDeleteDialogOpen.mockResolvedValue(BulkDeleteDialogResult.Canceled);
 
@@ -1198,8 +1198,8 @@ describe("VaultBatchBarService", () => {
       );
     });
 
-    it("opens BulkMoveDialog with correct cipher IDs", async () => {
-      const cipher = makeCipher();
+    it("opens BulkMoveDialog with each cipher's ID and current folder", async () => {
+      const cipher = makeCipher({ folderId: "folder-1" });
       service.selection.select({ cipher });
       mockDialogService.open.mockReturnValue({
         closed: of(BulkMoveDialogResult.Canceled),
@@ -1210,7 +1210,7 @@ describe("VaultBatchBarService", () => {
       expect(mockDialogService.open).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          data: expect.objectContaining({ cipherIds: [cipher.id] }),
+          data: { ciphers: [{ id: cipher.id, folderId: "folder-1" }] },
         }),
       );
     });
