@@ -1,6 +1,8 @@
 import { inject, Injectable } from "@angular/core";
 import {
   combineLatest,
+  concat,
+  defer,
   distinctUntilChanged,
   EMPTY,
   exhaustMap,
@@ -9,7 +11,9 @@ import {
   from,
   map,
   Observable,
+  of,
   switchMap,
+  timer,
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -52,6 +56,9 @@ export const PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS = 30;
 export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** The longest wait before checking the trial-ended window again. Timers do not run while a machine sleeps. */
+const MAX_RECHECK_MS = 60 * 60 * 1000;
 
 /**
  * Whether the account chose the Free plan on this device when its reverse Premium trial ended.
@@ -168,8 +175,8 @@ export class PremiumTrialEndPromptService {
       this.acknowledgedState(userId).state$,
       this.endFirstShownState(userId).state$,
     ]).pipe(
-      map(([trial, acknowledged, firstShown]) =>
-        this.isEndPending(trial, acknowledged, firstShown),
+      switchMap(([trial, acknowledged, firstShown]) =>
+        this.endPending$(trial, acknowledged, firstShown),
       ),
       distinctUntilChanged(),
     );
@@ -185,10 +192,10 @@ export class PremiumTrialEndPromptService {
       this.acknowledgedState(userId).state$,
       this.endFirstShownState(userId).state$,
     ]).pipe(
-      map(
-        ([trial, acknowledged, firstShown]) =>
-          trial?.status === PremiumTrialStatus.Active ||
-          this.isEndPending(trial, acknowledged, firstShown),
+      switchMap(([trial, acknowledged, firstShown]) =>
+        trial?.status === PremiumTrialStatus.Active
+          ? of(true)
+          : this.endPending$(trial, acknowledged, firstShown),
       ),
       distinctUntilChanged(),
     );
@@ -228,21 +235,24 @@ export class PremiumTrialEndPromptService {
       this.reminderShownState(userId).state$,
       this.endedPromptShownState(userId).state$,
     ]).pipe(
-      map(
-        ([trial, acknowledged, firstShown, reminderShown, endedPromptShown]): DuePrompt | null => {
-          if (this.isEndPending(trial, acknowledged, firstShown)) {
-            return endedPromptShown ? null : { kind: "ended", userId };
-          }
-          if (
-            trial?.status === PremiumTrialStatus.Active &&
-            !reminderShown &&
-            trial.daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS &&
-            trial.daysRemaining > PREMIUM_TRIAL_ALMOST_OVER_DAYS
-          ) {
-            return { kind: "reminder", userId, daysRemaining: trial.daysRemaining };
-          }
-          return null;
-        },
+      switchMap(([trial, acknowledged, firstShown, reminderShown, endedPromptShown]) =>
+        this.endPending$(trial, acknowledged, firstShown).pipe(
+          distinctUntilChanged(),
+          map((endPending): DuePrompt | null => {
+            if (endPending) {
+              return endedPromptShown ? null : { kind: "ended", userId };
+            }
+            if (
+              trial?.status === PremiumTrialStatus.Active &&
+              !reminderShown &&
+              trial.daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS &&
+              trial.daysRemaining > PREMIUM_TRIAL_ALMOST_OVER_DAYS
+            ) {
+              return { kind: "reminder", userId, daysRemaining: trial.daysRemaining };
+            }
+            return null;
+          }),
+        ),
       ),
     );
   }
@@ -266,20 +276,36 @@ export class PremiumTrialEndPromptService {
     await this.openTrialEnded(prompt.userId);
   }
 
-  private isEndPending(
+  /**
+   * Emits whether an ended trial still wants the user's attention, and `false` when its window
+   * closes, so a client left open stops showing the chip without a reload.
+   */
+  private endPending$(
     trial: PremiumTrial | null,
     acknowledged: boolean | null,
     firstShown: number | null,
-  ): boolean {
-    if (trial?.status !== PremiumTrialStatus.Ended || acknowledged) {
-      return false;
-    }
-    if (firstShown == null) {
-      // Not yet shown on this client: still pending, as long as the trial ended recently enough.
-      return Date.now() < trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS * MS_PER_DAY;
-    }
-    // Once shown, the user has the full window from then, whenever the trial ended.
-    return Date.now() < firstShown + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY;
+  ): Observable<boolean> {
+    return defer(() => {
+      if (trial?.status !== PremiumTrialStatus.Ended || acknowledged) {
+        return of(false);
+      }
+      const windowEnd =
+        firstShown == null
+          ? // Not yet shown on this client: pending as long as the trial ended recently enough.
+            trial.endDate.getTime() + PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS * MS_PER_DAY
+          : // Once shown, the user has the full window from then, whenever the trial ended.
+            firstShown + PREMIUM_TRIAL_ENDED_PROMPT_DAYS * MS_PER_DAY;
+      const msRemaining = windowEnd - Date.now();
+      if (msRemaining <= 0) {
+        return of(false);
+      }
+      return concat(
+        of(true),
+        timer(Math.min(msRemaining, MAX_RECHECK_MS)).pipe(
+          switchMap(() => this.endPending$(trial, acknowledged, firstShown)),
+        ),
+      );
+    });
   }
 
   private acknowledgedState(userId: UserId) {

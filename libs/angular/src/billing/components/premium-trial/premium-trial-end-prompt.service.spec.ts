@@ -275,6 +275,51 @@ describe("PremiumTrialEndPromptService", () => {
     });
   });
 
+  describe("a client left open past the trial-ended window", () => {
+    const HOUR = 60 * 60 * 1000;
+
+    afterEach(() => jest.useRealTimers());
+
+    it("hides the chip when the 7 days since the prompt was first shown run out", async () => {
+      await endFirstShown().update(() => Date.now() - 7 * DAY + HOUR / 2);
+      trial$.next(endedTrial(8));
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+      await jest.advanceTimersByTimeAsync(0);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(HOUR);
+
+      expect(visible).toEqual([true, false]);
+    });
+
+    it("hides the chip when the 30 days since the trial ended run out", async () => {
+      trial$.next({ ...endedTrial(30), endDate: new Date(Date.now() - 30 * DAY + HOUR / 2) });
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+      await jest.advanceTimersByTimeAsync(0);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(HOUR);
+
+      expect(visible).toEqual([true, false]);
+    });
+
+    it("keeps the chip through a long wait while the window is still open", async () => {
+      await endFirstShown().update(() => Date.now() - 2 * DAY);
+      trial$.next(endedTrial(3));
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      subscription = sut.chipVisible$(userId).subscribe((v) => visible.push(v));
+
+      await jest.advanceTimersByTimeAsync(3 * HOUR);
+
+      expect(visible).toEqual([true]);
+    });
+  });
+
   describe("promptIfDue", () => {
     it("shows the trial-ended prompt when it is due and says so", async () => {
       trial$.next(endedTrial(1));
