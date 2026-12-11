@@ -5,7 +5,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, ParamMap, Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from "rxjs";
+import { BehaviorSubject, Observable, Subject, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
@@ -372,7 +372,7 @@ describe("VaultComponent", () => {
         // Opens a dialog when a reverse Premium trial ends; not under test here.
         {
           provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+          useValue: { chipVisible$: () => of(false) },
         },
         { provide: VaultPopupItemsService, useValue: itemsSvc },
         { provide: VaultPopupListFiltersService, useValue: filtersSvc },

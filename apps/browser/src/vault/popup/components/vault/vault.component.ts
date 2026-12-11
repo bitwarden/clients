@@ -32,10 +32,7 @@ import {
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
-import {
-  PremiumTrialEndPromptService,
-  PremiumTrialChipComponent,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import { DeactivatedOrg, NoResults, VaultOpen } from "@bitwarden/assets/svg";
@@ -345,14 +342,6 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly publishScope = effect(() =>
     this.vaultPopupListTableService.setScope(this.vaultScope()),
   );
-
-  /**
-   * Tells the user once when their reverse Premium trial has ended. Subscribed here because this
-   * screen is only shown to a signed-in user with an unlocked vault.
-   */
-  private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
-    .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
-    .subscribe();
 
   protected vaultIcon = VaultOpen;
   protected deactivatedIcon = DeactivatedOrg;

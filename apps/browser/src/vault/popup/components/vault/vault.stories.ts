@@ -4,7 +4,7 @@ import { FormBuilder } from "@angular/forms";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@storybook/angular";
-import { BehaviorSubject, of, EMPTY } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -679,7 +679,7 @@ const buildProviders = (args: StoryArgs) => {
     // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
     {
       provide: PremiumTrialEndPromptService,
-      useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+      useValue: { chipVisible$: () => of(false) },
     },
     {
       provide: OrganizationService,
