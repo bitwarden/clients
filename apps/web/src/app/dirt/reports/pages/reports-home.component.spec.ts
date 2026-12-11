@@ -93,6 +93,7 @@ describe("ReportsHomeComponent", () => {
     await render();
 
     expect(cards()).toEqual(reportsWith(null, null));
+    expect(fixture.nativeElement.querySelector("bit-container app-report-list")).not.toBeNull();
   });
 
   it("shows Upgrade now on the premium reports and Run report on Data breach when the flag is on", async () => {
@@ -100,6 +101,7 @@ describe("ReportsHomeComponent", () => {
     await render();
 
     expect(cards()).toEqual(reportsWith("Upgrade now", "Run report"));
+    expect(fixture.nativeElement.querySelector("bit-container")).toBeNull();
   });
 
   it("switches every card to Run report when the user upgrades on the page with the flag on", async () => {

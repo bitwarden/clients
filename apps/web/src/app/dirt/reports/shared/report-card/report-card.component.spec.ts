@@ -88,6 +88,7 @@ describe("ReportCardComponent", () => {
         { href: "/reports/weak-passwords-report", text: "Upgrade now Weak passwords" },
       ]);
       expect(fixture.nativeElement.querySelector("button")).toBeNull();
+      expect(fixture.nativeElement.querySelector("a").classList).toContain("tw-bg-bg-brand");
     });
 
     it("links an available report through a Run report button", async () => {

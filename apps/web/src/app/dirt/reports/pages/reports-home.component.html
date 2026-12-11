@@ -1,10 +1,12 @@
 <app-header></app-header>
 
-<bit-container>
+@if (featureBasedUpgradePaths()) {
   <p>{{ "reportsDesc" | i18n }}</p>
+  <app-report-list [reports]="reports()" layout="personal"></app-report-list>
+} @else {
+  <bit-container>
+    <p>{{ "reportsDesc" | i18n }}</p>
 
-  <app-report-list
-    [reports]="reports()"
-    [layout]="featureBasedUpgradePaths() ? 'personal' : 'organization'"
-  ></app-report-list>
-</bit-container>
+    <app-report-list [reports]="reports()"></app-report-list>
+  </bit-container>
+}
