@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
+import { NgSelectComponent } from "@ng-select/ng-select";
 import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -211,5 +212,61 @@ describe("Select Component with bit-option children", () => {
         disabled: undefined,
       },
     ]);
+  });
+});
+
+describe("SelectComponent when the form reverts a change before the next render", () => {
+  @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [SelectModule, ReactiveFormsModule],
+    template: `
+      <bit-select [formControl]="ctrl">
+        <bit-option value="apple" label="Apple"></bit-option>
+        <bit-option value="pear" label="Pear"></bit-option>
+      </bit-select>
+    `,
+  })
+  class RevertHostComponent {
+    readonly ctrl = new FormControl("apple", { nonNullable: true });
+  }
+
+  async function setup() {
+    await TestBed.configureTestingModule({
+      imports: [RevertHostComponent],
+      providers: [{ provide: I18nService, useValue: mock<I18nService>() }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RevertHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const ngSelect = fixture.debugElement.query(By.directive(NgSelectComponent))
+      .componentInstance as NgSelectComponent;
+    const shown = () => ngSelect.selectedItems.map((item) => item.label);
+    const pick = async (label: string) => {
+      ngSelect.select(ngSelect.itemsList.items.find((item) => item.label === label)!);
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { ctrl: fixture.componentInstance.ctrl, shown, pick };
+  }
+
+  it("shows the reverted option", async () => {
+    const { ctrl, shown, pick } = await setup();
+    expect(shown()).toEqual(["Apple"]);
+    ctrl.valueChanges.subscribe(() => ctrl.setValue("apple", { emitEvent: false }));
+
+    await pick("Pear");
+
+    expect(ctrl.value).toBe("apple");
+    expect(shown()).toEqual(["Apple"]);
+  });
+
+  it("still applies a change the form keeps", async () => {
+    const { ctrl, shown, pick } = await setup();
+
+    await pick("Pear");
+
+    expect(ctrl.value).toBe("pear");
+    expect(shown()).toEqual(["Pear"]);
   });
 });
