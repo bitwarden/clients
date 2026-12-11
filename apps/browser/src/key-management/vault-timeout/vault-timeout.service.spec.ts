@@ -52,6 +52,7 @@ describe("VaultTimeoutService (browser)", () => {
 
         await vaultTimeoutService.checkSafari();
 
+        // One call, no retry, and the regular interval check has taken over.
         expect(sendMessageToAppSpy).toHaveBeenCalledTimes(1);
         expect(taskSchedulerService.setInterval).toHaveBeenCalledWith(
           ScheduledTaskNames.vaultTimeoutCheckInterval,
@@ -61,6 +62,7 @@ describe("VaultTimeoutService (browser)", () => {
     );
 
     it("waits 10 seconds before retrying when native messaging fails with any other error", async () => {
+      // The second failure is a TypeError only to end the loop, so the test can finish.
       sendMessageToAppSpy
         .mockRejectedValueOnce(new Error("native app unavailable"))
         .mockRejectedValueOnce(new TypeError("stop the loop"));
