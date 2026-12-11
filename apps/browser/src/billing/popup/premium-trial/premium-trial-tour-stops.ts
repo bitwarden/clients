@@ -49,10 +49,6 @@ export const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
     bodyKey: "premiumTrialTourHealthBody",
     illustration: PremiumTrialTourHealth,
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
-    // Health is the fourth of five tabs. Centred on it, the coach mark would run off the popup
-    // and be pushed back in, which leaves its arrow, fixed at the middle, off the tab. Opening
-    // towards the start keeps the arrow on Health at the popup's default and wide widths. At the
-    // narrow width the coach mark fills the popup and no placement puts the arrow on the tab.
     position: "above-end",
   },
   [PremiumTrialFeature.ShareViaLink]: {
