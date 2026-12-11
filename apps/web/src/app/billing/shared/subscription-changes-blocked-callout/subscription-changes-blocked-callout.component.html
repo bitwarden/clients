@@ -1,12 +1,13 @@
 <bit-callout type="warning" data-testid="subscription-changes-blocked-callout">
   {{ "subscriptionChangesBlocked" | i18n }}
   <a
-    slot="end"
-    bitButton
-    buttonType="warning"
+    bitLink
+    linkType="warning"
     href="https://bitwarden.com/contact/"
     target="_blank"
     rel="noreferrer"
+    endIcon="bwi-arrow-right"
+    class="tw-ml-2"
   >
     {{ "contactSupportShort" | i18n }}
   </a>
