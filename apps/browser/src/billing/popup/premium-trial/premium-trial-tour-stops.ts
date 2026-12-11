@@ -54,7 +54,7 @@ export const TOUR_STOPS: Record<PremiumTrialCoachMark, CoachMarkContent> = {
   [PremiumTrialTourStop.ShareViaLink]: {
     titleKey: "premiumTrialTourShareTitle",
     bodyKey: "premiumTrialTourShareBody",
-    bodyInserts: [{ bold: "shareViaLink" }],
+    bodyInserts: ["moreOptionsIcon", { bold: "shareViaLink" }],
     illustration: PremiumTrialTourShareViaLink,
     anchorSelector: FIRST_ITEM_MORE_OPTIONS,
     position: "above-end",
