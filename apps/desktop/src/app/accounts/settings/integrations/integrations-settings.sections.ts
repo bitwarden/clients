@@ -11,6 +11,14 @@ import { DesktopSettingsService } from "../../../../platform/services/desktop-se
 import { SettingsSection } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
+import {
+  AGENT_ACCESS_SETTINGS,
+  AgentAccessSettingsSectionComponent,
+} from "./agent-access-settings-section.component";
+import {
+  AGENT_CAPABILITIES_SETTINGS,
+  AgentCapabilitiesSettingsSectionComponent,
+} from "./agent-capabilities-settings-section.component";
 import { AUTOTYPE_SETTINGS, AutotypeSectionComponent } from "./autotype-section.component";
 import {
   BROWSER_SETTINGS,
@@ -26,6 +34,19 @@ import {
   SshAgentSettingsSectionComponent,
 } from "./ssh-agent-settings-section.component";
 
+/** Agent access is not available in the Mac App Store build, which does not ship the agent tool. */
+function agentAccessAvailable(): boolean {
+  return !inject(PlatformUtilsService).isMacAppStore();
+}
+
+/** Whether agent access is on, which the settings that depend on it follow. */
+function agentAccessEnabled() {
+  return toSignal(
+    inject(DesktopSettingsService).agentAccessEnabled$.pipe(catchError(() => of(false))),
+    { initialValue: false },
+  );
+}
+
 export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: "sshAgent",
@@ -37,6 +58,39 @@ export const INTEGRATIONS_SETTINGS_SECTIONS: readonly SettingsSection[] = [
         visible: toSignal(inject(DesktopSettingsService).sshAgentEnabled$, { initialValue: false }),
       },
     }),
+  },
+  {
+    id: "agentAccess",
+    headingKey: "agentAccessHeader",
+    component: AgentAccessSettingsSectionComponent,
+    settings: Object.values(AGENT_ACCESS_SETTINGS),
+    setup: () => {
+      const available = agentAccessAvailable();
+      const enabled = agentAccessEnabled();
+      const whileEnabled = computed(() => available && enabled());
+      return {
+        [AGENT_ACCESS_SETTINGS.enableAgentAccess.id]: { visible: signal(available) },
+        [AGENT_ACCESS_SETTINGS.connectAgent.id]: { visible: whileEnabled },
+        [AGENT_ACCESS_SETTINGS.promptBehavior.id]: { visible: whileEnabled },
+      };
+    },
+  },
+  {
+    id: "agentCapabilities",
+    headingKey: "agentAccessCapabilitiesHeader",
+    component: AgentCapabilitiesSettingsSectionComponent,
+    settings: Object.values(AGENT_CAPABILITIES_SETTINGS),
+    setup: () => {
+      const available = agentAccessAvailable();
+      const enabled = agentAccessEnabled();
+      const whileEnabled = computed(() => available && enabled());
+      return Object.fromEntries(
+        Object.values(AGENT_CAPABILITIES_SETTINGS).map((setting) => [
+          setting.id,
+          { visible: whileEnabled },
+        ]),
+      );
+    },
   },
   {
     id: "browsers",
