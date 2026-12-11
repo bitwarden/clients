@@ -46,7 +46,7 @@ export class PremiumTrialWelcomeService {
     const trial = await firstValueFrom(
       this.billingAccountProfileStateService.premiumTrial$(userId),
     );
-    if (trial?.status !== PremiumTrialStatus.Active) {
+    if (trial?.status !== PremiumTrialStatus.Active || trial.lengthDays == null) {
       return undefined;
     }
     // In the trial's last days the user is told it is ending. "We've unlocked Premium for your
@@ -66,7 +66,8 @@ export class PremiumTrialWelcomeService {
     // bring it back the next time.
     await shownState.update(() => true);
     const result = await firstValueFrom(
-      PremiumTrialWelcomeDialogComponent.open(this.dialogService).closed,
+      PremiumTrialWelcomeDialogComponent.open(this.dialogService, { lengthDays: trial.lengthDays })
+        .closed,
     );
     return result ?? null;
   }
