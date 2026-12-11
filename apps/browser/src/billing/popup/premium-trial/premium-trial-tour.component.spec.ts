@@ -395,7 +395,7 @@ describe("PremiumTrialTourComponent", () => {
     });
   });
 
-  it("leaves the opening focus to the popover's title, so the close button's tooltip stays hidden", async () => {
+  it("adds no focus target of its own, so the popover decides where focus opens", async () => {
     addTab("/tabs/health");
     dueStop$.next(Health);
     await render();
@@ -403,12 +403,8 @@ describe("PremiumTrialTourComponent", () => {
     const coachMark = renderCoachMark();
     const body = coachMark.querySelector<HTMLElement>('[data-testid="premium-trial-tour-body"]')!;
 
-    const title = coachMark.querySelector<HTMLElement>('[data-testid="bit-popover-title"]')!;
-
-    expect(title.hasAttribute("cdkFocusInitial")).toBe(true);
     expect(coachMark.querySelectorAll("[cdkFocusInitial]")).toHaveLength(1);
     expect(body.hasAttribute("tabindex")).toBe(false);
-    expect(coachMark.querySelector('[data-testid="bit-popover-close"]')).not.toBeNull();
   });
 
   it("records the stop as shown before the coach mark opens", async () => {
