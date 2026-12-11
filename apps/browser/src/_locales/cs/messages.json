@@ -3079,6 +3079,9 @@
     "message": "vybráno",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Nejsou dostupné žádné akce"
+  },
   "bulkActionsBar": {
     "message": "Hromadné akce"
   },
@@ -7336,6 +7339,30 @@
   "authenticatorKey": {
     "message": "Ověřovací klíč"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Smazat ověřovací klíč"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ověřovací klíč bude trvale smazán z Vaší položky přihlášení. Jakmile bude smazán, TOTP kódy již nebudou generovány."
+  },
+  "totpCode": {
+    "message": "TOTP kód"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP kód je neaktivní, dokud nepřidáte ověřovací klíč."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Aktualizujte pro odemknutí generátoru TOTP kódů."
+  },
+  "totpUpgradeTitle": {
+    "message": "Přihlašujte se rychleji pomocí vestavěného generátoru kódů"
+  },
+  "totpUpgradeDescription": {
+    "message": "Předplatné Premium přidává ověřovací kódy TOTP do Vašeho trezoru. Není potřeba žádná samostatná ověřovací aplikace."
+  },
   "autofillOptions": {
     "message": "Volby automatického vyplňování"
   },
@@ -7369,6 +7396,10 @@
   "invalidAppPairing": {
     "message": "Neplatné párování aplikace",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Nepodporované párování aplikace",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webová stránka přidána"
@@ -9615,5 +9646,43 @@
   },
   "month": {
     "message": "měsíc"
+  },
+  "excludedFromList": {
+    "message": "Vyloučeno ze seznamu",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Potvrzujeme Vaši aktualizaci",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Ověřujeme Vaši platbu. Pokud byla platba úspěšně zpracována, budou Vám brzy k dispozici funkce Premium, jako $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Aktualizováno na Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Ověřovací kódy TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "odesílání souborů",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "přílohy",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archiv",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

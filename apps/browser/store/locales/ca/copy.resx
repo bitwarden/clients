@@ -121,46 +121,45 @@
     <value>Bitwarden - Gestor de contrasenyes</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Emmagatzemeu, compartiu i empleneu automàticament contrasenyes i claus d'accés de manera segura, des de qualsevol lloc.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
+    <value>Bitwarden és el gestor de contrasenyes de codi obert en què confien milions de persones per protegir els seus comptes de pirates informàtics i filtracions de dades. Genereu, deseu i empleneu automàticament contrasenyes segures per a tots els vostres comptes, en tots els vostres dispositius.
 
-Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
+Reconegut per PCMag, WIRED, The Verge, CNET, G2 i molts més!
 
-AUTOFILL EVERYTHING INSTANTLY
-Never forget a password again. Autofill logins from anywhere, on any device.
+EMPLENEU-HO TOT AL MOMENT
+No tornareu a oblidar cap contrasenya. Empleneu automàticament els vostres inicis de sessió des de qualsevol lloc i en qualsevol dispositiu.
 
-EASILY GENERATE STRONG PASSWORDS
-Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
+GENEREU CONTRASENYES SEGURES FÀCILMENT
+Protegiu tots els vostres comptes amb contrasenyes llargues, complexes i úniques. Genereu noms d'usuari i àlies de correu electrònic per a més seguretat.
 
-A SECURE VAULT FOR SENSITIVE INFORMATION
-Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
+UNA CAIXA FORTA SEGURA PER A LA VOSTRA INFORMACIÓ CONFIDENCIAL
+Deseu claus d'accés, targetes de pagament, notes segures, identitats i molt més en una caixa forta xifrada d'extrem a extrem que se sincronitza arreu.
 
-SYNC PASSKEYS SECURELY
-Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
+SINCRONITZEU CLAUS D'ACCÉS DE MANERA SEGURA
+Creeu i deseu claus d'accés per als vostres inicis de sessió i feu-les servir en tots els dispositius, sigui quin sigui el navegador, el mòbil o el sistema operatiu de l'ordinador.
 
-SHARE PASSWORDS SAFELY
-Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
+COMPARTIU CONTRASENYES AMB SEGURETAT
+Compartiu inicis de sessió amb familiars o amics en una caixa forta compartida, o feu servir un enllaç segur per compartir directament text xifrat, o elements de la caixa forta i fitxers amb Premium, amb controls de seguretat sòlids.
 
-ACCESS FROM ANY DEVICE
-Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
+ACCEDIU-HI DES DE QUALSEVOL DISPOSITIU
+Feu servir Bitwarden al telèfon, la tauleta i l'ordinador, en tots els navegadors principals. Deseu contrasenyes il·limitades i sincronitzeu-les en dispositius il·limitats.
 
-SECURITY YOU CAN VERIFY
-Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
+SEGURETAT QUE PODEU VERIFICAR
+El codi font de Bitwarden és obert, de manera que qualsevol persona el pot revisar per comprovar que funciona de manera segura. Cada any es publiquen auditories de seguretat independents. No hi ha res a amagar.
 
-INDIVIDUALS AND FAMILIES
-Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
+PARTICULARS I FAMÍLIES
+Bitwarden ofereix plans per a tothom, inclòs un pla bàsic gratuït. Els plans Premium inclouen encara més funcionalitats per facilitar la seguretat, i el pla Famílies ofereix funcionalitats Premium i una caixa forta compartida per a sis usuaris.
 
-TEAMS AND ENTERPRISE
-Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
+EQUIPS I EMPRESES
+Bitwarden protegeix empreses de tot el món. Funcionalitats com l'inici de sessió amb SSO, el control d'accés basat en rols, l'aprovisionament SCIM, les polítiques empresarials, els informes i la propietat centralitzada protegeixen organitzacions de qualsevol mida.
 
-MORE FROM BITWARDEN
-For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
-</value>
+MÉS DE BITWARDEN
+Per a desenvolupadors i equips de DevOps, Bitwarden Secrets Manager protegeix els secrets de desenvolupament, els agents d'IA i els comptes de màquina, i s'integra amb Bitwarden Password Manager.</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Emmagatzemeu, compartiu i empleneu automàticament contrasenyes i claus d'accés de manera segura, des de qualsevol lloc.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Sincronitzeu i accediu a la vostra caixa forta des de diversos dispositius</value>
