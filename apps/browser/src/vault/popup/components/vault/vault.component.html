@@ -41,8 +41,7 @@
         <bit-status-lockup>
           <bit-svg slot="graphic" [content]="vaultIcon"></bit-svg>
           <ng-container slot="title">{{ "yourVaultIsEmpty" | i18n }}</ng-container>
-          <!-- Billing's pieces for a user in a reverse Premium trial. Each branch has one root
-               element so it lands in its slot. -->
+          <!-- Each branch has one root element so it lands in its slot. -->
           @if (inPremiumTrial()) {
             <app-premium-trial-empty-vault-description slot="description" />
           } @else {

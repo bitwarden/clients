@@ -53,7 +53,8 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  *
  * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
  * "Import items" once the welcome has been shown, the Health tab once its coach mark has been
- * shown, the Send tab and "Create Send" once theirs has. It goes when the user selects what it sits on, or tries the feature.
+ * shown, the Send tab and "Create Send" once theirs has. It goes when the user selects what it
+ * sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
