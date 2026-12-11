@@ -27,7 +27,6 @@ import {
 } from "@bitwarden/common/billing/abstractions";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { ClientType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   VaultTimeoutAction,
   VaultTimeoutSettingsService,
@@ -53,7 +52,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 import { LockService } from "@bitwarden/unlock";
 import { OrganizationUserView } from "@bitwarden/web-vault/app/admin-console/organizations/core";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
@@ -248,9 +246,7 @@ export default {
 
 type Story = StoryObj<MemberAccessReportComponent>;
 
-export const Default: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
+export const Default: Story = {};
 
 export const Loading: Story = {
   decorators: [

@@ -311,6 +311,13 @@ describe("ImportControlsComponent", () => {
         acceptedFileTypes: ["csv"],
         pasteFormats: ["csv"],
       }),
+      gnomejson: buildOption({
+        id: "gnomejson",
+        name: "GNOME/Seahorse (json)",
+        acceptedFileTypes: ["json"],
+        pasteFormats: ["json"],
+      }),
+      zohovaultcsv: buildOption({ id: "zohovaultcsv", name: "Zoho Vault (csv)" }),
     };
     importService = mock<ImportUpgradeServiceAbstraction>();
     importService.getImportOption.mockImplementation((id) => options[id]);
@@ -1791,6 +1798,36 @@ describe("ImportControlsComponent", () => {
       expect(bitError.nativeElement.textContent).toContain("importFileRequired");
     });
 
+    it("does not show the required error when the file picker blurs with no file chosen", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(false);
+      expect(byId("importer-controls_input_file").query(By.css("bit-error"))).toBeNull();
+    });
+
+    it("keeps the required error when the picker blurs after a failed submit()", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      await component().submit();
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+      expect(byId("importer-controls_input_file").query(By.css("bit-error"))).not.toBeNull();
+    });
+
+    it("touches the file control when a file is chosen", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      component().formGroup.controls.file.setValue(new File(["a,b"], "export.csv"));
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+    });
+
     it("lets submit() proceed once a file is chosen in file mode", async () => {
       await setup("dashlane", ClientType.Web);
       component().formGroup.controls.file.setValue(new File(["a,b"], "export.csv"));
@@ -1980,6 +2017,32 @@ describe("ImportControlsComponent", () => {
       expect(fixture.debugElement.queryAll(By.css("bit-error")).length).toBe(0);
     });
 
+    it("does not show the required error on picker blur after a blocked chromium submit and a switch to manual", async () => {
+      await setup("chromecsv", ClientType.Desktop);
+      await component().submit();
+      fixture.detectChanges();
+      component().toggleToManual();
+      fixture.detectChanges();
+
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(false);
+    });
+
+    it("shows a wrong-type file's error on the first pick, where the picker touches before it sets the value", async () => {
+      await setup("1password", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      component().formGroup.controls.file.setValue({ name: "export.png" } as File);
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+      expect(byId("importer-controls_input_file").nativeElement.textContent).toContain(
+        "fileTypeNotSupported",
+      );
+    });
+
     it("does not show a stale required error on profile after switching from a blocked manual submit to chromium", async () => {
       importMetadataService.metadata$.mockReturnValue(
         of<ImporterUpgradeCapabilities>({
@@ -2013,6 +2076,22 @@ describe("ImportControlsComponent", () => {
       expect(link.nativeElement.getAttribute("href")).toBe(
         "https://bitwarden.com/help/import-from-chrome/",
       );
+    });
+
+    it("renders the GNOME export steps in manual mode", async () => {
+      await setup("gnomejson", ClientType.Web);
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.textContent).toContain("importGnomeInstructionsIntro");
+      expect(callout.nativeElement.textContent).toContain("my_passwords.json");
+    });
+
+    it("renders the Zoho export steps in manual mode", async () => {
+      await setup("zohovaultcsv", ClientType.Web);
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.textContent).toContain("importZohoInstructions");
+      expect(callout.nativeElement.textContent).toContain("zoho_export.csv");
     });
 
     it("ends the manual-mode callout at the help link, with no trailing period", async () => {
@@ -2266,7 +2345,7 @@ describe("ImportControlsComponent", () => {
       await component().onContinue();
 
       expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "importEncryptionKeyMismatch" }),
+        expect.objectContaining({ message: "importAccountMismatchError" }),
       );
       expect(dialogService.open).not.toHaveBeenCalledWith(
         ImportErrorDialogComponent,
@@ -2298,7 +2377,7 @@ describe("ImportControlsComponent", () => {
         expect.anything(),
       );
       expect(toastService.showToast).not.toHaveBeenCalledWith(
-        expect.objectContaining({ message: "importEncryptionKeyMismatch" }),
+        expect.objectContaining({ message: "importAccountMismatchError" }),
       );
       expect(continueSpy).not.toHaveBeenCalled();
     });
