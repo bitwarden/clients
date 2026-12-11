@@ -31,8 +31,14 @@ describe("PremiumTrialBerryService", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining: 30,
+    lengthDays: 30,
   };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
   const { Chip, HealthTab, SendTab, CreateSend } = PremiumTrialBerry;
   const nothingTried: PremiumTrialProgress = {
     health: false,

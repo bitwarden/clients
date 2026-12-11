@@ -28,8 +28,14 @@ describe("PremiumTrialTourService", () => {
     endDate,
     status: PremiumTrialStatus.Active,
     daysRemaining: 30,
+    lengthDays: 30,
   };
-  const endedTrial: PremiumTrial = { endDate, status: PremiumTrialStatus.Ended, daysRemaining: 0 };
+  const endedTrial: PremiumTrial = {
+    endDate,
+    status: PremiumTrialStatus.Ended,
+    daysRemaining: 0,
+    lengthDays: 30,
+  };
   const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
 
   let trial$: BehaviorSubject<PremiumTrial | null>;

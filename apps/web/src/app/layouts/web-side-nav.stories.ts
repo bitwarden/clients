@@ -56,6 +56,7 @@ const activeTrial = (daysRemaining: number): PremiumTrial => ({
   endDate: END_DATE,
   status: PremiumTrialStatus.Active,
   daysRemaining,
+  lengthDays: 30,
 });
 
 /** Each story provides its own trial in a child injector, so stories stay isolated on the Docs page. */
@@ -110,6 +111,9 @@ const translations: Record<string, string> = {
   premiumTrialDaysRemaining: "__$1__ days",
   premiumTrialOneDayRemaining: "1 day",
   premiumTrialEnded: "Trial ended",
+  premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
+  premiumTrialChipOneDayLabel: "Premium trial, 1 day left",
+  premiumTrialChipEndedLabel: "Premium trial ended",
 };
 
 export default {
@@ -233,5 +237,5 @@ export const RedesignedLayout: Story = {
   globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
-/** No trial: the navigation is exactly as it was, with nothing added to the footer. */
+/** A user without a reverse Premium trial: no chip. */
 export const NoTrial: Story = { decorators: [withTrial(null)] };

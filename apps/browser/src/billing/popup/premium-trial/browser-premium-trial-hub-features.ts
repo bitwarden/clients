@@ -11,7 +11,6 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
-import { VaultPopupListFiltersService } from "../../../vault/popup/services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import {
@@ -28,7 +27,6 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
   private readonly vaultPopupItemsService = inject(VaultPopupItemsService);
-  private readonly vaultPopupListFiltersService = inject(VaultPopupListFiltersService);
   private readonly vaultPopupListTableFiltersService = inject(VaultPopupListTableFiltersService);
 
   private readonly top: Record<PremiumTrialTourStop, PremiumTrialTopFeature> = {
@@ -82,10 +80,8 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     const coachMark = this.coachMarks[feature.testId];
     if (coachMark != null) {
       // The coach mark points at an item, and a search or filter with no matches would hide them
-      // all. The vault keeps these in one of two places, by whether its redesign (VFO1) is on.
-      this.vaultPopupItemsService.applyFilter("");
+      // all.
       this.vaultPopupItemsService.applyScopedFilter("");
-      this.vaultPopupListFiltersService.resetFilterForm();
       // Awaited: the vault restores its chips from what is stored when it opens.
       await this.vaultPopupListTableFiltersService.clearFilters();
       this.premiumTrialTourService.request(coachMark);

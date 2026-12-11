@@ -20,12 +20,13 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
-  BottomNavigationButton,
   BottomNavigationComponent,
+  BottomNavItemComponent,
   I18nMockService,
   IconButtonModule,
   ItemModule,
 } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
@@ -73,20 +74,34 @@ class ItemMoreOptionsStandInComponent {}
           }
         </bit-item-group>
       </div>
-      <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
+      <bit-bottom-navigation>
+        @for (tab of tabs; track tab.page) {
+          <!-- The attribute is what the tour finds a tab by, as on the popup's own tabs. -->
+          <bit-bottom-nav-item
+            [route]="tab.page"
+            [icon]="tab.icon"
+            [iconActive]="tab.iconActive"
+            [attr.data-nav-page]="tab.page"
+          >
+            {{ tab.label | i18n }}
+          </bit-bottom-nav-item>
+        }
+      </bit-bottom-navigation>
     </div>
     <app-premium-trial-tour></app-premium-trial-tour>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BottomNavigationComponent,
+    BottomNavItemComponent,
+    I18nPipe,
     ItemModule,
     ItemMoreOptionsStandInComponent,
     PremiumTrialTourComponent,
   ],
 })
 class PremiumTrialTourStoryComponent {
-  protected readonly navButtons: BottomNavigationButton[] = [
+  protected readonly tabs = [
     { label: "vault", page: "/tabs/vault", icon: VaultInactive, iconActive: VaultActive },
     {
       label: "generator",
