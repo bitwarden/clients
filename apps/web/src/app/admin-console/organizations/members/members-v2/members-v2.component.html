@@ -361,7 +361,7 @@
               {{ "sharedFolders" | i18n }}
             </button>
             <bit-menu-divider></bit-menu-divider>
-            @if (organization.useEvents && row.status === userStatusType.Confirmed) {
+            @if (organization.useEvents) {
               <button
                 type="button"
                 bitMenuItem
