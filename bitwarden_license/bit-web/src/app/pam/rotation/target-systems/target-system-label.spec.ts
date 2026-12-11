@@ -4,7 +4,11 @@ import type { TargetSystemView, TargetSystemId } from "../rotation";
 import { TargetSystemKind, TargetSystemMethod } from "../rotation";
 import { sysId, targetSystem, targetSystemSealedFields } from "../testing/rotation-builders";
 
-import { targetSystemLabel, targetSystemQualifierKey } from "./target-system-label";
+import {
+  endingSessionsHintKey,
+  targetSystemLabel,
+  targetSystemQualifierKey,
+} from "./target-system-label";
 
 /** Returns the key, with the qualified-name key rendered so its two halves stay readable. */
 const i18nFake = {
@@ -24,7 +28,32 @@ function systemWithKind(
   return system({ sealed: targetSystemSealedFields({ kind }), ...overrides });
 }
 
+describe("endingSessionsHintKey", () => {
+  it.each([
+    [TargetSystemKind.Entra, "pamTargetSystemEndingSessionsEntraHint"],
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+    [TargetSystemKind.CustomScript, null],
+    [TargetSystemKind.ActiveDirectory, null],
+    [TargetSystemKind.Unknown, null],
+    [null, null],
+    [undefined, null],
+  ])("gives %s the hint %s", (kind, key) => {
+    expect(endingSessionsHintKey(kind)).toBe(key);
+  });
+});
+
 describe("targetSystemQualifierKey", () => {
+  it.each([
+    [TargetSystemKind.Entra, "pamTargetSystemTypeEntra"],
+    [TargetSystemKind.CustomScript, "pamTargetSystemTypeCustomScript"],
+    [TargetSystemKind.ActiveDirectory, "pamTargetSystemTypeActiveDirectory"],
+    [TargetSystemKind.Database, "pamTargetSystemTypeDatabase"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemTypeHostLocalAdmin"],
+  ])("names the %s integration by its own label", (kind, key) => {
+    expect(targetSystemQualifierKey(systemWithKind(kind))).toBe(key);
+  });
+
   it("uses the integration when there is one", () => {
     expect(targetSystemQualifierKey(systemWithKind(TargetSystemKind.Entra))).toBe(
       "pamTargetSystemTypeEntra",

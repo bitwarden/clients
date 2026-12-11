@@ -349,6 +349,16 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
     () => this.selectedTarget()?.method === TargetSystemMethod.Manual,
   );
 
+  protected readonly createUsernameHintKey = computed(() => {
+    const target = this.selectedTarget();
+    if (target == null) {
+      return "pamRotationConfigUsernameHint";
+    }
+    return target.method === TargetSystemMethod.Manual
+      ? "pamRotationDetailUsernameHintManual"
+      : usernameHintKeyForKind(target.sealed?.kind);
+  });
+
   protected readonly createScheduleLabelKey = computed(() =>
     this.selectedTargetIsManual()
       ? "pamRotationDetailDueSchedule"
@@ -524,19 +534,11 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
       : { kind: sealed.kind, supported: sealed.supportsSessionTermination === true };
   });
 
-  protected readonly usernameHintKey = computed(() => {
-    if (this.isManual()) {
-      return "pamRotationDetailUsernameHintManual";
-    }
-    switch (this.configTargetSystem()?.sealed?.kind) {
-      case TargetSystemKind.Entra:
-        return "pamRotationDetailUsernameHintEntra";
-      case TargetSystemKind.CustomScript:
-        return "pamRotationDetailUsernameHintCustomScript";
-      default:
-        return "pamRotationDetailUsernameHintDefault";
-    }
-  });
+  protected readonly usernameHintKey = computed(() =>
+    this.isManual()
+      ? "pamRotationDetailUsernameHintManual"
+      : usernameHintKeyForKind(this.configTargetSystem()?.sealed?.kind),
+  );
 
   protected readonly scheduleLabelKey = computed(() =>
     this.isManual() ? "pamRotationDetailDueSchedule" : "pamRotationConfigScheduleLabel",
@@ -1134,5 +1136,20 @@ export class RotationConfigEditComponent implements HasUnsavedChangesDialog {
       variant: "error",
       message: message ?? this.i18nService.t("unexpectedError"),
     });
+  }
+}
+
+function usernameHintKeyForKind(kind: TargetSystemKind | undefined): string {
+  switch (kind) {
+    case TargetSystemKind.Entra:
+      return "pamRotationDetailUsernameHintEntra";
+    case TargetSystemKind.CustomScript:
+      return "pamRotationDetailUsernameHintCustomScript";
+    case TargetSystemKind.Database:
+      return "pamRotationDetailUsernameHintDatabase";
+    case TargetSystemKind.HostLocalAdmin:
+      return "pamRotationDetailUsernameHintHost";
+    default:
+      return "pamRotationDetailUsernameHintDefault";
   }
 }

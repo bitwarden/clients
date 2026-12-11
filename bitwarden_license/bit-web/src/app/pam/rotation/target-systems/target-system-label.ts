@@ -22,7 +22,15 @@ const KIND_LABEL_KEYS: Partial<Record<TargetSystemKind, string | null>> = {
   [TargetSystemKind.Entra]: "pamTargetSystemTypeEntra",
   [TargetSystemKind.CustomScript]: "pamTargetSystemTypeCustomScript",
   [TargetSystemKind.ActiveDirectory]: "pamTargetSystemTypeActiveDirectory",
+  [TargetSystemKind.Database]: "pamTargetSystemTypeDatabase",
+  [TargetSystemKind.HostLocalAdmin]: "pamTargetSystemTypeHostLocalAdmin",
   [TargetSystemKind.Unknown]: null,
+};
+
+const ENDING_SESSIONS_HINT_KEYS: Partial<Record<TargetSystemKind, string>> = {
+  [TargetSystemKind.Entra]: "pamTargetSystemEndingSessionsEntraHint",
+  [TargetSystemKind.Database]: "pamTargetSystemEndingSessionsDatabaseHint",
+  [TargetSystemKind.HostLocalAdmin]: "pamTargetSystemEndingSessionsHostHint",
 };
 
 const METHOD_LABEL_KEYS: Record<TargetSystemMethod, string | null> = {
@@ -37,6 +45,14 @@ const METHOD_LABEL_KEYS: Record<TargetSystemMethod, string | null> = {
  */
 export function targetSystemKindLabelKey(kind: TargetSystemKind | undefined | null): string | null {
   return kind == null ? null : (KIND_LABEL_KEYS[kind] ?? null);
+}
+
+/**
+ * The i18n key for how a kind ends the account's sessions after rotation. Null for a kind with no
+ * fixed way to: a custom script states its own, and the rest cannot end sessions.
+ */
+export function endingSessionsHintKey(kind: TargetSystemKind | undefined | null): string | null {
+  return kind == null ? null : (ENDING_SESSIONS_HINT_KEYS[kind] ?? null);
 }
 
 /** The i18n key for a target system's rotation method, or null for one this SDK can't model. */

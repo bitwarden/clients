@@ -20426,6 +20426,12 @@
   "pamTargetSystemTemplateActiveDirectorySummary": {
     "message": "Bitwarden automatically rotates a domain account password on an Active Directory server you run."
   },
+  "pamTargetSystemTemplateDatabaseSummary": {
+    "message": "Bitwarden automatically rotates a PostgreSQL, MySQL, or MariaDB account password."
+  },
+  "pamTargetSystemTemplateHostLocalAdminSummary": {
+    "message": "Bitwarden automatically rotates a local account password on a Linux or Unix server over SSH."
+  },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden automatically rotates the credential by running your script on a registered access connector."
   },
@@ -20522,6 +20528,14 @@
   "pamTargetSystemTypeActiveDirectory": {
     "message": "Active Directory",
     "description": "'Active Directory' is a product name and should not be translated."
+  },
+  "pamTargetSystemTypeDatabase": {
+    "message": "Database",
+    "description": "A target system type: a PostgreSQL, MySQL or MariaDB database account whose password Bitwarden rotates."
+  },
+  "pamTargetSystemTypeHostLocalAdmin": {
+    "message": "Linux or Unix host",
+    "description": "A target system type: a local account on a Linux or Unix server whose password Bitwarden rotates over SSH. Windows is not included."
   },
   "pamTargetSystemNameWithDetail": {
     "message": "$NAME$ ($DETAIL$)",
@@ -21036,6 +21050,12 @@
   "pamRotationDetailUsernameHintCustomScript": {
     "message": "The value your script uses to identify the account, for example its username."
   },
+  "pamRotationDetailUsernameHintDatabase": {
+    "message": "On PostgreSQL, the role name. On MySQL and MariaDB, user or user@host. Without a host, it means any host."
+  },
+  "pamRotationDetailUsernameHintHost": {
+    "message": "The local account name on the host, for example svc-app. Sessions can't be ended for root or the access connector's own login. Rotating the access connector's own login can lock it out of the host."
+  },
   "pamRotationDetailUsernameHintManual": {
     "message": "The account's username on the target system, for your records. Bitwarden doesn't use it to rotate."
   },
@@ -21363,6 +21383,12 @@
   "pamRotationFailureCauseAccountNotFound": {
     "message": "The target system could not find the account to rotate. Check the account identity on this managed credential, then rotate again."
   },
+  "pamRotationFailureCauseAccountMissingOrPasswordRejected": {
+    "message": "The database refused to change the password. The account may not exist, or the new password may break the database's password rules. Check the account identity and this credential's password policy, then rotate again."
+  },
+  "pamRotationFailureCauseHostKeyMismatch": {
+    "message": "The host's SSH key doesn't match the host key pinned in the access connector's settings for this target system. Confirm you're connecting to the right host, update the pinned key if it changed, then rotate again."
+  },
   "pamRotationFailureCauseDirectoryRefused": {
     "message": "The target system refused to make the change. This commonly means the new password broke a password rule, or the connection to the target system was not encrypted."
   },
@@ -21644,11 +21670,23 @@
   "pamTargetSystemSystemTypeHint": {
     "message": "Tells the access connector how to change passwords on this system."
   },
+  "pamTargetSystemSystemTypeDatabaseHint": {
+    "message": "For PostgreSQL, MySQL, and MariaDB. Set the server address, database engine, admin login, and TLS on the access connector, not here."
+  },
+  "pamTargetSystemSystemTypeHostHint": {
+    "message": "For Linux and Unix hosts only. Windows isn't supported. Set the host address, SSH login, and pinned host key on the access connector, not here. On the host, give that login sudo rights for chpasswd, loginctl, and pkill."
+  },
   "pamTargetSystemEndingSessions": {
     "message": "Ending sessions"
   },
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra can sign out active sessions after rotation."
+  },
+  "pamTargetSystemEndingSessionsDatabaseHint": {
+    "message": "The access connector can end the account's other database sessions after rotation."
+  },
+  "pamTargetSystemEndingSessionsHostHint": {
+    "message": "The access connector can sign the account out of the host and stop its processes after rotation."
   },
   "pamTargetSystemSignsOutSessionsHint": {
     "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."

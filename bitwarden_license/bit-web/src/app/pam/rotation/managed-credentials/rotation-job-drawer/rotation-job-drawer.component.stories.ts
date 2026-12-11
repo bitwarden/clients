@@ -191,8 +191,12 @@ const LONG_REASON: JobView = {
 };
 
 /** Provided per story, since the drawer reads `DIALOG_DATA` once at construction. */
-function withParams(job: JobView, showCredential = true) {
-  const params: RotationJobDrawerParams = { job, showCredential };
+function withParams(
+  job: JobView,
+  showCredential = true,
+  endingSessions: RotationJobDrawerParams["endingSessions"] = null,
+) {
+  const params: RotationJobDrawerParams = { job, showCredential, endingSessions };
   return moduleMetadata({
     imports: [RotationJobDrawerComponent],
     providers: [{ provide: DIALOG_DATA, useValue: params }],
@@ -236,6 +240,10 @@ export const AccessEnd: Story = { decorators: [withParams(ACCESS_END)] };
 
 export const SessionTerminationFailed: Story = {
   decorators: [withParams(SESSION_TERMINATION_FAILED)],
+};
+
+export const DatabaseEndsSessions: Story = {
+  decorators: [withParams(SUCCEEDED, true, { kind: "database", supported: true })],
 };
 
 export const LongUnbrokenReason: Story = { decorators: [withParams(LONG_REASON)] };

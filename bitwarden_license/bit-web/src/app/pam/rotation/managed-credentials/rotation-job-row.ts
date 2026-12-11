@@ -1,6 +1,6 @@
 import { BadgeVariant } from "@bitwarden/components";
 
-import type { RotationAttemptId, RotationJobId } from "../rotation";
+import type { RotationAttemptId, RotationJobId, TargetSystemKind } from "../rotation";
 
 /** The presentation models the rotation history renders. */
 
@@ -31,7 +31,7 @@ export interface AttemptView {
 
 /** What the drawer says about session termination for the job's target system. */
 export interface EndingSessionsInfo {
-  kind: string;
+  kind: TargetSystemKind;
   supported: boolean;
 }
 
