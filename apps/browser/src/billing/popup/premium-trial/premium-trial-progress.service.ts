@@ -1,14 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  Observable,
-  of,
-  shareReplay,
-  switchMap,
-  tap,
-} from "rxjs";
+import { combineLatest, distinctUntilChanged, map, Observable, of, switchMap, tap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -98,7 +89,6 @@ export class PremiumTrialProgressService {
       // Remembering is beside the stream, not in it: a write that fails must not take the
       // progress away from the hub or the trial-ended prompt.
       tap((progress) => void this.remember(userId, progress)),
-      shareReplay({ bufferSize: 1, refCount: true }),
     );
   }
 
