@@ -283,6 +283,18 @@ describe("EventService organization name personalization", () => {
       "accessedClientVaultWithName",
       { providerOrganizationId: "po-1", providerId: "provider-1" },
     ],
+    [
+      EventType.ProviderOrganization_NameChanged,
+      "editedOrganizationIdName",
+      "editedOrganizationIdNameWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
+    [
+      EventType.ProviderOrganization_SeatsChanged,
+      "changedSeatsForOrganizationId",
+      "changedSeatsForOrganizationIdWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
   ];
 
   it.each(cases)(
@@ -568,6 +580,19 @@ describe("EventService provider links", () => {
     expect(info.message).toContain(
       `href="#/providers/${providerId}/manage/members?search=bbbb1111&amp;viewEvents=${providerUserId}"`,
     );
+  });
+
+  it.each([
+    [EventType.ProviderUser_Reinvited, "resentInviteToUserId"],
+    [EventType.ProviderUser_Accepted, "acceptedInvitationUserId"],
+  ])("renders %s with the provider member's short id", async (type, key) => {
+    const info = await sut.getEventInfo({ type, providerId, providerUserId } as EventResponse);
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(
+      `href="#/providers/${providerId}/manage/members?search=bbbb1111`,
+    );
+    expect(info.humanReadableMessage).toBe(`${key}bbbb1111`);
   });
 
   it("links a client organization id to the provider clients page", async () => {

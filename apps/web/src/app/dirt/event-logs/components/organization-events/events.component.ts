@@ -58,6 +58,7 @@ const EVENT_SYSTEM_USER_TO_TRANSLATION: Record<EventSystemUser, string> = {
   [EventSystemUser.BitwardenPortal]: "system",
   [EventSystemUser.Pam]: "privilegedControls",
   [EventSystemUser.ScheduledJob]: "system",
+  [EventSystemUser.Billing]: "billing",
 };
 
 @Component({

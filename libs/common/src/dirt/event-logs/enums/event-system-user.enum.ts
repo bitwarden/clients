@@ -8,4 +8,5 @@ export enum EventSystemUser {
   BitwardenPortal = 5,
   Pam = 6,
   ScheduledJob = 7,
+  Billing = 8,
 }
