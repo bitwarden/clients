@@ -120,8 +120,13 @@ export class AdditionalOptionsSectionComponent implements OnInit {
 
         // Read from the control because a disabled control is left out of the form's `value`
         if (cipher.type === CipherType.Login && cipher.login != null) {
+          const enabled = this.additionalOptionsForm.controls.httpAuthentication.value;
+          const original =
+            this.cipherFormContainer.originalCipherView?.login?.httpAuthenticationEnabled;
+          // An unset setting stays unset while off. Saving it as `false` would change the item, so
+          // a save without changes would update the item rather than only the user's own fields.
           cipher.login.httpAuthenticationEnabled =
-            this.additionalOptionsForm.controls.httpAuthentication.value;
+            enabled || original != null ? enabled : undefined;
         }
 
         return cipher;
