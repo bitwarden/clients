@@ -854,6 +854,36 @@ export const importOptionsById = deepFreeze({
     loaders: [Loader.file],
     instructionKey: "importDelineaCsvInstructions",
   },
+  devolutionsjson: {
+    name: "Devolutions (json)",
+    featuredImporter: false,
+    isBrowser: false,
+    acceptedFileTypes: ["json"],
+    pasteFormats: ["json"],
+    hasDirectImporter: false,
+    loaders: [Loader.file],
+    instructionKey: "importDevolutionsInstructions",
+  },
+  devolutionscsv: {
+    name: "Devolutions (csv)",
+    featuredImporter: false,
+    isBrowser: false,
+    acceptedFileTypes: ["csv", "zip"],
+    pasteFormats: ["csv"],
+    hasDirectImporter: false,
+    loaders: [Loader.file],
+    instructionKey: "importDevolutionsInstructions",
+  },
+  devolutionsxml: {
+    name: "Devolutions (xml)",
+    featuredImporter: false,
+    isBrowser: false,
+    acceptedFileTypes: ["xml", "rdm"],
+    pasteFormats: ["xml"],
+    hasDirectImporter: false,
+    loaders: [Loader.file],
+    instructionKey: "importDevolutionsInstructions",
+  },
 } as const satisfies Record<string, ImportOptionData>);
 
 export type ImportType = keyof typeof importOptionsById;

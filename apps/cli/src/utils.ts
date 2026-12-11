@@ -62,7 +62,7 @@ export class CliUtils {
     });
   }
 
-  static extractZipContent(input: string, filepath: string): Promise<string> {
+  static extractZipContent(input: string, filepath: string | RegExp): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       let p: string = null;
       if (input != null && input !== "") {
@@ -81,7 +81,13 @@ export class CliUtils {
         }
         JSZip.loadAsync(data).then(
           (zip) => {
-            resolve(zip.file(filepath).async("string"));
+            // A string names one entry; a pattern takes the first entry that matches.
+            const entry = typeof filepath === "string" ? zip.file(filepath) : zip.file(filepath)[0];
+            if (entry == null) {
+              reject(new Error("The zip file does not contain the expected file."));
+              return;
+            }
+            resolve(entry.async("string"));
           },
           (reason) => {
             reject(reason);

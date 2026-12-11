@@ -22,6 +22,7 @@ const SHAPE_NARROWABLE_VENDORS: ReadonlySet<UpgradeImportType> = new Set([
   "enpass",
   "avast",
   "delinea",
+  "devolutions",
   "keepass",
 ]);
 
