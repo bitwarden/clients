@@ -501,6 +501,10 @@ describe("PremiumTrialTourComponent", () => {
 
       expect(popoverService.open).not.toHaveBeenCalled();
       expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+      // Reported, so a change to the vault's markup does not break the coach marks unnoticed.
+      expect(logService.info).toHaveBeenCalledWith(
+        'A Premium trial coach mark found nothing matching "app-item-more-options button".',
+      );
 
       // A coach mark asked for from the hub is dropped, so it does not open on a later visit.
       requested$.next(Archive);
@@ -526,6 +530,7 @@ describe("PremiumTrialTourComponent", () => {
 
       expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
       expect(popoverService.open).not.toHaveBeenCalled();
+      expect(logService.info).not.toHaveBeenCalled();
     });
 
     it("does not open a stop of the tour that was still being recorded as shown", async () => {

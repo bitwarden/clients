@@ -293,6 +293,10 @@ export class PremiumTrialTourComponent {
       }
       await new Promise((resolve) => setTimeout(resolve, ANCHOR_POLL_MS));
     }
+    // The page was left: nothing is missing.
+    if (!this.destroyed()) {
+      this.logService.info(`A Premium trial coach mark found nothing matching "${selector}".`);
+    }
     return null;
   }
 }
