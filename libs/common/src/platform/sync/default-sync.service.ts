@@ -307,6 +307,12 @@ export class DefaultSyncService extends CoreSyncService {
       response.premiumPersonally,
       response.premiumFromOrganization,
       response.id,
+      response.premiumTrialEndDate != null
+        ? {
+            endDate: new Date(response.premiumTrialEndDate),
+            startDate: response.creationDate != null ? new Date(response.creationDate) : null,
+          }
+        : null,
     );
     await this.keyConnectorService.setUsesKeyConnector(response.usesKeyConnector, response.id);
 
