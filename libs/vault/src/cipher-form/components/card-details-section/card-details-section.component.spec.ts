@@ -142,6 +142,65 @@ describe("CardDetailsSectionComponent", () => {
     expect(component.cardDetailsForm.controls.brand.value).toBe("Visa");
   });
 
+  describe("resetting an auto-detected brand", () => {
+    const typeNumber = (value: string) => {
+      const numberInput = fixture.debugElement.query(By.css('input[formControlName="number"]'));
+      numberInput.nativeElement.value = value;
+      numberInput.nativeElement.dispatchEvent(new Event("input"));
+    };
+
+    it("clears the auto-detected brand when the number is cleared", () => {
+      typeNumber("4111 1111 1111 1111");
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Visa");
+
+      typeNumber("");
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("");
+    });
+
+    it("clears the auto-detected brand when the number no longer matches a brand", () => {
+      typeNumber("4111 1111 1111 1111");
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Visa");
+
+      typeNumber("9999");
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("");
+    });
+
+    it("keeps a manually selected brand when the number matches no brand", () => {
+      component.cardDetailsForm.controls.brand.setValue("Amex");
+
+      typeNumber("9999");
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Amex");
+    });
+
+    it("keeps a brand selected manually after auto-detection when the number is cleared", () => {
+      typeNumber("4111 1111 1111 1111");
+      component.cardDetailsForm.controls.brand.setValue("Other");
+
+      typeNumber("");
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Other");
+    });
+
+    it("keeps the stored brand of an existing card", () => {
+      const existingCard = new CardView();
+      existingCard.number = "4111 1111 1111 1111";
+      existingCard.brand = "Other";
+
+      getInitialCipherView.mockReturnValueOnce({ card: existingCard });
+
+      component.ngOnInit();
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Other");
+
+      typeNumber("");
+
+      expect(component.cardDetailsForm.controls.brand.value).toBe("Other");
+    });
+  });
+
   it('displays brand heading text when "brand" is not "Other"', () => {
     component.cardDetailsForm.patchValue({
       brand: "Visa",
