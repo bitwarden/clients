@@ -5,12 +5,11 @@ import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { AccountInfo, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BreachAccountResponse } from "@bitwarden/common/dirt/models/response/breach-account.response";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -59,8 +58,6 @@ class MockHeaderComponent {}
 class MockBitContainerComponent {}
 
 describe("BreachReportComponent", () => {
-  const configService = mock<ConfigService>();
-
   let component: BreachReportComponent;
   let fixture: ComponentFixture<BreachReportComponent>;
   let auditService: MockProxy<AuditService>;
@@ -77,8 +74,6 @@ describe("BreachReportComponent", () => {
     auditService = mock<AuditService>();
     accountService = mock<AccountService>();
     accountService.activeAccount$ = activeAccountSubject;
-
-    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     await TestBed.configureTestingModule({
       declarations: [BreachReportComponent, MockHeaderComponent, MockBitContainerComponent],
@@ -109,10 +104,6 @@ describe("BreachReportComponent", () => {
         {
           provide: I18nService,
           useValue: mock<I18nService>(),
-        },
-        {
-          provide: ConfigService,
-          useValue: configService,
         },
         {
           provide: LogService,
@@ -218,8 +209,7 @@ describe("BreachReportComponent", () => {
     expect(auditService.breachedAccounts).not.toHaveBeenCalled();
   });
 
-  it("should render the current page breadcrumb when the VFO1 feature flag is enabled", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+  it("should render the current page breadcrumb", async () => {
     const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
     i18nService.t.mockImplementation((key) => key);
 

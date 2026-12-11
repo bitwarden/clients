@@ -1,4 +1,4 @@
-import { Directive, OnDestroy, Optional, Signal } from "@angular/core";
+import { Directive, OnDestroy, Optional } from "@angular/core";
 import {
   BehaviorSubject,
   lastValueFrom,
@@ -34,8 +34,6 @@ import { AdminConsoleCipherFormConfigService } from "../../../vault/org-vault/se
 
 @Directive()
 export abstract class CipherReportComponent implements OnDestroy {
-  protected abstract readonly vfo1Enabled: Signal<boolean>;
-
   isAdminConsoleActive = false;
 
   loading = false;
@@ -85,18 +83,16 @@ export abstract class CipherReportComponent implements OnDestroy {
     this.destroyed$.complete();
   }
 
-  getName(filterId: string | number) {
-    let orgName: any;
-
+  getName(filterId: string | number): string {
     if (filterId === 0) {
-      orgName = this.i18nService.t("all");
-    } else if (filterId === 1) {
-      orgName = this.i18nService.t(this.vfo1Enabled() ? "myVault" : "me");
-    } else {
-      const name = this.organizations.find((org) => org.id === filterId)?.name;
-      orgName = this.vfo1Enabled() ? this.i18nService.t("orgNameVault", name ?? "") : name;
+      return this.i18nService.t("all");
     }
-    return orgName;
+    if (filterId === 1) {
+      return this.i18nService.t("myVault");
+    }
+
+    const name = this.organizations.find((org) => org.id === filterId)?.name;
+    return this.i18nService.t("orgNameVault", name ?? "");
   }
 
   getCount(filterId: string | number) {

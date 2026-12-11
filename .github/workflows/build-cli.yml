@@ -42,6 +42,13 @@ on:
         required: false
         type: string
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: build-cli-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     working-directory: apps/cli
@@ -131,7 +138,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
@@ -350,7 +357,7 @@ jobs:
         run: choco install reshack --version 5.2.8 --no-progress
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
