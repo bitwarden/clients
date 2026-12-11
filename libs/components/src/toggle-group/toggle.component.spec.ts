@@ -59,7 +59,7 @@ describe("Toggle with badge content", () => {
     await TestBed.compileComponents();
     fixtureWithBerry = TestBed.createComponent(TestComponentWithBerryComponent);
     fixtureWithBerry.detectChanges();
-    berryContainers = fixtureWithBerry.debugElement.queryAll(By.css(".tw-shrink-0"));
+    berryContainers = fixtureWithBerry.debugElement.queryAll(By.css("label > span:last-child"));
   });
 
   it("should hide berry container when no berry content is projected", () => {
