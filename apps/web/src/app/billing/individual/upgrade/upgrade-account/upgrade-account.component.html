@@ -22,7 +22,7 @@
           {{ dialogTitle() | i18n }}
         </h1>
         <p bitTypography="body1" class="tw-text-muted">
-          {{ "individualUpgradeDescriptionMessage" | i18n }}
+          {{ "individualUpgradeDescriptionMessageV2" | i18n }}
         </p>
       </div>
 
@@ -36,9 +36,12 @@
             [features]="premiumCardDetails.features"
             (buttonClick)="planSelected.emit(premiumPlanType)"
           >
-            <h3 slot="title" class="tw-m-0" bitTypography="h3">
-              {{ premiumCardDetails.title }}
-            </h3>
+            <div slot="title" class="tw-flex tw-items-center tw-gap-3">
+              <bit-icon-tile icon="bwi-premium" variant="brand" size="sm"></bit-icon-tile>
+              <h3 class="tw-m-0" bitTypography="h3" noMargin>
+                {{ premiumCardDetails.title }}
+              </h3>
+            </div>
           </billing-pricing-card>
         }
 
@@ -51,9 +54,17 @@
             [features]="familiesCardDetails.features"
             (buttonClick)="planSelected.emit(familiesPlanType)"
           >
-            <h3 slot="title" class="tw-m-0" bitTypography="h3">
-              {{ familiesCardDetails.title }}
-            </h3>
+            <div slot="title" class="tw-flex tw-items-center tw-gap-3">
+              <bit-icon-tile
+                icon="bwi-family"
+                variant="brand"
+                emphasis="bold"
+                size="sm"
+              ></bit-icon-tile>
+              <h3 class="tw-m-0" bitTypography="h3" noMargin>
+                {{ familiesCardDetails.title }}
+              </h3>
+            </div>
           </billing-pricing-card>
         }
       </div>

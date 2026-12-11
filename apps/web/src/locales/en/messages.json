@@ -5164,9 +5164,6 @@
     "message": "Go Premium",
     "description": "Another way of saying \"Get a Premium membership\""
   },
-  "premiumUpdated": {
-    "message": "You've upgraded to Premium."
-  },
   "upgradedToPremium": {
     "message": "Upgraded to Premium"
   },
@@ -15713,9 +15710,6 @@
   "sshKeyAlgorithmRSA4096": {
     "message": "RSA 4096-Bit"
   },
-  "premiumAccounts": {
-    "message": "6 premium accounts"
-  },
   "unlimitedSharing": {
     "message": "Unlimited sharing"
   },
@@ -16959,26 +16953,26 @@
   "planDescCustom": {
     "message": "Bitwarden scales with businesses of all sizes to secure passwords and sensitive information. If you're part of a large enterprise, contact sales to request a quote."
   },
-  "builtInAuthenticator": {
-    "message": "Built-in authenticator"
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
   },
-  "breachMonitoring": {
-    "message": "Breach monitoring"
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
   },
-  "andMoreFeatures": {
-    "message": "And more!"
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
   },
-  "secureFileStorage": {
-    "message": "Secure file storage"
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
-  "familiesUnlimitedSharing": {
-    "message": "Unlimited sharing - choose who sees what"
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
   },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
-  },
-  "familiesUnlimitedSharedFolders": {
-    "message": "Unlimited family shared folders"
   },
   "familiesSharedStorage": {
     "message": "Shared storage for important family info"
@@ -17064,8 +17058,8 @@
   "individualUpgradeWelcomeMessage": {
     "message": "Welcome to Bitwarden"
   },
-  "individualUpgradeDescriptionMessage": {
-    "message": "Unlock more security features with Premium, or start sharing items with Families"
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prices exclude tax and are billed annually."

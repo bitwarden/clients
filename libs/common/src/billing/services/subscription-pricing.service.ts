@@ -143,11 +143,11 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
         annualPricePerAdditionalStorageGB: premiumPlan.storage?.price,
         providedStorageGB: premiumPlan.storage?.provided,
         features: [
-          this.featureTranslations.builtInAuthenticator(),
-          this.featureTranslations.secureFileStorage(),
-          this.featureTranslations.emergencyAccess(),
-          this.featureTranslations.breachMonitoring(),
-          this.featureTranslations.andMoreFeatures(),
+          this.featureTranslations.builtInVerificationCodes(),
+          this.featureTranslations.reportsOnRiskyPasswords(),
+          this.featureTranslations.secureFileStorageAndSharing(),
+          this.featureTranslations.trustedEmergencyContacts(),
+          this.featureTranslations.prioritySupport247(),
         ],
       },
     })),
@@ -171,9 +171,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
               familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
             providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
             features: [
-              this.featureTranslations.premiumAccounts(),
-              this.featureTranslations.familiesUnlimitedSharing(),
-              this.featureTranslations.familiesUnlimitedSharedFolders(),
+              this.featureTranslations.premiumAccountsV2(),
+              this.featureTranslations.familiesUnlimitedSharingWithMembers(),
+              this.featureTranslations.unlimitedSharedFolders(),
               this.featureTranslations.familiesSharedStorage(),
             ],
           },
@@ -311,37 +311,37 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     );
 
   private featureTranslations = {
-    builtInAuthenticator: () => ({
-      key: "builtInAuthenticator",
-      value: this.i18nService.t("builtInAuthenticator"),
+    builtInVerificationCodes: () => ({
+      key: "builtInVerificationCodes",
+      value: this.i18nService.t("builtInVerificationCodes"),
     }),
-    emergencyAccess: () => ({
-      key: "emergencyAccess",
-      value: this.i18nService.t("emergencyAccess"),
+    reportsOnRiskyPasswords: () => ({
+      key: "reportsOnRiskyPasswords",
+      value: this.i18nService.t("reportsOnRiskyPasswords"),
     }),
-    breachMonitoring: () => ({
-      key: "breachMonitoring",
-      value: this.i18nService.t("breachMonitoring"),
+    secureFileStorageAndSharing: () => ({
+      key: "secureFileStorageAndSharing",
+      value: this.i18nService.t("secureFileStorageAndSharing"),
     }),
-    andMoreFeatures: () => ({
-      key: "andMoreFeatures",
-      value: this.i18nService.t("andMoreFeatures"),
+    trustedEmergencyContacts: () => ({
+      key: "trustedEmergencyContacts",
+      value: this.i18nService.t("trustedEmergencyContacts"),
     }),
-    premiumAccounts: () => ({
-      key: "premiumAccounts",
-      value: this.i18nService.t("premiumAccounts"),
+    prioritySupport247: () => ({
+      key: "prioritySupport247",
+      value: this.i18nService.t("prioritySupport247"),
     }),
-    secureFileStorage: () => ({
-      key: "secureFileStorage",
-      value: this.i18nService.t("secureFileStorage"),
+    premiumAccountsV2: () => ({
+      key: "premiumAccountsV2",
+      value: this.i18nService.t("premiumAccountsV2"),
     }),
-    familiesUnlimitedSharing: () => ({
-      key: "familiesUnlimitedSharing",
-      value: this.i18nService.t("familiesUnlimitedSharing"),
+    familiesUnlimitedSharingWithMembers: () => ({
+      key: "familiesUnlimitedSharingWithMembers",
+      value: this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     }),
-    familiesUnlimitedSharedFolders: () => ({
-      key: "familiesUnlimitedSharedFolders",
-      value: this.i18nService.t("familiesUnlimitedSharedFolders"),
+    unlimitedSharedFolders: () => ({
+      key: "unlimitedSharedFolders",
+      value: this.i18nService.t("unlimitedSharedFolders"),
     }),
     familiesSharedStorage: () => ({
       key: "familiesSharedStorage",

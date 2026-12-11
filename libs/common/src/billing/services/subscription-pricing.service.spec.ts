@@ -271,22 +271,22 @@ describe("DefaultSubscriptionPricingService", () => {
           return "Resilient protection for growing teams";
 
         // Feature translations
-        case "builtInAuthenticator":
-          return "Built-in authenticator";
-        case "secureFileStorage":
-          return "Secure file storage";
-        case "emergencyAccess":
-          return "Emergency access";
-        case "breachMonitoring":
-          return "Breach monitoring";
-        case "andMoreFeatures":
-          return "And more features";
-        case "premiumAccounts":
-          return "6 premium accounts";
-        case "familiesUnlimitedSharing":
-          return "Unlimited sharing for families";
-        case "familiesUnlimitedSharedFolders":
-          return "Unlimited shared folders for families";
+        case "builtInVerificationCodes":
+          return "Built-in verification codes";
+        case "reportsOnRiskyPasswords":
+          return "Reports on risky passwords";
+        case "secureFileStorageAndSharing":
+          return "Secure file storage and sharing";
+        case "trustedEmergencyContacts":
+          return "Trusted emergency contacts";
+        case "prioritySupport247":
+          return "24/7 priority support";
+        case "premiumAccountsV2":
+          return "6 Premium accounts";
+        case "familiesUnlimitedSharingWithMembers":
+          return "Unlimited sharing with family members";
+        case "unlimitedSharedFolders":
+          return "Unlimited shared folders";
         case "familiesSharedStorage":
           return "Shared storage for families";
         case "limitedUsersV2":
@@ -383,11 +383,11 @@ describe("DefaultSubscriptionPricingService", () => {
             annualPricePerAdditionalStorageGB: 4,
             providedStorageGB: 1,
             features: [
-              { key: "builtInAuthenticator", value: "Built-in authenticator" },
-              { key: "secureFileStorage", value: "Secure file storage" },
-              { key: "emergencyAccess", value: "Emergency access" },
-              { key: "breachMonitoring", value: "Breach monitoring" },
-              { key: "andMoreFeatures", value: "And more features" },
+              { key: "builtInVerificationCodes", value: "Built-in verification codes" },
+              { key: "reportsOnRiskyPasswords", value: "Reports on risky passwords" },
+              { key: "secureFileStorageAndSharing", value: "Secure file storage and sharing" },
+              { key: "trustedEmergencyContacts", value: "Trusted emergency contacts" },
+              { key: "prioritySupport247", value: "24/7 priority support" },
             ],
           },
         });
@@ -408,12 +408,12 @@ describe("DefaultSubscriptionPricingService", () => {
               mockFamiliesPlan.PasswordManager.additionalStoragePricePerGb,
             providedStorageGB: mockFamiliesPlan.PasswordManager.baseStorageGb,
             features: [
-              { key: "premiumAccounts", value: "6 premium accounts" },
-              { key: "familiesUnlimitedSharing", value: "Unlimited sharing for families" },
+              { key: "premiumAccountsV2", value: "6 Premium accounts" },
               {
-                key: "familiesUnlimitedSharedFolders",
-                value: "Unlimited shared folders for families",
+                key: "familiesUnlimitedSharingWithMembers",
+                value: "Unlimited sharing with family members",
               },
+              { key: "unlimitedSharedFolders", value: "Unlimited shared folders" },
               { key: "familiesSharedStorage", value: "Shared storage for families" },
             ],
           },
@@ -423,14 +423,14 @@ describe("DefaultSubscriptionPricingService", () => {
         expect(i18nService.t).toHaveBeenCalledWith("advancedOnlineSecurity");
         expect(i18nService.t).toHaveBeenCalledWith("planNameFamilies");
         expect(i18nService.t).toHaveBeenCalledWith("planDescFamiliesV2");
-        expect(i18nService.t).toHaveBeenCalledWith("builtInAuthenticator");
-        expect(i18nService.t).toHaveBeenCalledWith("secureFileStorage");
-        expect(i18nService.t).toHaveBeenCalledWith("emergencyAccess");
-        expect(i18nService.t).toHaveBeenCalledWith("breachMonitoring");
-        expect(i18nService.t).toHaveBeenCalledWith("andMoreFeatures");
-        expect(i18nService.t).toHaveBeenCalledWith("premiumAccounts");
-        expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharing");
-        expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharedFolders");
+        expect(i18nService.t).toHaveBeenCalledWith("builtInVerificationCodes");
+        expect(i18nService.t).toHaveBeenCalledWith("reportsOnRiskyPasswords");
+        expect(i18nService.t).toHaveBeenCalledWith("secureFileStorageAndSharing");
+        expect(i18nService.t).toHaveBeenCalledWith("trustedEmergencyContacts");
+        expect(i18nService.t).toHaveBeenCalledWith("prioritySupport247");
+        expect(i18nService.t).toHaveBeenCalledWith("premiumAccountsV2");
+        expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharingWithMembers");
+        expect(i18nService.t).toHaveBeenCalledWith("unlimitedSharedFolders");
         expect(i18nService.t).toHaveBeenCalledWith("familiesSharedStorage");
 
         done();

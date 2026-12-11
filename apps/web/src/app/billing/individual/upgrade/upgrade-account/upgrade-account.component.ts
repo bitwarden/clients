@@ -14,7 +14,7 @@ import {
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
-import { ButtonType, DialogModule, ToastService } from "@bitwarden/components";
+import { ButtonType, DialogModule, IconTileComponent, ToastService } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 
 import { SharedModule } from "../../../../shared";
@@ -43,6 +43,7 @@ export type UpgradeAccountResult = {
     BillingServicesModule,
     PricingCardComponent,
     CdkTrapFocus,
+    IconTileComponent,
   ],
   templateUrl: "./upgrade-account.component.html",
 })

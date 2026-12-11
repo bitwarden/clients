@@ -1,5 +1,6 @@
 import { CdkTrapFocus } from "@angular/cdk/a11y";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
@@ -10,6 +11,7 @@ import {
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { IconTileComponent } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 
 import { BillingServicesModule } from "../../../services";
@@ -136,6 +138,62 @@ describe("UpgradeAccountComponent", () => {
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith(UpgradeAccountStatus.Closed);
+  });
+
+  describe("plan icon tiles", () => {
+    function tileInCard(cardIndex: number): IconTileComponent {
+      const card = fixture.debugElement.queryAll(By.directive(PricingCardComponent))[cardIndex];
+      return card.query(By.directive(IconTileComponent)).componentInstance;
+    }
+
+    it("shows a subtle brand premium tile beside the Premium title", () => {
+      const tile = tileInCard(0);
+
+      expect(tile.icon()).toBe("bwi-premium");
+      expect(tile.variant()).toBe("brand");
+      expect(tile.emphasis()).toBe("subtle");
+      expect(tile.size()).toBe("sm");
+    });
+
+    it("shows a bold brand family tile beside the Families title", () => {
+      const tile = tileInCard(1);
+
+      expect(tile.icon()).toBe("bwi-family");
+      expect(tile.variant()).toBe("brand");
+      expect(tile.emphasis()).toBe("bold");
+      expect(tile.size()).toBe("sm");
+    });
+
+    it("projects each tile with its plan name into the card title slot", () => {
+      const titles = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title]"))
+        .map((title) => ({
+          hasTile: title.query(By.directive(IconTileComponent)) !== null,
+          text: title.nativeElement.textContent.trim(),
+        }));
+
+      expect(titles).toEqual([
+        { hasTile: true, text: "premium" },
+        { hasTile: true, text: "planNameFamilies" },
+      ]);
+    });
+
+    it("gives the plan titles no bottom margin, so each tile centres on its title", () => {
+      const titleClasses = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title] h3"))
+        .map((h3) => h3.nativeElement.className);
+
+      expect(titleClasses).toHaveLength(2);
+      titleClasses.forEach((classes) => expect(classes).not.toContain("tw-mb-2"));
+    });
+
+    it("renders both tiles as decorative", () => {
+      const tiles = fixture.debugElement.queryAll(By.directive(IconTileComponent));
+
+      expect(
+        tiles.map((tile) => tile.nativeElement.querySelector("[role=img], [aria-label]")),
+      ).toEqual([null, null]);
+    });
   });
 
   describe("isFamiliesPlan", () => {
