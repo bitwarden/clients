@@ -7,6 +7,7 @@ const MASTER_PASSWORD_UNLOCK_BUTTON = "lock-master-password-unlock-button";
 const PIN_INPUT = "lock-pin-input";
 const BIOMETRIC_UNLOCK_BUTTON = "lock-biometric-unlock-button";
 const BIOMETRIC_SWAP_BUTTON = "lock-biometric-swap-button";
+const LOG_OUT_BUTTON = "lock-log-out-button";
 const UNLOCK_TIMEOUT_MS = 60_000;
 
 export class LockScreen {
@@ -59,6 +60,16 @@ export class LockScreen {
   /** "Unlock with biometrics" on the master password and PIN options, which swaps to biometrics. */
   biometricSwapButton() {
     return this.page.getByTestId(BIOMETRIC_SWAP_BUTTON);
+  }
+
+  /**
+   * Logs out from under the unlock options, and accepts the confirmation that opens. The
+   * confirmation carries no test ids; its accept button is its first. Does not wait for the
+   * result, since desktop reloads on logout.
+   */
+  async logOut() {
+    await this.page.getByTestId(LOG_OUT_BUTTON).click();
+    await this.page.getByRole("dialog").getByRole("button").first().click();
   }
 
   /** Unlocking navigates away, which removes the lock screen. */

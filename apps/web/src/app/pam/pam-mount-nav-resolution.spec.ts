@@ -4,7 +4,7 @@ import { By } from "@angular/platform-browser";
 import { LoadChildrenCallback, provideRouter, Routes } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, EMPTY, of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -166,7 +166,7 @@ describe("PAM mount / shared nav link resolution", () => {
         // Opens a dialog when a reverse Premium trial ends; not under test here.
         {
           provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+          useValue: { chipVisible$: () => of(false) },
         },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: SyncService, useValue: mock<SyncService>() },

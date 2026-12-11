@@ -307,10 +307,12 @@ export class DefaultSyncService extends CoreSyncService {
       response.premiumPersonally,
       response.premiumFromOrganization,
       response.id,
-    );
-    await this.billingAccountProfileStateService.setPremiumTrialEndDate(
-      response.premiumTrialEndDate != null ? new Date(response.premiumTrialEndDate) : null,
-      response.id,
+      response.premiumTrialEndDate != null
+        ? {
+            endDate: new Date(response.premiumTrialEndDate),
+            startDate: response.creationDate != null ? new Date(response.creationDate) : null,
+          }
+        : null,
     );
     await this.keyConnectorService.setUsesKeyConnector(response.usesKeyConnector, response.id);
 
