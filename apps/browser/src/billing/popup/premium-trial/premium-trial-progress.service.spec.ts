@@ -17,7 +17,7 @@ import { HealthAccessService } from "../../../dirt/health/popup/services/health-
 
 import {
   PREMIUM_TRIAL_FEATURES_TRIED,
-  PremiumTrialFeature,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -299,7 +299,7 @@ describe("PremiumTrialProgressService", () => {
   });
 
   describe("availableFeatures$", () => {
-    const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+    const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
     const available = () => firstValueFrom(sut.availableFeatures$(userId));
 
     it("offers all three, in the order the trial introduces them", async () => {

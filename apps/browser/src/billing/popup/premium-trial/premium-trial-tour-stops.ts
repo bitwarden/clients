@@ -8,7 +8,7 @@ import {
 } from "@bitwarden/assets/svg";
 import { PositionIdentifier } from "@bitwarden/components";
 
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialCoachMark, PremiumTrialExploreCoachMark } from "./premium-trial-tour.service";
 
 /**
@@ -21,7 +21,7 @@ export type BodyInsert = { bold: string } | "moreOptionsIcon";
 export type BodyPart =
   { kind: "text"; text: string } | { kind: "bold"; key: string } | { kind: "moreOptionsIcon" };
 
-export type TourStop = {
+export type CoachMarkContent = {
   titleKey: string;
   bodyKey: string;
   /** What goes at the body's placeholders, in their order. */
@@ -43,15 +43,15 @@ const INSERT_MARK_PATTERN = /([\uE000-\uE002])/;
 /** The first item in the list stands for "any item". */
 const FIRST_ITEM_MORE_OPTIONS = "app-item-more-options button";
 
-export const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
-  [PremiumTrialFeature.Health]: {
+export const TOUR_STOPS: Record<PremiumTrialCoachMark, CoachMarkContent> = {
+  [PremiumTrialTourStop.Health]: {
     titleKey: "premiumTrialTourHealthTitle",
     bodyKey: "premiumTrialTourHealthBody",
     illustration: PremiumTrialTourHealth,
     anchorSelector: 'bit-bottom-navigation [data-nav-page="/tabs/health"]',
     position: "above-end",
   },
-  [PremiumTrialFeature.ShareViaLink]: {
+  [PremiumTrialTourStop.ShareViaLink]: {
     titleKey: "premiumTrialTourShareTitle",
     bodyKey: "premiumTrialTourShareBody",
     bodyInserts: [{ bold: "shareViaLink" }],
@@ -59,7 +59,7 @@ export const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
     anchorSelector: FIRST_ITEM_MORE_OPTIONS,
     position: "above-end",
   },
-  [PremiumTrialFeature.SendFiles]: {
+  [PremiumTrialTourStop.SendFiles]: {
     titleKey: "premiumTrialTourSendTitle",
     bodyKey: "premiumTrialTourSendBody",
     illustration: PremiumTrialTourSendFiles,

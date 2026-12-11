@@ -6,7 +6,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
-  PremiumTrialFeature,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -17,8 +17,8 @@ import {
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
-  let available$: BehaviorSubject<PremiumTrialFeature[]>;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let sut: BrowserPremiumTrialHubFeatures;
@@ -32,7 +32,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   };
 
   beforeEach(() => {
-    available$ = new BehaviorSubject<PremiumTrialFeature[]>([Health, ShareViaLink, SendFiles]);
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     premiumTrialTourService = mock<PremiumTrialTourService>();
     TestBed.configureTestingModule({

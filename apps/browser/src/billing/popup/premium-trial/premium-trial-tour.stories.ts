@@ -29,7 +29,7 @@ import {
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
   PremiumTrialExploreCoachMark,
@@ -137,7 +137,7 @@ const i18n = () =>
 
 /** Each story makes one stop of the tour due, or has the hub ask for one coach mark. */
 const withCoachMark = (
-  stop: PremiumTrialFeature | null,
+  stop: PremiumTrialTourStop | null,
   requested: PremiumTrialExploreCoachMark | null = null,
 ) =>
   moduleMetadata({
@@ -155,7 +155,7 @@ const withCoachMark = (
       },
     ],
   });
-const withDueStop = (stop: PremiumTrialFeature | null) => withCoachMark(stop);
+const withDueStop = (stop: PremiumTrialTourStop | null) => withCoachMark(stop);
 
 const meta: Meta<PremiumTrialTourStoryComponent> = {
   title: "Browser/Billing/Premium Trial/Tour",
@@ -191,13 +191,13 @@ export default meta;
 type Story = StoryObj<PremiumTrialTourStoryComponent>;
 
 /** Stop 1, shown after an import succeeds: points at the Health tab. */
-export const Health: Story = { decorators: [withDueStop(PremiumTrialFeature.Health)] };
+export const Health: Story = { decorators: [withDueStop(PremiumTrialTourStop.Health)] };
 
 /** Stop 2, shown once a Health scan has been run: points at the first item's menu. */
-export const ShareViaLink: Story = { decorators: [withDueStop(PremiumTrialFeature.ShareViaLink)] };
+export const ShareViaLink: Story = { decorators: [withDueStop(PremiumTrialTourStop.ShareViaLink)] };
 
 /** Stop 3, shown once an item has been shared by link: points at the Send tab. */
-export const SendFiles: Story = { decorators: [withDueStop(PremiumTrialFeature.SendFiles)] };
+export const SendFiles: Story = { decorators: [withDueStop(PremiumTrialTourStop.SendFiles)] };
 
 /** Asked for from the hub's "Explore more": points at the first item's menu. */
 export const FileAttachments: Story = {

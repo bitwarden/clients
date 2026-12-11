@@ -41,7 +41,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
   PremiumTrialCoachMark,
@@ -175,7 +175,7 @@ export class PremiumTrialTourComponent {
               .pipe(map((stop) => ({ stop, userId: account.id })))
           : of(null),
       ),
-      filter((due): due is { stop: PremiumTrialFeature; userId: UserId } => due?.stop != null),
+      filter((due): due is { stop: PremiumTrialTourStop; userId: UserId } => due?.stop != null),
       // At most one stop of the tour for each visit to the page.
       take(1),
     );
@@ -227,7 +227,7 @@ export class PremiumTrialTourComponent {
    */
   private async show(
     userId: UserId,
-    stop: PremiumTrialFeature,
+    stop: PremiumTrialTourStop,
     requestWaiting: boolean,
   ): Promise<void> {
     if (this.requestAnswered() || requestWaiting) {

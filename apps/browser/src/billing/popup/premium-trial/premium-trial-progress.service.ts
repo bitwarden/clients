@@ -35,12 +35,12 @@ export type PremiumTrialProgress = {
 };
 
 /** The top premium features, in the order the trial introduces them. */
-export const PremiumTrialFeature = Object.freeze({
+export const PremiumTrialTourStop = Object.freeze({
   Health: "health",
   ShareViaLink: "shareViaLink",
   SendFiles: "sendFiles",
 } as const);
-export type PremiumTrialFeature = (typeof PremiumTrialFeature)[keyof typeof PremiumTrialFeature];
+export type PremiumTrialTourStop = (typeof PremiumTrialTourStop)[keyof typeof PremiumTrialTourStop];
 
 /** The part of the progress this service remembers itself. Health keeps its own record. */
 export type PremiumTrialFeaturesTried = Omit<PremiumTrialProgress, "health">;
@@ -93,15 +93,15 @@ export class PremiumTrialProgressService {
    * feature flag, and Health its own organization rules, all separate from the trial. A feature
    * the user cannot open is not suggested to them.
    */
-  availableFeatures$(userId: UserId): Observable<PremiumTrialFeature[]> {
+  availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
     ]).pipe(
       map(([healthEnabled, sharingEnabled]) => [
-        ...(healthEnabled ? [PremiumTrialFeature.Health] : []),
-        ...(sharingEnabled ? [PremiumTrialFeature.ShareViaLink] : []),
-        PremiumTrialFeature.SendFiles,
+        ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
+        ...(sharingEnabled ? [PremiumTrialTourStop.ShareViaLink] : []),
+        PremiumTrialTourStop.SendFiles,
       ]),
     );
   }

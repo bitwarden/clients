@@ -11,7 +11,7 @@ import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/compone
 import { CoachmarkService } from "@bitwarden/vault";
 
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
-import { PremiumTrialFeature } from "./premium-trial-progress.service";
+import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
   PremiumTrialExploreCoachMark,
@@ -26,11 +26,11 @@ import {
 class HostComponent {}
 
 describe("PremiumTrialTourComponent", () => {
-  const { Health, ShareViaLink, SendFiles } = PremiumTrialFeature;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
   const { FileAttachments, Archive } = PremiumTrialExploreCoachMark;
 
   let fixture: ComponentFixture<HostComponent>;
-  let dueStop$: BehaviorSubject<PremiumTrialFeature | null>;
+  let dueStop$: BehaviorSubject<PremiumTrialTourStop | null>;
   let requested$: BehaviorSubject<PremiumTrialExploreCoachMark | null>;
   let afterAllClosed$: Subject<void> | undefined;
   let tourRunning: boolean;
@@ -102,7 +102,7 @@ describe("PremiumTrialTourComponent", () => {
 
   beforeEach(() => {
     anchors = [];
-    dueStop$ = new BehaviorSubject<PremiumTrialFeature | null>(null);
+    dueStop$ = new BehaviorSubject<PremiumTrialTourStop | null>(null);
     afterAllClosed$ = undefined;
     tourRunning = false;
     requested$ = new BehaviorSubject<PremiumTrialExploreCoachMark | null>(null);

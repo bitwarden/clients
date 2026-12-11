@@ -17,7 +17,10 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
-import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import {
+  PremiumTrialTourStop,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
 
 /**
  * The coach marks that are not stops of the tour. Each is shown when the user selects its feature
@@ -31,14 +34,14 @@ export type PremiumTrialExploreCoachMark =
   (typeof PremiumTrialExploreCoachMark)[keyof typeof PremiumTrialExploreCoachMark];
 
 /** Any coach mark of the trial: a stop of the tour, or one asked for from the hub. */
-export type PremiumTrialCoachMark = PremiumTrialFeature | PremiumTrialExploreCoachMark;
+export type PremiumTrialCoachMark = PremiumTrialTourStop | PremiumTrialExploreCoachMark;
 
 /** Where an account has got to in the tour of the trial's top features, on this device. */
 export type PremiumTrialTourState = {
   /** Set when an import succeeds during the trial, which is when the tour begins. */
   started: boolean;
   /** The stops whose coach mark has been shown. A coach mark is shown once. */
-  shown: PremiumTrialFeature[];
+  shown: PremiumTrialTourStop[];
 };
 
 /**
@@ -100,7 +103,7 @@ export class PremiumTrialTourService {
    * The stop whose coach mark should be shown now, or `null`: the first feature the user can open
    * and has not tried, unless its coach mark was already shown.
    */
-  dueStop$(userId: UserId): Observable<PremiumTrialFeature | null> {
+  dueStop$(userId: UserId): Observable<PremiumTrialTourStop | null> {
     return combineLatest([
       this.billingAccountProfileStateService.premiumTrial$(userId),
       this.tourState(userId).state$,
@@ -123,7 +126,7 @@ export class PremiumTrialTourService {
   }
 
   /** Records that a stop's coach mark was put on screen, so it is not shown again. */
-  async markShown(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
+  async markShown(userId: UserId, stop: PremiumTrialTourStop): Promise<void> {
     await this.tourState(userId).update(
       (tour) => ({ started: tour?.started ?? false, shown: [...(tour?.shown ?? []), stop] }),
       { shouldUpdate: (tour) => !tour?.shown.includes(stop) },

@@ -10,7 +10,10 @@ import {
 } from "@bitwarden/angular/billing/components/premium-trial";
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { PremiumTrialFeature, PremiumTrialProgressService } from "./premium-trial-progress.service";
+import {
+  PremiumTrialTourStop,
+  PremiumTrialProgressService,
+} from "./premium-trial-progress.service";
 import {
   PremiumTrialExploreCoachMark,
   PremiumTrialTourService,
@@ -21,11 +24,11 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
-  private readonly top: Record<PremiumTrialFeature, PremiumTrialTopFeature> = {
-    [PremiumTrialFeature.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
+  private readonly top: Record<PremiumTrialTourStop, PremiumTrialTopFeature> = {
+    [PremiumTrialTourStop.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
     // There is no screen for sharing by link; it is reached from an item's menu in the vault.
-    [PremiumTrialFeature.ShareViaLink]: PremiumTrialTopFeatures.shareViaLink(["/tabs/vault"]),
-    [PremiumTrialFeature.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
+    [PremiumTrialTourStop.ShareViaLink]: PremiumTrialTopFeatures.shareViaLink(["/tabs/vault"]),
+    [PremiumTrialTourStop.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
   };
 
   // Neither has a screen of its own to open: attachments are added from an item's edit screen and
