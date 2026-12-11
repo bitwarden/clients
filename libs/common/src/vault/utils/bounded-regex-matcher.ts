@@ -1,5 +1,3 @@
-import { firstValueFrom } from "rxjs";
-
 import {
   isUriMatcherError,
   uri_regex_matches,
@@ -9,7 +7,8 @@ import {
   validate_uri_regex,
 } from "@bitwarden/sdk-internal";
 
-import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
+import { LogService } from "../../platform/abstractions/log.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 
 /** Why a regular-expression pattern can't be saved. */
 export type RegexValidationError = UriMatcherError["variant"];
@@ -18,6 +17,8 @@ export type RegexValidationError = UriMatcherError["variant"];
 export interface BoundedRegexMatcher {
   /** Returns whether `target` matches `pattern`, case-insensitively. Unusable patterns never match. */
   matches(pattern: string, target: string): boolean;
+  /** Like `matches`, but `undefined` when the pattern can't be evaluated against `target`. */
+  tryMatch(pattern: string, target: string): boolean | undefined;
   /** Evaluates `pattern` against every target in one call, so later `matches` calls are lookups. */
   primeTargets(pattern: string, targets: Iterable<string>): void;
 }
@@ -25,6 +26,7 @@ export interface BoundedRegexMatcher {
 /** Used when the SDK is unavailable: regular-expression rules never match. */
 export const NO_REGEX_MATCHES: BoundedRegexMatcher = {
   matches: () => false,
+  tryMatch: () => undefined,
   primeTargets: () => {},
 };
 
@@ -32,17 +34,20 @@ export const NO_REGEX_MATCHES: BoundedRegexMatcher = {
  * Evaluates regular expressions in the SDK, which caps pattern and target length,
  * rejects patterns whose matching cost can't be bounded, and bounds match time.
  *
- * Only construct this once the SDK has loaded, i.e. after `SdkService.client$` emits.
+ * Only construct this once the SDK has loaded. Unexpected SDK errors fail only regex results.
  */
 export class SdkBoundedRegexMatcher implements BoundedRegexMatcher {
   private primedTarget: string | undefined;
   private primedResults = new Map<string, boolean>();
   private primedTargetResults = new Map<string, Map<string, boolean>>();
 
-  /** Waits for the SDK to load, since its functions can't be called before then. */
-  static async create(sdkService: SdkService): Promise<SdkBoundedRegexMatcher> {
-    await firstValueFrom(sdkService.client$);
-    return new SdkBoundedRegexMatcher();
+  /** Without `logService`, unexpected SDK errors are not logged. */
+  constructor(private readonly logService?: LogService) {}
+
+  /** Waits for the SDK's WASM to load; these functions don't need an SDK client. */
+  static async create(logService: LogService): Promise<SdkBoundedRegexMatcher> {
+    await SdkLoadService.Ready;
+    return new SdkBoundedRegexMatcher(logService);
   }
 
   /**
@@ -64,7 +69,9 @@ export class SdkBoundedRegexMatcher implements BoundedRegexMatcher {
           pending.forEach((pattern) => this.primedResults.set(pattern, false));
           return;
         }
-        throw e;
+        this.logUnexpectedError();
+        pending.forEach((pattern) => this.primedResults.set(pattern, false));
+        return;
       }
 
       const skipped: string[] = [];
@@ -89,7 +96,13 @@ export class SdkBoundedRegexMatcher implements BoundedRegexMatcher {
       return;
     }
 
-    const results = uri_regex_matches_targets(pattern, unique);
+    let results: boolean[];
+    try {
+      results = uri_regex_matches_targets(pattern, unique);
+    } catch {
+      this.logUnexpectedError();
+      results = unique.map(() => false);
+    }
     const byTarget = this.primedTargetResults.get(pattern) ?? new Map<string, boolean>();
     unique.forEach((target, i) => byTarget.set(target, results[i]));
     this.primedTargetResults.set(pattern, byTarget);
@@ -107,7 +120,28 @@ export class SdkBoundedRegexMatcher implements BoundedRegexMatcher {
       return primed;
     }
 
-    return uri_regex_matches(pattern, target);
+    try {
+      return uri_regex_matches(pattern, target);
+    } catch {
+      this.logUnexpectedError();
+      return false;
+    }
+  }
+
+  tryMatch(pattern: string, target: string): boolean | undefined {
+    try {
+      // Throws for an oversized target; a one-pattern batch is never skipped.
+      const [status] = uri_regex_matches_batch([pattern], target);
+      if (status === "Match") {
+        return true;
+      }
+      return this.validate(pattern) === undefined ? false : undefined;
+    } catch (e) {
+      if (!(isUriMatcherError(e) && e.variant === "TargetTooLong")) {
+        this.logUnexpectedError();
+      }
+      return undefined;
+    }
   }
 
   /** Returns why `pattern` can't be saved, or `undefined` if it can. */
@@ -121,5 +155,10 @@ export class SdkBoundedRegexMatcher implements BoundedRegexMatcher {
       }
       throw e;
     }
+  }
+
+  private logUnexpectedError(): void {
+    // The error isn't logged in case it carries vault data.
+    this.logService?.error("Regular expression evaluation failed; treating it as no match.");
   }
 }

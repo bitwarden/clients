@@ -28,7 +28,7 @@ import { ConfigService } from "../../platform/abstractions/config/config.service
 import { UploadOptions } from "../../platform/abstractions/file-upload/file-upload.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
-import { SdkService, uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
+import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { FileUploadType } from "../../platform/enums";
 import { StateProvider } from "../../platform/state";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
@@ -100,7 +100,6 @@ export class CipherService implements CipherServiceAbstraction {
     private logService: LogService,
     private cipherEncryptionService: CipherEncryptionService,
     private cipherSdkService: CipherSdkService,
-    private sdkService: SdkService,
   ) {}
 
   localData$(userId: UserId): Observable<Record<CipherId, LocalData>> {
@@ -707,7 +706,7 @@ export class CipherService implements CipherServiceAbstraction {
 
   private async createSdkBoundedRegexMatcher(): Promise<SdkBoundedRegexMatcher | undefined> {
     try {
-      return await SdkBoundedRegexMatcher.create(this.sdkService);
+      return await SdkBoundedRegexMatcher.create(this.logService);
     } catch {
       // The error isn't logged in case it carries vault data.
       this.logService.error("SDK unavailable; regular expression URIs will not match.");

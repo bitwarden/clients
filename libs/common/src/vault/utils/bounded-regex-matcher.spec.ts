@@ -1,15 +1,14 @@
 import { mock } from "jest-mock-extended";
-import { NEVER, of } from "rxjs";
 
 import {
-  PasswordManagerClient,
   uri_regex_matches,
   uri_regex_matches_batch,
   uri_regex_matches_targets,
   validate_uri_regex,
 } from "@bitwarden/sdk-internal";
 
-import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
+import { LogService } from "../../platform/abstractions/log.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 
 import { NO_REGEX_MATCHES, SdkBoundedRegexMatcher } from "./bounded-regex-matcher";
 
@@ -34,30 +33,34 @@ describe("SdkBoundedRegexMatcher", () => {
     typeof uri_regex_matches_targets
   >;
   const validate = validate_uri_regex as jest.MockedFunction<typeof validate_uri_regex>;
+  const logService = mock<LogService>();
   let matcher: SdkBoundedRegexMatcher;
 
   beforeEach(() => {
     jest.resetAllMocks();
-    matcher = new SdkBoundedRegexMatcher();
+    matcher = new SdkBoundedRegexMatcher(logService);
   });
+
+  const expectFailureLogged = () =>
+    expect(logService.error).toHaveBeenCalledWith(
+      "Regular expression evaluation failed; treating it as no match.",
+    );
 
   describe("create", () => {
     it("resolves once the SDK has loaded", async () => {
-      const sdkService = mock<SdkService>();
-      sdkService.client$ = of({} as PasswordManagerClient);
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.resolve());
       matches.mockReturnValue(true);
 
-      const created = await SdkBoundedRegexMatcher.create(sdkService);
+      const created = await SdkBoundedRegexMatcher.create(logService);
 
       expect(created.matches("^a", "abc")).toBe(true);
     });
 
     it("waits while the SDK is loading", async () => {
-      const sdkService = mock<SdkService>();
-      sdkService.client$ = NEVER;
+      jest.replaceProperty(SdkLoadService, "Ready", new Promise<void>(() => {}));
       const onCreated = jest.fn();
 
-      void SdkBoundedRegexMatcher.create(sdkService).then(onCreated);
+      void SdkBoundedRegexMatcher.create(logService).then(onCreated);
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       expect(onCreated).not.toHaveBeenCalled();
@@ -114,12 +117,17 @@ describe("SdkBoundedRegexMatcher", () => {
       expect(matches).not.toHaveBeenCalled();
     });
 
-    it("rethrows unexpected errors", async () => {
-      matchesBatch.mockImplementation(() => {
+    it("matches no remaining pattern after an unexpected error", async () => {
+      matchesBatch.mockReturnValueOnce(["Match", "Skipped"]).mockImplementationOnce(() => {
         throw new Error("unexpected");
       });
 
-      await expect(matcher.prime(["^a"], "abc")).rejects.toThrow("unexpected");
+      await matcher.prime(["^a", "^b"], "abc");
+
+      expect(matcher.matches("^a", "abc")).toBe(true);
+      expect(matcher.matches("^b", "abc")).toBe(false);
+      expect(matches).not.toHaveBeenCalled();
+      expectFailureLogged();
     });
 
     it("falls back to single evaluation for other patterns or targets", async () => {
@@ -172,6 +180,65 @@ describe("SdkBoundedRegexMatcher", () => {
       expect(matcher.matches("^pass", "username")).toBe(false);
       expect(matches).not.toHaveBeenCalled();
     });
+
+    it("matches no target after an unexpected error", () => {
+      matchesTargets.mockImplementation(() => {
+        throw new Error("unexpected");
+      });
+
+      matcher.primeTargets("^user", ["username"]);
+
+      expect(matcher.matches("^user", "username")).toBe(false);
+      expect(matches).not.toHaveBeenCalled();
+      expectFailureLogged();
+    });
+  });
+
+  describe("matches", () => {
+    it("does not match after an unexpected error", () => {
+      matches.mockImplementation(() => {
+        throw new Error("unexpected");
+      });
+
+      expect(matcher.matches("^a", "abc")).toBe(false);
+      expectFailureLogged();
+    });
+  });
+
+  describe("tryMatch", () => {
+    it("returns whether a usable pattern matches", () => {
+      matchesBatch.mockReturnValueOnce(["Match"]).mockReturnValueOnce(["NoMatch"]);
+
+      expect(matcher.tryMatch("^a", "abc")).toBe(true);
+      expect(matcher.tryMatch("^b", "abc")).toBe(false);
+    });
+
+    it("returns undefined for a pattern the SDK rejects", () => {
+      matchesBatch.mockReturnValue(["NoMatch"]);
+      validate.mockImplementation(() => {
+        throw uriMatcherError("UnsupportedBackreference");
+      });
+
+      expect(matcher.tryMatch("(a)\\1", "abc")).toBeUndefined();
+    });
+
+    it("returns undefined for an oversized target without logging", () => {
+      matchesBatch.mockImplementation(() => {
+        throw uriMatcherError("TargetTooLong");
+      });
+
+      expect(matcher.tryMatch("^a", "abc")).toBeUndefined();
+      expect(logService.error).not.toHaveBeenCalled();
+    });
+
+    it("returns undefined after an unexpected error", () => {
+      matchesBatch.mockImplementation(() => {
+        throw new Error("unexpected");
+      });
+
+      expect(matcher.tryMatch("^a", "abc")).toBeUndefined();
+      expectFailureLogged();
+    });
   });
 
   describe("validate", () => {
@@ -200,5 +267,9 @@ describe("SdkBoundedRegexMatcher", () => {
 describe("NO_REGEX_MATCHES", () => {
   it("never matches", () => {
     expect(NO_REGEX_MATCHES.matches(".*", "anything")).toBe(false);
+  });
+
+  it("can't evaluate any pattern", () => {
+    expect(NO_REGEX_MATCHES.tryMatch(".*", "anything")).toBeUndefined();
   });
 });

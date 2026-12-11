@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { Observable, defer, firstValueFrom, of, throwError } from "rxjs";
+import { Observable, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -15,7 +15,6 @@ import {
 import { Measurement } from "@bitwarden/logging";
 import {
   CipherListView,
-  PasswordManagerClient,
   uri_regex_matches,
   uri_regex_matches_batch,
 } from "@bitwarden/sdk-internal";
@@ -30,7 +29,7 @@ import { UriMatchStrategy, UriMatchStrategySetting } from "../../models/domain/d
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
-import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { FileUploadType } from "../../platform/enums";
 import { Utils } from "../../platform/misc/utils";
 import { ContainerService } from "../../platform/services/container.service";
@@ -51,12 +50,14 @@ import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
+import { SdkBoundedRegexMatcher } from "../utils/bounded-regex-matcher";
 
 import { CipherService } from "./cipher.service";
 import { ENCRYPTED_CIPHERS, LOCAL_DATA_KEY } from "./key-state/ciphers.state";
 
 jest.mock("@bitwarden/sdk-internal", () => ({
   ...jest.requireActual("@bitwarden/sdk-internal"),
+  isUriMatcherError: (error: unknown) => (error as Error)?.name === "UriMatcherError",
   uri_regex_matches: jest.fn(),
   uri_regex_matches_batch: jest.fn(),
 }));
@@ -123,7 +124,6 @@ describe("Cipher Service", () => {
   const stateProvider = new FakeStateProvider(accountService);
   const cipherEncryptionService = mock<CipherEncryptionService>();
   const cipherSdkService = mock<CipherSdkService>();
-  const sdkService = mock<SdkService>();
 
   const userId = "TestUserId" as UserId;
   const orgId = "4ff8c0b2-1d3e-4f8c-9b2d-1d3e4f8c0b21" as OrganizationId;
@@ -164,7 +164,6 @@ describe("Cipher Service", () => {
       logService,
       cipherEncryptionService,
       cipherSdkService,
-      sdkService,
     );
 
     encryptionContext = { cipher: new Cipher(cipherData), encryptedFor: userId };
@@ -194,12 +193,11 @@ describe("Cipher Service", () => {
 
     beforeEach(() => {
       domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
-      sdkService.client$ = of({} as PasswordManagerClient);
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.resolve());
     });
 
     it("does not load the SDK when no cipher has a regular expression URI", async () => {
-      const loadSdk = jest.fn(() => of({} as PasswordManagerClient));
-      sdkService.client$ = defer(loadSdk);
+      const create = jest.spyOn(SdkBoundedRegexMatcher, "create");
       const ciphers = [loginCipher("example.com", UriMatchStrategy.Domain)];
 
       const result = await cipherService.filterCiphersForUrl(
@@ -210,7 +208,8 @@ describe("Cipher Service", () => {
       );
 
       expect(result).toEqual(ciphers);
-      expect(loadSdk).not.toHaveBeenCalled();
+      expect(create).not.toHaveBeenCalled();
+      create.mockRestore();
     });
 
     it("evaluates every regular expression URI in one SDK call", async () => {
@@ -238,7 +237,7 @@ describe("Cipher Service", () => {
     });
 
     it("does not match regular expression URIs when the SDK is unavailable", async () => {
-      sdkService.client$ = throwError(() => new Error("sdk failed"));
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.reject(new Error("sdk failed")));
       const regexCipher = loginCipher(".*", UriMatchStrategy.RegularExpression);
       const domainCipher = loginCipher("example.com", UriMatchStrategy.Domain);
 
@@ -253,6 +252,28 @@ describe("Cipher Service", () => {
       expect(logService.error).toHaveBeenCalledWith(
         "SDK unavailable; regular expression URIs will not match.",
       );
+    });
+
+    it("still matches non-regex URIs when the SDK throws unexpectedly", async () => {
+      matchesBatch.mockImplementation(() => {
+        throw new Error("unexpected");
+      });
+      const regexCipher = loginCipher(".*", UriMatchStrategy.RegularExpression);
+      const domainCipher = loginCipher("example.com", UriMatchStrategy.Domain);
+      const both = loginCipher("example.com", UriMatchStrategy.Domain);
+      const regexUri = new LoginUriView();
+      regexUri.uri = ".*";
+      regexUri.match = UriMatchStrategy.RegularExpression;
+      both.login.uris.push(regexUri);
+
+      const result = await cipherService.filterCiphersForUrl(
+        [regexCipher, domainCipher, both],
+        url,
+        undefined,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([domainCipher, both]);
     });
   });
 
@@ -276,7 +297,7 @@ describe("Cipher Service", () => {
     beforeEach(() => {
       domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
       domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Domain);
-      sdkService.client$ = of({} as PasswordManagerClient);
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.resolve());
     });
 
     it("keeps deleted ciphers whose URI matches", async () => {

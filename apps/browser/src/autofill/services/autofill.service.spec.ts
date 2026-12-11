@@ -4092,6 +4092,51 @@ describe("AutofillService", () => {
     });
   });
 
+  describe("requiresInsecurePageConfirmation", () => {
+    const pageUrl = "http://www.example.com/login";
+    // Parses as an https URL whose hostname is the pattern, so only the regex can match.
+    const regexUri = "https://.*\\.example\\.com/.*";
+
+    const optionsWithRegexUri = () => {
+      const cipher = new CipherView();
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      const loginUri = new LoginUriView();
+      loginUri.uri = regexUri;
+      loginUri.match = UriMatchStrategy.RegularExpression;
+      cipher.login.uris = [loginUri];
+      return createGenerateFillScriptOptionsMock({ cipher });
+    };
+
+    it.each([
+      [true, true],
+      [false, false],
+    ])("returns %s when the regex URI's match on the HTTPS page is %s", async (match, expected) => {
+      const regexMatcher = mock<BoundedRegexMatcher>();
+      regexMatcher.tryMatch.mockReturnValue(match);
+      cipherService.getRegexMatcher.mockResolvedValue(regexMatcher);
+
+      const result = await autofillService["requiresInsecurePageConfirmation"](
+        pageUrl,
+        optionsWithRegexUri(),
+      );
+
+      expect(regexMatcher.tryMatch).toHaveBeenCalledWith(regexUri, "https://www.example.com/login");
+      expect(result).toBe(expected);
+    });
+
+    it("requires confirmation when the regex URI can't be evaluated", async () => {
+      cipherService.getRegexMatcher.mockResolvedValue(NO_REGEX_MATCHES);
+
+      const result = await autofillService["requiresInsecurePageConfirmation"](
+        pageUrl,
+        optionsWithRegexUri(),
+      );
+
+      expect(result).toBe(true);
+    });
+  });
+
   describe("inUntrustedIframe", () => {
     it("returns a false value if the passed pageUrl is equal to the options tabUrl", async () => {
       const pageUrl = "https://www.example.com";

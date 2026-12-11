@@ -1250,7 +1250,6 @@ export default class MainBackground {
       this.logService,
       this.cipherEncryptionService,
       this.cipherSdkService,
-      this.sdkService,
     );
     this.revealedCipherService =
       overrides?.revealedCipherService?.({

@@ -1677,16 +1677,21 @@ export default class AutofillService implements AutofillServiceInterface {
       CipherViewLikeUtils.getRegexUriPatterns(options.cipher, options.defaultUriMatch).length > 0;
     const regexMatcher = usesRegex ? await this.cipherService.getRegexMatcher() : NO_REGEX_MATCHES;
 
-    return secureUris.some(
-      (loginUri) =>
-        Utils.getUrl(loginUri.uri)?.hostname === parsedPageUrl.hostname ||
-        loginUri.matchesUri(
-          securePageUrl.href,
-          equivalentDomains,
-          regexMatcher,
-          options.defaultUriMatch,
-        ),
-    );
+    return secureUris.some((loginUri) => {
+      if (Utils.getUrl(loginUri.uri)?.hostname === parsedPageUrl.hostname) {
+        return true;
+      }
+      if ((loginUri.match ?? options.defaultUriMatch) === UriMatchStrategy.RegularExpression) {
+        // A regex that can't be evaluated might cover this page, so ask instead of filling.
+        return regexMatcher.tryMatch(loginUri.uri, securePageUrl.href) ?? true;
+      }
+      return loginUri.matchesUri(
+        securePageUrl.href,
+        equivalentDomains,
+        regexMatcher,
+        options.defaultUriMatch,
+      );
+    });
   }
 
   /**
