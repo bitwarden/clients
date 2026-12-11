@@ -1,34 +1,74 @@
 import * as enMessages from "../../../../locales/en/messages.json";
+import { SettingsSection, settingsRowId } from "../definitions/setting-definition";
 import { SETTINGS_PAGE_GROUPS, SETTINGS_PAGES } from "../settings-pages";
 
 import { searchSettings } from "./search-settings";
-import {
-  SETTINGS_SEARCH_ENTRIES,
-  SETTINGS_SEARCH_ENTRY_IDS,
-  settingsSearchRowId,
-  withSettingsSearchOverrides,
-} from "./settings-search.registry";
+import { collectSettingsSearch } from "./settings-search.registry";
 
 const messages: Record<string, unknown> = enMessages;
 
+const SETTINGS_SEARCH_ENTRIES = collectSettingsSearch(SETTINGS_PAGES).flatMap(
+  (section) => section.entries,
+);
+
 describe("settings search registry", () => {
-  it("has one entry per id, in id order", () => {
-    expect(SETTINGS_SEARCH_ENTRIES.map((e) => e.id)).toEqual([...SETTINGS_SEARCH_ENTRY_IDS]);
-    expect(new Set(SETTINGS_SEARCH_ENTRY_IDS).size).toBe(SETTINGS_SEARCH_ENTRY_IDS.length);
+  it("lists every setting once, in page, section and row order", () => {
+    expect(SETTINGS_SEARCH_ENTRIES.map((e) => e.id)).toEqual([
+      "unlockWithPin",
+      "unlockWithBiometrics",
+      "requireMasterPasswordOnAppRestart",
+      "autoPromptBiometrics",
+      "sessionTimeout",
+      "syncVault",
+      "clearClipboard",
+      "minimizeOnCopyToClipboard",
+      "theme",
+      "language",
+      "showFavicons",
+      "showQuickCopyActions",
+      "runInBackground",
+      "openAtLogin",
+      "enableSshAgent",
+      "sshAgentPromptBehavior",
+      "duckDuckGoBrowserIntegration",
+      "passkeyProvider",
+      "autotype",
+      "autotypeGa",
+      "allowScreenshots",
+      "hardwareAcceleration",
+    ]);
   });
 
-  it("gives every entry a unique row id derived from its id", () => {
+  it("gives every entry the row id of its setting", () => {
     for (const entry of SETTINGS_SEARCH_ENTRIES) {
-      expect(entry.rowId).toBe(settingsSearchRowId(entry.id));
+      expect(entry.rowId).toBe(settingsRowId(entry.id));
     }
-    expect(new Set(SETTINGS_SEARCH_ENTRIES.map((e) => e.rowId)).size).toBe(
-      SETTINGS_SEARCH_ENTRIES.length,
-    );
   });
 
   it("covers every page", () => {
     const pages = new Set(SETTINGS_SEARCH_ENTRIES.map((e) => e.page));
     expect([...pages].sort()).toEqual(SETTINGS_PAGES.map((p) => p.id).sort());
+  });
+
+  it("adds a section's heading to its settings' keywords", () => {
+    const section: SettingsSection = {
+      id: "test",
+      headingKey: "testHeader",
+      component: class {},
+      settings: [{ id: "testRow", labelKey: "testLabel", keywords: ["testKeyword"] }],
+    };
+
+    const [{ entries }] = collectSettingsSearch([{ id: "general", sections: [section] }]);
+
+    expect(entries).toEqual([
+      {
+        id: "testRow",
+        page: "general",
+        labelKey: "testLabel",
+        keywords: ["testHeader", "testKeyword"],
+        rowId: "settings-row-testRow",
+      },
+    ]);
   });
 
   it("puts the SSH agent settings on the integrations page", () => {
@@ -98,29 +138,11 @@ describe("settings search registry", () => {
       keys.add(page.labelKey);
       keys.add(page.descriptionKey);
     }
-    for (const group of Object.values(SETTINGS_PAGE_GROUPS)) {
+    for (const group of SETTINGS_PAGE_GROUPS) {
       keys.add(group.labelKey);
     }
 
     const missing = [...keys].filter((k) => !(k in messages));
     expect(missing).toEqual([]);
-  });
-
-  describe("withSettingsSearchOverrides", () => {
-    it("replaces keys only on the overridden entries without mutating the input", () => {
-      const result = withSettingsSearchOverrides(SETTINGS_SEARCH_ENTRIES, {
-        unlockWithBiometrics: { labelKey: "unlockWithTouchId" },
-      });
-
-      expect(result.find((e) => e.id === "unlockWithBiometrics")?.labelKey).toBe(
-        "unlockWithTouchId",
-      );
-      expect(SETTINGS_SEARCH_ENTRIES.find((e) => e.id === "unlockWithBiometrics")?.labelKey).toBe(
-        "unlockWithBiometrics",
-      );
-      expect(result.find((e) => e.id === "theme")).toBe(
-        SETTINGS_SEARCH_ENTRIES.find((e) => e.id === "theme"),
-      );
-    });
   });
 });

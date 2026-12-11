@@ -1,5 +1,3 @@
-import { SETTINGS_PAGE_GROUPS, getSettingsPage } from "../settings-pages";
-
 import {
   SettingsSearchEntry,
   SettingsSearchTranslate,
@@ -12,7 +10,7 @@ export const SettingsSearchRank = Object.freeze({
   LabelPrefix: 0,
   /** Every query word appears in the label. */
   LabelContains: 1,
-  /** At least one query word only appears in the description, keywords, or page name. */
+  /** At least one query word only appears in the description or keywords. */
   Other: 2,
 } as const);
 export type SettingsSearchRank = (typeof SettingsSearchRank)[keyof typeof SettingsSearchRank];
@@ -35,7 +33,7 @@ function tokenize(normalizedQuery: string): string[] {
 
 /**
  * Finds the visible settings matching `query`. Every query word must appear somewhere in the
- * translated label, description, keywords, or page name (case and diacritic insensitive).
+ * translated label, description, or keywords (case and diacritic insensitive).
  * Results are ranked label prefix, then label contains, then other matches. Within a rank, rows
  * that need fewer query words matched only through their description come first, so a row whose
  * label or keywords match outranks one that merely mentions the words in its description. Remaining
@@ -60,17 +58,12 @@ export function searchSettings(
     }
 
     const label = translate(entry.labelKey);
-    const page = getSettingsPage(entry.page);
 
     const normalizedLabel = normalizeSettingsSearchText(label);
-    // Label, keywords, and page names are deliberate search surface; descriptions are prose that
-    // mention other features (e.g. "Recommended when using the SSH agent"), so they match weakest.
-    const primaryHaystack = [
-      normalizedLabel,
-      ...(entry.keywords ?? []).map(translate),
-      translate(page.labelKey),
-      translate(SETTINGS_PAGE_GROUPS[page.group].labelKey),
-    ]
+    // Labels and keywords are deliberate search surface; descriptions are prose that mention
+    // other features (e.g. "Recommended when using the SSH agent"), so they match weakest. Page and
+    // group names are left out, since words like "settings" would match every row.
+    const primaryHaystack = [normalizedLabel, ...(entry.keywords ?? []).map(translate)]
       .map(normalizeSettingsSearchText)
       .join("\n");
     const descriptionHaystack = entry.descriptionKey

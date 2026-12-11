@@ -1,46 +1,40 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
-import { combineLatest, firstValueFrom } from "rxjs";
+import { firstValueFrom } from "rxjs";
 import { timeout } from "rxjs/operators";
 
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService, FormFieldModule, SwitchComponent } from "@bitwarden/components";
+import {
+  DialogService,
+  FormFieldModule,
+  SegmentedCardComponent,
+  SwitchComponent,
+} from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
-import { SettingsGroupComponent } from "../shared/settings-group.component";
 import { SettingsSwitchStateComponent } from "../shared/settings-switch-state.component";
 
-import { showAllowScreenshots } from "./advanced-settings";
-
+/** The Privacy card: whether other apps can capture the window. The section is hidden on Linux. */
 @Component({
-  templateUrl: "advanced-settings.component.html",
+  selector: "app-privacy-settings-section",
+  templateUrl: "privacy-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormFieldModule,
     I18nPipe,
     ReactiveFormsModule,
-    SettingsGroupComponent,
+    SegmentedCardComponent,
     SettingsSwitchStateComponent,
     SwitchComponent,
   ],
 })
-export class AdvancedSettingsComponent implements OnInit {
+export class PrivacySettingsSectionComponent implements OnInit {
   private readonly desktopSettingsService = inject(DesktopSettingsService);
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
-  private readonly platformUtilsService = inject(PlatformUtilsService);
 
-  protected readonly showAllowScreenshots = showAllowScreenshots(
-    this.platformUtilsService.getDevice(),
-  );
-
-  protected readonly form = this.formBuilder.nonNullable.group({
-    allowScreenshots: false,
-    enableHardwareAcceleration: true,
-  });
-  /** `form.value` as a signal. `emitEvent: false` writes skip it, so update it after them. */
+  protected readonly form = this.formBuilder.nonNullable.group({ allowScreenshots: false });
   protected readonly formValue = signal(this.form.value);
 
   constructor() {
@@ -50,16 +44,10 @@ export class AdvancedSettingsComponent implements OnInit {
   }
 
   async ngOnInit() {
-    const { preventScreenshots, enableHardwareAcceleration } = await firstValueFrom(
-      combineLatest({
-        preventScreenshots: this.desktopSettingsService.preventScreenshots$,
-        enableHardwareAcceleration: this.desktopSettingsService.hardwareAcceleration$,
-      }),
+    const preventScreenshots = await firstValueFrom(
+      this.desktopSettingsService.preventScreenshots$,
     );
-    this.form.setValue(
-      { allowScreenshots: !preventScreenshots, enableHardwareAcceleration },
-      { emitEvent: false },
-    );
+    this.form.setValue({ allowScreenshots: !preventScreenshots }, { emitEvent: false });
     this.formValue.set(this.form.value);
   }
 
@@ -91,11 +79,5 @@ export class AdvancedSettingsComponent implements OnInit {
         this.formValue.set(this.form.value);
       }
     }
-  }
-
-  protected async saveHardwareAcceleration() {
-    await this.desktopSettingsService.setHardwareAcceleration(
-      this.form.controls.enableHardwareAcceleration.value,
-    );
   }
 }

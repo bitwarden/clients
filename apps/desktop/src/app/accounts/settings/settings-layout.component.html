@@ -5,7 +5,7 @@
       [entries]="searchState.entries()"
       [isVisible]="searchState.isVisible()"
       (selected)="onSearchSelected($event)"
-      (focusin)="searchState.refresh()"
+      (focusin)="searchRefresh.refresh()"
     />
     <span aria-hidden="true" class="tw-mx-2 tw-h-6 tw-w-px tw-bg-border-base"></span>
     <button
@@ -32,8 +32,8 @@
           class="tw-flex tw-flex-col tw-gap-1"
           role="group"
           [attr.aria-labelledby]="
-            group.id === 'account'
-              ? 'settings-nav-account settings-nav-account-email'
+            group.sublabel
+              ? 'settings-nav-' + group.id + ' settings-nav-' + group.id + '-sublabel'
               : 'settings-nav-' + group.id
           "
         >
@@ -44,14 +44,14 @@
             >
               {{ group.labelKey | i18n }}
             </div>
-            @if (group.id === "account") {
+            @if (group.sublabel?.(); as sublabel) {
               <div
-                id="settings-nav-account-email"
+                [id]="'settings-nav-' + group.id + '-sublabel'"
                 class="tw-truncate tw-px-3 tw-text-xs tw-text-fg-body-subtle"
-                [title]="currentUserEmail()"
-                data-testid="settings-nav-account-email"
+                [title]="sublabel"
+                data-testid="settings-nav-group-sublabel"
               >
-                {{ currentUserEmail() }}
+                {{ sublabel }}
               </div>
             }
           </div>

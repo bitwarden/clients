@@ -1,0 +1,22 @@
+<bit-card-segmented [formGroup]="form">
+  <div id="settings-row-showFavicons" class="tw-p-4">
+    <bit-form-control disableMargin>
+      <span class="tw-flex tw-items-center tw-gap-2">
+        <bit-switch formControlName="enableFavicons" (change)="saveFavicons()" />
+        <app-settings-switch-state [on]="formValue().enableFavicons" />
+      </span>
+      <bit-label>{{ "showIconsChangePasswordUrls" | i18n }}</bit-label>
+      <bit-hint>{{ "showIconsChangePasswordUrlsDesc" | i18n }}</bit-hint>
+    </bit-form-control>
+  </div>
+  <div id="settings-row-showQuickCopyActions" class="tw-p-4">
+    <bit-form-control disableMargin>
+      <span class="tw-flex tw-items-center tw-gap-2">
+        <bit-switch formControlName="showQuickCopyActions" (change)="saveQuickCopyActions()" />
+        <app-settings-switch-state [on]="formValue().showQuickCopyActions" />
+      </span>
+      <bit-label>{{ "showQuickCopyActionsInVault" | i18n }}</bit-label>
+      <bit-hint>{{ "showQuickCopyActionsInVaultDesc" | i18n }}</bit-hint>
+    </bit-form-control>
+  </div>
+</bit-card-segmented>

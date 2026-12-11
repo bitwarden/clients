@@ -17,15 +17,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { BitFieldContainerDirective, IconButtonModule, IconModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { SETTINGS_PAGE_GROUPS, SettingsPageId, getSettingsPage } from "../settings-pages";
+import { SettingsPageId, getSettingsPage, getSettingsPageGroup } from "../settings-pages";
 
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import {
-  SETTINGS_SEARCH_ENTRIES,
-  SettingsSearchEntry,
-  SettingsSearchEntryId,
-  SettingsSearchVisibility,
-} from "./settings-search.registry";
+import { SettingsSearchEntry, SettingsSearchVisibility } from "./settings-search.registry";
 
 let nextId = 0;
 
@@ -57,8 +52,8 @@ export class SettingsSearchComponent {
   private readonly injector = inject(Injector);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Searchable settings. Defaults to the full registry. */
-  readonly entries = input<readonly SettingsSearchEntry[]>(SETTINGS_SEARCH_ENTRIES);
+  /** Searchable settings. */
+  readonly entries = input.required<readonly SettingsSearchEntry[]>();
   /**
    * Whether a setting row is currently rendered. Signals read inside the predicate are tracked,
    * so results update when they change.
@@ -112,14 +107,13 @@ export class SettingsSearchComponent {
   });
 
   protected breadcrumb(pageId: SettingsPageId): { groupLabelKey: string; pageLabelKey: string } {
-    const page = getSettingsPage(pageId);
     return {
-      groupLabelKey: SETTINGS_PAGE_GROUPS[page.group].labelKey,
-      pageLabelKey: page.labelKey,
+      groupLabelKey: getSettingsPageGroup(pageId).labelKey,
+      pageLabelKey: getSettingsPage(pageId).labelKey,
     };
   }
 
-  protected optionId(entryId: SettingsSearchEntryId): string {
+  protected optionId(entryId: string): string {
     return `settings-search-option-${this.instanceId}-${entryId}`;
   }
 

@@ -1,0 +1,26 @@
+<bit-card-segmented>
+  <div
+    id="settings-row-syncVault"
+    class="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-p-4"
+  >
+    <div>
+      <div bitTypography="body2" class="tw-font-medium tw-text-fg-heading">
+        {{ "syncVaultHeading" | i18n }}
+      </div>
+      <div class="tw-text-sm tw-text-fg-body-subtle" data-testid="settings-last-sync">
+        {{ "lastSyncLabel" | i18n }} {{ lastSyncText() }}
+      </div>
+    </div>
+    <button
+      type="button"
+      id="settings_button_sync-now"
+      bitButton
+      buttonType="secondary"
+      size="small"
+      [loading]="syncing()"
+      (click)="syncNow()"
+    >
+      {{ "syncNow" | i18n }}
+    </button>
+  </div>
+</bit-card-segmented>

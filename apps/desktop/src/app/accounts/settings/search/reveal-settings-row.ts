@@ -111,3 +111,32 @@ export function revealSettingsRow(rowId: string, focusVisible = false): boolean 
   row.focus(rowFocusOptions);
   return true;
 }
+
+/** How long to wait for a revealed row to appear, e.g. while its page loads its settings. */
+export const SETTINGS_ROW_WAIT_MS = 1000;
+
+/**
+ * Resolves with the element with id `id` once it is in the document, or with `null` after
+ * `timeoutMs`.
+ */
+export function waitForElement(id: string, timeoutMs: number): Promise<HTMLElement | null> {
+  const existing = document.getElementById(id);
+  if (existing) {
+    return Promise.resolve(existing);
+  }
+  return new Promise((resolve) => {
+    const finish = (element: HTMLElement | null) => {
+      observer.disconnect();
+      clearTimeout(timer);
+      resolve(element);
+    };
+    const observer = new MutationObserver(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        finish(element);
+      }
+    });
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+}

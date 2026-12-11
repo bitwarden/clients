@@ -5,7 +5,7 @@ import { mock } from "jest-mock-extended";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
 import { SettingsSearchComponent, SettingsSearchSelection } from "./settings-search.component";
-import { SettingsSearchEntry, SettingsSearchEntryId } from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
   security: "Security",
@@ -18,6 +18,9 @@ const TRANSLATIONS: Record<string, string> = {
   languageLabel: "Language",
   pinLabel: "Unlock with PIN",
   screenshotsLabel: "Allow screenshots",
+  sharedKeyword: "Preference",
+  deviceKeyword: "Device",
+  lookKeyword: "Look and feel",
 };
 
 const ENTRIES: SettingsSearchEntry[] = [
@@ -26,11 +29,30 @@ const ENTRIES: SettingsSearchEntry[] = [
     page: "general",
     labelKey: "themeLabel",
     descriptionKey: "themeDesc",
+    keywords: ["sharedKeyword", "deviceKeyword", "lookKeyword"],
     rowId: "r1",
   },
-  { id: "language", page: "general", labelKey: "languageLabel", rowId: "r2" },
-  { id: "unlockWithPin", page: "security", labelKey: "pinLabel", rowId: "r3" },
-  { id: "allowScreenshots", page: "advanced", labelKey: "screenshotsLabel", rowId: "r4" },
+  {
+    id: "language",
+    page: "general",
+    labelKey: "languageLabel",
+    keywords: ["sharedKeyword", "deviceKeyword", "lookKeyword"],
+    rowId: "r2",
+  },
+  {
+    id: "unlockWithPin",
+    page: "security",
+    labelKey: "pinLabel",
+    keywords: ["sharedKeyword"],
+    rowId: "r3",
+  },
+  {
+    id: "allowScreenshots",
+    page: "advanced",
+    labelKey: "screenshotsLabel",
+    keywords: ["sharedKeyword", "deviceKeyword"],
+    rowId: "r4",
+  },
 ];
 
 describe("SettingsSearchComponent", () => {
@@ -121,7 +143,7 @@ describe("SettingsSearchComponent", () => {
   });
 
   it("announces the result count", () => {
-    type("settings");
+    type("preference");
     expect(options()).toHaveLength(4);
     expect(status()).toBe("settingsSearchResultCountVfo1:4");
   });
@@ -137,16 +159,16 @@ describe("SettingsSearchComponent", () => {
   });
 
   it("hides entries the host reports as not visible", () => {
-    const isVisible = (id: SettingsSearchEntryId) => id !== "language";
+    const isVisible = (id: string) => id !== "language";
     fixture.componentRef.setInput("isVisible", isVisible);
-    type("desktop app settings");
+    type("device");
 
     const labels = options().map((o) => o.querySelector("span")?.textContent?.trim());
     expect(labels).toEqual(["Theme", "Allow screenshots"]);
   });
 
   it("moves the active option with ArrowDown/ArrowUp, wrapping, via aria-activedescendant", () => {
-    type("desktop app settings"); // theme, language, allowScreenshots
+    type("device"); // theme, language, allowScreenshots
     expect(input().hasAttribute("aria-activedescendant")).toBe(false);
 
     expect(press("ArrowDown").defaultPrevented).toBe(true);
@@ -165,14 +187,14 @@ describe("SettingsSearchComponent", () => {
   });
 
   it("resets the active option when the query changes", () => {
-    type("desktop app settings");
+    type("device");
     press("ArrowDown");
     type("theme");
     expect(input().hasAttribute("aria-activedescendant")).toBe(false);
   });
 
   it("selects the active option on Enter and clears the search", () => {
-    type("desktop app settings");
+    type("device");
     press("ArrowDown");
     press("ArrowDown");
 
@@ -201,9 +223,9 @@ describe("SettingsSearchComponent", () => {
     const languageVisible = signal(true);
     fixture.componentRef.setInput(
       "isVisible",
-      (id: SettingsSearchEntryId) => id !== "language" || languageVisible(),
+      (id: string) => id !== "language" || languageVisible(),
     );
-    type("general");
+    type("look");
     press("ArrowDown");
     press("ArrowDown");
     expect(input().getAttribute("aria-activedescendant")).toContain("language");

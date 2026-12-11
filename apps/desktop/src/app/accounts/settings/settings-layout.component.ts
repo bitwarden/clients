@@ -11,7 +11,6 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import {
   ActivatedRoute,
   Router,
@@ -20,7 +19,6 @@ import {
   RouterOutlet,
 } from "@angular/router";
 
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   IconButtonModule,
   IconModule,
@@ -31,7 +29,13 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
 
-import { clearSettingsRowHighlight, revealSettingsRow } from "./search/reveal-settings-row";
+import {
+  SETTINGS_ROW_WAIT_MS,
+  clearSettingsRowHighlight,
+  revealSettingsRow,
+  waitForElement,
+} from "./search/reveal-settings-row";
+import { SettingsSearchRefresh } from "./search/settings-search-refresh";
 import { SettingsSearchStateService } from "./search/settings-search-state.service";
 import {
   SettingsSearchComponent,
@@ -40,7 +44,6 @@ import {
 import {
   SETTINGS_PAGE_GROUPS,
   SETTINGS_PAGE_ROUTE_DATA_KEY,
-  SETTINGS_PAGES,
   SettingsPageId,
   getSettingsPage,
 } from "./settings-pages";
@@ -49,7 +52,7 @@ import {
 @Component({
   templateUrl: "settings-layout.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [SettingsSearchStateService],
+  providers: [SettingsSearchRefresh, SettingsSearchStateService],
   imports: [
     DesktopHeaderComponent,
     I18nPipe,
@@ -64,16 +67,16 @@ import {
   ],
 })
 export class SettingsLayoutComponent {
-  private readonly accountService = inject(AccountService);
   private readonly injector = inject(Injector);
   private readonly location = inject(Location);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly searchState = inject(SettingsSearchStateService);
+  protected readonly searchRefresh = inject(SettingsSearchRefresh);
 
-  protected readonly navGroups = Object.values(SETTINGS_PAGE_GROUPS).map((group) => ({
+  protected readonly navGroups = SETTINGS_PAGE_GROUPS.map((group) => ({
     ...group,
-    pages: SETTINGS_PAGES.filter((page) => page.group === group.id),
+    sublabel: group.sublabel?.(),
   }));
 
   protected readonly page = signal<SettingsPageId | undefined>(undefined);
@@ -83,9 +86,6 @@ export class SettingsLayoutComponent {
   });
   private readonly heading = viewChild<ElementRef<HTMLElement>>("heading");
 
-  private readonly activeAccount = toSignal(this.accountService.activeAccount$);
-  protected readonly currentUserEmail = computed(() => this.activeAccount()?.email);
-
   /** True when an earlier in-app navigation exists, so history.back() stays inside the app. */
   private readonly cameFromApp = !!this.router.currentNavigation()?.previousNavigation;
 
@@ -93,7 +93,6 @@ export class SettingsLayoutComponent {
   private readonly focusOnActivate = signal<(() => void) | undefined>(undefined);
 
   constructor() {
-    void this.searchState.refresh();
     // Cancels a pending search-result highlight timer when the settings view closes.
     inject(DestroyRef).onDestroy(clearSettingsRowHighlight);
   }
@@ -111,13 +110,15 @@ export class SettingsLayoutComponent {
     this.focusAfterShowing(id, () => this.focusHeading());
   }
 
+  /** Opens the result's page and reveals its row, once the page has loaded the row. */
   protected async onSearchSelected({ entry, viaKeyboard }: SettingsSearchSelection) {
-    this.focusAfterShowing(entry.page, () => {
-      if (!revealSettingsRow(entry.rowId, viaKeyboard)) {
-        this.focusHeading();
-      }
-    });
-    await this.router.navigate([entry.page], { relativeTo: this.route, replaceUrl: true });
+    if (entry.page !== this.page()) {
+      await this.router.navigate([entry.page], { relativeTo: this.route, replaceUrl: true });
+    }
+    const row = await waitForElement(entry.rowId, SETTINGS_ROW_WAIT_MS);
+    if (row == null || !revealSettingsRow(entry.rowId, viaKeyboard)) {
+      this.focusHeading();
+    }
   }
 
   protected async close() {
