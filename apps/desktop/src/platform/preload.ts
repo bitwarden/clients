@@ -23,6 +23,7 @@ import {
 } from "../models/native-messaging";
 import { isDev } from "../utils";
 
+import { RENDERER_READY_CHANNEL } from "./renderer-ready";
 import { ClipboardWriteMessage } from "./types/clipboard";
 import { PickedFile, PickFilesOptions } from "./types/file-picker";
 
@@ -153,6 +154,9 @@ export default {
     ipcRenderer.on("systemThemeUpdated", wrapper);
     return () => ipcRenderer.removeListener("systemThemeUpdated", wrapper);
   },
+
+  /** Tells main that the renderer's listeners are up; see {@link RENDERER_READY_CHANNEL}. */
+  rendererReady: () => ipcRenderer.send(RENDERER_READY_CHANNEL),
 
   isWindowVisible: (): Promise<boolean> => ipcRenderer.invoke("windowVisible"),
 
