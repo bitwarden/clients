@@ -36,18 +36,17 @@ export class BrowserIntegrationSettingsSectionComponent implements OnInit {
   private readonly stateService = inject(StateService);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    enableDuckDuckGoBrowserIntegration: false,
+    duckDuckGoBrowserIntegration: false,
   });
 
   async ngOnInit() {
     const enabled = await firstValueFrom(
       this.desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$,
     );
-    this.form.setValue({ enableDuckDuckGoBrowserIntegration: enabled }, { emitEvent: false });
+    this.form.setValue({ duckDuckGoBrowserIntegration: enabled }, { emitEvent: false });
   }
 
-  protected async saveDdgBrowserIntegration() {
-    const enabled = this.form.controls.enableDuckDuckGoBrowserIntegration.value;
+  protected async saveDdgBrowserIntegration(enabled: boolean) {
     await this.desktopAutofillSettingsService.setEnableDuckDuckGoBrowserIntegration(enabled);
 
     // Adding to cover users on a previous version of DDG

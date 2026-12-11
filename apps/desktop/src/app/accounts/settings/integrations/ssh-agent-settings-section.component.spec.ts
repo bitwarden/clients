@@ -84,8 +84,7 @@ describe("SshAgentSettingsSectionComponent", () => {
     it("saves the ssh agent switch", async () => {
       await component.ngOnInit();
 
-      component["form"].controls.enableSshAgent.setValue(true);
-      await component["saveSshAgent"]();
+      await component["saveSshAgent"](true);
 
       expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledWith(true);
     });

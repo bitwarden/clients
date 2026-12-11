@@ -7,9 +7,8 @@ import { SegmentedCardComponent } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsStateService } from "../definitions/settings-state.service";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
-
-import { showOpenAtLogin } from "./startup-settings";
 
 /** The run in background description depends on the device; the section's setup supplies it. */
 export const STARTUP_SETTINGS = {
@@ -35,7 +34,7 @@ export class StartupSettingsSectionComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly messagingService = inject(MessagingService);
 
-  protected readonly showOpenAtLoginOption = showOpenAtLogin();
+  protected readonly isVisible = inject(SettingsStateService).isVisible;
   protected readonly form = this.formBuilder.nonNullable.group({
     runInBackground: false,
     openAtLogin: false,
@@ -51,15 +50,13 @@ export class StartupSettingsSectionComponent implements OnInit {
     this.form.setValue(values, { emitEvent: false });
   }
 
-  protected async saveRunInBackground() {
-    await this.desktopSettingsService.setRunInBackground(this.form.controls.runInBackground.value);
+  protected async saveRunInBackground(enabled: boolean) {
+    await this.desktopSettingsService.setRunInBackground(enabled);
   }
 
-  protected async saveOpenAtLogin() {
-    await this.desktopSettingsService.setOpenAtLogin(this.form.controls.openAtLogin.value);
+  protected async saveOpenAtLogin(enabled: boolean) {
+    await this.desktopSettingsService.setOpenAtLogin(enabled);
     // TODO: Ideally DesktopSettingsService.openAtLogin$ could be subscribed to directly rather than sending a message
-    this.messagingService.send(
-      this.form.controls.openAtLogin.value ? "addOpenAtLogin" : "removeOpenAtLogin",
-    );
+    this.messagingService.send(enabled ? "addOpenAtLogin" : "removeOpenAtLogin");
   }
 }

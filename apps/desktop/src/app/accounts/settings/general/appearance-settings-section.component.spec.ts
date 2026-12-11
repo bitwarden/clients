@@ -77,9 +77,9 @@ describe("AppearanceSettingsSectionComponent", () => {
     });
   });
 
-  describe("locale valueChanges", () => {
+  describe("language valueChanges", () => {
     it("saves the new locale value when changed", () => {
-      component["form"].controls.locale.setValue("fr");
+      component["form"].controls.language.setValue("fr");
 
       expect(i18nService.setLocale).toHaveBeenLastCalledWith("fr");
     });

@@ -2,7 +2,7 @@
   <app-settings-switch-row
     [setting]="settings.enableSshAgent"
     formControlName="enableSshAgent"
-    (changed)="saveSshAgent()"
+    (changed)="saveSshAgent($event)"
   />
 
   @if (formValue().enableSshAgent) {

@@ -1,12 +1,12 @@
 <bit-card-segmented [formGroup]="form">
   <app-settings-switch-row
     [setting]="settings.showFavicons"
-    formControlName="enableFavicons"
-    (changed)="saveFavicons()"
+    formControlName="showFavicons"
+    (changed)="saveFavicons($event)"
   />
   <app-settings-switch-row
     [setting]="settings.showQuickCopyActions"
     formControlName="showQuickCopyActions"
-    (changed)="saveQuickCopyActions()"
+    (changed)="saveQuickCopyActions($event)"
   />
 </bit-card-segmented>

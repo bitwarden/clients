@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
@@ -20,9 +12,6 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { DeviceType } from "@bitwarden/common/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   DialogService,
@@ -36,9 +25,8 @@ import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { DesktopPremiumUpgradePromptService } from "../../../../billing/services/desktop-premium-upgrade-prompt.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsStateService } from "../definitions/settings-state.service";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
-
-import { autotypeVisibility$ } from "./integration-settings";
 
 export const AUTOTYPE_SETTINGS = {
   autotype: {
@@ -87,26 +75,16 @@ export class AutotypeSectionComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
 
-  private readonly device = inject(PlatformUtilsService).getDevice();
-
-  private readonly autotypeVisibility = toSignal(
-    autotypeVisibility$(inject(ConfigService), this.device),
-    { initialValue: { mvp: false, ga: false } },
-  );
-  protected readonly showEnableAutotype = computed(() => this.autotypeVisibility().mvp);
-  protected readonly showEnableAutotypeGa = computed(() => this.autotypeVisibility().ga);
+  protected readonly isVisible = inject(SettingsStateService).isVisible;
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    enableAutotype: this.formBuilder.nonNullable.control<boolean>({
-      value: false,
-      disabled: true,
-    }),
-    enableAutotypeGa: this.formBuilder.nonNullable.control<boolean>({
-      value: false,
-      disabled: true,
-    }),
+    autotype: this.formBuilder.nonNullable.control<boolean>({ value: false, disabled: true }),
+    autotypeGa: this.formBuilder.nonNullable.control<boolean>({ value: false, disabled: true }),
   });
-  protected readonly formValue = signal(this.form.value);
+  /** Excludes disabled controls, so the shortcut hint stays hidden without premium. */
+  protected readonly formValue = toSignal(this.form.valueChanges, {
+    initialValue: this.form.value,
+  });
 
   protected readonly autotypeShortcut = toSignal(
     this.desktopAutotypeMvpService.autotypeKeyboardShortcut$.pipe(
@@ -121,26 +99,15 @@ export class AutotypeSectionComponent implements OnInit {
     { initialValue: null },
   );
 
-  constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
-  }
-
   async ngOnInit() {
     const values = await firstValueFrom(
       combineLatest({
-        enableAutotype: this.desktopAutotypeMvpService.autotypeEnabledUserSetting$,
-        enableAutotypeGa: this.desktopAutotypeService.autotypeEnabledUserSetting$,
+        autotype: this.desktopAutotypeMvpService.autotypeEnabledUserSetting$,
+        autotypeGa: this.desktopAutotypeService.autotypeEnabledUserSetting$,
       }),
     );
-    this.form.setValue(values, { emitEvent: false });
-    this.formValue.set(this.form.value);
+    this.form.setValue(values);
 
-    // Autotype is only available on Windows
-    if (this.device !== DeviceType.WindowsDesktop) {
-      return;
-    }
     this.accountService.activeAccount$
       .pipe(
         getUserId,
@@ -151,24 +118,18 @@ export class AutotypeSectionComponent implements OnInit {
       )
       .subscribe((hasPremium) => {
         if (hasPremium) {
-          this.form.controls.enableAutotype.enable(); // MVP, delete with PM-41067
-          this.form.controls.enableAutotypeGa.enable();
+          this.form.controls.autotype.enable(); // MVP, delete with PM-41067
+          this.form.controls.autotypeGa.enable();
         }
       });
   }
 
-  protected async saveEnableAutotype() {
-    await this.desktopAutotypeMvpService.setAutotypeEnabledState(
-      this.form.controls.enableAutotype.value,
-    );
+  protected async saveEnableAutotype(enabled: boolean) {
+    await this.desktopAutotypeMvpService.setAutotypeEnabledState(enabled);
   }
 
-  protected async saveAutotypeShortcut() {
-    // disable the shortcut so that the user can't re-enter the existing
-    // shortcut and trigger the feature during the settings menu.
-    // it is not necessary to check if it's already enabled, because
-    // the edit shortcut is only available if the feature is enabled
-    // in the settings.
+  protected async editAutotypeShortcut() {
+    // Pauses autotype so typing the current shortcut in the dialog doesn't trigger it.
     await this.desktopAutotypeMvpService.setAutotypeEnabledState(false);
 
     const dialogRef = AutotypeShortcutComponent.open(this.dialogService);
@@ -184,18 +145,12 @@ export class AutotypeSectionComponent implements OnInit {
     await this.desktopAutotypeMvpService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
-  protected async saveEnableAutotypeGa() {
-    await this.desktopAutotypeService.setAutotypeEnabledState(
-      this.form.controls.enableAutotypeGa.value,
-    );
+  protected async saveEnableAutotypeGa(enabled: boolean) {
+    await this.desktopAutotypeService.setAutotypeEnabledState(enabled);
   }
 
-  protected async saveAutotypeGaShortcut() {
-    // disable the shortcut so that the user can't re-enter the existing
-    // shortcut and trigger the feature during the settings menu.
-    // it is not necessary to check if it's already enabled, because
-    // the edit shortcut is only available if the feature is enabled
-    // in the settings.
+  protected async editAutotypeGaShortcut() {
+    // Pauses autotype so typing the current shortcut in the dialog doesn't trigger it.
     await this.desktopAutotypeService.setAutotypeEnabledState(false);
 
     const dialogRef = AutotypeShortcutComponent.open(this.dialogService);

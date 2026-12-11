@@ -56,8 +56,7 @@ describe("PerformanceSettingsSectionComponent", () => {
   });
 
   it("saves hardware acceleration", async () => {
-    component["form"].controls.enableHardwareAcceleration.setValue(false);
-    await component["saveHardwareAcceleration"]();
+    await component["saveHardwareAcceleration"](false);
 
     expect(desktopSettingsService.setHardwareAcceleration).toHaveBeenCalledWith(false);
   });

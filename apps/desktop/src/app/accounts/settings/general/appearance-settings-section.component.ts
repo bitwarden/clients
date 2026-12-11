@@ -47,7 +47,7 @@ export class AppearanceSettingsSectionComponent implements OnInit {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     theme: [null as Theme | null],
-    locale: [null as string | null],
+    language: [null as string | null],
   });
 
   async ngOnInit() {
@@ -57,7 +57,7 @@ export class AppearanceSettingsSectionComponent implements OnInit {
         locale: this.i18nService.userSetLocale$,
       }),
     );
-    this.form.setValue({ theme, locale: locale ?? null }, { emitEvent: false });
+    this.form.setValue({ theme, language: locale ?? null }, { emitEvent: false });
 
     this.form.controls.theme.valueChanges
       .pipe(
@@ -67,7 +67,7 @@ export class AppearanceSettingsSectionComponent implements OnInit {
       )
       .subscribe();
 
-    this.form.controls.locale.valueChanges
+    this.form.controls.language.valueChanges
       .pipe(
         concatMap((value) => this.i18nService.setLocale(value)),
         takeUntilDestroyed(this.destroyRef),

@@ -69,14 +69,13 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
 
       await render();
 
-      expect(component["form"].value.enableDuckDuckGoBrowserIntegration).toBe(true);
+      expect(component["form"].value.duckDuckGoBrowserIntegration).toBe(true);
     });
 
     it("saves the setting, its legacy copy and the native messaging manifest", async () => {
       await render();
-      component["form"].controls.enableDuckDuckGoBrowserIntegration.setValue(true);
 
-      await component["saveDdgBrowserIntegration"]();
+      await component["saveDdgBrowserIntegration"](true);
 
       expect(
         desktopAutofillSettingsService.setEnableDuckDuckGoBrowserIntegration,
@@ -90,7 +89,7 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
       nativeMessagingManifestService.generateDuckDuckGo.mockResolvedValue(new Error("failed"));
       await render();
 
-      await component["saveDdgBrowserIntegration"]();
+      await component["saveDdgBrowserIntegration"](true);
 
       expect(logService.error).toHaveBeenCalledWith(
         "Error in DDG browser integration: Error: failed",

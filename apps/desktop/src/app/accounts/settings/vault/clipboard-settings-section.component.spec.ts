@@ -87,8 +87,7 @@ describe("ClipboardSettingsSectionComponent", () => {
   });
 
   it("saves minimize on copy for the active user", async () => {
-    component["form"].controls.minimizeOnCopyToClipboard.setValue(true);
-    await component["saveMinOnCopyToClipboard"]();
+    await component["saveMinOnCopyToClipboard"](true);
 
     expect(desktopSettingsService.setMinimizeOnCopy).toHaveBeenCalledWith(true, userId);
   });

@@ -71,8 +71,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
   it("refreshes the vault after saving favicons", async () => {
     await render();
 
-    component["form"].controls.enableFavicons.setValue(true);
-    await component["saveFavicons"]();
+    await component["saveFavicons"](true);
 
     expect(domainSettingsService.setShowFavicons).toHaveBeenCalledWith(true);
     expect(messagingService.send).toHaveBeenCalledWith("refreshCiphers");
@@ -89,8 +88,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
   it("saves quick copy actions", async () => {
     await render();
 
-    component["form"].controls.showQuickCopyActions.setValue(true);
-    await component["saveQuickCopyActions"]();
+    await component["saveQuickCopyActions"](true);
 
     expect(vaultCopyButtonsService.setShowQuickCopyActions).toHaveBeenCalledWith(true);
   });

@@ -41,12 +41,10 @@ export class PrivacySettingsSectionComponent implements OnInit {
     this.form.setValue({ allowScreenshots: !preventScreenshots }, { emitEvent: false });
   }
 
-  protected async savePreventScreenshots() {
-    await this.desktopSettingsService.setPreventScreenshots(
-      !this.form.controls.allowScreenshots.value,
-    );
+  protected async saveAllowScreenshots(allowed: boolean) {
+    await this.desktopSettingsService.setPreventScreenshots(!allowed);
 
-    if (!this.form.controls.allowScreenshots.value) {
+    if (!allowed) {
       const dialogRef = this.dialogService.openSimpleDialogRef({
         title: { key: "confirmWindowStillVisibleTitle" },
         content: { key: "confirmWindowStillVisibleContent" },
@@ -54,16 +52,16 @@ export class PrivacySettingsSectionComponent implements OnInit {
         cancelButtonText: null,
         type: "info",
       });
-      let enabled = true;
+      let confirmed: boolean;
       try {
-        enabled = !!(await firstValueFrom(dialogRef.closed.pipe(timeout(10000))));
+        confirmed = !!(await firstValueFrom(dialogRef.closed.pipe(timeout(10000))));
       } catch {
-        enabled = false;
+        confirmed = false;
       } finally {
         await dialogRef.close();
       }
 
-      if (!enabled) {
+      if (!confirmed) {
         await this.desktopSettingsService.setPreventScreenshots(false);
         this.form.controls.allowScreenshots.setValue(true, { emitEvent: false });
       }
