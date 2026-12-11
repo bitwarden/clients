@@ -8,6 +8,8 @@ import {
   PremiumTrialTopFeature,
   PremiumTrialTopFeatures,
 } from "@bitwarden/angular/billing/components/premium-trial";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -16,6 +18,7 @@ import { PremiumTrialProgressService } from "./premium-trial-progress.service";
 
 /** The trial hub's features in the browser extension. */
 export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
+  private readonly configService = inject(ConfigService);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
 
@@ -36,14 +39,16 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   topFeatures$(userId: UserId): Observable<PremiumTrialTopFeature[]> {
     // Health has its own availability rules (a feature flag, and no organization above Free or
     // Families), separate from the trial. Its route guard turns away anyone who fails them, so
-    // Health is only offered to users who can open it.
+    // Health is only offered to users who can open it. Sharing an item by link is behind its own
+    // flag: while it is off no item offers it, so the row could never be completed.
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
+      this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
       this.premiumTrialProgressService.progress$(userId),
     ]).pipe(
-      map(([healthEnabled, progress]) => [
+      map(([healthEnabled, sharingEnabled, progress]) => [
         ...(healthEnabled ? [{ ...this.health, completed: progress.health }] : []),
-        { ...this.shareViaLink, completed: progress.shareViaLink },
+        ...(sharingEnabled ? [{ ...this.shareViaLink, completed: progress.shareViaLink }] : []),
         { ...this.sendFiles, completed: progress.sendFiles },
       ]),
     );

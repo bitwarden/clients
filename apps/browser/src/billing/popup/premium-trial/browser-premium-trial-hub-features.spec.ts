@@ -1,6 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -14,11 +16,15 @@ import {
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
   let healthEnabled$: BehaviorSubject<boolean>;
+  let sharingEnabled$: BehaviorSubject<boolean>;
+  let getFeatureFlag$: jest.Mock;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let sut: BrowserPremiumTrialHubFeatures;
 
   beforeEach(() => {
     healthEnabled$ = new BehaviorSubject<boolean>(true);
+    sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    getFeatureFlag$ = jest.fn().mockReturnValue(sharingEnabled$);
     progress$ = new BehaviorSubject<PremiumTrialProgress>({
       health: false,
       shareViaLink: false,
@@ -27,6 +33,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
+        { provide: ConfigService, useValue: { getFeatureFlag$ } },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
       ],
@@ -50,6 +57,14 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     healthEnabled$.next(false);
 
     expect(await testIds()).toEqual(["premium-trial-hub-share", "premium-trial-hub-send"]);
+  });
+
+  it("leaves out share via link while sharing an item by link is behind its flag", async () => {
+    // With the flag off no item offers sharing, so the row could never be completed.
+    sharingEnabled$.next(false);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
+    expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PM34203TemporaryItemSharing);
   });
 
   it("points each feature at its extension tab", async () => {
