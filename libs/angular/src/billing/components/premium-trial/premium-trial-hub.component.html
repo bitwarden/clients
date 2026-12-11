@@ -21,7 +21,6 @@
         height="auto"
         data-testid="premium-trial-hub-top-features-accordion"
         [title]="'premiumTrialTopFeatures' | i18n"
-        [(open)]="topFeaturesExpanded"
       >
         <span
           slot="end"
@@ -89,7 +88,7 @@
         height="auto"
         data-testid="premium-trial-hub-explore-more-accordion"
         [title]="'premiumTrialExploreMore' | i18n"
-        [(open)]="exploreMoreExpanded"
+        [open]="true"
       >
         <!-- One shrinkable column: the accordion's panel is a grid that will not narrow below its
              content's longest line, which pushes the rows past its border. -->
