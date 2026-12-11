@@ -11,11 +11,11 @@ import {
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
-
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
+import { PremiumTrialHubFeatures, PremiumTrialTopFeatures } from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 // A fixed date keeps the stories identical from one run to the next.
@@ -45,7 +45,7 @@ const withTrial = (trial: PremiumTrial | null) =>
 const i18n = () =>
   new I18nMockService({
     close: "Close",
-    emergencyAccess: "Emergency access",
+    premiumTrialEmergencyAccess: "Emergency access",
     loading: "Loading",
     premiumTrialDaysRemaining: "__$1__ days",
     premiumTrialOneDayRemaining: "1 day",
@@ -68,14 +68,17 @@ const i18n = () =>
     premiumTrialFileAttachments: "File attachments",
     premiumTrialArchive: "Archive",
     premiumTrialKeepPremium: "Keep Premium",
+    premiumTrialHubTrialEndNote:
+      "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
   });
 
 const sharedProviders = [
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: I18nService, useFactory: i18n },
-  // Both components provide the browser upgrade prompt themselves; it only needs a dialog service.
   { provide: DialogService, useValue: { open: () => {} } },
+  // Provided by the host app's root injector in production.
+  { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
 ];
 
 const chipOnNavBar = () => ({
@@ -93,7 +96,7 @@ const chipMeta: Meta<PremiumTrialChipComponent> = {
     docs: {
       description: {
         component:
-          "Shown in the extension's header to a user in a reverse Premium trial: a 30-day grant of premium access given to some new Free accounts. It shows the days remaining and opens the trial hub. It renders nothing for anyone who has no trial to show.",
+          "Shown to a user in a reverse Premium trial: a 30-day grant of premium access given to some new Free accounts. It shows the days remaining and opens the trial hub. It renders nothing for anyone who has no trial to show.",
       },
     },
   },
@@ -134,7 +137,7 @@ const priceFails = () => throwError(() => new Error("Pricing service unavailable
 const hubProviders = (
   trial: PremiumTrial,
   pricingTiers: () => Observable<unknown>,
-  healthEnabled = true,
+  includeHealth = true,
 ) =>
   moduleMetadata({
     imports: [PremiumTrialHubComponent],
@@ -146,7 +149,17 @@ const hubProviders = (
         useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
       },
       { provide: DialogRef, useValue: { close: async () => {} } },
-      { provide: HealthAccessService, useValue: { healthEnabled$: () => of(healthEnabled) } },
+      {
+        provide: PremiumTrialHubFeatures,
+        useValue: {
+          topFeatures$: () =>
+            of([
+              ...(includeHealth ? [PremiumTrialTopFeatures.health(["/health"])] : []),
+              PremiumTrialTopFeatures.shareViaLink(["/vault"]),
+              PremiumTrialTopFeatures.sendFiles(["/send"]),
+            ]),
+        },
+      },
     ],
   });
 
@@ -176,7 +189,7 @@ export const HubWithoutPrice: HubStory = {
   render: hub,
 };
 
-/** Health is not available to this user, so it is not offered. */
+/** The host app left out a feature this user cannot open, such as Health in the extension. */
 export const HubWithoutHealth: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
