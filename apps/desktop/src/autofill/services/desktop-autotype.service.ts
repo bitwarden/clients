@@ -6,6 +6,8 @@ import {
   defer,
   distinctUntilChanged,
   EMPTY,
+  filter,
+  firstValueFrom,
   map,
   Observable,
   of,
@@ -36,14 +38,20 @@ import {
 } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LogService } from "@bitwarden/logging";
 import {
+  AutotypeCredentials,
+  AutotypeRenderDriver,
+  AutotypeRunningApp,
   autotypeRequestSetEnabled,
   autotypeRequestSetKeyboardShortcut,
+  registerAutotypeRenderHandlers,
 } from "@bitwarden/sdk-internal";
 
 import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shortcut";
 
+import { AutotypeMatchCounts, findAutotypeLogin } from "./autotype-matching";
 import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.service";
 
 /**
@@ -119,6 +127,28 @@ function sameState(a: AutotypeState, b: AutotypeState): boolean {
 /** Describes a state in the dev logs */
 function describeState(state: AutotypeState): string {
   return state.enabled ? `on with ${state.keyboardShortcut.join("+")}` : "off";
+}
+
+/** Describes how a login was found, in the dev logs. Counts only, never names or IDs. */
+function describeMatchCounts(counts: AutotypeMatchCounts): string {
+  const { skipped } = counts;
+  return (
+    `${counts.eligible} eligible logins of ${counts.items} items ` +
+    `(skipped: ${skipped.notALogin} not a login, ${skipped.deletedOrArchived} deleted or archived, ` +
+    `${skipped.reprompt} reprompt, ${skipped.hiddenPassword} hidden password, ` +
+    `${skipped.incomplete} incomplete); ` +
+    `${counts.pairings} pairings with this app on ${counts.matchingLogins} logins; ` +
+    `skipped ${counts.invalidPairings} invalid pairings and ${counts.unknownPackaging} with unknown packaging`
+  );
+}
+
+/**
+ * The credentials to type for a login, or `undefined` if it's missing either. `findAutotypeLogin`
+ * only returns logins that have both, but the types don't say so.
+ */
+function toCredentials(login: CipherView): AutotypeCredentials | undefined {
+  const { username, password } = login.login;
+  return username && password ? { username, password } : undefined;
 }
 
 @Injectable({
@@ -226,6 +256,11 @@ export class DesktopAutotypeService implements OnDestroy {
       "Failed to set Autotype keyboard shortcut.",
     );
 
+    // Answer the main process's requests for the credentials to type. This is registered before
+    // the state is sent below, because main only registers the shortcut once it's told Autotype
+    // is on, so the handler is always ready before the shortcut can be pressed.
+    await this.registerCredentialsHandler();
+
     // Send each state to the main process, which registers or unregisters the shortcut. Every
     // state is sent, in order, including the "off" ones: they release the previous account's
     // shortcut on an account switch, a logout and a renderer reload.
@@ -235,6 +270,104 @@ export class DesktopAutotypeService implements OnDestroy {
         takeUntil(this.destroy$),
       )
       .subscribe();
+  }
+
+  private async registerCredentialsHandler(): Promise<void> {
+    // The method name is snake_case because it implements the SDK's `AutotypeRenderDriver`
+    // interface. It must return a promise, which it does because the method it calls is `async`.
+    const driver: AutotypeRenderDriver = {
+      get_autotype_credentials: (app) => this.getAutotypeCredentials(app),
+    };
+
+    try {
+      await registerAutotypeRenderHandlers(this.ipcService.client, driver);
+    } catch (error: unknown) {
+      this.logService.error("Failed to register the Autotype credentials handler.", error);
+    }
+  }
+
+  /**
+   * Answers the main process when the Autotype shortcut is pressed: the username and password of
+   * the active account's login paired with the focused app, or `undefined` to type nothing.
+   *
+   * Everything is checked again at this moment, for the active account only: whether Autotype is
+   * on for it, and its logins. Main only registers the shortcut while Autotype is on, but this
+   * doesn't rely on that.
+   *
+   * Never throws. The logs never contain the app's name or path, or any vault data.
+   */
+  private async getAutotypeCredentials(
+    focusedApp: AutotypeRunningApp,
+  ): Promise<AutotypeCredentials | undefined> {
+    this.logService.debug("[Autotype] credentials: request received");
+
+    try {
+      const userId = await this.activeUserIdNow();
+      if (userId == null) {
+        this.logService.debug("[Autotype] credentials: no active account, so none are sent");
+        return undefined;
+      }
+      if (!(await this.autotypeOnNow(userId))) {
+        this.logService.debug(
+          "[Autotype] credentials: Autotype is off for the active account, so none are sent",
+        );
+        return undefined;
+      }
+
+      const start = Date.now();
+      const ciphers = await this.decryptedCiphers(userId);
+      this.logService.debug(
+        `[Autotype] credentials: vault decrypted, ${ciphers.length} items, waited ${Date.now() - start} ms`,
+      );
+
+      // Decrypting can take a while. If the active account changed or Autotype turned off for it
+      // meanwhile (for example, it was locked), nothing is sent.
+      if ((await this.activeUserIdNow()) !== userId || !(await this.autotypeOnNow(userId))) {
+        this.logService.debug(
+          "[Autotype] credentials: the active account or its Autotype state changed while waiting, so none are sent",
+        );
+        return undefined;
+      }
+
+      const { login, counts } = findAutotypeLogin(ciphers, focusedApp);
+      this.logService.debug(`[Autotype] credentials: ${describeMatchCounts(counts)}`);
+
+      const credentials = login == null ? undefined : toCredentials(login);
+      if (credentials == null) {
+        this.logService.debug(
+          "[Autotype] credentials: no eligible login is paired with this app, so none are sent",
+        );
+        return undefined;
+      }
+
+      // TODO: ask before filling, when the user or an org policy wants that (PM-38917)
+      this.logService.debug(
+        `[Autotype] credentials: sending the login with the oldest pairing (tie broken: ${counts.tieBroken ? "yes" : "no"})`,
+      );
+      return credentials;
+    } catch (error: unknown) {
+      this.logService.error("Failed to find the Autotype credentials.", error);
+      return undefined;
+    }
+  }
+
+  private activeUserIdNow(): Promise<UserId | null> {
+    return firstValueFrom(this.accountService.activeAccount$.pipe(getOptionalUserId));
+  }
+
+  private async autotypeOnNow(userId: UserId): Promise<boolean> {
+    const { enabled } = await firstValueFrom(this.autotypeStateFor$(userId));
+    return enabled;
+  }
+
+  // The account's decrypted vault items. While the vault is being decrypted, `cipherViews$` emits
+  // `null`, so this waits for the first list.
+  private decryptedCiphers(userId: UserId): Promise<CipherView[]> {
+    return firstValueFrom(
+      this.cipherService
+        .cipherViews$(userId)
+        .pipe(filter((ciphers): ciphers is CipherView[] => ciphers != null)),
+    );
   }
 
   /**
