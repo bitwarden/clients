@@ -354,7 +354,7 @@ type StoryArgs = {
   showAtRiskSecuredBanner?: boolean;
   /**
    * Puts the user in a reverse Premium trial that has just been welcomed: the chip shows with its
-   * teal dot, and an empty vault asks for an import.
+   * teal dot.
    */
   premiumTrial?: boolean;
   /** With `premiumTrial`: the welcome was closed without a choice, so the chip's popover opens. */
@@ -683,7 +683,7 @@ const buildProviders = (args: StoryArgs) => {
           args.premiumTrialWelcomeClosed ? null : undefined,
       },
     },
-    // The trial's teal dots: on the chip and "Import items" once the welcome has been shown.
+    // The trial's teal dots: on the chip once the welcome has been shown.
     {
       provide: PremiumTrialBerryService,
       useValue: {
