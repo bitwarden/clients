@@ -7,6 +7,10 @@
     <i class="bwi" [class]="iconClass()" aria-hidden="true"></i>
   }
 </span>
-<span class="tw-absolute tw-flex tw-pointer-events-none" [class]="berryOffset()">
+<!-- The negative margin cancels the 1px border so the inset is measured from the outer edge. -->
+<span
+  class="tw-absolute tw-flex tw-pointer-events-none -tw-mt-px -tw-me-px"
+  [class]="berryOffset()"
+>
   <ng-content select="bit-berry"></ng-content>
 </span>

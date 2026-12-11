@@ -108,9 +108,8 @@ export class BerryComponent {
       warning: "tw-bg-bg-warning",
       danger: "tw-bg-bg-danger",
       contrast: "tw-bg-bg-primary",
-      // box-content keeps the border outside the fill: 8px + 2px on each side = 12px.
-      premium:
-        "tw-box-content tw-border-2 tw-border-solid tw-border-border-accent-primary-dark tw-bg-bg-accent-primary",
+      // A ring keeps the host 8px so hosts position the dot, not the stroke.
+      premium: "tw-ring-2 tw-ring-border-accent-primary-dark tw-bg-bg-accent-primary",
     };
 
     return [

@@ -555,14 +555,8 @@ export const WithBerry: Story = {
           <button type="button" bitIconButton="bwi-sliders" label="Filters, new">
             <bit-berry type="status" variant="premium"></bit-berry>
           </button>
-          <button type="button" bitIconButton="bwi-sliders" size="small" label="Filters, 1 applied">
-            <bit-berry [value]="1"></bit-berry>
-          </button>
           <button type="button" bitIconButton="bwi-sliders" size="small" label="Filters, new">
             <bit-berry type="status" variant="premium"></bit-berry>
-          </button>
-          <button type="button" bitIconButton="bwi-sliders" size="xsmall" label="Filters, 1 applied">
-            <bit-berry [value]="1"></bit-berry>
           </button>
           <button type="button" bitIconButton="bwi-sliders" size="xsmall" label="Filters, new">
             <bit-berry type="status" variant="premium"></bit-berry>
