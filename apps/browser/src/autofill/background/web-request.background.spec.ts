@@ -20,6 +20,10 @@ import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
+import {
+  BoundedRegexMatcher,
+  NO_REGEX_MATCHES,
+} from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { fromChromeRuntimeMessaging } from "../../platform/utils/from-chrome-runtime-messaging";
@@ -336,12 +340,18 @@ describe("WebRequestBackground", () => {
       return cipher;
     };
 
+    /** Stands in for the SDK matcher, which these tests don't load. */
+    const jsRegexMatcher: BoundedRegexMatcher = {
+      matches: (pattern, target) => new RegExp(pattern, "i").test(target),
+      primeTargets: () => {},
+    };
+
     /** Resolves the lookup with the given ciphers that match the URL, using each URI's real match rules. */
     const resolveLookupByMatching = (ciphers: CipherView[]) => {
       cipherService.getAllDecryptedForUrl.mockImplementation(
         async (targetUrl, _userId, _includeOtherTypes, defaultMatch) =>
           ciphers.filter((cipher) =>
-            cipher.login.matchesUri(targetUrl, new Set<string>(), defaultMatch),
+            cipher.login.matchesUri(targetUrl, new Set<string>(), jsRegexMatcher, defaultMatch),
           ),
       );
     };
@@ -1074,6 +1084,7 @@ describe("WebRequestBackground", () => {
               cipher.login.matchesUri(
                 targetUrl,
                 new Set<string>(),
+                NO_REGEX_MATCHES,
                 defaultMatch ?? UriMatchStrategy.Domain,
               ),
             ),

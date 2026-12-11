@@ -20,7 +20,6 @@ import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/p
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -209,7 +208,6 @@ export class ItemMoreOptionsComponent {
     private collectionService: CollectionService,
     private restrictedItemTypesService: RestrictedItemTypesService,
     private cipherArchiveService: CipherArchiveService,
-    private domainSettingsService: DomainSettingsService,
   ) {}
 
   /**
@@ -329,14 +327,8 @@ export class ItemMoreOptionsComponent {
   }
 
   private async _domainMatched(url: string): Promise<boolean> {
-    const equivalentDomains = await firstValueFrom(
-      this.domainSettingsService.getUrlEquivalentDomains(url),
-    );
-    const defaultMatch = await firstValueFrom(
-      this.domainSettingsService.resolvedDefaultUriMatchStrategy$,
-    );
-
-    return CipherViewLikeUtils.matchesUri(this.cipher, url, equivalentDomains, defaultMatch);
+    const matches = await this.cipherService.filterCiphersMatchingUrl([this.cipher], url);
+    return matches.length > 0;
   }
 
   async onView() {

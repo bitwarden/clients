@@ -5,7 +5,6 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { Fido2AuthenticatorErrorCode } from "@bitwarden/common/platform/abstractions/fido2/fido2-authenticator.service.abstraction";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
@@ -15,6 +14,7 @@ import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
+import { NO_REGEX_MATCHES } from "@bitwarden/common/vault/utils/bounded-regex-matcher";
 import { CipherListView } from "@bitwarden/sdk-internal";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -75,7 +75,6 @@ describe("DesktopFido2UserInterfaceSession", () => {
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
   let userVerificationService: MockProxy<DesktopFido2UserVerificationService>;
   let passwordRepromptService: MockProxy<PasswordRepromptService>;
-  let domainSettingsService: MockProxy<DomainSettingsService>;
   let messages$: Subject<{ command: string }>;
 
   let activeAccountStatus$: BehaviorSubject<AuthenticationStatus>;
@@ -114,9 +113,6 @@ describe("DesktopFido2UserInterfaceSession", () => {
     passwordRepromptService = mock<PasswordRepromptService>();
     passwordRepromptService.enabled.mockResolvedValue(true);
 
-    domainSettingsService = mock<DomainSettingsService>();
-    domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
-
     messages$ = new Subject();
 
     activeAccountStatus$ = new BehaviorSubject<AuthenticationStatus>(AuthenticationStatus.Unlocked);
@@ -131,6 +127,9 @@ describe("DesktopFido2UserInterfaceSession", () => {
     // whether to show the picker. Default to a login the new passkey could be
     // added to, so the picker is shown unless a test opts out with an empty vault.
     cipherService.getAllDecrypted.mockResolvedValue([matchingLogin()]);
+    cipherService.filterCiphersMatchingUrl.mockImplementation(async (ciphers, url) =>
+      ciphers.filter((c) => (c as CipherView).login?.matchesUri(url, new Set(), NO_REGEX_MATCHES)),
+    );
 
     desktopSettingsService.modalMode$ = new BehaviorSubject<ModalModeState>({
       isModalModeActive: false,
@@ -180,7 +179,6 @@ describe("DesktopFido2UserInterfaceSession", () => {
       },
       userVerificationService,
       passwordRepromptService,
-      domainSettingsService,
       new MessageListener(messages$),
     );
   });

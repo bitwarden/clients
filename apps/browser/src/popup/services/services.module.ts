@@ -305,6 +305,7 @@ const safeProviders: SafeProvider[] = [
       LogService,
       CipherEncryptionService,
       CipherSdkService,
+      SdkService,
     ],
   }),
   safeProvider(DebounceNavigationService),
