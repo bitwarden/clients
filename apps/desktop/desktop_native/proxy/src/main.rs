@@ -4,7 +4,7 @@ use desktop_core::ipc::{
     announcement::ClientAnnouncement, MESSAGE_CHANNEL_BUFFER, NATIVE_MESSAGING_BUFFER_SIZE,
 };
 use futures::{FutureExt, SinkExt, StreamExt};
-use tokio_util::codec::LengthDelimitedCodec;
+use tokio_util::{bytes::Bytes, codec::LengthDelimitedCodec};
 use tracing::{debug, error, info, level_filters::LevelFilter};
 use tracing_subscriber::{
     fmt, layer::SubscriberExt as _, util::SubscriberInitExt as _, EnvFilter, Layer as _,
@@ -156,7 +156,7 @@ async fn main() {
                 match msg {
                     Some(msg) => {
                         debug!(msg, "OUT");
-                        stdout.send(msg.into()).await.unwrap();
+                        stdout.send(Bytes::from(msg)).await.unwrap();
                     }
                     None => {
                         info!("Channel closed, exiting.");
