@@ -173,6 +173,7 @@ describe("PhishingDetectionSettingsService", () => {
       endDate: new Date(),
       status: PremiumTrialStatus.Active,
       daysRemaining: 12,
+      lengthDays: 30,
     });
 
     await expect(getAccess()).resolves.toBe(true);
@@ -187,6 +188,7 @@ describe("PhishingDetectionSettingsService", () => {
       endDate: new Date(),
       status: PremiumTrialStatus.Ended,
       daysRemaining: 0,
+      lengthDays: 30,
     });
 
     await expect(getAccess()).resolves.toBe(false);
