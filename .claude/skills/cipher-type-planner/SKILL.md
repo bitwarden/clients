@@ -168,15 +168,25 @@ _Always included (shared):_
 
 - `libs/common/src/vault/types/cipher-menu-items.ts` - Add menu item entry for new type
 - `libs/vault/src/components/new-cipher-menu/new-cipher-menu.component.ts` - Add `canCreate<Type> = input(false)` signal, gate in `cipherMenuItems` observable
+- `libs/vault/src/components/add-item-grid/add-item-grid.component.ts` - Add `canCreate<Type> = input(false)` and filter the type out of `items` when it is false. The grid lists every type in `DIALOG_CIPHER_MENU_ITEMS`, so without this the type shows in the add-item dialog (opened from the new item menu when `PM32009NewItemTypes` is on) and on browser's new item page
+- `libs/vault/src/components/add-item-dialog/add-item-dialog.component.ts` / `.html` - Add `canCreate<Type>` to `AddItemDialogData` and pass it to `<vault-add-item-grid>`
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/vault/individual-vault/vault.component.ts` - Add a `canCreate<Type>` signal from the feature flag
+- `apps/web/src/app/vault/individual-vault/vault.component.ts` - Add a `canCreate<Type>` signal from the feature flag and pass it to `AddItemDialogComponent.open(...)` in `openAddItemDialog()`
 - `apps/web/src/app/vault/individual-vault/vault.component.html` - Bind `[canCreate<Type>]` on both `<vault-new-cipher-menu>` instances
+- `apps/web/src/app/admin-console/organizations/collections/vault-header/vault-header.component.html` - Bind `[canCreate<Type>]` on `<vault-new-cipher-menu>`
+- `apps/web/src/app/admin-console/organizations/collections/vault.component.ts` - Pass `canCreate<Type>` to `AddItemDialogComponent.open(...)`
+
+_Include if `$0` is `desktop` or `all`:_
+
+- `apps/desktop/src/vault/app/vault-v3/vault-list-table/vault-list-table.component.html` - Bind `[canCreate<Type>]` on both `<vault-new-cipher-menu>` instances
+- `apps/desktop/src/vault/app/vault-v3/vault.component.ts` - Pass `canCreate<Type>` to `AddItemDialogComponent.open(...)`
 
 _Include if `$0` is `browser` or `all`:_
 
 - `apps/browser/src/vault/popup/components/vault/vault-fab/vault-fab.component.ts` - Feature-flag-gate the new type in `cipherMenuItems`
+- `apps/browser/src/vault/popup/components/vault/new-item-page/new-item-page.component.html` - Bind `[canCreate<Type>]` on `<vault-add-item-grid>`
 
 **Localization (add i18n keys):**
 
