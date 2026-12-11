@@ -1478,6 +1478,8 @@ describe("VaultComponent", () => {
       expect(byTestId(fixture, "premium-trial-empty-vault-body")).not.toBeNull();
       expect(byTestId(fixture, "premium-trial-import-items")).not.toBeNull();
       expect(fixture.nativeElement.textContent).not.toContain("emptyVaultDescription");
+      // Import sits next to the usual way to add an item, not in place of it.
+      expect(byTestId(fixture, "empty-vault-new-login")).not.toBeNull();
       flush();
     }));
 
@@ -1514,6 +1516,7 @@ describe("VaultComponent", () => {
 
         expect(byTestId(fixture, "premium-trial-import-items")).toBeNull();
         expect(fixture.nativeElement.textContent).toContain("emptyVaultDescription");
+        expect(byTestId(fixture, "empty-vault-new-login")).not.toBeNull();
         flush();
       }),
     );
