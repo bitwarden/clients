@@ -9,6 +9,8 @@ export const FeatureFlag = Object.freeze({
   ContentScriptIpc: "content-script-ipc-channel-framework",
   // Lets the authenticator create ES384 passkeys.
   P384Passkeys: "p384-passkeys",
+  // Lets the authenticator create ML-DSA-44 passkeys.
+  MlDsaPasskeys: "ml-dsa-passkeys",
 } as const);
 export type FeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
 

@@ -37,26 +37,24 @@ import { Utils } from "../../misc/utils";
 
 import { CBOR } from "./cbor";
 import { compareCredentialIds, parseCredentialId } from "./credential-id-utils";
-import { p1363ToDer } from "./ecdsa-utils";
-import { algorithmByCurve, EcdsaAlgorithm, preferredAlgorithm } from "./fido2-algorithms";
+import {
+  algorithmByKey,
+  Fido2Algorithm,
+  Fido2KeyPair,
+  preferredAlgorithm,
+} from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToStandardFormat } from "./guid-utils";
 
 // AAGUID: d548826e-79b4-db40-a3d8-11116f7e8349
+const MlDsaAlgorithms: number[] = [
+  Fido2AlgorithmIdentifier.MLDSA44,
+  Fido2AlgorithmIdentifier.MLDSA65,
+];
+
 export const AAGUID = new Uint8Array([
   0xd5, 0x48, 0x82, 0x6e, 0x79, 0xb4, 0xdb, 0x40, 0xa3, 0xd8, 0x11, 0x11, 0x6f, 0x7e, 0x83, 0x49,
 ]);
-
-const KeyUsages: KeyUsage[] = ["sign"];
-
-// CBOR encoding constants. https://www.rfc-editor.org/rfc/rfc8949#section-3
-const CborNegativeIntMajorType = 0x20;
-const CborOneByteArgument = 24;
-const CborDirectArgumentLimit = 24;
-const CborMapOf5 = 0xa5;
-const CborByteStringOneByteLength = 0x58;
-// COSE key type EC2. https://www.rfc-editor.org/rfc/rfc9053#section-7.1
-const CoseKeyTypeEc2 = 0x02;
 
 /**
  * Bitwarden implementation of the WebAuthn Authenticator Model as described by W3C
@@ -92,11 +90,13 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      // ES384 creation is behind a feature flag. Signing with existing P-384 keys is not.
+      // ES384 and ML-DSA creation are behind feature flags. Signing with existing keys is not.
       const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
+      const mlDsaPasskeys = await this.configService.getFeatureFlag(FeatureFlag.MlDsaPasskeys);
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)
-        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384);
+        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384)
+        .filter((alg) => mlDsaPasskeys || !MlDsaAlgorithms.includes(alg));
 
       const algorithm = preferredAlgorithm(offered);
       if (algorithm === undefined) {
@@ -154,7 +154,7 @@ export class Fido2AuthenticatorService<
 
       let cipher: CipherView;
       let fido2Credential: Fido2CredentialView;
-      let keyPair: CryptoKeyPair;
+      let keyPair: Fido2KeyPair;
       let userVerified = false;
       let credentialId: string;
       let pubKeyDer: Uint8Array<ArrayBuffer>;
@@ -176,8 +176,8 @@ export class Fido2AuthenticatorService<
       }
 
       try {
-        keyPair = await createKeyPair(algorithm);
-        pubKeyDer = new Uint8Array(await crypto.subtle.exportKey("spki", keyPair.publicKey));
+        keyPair = await algorithm.generate();
+        pubKeyDer = keyPair.publicKey;
         const activeUserId = await firstValueFrom(
           this.accountService.activeAccount$.pipe(getUserId),
         );
@@ -232,8 +232,7 @@ export class Fido2AuthenticatorService<
         counter: fido2Credential.counter,
         userPresence: true,
         userVerification: userVerified,
-        keyPair,
-        algorithm,
+        coseKey: keyPair.coseKey,
       });
       const attestationObject = new Uint8Array(
         CBOR.encode({
@@ -384,17 +383,23 @@ export class Fido2AuthenticatorService<
           userVerification: userVerified,
         });
 
-        const algorithm = algorithmByCurve(selectedFido2Credential.keyCurve);
+        const algorithm = algorithmByKey(
+          selectedFido2Credential.keyAlgorithm,
+          selectedFido2Credential.keyCurve,
+        );
         if (algorithm === undefined) {
-          throw new Error(`Unsupported key curve: ${selectedFido2Credential.keyCurve}`);
+          throw new Error(
+            `Unsupported key: ${selectedFido2Credential.keyAlgorithm} ${selectedFido2Credential.keyCurve}`,
+          );
         }
 
-        const signature = await generateSignature({
-          authData: authenticatorData,
-          clientDataHash: params.hash,
-          privateKey: await getPrivateKeyFromFido2Credential(selectedFido2Credential),
-          algorithm,
-        });
+        const signature = await algorithm.sign(
+          Fido2Utils.stringToArray(selectedFido2Credential.keyValue),
+          new Uint8Array([
+            ...authenticatorData,
+            ...Fido2Utils.bufferSourceToUint8Array(params.hash),
+          ]),
+        );
 
         return {
           authenticatorData,
@@ -545,35 +550,18 @@ function isPasskeyLogin(cipher: CipherViewLike): boolean {
   );
 }
 
-async function createKeyPair(algorithm: EcdsaAlgorithm) {
-  return await crypto.subtle.generateKey(
-    {
-      name: "ECDSA",
-      namedCurve: algorithm.curve,
-    },
-    true,
-    KeyUsages,
-  );
-}
-
 async function createKeyView(
   params: Fido2AuthenticatorMakeCredentialsParams,
-  algorithm: EcdsaAlgorithm,
-  keyValue: CryptoKey,
+  algorithm: Fido2Algorithm,
+  pkcs8Key: Uint8Array<ArrayBuffer>,
 ): Promise<Fido2CredentialView> {
-  const keyParams = keyValue.algorithm as EcKeyAlgorithm;
-  if (keyParams.name !== "ECDSA" || keyParams.namedCurve !== algorithm.curve) {
-    throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
-  }
-
   await SdkLoadService.Ready; // Required for SdkRandomNumberClient
 
-  const pkcs8Key = new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyValue));
   const fido2Credential = new Fido2CredentialView();
   fido2Credential.credentialId = new SdkRandomNumberClient().gen_uuid();
   fido2Credential.keyType = "public-key";
-  fido2Credential.keyAlgorithm = "ECDSA";
-  fido2Credential.keyCurve = algorithm.curve;
+  fido2Credential.keyAlgorithm = algorithm.keyAlgorithm;
+  fido2Credential.keyCurve = algorithm.keyCurve;
   fido2Credential.keyValue = Fido2Utils.arrayToString(pkcs8Key);
   fido2Credential.rpId = params.rpEntity.id;
   fido2Credential.userHandle = Fido2Utils.arrayToString(params.userEntity.id);
@@ -587,30 +575,14 @@ async function createKeyView(
   return fido2Credential;
 }
 
-async function getPrivateKeyFromFido2Credential(
-  fido2Credential: Fido2CredentialView,
-): Promise<CryptoKey> {
-  const keyBuffer = Fido2Utils.stringToArray(fido2Credential.keyValue);
-  return await crypto.subtle.importKey(
-    "pkcs8",
-    new Uint8Array(keyBuffer),
-    {
-      name: fido2Credential.keyAlgorithm,
-      namedCurve: fido2Credential.keyCurve,
-    } as EcKeyImportParams,
-    true,
-    KeyUsages,
-  );
-}
-
 interface AuthDataParams {
   rpId: string;
   credentialId: BufferSource;
   userPresence: boolean;
   userVerification: boolean;
   counter: number;
-  keyPair?: CryptoKeyPair;
-  algorithm?: EcdsaAlgorithm;
+  /** COSE_Key of a new credential, to include as attested credential data. */
+  coseKey?: Uint8Array<ArrayBuffer>;
 }
 
 async function generateAuthData(params: AuthDataParams) {
@@ -626,7 +598,7 @@ async function generateAuthData(params: AuthDataParams) {
 
   const flags = authDataFlags({
     extensionData: false,
-    attestationData: params.keyPair != undefined,
+    attestationData: params.coseKey != undefined,
     backupEligibility: true,
     backupState: true, // Credentials are always synced
     userVerification: params.userVerification,
@@ -644,7 +616,7 @@ async function generateAuthData(params: AuthDataParams) {
     counter & 0x000000ff,
   );
 
-  if (params.keyPair) {
+  if (params.coseKey) {
     // attestedCredentialData
     const attestedCredentialData: Array<number> = [];
 
@@ -657,78 +629,12 @@ async function generateAuthData(params: AuthDataParams) {
     attestedCredentialData.push(...rawId);
 
     // credential public key - convert to array from CBOR encoded COSE key
-    const coseBytes = await encodeCoseKey(params.keyPair.publicKey, params.algorithm);
-    attestedCredentialData.push(...coseBytes);
+    attestedCredentialData.push(...params.coseKey);
 
     authData.push(...attestedCredentialData);
   }
 
   return new Uint8Array(authData);
-}
-
-/**
- * Encodes an EC2 public key as a COSE_Key in CTAP2 canonical CBOR.
- * https://www.rfc-editor.org/rfc/rfc9053#section-7.1.1
- *
- * P-256 example: a5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>
- *                {1: 2, 3: -7, -1: 1, -2: x, -3: y}
- */
-async function encodeCoseKey(publicKey: CryptoKey, algorithm: EcdsaAlgorithm) {
-  const jwk = await crypto.subtle.exportKey("jwk", publicKey);
-  const x = Utils.fromUrlB64ToArray(jwk.x);
-  const y = Utils.fromUrlB64ToArray(jwk.y);
-  if (x.length !== algorithm.coordinateLength || y.length !== algorithm.coordinateLength) {
-    throw new Error("Unexpected public key coordinate length");
-  }
-
-  // `cbor-redux` can't encode CTAP2 canonical CBOR, so the map is built by hand.
-  // Keys sort by their encoded bytes: 1, 3, -1, -2, -3.
-  const coordinateHeader = [CborByteStringOneByteLength, algorithm.coordinateLength];
-  return new Uint8Array([
-    CborMapOf5,
-    ...[0x01, CoseKeyTypeEc2],
-    ...[0x03, ...cborNegativeInt(algorithm.id)],
-    ...[0x20, algorithm.coseCurve],
-    ...[0x21, ...coordinateHeader, ...x],
-    ...[0x22, ...coordinateHeader, ...y],
-  ]);
-}
-
-/** CBOR major type 1 for -1..-256. Example: -7 → [0x26], -35 → [0x38, 0x22]. */
-function cborNegativeInt(value: number): number[] {
-  const argument = -1 - value;
-  if (argument < CborDirectArgumentLimit) {
-    return [CborNegativeIntMajorType | argument];
-  }
-  return [CborNegativeIntMajorType | CborOneByteArgument, argument];
-}
-
-interface SignatureParams {
-  authData: Uint8Array;
-  clientDataHash: BufferSource;
-  privateKey: CryptoKey;
-  algorithm: EcdsaAlgorithm;
-}
-
-async function generateSignature(params: SignatureParams) {
-  const sigBase = new Uint8Array([
-    ...params.authData,
-    ...Fido2Utils.bufferSourceToUint8Array(params.clientDataHash),
-  ]);
-  const p1363_signature = new Uint8Array(
-    await crypto.subtle.sign(
-      {
-        name: "ECDSA",
-        hash: { name: params.algorithm.hash },
-      },
-      params.privateKey,
-      sigBase,
-    ),
-  );
-
-  const asn1Der_signature = p1363ToDer(p1363_signature, params.algorithm.sigAlg);
-
-  return asn1Der_signature;
 }
 
 interface Flags {

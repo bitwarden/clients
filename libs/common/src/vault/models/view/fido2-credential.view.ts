@@ -10,8 +10,8 @@ import { ItemView } from "./item.view";
 export class Fido2CredentialView extends ItemView {
   credentialId!: string;
   keyType!: "public-key";
-  keyAlgorithm!: "ECDSA";
-  keyCurve!: "P-256" | "P-384";
+  keyAlgorithm!: "ECDSA" | "ML-DSA-44" | "ML-DSA-65";
+  keyCurve!: "P-256" | "P-384" | "";
   keyValue!: string;
   rpId!: string;
   userHandle?: string;
@@ -25,8 +25,8 @@ export class Fido2CredentialView extends ItemView {
   constructor(f?: {
     credentialId: string;
     keyType: "public-key";
-    keyAlgorithm: "ECDSA";
-    keyCurve: "P-256" | "P-384";
+    keyAlgorithm: "ECDSA" | "ML-DSA-44" | "ML-DSA-65";
+    keyCurve: "P-256" | "P-384" | "";
     keyValue: string;
     rpId: string;
     userHandle?: string;

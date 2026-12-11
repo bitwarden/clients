@@ -1,3 +1,4 @@
+import { verify } from "crypto";
 import { TextEncoder } from "util";
 
 import { mock, MockProxy } from "jest-mock-extended";
@@ -7,6 +8,7 @@ import { SdkRandomNumberClient } from "@bitwarden/sdk-internal";
 
 import { mockAccountServiceWith, mockAccountInfoWith } from "../../../../spec";
 import { Account } from "../../../auth/abstractions/account.service";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { CipherId, UserId } from "../../../types/guid";
 import { CipherService, EncryptionContext } from "../../../vault/abstractions/cipher.service";
 import { RevealedCipherService } from "../../../vault/abstractions/revealed-cipher.service";
@@ -646,6 +648,144 @@ describe("FidoAuthenticatorService", () => {
           expect(valid).toBe(true);
         },
       );
+
+      it.each([
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA44,
+          keyAlgorithm: "ML-DSA-44",
+          // {1: 7, 3: -48, -1: 1312-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20],
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA65,
+          keyAlgorithm: "ML-DSA-65",
+          // {1: 7, 3: -49, -1: 1952-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x30, 0x20, 0x59, 0x07, 0xa0],
+        },
+      ])(
+        "should create an $keyAlgorithm credential and sign assertions with it",
+        async ({ alg, keyAlgorithm, header }) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
+
+          const created = await authenticator.makeCredential(params, windowReference);
+
+          expect(created.publicKeyAlgorithm).toBe(alg);
+          expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe(keyAlgorithm);
+          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("");
+
+          // The AKP COSE key follows the 16 byte credential ID.
+          const coseKey = created.authData.slice(71);
+          const rawPublicKey = coseKey.slice(header.length);
+          expect(coseKey.slice(0, header.length)).toEqual(new Uint8Array(header));
+          expect(rawPublicKey).toEqual(created.publicKey.slice(-rawPublicKey.length));
+
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        },
+      );
+
+      describe("when ml-dsa-passkeys is off", () => {
+        beforeEach(() => {
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+        });
+
+        it.each([Fido2AlgorithmIdentifier.MLDSA44, Fido2AlgorithmIdentifier.MLDSA65])(
+          "should not create credentials with algorithm %s",
+          async (alg) => {
+            const params = await createParams({
+              credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+            });
+
+            const result = async () => await authenticator.makeCredential(params, windowReference);
+
+            await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+          },
+        );
+
+        it("should fall back to the next requested algorithm", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [
+              { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
+              { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            ],
+          });
+
+          const result = await authenticator.makeCredential(params, windowReference);
+
+          expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES256);
+        });
+
+        it("should sign with an existing ML-DSA-44 credential", async () => {
+          configService.getFeatureFlag.mockResolvedValue(true);
+          const created = await authenticator.makeCredential(
+            await createParams({
+              credTypesAndPubKeyAlgs: [
+                { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
+              ],
+            }),
+            windowReference,
+          );
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        });
+      });
     });
 
     async function createParams(
