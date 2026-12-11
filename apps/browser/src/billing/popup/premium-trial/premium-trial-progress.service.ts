@@ -99,11 +99,23 @@ export class PremiumTrialProgressService {
     );
   }
 
+  /** One stream for each user, shared by the hub, the tour and anything else that watches. */
+  private readonly progressByUser = new Map<UserId, Observable<PremiumTrialProgress>>();
+
   /**
    * Emits the user's progress, and again whenever it changes. While subscribed, anything newly
    * seen is remembered for the account.
    */
   progress$(userId: UserId): Observable<PremiumTrialProgress> {
+    let progress$ = this.progressByUser.get(userId);
+    if (progress$ == null) {
+      progress$ = this.watchProgress(userId);
+      this.progressByUser.set(userId, progress$);
+    }
+    return progress$;
+  }
+
+  private watchProgress(userId: UserId): Observable<PremiumTrialProgress> {
     const triedState = this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED);
 
     // Sends are only loaded for the active account.
@@ -149,6 +161,7 @@ export class PremiumTrialProgressService {
           a.health === b.health &&
           REMEMBERED_FEATURES.every((feature) => a[feature] === b[feature]),
       ),
+      // Every watcher of this user shares one reading of their items and Sends, and one writer.
       shareReplay({ bufferSize: 1, refCount: true }),
     );
   }

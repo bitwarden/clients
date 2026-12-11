@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
+import { BehaviorSubject, defer, firstValueFrom, of, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -34,6 +34,8 @@ describe("PremiumTrialProgressService", () => {
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialProgressService;
   let subscription: Subscription | undefined;
+  /** How many times the items have been subscribed to. */
+  let itemReadings: number;
 
   const send = (type: SendType) => ({ type }) as Send;
   /** Items as they are stored, in their Protected Data form. */
@@ -57,6 +59,7 @@ describe("PremiumTrialProgressService", () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   beforeEach(() => {
+    itemReadings = 0;
     sends$ = new BehaviorSubject<Send[]>([]);
     ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({});
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
@@ -84,7 +87,13 @@ describe("PremiumTrialProgressService", () => {
         },
         {
           provide: CipherService,
-          useValue: { ciphers$: (id: UserId) => (id === userId ? ciphers$ : of({})) },
+          useValue: {
+            ciphers$: (id: UserId) =>
+              defer(() => {
+                itemReadings++;
+                return id === userId ? ciphers$ : of({});
+              }),
+          },
         },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
@@ -239,6 +248,38 @@ describe("PremiumTrialProgressService", () => {
       ...nothingTried,
       shareViaLink: true,
     });
+  });
+
+  it("reads a user's items once for everything that watches their progress", async () => {
+    const hub = sut.progress$(userId).subscribe();
+    const tour = sut.progress$(userId).subscribe();
+    await settle();
+
+    expect(itemReadings).toBe(1);
+    hub.unsubscribe();
+    tour.unsubscribe();
+  });
+
+  it("gives a watcher that arrives later the progress so far", async () => {
+    sends$.next([send(SendType.File)]);
+    watch();
+    await settle();
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
+      ...nothingTried,
+      sendFiles: true,
+    });
+    expect(itemReadings).toBe(1);
+  });
+
+  it("watches each user separately", async () => {
+    ciphers$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+
+    const mine = await firstValueFrom(sut.progress$(userId));
+    const theirs = await firstValueFrom(sut.progress$(otherUserId));
+
+    expect(mine.archive).toBe(true);
+    expect(theirs.archive).toBe(false);
   });
 
   it("does not write state when nothing new was seen", async () => {
