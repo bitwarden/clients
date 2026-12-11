@@ -233,6 +233,27 @@ describe("PremiumTrialTourComponent", () => {
       },
     );
 
+    it("sets each insert at its own placeholder when a translation reorders them", async () => {
+      addItem();
+      await render();
+      const t = TestBed.inject(I18nService).t as jest.Mock;
+      const translate = t.getMockImplementation()!;
+      t.mockImplementation((key: string, ...args: string[]) =>
+        key === "premiumTrialTourAttachmentsBody"
+          ? `${args[2]} ${args[0]} ${args[1]}`
+          : translate(key, ...args),
+      );
+
+      requested$.next(FileAttachments);
+      await settle();
+
+      const body = bodyOf(renderCoachMark());
+      expect([...body.querySelectorAll("strong")].map((e) => e.textContent)).toEqual([
+        "attachments",
+        "edit",
+      ]);
+    });
+
     it("answers the request once, and does not record it as a stop of the tour", async () => {
       addItem();
       requested$.next(Archive);
