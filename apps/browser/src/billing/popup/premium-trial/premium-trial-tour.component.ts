@@ -11,7 +11,20 @@ import {
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
-import { combineLatest, filter, firstValueFrom, map, of, switchMap, take } from "rxjs";
+import {
+  catchError,
+  combineLatest,
+  concatMap,
+  distinctUntilChanged,
+  EMPTY,
+  filter,
+  map,
+  merge,
+  of,
+  switchMap,
+  take,
+  withLatestFrom,
+} from "rxjs";
 
 import {
   BitSvg,
@@ -206,8 +219,6 @@ export class PremiumTrialTourComponent {
   private readonly stop = signal<PremiumTrialCoachMark | null>(null);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
 
-  /** The coach mark being put on screen, if any. The next one waits for it. */
-  private readonly opening = signal<Promise<void>>(Promise.resolve());
   /** A coach mark asked for from the hub has been answered on this visit to the page. */
   private readonly requestAnswered = signal(false);
   /** The page has been left. A coach mark still on its way to the screen stops where it is. */
@@ -252,68 +263,73 @@ export class PremiumTrialTourComponent {
   constructor() {
     this.destroyRef.onDestroy(() => this.destroyed.set(true));
 
-    combineLatest([toObservable(this.enabled), this.accountService.activeAccount$])
-      .pipe(
-        switchMap(([enabled, account]) =>
-          enabled && account
-            ? this.premiumTrialTourService
-                .dueStop$(account.id)
-                .pipe(map((stop) => ({ stop, userId: account.id })))
-            : of(null),
-        ),
-        filter((due): due is { stop: PremiumTrialFeature; userId: UserId } => due?.stop != null),
-        // At most one coach mark for each visit to the page.
-        take(1),
-        // Waits for a dialog that is open, such as the result of the import that began the tour.
-        switchMap((due) =>
-          this.dialog.afterAllClosed.pipe(
-            take(1),
-            map(() => due),
-          ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((due) => this.inTurn(() => this.show(due.userId, due.stop)));
-
-    combineLatest([
+    const dueStop$ = combineLatest([
+      toObservable(this.enabled),
+      this.accountService.activeAccount$,
+    ]).pipe(
+      switchMap(([enabled, account]) =>
+        enabled && account
+          ? this.premiumTrialTourService
+              .dueStop$(account.id)
+              .pipe(map((stop) => ({ stop, userId: account.id })))
+          : of(null),
+      ),
+      filter((due): due is { stop: PremiumTrialFeature; userId: UserId } => due?.stop != null),
+      // At most one stop of the tour for each visit to the page.
+      take(1),
+    );
+    // Unlike a stop of the tour, a coach mark asked for from the hub opens every time.
+    const requested$ = combineLatest([
       toObservable(this.enabled),
       this.accountService.activeAccount$,
       this.premiumTrialTourService.requested$,
-    ])
+    ]).pipe(
+      map(([enabled, account, requested]) => (enabled && account ? requested : null)),
+      distinctUntilChanged(),
+      filter((requested) => requested != null),
+      map((coachMark) => ({ coachMark })),
+    );
+
+    // Coach marks go on screen one at a time, in the order they became ready. Both kinds can be
+    // ready on the same visit, and each waits on state and on the page before it opens; taking
+    // turns keeps one from opening on top of the other.
+    merge(dueStop$, requested$)
       .pipe(
-        map(([enabled, account, requested]) => (enabled && account ? requested : null)),
-        filter((requested) => requested != null),
-        // Waits for the hub, which is closing as it makes the request.
-        switchMap((requested) =>
+        concatMap((next) =>
+          // Waits for a dialog that is open: the result of the import that began the tour, or the
+          // hub, which is closing as it makes its request.
           this.dialog.afterAllClosed.pipe(
             take(1),
-            map(() => requested),
+            withLatestFrom(this.premiumTrialTourService.requested$),
+            concatMap(([, requested]) =>
+              "coachMark" in next
+                ? this.showRequested(next.coachMark)
+                : this.show(next.userId, next.stop, requested != null),
+            ),
+            // A coach mark that fails to open is reported and does not hold up the next. The
+            // report carries the error alone, which comes from state or the overlay and holds no
+            // Vault Data.
+            catchError((error: unknown) => {
+              this.logService.error("A Premium trial coach mark failed to open.", error);
+              return EMPTY;
+            }),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((requested) => this.inTurn(() => this.showRequested(requested)));
+      .subscribe();
   }
 
   /**
-   * Puts coach marks on screen one at a time. A stop of the tour and a coach mark asked for from
-   * the hub can both be ready on the same visit, and each waits on state and on the page before
-   * it opens; taking turns keeps one from opening on top of the other.
-   *
-   * A coach mark that fails to open is reported and does not hold up the next. The report carries
-   * the error alone, which comes from state or the overlay and holds no Vault Data.
+   * Shows a stop of the tour, unless the user has asked for another coach mark on this visit,
+   * which takes its place. The stop then stays due for the next visit.
    */
-  private inTurn(open: () => Promise<void>): void {
-    const report = (error: unknown): void =>
-      this.logService.error("A Premium trial coach mark failed to open.", error);
-    this.opening.update((before) => before.then(() => open().catch(report)));
-  }
-
-  private async show(userId: UserId, stop: PremiumTrialFeature): Promise<void> {
-    // The user has asked for another coach mark on this visit, which takes this one's place.
-    // This stop stays due for the next visit.
-    const requested = await firstValueFrom(this.premiumTrialTourService.requested$);
-    if (this.requestAnswered() || requested != null) {
+  private async show(
+    userId: UserId,
+    stop: PremiumTrialFeature,
+    requestWaiting: boolean,
+  ): Promise<void> {
+    if (this.requestAnswered() || requestWaiting) {
       return;
     }
     // The redesigned-vault tour is on screen. This stop stays due for the next visit.
