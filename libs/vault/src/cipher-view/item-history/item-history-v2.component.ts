@@ -2,20 +2,15 @@
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
 import { Component, Input } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { ViewPasswordHistoryService } from "@bitwarden/common/vault/abstractions/view-password-history.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
   ButtonModule,
-  CardComponent,
   CardContentComponent,
-  LinkModule,
   SectionComponent,
   SectionHeaderComponent,
   SegmentedCardComponent,
@@ -31,14 +26,12 @@ import {
     CommonModule,
     JslibModule,
     RouterModule,
-    CardComponent,
     CardContentComponent,
     SectionComponent,
     SectionHeaderComponent,
     SegmentedCardComponent,
     TypographyModule,
     ButtonModule,
-    LinkModule,
   ],
 })
 export class ItemHistoryV2Component {
@@ -46,15 +39,7 @@ export class ItemHistoryV2Component {
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() cipher: CipherView;
 
-  protected readonly vfo1Foundation = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
-  constructor(
-    private viewPasswordHistoryService: ViewPasswordHistoryService,
-    private configService: ConfigService,
-  ) {}
+  constructor(private viewPasswordHistoryService: ViewPasswordHistoryService) {}
 
   get isLogin() {
     return this.cipher.type === CipherType.Login;

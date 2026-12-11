@@ -14,8 +14,6 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { SideNavService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
 
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
-
 import { CoachmarkStep } from "./coachmark-step";
 import { CoachmarkTour } from "./coachmark-tour";
 import { CoachmarkService } from "./coachmark.service";
@@ -32,7 +30,6 @@ describe("CoachmarkService", () => {
   const hasOrganizations = jest.fn().mockReturnValue(of(false));
   const decryptedCollections$ = jest.fn().mockReturnValue(of([{} as CollectionView]));
   const t = jest.fn((key: string) => key);
-  const vfo1Enabled = jest.fn().mockReturnValue(false);
   const sideNavOpen = signal(false);
 
   let activeAccount$: BehaviorSubject<Account | null>;
@@ -48,7 +45,6 @@ describe("CoachmarkService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    vfo1Enabled.mockReturnValue(false);
     decryptedCollections$.mockReturnValue(of([{} as CollectionView]));
     sideNavOpen.set(false);
 
@@ -62,7 +58,6 @@ describe("CoachmarkService", () => {
         { provide: StateProvider, useValue: { getUserState$, setUserState } },
         { provide: I18nService, useValue: { t } },
         { provide: Router, useValue: { navigate } },
-        { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
         { provide: CollectionService, useValue: { decryptedCollections$ } },
         { provide: SideNavService, useValue: { open: sideNavOpen } },
       ],
@@ -118,15 +113,9 @@ describe("CoachmarkService", () => {
       expect(result).toBe("");
     });
 
-    it("uses the VFO1 description key for shareWithCollections when terminology is enabled", () => {
-      vfo1Enabled.mockReturnValue(true);
+    it("uses the shared folders description key for shareWithCollections", () => {
       service.getStepDescription("shareWithCollections");
       expect(t).toHaveBeenCalledWith("coachmarkShareWithSharedFoldersDescription");
-    });
-
-    it("uses the legacy description key for shareWithCollections when terminology is disabled", () => {
-      service.getStepDescription("shareWithCollections");
-      expect(t).toHaveBeenCalledWith("coachmarkShareWithCollectionsDescription");
     });
   });
 
@@ -200,22 +189,10 @@ describe("CoachmarkService", () => {
       void service.startTour(tour);
       tick(200);
 
-      expect(navigate).toHaveBeenCalledWith(["/tools/import"]);
+      expect(navigate).toHaveBeenCalledWith(["/vault"]);
       expect(service.activeStepId()).toBe("importData");
       expect(service.isRunning()).toBe(true);
       expect(service.currentStepNumber()).toBe(1);
-    }));
-
-    it("should navigate to the vault for the import step when VFO1 is enabled", fakeAsync(() => {
-      getUserState$.mockReturnValue(of(false));
-      hasOrganizations.mockReturnValue(of(false));
-      vfo1Enabled.mockReturnValue(true);
-
-      void service.startTour(tour);
-      tick(200);
-
-      expect(navigate).toHaveBeenCalledWith(["/vault"]);
-      expect(service.activeStepId()).toBe("importData");
     }));
 
     it("should open the side nav before a step that anchors a nav entry", fakeAsync(() => {
@@ -356,7 +333,7 @@ describe("CoachmarkService", () => {
       tick(200);
 
       expect(service.activeStepId()).toBe("importData");
-      expect(navigate).toHaveBeenCalledWith(["/tools/import"]);
+      expect(navigate).toHaveBeenCalledWith(["/vault"]);
     }));
 
     it("should do nothing if tour is not running", fakeAsync(() => {

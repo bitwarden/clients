@@ -9,6 +9,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
 import { NavigationModule, SideNavService } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
+import { VaultTourCalloutComponent } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
 
@@ -59,7 +60,13 @@ describe("DesktopSideNavComponent", () => {
       ],
     })
       .overrideComponent(DesktopSideNavComponent, {
-        remove: { imports: [AccountSwitcherV2Component, PremiumTrialChipComponent] },
+        remove: {
+          imports: [
+            AccountSwitcherV2Component,
+            PremiumTrialChipComponent,
+            VaultTourCalloutComponent,
+          ],
+        },
         add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
       })
       .compileComponents();

@@ -2,8 +2,6 @@ import { inject } from "@angular/core";
 import { CanActivateFn, ParamMap, Router, createUrlTreeFromSnapshot } from "@angular/router";
 
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { isGuid } from "@bitwarden/guid";
 
@@ -139,17 +137,15 @@ function soleFolderId(
 
 /**
  * Redirects legacy vault URL params (`?type=`, `?folderId=`, etc.) to their
- * `queryParam="vault"` namespaced equivalents (`?vault.type=`, `?vault.folder=`, etc.)
- * when the VFO1Foundation feature flag is enabled. Non-legacy params (e.g. `cipherId`,
- * `action`) are preserved in the redirect.
+ * `queryParam="vault"` namespaced equivalents (`?vault.type=`, `?vault.folder=`, etc.).
+ * Non-legacy params (e.g. `cipherId`, `action`) are preserved in the redirect.
  *
  * `?type=trash` and `?type=archive` are the exceptions: those are side-nav scopes now, so they
  * redirect to the scope's own route rather than to a filter chip — see {@link LEGACY_SCOPE_MAP}.
  * A `?folderId=` that is a guid and the only filter redirects to that folder's own route,
  * `/folders/:folderId`; combined with other filters it stays a chip.
  */
-export const vaultFilterLegacyRedirectGuard: CanActivateFn = async (route) => {
-  const configService = inject(ConfigService);
+export const vaultFilterLegacyRedirectGuard: CanActivateFn = (route) => {
   const router = inject(Router);
 
   const contributedKey = contributedLegacyKey();
@@ -175,13 +171,6 @@ export const vaultFilterLegacyRedirectGuard: CanActivateFn = async (route) => {
 
   // No mapped params, scope, or folder — nothing to redirect (e.g. ?type=all).
   if (Object.keys(patch).length === 0 && scope == null && folderId == null) {
-    return true;
-  }
-
-  const vfo1Enabled = await configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-
-  // Only applicable when VFO1Foundation is enabled
-  if (!vfo1Enabled) {
     return true;
   }
 

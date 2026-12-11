@@ -9,6 +9,7 @@ import {
   PremiumUpgradeNudgeOptions,
   PremiumUpgradeNudgeService,
 } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -16,6 +17,7 @@ import { DialogService } from "@bitwarden/components";
 import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,
+  UnifiedUpgradeDialogStep,
 } from "@bitwarden/web-vault/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
 
 @Injectable()
@@ -59,8 +61,8 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     const dialogRef = UnifiedUpgradeDialogComponent.open(this.dialogService, {
       data: {
         account,
-        planSelectionStepTitleOverride: "upgradeYourPlan",
-        hideContinueWithoutUpgradingButton: true,
+        initialStep: UnifiedUpgradeDialogStep.Payment,
+        selectedPlan: PersonalSubscriptionPricingTierIds.Premium,
       },
     });
     // Sync from a subscription, not an await, so the nudge closes as this dialog opens.
