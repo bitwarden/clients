@@ -1,4 +1,4 @@
-import { BodyInsert, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
+import { BodyInsert, INSERT_MARKS, splitBody } from "./premium-trial-tour-stops";
 
 describe("splitBody", () => {
   const [first, second, third] = INSERT_MARKS;
@@ -48,13 +48,4 @@ describe("splitBody", () => {
       { kind: "bold", key: "edit" },
     ]);
   });
-});
-
-describe("TOUR_STOPS", () => {
-  it.each(Object.entries(TOUR_STOPS))(
-    "gives %s no more inserts than there are marks",
-    (_, stop) => {
-      expect((stop.bodyInserts ?? []).length).toBeLessThanOrEqual(INSERT_MARKS.length);
-    },
-  );
 });

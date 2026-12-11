@@ -24,8 +24,8 @@ export type BodyPart =
 export type TourStop = {
   titleKey: string;
   bodyKey: string;
-  /** What goes at the body's placeholders, in their order. At most three. */
-  bodyInserts?: BodyInsert[];
+  /** What goes at the body's placeholders, in their order. */
+  bodyInserts?: [BodyInsert, BodyInsert?, BodyInsert?];
   /** The design's illustration, shown above the title. Decorative. */
   illustration: BitSvg;
   /** Finds the element in the popup that the coach mark points at. */
@@ -89,7 +89,7 @@ export const TOUR_STOPS: Record<PremiumTrialCoachMark, TourStop> = {
  * and an icon set inline without markup in the translation. `text` is the body translated with
  * `INSERT_MARKS` as its placeholders; the nth mark is replaced by the nth insert.
  */
-export function splitBody(text: string, inserts: BodyInsert[]): BodyPart[] {
+export function splitBody(text: string, inserts: readonly (BodyInsert | undefined)[]): BodyPart[] {
   return text
     .split(INSERT_MARK_PATTERN)
     .filter((part) => part !== "")
