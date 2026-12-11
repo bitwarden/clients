@@ -11,15 +11,17 @@
     </div>
     <!-- Collapsed, the chip row is replaced by this single trigger + applied-count berry. -->
     @if (showFilterTrigger()) {
+      <!-- Static, because the icon button's tooltip only reads aria-describedby once. -->
       <button
         type="button"
         bitIconButton="bwi-sliders"
         #filterButton
+        aria-describedby="bit-table-toolbar_applied-count"
         [label]="'filters' | i18n"
         (click)="openFilterDialog()"
       >
         @if (appliedCount()) {
-          <bit-berry [value]="appliedCount()"></bit-berry>
+          <bit-berry id="bit-table-toolbar_applied-count" [value]="appliedCount()"></bit-berry>
         }
       </button>
     }
