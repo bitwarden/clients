@@ -2,6 +2,7 @@ import {
   Directive,
   TemplateRef,
   ViewContainerRef,
+  computed,
   effect,
   inject,
   input,
@@ -10,6 +11,9 @@ import {
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { switchMap } from "rxjs";
 
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 import { ShareItemService } from "../../services/share-item.service";
@@ -58,24 +62,56 @@ export class ShareLinkMenuItemDirective {
   private viewContainerRef = inject(ViewContainerRef);
   private shareLinkService = inject(ShareLinkService);
   private shareItemService = inject(ShareItemService);
+  private configService = inject(ConfigService);
+  private premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
-  private readonly canShare = toSignal(
+  private readonly canShareCipher = toSignal(
     toObservable(this.cipher).pipe(
       switchMap((cipher) => this.shareLinkService.cipherCanBeShared$(cipher)),
     ),
     { initialValue: false },
   );
 
+  private readonly featureBasedUpgrades = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
+
+  private readonly showMenu = computed(() => {
+    if (!this.canShareCipher()) {
+      return false;
+    }
+    // If the feature-based upgrades flag isn't on yet then we want to hide the menu item
+    // when the user doesn't have access to the "Share via link" feature
+    if (!this.featureBasedUpgrades() && !this.shareLinkService.userCanShare()) {
+      return false;
+    }
+    return true;
+  });
+
   constructor() {
     effect(() => {
-      const canShare = this.canShare();
+      const showMenu = this.showMenu();
 
       untracked(() => {
         this.viewContainerRef.clear();
 
-        if (canShare) {
+        if (showMenu) {
           this.viewContainerRef.createEmbeddedView(this.templateRef, {
-            share: () => this.shareItemService.share(this.cipher()),
+            share: async () => {
+              const featurebasedUpgrades = await this.configService.getFeatureFlag(
+                FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+              );
+              if (
+                featurebasedUpgrades &&
+                !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+                  this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG,
+                ))
+              ) {
+                return;
+              }
+              await this.shareItemService.share(this.cipher());
+            },
           });
         }
       });

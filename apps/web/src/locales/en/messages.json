@@ -22017,6 +22017,21 @@
       }
     }
   },
+  "shareUpgradeTitle": {
+    "message": "Share items securely with a link"
+  },
+  "shareUpgradeDescription": {
+    "message": "Share items with anyone for a set amount of time using a secure link."
+  },
+  "unlockedFeatureEndToEndEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "unlockedFeatureShareWithOneOrMultiplePeople": {
+    "message": "Share with one or multiple people"
+  },
+  "unlockedFeatureRevokeAccessAnytime": {
+    "message": "Revoke access anytime"
+  },
   "removeMemberCountTitle": {
     "message": "Remove 1 member"
   },

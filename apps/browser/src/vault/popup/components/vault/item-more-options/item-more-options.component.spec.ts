@@ -10,6 +10,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import {
   UriMatchStrategy,
   UriMatchStrategySetting,
@@ -153,6 +154,7 @@ describe("ItemMoreOptionsComponent", () => {
           provide: ShareLinkService,
           useValue: { cipherCanBeShared$: () => of(false) },
         },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     });

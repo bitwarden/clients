@@ -1,6 +1,16 @@
-import { inject, Injectable, signal } from "@angular/core";
-import { BehaviorSubject, distinctUntilChanged, Subscription, switchMap } from "rxjs";
+import { computed, inject, Injectable, signal } from "@angular/core";
+import { toObservable } from "@angular/core/rxjs-interop";
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Subscription,
+  switchMap,
+} from "rxjs";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import {
   CipherViewLike,
@@ -35,6 +45,7 @@ interface TrackedCipher {
 export class CipherShareAccessService implements CipherShareAccess {
   private readonly shareLinkService = inject(ShareLinkService);
   private readonly shareItemService = inject(ShareItemService);
+  private readonly configService = inject(ConfigService);
 
   /** The latest resolved answer per cipher. A signal, so a row re-renders when its answer lands. */
   private readonly answers = signal<ReadonlyMap<CipherId, boolean>>(new Map());
@@ -61,6 +72,11 @@ export class CipherShareAccessService implements CipherShareAccess {
     return this.shareItemService.share(cipher);
   }
 
+  readonly userCanShare = computed(() => this.shareLinkService.userCanShare());
+  private readonly userCanShare$ = toObservable(this.userCanShare);
+
+  readonly SHARE_UPGRADE_NUDGE_CONFIG = this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG;
+
   private track(id: CipherId, cipher: CipherViewLike): void {
     const existing = this.tracked.get(id);
     if (existing) {
@@ -74,9 +90,16 @@ export class CipherShareAccessService implements CipherShareAccess {
     }
 
     const feed = new BehaviorSubject<CipherViewLike>(cipher);
-    const subscription = feed
+    const subscription = combineLatest([
+      feed.pipe(switchMap((c) => this.shareLinkService.cipherCanBeShared$(c))),
+      this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      this.userCanShare$,
+    ])
       .pipe(
-        switchMap((c) => this.shareLinkService.cipherCanBeShared$(c)),
+        map(
+          ([cipherCanBeShared, featureBasedUpgrades, userCanShare]) =>
+            cipherCanBeShared && (featureBasedUpgrades || userCanShare),
+        ),
         distinctUntilChanged(),
       )
       .subscribe((canShare) =>

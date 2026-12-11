@@ -28,7 +28,7 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuTriggerForDirective } from "@bitwarden/components";
-import { VaultCopyButtonsService } from "@bitwarden/vault";
+import { CIPHER_SHARE_ACCESS, CipherShareAccess, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import {
   CollectionPermission,
@@ -51,6 +51,9 @@ import { VAULT_ROW_LEASE_BADGE, VaultRowLeaseBadge } from "./vault-row-lease-bad
 })
 export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit {
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
+  private readonly cipherShareAccess: CipherShareAccess | null = inject(CIPHER_SHARE_ACCESS, {
+    optional: true,
+  });
 
   protected readonly showQuickCopyActions = toSignal(
     this.vaultCopyButtonsService.showQuickCopyActions$,
@@ -169,6 +172,10 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
     if (this.cipher.organizationId != null) {
       this.organization = this.organizations.find((o) => o.id === this.cipher.organizationId);
     }
+  }
+
+  protected get userCanShare() {
+    return this.cipherShareAccess?.userCanShare() ?? false;
   }
 
   // Archive button will not show in Admin Console

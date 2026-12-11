@@ -7861,6 +7861,21 @@
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "shareUpgradeTitle": {
+    "message": "Share items securely with a link"
+  },
+  "shareUpgradeDescription": {
+    "message": "Share items with anyone for a set amount of time using a secure link."
+  },
+  "unlockedFeatureEndToEndEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "unlockedFeatureShareWithOneOrMultiplePeople": {
+    "message": "Share with one or multiple people"
+  },
+  "unlockedFeatureRevokeAccessAnytime": {
+    "message": "Revoke access anytime"
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",

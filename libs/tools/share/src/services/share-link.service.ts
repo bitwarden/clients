@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import {
   BehaviorSubject,
   combineLatest,
@@ -15,8 +15,9 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -73,6 +74,16 @@ export class ShareLinkService {
   private organizationService = inject(OrganizationService);
   private folderService = inject(FolderService);
   private revealedCipherService = inject(RevealedCipherService);
+
+  readonly SHARE_UPGRADE_NUDGE_CONFIG: PremiumUpgradeNudgeOptions = {
+    titleKey: "shareUpgradeTitle",
+    descriptionKey: "shareUpgradeDescription",
+    unlockedFeatureKeys: [
+      "unlockedFeatureEndToEndEncrypted",
+      "unlockedFeatureShareWithOneOrMultiplePeople",
+      "unlockedFeatureRevokeAccessAnytime",
+    ],
+  };
 
   private cipherId = new BehaviorSubject<CipherId | undefined>(undefined);
   /** Observable of all active share links. */
@@ -224,16 +235,24 @@ export class ShareLinkService {
     }
   }
 
-  /** Returns whether a cipher can be shared or not */
+  /** Returns whether the active user has access to the "Share via link" feature */
+  readonly userCanShare = toSignal(
+    this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      switchMap((userId) => {
+        if (!userId) {
+          return of(false);
+        }
+        return this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId);
+      }),
+    ),
+    { initialValue: false },
+  );
+
+  /** Returns whether a cipher can be shared or not. Does not consider whether the active user has access to the sharing feature. */
   cipherCanBeShared$(c: CipherViewLike | undefined): Observable<boolean> {
     return combineLatest([
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
-      this.accountService.activeAccount$.pipe(
-        getUserId,
-        switchMap((userId) =>
-          this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
-        ),
-      ),
       this.accountService.activeAccount$.pipe(
         getUserId,
         switchMap((userId) => this.organizationService.organizations$(userId)),
@@ -251,9 +270,9 @@ export class ShareLinkService {
         switchMap((userId) => this.revealedCipherService.revealed$(userId)),
       ),
     ]).pipe(
-      map(([ffEnabled, hasPremium, organizations, sendControlsPolicies, collections, revealed]) => {
-        // Sharing feature must be enabled and, as a premium feature, accessible
-        if (!ffEnabled || !hasPremium) {
+      map(([ffEnabled, organizations, sendControlsPolicies, collections, revealed]) => {
+        // Sharing feature must be enabled
+        if (!ffEnabled) {
           return false;
         }
         // Cannot be shared if the cipher is undefined, archived, deleted, an SSH key, or restricted
