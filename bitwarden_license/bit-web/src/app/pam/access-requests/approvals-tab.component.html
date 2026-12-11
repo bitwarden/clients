@@ -58,8 +58,8 @@
 } @else if (!hasRows()) {
   <bit-status-lockup class="tw-mt-2 tw-block" data-testid="approvals-empty">
     <bit-svg slot="graphic" [content]="noResultsSvg"></bit-svg>
-    <span slot="title">{{ "pamInboxEmptyTitle" | i18n }}</span>
-    <span slot="description">{{ "pamInboxEmptyDescription" | i18n }}</span>
+    <span slot="title">{{ "pamApprovalsEmptyTitle" | i18n }}</span>
+    <span slot="description">{{ "pamApprovalsEmptyDescription" | i18n }}</span>
   </bit-status-lockup>
 } @else {
   <bit-table-v2
