@@ -39,7 +39,6 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../layouts/header/header.module";
 import { FreeFamiliesPolicyService } from "../services/free-families-policy.service";
@@ -71,7 +70,6 @@ interface RequestSponsorshipForm {
     SponsoringOrgRowComponent,
     TableModule,
     TypographyModule,
-    Vfo1I18nPipe,
   ],
 })
 export class SponsoredFamiliesComponent implements OnInit, OnDestroy {

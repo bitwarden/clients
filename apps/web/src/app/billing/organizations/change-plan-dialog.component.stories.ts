@@ -22,7 +22,6 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Cart } from "@bitwarden/pricing";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
@@ -248,25 +247,5 @@ export default {
 
 type Story = StoryObj<ChangePlanDialogComponent>;
 
-/**
- * Free organization upgrading — the Families plan card's feature list includes
- * "Unlimited collections".
- */
+/** Free organization upgrading — the Families plan card lists "Unlimited shared folders". */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — the Families plan card renders "Unlimited shared
- * folders" instead.
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

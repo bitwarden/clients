@@ -7,7 +7,6 @@ import {
   SpinnerComponent,
 } from "@bitwarden/components";
 import { CartSummaryComponent, DiscountBadgeComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 import {
   EnterBillingAddressComponent,
   EnterPaymentMethodComponent,
@@ -39,7 +38,6 @@ import { UpdateLicenseComponent } from "./update-license.component";
     HeaderModule,
     SharedModule,
     SpinnerComponent,
-    Vfo1I18nPipe,
   ],
   declarations: [
     BillingHistoryComponent,
