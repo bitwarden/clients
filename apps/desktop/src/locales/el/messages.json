@@ -329,6 +329,21 @@
   "attachmentsNeedFix": {
     "message": "Αυτό το στοιχείο έχει παλιά συνημμένα αρχεία που χρειάζονται επιδιόρθωση."
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Αποθηκεύστε με ασφάλεια ευαίσθητα έγγραφα"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Ανεβάστε και επισυνάψτε τα σημαντικά σας έγγραφα σε στοιχεία της κρύπτης σας."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Διαβατήρια και άλλα έγγραφα ταυτότητας"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Ψηφιακές αποδείξεις"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Φορολογικά έντυπα"
+  },
   "viewItem": {
     "message": "Προβολή στοιχείου"
   },
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "Κλειδί ελέγχου ταυτότητας"
   },
+  "authenticatorKeyDescription": {
+    "message": "Το Bitwarden αποθηκεύει τα κλειδιά ελέγχου ταυτότητας, ώστε να είναι ασφαλή ακόμη και αν η συσκευή σας χαθεί ή κλαπεί. Με το Premium, αποκτάτε ενσωματωμένη δημιουργία κωδικών TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Διαγραφή κλειδιού ελέγχου ταυτότητας"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Το κλειδί ελέγχου ταυτότητας θα διαγραφεί οριστικά από το στοιχείο σύνδεσής σας. Μετά τη διαγραφή του, δεν θα δημιουργούνται πλέον κωδικοί TOTP."
+  },
+  "totpCode": {
+    "message": "Κωδικός TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Ο κωδικός TOTP είναι ανενεργός μέχρι να προσθέσετε ένα κλειδί ελέγχου ταυτότητας."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Αναβαθμίστε για να ξεκλειδώσετε τους ενσωματωμένους κωδικούς TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Συνδεθείτε πιο γρήγορα με ενσωματωμένους κωδικούς"
+  },
+  "totpUpgradeDescription": {
+    "message": "Το Premium προσθέτει κωδικούς επαλήθευσης TOTP στις συνδέσεις της κρύπτης σας. Δεν χρειάζεται ξεχωριστή εφαρμογή ελέγχου ταυτότητας."
+  },
   "autofillOptions": {
     "message": "Επιλογές αυτόματης συμπλήρωσης"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Μη υποστηριζόμενη σύζευξη εφαρμογής",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Ο ιστότοπος προστέθηκε"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "Εκκαθάριση όλων"
   },
-  "done": {
-    "message": "Εγινε"
-  },
   "filter": {
     "message": "Φίλτρο"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "επιλεγμένα",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Δεν υπάρχουν διαθέσιμες ενέργειες"
   },
   "bulkActionsBar": {
     "message": "Μαζικές ενέργειες"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "Το \"Συνθηματικό αρχείου\" και το \"Επιβεβαίωση συνθηματικού αρχείου\" δεν ταιριάζουν."
+  },
+  "done": {
+    "message": "Εγινε"
   },
   "warning": {
     "message": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Οι συλλογές διαγράφηκαν"
   },
-  "movedItem": {
-    "message": "Το στοιχείο μετακινήθηκε"
+  "itemAddedToFolder": {
+    "message": "Το στοιχείο προστέθηκε στον φάκελο"
   },
-  "movedItems": {
-    "message": "Μετακινήθηκαν στοιχεία"
+  "itemsAddedToFolder": {
+    "message": "Τα στοιχεία προστέθηκαν στον φάκελο"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Το στοιχείο δεν έχει πλέον φάκελο"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Τα στοιχεία δεν έχουν πλέον φάκελο"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Η αποσύνδεση θα καταργήσει όλη την πρόσβαση στο vault σας και απαιτεί online έλεγχο ταυτότητας μετά το χρονικό όριο λήξης. Είστε βέβαιοι ότι θέλετε να χρησιμοποιήσετε αυτήν τη ρύθμιση;"
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Επιβεβαίωση της αναβάθμισής σας",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Επιβεβαιώνουμε την πληρωμή σας. Αν ολοκληρώθηκε, λειτουργίες Premium όπως $FEATURE$ θα είναι σύντομα διαθέσιμες.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Έγινε αναβάθμιση σε Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "κωδικοί επαλήθευσης TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Στείλτε ευαίσθητα αρχεία χωρίς κίνδυνο"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Στείλτε με ασφάλεια αρχεία όπως φορολογικές δηλώσεις, συμβόλαια και έγγραφα ταυτότητας — και αποφύγετε τα επικίνδυνα συνημμένα email."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Κρυπτογράφηση από άκρο σε άκρο"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Σύνδεσμοι που λήγουν αυτόματα"
+  },
+  "fileSendUnlockSize": {
+    "message": "Αποστολή αρχείων έως 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Send αρχείων",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "συνημμένα",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "αρχειοθήκη",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

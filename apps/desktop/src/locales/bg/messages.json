@@ -329,6 +329,21 @@
   "attachmentsNeedFix": {
     "message": "Този запис съдържа стар, прикачен файл, който трябва да бъде поправен. Натиснете, за да научите повече."
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Запазвайте важните си документи сигурно"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Качвайте и прикачвайте важни документи към записите в трезора си."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Паспорти и други документи за самоличност"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Цифрови фискални бонове"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Данъчни формуляри"
+  },
   "viewItem": {
     "message": "Преглед на елемента"
   },
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "Ключ за удостоверяване"
   },
+  "authenticatorKeyDescription": {
+    "message": "Битуорден съхранява удостоверителните ключове, така че те са на сигурно място дори ако загубите устройството си или то бъде откраднато. С платената версия получавате и вградено генериране на еднократни ключове."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Изтриване на удостоверителния ключ"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Удостоверителният ключ ще бъде изтрит завинаги от записа за вписване. След като бъде изтрит, вече няма да може да генерирате еднократни кодове."
+  },
+  "totpCode": {
+    "message": "Еднократен код"
+  },
+  "totpCodeInactive": {
+    "message": "Еднократният код е неактивен, докато не добавите удостоверителен ключ."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Надградете, за да отключите вградените еднократни кодове."
+  },
+  "totpUpgradeTitle": {
+    "message": "Вписвайте се по-бързо чрез вградените кодове"
+  },
+  "totpUpgradeDescription": {
+    "message": "Платената версия добавя еднократни кодове към елементите за вписване в трезора. Не е необходимо отделно удостоверително приложение."
+  },
   "autofillOptions": {
     "message": "Опции за автоматично попълване"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Неправилно сдвояване на приложението",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Неподдържано сдвояване с приложение",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Уеб сайтът е добавен"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "Изчистване на всичко"
   },
-  "done": {
-    "message": "Готово"
-  },
   "filter": {
     "message": "Филтриране"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "избрани",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Няма налични действия"
   },
   "bulkActionsBar": {
     "message": "Групови действия"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "Дънните в полетата „Парола на файла“ и „Потвърждаване на паролата на файла“ не съвпадат."
+  },
+  "done": {
+    "message": "Готово"
   },
   "warning": {
     "message": "ВНИМАНИЕ",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Колекциите са изтрити"
   },
-  "movedItem": {
-    "message": "Елементът е преместен"
+  "itemAddedToFolder": {
+    "message": "Елементът е добавен към папката"
   },
-  "movedItems": {
-    "message": "Елементите са преместени"
+  "itemsAddedToFolder": {
+    "message": "Елементите са добавени към папката"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Елементът вече няма папка"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Елементите вече нямат папки"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Излизането от трезора изцяло спира достъпа до него след изтичане на времето. Ще ви се наложи отново да се идентифицирате, за да го достъпите. Сигурни ли сте, че искате това действие?"
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Сигурно обработване на плащането чрез Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Потвърждаване на надграждането Ви",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Вашето плащане се потвърждава. Ако е преминало успешно, скоро ще имате достъп до разширени функционалности, като $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Надградено до Платения план",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Еднократни кодове за потвърждаване",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Изпращайте чувствителни файлове без риск"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Изпращайте файлове като данъчни облекчения, договори и документи за самоличност — без да рискувате прикачайки ги към е-писмо."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Шифроване от край до край"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Автоматично изтичащи връзки"
+  },
+  "fileSendUnlockSize": {
+    "message": "Изпращайте файлове до 500 МБ"
+  },
+  "fileSendFeatureName": {
+    "message": "файлови изпращания",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "прикачени файлове",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "архивиране",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

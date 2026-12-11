@@ -132,7 +132,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "命令",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -328,6 +328,21 @@
   },
   "attachmentsNeedFix": {
     "message": "此项目包含需要修复的旧文件附件。"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "安全地存储敏感文档"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "上传并附加重要文档到您的密码库中的项目上。"
+  },
+  "attachmentsUnlockIds": {
+    "message": "护照和其他 ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "电子收据"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "税务文件"
   },
   "viewItem": {
     "message": "查看项目"
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "验证器密钥"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden 存储验证器密钥，即使您的设备丢失或被盗，这些密钥依然安全。使用高级版，您即可获得内置的 TOTP 代码生成功能。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "删除验证器密钥"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "验证器密钥将从您的登录项目中永久删除。删除后，将不再生成 TOTP 代码。"
+  },
+  "totpCode": {
+    "message": "TOTP 代码"
+  },
+  "totpCodeInactive": {
+    "message": "在您添加验证器密钥之前，TOTP 代码处于未激活状态。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "升级以解锁内置的 TOTP 代码功能。"
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "自动填充选项"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "App 配对无效",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "网址已添加"
@@ -1949,7 +1992,7 @@
     "message": "已注销"
   },
   "loggedOutDesc": {
-    "message": "您已注销您的账户。"
+    "message": "您已被注销您的账户。"
   },
   "loginExpired": {
     "message": "您的登录会话已过期。"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "清除全部"
   },
-  "done": {
-    "message": "完成"
-  },
   "filter": {
     "message": "筛选"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "已选择",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "没有可用的操作"
   },
   "bulkActionsBar": {
     "message": "批量操作"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "「文件密码」和「确认文件密码」不匹配。"
+  },
+  "done": {
+    "message": "完成"
   },
   "warning": {
     "message": "警告",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "集合已删除"
   },
-  "movedItem": {
-    "message": "项目已移动"
+  "itemAddedToFolder": {
+    "message": "项目已添加到文件夹"
   },
-  "movedItems": {
-    "message": "项目已移动"
+  "itemsAddedToFolder": {
+    "message": "项目已添加到文件夹"
+  },
+  "itemNowHasNoFolder": {
+    "message": "项目目前没有文件夹"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "项目目前没有文件夹"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "超时后注销账户将解除对密码库的所有访问权限，并需要进行在线身份验证。确定要使用此设置吗？"
@@ -5459,16 +5511,16 @@
     "message": "请输入有效的文件密码。"
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "无效的文件密码。"
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "粘贴内容"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "导入文件"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "选择从 $VENDOR$ 导出的文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5477,7 +5529,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "有关 $NAME$ 的详细说明，请参阅我们的",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5487,13 +5539,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "帮助网站"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "添加您想要导入的文本。"
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "选择要上传的 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5502,7 +5554,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5511,25 +5563,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "数据格式不正确。请复制并粘贴文件数据。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "文件格式不正确。请检查您的文件然后重试。"
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "导入文件为空"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "加密密钥与用于导出的密钥不匹配。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "当前不支持导入加密文件。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "此文件包含的项目过多，无法一次性导入。请将其拆分为较小的文件，然后重试。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "没有匹配「$VALUE$」的源",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5538,22 +5590,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "多重身份验证已取消。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多重身份验证失败。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "未找到 LastPass 数据。"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "用户名或密码不正确。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上传的文件受密码保护。请输入密码以继续。"
@@ -6498,7 +6550,7 @@
     "message": "快速创建密码"
   },
   "generatorNudgeBodyOne": {
-    "message": "一键创建强大且唯一的密码",
+    "message": "一键轻松创建强大且唯一的密码",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -6856,10 +6908,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "使用归档整理您的密码库"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "将您不希望在搜索结果或自动填充建议中看到的项目隐藏起来，而不会永久丢失它们。"
   },
   "unArchive": {
     "message": "取消归档"
@@ -7952,14 +8004,14 @@
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "已暴露",
+    "message": "暴露",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
     "message": "更改密码"
   },
   "passwordExposedInDataBreach": {
-    "message": "数据泄露导致密码暴露。",
+    "message": "密码在数据泄露中暴露。",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
@@ -7967,7 +8019,7 @@
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "多个登录账户重复使用同一密码。",
+    "message": "密码在多个登录中重复使用。",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "通过 Stripe 安全结算",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "正在确认您的升级",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "我们正在确认您的付款。如果付款成功，$FEATURE$ 等高级版功能很快即可使用。",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "已升级为高级版",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP 验证码",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "文件 Send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "附件",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "归档",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
