@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Kimlik doğrulama anahtarı"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Otomatik doldurma seçenekleri"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Web sitesi eklendi"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Ekler"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
+  },
   "select": {
     "message": "Seç"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Kayıtlar çöp kutusuna gönderildi"
   },
-  "movedItem": {
-    "message": "Kayıt taşındı"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Kayıtlar taşındı"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Mevcut parolanın üzerine kaydetmek istediğinizden emin misiniz?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Bu koleksiyondaki tüm kayıtları görmek için izniniz yok."
-  },
-  "youDoNotHavePermissions": {
-    "message": "Bu koleksiyona erişme izniniz yok"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Bu paylaşılan klasör için izniniz yok",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Oturum açarken ek bir adım talep ederek hesabınızı güvenceye alabilirsiniz."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Log in with your favorite 2FA provider"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Kuruluşunuz için iki aşamalı girişi etkinleştirin."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Kart kaydı türünü kaldır"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Üyelerin kasalarında kredi kartı kaydı oluşturmasına ve saklamasına izin verme. Bu ilke açıldığında mevcut kartlar otomatik olarak gizlenir."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Üyelerin kredi kartı kaydı oluşturmasına ve saklamasına izin verme. Bu ilke açıldığında mevcut kartlar otomatik olarak gizlenir.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Aşağıdaki raporlara tıklayarak çevrimiçi hesaplarınızdaki güvenlik açıklarını görün ve kapatın.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Aşağıdaki raporlara tıklayarak kuruluş hesaplarınızdaki güvenlik açıklarını tanımlayın ve kapatın.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Hesabınızın e-posta adresi doğrulanmalıdır."
   },
-  "newOrganizationDesc": {
-    "message": "Kuruluşlar, kasanızın belli kısımları başkalarıyla paylaşmanıza ve aile, küçük ekip veya büyük şirket gibi kuruluşların kullanıcılarını yönetmenize olanak tanır."
-  },
-  "generalInformation": {
-    "message": "Genel bilgiler"
-  },
   "organizationName": {
     "message": "Kuruluş adı"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Add groups to use this filter."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Add shared folders to use this filter."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "SSO Harici Kimliği, Bitwarden ile yapılandırılmış SSO sağlayıcınız arasında şifrelenmemiş bir referanstır."
   },
-  "nestCollectionUnder": {
-    "message": "Koleksiyonu bunun altına yerleştir"
-  },
   "nestSharedFolderUnder": {
     "message": "Paylaşılan klasörü şunun altına taşı:",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Koleksiyonu düzenle"
   },
-  "viewCollection": {
-    "message": "Koleksiyonu görüntüle"
-  },
   "viewSharedFolder": {
     "message": "Paylaşılan klasörü görüntüle",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Koleksiyon bilgileri"
   },
   "deleteCollectionConfirmation": {
     "message": "Bu koleksiyonu silmek istediğinizden emin misiniz?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Davet et"
-  },
-  "inviteUserDesc": {
-    "message": "Aşağıya Bitwarden hesabının e-posta adresini girerek kuruluşunuza yeni bir kullanıcı davet edin. Halihazırda bir Bitwarden hesabı yoksa yeni bir hesap oluşturması istenecektir."
   },
   "inviteUserDescription": {
     "message": "Aşağıya e-posta adreslerini girerek yeni kullanıcıları kuruluşunuza davet edin."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Kuruluş erişimini, tüm koleksiyonları, üyeleri, raporlamayı ve güvenlik ayarlarını yönetebilir"
   },
-  "adminRoleDesc": {
-    "message": "Tüm koleksiyonları, üyeleri, raporlamayı ve güvenlik ayarlarını yönetebilir"
-  },
   "user": {
     "message": "Kullanıcı"
-  },
-  "userDesc": {
-    "message": "Atanmış koleksiyonlara erişebilir ve kayıt ekleyebilir"
   },
   "all": {
     "message": "Tümü"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "$ID$ için koleksiyonlar düzenlendi.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "$ID$ kaydının paylaşılan klasörleri düzenlendi.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Grup erişimi"
-  },
-  "groupAccessUserDesc": {
-    "message": "Kullanıcıları bir veya birkaç gruba ekleyerek onlara üye erişimi verin."
   },
   "invitedUsers": {
     "message": "Kullanıcı(lar) davet edildi"
@@ -8536,6 +8542,9 @@
     "message": "seçili",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "recommended": {
     "message": "Önerilen"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Üyeler başka kuruluş kasalarına katılamaz."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Bu kuruluşun üyeleri başka kuruluşlara katılamaz. Bu ilke etkinleştirildiğinde başka kuruluşlara üye olan mevcut üyelerin erişimi iptal edilir. Bu ilke sahipler ve yöneticiler için uygulanmaz."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Üyeler başka kuruluş kasalarına katılamaz. Bu ilke etkinleştirildiğinde başka kuruluşlara üye olan mevcut üyelerin erişimi iptal edilir. Bu ilke sahipler ve yöneticiler için uygulanmaz.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Mevcut kuruluşunuzun birden fazla kuruluşa katılmanıza izin vermeyen bir ilkesi var. Lütfen kuruluş yöneticilerinizle iletişime geçin veya farklı bir Bitwarden hesabı açın."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Uygun olmayan üyeler, diğer tüm kuruluşlardan ayrılana kadar üyelikleri iptal edilmiş durumuna alınacaktır. Yöneticiler bu kuralın dışında tutulur ve uygunluk sağlandığında üyelerin üyeliklerini geri yükleyebilirler."
   },
   "requireSso": {
     "message": "Çoklu oturum açma kimlik doğrulamasını zorunlu tut"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Üyelerin SSO ile giriş yapmasını zorunlu kılın.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Çoklu oturum açmayı (SSO) zorunlu kıl"
   },
   "requireSsoPolicyDescV2": {
     "message": "Üyelerin SSO ile giriş yapmasını zorunlu kılın. Bu ilke sahipler ve yöneticiler için uygulanmaz."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş üyeliği ilkesini etkinleştirmelisiniz.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş ilkesini etkinleştirmelisiniz."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş üyeliği ilkesini etkinleştirmelisiniz.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Kuruluş sahipliğini merkezileştir"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Merkezi kuruluş sahipliği",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Tüm üye kayıtları kuruluşa ait olacak ve kuruluş tarafından yönetilecek. Yöneticiler ve sahipler bu kuralın dışındadır. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Tüm üye kayıtları kuruluşa ait olacak ve kuruluş tarafından yönetilecek."
@@ -9524,15 +9515,9 @@
     "message": "Tüm üye kayıtları kuruluşa ait olacak ve kuruluş tarafından yönetilecek. Bu ilke sahipler ve yöneticiler için uygulanmaz. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Tüm kullanıcılara kendi hesaplarını yönetmeleri için özel bir \"Kayıtlarım\" alanı sağlayın."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Tüm kullanıcılara kendi hesaplarını yönetmeleri için özel bir Kayıtlarım alanı sağlayın.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Kullanıcılardan kasa kayıtlarını kuruluşa taşımalarını isteyin"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Kullanıcılardan Kasam kayıtlarını kuruluşa taşımalarını isteyin",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Otomatik kullanıcı onayı"
   },
-  "autoConfirmDescription": {
-    "message": "Kuruluşa davet edilen yeni kullanıcılar, bir yöneticinin cihazı kilitli değilken otomatik olarak onaylanacaktır.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Kuruluş kasasına davet edilen yeni kullanıcılar, bir yöneticinin cihazının kilidi açıldığında otomatik olarak onaylanır.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Bitwarden tarayıcı uzantısı başarıyla açıldı. Artık otomatik kullanıcı onayı ayarını etkinleştirebilirsiniz."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Kuruluşa davet edilen yeni kullanıcılar, bir yöneticinin cihazı kilitli değilken otomatik olarak onaylanacaktır. Bu ilkeyi etkinleştirmeden önce lütfen aşağıdakileri inceleyip kabul edin: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Kuruluş kasasına davet edilen yeni kullanıcılar, bir yöneticinin cihazının kilidi açıldığında otomatik olarak onaylanır. Bu ilkeyi açmadan önce lütfen aşağıdakileri inceleyip kabul edin: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Riskler hakkında bilgi edinin",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Tek kuruluş ilkesi gereklidir. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Tek kuruluş kasası ilkesi gereklidir. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Bu otomasyonu etkinleştirmek için tüm üyelerin yalnızca bu kuruluşa ait olması gerekir."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Bu otomasyonu etkinleştirmek için tüm üyelerin yalnızca bu kuruluş kasasına ait olması gerekir.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Tek kuruluş ilkesinin kapsamı tüm rollere genişletilecektir. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Tek kuruluş kasası ilkesi tüm rollere uygulanacak. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş kurumsal ilkesi etkinleştirilmelidir."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş ilkesini etkinleştirmelisiniz."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş üyeliği ilkesini etkinleştirmelisiniz.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Dışa aktarmayı kaldır"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Üyelerin bireysel kasalarından veri dışa aktarmasına izin verme. Bu ilke sahipler ve yöneticiler için uygulanmaz."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Üyelerin kasa verilerini dışa aktarmasına izin verme. Bu ilke sahipler ve yöneticiler için uygulanmaz.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Sayfa yüklendiğinde otomatik doldurmayı etkinleştir"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Tüm mevcut ve yeni üyeler için tarayıcı uzantısındaki \"sayfa yüklendiğinde otomatik doldur\" ayarını etkinleştir."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Tarayıcı uzantısındaki sayfa yüklendiğinde otomatik doldurma ayarını tüm üyeler için etkinleştirin."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Kullan"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Sponsor olmasını istediğiniz kuruluşu seçin"
-  },
   "selectAFamilyVault": {
     "message": "Bir aile kasası seçin"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Sponsor kuruluştan ayrılır veya çıkarılırsanız Aile paketiniz ödeme döneminin sonunda sonra erecektir."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Mevcut bir kuruluş için teklifi kabul edin veya yeni bir Aile kuruluşu oluşturun."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ size ücretsiz bir Bitwarden Families paketi sponsor oldu! Ücretsiz paketinizi mevcut bir aile kasasına uygulayabilir veya yenisini oluşturabilirsiniz.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Ücretsiz Bitwarden Aile'yi kabul et"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Sponsorlu Families paketini kabul et"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsorluk teklifinin süresi doldu. 7 günlük deneme sürenizin sonunda ücret ödememek için oluşturduğunuz organizasyonu silebilirsiniz. Aksi takdirde, kuruluşu korumak ve faturalandırma sorumluluğunu üstlenmek için bu istemi kapatabilirsiniz."
-  },
-  "newFamiliesOrganization": {
-    "message": "Yeni Aileler Kuruluşu"
   },
   "createVault": {
     "message": "Kasa oluştur"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Ana parola"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Güvenlik"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Grup bilgileri"
   },
-  "editGroupMembersDesc": {
-    "message": "Üyelere grubun atanmış koleksiyonlarına erişim izni verin."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Üyelere grubun atanmış paylaşılan klasörlerine erişim verin."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Kullanıcıları bu gruba ekleyerek koleksiyonlara erişim izni verin."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Paylaşılan klasörleri bu gruba ekleyerek erişim verin."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Yalnızca yönettiğiniz koleksiyonları atayabilirsiniz."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Yalnızca yönettiğiniz paylaşılan klasörleri atayabilirsiniz."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Paylaşılan klasör yok",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Hiç koleksiyon eklenmedi"
   },
   "noSharedFoldersAdded": {
     "message": "Paylaşılan klasör eklenmedi"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Ana parola, iki aşamalı giriş veya güvenilen cihazlar unutulduğunda ya da kaybolduğunda hesapları kurtarın."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "Ana parolası olan mevcut hesaplarda, yöneticilerin hesapları kurtarabilmesi için üyelerin önce kendilerini kaydettirmesi gerekir."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Paylaşılan klasör ayarları"
   },
-  "collectionManagementDescription": {
-    "message": "Kuruluş için koleksiyon davranışını yapılandır"
-  },
   "sharedFolderManagementDescription": {
     "message": "Paylaşılan klasörlerin kuruluş kasası içinde nasıl davranacağını yapılandırın."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Koleksiyonlar hakkında daha fazla bilgi edinin"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Paylaşılan klasörler hakkında daha fazla bilgi edinin"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Sahiplerin ve yöneticilerin tüm koleksiyonları ve kayıtları Yönetici Konsolu'ndan yönetmesine izin verin"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Sahiplerin ve yöneticilerin tüm paylaşılan klasörleri ve kayıtları Yönetici Konsolu'ndan yönetmesine izin ver"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Koleksiyon oluşturmayı sahipler ve yöneticilerle kısıtla"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Paylaşılan klasör oluşturmayı sahipler ve yöneticilerle sınırla"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Koleksiyon silme işlemini sahipler ve yöneticilerle kısıtla"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Paylaşılan klasör silmeyi sahipler ve yöneticilerle sınırla"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " iznine sahip üyelerle kısıtlayın",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Güncellenmiş koleksiyon yönetimi ayarı"
   },
   "updatedSharedFolderManagement": {
     "message": "Paylaşılan klasör yönetimi ayarı güncellendi"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Giriş yapıldı!"
   },
-  "assignCollectionAccess": {
-    "message": "Koleksiyon erişimi ata"
-  },
   "assignSharedFolderAccess": {
     "message": "Erişim ata",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Koleksiyon düzenlendi"
   },
-  "collectionEdited": {
-    "message": "Koleksiyon düzenlendi"
-  },
   "sharedFolderEdited": {
     "message": "Paylaşılan klasör düzenlendi",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Koleksiyonlar düzenlendi"
   },
   "sharedFoldersEdited": {
     "message": "Paylaşılan klasörler düzenlendi",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Geçiş anahtarı klonlanan öğeye kopyalanmayacaktır. Bu öğeyi klonlamaya devam etmek istiyor musunuz?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Koleksiyon yönetimi ayarı $ID$ değiştirildi.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Paylaşılan klasör yönetimi ayarı $ID$ değiştirildi.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Koleksiyon oluşturmayı kısıtlamak için $ID$ ayarı açıldı.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Koleksiyon oluşturmayı kısıtlamak için $ID$ ayarı kapatıldı.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Paylaşılan klasör oluşturmayı sınırla ayarı $ID$ kapatıldı.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Koleksiyon silmeyi kısıtlamak için $ID$ ayarı açıldı.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Paylaşılan klasör silmeyi sınırla ayarı $ID$ açıldı.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Koleksiyon silmeyi kısıtlamak için $ID$ ayarı kapatıldı.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Sahiplerin ve yöneticilerin $ID$ ayarlı tüm koleksiyonları ve kayıtları yönetmesine izin verme seçeneği açıldı.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Sahiplerin ve yöneticilerin tüm paylaşılan klasörleri ve kayıtları yönetmesine izin ver ayarı $ID$ açıldı.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Sahiplerin ve yöneticilerin $ID$ ayarlı tüm koleksiyonları ve kayıtları yönetmesine izin verme seçeneği kapatıldı.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Koleksiyona erişim kısıtlı"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Bu koleksiyonu yönetmek için erişiminiz yok."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Bu paylaşılan klasörü yönetme erişiminiz yok.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Koleksiyon Yönetme İzinleri Eksik"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Yönetme izni eksik",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Koleksiyon silme de dahil olmak üzere tam koleksiyon yönetimine izin vermek için \"Koleksiyon yönetme\" izinleri verin."
-  },
   "grantManagePermissionsWarning": {
     "message": "Paylaşılan klasörün silinmesi dahil tam yönetimine izin vermek için Yönetme izni verin.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Gruplara veya üyelere bu koleksiyona erişim izni verin."
   },
   "grantSharedFolderAccess": {
     "message": "Gruplara veya üyelere bu paylaşılan klasöre erişim verin.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Üyelere bu koleksiyona erişim izni verin."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Üyelere bu paylaşılan klasöre erişim verin.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Yöneticiler koleksiyonlara erişebilir ve bunları yönetebilir."
   },
   "adminSharedFolderAccess": {
     "message": "Yöneticiler paylaşılan klasörlere erişebilir ve onları yönetebilir.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Kendinizi gruplara ekleyemezsiniz."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Kendinizi koleksiyonlara ekleyemezsiniz."
   },
   "assign": {
     "message": "Ata"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Üyelerin doğru kimlik bilgilerine erişebildiğinden ve hesaplarının güvenli olduğundan emin olun. Bu raporu kullanarak üye erişimi ve hesap yapılandırmalarının CSV dosyasını elde edin."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Gruplar, koleksiyonlar ve koleksiyon kayıtları genelinde denetim kuruluşu üyelerinin erişimini denetleyin. CSV dışa aktarımı, koleksiyon izinleri ve hesap yapılandırmaları hakkında bilgiler dahil olmak üzere üye başına ayrıntılı bir döküm sağlar."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Gruplar, paylaşılan klasörler ve kayıtlar genelinde üye erişimini denetleyin. CSV dışa aktarımı, izinler ve hesap yapılandırmaları dahil her üye için ayrıntılı bir döküm sunar."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Bu, $NAME$ tarafından sahip olunan tüm kayıtları kalıcı olarak silecektir. Koleksiyon kayıtları etkilenmez.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Bu, aşağıdaki üyelerin sahip olduğu tüm kayıtları kalıcı olarak silecektir. Koleksiyon kayıtları etkilenmez.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "$NAME$ silindi",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Güvensiz parola."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "PIN ile Kilit Açmayı Kaldır"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "PIN ile kilit açmayı kaldır"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Olayları Görüntüle"
-  },
-  "cannotCreateCollection": {
-    "message": "Ücretsiz kuruluşların en fazla 2 koleksiyonu olabilir. Daha fazla koleksiyon eklemek için ücretli bir plana geçin."
   },
   "cannotCreateSharedFolder": {
     "message": "Ücretsiz kuruluşlarda en fazla 2 paylaşılan klasör olabilir. Daha fazla paylaşılan klasör eklemek için ücretli bir pakete yükseltin.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "Arşivden çıkar"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "$COUNT$ koleksiyona kadar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "En fazla $COUNT$ paylaşılan klasör",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Sahiplenilen etki alanlarından hesap oluşturulmasını engelle.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Üyelerin sahiplenilen etki alanınızı kullanarak kuruluşunuz dışında Bitwarden hesabı oluşturmasını engelleyin."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Üyelerin sahiplenilen etki alanınızı kullanarak kuruluş kasanız dışında Bitwarden hesabı oluşturmasını engelleyin.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Tüm kuruluş üyelerinin giriş yaptıktan sonra kasa sayfalarında göreceği özel bir başlık oluşturup yayınlayın."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Bu ilkeyi etkinleştirmeden önce tek kuruluş ilkesinin açılması gerekir."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "Bu ilkeyi etkinleştirmeden önce çoklu kuruluş üyelik ilkesi etkinleştirilmelidir."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Bir sorun oluştu. Kuralınız kaydedilmedi, ancak bilgileriniz hâlâ burada."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Bir ad girin."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collections",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ shared folders",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 member restored"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Revoke access for 1 member"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Revoke access for $COUNT$ members",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Remove 1 member"
+  },
+  "removeMembersCountTitle": {
+    "message": "Remove $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Delete 1 member account"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Delete $COUNT$ member accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "You are excluded because you can't revoke yourself."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "You are excluded because you can't remove yourself."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "You are excluded because you can't delete yourself."
+  },
+  "memberRevokedToast": {
+    "message": "1 member revoked"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ members revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 member wasn't revoked"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ members weren't revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 member removed from org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ members removed from org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 member wasn't removed"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ members weren't removed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 member account deleted"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ member accounts deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 member wasn't deleted"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ members weren't deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

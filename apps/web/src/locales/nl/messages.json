@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Authenticatiesleutel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden slaat authenticatorsleutels op, zodat ze zijn veilig zijn, zelfs als je apparaat verloren of gestolen is. Met Premium, krijg je ingebouwde TOTP-codegeneratie."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Authenticatiesleutel verwijderen"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "De authenticatiesleutel wordt permanent uit je inlogitem verwijderd. Zodra het verwijderd is, genereren TOTP-codes niet meer."
+  },
+  "totpCode": {
+    "message": "TOTP-code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP-code is inactief totdat je een authenticatiesleutel toevoegt."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade om ingebouwde TOTP-codes te ontgrendelen."
+  },
+  "totpUpgradeTitle": {
+    "message": "Sneller inloggen met ingebouwde codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium voegt TOTP-verificatiecodes toe aan logins in je kluis. Geen aparte authenticatie-app nodig."
+  },
   "autofillOptions": {
     "message": "Instellingen automatisch invullen"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Ongeldige app-pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Niet-ondersteunde app-koppeling",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Website toegevoegd"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Bijlagen"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Gevoelige documenten veilig opslaan"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Belangrijke documenten aan items in je kluis uploaden en toevoegen."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Paspoorten en andere ID's"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digitale ontvangstbewijzen"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Belastingformulieren"
+  },
   "select": {
     "message": "Selecteren"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Items zijn verwijderd"
   },
-  "movedItem": {
-    "message": "Item verplaatst"
+  "itemAddedToFolder": {
+    "message": "Item toegevoegd aan map"
   },
-  "movedItems": {
-    "message": "Item is verplaatst"
+  "itemsAddedToFolder": {
+    "message": "Item toegevoegd aan map"
+  },
+  "itemNowHasNoFolder": {
+    "message": ""
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items hebben nu geen map"
   },
   "overwritePasswordConfirmation": {
     "message": "Weet je zeker dat je het huidige wachtwoord wilt overschrijven?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Je hebt geen rechten om alle items in deze collectie te zien."
-  },
-  "youDoNotHavePermissions": {
-    "message": "Je hebt geen rechten op deze collectie"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Je hebt geen rechten op deze gedeelde map",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Beveilig je account door een extra stap te vereisen bij het inloggen."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Met je favoriete 2FA-provider inloggen"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "YubiKey of Duo code verbinden om je kluis te beschermen. Niemand komt binnen zonder de sleutel."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Tweestapsaanmelding voor je organisatie activeren."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Kaart item type verwijderen"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Sta niet toe dat leden creditcarditems in hun kluis opslaan en aanmaken. Wanneer dit beleid is ingeschakeld, worden bestaande kaarten automatisch verborgen."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Do not allow members to create and store credit card items. When this policy is turned on, existing cards will be automatically hidden.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Identificeer en sluit beveiligingsgaten in je online accounts door op één van de onderstaande rapporten te klikken.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Identificeer en sluit beveiligingsgaten in je de accounts van je organisatie door op één van de onderstaande rapporten te klikken.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Het e-mailadres van je account moet geverifieerd zijn."
   },
-  "newOrganizationDesc": {
-    "message": "Met organisaties kun je delen van je kluis met anderen delen en gebruikers in een bepaalde samenstelling beheren, zoals een familie, klein team of groot bedrijf."
-  },
-  "generalInformation": {
-    "message": "Algemene informatie"
-  },
   "organizationName": {
     "message": "Organisatienaam"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Groepen toevoegen om dit filter te gebruiken."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Collecties toevoegen om dit filter te gebruiken."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Gedeelde mappen toevoegen om dit filter te gebruiken."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "SSO Extern ID is een niet-versleutelde referentie tussen Bitwarden en je geconfigureerde SSO-provider."
   },
-  "nestCollectionUnder": {
-    "message": "Plaats collectie onder"
-  },
   "nestSharedFolderUnder": {
     "message": "Nest gedeelde map onder",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Verzameling bewerken"
   },
-  "viewCollection": {
-    "message": "Collectie weergeven"
-  },
   "viewSharedFolder": {
     "message": "Gedeelde map weergeven",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Collectieinformatie"
   },
   "deleteCollectionConfirmation": {
     "message": "Weet je zeker dat je deze verzameling wilt verwijderen?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Uitnodigen"
-  },
-  "inviteUserDesc": {
-    "message": "Nodig een nieuwe gebruiker uit voor je organisatie door het e-mailadres van hun Bitwarden-account hieronder in te vullen. Als ze nog geen Bitwarden-account hebben, kunnen ze een nieuw account aanmaken."
   },
   "inviteUserDescription": {
     "message": "Nodig nieuwe gebruikers uit voor je organisatie door hun e-mailadres hieronder in te vullen."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Toegang beheren tot de organisatie, alle verzamelingen, leden, rapportages en beveiligingsinstellingen"
   },
-  "adminRoleDesc": {
-    "message": "Beheer alle verzamelingen, leden, rapportages en beveiligingsinstellingen"
-  },
   "user": {
     "message": "Gebruiker"
-  },
-  "userDesc": {
-    "message": "Items openen en toevoegen aan toegewezen collecties"
   },
   "all": {
     "message": "Alle"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Verzamelingen gewijzigd voor item $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Gedeelde mappen voor item $ID$ bewerkt.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Groepstoegang"
-  },
-  "groupAccessUserDesc": {
-    "message": "Geef leden toegang tot collecties door ze aan 1 of meer groepen toe te voegen."
   },
   "invitedUsers": {
     "message": "Gebruiker(s) uitgenodigd"
@@ -8536,6 +8542,9 @@
     "message": "selected",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Geen acties beschikbaar"
+  },
   "recommended": {
     "message": "Aanbevolen"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Leden kunnen niet deelnemen aan andere organisatie-kluizen."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Leden van deze organisatie kunnen zich niet aansluiten bij andere organisaties. Van bestaande leden die tot andere organisaties behoren, wordt de toegang ingetrokken wanneer dit beleid is ingeschakeld. Dit beleid zal niet worden toegepast op eigenaren en beheerders."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Members cannot join other organization vaults. Existing members who belong to other organizations will have their access revoked when this policy is enabled. This policy won't be enforced for owners and admins.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Jouw huidige organisatie heeft een beleid dat je niet toestaat om deel te nemen aan meer dan één organisatie. Neem contact op met de beheerders van jouw organisatie of meld je aan met een ander Bitwarden-account."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Niet-conforme leden krijgen de status ingetrokken totdat ze alle andere organisaties hebben verlaten. Beheerders zijn uitgezonderd en kunnen leden herstellen zodra ze aan de naleving voldoen."
   },
   "requireSso": {
     "message": "Single Sign-On Authenticatie"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Vereis dat leden inloggen met SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Single sign-on (SSO) vereisen"
   },
   "requireSsoPolicyDescV2": {
     "message": "Vereis dat leden inloggen met SSO. Dit beleid zal niet worden afgedwongen voor eigenaren en beheerders."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Je moet het enkelvoudige organisatiebeleid activeren voordat je deze inschakelt."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Je moet het enkelvoudige organisatielidmaatschapsbeleid activeren voordat je deze inschakelt.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Centraliseer organisatie-eigendom"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Centralized organization ownership",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Alle items van leden worden eigendom van en beheerd door de organisatie. Beheerders en eigenaren zijn vrijgesteld. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Alle ledenitems zijn eigendom van en worden beheerd door de organisatie."
@@ -9524,15 +9515,9 @@
     "message": "All member items will be owned and managed by the organization. This policy won't be enforced for owners and admins. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Geef alle gebruikers een eigen \"Mijn Items\"-ruimte voor het beheren van hun eigen inloggegevens."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Give all users a dedicated My items space for managing their own logins.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Vraag gebruikers om hun individuele kluisitems naar de organisatie te verplaatsen"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Prompt users to move their My vault items to the organization",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Automatische gebruikersbevestiging"
   },
-  "autoConfirmDescription": {
-    "message": "Nieuwe uitgenodigde gebruikers in de organisatie worden automatisch bevestigd wanneer het apparaat van een beheerder is ontgrendeld.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "New users invited to the organization vault will be automatically confirmed when an admin’s device is unlocked.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "De Bitwarden-browserextensie is succesvol geopend. Je kunt nu de automatische bevestiging van de gebruiker activeren."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Nieuwe uitgenodigde gebruikers in de organisatie worden automatisch bevestigd wanneer het apparaat van een beheerder is ontgrendeld. Voordat je dit beleid gaat inschakelt, graag het volgende lezen en instemmen: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "New users invited to the organization vault will be automatically confirmed when an admin’s device is unlocked. Before turning on this policy, please review and agree to the following: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Meer informatie over de risico's",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Enkele Organisatie-beleid vereist "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Single organization vault policy required. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Alle leden mogen alleen lid zijn van deze organisatie om deze automatisering te activeren."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "All members must only belong to this organization vault to activate this automation.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Het beleid inzake één organisatie strekt zich uit tot alle rollen. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Single organization vault policy will extend to all roles. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Het enkele organisatie beleid moet aangezet zijn voordat dit beleid geactiveerd kan worden."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Je moet het enkelvoudige organisatiebeleid activeren voordat je deze inschakelt."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Export verwijderen"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Sta niet toe dat leden gegevens exporteren uit hun individuele kluizen. Dit beleid zal niet worden afgedwongen voor eigenaren en beheerders."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Do not allow members to export their vault data. This policy won't be enforced for owners and admins.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Automatisch invullen bij laden van pagina inschakelen"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Activeer de \"automatisch invullen wanneer de pagina geladen is\"-instelling in de browserextensie voor alle bestaande en nieuwe gebruikers."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Activeer de \"automatisch invullen wanneer de pagina geladen is\"-instelling in de browserextensie voor alle leden."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Verzilveren"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Selecteer de organisatie die je wilt sponsoren"
-  },
   "selectAFamilyVault": {
     "message": "Selecteer een familiekluis"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Als je vertrekt of verwijderd wordt uit deze organisatie, vervalt je Families-plan aan het einde van de factureringsperiode."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Accepteer aanbod voor een bestaande organisatie of maak een nieuwe Families-organisatie aan."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ heeft een gratis Bitwarden Families-abonnement voor jou gesponsord! Je kunt je gratis abonnement toepassen op een bestaande familiekluis of een nieuwe aanmaken.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Gratis Bitwarden Families-organisatieaanbod verzilveren"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Gesponsord Familie-abonnement accepteren"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "De sponsoring is verlopen. Je kunt de organisatie die je hebt aangemaakt verwijderen om kosten aan het einde van je proefperiode van 7 dagen te voorkomen. Anders kun je deze pop-up sluiten om de organisatie te behouden en factureringsverantwoordelijkheid te nemen."
-  },
-  "newFamiliesOrganization": {
-    "message": "Nieuwe Families-oganisatie"
   },
   "createVault": {
     "message": "Kluis aanmaken"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Hoofdwachtwoord"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Beveiliging"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Groepsinformatie"
   },
-  "editGroupMembersDesc": {
-    "message": "Geef leden toegang tot de aan de groep toegewezen collecties."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Grant members access to the group's assigned shared folders."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Geef toegang tot collecties door ze aan deze groep toe te voegen."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Grant access to shared folders by adding them to this group."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Je kunt alleen verzamelingen toewijzen die je beheert."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "You can only assign shared folders you manage."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Geen gedeelde map",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Geen collecties toegevoegd"
   },
   "noSharedFoldersAdded": {
     "message": "No shared folders added"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Het herstel van dit account verwijdert de gebruiker van hun andere organisaties, behalve die welke alleen zij bezitten."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Accounts herstellen wanneer hoofdwachtwoord, tweestapsaanmelding of vertrouwde apparaten worden vergeten of verloren."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "Bestaande accounts met hoofdwachtwoorden vereisen dat leden zichzelf inschrijven voordat beheerders hun accounts kunnen herstellen."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Shared folders settings"
   },
-  "collectionManagementDescription": {
-    "message": "Het gedrag van de collectie voor de organisatie instellen"
-  },
   "sharedFolderManagementDescription": {
     "message": "Configure how shared folders behave within the organization vault."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Learn more about collections"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Learn more about shared folders"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Eigenaren en beheerders toestaan om alle collecties en items via Admin Console te beheren"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Allow owners and admins to manage all shared folders and items from the Admin Console"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Aanmaken van collecties beperken tot eigenaren en managers"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Restrict shared folder creation to owners and admins"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Verwijderen van collecties beperken tot eigenaren en managers"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Restrict shared folder deletion to owners and admins"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " toestemming",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Instelling collectiebeheer bijgewerkt"
   },
   "updatedSharedFolderManagement": {
     "message": "Updated shared folder management setting"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Ingelogd!"
   },
-  "assignCollectionAccess": {
-    "message": "Toegang collectie toewijzen"
-  },
   "assignSharedFolderAccess": {
     "message": "Toegang toewijzen",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Edited collection"
   },
-  "collectionEdited": {
-    "message": "Collectie bewerkt"
-  },
   "sharedFolderEdited": {
     "message": "Gedeelde map bewerkt",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Collecties bewerkt"
   },
   "sharedFoldersEdited": {
     "message": "Gedeelde mappen bewerkt",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "De passkey wordt niet gekopieerd naar het gekloonde item. Wil je doorgaan met het klonen van dit item?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Gewijzigde collectiebeheerinstelling $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Beheersinstelling voor gedeelde mappen $ID$ gewijzigd.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Instelling Collecties aanmaken beperken $ID$ ingeschakeld.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Instelling Collecties aanmaken beperken $ID$ uitgeschakeld.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Instelling Beperk aanmaken van gedeelde mappen $ID$ uitgeschakeld.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Instelling Collecties verwijderen beperken $ID$ ingeschakeld.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Instelling Beperk verwijderen van gedeelde mappen $ID$ ingeschakeld.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Instelling Collecties verwijderen beperken $ID$ uitgeschakeld.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Instelling Eigenaren en beheerders beheren alle collecties en items toestaan $ID$ ingeschakeld.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Instelling Beheer van alle gedeelde mappen en items toestaan aan eigenaren en beheerders $ID$ ingeschakeld.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Instelling Eigenaren en beheerders beheren alle collecties en items toestaan $ID$ uitgeschakeld.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Collectietoegang is beperkt"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Je hebt geen toegang om deze collectie te beheren."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Je hebt geen toegang om deze gedeelde map te beheren.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Recht voor het beheren van machtigingen ontbreekt"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Machtigingen beheren ontbreekt",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Beheren van machtigingen toekennen voor het toestaan van het volledig verzamelingenbeheer, inclusief het verwijderen van een verzameling."
-  },
   "grantManagePermissionsWarning": {
     "message": "Beheren van machtigingen verlenen voor volledig beheer van gedeelde mappen, inclusief het verwijderen van een gedeelde map.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Groepen of mensen toegang tot deze collectie geven."
   },
   "grantSharedFolderAccess": {
     "message": "Groepen of leden toegang tot deze gedeelde map geven.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Leden toegang tot deze collectie geven."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Groepen toegang tot deze gedeelde map geven.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Beheerders hebben toegang tot collecties en kunnen deze beheren."
   },
   "adminSharedFolderAccess": {
     "message": "Beheerders hebben toegang tot gedeelde mappen en kunnen deze beheren.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Het is niet mogelijk om jezelf toe te voegen aan groepen."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Je kunt jezelf niet toevoegen aan verzamelingen."
   },
   "assign": {
     "message": "Toewijzen"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Zorg ervoor dat leden toegang hebben tot de juiste inloggegevens en dat hun accounts veilig zijn. Dit CSV-rapport geeft inzicht in ledentoegang en accountconfiguraties."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Audit de toegang van een organisatielid tot groepen, verzamelingen en verzamelen van items. De CSV-export biedt een gedetailleerde verdeling per lid, inclusief informatie over verzamelrechten en accountconfiguraties."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Audit member access across groups, shared folders, and items. The CSV export provides a detailed breakdown per member, including information on permissions and account configurations."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Dit verwijdert alle items in eigendom van $NAME$ permanent. Items in een collectie blijven buiten schot.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Dit verwijdert alle items in eigendom van de volgende leden permanent. Items in een collectie blijven buiten schot.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "$NAME$ verwijderd",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Kwetsbaar wachtwoord."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Ontgrendelen met PIN verwijderen"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Ontgrendelen met PIN verwijderen"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Gebeurtenissen bekijken"
-  },
-  "cannotCreateCollection": {
-    "message": "Gratis organisaties kunnen maximaal twee collecties hebben. Upgrade naar een betaald abonnement voor het toevoegen van meer collecties."
   },
   "cannotCreateSharedFolder": {
     "message": "Gratis organisaties kunnen maximaal 2 gedeelde mappen hebben. Upgrade naar een betaald abonnement voor het toevoegen van meer gedeelde mappen.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Verberg items die je niet in de zoekresultaten wilt zien of automatische invulsuggesties, zonder ze voor altijd te verliezen."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Gevoelige bestanden verzenden zonder risico"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Verstuur bestanden zoals belastingaangiftes, contracten en ID's veilig - en sla de riskante e-mailbijlagen over."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end versleuteld"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Automatisch verlopende koppelingen"
+  },
+  "fileSendUnlockSize": {
+    "message": "Verstuur bestanden tot 500 MB"
   },
   "unArchive": {
     "message": "Dearchiveren"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Tot $COUNT$ collectie(s)",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Tot $COUNT$ gedeelde mappen",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Prevent account creation from claimed domains.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Leden blokkeren om je geclaimde domein te gebruiken om Bitwarden-accounts buiten je organisatie te maken."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Block members from using your claimed domain to create Bitwarden accounts outside of your organization vault.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Maak en start een banner op maat die alle organisatieleden op hun kluispagina na het inloggen zien."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Voordat je dit beleid kunt activeren moet je eerst het Enkele organisatie-bedrijfsbeleid inschakelen."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "Voordat je dit beleid kunt activeren moet je eerst het Enkele organisatie-bedrijfsbeleid inschakelen."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Er ging iets mis. Je regel is niet opgeslagen, maar je informatie is nog steeds beschikbaar."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "Deze regel heeft een voorwaarde die deze versie van Bitwarden niet kan bewerken, dus het kan hier niet opgeslagen worden."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Vul een naam in."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collecties",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ gedeelde mappen",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ niet verzonden | $SENT$ verzonden",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 lid hersteld"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ niet hersteld | $RESTORED$ hersteld",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ niet bevestigd | $CONFIRMED$ bevestigd",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Toegang voor 1 lid intrekken"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Toegang voor $COUNT$ leden intrekken",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "1 lid verwijderen"
+  },
+  "removeMembersCountTitle": {
+    "message": "$COUNT$ leden verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "1 lidaccount verwijderen"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "$COUNT$ lid-accounts verwijderen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Zodra je dit lid intrekt, heeft deze geen toegang meer tot $ORGANIZATION$. Je kunt hun toegang altijd herstellen.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Zodra je deze leden intrekt, hebben ze geen toegang meer tot $ORGANIZATION$. Je kunt hun toegang altijd herstellen.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Zodra je dit lid verwijdert, worden hun gegevens niet verwijderd, maar ze hebben geen toegang meer tot $ORGANIZATION$. Om opnieuw aan je organisatie te worden toegevoegd, moet ze opnieuw worden uitgenodigd.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Zodra je deze leden verwijdert, worden hun gegevens niet verwijderd, maar ze hebben geen toegang meer tot $ORGANIZATION$. Om opnieuw aan je organisatie te worden toegevoegd, moeten ze opnieuw worden uitgenodigd.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "Je verwijdert het Bitwarden-account van dit lid, inclusief alle items in hun persoonlijke kluis. Dit kan niet ongedaan worden gemaakt."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "Je verwijdert het Bitwarden-account van $COUNT$ leden, inclusief alle items in hun persoonlijke kluizen. Dit kan niet ongedaan worden gemaakt.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 lid heeft geen hoofdwachtwoord. Eenmaal ingetrokken, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ leden hebben geen hoofdwachtwoord. Eenmaal ingetrokken, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 lid heeft geen hoofdwachtwoord. Eenmaal verwijderd, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ leden hebben geen hoofdwachtwoord. Eenmaal verwijderd, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "Je bent uitgesloten omdat je jezelf niet kunt intrekken."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "Je bent uitgesloten omdat je jezelf niet kunt verwijderen."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "Je bent uitgesloten omdat je jezelf niet kunt verwijderen."
+  },
+  "memberRevokedToast": {
+    "message": "1 lid ingetrokken"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ leden ingetrokken",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 lid is niet ingetrokken"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ leden niet ingetrokken",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 lid verwijderd uit org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ leden verwijderd uit org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 lid is niet verwijderd"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ leden niet verwijderd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 lid-account verwijderd"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ leden-accounts verwijderd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 lid is niet verwijderd"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ leden niet verwijderd",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "1 lid aan $PRODUCT$ toevoegen",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "$COUNT$ leden aan $PRODUCT$ toevoegen",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "1 deelnemer toegang tot $PRODUCT$ geven. De rol die ze hebben in Password Manager zal van toepassing zijn op $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "$COUNT$ leden toegang tot $PRODUCT$ geven. De rol die ze hebben in de Password Manager zal van toepassing zijn op $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Leden toevoegen",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 lid toegevoegd aan $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ leden toegevoegd aan $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 lid niet toegevoegd aan $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ leden niet toegevoegd aan $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reden",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 uitnodiging niet verzonden",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ uitnodigingen niet verzonden",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 uitnodiging verzonden",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ uitnodigingen verzonden",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 lid is niet bevestigd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ leden niet bevestigd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 lid bevestigd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ leden bevestigd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 lid is niet hersteld",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ leden niet hersteld",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 lid hersteld",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ leden hersteld",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 lid is niet toegevoegd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ leden niet toegevoegd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 lid toegevoegd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ leden toegevoegd",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }
