@@ -12,6 +12,10 @@ import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
+  BulkAddToProductDialogComponent,
+  BulkAddToProductParams,
+} from "../../bulk-actions/dialogs/bulk-add-to-product-dialog.component";
+import {
   MemberActionConfirmDialogComponent,
   MemberActionConfirmParams,
 } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
@@ -137,6 +141,16 @@ export class MemberDialogManagerService {
     const dialogRef = BulkConfirmFingerprintDialogComponent.open(this.dialogService, {
       data: { rows },
     });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
+  /**
+   * Lists the members about to be added to the product. Resolves `true` when the admin chooses Add
+   * members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkAddToProductDialog(params: BulkAddToProductParams): Promise<boolean> {
+    const dialogRef = BulkAddToProductDialogComponent.open(this.dialogService, { data: params });
 
     return (await firstValueFrom(dialogRef.closed)) === true;
   }

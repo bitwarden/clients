@@ -64,3 +64,21 @@ export const unencryptedExportWithHTTPAuthentication = JSON.stringify({
     unencryptedLoginItem("6b4c8f3a-9e5d-4a0c-bf7b-3c4d5e6f7081"),
   ],
 });
+
+/** An unencrypted export with an SSH key holding `privateKey`, then a login, both in one folder. */
+export const unencryptedExportWithSshKey = (privateKey: string): string =>
+  JSON.stringify({
+    encrypted: false,
+    folders: [{ id: "folder-id", name: "Folder" }],
+    items: [
+      {
+        ...unencryptedLoginItem("ssh-key-id"),
+        type: 5,
+        name: "ssh key",
+        login: null,
+        folderId: "folder-id",
+        sshKey: { privateKey, publicKey: "", keyFingerprint: "" },
+      },
+      { ...unencryptedLoginItem("login-id"), folderId: "folder-id" },
+    ],
+  });

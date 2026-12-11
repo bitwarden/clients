@@ -126,24 +126,26 @@ export const WithFilteredUsers: Story = {
 };
 
 /**
- * The bulk action bar's failure dialog: only the failed members, under a title and a summary of
- * how many failed and succeeded.
+ * The bulk actions bar's failure dialog: only the failed members, with the action's title and counts.
  */
-export const FailuresWithSummary: Story = {
+export const BulkActionFailure: Story = {
   render: () => ({
     moduleMetadata: {
       providers: [
         {
           provide: DIALOG_DATA,
           useValue: {
-            users: [mockUsers[0]],
-            filteredUsers: [mockUsers[0]],
-            request: Promise.resolve([
-              { id: "user-1", error: "Cannot remove member accounts claimed by the organization." },
-            ]),
+            users: mockUsers,
+            filteredUsers: mockUsers,
+            request: Promise.resolve(
+              mockUsers.map((user) => ({
+                id: user.id,
+                error: "Secrets Manager seat limit has been reached.",
+              })),
+            ),
             successfulMessage: "",
-            title: "1 member wasn't removed",
-            summary: { failed: "1 member wasn't removed", succeeded: "1 member removed from org" },
+            title: "3 members weren't added to Secrets Manager",
+            summary: { failed: "3 members weren't added", succeeded: "0 members added" },
           },
         },
       ],
