@@ -48,7 +48,11 @@ import {
   UnsignedPublicKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { PureCrypto, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import {
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+  WrappedAccountCryptographicState,
+} from "@bitwarden/sdk-internal";
 
 import { CipherDecryptionKeys } from "./abstractions/key.service";
 import { BiometricsService } from "./biometrics/biometric.service";
@@ -823,6 +827,7 @@ describe("keyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         makeSymmetricCryptoKey(64, 3),
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
       );
     });
 

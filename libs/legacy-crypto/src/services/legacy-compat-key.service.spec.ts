@@ -20,7 +20,11 @@ import {
 } from "@bitwarden/common/types/key";
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -249,7 +253,10 @@ describe("legacyCompatKeyService", () => {
     });
 
     it("creates a new OrgKey and encapsulates it with the user's public key", async () => {
-      const result = await legacyCompatKeyService.makeOrgKey<OrgKey>(mockUserId);
+      const result = await legacyCompatKeyService.makeOrgKey<OrgKey>(
+        mockUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
 
       expect(result).toEqual([mockEncapsulatedKey, shareKey as OrgKey]);
       expect(keyService.userPublicKey$).toHaveBeenCalledWith(mockUserId);
@@ -257,11 +264,15 @@ describe("legacyCompatKeyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         shareKey,
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
       );
     });
 
     it("creates a new ProviderKey and encapsulates it with the user's public key", async () => {
-      const result = await legacyCompatKeyService.makeOrgKey<ProviderKey>(mockUserId);
+      const result = await legacyCompatKeyService.makeOrgKey<ProviderKey>(
+        mockUserId,
+        UnsignedSharedKeyNamespace.ProviderKey,
+      );
 
       expect(result).toEqual([mockEncapsulatedKey, shareKey as ProviderKey]);
       expect(keyService.userPublicKey$).toHaveBeenCalledWith(mockUserId);
@@ -269,15 +280,16 @@ describe("legacyCompatKeyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         shareKey,
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.ProviderKey,
       );
     });
 
     test.each([null as unknown as UserId, undefined as unknown as UserId])(
       "throws when the provided userId is %s",
       async (userId) => {
-        await expect(legacyCompatKeyService.makeOrgKey(userId)).rejects.toThrow(
-          "UserId is required",
-        );
+        await expect(
+          legacyCompatKeyService.makeOrgKey(userId, UnsignedSharedKeyNamespace.OrganizationKey),
+        ).rejects.toThrow("UserId is required");
 
         expect(keyService.userPublicKey$).not.toHaveBeenCalled();
         expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
@@ -288,9 +300,9 @@ describe("legacyCompatKeyService", () => {
     it("throws if the user's public key is not found", async () => {
       keyService.userPublicKey$.mockReturnValue(new BehaviorSubject(null));
 
-      await expect(legacyCompatKeyService.makeOrgKey(mockUserId)).rejects.toThrow(
-        "No public key found for user " + mockUserId,
-      );
+      await expect(
+        legacyCompatKeyService.makeOrgKey(mockUserId, UnsignedSharedKeyNamespace.OrganizationKey),
+      ).rejects.toThrow("No public key found for user " + mockUserId);
 
       expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
       expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();

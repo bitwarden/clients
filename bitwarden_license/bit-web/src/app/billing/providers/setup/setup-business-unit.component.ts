@@ -15,6 +15,7 @@ import { ProviderKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
 import { BaseAcceptComponent } from "@bitwarden/web-vault/app/common/base.accept.component";
 
@@ -86,7 +87,10 @@ export class SetupBusinessUnitComponent extends BaseAcceptComponent {
 
     const userId = await firstValueFrom(activeUserId$);
     const [{ encryptedString: encryptedProviderKey }, providerKey] =
-      await this.legacyCompatKeyService.makeOrgKey<ProviderKey>(userId);
+      await this.legacyCompatKeyService.makeOrgKey<ProviderKey>(
+        userId,
+        UnsignedSharedKeyNamespace.ProviderKey,
+      );
 
     const organizationKey = await firstValueFrom(organizationKey$);
 

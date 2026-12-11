@@ -12,7 +12,11 @@ import { OrgKey, UserKey, MasterKey, ProviderKey } from "@bitwarden/common/types
 // Type-only: @bitwarden/key-management re-exports this package, so a value import would be circular.
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService, measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -160,7 +164,10 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async makeOrgKey<T extends OrgKey | ProviderKey>(userId: UserId): Promise<[EncString, T]> {
+  async makeOrgKey<T extends OrgKey | ProviderKey>(
+    userId: UserId,
+    namespace: UnsignedSharedKeyNamespace,
+  ): Promise<[EncString, T]> {
     if (userId == null) {
       throw new Error("UserId is required");
     }
@@ -172,7 +179,11 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
 
     await SdkLoadService.Ready;
     const shareKey = SymmetricCryptoKey.fromSdk(PureCrypto.make_aes256_cbc_hmac_key());
-    const encShareKey = await this.encryptService.encapsulateKeyUnsigned(shareKey, publicKey);
+    const encShareKey = await this.encryptService.encapsulateKeyUnsigned(
+      shareKey,
+      publicKey,
+      namespace,
+    );
     return [encShareKey, shareKey as T];
   }
 

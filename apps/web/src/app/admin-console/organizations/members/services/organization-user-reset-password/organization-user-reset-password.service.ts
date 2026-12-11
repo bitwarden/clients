@@ -29,6 +29,7 @@ import {
   KdfType,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 export type RecoverAccountRequest = {
   organizationUserId: string;
@@ -88,7 +89,11 @@ export class OrganizationUserResetPasswordService {
     }
 
     // RSA Encrypt user key with organization's public key
-    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(userKey, publicKey);
+    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+      userKey,
+      publicKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
+    );
 
     return encryptedKey.encryptedString;
   }
@@ -165,6 +170,7 @@ export class OrganizationUserResetPasswordService {
     return (await this.encryptService.decapsulateKeyUnsigned(
       new EncString(response.resetPasswordKey),
       decPrivateKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
     )) as UserKey;
   }
 
