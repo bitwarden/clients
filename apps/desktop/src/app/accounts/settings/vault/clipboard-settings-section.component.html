@@ -1,0 +1,26 @@
+<bit-card-segmented [formGroup]="form">
+  <app-settings-select-row
+    id="settings-row-clearClipboard"
+    [label]="'clearClipboard' | i18n"
+    [description]="'clearClipboardDesc' | i18n"
+  >
+    <bit-form-field disableMargin class="tw-w-48 tw-flex-none">
+      <bit-label class="tw-sr-only">{{ "clearClipboard" | i18n }}</bit-label>
+      <bit-select formControlName="clearClipboard" [items]="clearClipboardOptions" />
+      <bit-hint class="tw-sr-only">{{ "clearClipboardDesc" | i18n }}</bit-hint>
+    </bit-form-field>
+  </app-settings-select-row>
+  <div id="settings-row-minimizeOnCopyToClipboard" class="tw-p-4">
+    <bit-form-control disableMargin>
+      <span class="tw-flex tw-items-center tw-gap-2">
+        <bit-switch
+          formControlName="minimizeOnCopyToClipboard"
+          (change)="saveMinOnCopyToClipboard()"
+        />
+        <app-settings-switch-state [on]="formValue().minimizeOnCopyToClipboard" />
+      </span>
+      <bit-label>{{ "minimizeOnCopyToClipboard" | i18n }}</bit-label>
+      <bit-hint>{{ "minimizeOnCopyToClipboardDescVfo1" | i18n }}</bit-hint>
+    </bit-form-control>
+  </div>
+</bit-card-segmented>

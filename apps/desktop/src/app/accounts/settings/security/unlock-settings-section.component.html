@@ -1,6 +1,6 @@
 <form [formGroup]="form">
   @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
-    <app-settings-group [heading]="'unlockMethodsHeader' | i18n">
+    <bit-card-segmented>
       @if (showUnlockWithPin()) {
         <div id="settings-row-unlockWithPin" class="tw-p-4">
           <bit-form-control disableMargin>
@@ -54,12 +54,6 @@
           </bit-form-control>
         </div>
       }
-    </app-settings-group>
+    </bit-card-segmented>
   }
 </form>
-
-<app-settings-group [heading]="'sessionTimeoutHeader' | i18n">
-  <div id="settings-row-sessionTimeout" class="tw-p-4">
-    <bit-session-timeout-settings [refreshTimeoutActionSettings]="refreshTimeoutSettings$" />
-  </div>
-</app-settings-group>

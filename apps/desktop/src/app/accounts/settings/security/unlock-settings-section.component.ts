@@ -9,7 +9,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, FormControl, ReactiveFormsModule } from "@angular/forms";
-import { BehaviorSubject, firstValueFrom } from "rxjs";
+import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -28,16 +28,15 @@ import {
   CalloutModule,
   DialogService,
   FormFieldModule,
+  SegmentedCardComponent,
   SwitchComponent,
 } from "@bitwarden/components";
 import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
-import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
-import { SettingsGroupComponent } from "../shared/settings-group.component";
 
 import {
   UnlockSettingsState,
@@ -50,20 +49,21 @@ import {
   showUnlockWithPin,
 } from "./unlock-settings";
 
+/** The Unlock methods card: unlock with PIN or biometrics, and their restart options. */
 @Component({
-  templateUrl: "security-settings.component.html",
+  selector: "app-unlock-settings-section",
+  templateUrl: "unlock-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CalloutModule,
     FormFieldModule,
     I18nPipe,
     ReactiveFormsModule,
-    SessionTimeoutSettingsComponent,
-    SettingsGroupComponent,
+    SegmentedCardComponent,
     SwitchComponent,
   ],
 })
-export class SecuritySettingsComponent implements OnInit {
+export class UnlockSettingsSectionComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly autoUnlockService = inject(AutoUnlockService);
   private readonly biometricStateService = inject(BiometricStateService);
@@ -104,8 +104,6 @@ export class SecuritySettingsComponent implements OnInit {
   protected readonly supportsBiometric = signal(false);
   private readonly userHasMasterPassword = signal(false);
   private readonly userHasPinSet = signal(false);
-
-  protected readonly refreshTimeoutSettings$ = new BehaviorSubject<void>(undefined);
 
   protected readonly form = this.formBuilder.nonNullable.group({
     pin: false,
@@ -175,7 +173,6 @@ export class SecuritySettingsComponent implements OnInit {
       .pipe(
         concatMap(async (value) => {
           await this.updatePinHandler(value);
-          this.refreshTimeoutSettings$.next();
         }),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -185,7 +182,6 @@ export class SecuritySettingsComponent implements OnInit {
       .pipe(
         concatMap(async (enabled) => {
           await this.updateBiometricHandler(enabled);
-          this.refreshTimeoutSettings$.next();
         }),
         takeUntilDestroyed(this.destroyRef),
       )

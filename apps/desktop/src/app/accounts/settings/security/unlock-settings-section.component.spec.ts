@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DebugElement, input } from "@angular/core";
+import { DebugElement } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
@@ -23,7 +23,6 @@ import { PolicyId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { DialogRef, DialogService } from "@bitwarden/components";
 import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
-import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { AutoUnlockService } from "@bitwarden/unlock";
@@ -31,16 +30,7 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 
-import { SecuritySettingsComponent } from "./security-settings.component";
-
-@Component({
-  selector: "bit-session-timeout-settings",
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockSessionTimeoutSettingsComponent {
-  readonly refreshTimeoutActionSettings = input<any>();
-}
+import { UnlockSettingsSectionComponent } from "./unlock-settings-section.component";
 
 const makePolicy = (enabled: boolean) =>
   new Policy({
@@ -61,9 +51,9 @@ function closestFormControl(el: DebugElement): DebugElement | null {
   return current;
 }
 
-describe("SecuritySettingsComponent", () => {
-  let component: SecuritySettingsComponent;
-  let fixture: ComponentFixture<SecuritySettingsComponent>;
+describe("UnlockSettingsSectionComponent", () => {
+  let component: UnlockSettingsSectionComponent;
+  let fixture: ComponentFixture<UnlockSettingsSectionComponent>;
 
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
@@ -90,7 +80,7 @@ describe("SecuritySettingsComponent", () => {
    */
   const createComponent = (device: DeviceType = DeviceType.MacOsDesktop) => {
     platformUtilsService.getDevice.mockReturnValue(device);
-    fixture = TestBed.createComponent(SecuritySettingsComponent);
+    fixture = TestBed.createComponent(UnlockSettingsSectionComponent);
     component = fixture.componentInstance;
   };
 
@@ -98,11 +88,6 @@ describe("SecuritySettingsComponent", () => {
     jest.clearAllMocks();
 
     i18nService.t.mockImplementation((key: string) => key);
-
-    TestBed.overrideComponent(SecuritySettingsComponent, {
-      add: { imports: [MockSessionTimeoutSettingsComponent] },
-      remove: { imports: [SessionTimeoutSettingsComponent] },
-    });
 
     await TestBed.configureTestingModule({
       providers: [
@@ -313,7 +298,7 @@ describe("SecuritySettingsComponent", () => {
       });
 
       function checkRequireMasterPasswordOnAppRestartElement(
-        fix: ComponentFixture<SecuritySettingsComponent>,
+        fix: ComponentFixture<UnlockSettingsSectionComponent>,
       ) {
         const inputElement = fix.debugElement.query(
           By.css("bit-switch[formControlName='requireMasterPasswordOnAppRestart']"),

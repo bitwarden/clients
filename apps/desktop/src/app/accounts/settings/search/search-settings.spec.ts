@@ -1,9 +1,7 @@
+import { SETTINGS_PAGES } from "../settings-pages";
+
 import { SettingsSearchRank, normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import {
-  SETTINGS_SEARCH_ENTRIES,
-  SettingsSearchEntry,
-  SettingsSearchEntryId,
-} from "./settings-search.registry";
+import { SettingsSearchEntry, collectSettingsSearch } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
   security: "Security",
@@ -30,7 +28,7 @@ const translate = (key: string) => TRANSLATIONS[key] ?? key;
 const allVisible = () => true;
 
 function entry(
-  id: SettingsSearchEntryId,
+  id: string,
   page: SettingsSearchEntry["page"],
   labelKey: string,
   extra: Partial<SettingsSearchEntry> = {},
@@ -79,17 +77,13 @@ describe("searchSettings", () => {
     expect(searchSettings(ENTRIES, "theme nonexistentword", translate, allVisible)).toEqual([]);
   });
 
-  it("matches descriptions, translated keywords, and page names", () => {
+  it("matches descriptions and translated keywords, but not page or group names", () => {
     expect(ids(searchSettings(ENTRIES, "capture", translate, allVisible))).toEqual([
       "allowScreenshots",
     ]);
     expect(ids(searchSettings(ENTRIES, "light mode", translate, allVisible))).toEqual(["theme"]);
-    expect(ids(searchSettings(ENTRIES, "advanced", translate, allVisible))).toEqual([
-      "allowScreenshots",
-    ]);
-    expect(ids(searchSettings(ENTRIES, "account settings", translate, allVisible))).toEqual([
-      "unlockWithPin",
-    ]);
+    expect(searchSettings(ENTRIES, "advanced", translate, allVisible)).toEqual([]);
+    expect(searchSettings(ENTRIES, "account settings", translate, allVisible)).toEqual([]);
   });
 
   it("ranks label prefix, then label contains, then other matches", () => {
@@ -175,7 +169,7 @@ describe("searchSettings", () => {
 
   it("works over the real registry with an identity translator", () => {
     const results = searchSettings(
-      SETTINGS_SEARCH_ENTRIES,
+      collectSettingsSearch(SETTINGS_PAGES).flatMap((section) => section.entries),
       "sshagentheader",
       (key) => key,
       allVisible,

@@ -1,0 +1,19 @@
+@for (section of sections(); track section.id) {
+  @if (isShown(section)) {
+    <div
+      role="group"
+      class="tw-mb-8"
+      [attr.aria-labelledby]="headingId(section)"
+      [attr.data-testid]="'settings-section-' + section.id"
+    >
+      <h3
+        [id]="headingId(section)"
+        bitTypography="h6"
+        class="tw-mb-3 tw-px-1 tw-font-semibold tw-text-fg-heading"
+      >
+        {{ section.headingKey | i18n }}
+      </h3>
+      <ng-container *ngComponentOutlet="section.component" />
+    </div>
+  }
+}

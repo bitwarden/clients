@@ -2,32 +2,21 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { DeviceType } from "@bitwarden/common/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
+import { settingsRowId } from "../definitions/setting-definition";
 
-import { AdvancedSettingsComponent } from "./advanced-settings.component";
+import { ADVANCED_SETTINGS_SECTIONS } from "./advanced-settings.sections";
+import { PrivacySettingsSectionComponent } from "./privacy-settings-section.component";
 
-describe("AdvancedSettingsComponent", () => {
-  let component: AdvancedSettingsComponent;
-  let fixture: ComponentFixture<AdvancedSettingsComponent>;
+describe("PrivacySettingsSectionComponent", () => {
+  let component: PrivacySettingsSectionComponent;
+  let fixture: ComponentFixture<PrivacySettingsSectionComponent>;
 
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
   let dialogService: MockProxy<DialogService>;
-  let platformUtilsService: MockProxy<PlatformUtilsService>;
-
-  /** The component reads the device in a field initializer, so set it before creating the component. */
-  async function createComponent(deviceType: DeviceType) {
-    platformUtilsService.getDevice.mockReturnValue(deviceType);
-    fixture = TestBed.createComponent(AdvancedSettingsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
 
   const allowScreenshotsRow = (): HTMLElement | null =>
     fixture.nativeElement.querySelector("#settings-row-allowScreenshots");
@@ -35,38 +24,43 @@ describe("AdvancedSettingsComponent", () => {
   beforeEach(async () => {
     desktopSettingsService = mock<DesktopSettingsService>();
     dialogService = mock<DialogService>();
-    platformUtilsService = mock<PlatformUtilsService>();
-
     const i18nService = mock<I18nService>();
+
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.preventScreenshots$ = of(false);
-    desktopSettingsService.hardwareAcceleration$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [AdvancedSettingsComponent],
+      imports: [PrivacySettingsSectionComponent],
       providers: [
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
       ],
     }).compileComponents();
+
+    fixture = TestBed.createComponent(PrivacySettingsSectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  it("hides the allow screenshots setting on Linux", async () => {
-    await createComponent(DeviceType.LinuxDesktop);
+  it("renders a row for every setting its section declares", () => {
+    const section = ADVANCED_SETTINGS_SECTIONS.find(
+      (s) => s.component === PrivacySettingsSectionComponent,
+    )!;
 
-    expect(allowScreenshotsRow()).toBeNull();
+    expect(section.settings.length).toBeGreaterThan(0);
+    for (const setting of section.settings) {
+      expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
+    }
   });
 
-  it.each([DeviceType.MacOsDesktop, DeviceType.WindowsDesktop])(
-    "shows the allow screenshots setting on device type %s",
-    async (deviceType) => {
-      await createComponent(deviceType);
-
-      expect(allowScreenshotsRow()).not.toBeNull();
-    },
-  );
+  it("shows the inverse of the stored prevent screenshots setting", () => {
+    expect(component["form"].controls.allowScreenshots.value).toBe(true);
+    const input: HTMLInputElement = allowScreenshotsRow()!.querySelector("input[role='switch']")!;
+    expect(input.checked).toBe(true);
+  });
 
   describe("savePreventScreenshots", () => {
     function mockDialogResult(result: boolean | undefined) {
@@ -75,7 +69,6 @@ describe("AdvancedSettingsComponent", () => {
     }
 
     it("allows screenshots again when the confirmation dialog is not accepted", async () => {
-      await createComponent(DeviceType.WindowsDesktop);
       mockDialogResult(false);
 
       component["form"].controls.allowScreenshots.setValue(false);
@@ -90,7 +83,6 @@ describe("AdvancedSettingsComponent", () => {
     });
 
     it("keeps screenshots prevented when the confirmation dialog is accepted", async () => {
-      await createComponent(DeviceType.WindowsDesktop);
       mockDialogResult(true);
 
       component["form"].controls.allowScreenshots.setValue(false);
@@ -99,6 +91,14 @@ describe("AdvancedSettingsComponent", () => {
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledTimes(1);
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledWith(true);
       expect(component["form"].controls.allowScreenshots.value).toBe(false);
+    });
+
+    it("saves without asking when screenshots are allowed", async () => {
+      component["form"].controls.allowScreenshots.setValue(true);
+      await component["savePreventScreenshots"]();
+
+      expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledWith(false);
+      expect(dialogService.openSimpleDialogRef).not.toHaveBeenCalled();
     });
   });
 });
