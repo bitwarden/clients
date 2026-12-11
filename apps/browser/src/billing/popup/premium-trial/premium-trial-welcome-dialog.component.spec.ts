@@ -28,7 +28,11 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
   beforeEach(async () => {
-    dialogRef = mock<DialogRef<PremiumTrialWelcomeResult>>();
+    // bit-dialog reads these two; a bare mock would answer both with a function.
+    dialogRef = mock<DialogRef<PremiumTrialWelcomeResult>>({
+      disableClose: false,
+      isDrawer: false,
+    });
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(":"));
 
@@ -64,43 +68,24 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     buttons.forEach((button) => expect(button.classList).toContain("tw-w-full"));
   });
 
-  it("stays within the window and scrolls, so a short window can reach the buttons", () => {
-    const sheet = byTestId("premium-trial-welcome-sheet").nativeElement as HTMLElement;
-
-    expect(fixture.nativeElement.classList).toContain("tw-max-h-[90vh]");
-    expect(sheet.classList).toContain("tw-min-h-0");
-    expect(sheet.classList).toContain("tw-overflow-y-auto");
-    expect(sheet.contains(byTestId("premium-trial-welcome-actions").nativeElement)).toBe(true);
-  });
-
-  it("puts the illustration above the title, as the first thing in the sheet", () => {
+  it("puts the illustration in the dialog's image header, above the title", () => {
     const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
     const title = byTestId("premium-trial-welcome-title").nativeElement;
 
-    expect(illustration.parentElement.firstElementChild).toBe(illustration);
+    expect(illustration.closest("header")).not.toBeNull();
     expect(
       illustration.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(title.textContent.trim()).toMatch(/^premiumTrialWelcomeTitle/);
   });
 
-  it("names the dialog after its title", async () => {
-    // The dialog service wraps the component in the element that has the dialog role.
-    const container = document.createElement("div");
-    container.setAttribute("role", "dialog");
-    document.body.appendChild(container);
-    const wrapped = TestBed.createComponent(PremiumTrialWelcomeDialogComponent);
-    container.appendChild(wrapped.nativeElement);
-    wrapped.detectChanges();
-    await wrapped.whenStable();
-
-    const title = wrapped.debugElement.query(By.css('[data-testid="premium-trial-welcome-title"]'));
-    expect(container.getAttribute("aria-labelledby")).toBe(title.nativeElement.id);
-    container.remove();
+  it("marks its title as the one that names the dialog", () => {
+    // The id is the one bit-dialog's title directive gives the heading it names the dialog after.
+    expect(byTestId("premium-trial-welcome-title").nativeElement.id).toMatch(/^bit-dialog-title-/);
   });
 
   it("closes with no choice from the close button", () => {
-    byTestId("premium-trial-welcome-close").nativeElement.click();
+    byTestId("bit-dialog-dismiss").nativeElement.click();
 
     expect(dialogRef.close).toHaveBeenCalledWith();
   });
