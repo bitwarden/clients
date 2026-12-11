@@ -7,9 +7,11 @@ import {
   of,
   shareReplay,
   switchMap,
+  tap,
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -29,6 +31,8 @@ export type PremiumTrialProgress = {
 
 /** The part of the progress this service remembers itself. Health keeps its own record. */
 export type PremiumTrialFeaturesTried = Pick<PremiumTrialProgress, "shareViaLink" | "sendFiles">;
+
+const REMEMBERED_FEATURES: (keyof PremiumTrialFeaturesTried)[] = ["shareViaLink", "sendFiles"];
 
 /**
  * The features an account has been seen to have tried on this device. Remembered so a feature
@@ -57,6 +61,7 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<PremiumTrialFe
 export class PremiumTrialProgressService {
   private readonly accountService = inject(AccountService);
   private readonly healthAccessService = inject(HealthAccessService);
+  private readonly logService = inject(LogService);
   private readonly sendService = inject(SendService);
   private readonly stateProvider = inject(StateProvider);
 
@@ -81,24 +86,37 @@ export class PremiumTrialProgressService {
       seen$,
       this.healthAccessService.hasRunHealthScan$(userId),
     ]).pipe(
-      switchMap(async ([remembered, seen, health]) => {
-        const tried: PremiumTrialFeaturesTried = {
-          shareViaLink: (remembered?.shareViaLink ?? false) || seen.shareViaLink,
-          sendFiles: (remembered?.sendFiles ?? false) || seen.sendFiles,
-        };
-        if (
-          tried.shareViaLink !== (remembered?.shareViaLink ?? false) ||
-          tried.sendFiles !== (remembered?.sendFiles ?? false)
-        ) {
-          await triedState.update(() => tried);
-        }
-        return { health, ...tried };
-      }),
+      map(([remembered, seen, health]): PremiumTrialProgress => ({
+        health,
+        shareViaLink: (remembered?.shareViaLink ?? false) || seen.shareViaLink,
+        sendFiles: (remembered?.sendFiles ?? false) || seen.sendFiles,
+      })),
       distinctUntilChanged(
         (a, b) =>
           a.health === b.health && a.shareViaLink === b.shareViaLink && a.sendFiles === b.sendFiles,
       ),
+      // Remembering is beside the stream, not in it: a write that fails must not take the
+      // progress away from the hub or the trial-ended prompt.
+      tap((progress) => void this.remember(userId, progress)),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
+  }
+
+  /** Adds anything newly tried to what is remembered for the account. */
+  private async remember(userId: UserId, progress: PremiumTrialProgress): Promise<void> {
+    try {
+      await this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED).update(
+        (current) => ({
+          shareViaLink: (current?.shareViaLink ?? false) || progress.shareViaLink,
+          sendFiles: (current?.sendFiles ?? false) || progress.sendFiles,
+        }),
+        {
+          shouldUpdate: (current) =>
+            REMEMBERED_FEATURES.some((feature) => progress[feature] && !current?.[feature]),
+        },
+      );
+    } catch (error) {
+      this.logService.error("The Premium trial's progress could not be remembered.", error);
+    }
   }
 }

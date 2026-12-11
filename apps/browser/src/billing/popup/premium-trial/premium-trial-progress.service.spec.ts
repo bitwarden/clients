@@ -1,7 +1,9 @@
 import { TestBed } from "@angular/core/testing";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
@@ -24,6 +26,7 @@ describe("PremiumTrialProgressService", () => {
   let sends$: BehaviorSubject<Send[]>;
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let stateProvider: FakeStateProvider;
+  let logService: MockProxy<LogService>;
   let sut: PremiumTrialProgressService;
   let subscription: Subscription | undefined;
 
@@ -43,6 +46,7 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
+    logService = mock<LogService>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -51,6 +55,7 @@ describe("PremiumTrialProgressService", () => {
           provide: HealthAccessService,
           useValue: { hasRunHealthScan$: () => hasRunHealthScan$ },
         },
+        { provide: LogService, useValue: logService },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -144,6 +149,37 @@ describe("PremiumTrialProgressService", () => {
     await settle();
 
     expect(await firstValueFrom(remembered().state$)).toBeNull();
+  });
+
+  it("still reports progress, and logs, when it cannot be remembered", async () => {
+    jest.spyOn(remembered(), "update").mockRejectedValue(new Error("disk"));
+    const emissions = watch();
+
+    sends$.next([send(SendType.File)]);
+    await settle();
+    // The stream is still alive after the failed write.
+    hasRunHealthScan$.next(true);
+    await settle();
+
+    expect(emissions.at(-1)).toEqual({ health: true, shareViaLink: false, sendFiles: true });
+    expect(logService.error).toHaveBeenCalledWith(
+      "The Premium trial's progress could not be remembered.",
+      expect.any(Error),
+    );
+  });
+
+  it("keeps what another window remembered when it adds to it", async () => {
+    watch();
+    await settle();
+    await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
+
+    sends$.next([send(SendType.File)]);
+    await settle();
+
+    expect(await firstValueFrom(remembered().state$)).toEqual({
+      shareViaLink: true,
+      sendFiles: true,
+    });
   });
 
   it("does not credit another account with the active account's Sends", async () => {
