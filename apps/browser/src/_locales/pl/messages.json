@@ -1705,7 +1705,7 @@
     "message": "Udostępniony folder jest wymagany."
   },
   "importIntoOrganization": {
-    "message": "Przedmioty zostaną zaimportowane do $ORGANIZATION$.",
+    "message": "Elementy zostaną zaimportowane do organizacji $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1717,7 +1717,7 @@
     "message": "Przenieś wszystkie elementy do udostępnionego folderu"
   },
   "importNoSharedFoldersForOrg": {
-    "message": "Przedmioty nie mogą być zaimportowane do $ORGANIZATION$ bez folderu udostępnionego. Wybierz inną lokalizację.",
+    "message": "Elementy nie mogą zostać zaimportowane do organizacji $ORGANIZATION$ bez udostępnionego folderu. Wybierz inną lokalizację.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1984,7 +1984,7 @@
     "message": "Wybierz plik"
   },
   "selectFileUnsupportedType": {
-    "message": ""
+    "message": "Ten plik nie jest akceptowany dla tego źródła. Wybierz inny plik"
   },
   "pasteContentRequired": {
     "message": "Wklej wyeksportowaną zawartość"
@@ -2914,7 +2914,7 @@
     }
   },
   "nSharedFolders": {
-    "message": "$COUNT$ folderów współdzielonych",
+    "message": "$COUNT$ shared folders",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -3079,11 +3079,14 @@
     "message": "wybrane",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Brak dostępnych akcji"
+  },
   "bulkActionsBar": {
     "message": "Akcje zbiorcze"
   },
   "bulkActionsBarAnnouncement": {
-    "message": "Wybrano $COUNT$ elementów. Pasek działań zbiorczych jest teraz dostępny na dole ekranu. Naciśnij $SHORTCUTBINDING$, aby przełączyć fokus na pasek działań zbiorczych.",
+    "message": "$COUNT$ item(s) selected. The bulk actions bar is now available at the bottom of the screen. Press $SHORTCUTBINDING$ to toggle focus to the bulk action bar.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -3225,23 +3228,23 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Ujawnione",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Hasła ujawnione w wyciekach danych.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Hasło jest zbyt krótkie lub proste.",
+    "message": "Hasło jest zbyt krótkie.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Hasło ponownie używane dla kilku loginów.",
+    "message": "Identyczne hasła w kilku danych logowania.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "Zagrożony",
+    "message": "Zagrożone",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
@@ -5353,7 +5356,7 @@
     "message": "Proces może potrwać kilka minut."
   },
   "importingItemsTitle": {
-    "message": "Importing $COUNT$ items!",
+    "message": "Importowanie $COUNT$ elementów",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5368,7 +5371,7 @@
     "message": "Otwieranie rozszerzenia przeglądarki"
   },
   "openedExtensionTitle": {
-    "message": "Opened the browser extension"
+    "message": "Otwarto rozszerzenie przeglądarki"
   },
   "somethingWentWrong": {
     "message": "Coś poszło nie tak..."
@@ -5583,7 +5586,7 @@
     }
   },
   "filesAdded": {
-    "message": "Dodano $COUNT$ plików: $FILE_NAMES$",
+    "message": "$COUNT$ files added: $FILE_NAMES$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5777,7 +5780,7 @@
     "message": "Twoje dane logowania, inne elementy i foldery zostaną przeniesione. Klucze dostępu i załączniki mogą zostać wyłączone."
   },
   "importAcceptedFormats": {
-    "message": "Accepted: $FORMATS$",
+    "message": "Obsługiwane pliki: $FORMATS$",
     "placeholders": {
       "formats": {
         "content": "$1",
@@ -6056,7 +6059,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "Ten rodzaj pliku nie jest obsługiwany. Wybierz plik $TYPES$",
+    "message": "Ten plik nie jest obsługiwany. Wybierz plik $TYPES$.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6065,10 +6068,10 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Dane są niepoprawnie sformatowane. Skopiuj i wklej dane pliku."
+    "message": "Dane są nieprawidłowo sformatowane. Skopiuj i wklej dane pliku."
   },
   "importFileStructureInvalid": {
-    "message": "Plik sformatowany nieprawidłowo. Sprawdź swój plik i spróbuj ponownie."
+    "message": "Plik jest nieprawidłowo sformatowany. Sprawdź plik i spróbuj ponownie."
   },
   "importFileEmpty": {
     "message": "Plik importu jest pusty"
@@ -6134,7 +6137,7 @@
     "message": "Plik KDBX"
   },
   "acceptedFormatsKdbx": {
-    "message": "Akceptowane formaty: kdbx"
+    "message": "Obsługiwane pliki: .kdbx"
   },
   "kdbxCorruptOrOutdated": {
     "message": "Dane nie są poprawnie sformatowane. Sprawdź plik importu i spróbuj ponownie."
@@ -7300,7 +7303,7 @@
     "message": "Zastosowano 1 filtr"
   },
   "filterAppliedPlural": {
-    "message": "$COUNT$ filtrów zastosowanych",
+    "message": "$COUNT$ filters applied",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -7336,6 +7339,30 @@
   "authenticatorKey": {
     "message": "Klucz uwierzytelniający"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Usuń klucz uwierzytelniający"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "Kod weryfikacyjny"
+  },
+  "totpCodeInactive": {
+    "message": "Kod weryfikacyjny jest nieaktywny, dopóki nie dodasz klucza uwierzytelniającego."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Opcje autouzupełniania"
   },
@@ -7369,6 +7396,10 @@
   "invalidAppPairing": {
     "message": "Nieprawidłowe parowanie aplikacji",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Strona internetowa została dodana"
@@ -8463,7 +8494,7 @@
     "message": "Jak zarządzać sejfami?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Przenieś swoje przedmioty do $ORGANIZATION$",
+    "message": "Przenieś elementy do organizacji $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8800,7 +8831,7 @@
     "description": "Title of the exposed risk category row when exactly one password is exposed."
   },
   "exposedPasswordsPlural": {
-    "message": "$COUNT$ ujawnionych haseł",
+    "message": "$COUNT$ exposed passwords",
     "description": "Title of the exposed risk category row, including the count. Used for counts of two or more.",
     "placeholders": {
       "count": {
@@ -8810,7 +8841,7 @@
     }
   },
   "exposedPasswordsDesc": {
-    "message": "Ujawnione w naruszeniach danych",
+    "message": "Ujawnione w wyciekach danych",
     "description": "Explains what makes a password count as exposed."
   },
   "exposedPasswordsNoneDesc": {
@@ -8826,7 +8857,7 @@
     "description": "Title of the weak risk category row when exactly one password is weak."
   },
   "weakPasswordsPlural": {
-    "message": "Słabe hasła: $COUNT$",
+    "message": "$COUNT$ weak passwords",
     "description": "Title of the weak risk category row, including the count. Used for counts of two or more.",
     "placeholders": {
       "count": {
@@ -8852,7 +8883,7 @@
     "description": "Title of the reused risk category row when exactly one password is reused."
   },
   "reusedPasswordsPlural": {
-    "message": "$COUNT$ haseł używanych ponownie",
+    "message": "$COUNT$ reused passwords",
     "description": "Title of the reused risk category row, including the count. Used for counts of two or more.",
     "placeholders": {
       "count": {
@@ -8862,7 +8893,7 @@
     }
   },
   "reusedPasswordsDesc": {
-    "message": "Używane ponownie w kilku danych logowania",
+    "message": "Identyczne w kilku danych logowania",
     "description": "Explains what makes a password count as reused."
   },
   "reusedPasswordsNoneDesc": {
@@ -8934,7 +8965,7 @@
     "message": "Wyklucz mimo wszystko"
   },
   "reused": {
-    "message": "Używane ponownie",
+    "message": "Identyczne",
     "description": "ex. A password that is reused across multiple logins."
   },
   "xTimes": {
@@ -9615,5 +9646,43 @@
   },
   "month": {
     "message": "miesiąc"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Potwierdzanie ulepszenie",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Potwierdzamy Twoją płatność. Dzięki temu odblokujesz funkcje Premium, takie jak $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Masz konto Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "kody weryfikacyjne",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "wysyłka plików",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "załączniki",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archiwum",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
