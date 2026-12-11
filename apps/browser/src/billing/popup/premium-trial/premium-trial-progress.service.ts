@@ -116,7 +116,11 @@ export class PremiumTrialProgressService {
         return {
           shareViaLink: sends.some((send) => send.type === SendType.Item),
           sendFiles: sends.some((send) => send.type === SendType.File),
-          fileAttachments: items.some((item) => (item.attachments?.length ?? 0) > 0),
+          // An organization's item may carry someone else's attachment, and its attachments come
+          // from the organization's plan. The archived date is each user's own.
+          fileAttachments: items.some(
+            (item) => item.organizationId == null && (item.attachments?.length ?? 0) > 0,
+          ),
           archive: items.some((item) => item.archivedDate != null),
         };
       }),

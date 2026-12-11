@@ -173,6 +173,25 @@ describe("PremiumTrialProgressService", () => {
     expect(await firstValueFrom(sut.progress$(userId))).toEqual(nothingTried);
   });
 
+  it("does not count an attachment on an organization's item", async () => {
+    ciphers$.next(
+      items({
+        organizationId: "organization-1",
+        attachments: [{ id: "attachment-1" }] as CipherData["attachments"],
+      }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).fileAttachments).toBe(false);
+  });
+
+  it("counts an organization's item that this user archived", async () => {
+    ciphers$.next(
+      items({ organizationId: "organization-1", archivedDate: "2026-12-01T00:00:00Z" }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).archive).toBe(true);
+  });
+
   it("counts archive as tried when an item is archived", async () => {
     ciphers$.next(items({}, { archivedDate: "2026-12-01T00:00:00Z" }));
 
