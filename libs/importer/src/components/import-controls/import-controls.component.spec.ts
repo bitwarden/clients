@@ -1798,6 +1798,36 @@ describe("ImportControlsComponent", () => {
       expect(bitError.nativeElement.textContent).toContain("importFileRequired");
     });
 
+    it("does not show the required error when the file picker blurs with no file chosen", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(false);
+      expect(byId("importer-controls_input_file").query(By.css("bit-error"))).toBeNull();
+    });
+
+    it("keeps the required error when the picker blurs after a failed submit()", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      await component().submit();
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+      expect(byId("importer-controls_input_file").query(By.css("bit-error"))).not.toBeNull();
+    });
+
+    it("touches the file control when a file is chosen", async () => {
+      await setup("dashlane", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      component().formGroup.controls.file.setValue(new File(["a,b"], "export.csv"));
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+    });
+
     it("lets submit() proceed once a file is chosen in file mode", async () => {
       await setup("dashlane", ClientType.Web);
       component().formGroup.controls.file.setValue(new File(["a,b"], "export.csv"));
@@ -1985,6 +2015,32 @@ describe("ImportControlsComponent", () => {
       expect(component().formGroup.controls.file.touched).toBe(false);
       expect(component().formGroup.controls.fileContents.touched).toBe(false);
       expect(fixture.debugElement.queryAll(By.css("bit-error")).length).toBe(0);
+    });
+
+    it("does not show the required error on picker blur after a blocked chromium submit and a switch to manual", async () => {
+      await setup("chromecsv", ClientType.Desktop);
+      await component().submit();
+      fixture.detectChanges();
+      component().toggleToManual();
+      fixture.detectChanges();
+
+      component().formGroup.controls.file.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(false);
+    });
+
+    it("shows a wrong-type file's error on the first pick, where the picker touches before it sets the value", async () => {
+      await setup("1password", ClientType.Web);
+
+      component().formGroup.controls.file.markAsTouched();
+      component().formGroup.controls.file.setValue({ name: "export.png" } as File);
+      fixture.detectChanges();
+
+      expect(component().formGroup.controls.file.touched).toBe(true);
+      expect(byId("importer-controls_input_file").nativeElement.textContent).toContain(
+        "fileTypeNotSupported",
+      );
     });
 
     it("does not show a stale required error on profile after switching from a blocked manual submit to chromium", async () => {
