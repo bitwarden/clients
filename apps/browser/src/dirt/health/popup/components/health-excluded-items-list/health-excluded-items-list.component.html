@@ -18,6 +18,7 @@
       <div>
         @for (item of items(); track item.id) {
           <bit-item size="base">
+            <!-- Tailwind class to set 52px height is used to match row height of the other at-risk items rendered in the Health risk category detail view. -->
             <div bit-item-content class="tw-h-[52px]">
               <div slot="start" class="tw-pr-2 tw-flex tw-items-center">
                 <app-vault-icon [cipher]="item"></app-vault-icon>

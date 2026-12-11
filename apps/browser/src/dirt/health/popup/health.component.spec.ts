@@ -151,12 +151,12 @@ describe("HealthComponent", () => {
 
   /** The intro view, rendered until the User has run a Health scan. */
   function intro(): HTMLElement | null {
-    return fixture.nativeElement.querySelector("health-intro");
+    return fixture.nativeElement.querySelector("dirt-health-intro");
   }
 
   /** The intro view's "Scan my vault" CTA. */
   function scanButton(): HTMLButtonElement {
-    return fixture.nativeElement.querySelector("health-intro button");
+    return fixture.nativeElement.querySelector("dirt-health-intro button");
   }
 
   /** The Health Overview, rendered once a scan has succeeded. */
