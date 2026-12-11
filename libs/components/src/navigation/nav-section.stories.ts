@@ -3,10 +3,8 @@ import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angula
 import { RouterModule } from "@angular/router";
 import { StoryObj, Meta, moduleMetadata, applicationConfig } from "@storybook/angular";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 
 import { ChipActionComponent } from "../chips";
 import { LayoutComponent } from "../layout";
@@ -77,7 +75,6 @@ export default {
 } as Meta;
 
 export const Default: StoryObj<NavSectionComponent> = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: args,
     template: /*html*/ `
@@ -100,7 +97,6 @@ export const Default: StoryObj<NavSectionComponent> = {
  * button is only shown when the consumer binds `(dismiss)`.
  */
 export const EmptyState: StoryObj<NavSectionComponent> = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: { ...args, onDismiss: (): void => undefined },
     template: /*html*/ `
