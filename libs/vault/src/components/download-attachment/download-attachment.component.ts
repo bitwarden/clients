@@ -1,23 +1,18 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { firstValueFrom } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
-import { CipherId, EmergencyAccessId, UserId } from "@bitwarden/common/types/guid";
-import { CipherSdkService } from "@bitwarden/common/vault/abstractions/cipher-sdk.service";
-import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { EmergencyAccessId } from "@bitwarden/common/types/guid";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { AsyncActionsModule, IconButtonModule, ToastService } from "@bitwarden/components";
-import {
-  isCipherAdminGetAttachmentDownloadUrlError,
-  isCipherGetAttachmentDownloadUrlError,
-} from "@bitwarden/sdk-internal";
 
-type DownloadOptions = { asAdmin?: boolean; emergencyAccessId?: EmergencyAccessId };
+import {
+  AttachmentContentService,
+  AttachmentContentUnavailableError,
+} from "../../services/attachment-content.service";
 
 @Component({
   selector: "app-download-attachment",
@@ -45,9 +40,7 @@ export class DownloadAttachmentComponent {
     private readonly i18nService: I18nService,
     private readonly fileDownloadService: FileDownloadService,
     private readonly toastService: ToastService,
-    private readonly stateProvider: StateProvider,
-    private readonly cipherService: CipherService,
-    private readonly cipherSdkService: CipherSdkService,
+    private readonly attachmentContentService: AttachmentContentService,
   ) {}
 
   protected readonly isDecryptionFailure = computed(() => this.attachment().hasDecryptionError);
@@ -55,89 +48,30 @@ export class DownloadAttachmentComponent {
   /** Download the attachment */
   readonly download = async () => {
     const attachment = this.attachment();
-    const cipher = this.cipher();
 
-    if (!attachment.id || !attachment.fileName) {
-      this.showErrorToast();
-      return;
-    }
-
-    const userId = await firstValueFrom(this.stateProvider.activeUserId$);
-    if (!userId) {
-      this.showErrorToast();
-      return;
-    }
-
-    const url = await this.fetchUrl(cipher.id, attachment, userId);
-    if (!url) {
-      this.showErrorToast();
-      return;
-    }
-
-    const response = await fetch(new Request(url, { cache: "no-store" }));
-    if (response.status !== 200) {
-      this.showErrorToast();
-      return;
+    let decBuf: Uint8Array;
+    try {
+      decBuf = await this.attachmentContentService.getDecryptedContent(this.cipher(), attachment, {
+        admin: this.admin(),
+        emergencyAccessId: this.emergencyAccessId(),
+      });
+    } catch (e) {
+      if (e instanceof AttachmentContentUnavailableError) {
+        this.showErrorToast();
+        return;
+      }
+      throw e;
     }
 
     try {
-      const decBuf = await this.cipherService.getDecryptedAttachmentBuffer(
-        cipher.id as CipherId,
-        attachment,
-        response,
-        userId,
-        // When the emergency access ID is present, the cipher is being viewed via emergency access.
-        // Force legacy decryption in these cases.
-        Boolean(this.emergencyAccessId()),
-      );
-
       this.fileDownloadService.download({
-        fileName: attachment.fileName,
+        fileName: attachment.fileName!,
         blobData: decBuf as BlobPart,
       });
     } catch {
       this.showErrorToast();
     }
   };
-
-  private async fetchUrl(
-    cipherId: string,
-    attachment: AttachmentView,
-    userId: UserId,
-  ): Promise<string | undefined> {
-    if (!attachment.id) {
-      return undefined;
-    }
-
-    try {
-      return await this.cipherSdkService.getAttachmentDownloadUrl(
-        cipherId as CipherId,
-        attachment.id,
-        userId,
-        this.downloadOptions(),
-      );
-    } catch (e) {
-      if (
-        (isCipherAdminGetAttachmentDownloadUrlError(e) ||
-          isCipherGetAttachmentDownloadUrlError(e)) &&
-        e.variant === "NotFound"
-      ) {
-        return attachment.url;
-      }
-      throw e;
-    }
-  }
-
-  private downloadOptions(): DownloadOptions | undefined {
-    if (this.admin()) {
-      return { asAdmin: true };
-    }
-    const eaId = this.emergencyAccessId();
-    if (eaId) {
-      return { emergencyAccessId: eaId };
-    }
-    return undefined;
-  }
 
   private showErrorToast() {
     this.toastService.showToast({
