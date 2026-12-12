@@ -9,7 +9,39 @@
         [ngClass]="{ 'tw-mb-4': !last }"
         data-testid="custom-field"
       >
-        @if (field.type === fieldType.Text) {
+        @if (isTotpField(field) && (cipher.organizationUseTotp || (isPremium$ | async))) {
+          <bit-form-field>
+            <bit-label [appTextDrag]="totpCodeCopyObj[i]?.totpCode">
+              {{ field.name }}
+            </bit-label>
+            <input
+              readonly
+              bitInput
+              type="text"
+              [value]="totpCodeCopyObj[i]?.totpCodeFormatted || '*** ***'"
+              aria-readonly="true"
+              data-testid="custom-field-totp"
+              class="tw-font-mono"
+            />
+            <div
+              bitTotpCountdown
+              [totpKey]="getTotpKey(field)"
+              bitSuffix
+              (sendCopyCode)="setTotpCopyCode(i, $event)"
+            ></div>
+            <button
+              bitIconButton="bwi-clone"
+              bitSuffix
+              type="button"
+              [appCopyClick]="totpCodeCopyObj[i]?.totpCode"
+              [valueLabel]="field.name"
+              showToast
+              [label]="'copyVerificationCode' | i18n"
+              data-testid="copy-custom-field-totp"
+              class="disabled:tw-cursor-default"
+            ></button>
+          </bit-form-field>
+        } @else if (field.type === fieldType.Text) {
           <bit-form-field>
             <bit-label [appTextDrag]="field.value">{{ field.name }}</bit-label>
             <textarea
@@ -34,7 +66,10 @@
             }
           </bit-form-field>
         }
-        @if (field.type === fieldType.Hidden) {
+        @if (
+          field.type === fieldType.Hidden &&
+          (!isTotpField(field) || !(cipher.organizationUseTotp || (isPremium$ | async)))
+        ) {
           <bit-form-field>
             <bit-label [appTextDrag]="field.value">{{ field.name }}</bit-label>
             @if (!revealedHiddenFields.includes(i)) {
