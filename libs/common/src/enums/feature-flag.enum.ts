@@ -87,7 +87,6 @@ export enum FeatureFlag {
   PM45335_ExtensionWelcomePage = "pm-45335-extension-welcome-page",
 
   /* Platform */
-  FedRampGovRegion = "fedramp-gov-region",
   ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
   ManagedDeviceFramework = "pm-27719-managed-device-framework",
   PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
@@ -192,7 +191,6 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.P384Passkeys]: FALSE,
 
   /* Platform */
-  [FeatureFlag.FedRampGovRegion]: FALSE,
   [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
   [FeatureFlag.ManagedDeviceFramework]: FALSE,
   [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
