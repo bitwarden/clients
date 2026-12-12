@@ -5,6 +5,7 @@ import {
 } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { SelectionReadOnlyResponse } from "@bitwarden/common/admin-console/models/response/selection-read-only.response";
+import { V2UpgradeTokenResponse } from "@bitwarden/common/key-management/upgrade-token/models/response/v2-upgrade-token.response";
 import { BaseResponse } from "@bitwarden/common/models/response/base.response";
 // eslint-disable-next-line no-restricted-imports
 import { KdfType } from "@bitwarden/legacy-crypto";
@@ -97,6 +98,8 @@ export class OrganizationUserResetPasswordDetailsResponse extends BaseResponse {
   resetPasswordKey: string;
   encryptedPrivateKey: string;
   isMemberOfOtherOrganizations: boolean;
+  /** Set while `resetPasswordKey` holds the member's V1 user key after the member upgraded to V2. */
+  v2UpgradeToken: V2UpgradeTokenResponse | undefined;
 
   constructor(response: any) {
     super(response);
@@ -110,5 +113,8 @@ export class OrganizationUserResetPasswordDetailsResponse extends BaseResponse {
     this.encryptedPrivateKey = this.getResponseProperty("EncryptedPrivateKey");
     this.isMemberOfOtherOrganizations =
       this.getResponseProperty("IsMemberOfOtherOrganizations") ?? false;
+    const v2UpgradeToken = this.getResponseProperty("V2UpgradeToken");
+    this.v2UpgradeToken =
+      v2UpgradeToken == null ? undefined : new V2UpgradeTokenResponse(v2UpgradeToken);
   }
 }

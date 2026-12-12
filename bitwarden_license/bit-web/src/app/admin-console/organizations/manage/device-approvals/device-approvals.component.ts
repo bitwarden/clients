@@ -14,6 +14,7 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
@@ -22,9 +23,8 @@ import {
   ToastService,
   IconModule,
 } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
@@ -42,11 +42,10 @@ import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
       provide: OrganizationAuthRequestService,
       deps: [
         OrganizationAuthRequestApiService,
-        KeyService,
         LegacyCompatKeyService,
-        EncryptService,
         OrganizationUserApiService,
         AccountService,
+        SdkService,
       ],
     }),
   ] satisfies SafeProvider[],

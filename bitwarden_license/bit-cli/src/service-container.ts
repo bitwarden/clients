@@ -42,11 +42,10 @@ export class ServiceContainer extends OssServiceContainer {
     this.organizationAuthRequestApiService = new OrganizationAuthRequestApiService(this.apiService);
     this.organizationAuthRequestService = new OrganizationAuthRequestService(
       this.organizationAuthRequestApiService,
-      this.keyService,
       this.legacyCompatKeyService,
-      this.encryptService,
       this.organizationUserApiService,
       this.accountService,
+      this.sdkService,
     );
 
     this.accessPolicyService = new AccessPolicyService(

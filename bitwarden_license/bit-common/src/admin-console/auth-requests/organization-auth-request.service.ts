@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom, map, switchMap } from "rxjs";
+import { firstValueFrom, map, switchMap, take } from "rxjs";
 
 import {
   OrganizationUserApiService,
@@ -8,11 +8,14 @@ import {
 } from "@bitwarden/admin-console/common";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { OrganizationId } from "@bitwarden/common/types/guid";
-import { KeyService } from "@bitwarden/key-management";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import {
+  EncString as SdkEncString,
+  OrganizationId as SdkOrganizationId,
+  UnsignedSharedKey,
+} from "@bitwarden/sdk-internal";
 
 import { OrganizationAuthRequestApiService } from "./organization-auth-request-api.service";
 import { OrganizationAuthRequestUpdateRequest } from "./organization-auth-request-update.request";
@@ -22,11 +25,10 @@ import { PendingAuthRequestView } from "./pending-auth-request.view";
 export class OrganizationAuthRequestService {
   constructor(
     private organizationAuthRequestApiService: OrganizationAuthRequestApiService,
-    private keyService: KeyService,
     private legacyCompatKeyService: LegacyCompatKeyService,
-    private encryptService: EncryptService,
     private organizationUserApiService: OrganizationUserApiService,
     private accountService: AccountService,
+    private sdkService: SdkService,
   ) {}
 
   async listPendingRequests(organizationId: string): Promise<PendingAuthRequestView[]> {
@@ -72,9 +74,13 @@ export class OrganizationAuthRequestService {
     const requestsToApprove = await Promise.all(
       authRequests.map(async (r) => {
         const detail = details.data.find((d) => d.organizationUserId === r.organizationUserId);
-        const encryptedKey = await this.getEncryptedUserKey(organizationId, r.publicKey, detail);
+        const encryptedUserKey = await this.makeEncryptedUserKey(
+          organizationId,
+          r.publicKey,
+          detail,
+        );
 
-        return new OrganizationAuthRequestUpdateRequest(r.id, true, encryptedKey.encryptedString);
+        return new OrganizationAuthRequestUpdateRequest(r.id, true, encryptedUserKey);
       }),
     );
 
@@ -96,7 +102,7 @@ export class OrganizationAuthRequestService {
       );
     }
 
-    const encryptedKey = await this.getEncryptedUserKey(
+    const encryptedUserKey = await this.makeEncryptedUserKey(
       organizationId,
       authRequest.publicKey,
       details,
@@ -105,7 +111,7 @@ export class OrganizationAuthRequestService {
     await this.organizationAuthRequestApiService.approvePendingRequest(
       organizationId,
       authRequest.id,
-      encryptedKey,
+      encryptedUserKey,
     );
   }
 
@@ -114,41 +120,34 @@ export class OrganizationAuthRequestService {
   }
 
   /**
-   * Creates a copy of the user key that has been encrypted with the provided device's public key.
-   * @param organizationId
-   * @param devicePublicKey
-   * @param resetPasswordDetails
-   * @private
+   * Encapsulates the member's current user key to the public key of the device that made the
+   * request. After a V1 to V2 upgrade, the account recovery key can still hold the member's V1
+   * user key; the SDK then unwraps the V2 user key with the V2 upgrade token.
    */
-  private async getEncryptedUserKey(
+  private async makeEncryptedUserKey(
     organizationId: string,
     devicePublicKey: string,
-    resetPasswordDetails: OrganizationUserResetPasswordDetailsResponse,
-  ): Promise<EncString> {
-    const encryptedUserKey = resetPasswordDetails.resetPasswordKey;
-    const encryptedOrgPrivateKey = resetPasswordDetails.encryptedPrivateKey;
-    const devicePubKey = Utils.fromB64ToArray(devicePublicKey);
-
-    // Decrypt Organization's encrypted Private Key with org key
-    const orgSymKey = await firstValueFrom(
+    accountRecoveryDetails: OrganizationUserResetPasswordDetailsResponse,
+  ): Promise<UnsignedSharedKey> {
+    return await firstValueFrom(
       this.accountService.activeAccount$.pipe(
         getUserId,
-        switchMap((userId) => this.keyService.orgKeys$(userId)),
-        map((orgKeys) => orgKeys[organizationId as OrganizationId] ?? null),
+        take(1),
+        switchMap((userId) => this.sdkService.userClient$(userId)),
+        map((sdk) => {
+          using ref = sdk.take();
+          return ref.value
+            .commercial()
+            .device_approvals()
+            .make_device_approval(asUuid<SdkOrganizationId>(organizationId), {
+              wrappedOrganizationPrivateKey:
+                accountRecoveryDetails.encryptedPrivateKey as SdkEncString,
+              accountRecoveryKey: accountRecoveryDetails.resetPasswordKey,
+              v2UpgradeToken: accountRecoveryDetails.v2UpgradeToken?.toV2UpgradeToken(),
+              devicePublicKey,
+            }).encryptedUserKey;
+        }),
       ),
     );
-    const decOrgPrivateKey = await this.encryptService.decryptBytes(
-      new EncString(encryptedOrgPrivateKey),
-      orgSymKey,
-    );
-
-    // Decrypt user key with decrypted org private key
-    const userKey = await this.encryptService.decapsulateKeyUnsigned(
-      new EncString(encryptedUserKey),
-      decOrgPrivateKey,
-    );
-
-    // Re-encrypt user Key with the Device Public Key
-    return await this.encryptService.encapsulateKeyUnsigned(userKey, devicePubKey);
   }
 }
