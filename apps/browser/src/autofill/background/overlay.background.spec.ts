@@ -1138,6 +1138,32 @@ describe("OverlayBackground", () => {
       );
     });
 
+    it("keeps handling later updates after an update fails", async () => {
+      const error = new Error("update failed");
+      getTabFromCurrentWindowIdSpy.mockRejectedValueOnce(error).mockResolvedValueOnce(tab);
+
+      await overlayBackground.updateOverlayCiphers();
+      // Wait out the 100ms throttle window of the update stream.
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await overlayBackground.updateOverlayCiphers();
+      await flushPromises();
+
+      expect(logService.error).toHaveBeenCalledWith(error);
+      expect(getTabFromCurrentWindowIdSpy).toHaveBeenCalledTimes(2);
+      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalled();
+    });
+
+    it("updates the ciphers when the focused field's tab no longer exists", async () => {
+      getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: 15 });
+      getTabSpy.mockRejectedValueOnce(new Error("No tab with id: 15."));
+
+      await overlayBackground.updateOverlayCiphers();
+      await flushPromises();
+
+      expect(cipherService.getAllDecryptedForUrl).toHaveBeenCalled();
+    });
+
     it("queries all cipher types, sorts them by last used, and formats them for usage in the overlay", async () => {
       getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
       cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher1, cardCipher]);
