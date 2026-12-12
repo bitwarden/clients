@@ -1,5 +1,6 @@
 export * from "./biometrics";
 export * from "./desktop-navigation";
+export * from "./encrypted-migrator";
 export * from "./feature-flags";
 export * from "./lock";
 export * from "./login";
