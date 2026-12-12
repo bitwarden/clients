@@ -585,17 +585,41 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return this.getAllCipherTypeViews(currentTab, activeUserId);
     }
 
-    const cipherViews = (
-      await this.fillCipherPolicy.ciphersForUrl(
-        currentTab.url || "",
-        activeUserId,
-        CipherUse.UserFill,
-      )
-    ).sort((a, b) => this.cipherService.sortCiphersByLastUsedThenName(a, b));
+    const allCiphers = await this.fillCipherPolicy.ciphersForUrl(
+      currentTab.url || "",
+      activeUserId,
+      CipherUse.UserFill,
+    );
+    const cipherViews = this.sortCiphersByHostnameThenLastUsed(allCiphers, currentTab.url || "");
 
     return this.cardAndIdentityCiphers
       ? cipherViews.concat(...this.cardAndIdentityCiphers)
       : cipherViews;
+  }
+
+  /**
+   * Sorts ciphers by exact hostname match, including the subdomain, then by last used date and name.
+   *
+   * @param ciphers - The ciphers to sort
+   * @param pageUrl - The URL of the current tab
+   */
+  private sortCiphersByHostnameThenLastUsed(ciphers: CipherView[], pageUrl: string): CipherView[] {
+    const pageHostname = Utils.getHostname(pageUrl)?.toLowerCase();
+
+    const hasExactHostnameMatch = (cipher: CipherView): boolean =>
+      pageHostname != null &&
+      cipher.type === CipherType.Login &&
+      (cipher.login?.uris?.some((uri) => uri.hostname?.toLowerCase() === pageHostname) ?? false);
+
+    return ciphers.slice().sort((a, b) => {
+      const hostnamePriority = Number(hasExactHostnameMatch(b)) - Number(hasExactHostnameMatch(a));
+
+      if (hostnamePriority !== 0) {
+        return hostnamePriority;
+      }
+
+      return this.cipherService.sortCiphersByLastUsedThenName(a, b);
+    });
   }
 
   /**
