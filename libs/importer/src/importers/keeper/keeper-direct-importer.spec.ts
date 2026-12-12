@@ -445,6 +445,16 @@ describe("Keeper Direct Importer", () => {
     expect(getField(cipher, "Port")?.value).toBe("22");
   });
 
+  it("keeps the title of an item with an invalid ssh key out of the log", () => {
+    const logService = mock<LogService>();
+    new KeeperDirectImporter(logService).convertVaultToImportResult(vault);
+
+    const { id } = vault.getItems().find((item) => item.title === "Invalid SSH key")!;
+    const logged = JSON.stringify(logService.warning.mock.calls);
+    expect(logged).toContain(id);
+    expect(logged).not.toContain("Invalid SSH key");
+  });
+
   it("should parse an invalid ssh key as a secure note", () => {
     const cipher = findCipher(result, "Invalid SSH key");
     expect(cipher.type).toBe(CipherType.SecureNote);
