@@ -35,6 +35,7 @@ import {
 } from "@bitwarden/send-ui";
 
 import { CurrentAccountComponent } from "../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialBerryService } from "../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -92,6 +93,8 @@ describe("SendV2Component", () => {
       providers: [
         // The trial chip in the header asks this whether it has anything to show.
         { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
+        // Decides whether "Create Send" carries a reverse Premium trial's teal dot; no trial here.
+        { provide: PremiumTrialBerryService, useValue: { visible$: () => of(new Set()) } },
         {
           provide: AccountService,
           useValue: {

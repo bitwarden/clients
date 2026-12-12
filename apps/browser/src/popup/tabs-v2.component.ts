@@ -1,6 +1,7 @@
 import { Component, computed, inject } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { combineLatest, map, switchMap } from "rxjs";
+import { NavigationEnd, Router } from "@angular/router";
+import { combineLatest, concatMap, filter, map, startWith, switchMap } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService } from "@bitwarden/angular/vault";
@@ -27,6 +28,10 @@ import {
   vaultScopeCommands,
 } from "@bitwarden/vault";
 
+import {
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+} from "../billing/popup/premium-trial/premium-trial-berry.service";
 import { HealthAccessService } from "../dirt/health/popup/services/health-access.service";
 import { VaultPopupListTableFiltersService } from "../vault/popup/services/vault-popup-list-table-filters.service";
 
@@ -42,10 +47,27 @@ export class TabsV2Component {
     private nudgesService: NudgesService,
     private accountService: AccountService,
     private autofillSettingsService: AutofillSettingsServiceAbstraction,
-  ) {}
+  ) {
+    // A reverse Premium trial's teal dot on a tab goes once the user is on that tab.
+    combineLatest([
+      this.userId$,
+      this.router.events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        map((event) => event.urlAfterRedirects),
+        startWith(this.router.url),
+      ),
+    ])
+      .pipe(
+        concatMap(([userId, url]) => this.premiumTrialBerryService.clearForUrl(userId, url)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+  }
 
   private sendPolicyService = inject(SendPolicyService);
   private healthAccessService = inject(HealthAccessService);
+  private readonly premiumTrialBerryService = inject(PremiumTrialBerryService);
+  private readonly router = inject(Router);
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly vaultBasePath = inject(VAULT_BASE_ROUTE);
 
@@ -98,6 +120,21 @@ export class TabsV2Component {
       map((opened) => !opened),
     ),
     { initialValue: false },
+  );
+
+  private readonly premiumTrialBerries = toSignal(
+    this.userId$.pipe(switchMap((userId) => this.premiumTrialBerryService.visible$(userId))),
+    { initialValue: new Set<PremiumTrialBerry>() as ReadonlySet<PremiumTrialBerry> },
+  );
+
+  /** The reverse Premium trial's teal dot on the Send tab, which marks the way back to Send. */
+  protected readonly showSendTrialBerry = computed(() =>
+    this.premiumTrialBerries().has(PremiumTrialBerry.SendTab),
+  );
+
+  /** The trial's teal dot on the Health tab. While it is due it takes the place of Health's own. */
+  protected readonly showHealthTrialBerry = computed(() =>
+    this.premiumTrialBerries().has(PremiumTrialBerry.HealthTab),
   );
 
   protected readonly vaultPage = computed(() => {
