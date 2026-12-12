@@ -209,6 +209,8 @@ describe("PremiumTrialTourComponent", () => {
       '[data-testid="premium-trial-tour-more-options-icon"] bit-icon',
     )!;
     expect(icon.getAttribute("aria-label")).toBe("moreOptionsLabelNoPlaceholder");
+    // The tile shows the same icon as the item's own More options button.
+    expect(icon.className).toContain("bwi-ellipsis-v");
     // None of the stand-ins used while translating reaches the page.
     expect(body.textContent).not.toMatch(/[\uE000-\uE002]/);
   });
@@ -240,6 +242,7 @@ describe("PremiumTrialTourComponent", () => {
           '[data-testid="premium-trial-tour-more-options-icon"] bit-icon',
         )!;
         expect(icon.getAttribute("aria-label")).toBe("moreOptionsLabelNoPlaceholder");
+        expect(icon.className).toContain("bwi-ellipsis-v");
         // None of the stand-ins used while translating reaches the page.
         expect(body.textContent).not.toMatch(/[\uE000-\uE002]/);
       },
