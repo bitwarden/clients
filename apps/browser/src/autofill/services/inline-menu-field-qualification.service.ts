@@ -120,7 +120,8 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   ]);
   private identityAutocompleteValues = new Set([
     ...this.identityNameAutocompleteValues,
-    ...this.loginUsernameAutocompleteValues,
+    this.usernameAutocompleteValue,
+    this.emailAutocompleteValue,
     ...this.identityCompanyAutocompleteValue,
     ...this.identityAddressAutoCompleteValues,
     ...this.identityCountryAutocompleteValues,
@@ -1003,6 +1004,14 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       this.isTotpField(field)
     ) {
       return false;
+    }
+
+    if (
+      this.fieldContainsAutocompleteValues(field, this.loginUsernameAutocompleteValues) &&
+      !this.fieldContainsAutocompleteValues(field, this.currentPasswordAutocompleteValue) &&
+      !this.fieldContainsAutocompleteValues(field, this.newPasswordAutoCompleteValue)
+    ) {
+      return true;
     }
 
     return fieldContainsKeyword(field, AutoFillConstants.UsernameFieldNames);
