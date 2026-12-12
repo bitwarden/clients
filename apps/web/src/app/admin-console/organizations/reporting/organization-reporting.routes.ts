@@ -1,11 +1,14 @@
+import { inject } from "@angular/core";
 import { Routes } from "@angular/router";
+import { combineLatest, map } from "rxjs";
 
-import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import { canAccessReportingTab } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EventsComponent } from "@bitwarden/web-vault/app/dirt/event-logs";
 
+import { canAccessOrgPasskeyReport } from "../../../dirt/reports";
 // eslint-disable-next-line no-restricted-imports
 import { ExposedPasswordsReportComponent } from "../../../dirt/reports/pages/organizations/exposed-passwords-report.component";
 // eslint-disable-next-line no-restricted-imports
@@ -91,7 +94,21 @@ export const organizationReportingRoutes: Routes = [
             },
             canActivate: [
               isPaidOrgGuard(),
-              canAccessFeature(FeatureFlag.PasskeyLoginReport, true, "../reports", false),
+              organizationPermissionsGuard((org) => {
+                const configService = inject(ConfigService);
+                return combineLatest([
+                  configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReport),
+                  configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReportOrganizations),
+                ]).pipe(
+                  map(([baseEnabled, organizationsEnabled]) =>
+                    canAccessOrgPasskeyReport(
+                      org.productTierType,
+                      baseEnabled,
+                      organizationsEnabled,
+                    ),
+                  ),
+                );
+              }),
             ],
           },
         ],
