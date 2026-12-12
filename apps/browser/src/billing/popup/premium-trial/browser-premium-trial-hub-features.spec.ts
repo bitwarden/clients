@@ -1,41 +1,61 @@
 import { TestBed } from "@angular/core/testing";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
+import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
+import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  let healthEnabled$: BehaviorSubject<boolean>;
-  let sharingEnabled$: BehaviorSubject<boolean>;
-  let getFeatureFlag$: jest.Mock;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
+  let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
+  let vaultPopupItemsService: MockProxy<VaultPopupItemsService>;
+  let vaultPopupListTableFiltersService: MockProxy<VaultPopupListTableFiltersService>;
   let sut: BrowserPremiumTrialHubFeatures;
 
+  const nothingTried: PremiumTrialProgress = {
+    health: false,
+    shareViaLink: false,
+    sendFiles: false,
+    fileAttachments: false,
+    archive: false,
+  };
+
   beforeEach(() => {
-    healthEnabled$ = new BehaviorSubject<boolean>(true);
-    sharingEnabled$ = new BehaviorSubject<boolean>(true);
-    getFeatureFlag$ = jest.fn().mockReturnValue(sharingEnabled$);
-    progress$ = new BehaviorSubject<PremiumTrialProgress>({
-      health: false,
-      shareViaLink: false,
-      sendFiles: false,
-    });
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
+    progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
+    premiumTrialTourService = mock<PremiumTrialTourService>();
+    vaultPopupItemsService = mock<VaultPopupItemsService>();
+    vaultPopupListTableFiltersService = mock<VaultPopupListTableFiltersService>();
+    vaultPopupListTableFiltersService.clearFilters.mockResolvedValue();
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
-        { provide: ConfigService, useValue: { getFeatureFlag$ } },
-        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
-        { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        {
+          provide: PremiumTrialProgressService,
+          useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
+        },
+        { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
+        { provide: VaultPopupItemsService, useValue: vaultPopupItemsService },
+        {
+          provide: VaultPopupListTableFiltersService,
+          useValue: vaultPopupListTableFiltersService,
+        },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -44,7 +64,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   const topFeatures = () => firstValueFrom(sut.topFeatures$(userId));
   const testIds = async () => (await topFeatures()).map((f) => f.testId);
 
-  it("offers Health, share via link and send files when Health is available", async () => {
+  it("offers Health, share via link and send files when the user can open them all", async () => {
     expect(await testIds()).toEqual([
       "premium-trial-hub-health",
       "premium-trial-hub-share",
@@ -52,19 +72,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     ]);
   });
 
-  it("leaves out Health when the user cannot open it", async () => {
-    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
-    healthEnabled$.next(false);
-
+  it("leaves out a feature the user cannot open", async () => {
+    available$.next([ShareViaLink, SendFiles]);
     expect(await testIds()).toEqual(["premium-trial-hub-share", "premium-trial-hub-send"]);
-  });
 
-  it("leaves out share via link while sharing an item by link is behind its flag", async () => {
-    // With the flag off no item offers sharing, so the row could never be completed.
-    sharingEnabled$.next(false);
-
+    available$.next([Health, SendFiles]);
     expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
-    expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PM34203TemporaryItemSharing);
   });
 
   it("points each feature at its extension tab", async () => {
@@ -78,13 +91,15 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   });
 
   it("marks each feature completed from the user's progress", async () => {
-    progress$.next({ health: true, shareViaLink: false, sendFiles: true });
+    progress$.next({ ...nothingTried, health: true, sendFiles: true });
 
     expect((await topFeatures()).map((f) => f.completed)).toEqual([true, false, true]);
   });
 
+  const exploreMore = () => firstValueFrom(sut.exploreMoreFeatures$(userId));
+
   it("offers the rest of premium to explore, in the designed order", async () => {
-    const explore = await firstValueFrom(sut.exploreMoreFeatures$());
+    const explore = await exploreMore();
 
     expect(explore.map((f) => f.titleKey)).toEqual([
       "premiumTrialFileAttachments",
@@ -93,10 +108,11 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       "premiumTrialEmergencyAccess",
       "premiumTrialPrioritySupport",
     ]);
-    // The two that can be tried in the extension lead somewhere; the rest link to help.
+    // The two that can be tried in the extension lead to the vault, where each is reached from an
+    // item's menu; the rest link to help.
     expect(explore.map((f) => f.route)).toEqual([
       ["/tabs/vault"],
-      ["/archive"],
+      ["/tabs/vault"],
       undefined,
       undefined,
       undefined,
@@ -104,5 +120,60 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     expect(
       explore.slice(2).every((f) => f.learnMoreUrl?.startsWith("https://bitwarden.com/")),
     ).toBe(true);
+  });
+
+  it.each([
+    ["file attachments", 0, PremiumTrialExploreCoachMark.FileAttachments],
+    ["archive", 1, PremiumTrialExploreCoachMark.Archive],
+  ])("asks for the %s coach mark when the feature is selected", async (_, index, coachMark) => {
+    const feature = (await exploreMore())[index];
+
+    await sut.openExploreFeature(feature);
+
+    expect(premiumTrialTourService.request).toHaveBeenCalledWith(coachMark);
+  });
+
+  it.each([
+    ["file attachments", 0],
+    ["archive", 1],
+  ])(
+    "clears the vault's search and filters before asking for the %s coach mark",
+    async (_, index) => {
+      const feature = (await exploreMore())[index];
+
+      await sut.openExploreFeature(feature);
+
+      // A search or filter with no matches would leave the coach mark no item to point at.
+      expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("");
+      expect(vaultPopupListTableFiltersService.clearFilters).toHaveBeenCalled();
+      expect(
+        vaultPopupListTableFiltersService.clearFilters.mock.invocationCallOrder[0],
+      ).toBeLessThan(premiumTrialTourService.request.mock.invocationCallOrder[0]);
+    },
+  );
+
+  it("asks for no coach mark for a feature that is only read about", async () => {
+    const [, , ...learnMore] = await exploreMore();
+
+    await Promise.all(learnMore.map((feature) => sut.openExploreFeature(feature)));
+
+    expect(premiumTrialTourService.request).not.toHaveBeenCalled();
+    // Reading about a feature leaves the user's search and filters as they were.
+    expect(vaultPopupItemsService.applyScopedFilter).not.toHaveBeenCalled();
+    expect(vaultPopupListTableFiltersService.clearFilters).not.toHaveBeenCalled();
+  });
+
+  it("marks file attachments and archive completed from the user's progress", async () => {
+    expect((await exploreMore()).map((f) => f.completed)).toEqual([
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+
+    progress$.next({ ...nothingTried, archive: true });
+
+    expect((await exploreMore()).slice(0, 2).map((f) => f.completed)).toEqual([false, true]);
   });
 });

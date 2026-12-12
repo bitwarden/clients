@@ -1,20 +1,25 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, Subscription } from "rxjs";
+import { BehaviorSubject, defer, firstValueFrom, of, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { StateProvider } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 
 import {
   PREMIUM_TRIAL_FEATURES_TRIED,
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
@@ -24,13 +29,28 @@ describe("PremiumTrialProgressService", () => {
   const otherUserId = "00000000-0000-0000-0000-000000000002" as UserId;
 
   let sends$: BehaviorSubject<Send[]>;
+  let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
   let hasRunHealthScan$: BehaviorSubject<boolean>;
+  let healthEnabled$: BehaviorSubject<boolean>;
+  let sharingEnabled$: BehaviorSubject<boolean>;
   let stateProvider: FakeStateProvider;
   let logService: MockProxy<LogService>;
   let sut: PremiumTrialProgressService;
   let subscription: Subscription | undefined;
+  /** How many times the items have been subscribed to. */
+  let itemReadings: number;
 
   const send = (type: SendType) => ({ type }) as Send;
+  /** Items as they are stored, in their Protected Data form. */
+  const items = (...data: Partial<CipherData>[]) =>
+    Object.fromEntries(data.map((item, i) => [`item-${i}`, item])) as Record<CipherId, CipherData>;
+  const nothingTried: PremiumTrialProgress = {
+    health: false,
+    shareViaLink: false,
+    sendFiles: false,
+    fileAttachments: false,
+    archive: false,
+  };
   const remembered = () => stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED);
 
   /** Subscribes as the hub does and returns the emissions so far. */
@@ -42,8 +62,12 @@ describe("PremiumTrialProgressService", () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   beforeEach(() => {
+    itemReadings = 0;
     sends$ = new BehaviorSubject<Send[]>([]);
+    ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({});
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
+    healthEnabled$ = new BehaviorSubject<boolean>(true);
+    sharingEnabled$ = new BehaviorSubject<boolean>(true);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     logService = mock<LogService>();
@@ -53,7 +77,27 @@ describe("PremiumTrialProgressService", () => {
         { provide: AccountService, useValue: accountService },
         {
           provide: HealthAccessService,
-          useValue: { hasRunHealthScan$: () => hasRunHealthScan$ },
+          useValue: {
+            hasRunHealthScan$: () => hasRunHealthScan$,
+            healthEnabled$: () => healthEnabled$,
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: {
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              flag === FeatureFlag.PM34203TemporaryItemSharing ? sharingEnabled$ : of(false),
+          },
+        },
+        {
+          provide: CipherService,
+          useValue: {
+            ciphers$: (id: UserId) =>
+              defer(() => {
+                itemReadings++;
+                return id === userId ? ciphers$ : of({});
+              }),
+          },
         },
         { provide: LogService, useValue: logService },
         { provide: SendService, useValue: { sends$ } },
@@ -66,11 +110,7 @@ describe("PremiumTrialProgressService", () => {
   afterEach(() => subscription?.unsubscribe());
 
   it("reports nothing tried for a new account", async () => {
-    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
-      health: false,
-      shareViaLink: false,
-      sendFiles: false,
-    });
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual(nothingTried);
   });
 
   it("counts Health as tried once a scan has been run", async () => {
@@ -83,9 +123,8 @@ describe("PremiumTrialProgressService", () => {
     sends$.next([send(SendType.Item)]);
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({
-      health: false,
+      ...nothingTried,
       shareViaLink: true,
-      sendFiles: false,
     });
   });
 
@@ -93,8 +132,7 @@ describe("PremiumTrialProgressService", () => {
     sends$.next([send(SendType.File)]);
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({
-      health: false,
-      shareViaLink: false,
+      ...nothingTried,
       sendFiles: true,
     });
   });
@@ -102,11 +140,7 @@ describe("PremiumTrialProgressService", () => {
   it("does not count a text Send, which needs no premium", async () => {
     sends$.next([send(SendType.Text)]);
 
-    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
-      health: false,
-      shareViaLink: false,
-      sendFiles: false,
-    });
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual(nothingTried);
   });
 
   it("emits again when a feature is tried while the hub is watching", async () => {
@@ -116,7 +150,7 @@ describe("PremiumTrialProgressService", () => {
     sends$.next([send(SendType.File)]);
     await settle();
 
-    expect(emissions.at(-1)).toEqual({ health: false, shareViaLink: false, sendFiles: true });
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, sendFiles: true });
   });
 
   it("remembers a tried feature after its Send is deleted", async () => {
@@ -130,8 +164,86 @@ describe("PremiumTrialProgressService", () => {
     expect(await firstValueFrom(remembered().state$)).toEqual({
       shareViaLink: true,
       sendFiles: true,
+      fileAttachments: false,
+      archive: false,
     });
-    expect(emissions.at(-1)).toEqual({ health: false, shareViaLink: true, sendFiles: true });
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, shareViaLink: true, sendFiles: true });
+  });
+
+  it("counts file attachments as tried when an item has an attachment", async () => {
+    ciphers$.next(
+      items({}, { attachments: [{ id: "attachment-1" }] as CipherData["attachments"] }),
+    );
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
+      ...nothingTried,
+      fileAttachments: true,
+    });
+  });
+
+  it("does not count an item whose attachment list is empty", async () => {
+    ciphers$.next(items({ attachments: [] }));
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual(nothingTried);
+  });
+
+  it("does not count an attachment on an organization's item", async () => {
+    ciphers$.next(
+      items({
+        organizationId: "organization-1",
+        attachments: [{ id: "attachment-1" }] as CipherData["attachments"],
+      }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).fileAttachments).toBe(false);
+  });
+
+  it("counts an organization's item that this user archived", async () => {
+    ciphers$.next(
+      items({ organizationId: "organization-1", archivedDate: "2026-12-01T00:00:00Z" }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).archive).toBe(true);
+  });
+
+  it("counts archive as tried when an item is archived", async () => {
+    ciphers$.next(items({}, { archivedDate: "2026-12-01T00:00:00Z" }));
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({ ...nothingTried, archive: true });
+  });
+
+  it("remembers file attachments and archive after the item is restored or deleted", async () => {
+    const emissions = watch();
+    ciphers$.next(
+      items({ archivedDate: "2026-12-01T00:00:00Z" }, {
+        attachments: [{ id: "attachment-1" }],
+      } as Partial<CipherData>),
+    );
+    await settle();
+
+    ciphers$.next({});
+    await settle();
+
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, fileAttachments: true, archive: true });
+  });
+
+  it("reads a record written before file attachments and archive were tracked", async () => {
+    await remembered().update(() => ({ shareViaLink: true, sendFiles: true }));
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
+      ...nothingTried,
+      shareViaLink: true,
+      sendFiles: true,
+    });
+  });
+
+  it("does not credit another account with this account's items", async () => {
+    ciphers$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+
+    const emissions = watch(otherUserId);
+    await settle();
+
+    expect(emissions.at(-1)).toEqual(nothingTried);
   });
 
   it.each([
@@ -145,18 +257,53 @@ describe("PremiumTrialProgressService", () => {
     sends$.next([]);
     await settle();
 
-    expect(await firstValueFrom(remembered().state$)).toEqual(expected);
-    expect(emissions.at(-1)).toEqual({ health: false, ...expected });
+    expect(await firstValueFrom(remembered().state$)).toEqual({
+      fileAttachments: false,
+      archive: false,
+      ...expected,
+    });
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, ...expected });
   });
 
   it("starts from what was remembered on an earlier open of the popup", async () => {
     await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({
-      health: false,
+      ...nothingTried,
       shareViaLink: true,
-      sendFiles: false,
     });
+  });
+
+  it("reads a user's items once for everything that watches their progress", async () => {
+    const hub = sut.progress$(userId).subscribe();
+    const tour = sut.progress$(userId).subscribe();
+    await settle();
+
+    expect(itemReadings).toBe(1);
+    hub.unsubscribe();
+    tour.unsubscribe();
+  });
+
+  it("gives a watcher that arrives later the progress so far", async () => {
+    sends$.next([send(SendType.File)]);
+    watch();
+    await settle();
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
+      ...nothingTried,
+      sendFiles: true,
+    });
+    expect(itemReadings).toBe(1);
+  });
+
+  it("watches each user separately", async () => {
+    ciphers$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+
+    const mine = await firstValueFrom(sut.progress$(userId));
+    const theirs = await firstValueFrom(sut.progress$(otherUserId));
+
+    expect(mine.archive).toBe(true);
+    expect(theirs.archive).toBe(false);
   });
 
   it("does not write state when nothing new was seen", async () => {
@@ -176,7 +323,7 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$.next(true);
     await settle();
 
-    expect(emissions.at(-1)).toEqual({ health: true, shareViaLink: false, sendFiles: true });
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, health: true, sendFiles: true });
     expect(logService.error).toHaveBeenCalledWith(
       "The Premium trial's progress could not be remembered.",
       expect.any(Error),
@@ -186,7 +333,12 @@ describe("PremiumTrialProgressService", () => {
   it("keeps what another window remembered when it adds to it", async () => {
     watch();
     await settle();
-    await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
+    await remembered().update(() => ({
+      shareViaLink: true,
+      sendFiles: false,
+      fileAttachments: false,
+      archive: false,
+    }));
 
     sends$.next([send(SendType.File)]);
     await settle();
@@ -194,6 +346,8 @@ describe("PremiumTrialProgressService", () => {
     expect(await firstValueFrom(remembered().state$)).toEqual({
       shareViaLink: true,
       sendFiles: true,
+      fileAttachments: false,
+      archive: false,
     });
   });
 
@@ -203,6 +357,29 @@ describe("PremiumTrialProgressService", () => {
     const emissions = watch(otherUserId);
     await settle();
 
-    expect(emissions.at(-1)).toEqual({ health: false, shareViaLink: false, sendFiles: false });
+    expect(emissions.at(-1)).toEqual(nothingTried);
+  });
+
+  describe("availableFeatures$", () => {
+    const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+    const available = () => firstValueFrom(sut.availableFeatures$(userId));
+
+    it("offers all three, in the order the trial introduces them", async () => {
+      expect(await available()).toEqual([Health, ShareViaLink, SendFiles]);
+    });
+
+    it("leaves out Health when the user cannot open it", async () => {
+      // Health is behind its own flag and organization rules. Its route guard would bounce them.
+      healthEnabled$.next(false);
+
+      expect(await available()).toEqual([ShareViaLink, SendFiles]);
+    });
+
+    it("leaves out share via link while its feature flag is off", async () => {
+      // No item's menu offers "Share via link" then, so there is nothing to try.
+      sharingEnabled$.next(false);
+
+      expect(await available()).toEqual([Health, SendFiles]);
+    });
   });
 });

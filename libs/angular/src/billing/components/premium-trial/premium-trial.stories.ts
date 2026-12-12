@@ -188,8 +188,11 @@ const priceLoads = () =>
 
 const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
-/** How far the user has got through the top features, and whether the client has more to offer. */
-type HubProgress = { tried: number; exploreMore: boolean };
+/**
+ * How far the user has got through the top features, whether the client has more to offer, and
+ * how many of those the user has tried.
+ */
+type HubProgress = { tried: number; exploreMore: boolean; explored?: number };
 
 const hubProviders = (
   trial: PremiumTrial,
@@ -222,8 +225,13 @@ const hubProviders = (
             ? {
                 exploreMoreFeatures$: () =>
                   of([
-                    PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
-                    PremiumTrialExploreFeatures.archive(["/archive"]),
+                    ...[
+                      PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
+                      PremiumTrialExploreFeatures.archive(["/vault"]),
+                    ].map((feature, index) => ({
+                      ...feature,
+                      completed: index < (progress.explored ?? 0),
+                    })),
                     PremiumTrialExploreFeatures.verificationCodes(),
                     PremiumTrialExploreFeatures.emergencyAccess(),
                     PremiumTrialExploreFeatures.prioritySupport(),
@@ -314,6 +322,15 @@ export const HubAllTried: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
     hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: true }),
+  ],
+  render: hub,
+};
+
+/** File attachments has been tried from "Explore more", so its row reads "Completed". */
+export const HubExploreMoreOneTried: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: true, explored: 1 }),
   ],
   render: hub,
 };

@@ -9851,5 +9851,72 @@
   },
   "premiumTrialPrioritySupportDesc": {
     "message": "Get faster answers from our team."
+  },
+  "premiumTrialTourHealthTitle": {
+    "message": "Check your vault health"
+  },
+  "premiumTrialTourHealthBody": {
+    "message": "Find and fix passwords that are exposed in a breach, weak, or reused in your vault."
+  },
+  "premiumTrialTourShareTitle": {
+    "message": "Share an item with a link"
+  },
+  "premiumTrialTourShareBody": {
+    "message": "Share an item with anyone for a set amount of time using a secure link. Click $ICON$ by any item in your vault and select $FEATURE$.",
+    "description": "ICON is the icon of an item's 'More options' button. FEATURE is the name of the menu option, 'Share via link', shown in bold.",
+    "placeholders": {
+      "icon": {
+        "content": "$1",
+        "example": "···"
+      },
+      "feature": {
+        "content": "$2",
+        "example": "Share via link"
+      }
+    }
+  },
+  "premiumTrialTourSendTitle": {
+    "message": "Send a file securely"
+  },
+  "premiumTrialTourSendBody": {
+    "message": "Send files like tax returns, contracts, and IDs securely. Skip the risky email attachments."
+  },
+  "premiumTrialTourAttachmentsTitle": {
+    "message": "Attach files to any item"
+  },
+  "premiumTrialTourAttachmentsBody": {
+    "message": "Store documents like IDs and receipts with your items. Click $ICON$ by any item, select $EDIT$, then $ATTACHMENTS$.",
+    "description": "ICON is the icon of an item's 'More options' button. EDIT and ATTACHMENTS are the names of the menu option and of the section it leads to, shown in bold.",
+    "placeholders": {
+      "icon": {
+        "content": "$1",
+        "example": "···"
+      },
+      "edit": {
+        "content": "$2",
+        "example": "Edit"
+      },
+      "attachments": {
+        "content": "$3",
+        "example": "Attachments"
+      }
+    }
+  },
+  "premiumTrialTourArchiveTitle": {
+    "message": "Archive items you don't need"
+  },
+  "premiumTrialTourArchiveBody": {
+    "message": "Remove items you don't want to see in search results without losing them forever. Click $ICON$ by any item in your vault and select $ARCHIVE$.",
+    "description": "ICON is the icon of an item's 'More options' button. ARCHIVE is the name of the menu option, shown in bold.",
+    "placeholders": {
+      "icon": {
+        "content": "$1",
+        "example": "···"
+      },
+      "archive": {
+        "content": "$2",
+        "example": "Archive"
+      }
+    }
   }
 }

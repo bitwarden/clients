@@ -56,6 +56,8 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
+import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
@@ -121,6 +123,14 @@ class PopOutStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PremiumTrialChipStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-tour",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialTourStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -291,6 +301,7 @@ describe("VaultComponent", () => {
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
   const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
+  const premiumTrialFirstRunSvc = mock<PremiumTrialFirstRunService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -311,6 +322,8 @@ describe("VaultComponent", () => {
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
     premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
+    premiumTrialFirstRunSvc.promptsOpened.mockReset();
+    premiumTrialFirstRunSvc.promptsOpened.mockResolvedValue();
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     configSvc.getFeatureFlag$.mockImplementation(defaultGetFeatureFlag$);
     suspendedVault$.next(false);
@@ -426,6 +439,7 @@ describe("VaultComponent", () => {
           CurrentAccountComponent,
           PopOutComponent,
           PremiumTrialChipComponent,
+          PremiumTrialTourComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -435,6 +449,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: DefaultVaultItemsTransferService },
+          PremiumTrialFirstRunService,
         ],
       },
       add: {
@@ -443,6 +458,7 @@ describe("VaultComponent", () => {
           CurrentAccountStubComponent,
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
+          PremiumTrialTourStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -450,7 +466,10 @@ describe("VaultComponent", () => {
           VaultPopupListTableStubComponent,
           VaultSwitcherStubComponent,
         ],
-        providers: [{ provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc }],
+        providers: [
+          { provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc },
+          { provide: PremiumTrialFirstRunService, useValue: premiumTrialFirstRunSvc },
+        ],
       },
     });
 
@@ -1147,6 +1166,20 @@ describe("VaultComponent", () => {
 
       expect(newExperienceDialogSpy).not.toHaveBeenCalled();
     }));
+
+    it.each([true, false])(
+      "tells the trial, once its prompts are done, whether an import result was shown: %s",
+      fakeAsync((showedImportResult: boolean) => {
+        importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(showedImportResult);
+
+        initVault();
+
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledTimes(1);
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledWith("user-1", {
+          showedImportResult,
+        });
+      }),
+    );
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
