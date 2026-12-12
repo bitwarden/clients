@@ -15,8 +15,8 @@ import { logInToWebVault, openLoginPage } from "../login";
  * keeps the V1 user key until an Owner or Admin upgrades it. With `Skip`, the key rotation creates
  * no V2 upgrade token and re-encrypts the account recovery keys with the V2 user key.
  *
- * The test calls the SDK through the dev-only `sdk` automation capability. The server logs the user
- * out afterwards.
+ * The test calls the SDK through the `sdk` automation capability. The server logs the user out
+ * afterwards.
  */
 export async function upgradeToUserEncryptionV2(
   page: Page,
@@ -35,7 +35,7 @@ export async function upgradeToUserEncryptionV2(
         .bitwardenAutomationDriver;
       const sdk = driver.get<SdkCapability>("sdk");
       if (sdk == null) {
-        throw new Error("The web vault has no sdk automation capability. Is it a dev build?");
+        throw new Error("The web vault has no sdk automation capability.");
       }
 
       await sdk.forUser(userId as UserId, async (client) => {
