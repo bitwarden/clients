@@ -598,6 +598,10 @@ body * {
     flex-wrap: wrap;
     width: 100%;
 
+    > div {
+      white-space: pre;
+    }
+
     .password-special {
       @include themify($themes) {
         color: themed("passwordSpecialColor") !important;
