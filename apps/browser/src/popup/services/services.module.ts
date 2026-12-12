@@ -221,6 +221,7 @@ import { FillCipherPolicy } from "../../autofill/services/abstractions/fill-ciph
 import AutofillService from "../../autofill/services/autofill.service";
 import { DefaultFillCipherPolicy } from "../../autofill/services/default-fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../../autofill/services/inline-menu-field-qualification.service";
+import { LockedInlineMenuSettingsService } from "../../autofill/services/locked-inline-menu-settings.service";
 import { NoopAutofillLifecycleService } from "../../autofill/services/noop-autofill-lifecycle.service";
 import { WebmapperDraftService } from "../../autofill/services/webmapper-draft.service";
 import { ForegroundEventUploadService } from "../../dirt/event-logs/foreground-event-upload.service";
@@ -311,6 +312,10 @@ const safeProviders: SafeProvider[] = [
   safeProvider(DialogService),
   safeProvider(PopupCloseWarningService),
   safeProvider(InlineMenuFieldQualificationService),
+  safeProvider({
+    provide: LockedInlineMenuSettingsService,
+    deps: [StateProvider, AccountServiceAbstraction],
+  }),
   safeProvider({
     provide: DEFAULT_VAULT_TIMEOUT,
     useValue: VaultTimeoutStringType.OnRestart,

@@ -2310,6 +2310,15 @@
   "filterInlineMenuByFieldValueLabel": {
     "message": "Filter suggestions by entered field values"
   },
+  "showInlineMenuWhenLockedLabel": {
+    "message": "Show logins while vault is locked"
+  },
+  "showInlineMenuWhenLockedConfirmTitle": {
+    "message": "Store login details unencrypted?"
+  },
+  "showInlineMenuWhenLockedConfirmDesc": {
+    "message": "To list logins while your vault is locked, Bitwarden keeps each login's name, username, website URIs and whether it has a verification code unencrypted on this device. Anyone who can read this browser's data could see which sites you have accounts on. Passwords, verification code secrets, notes and passkeys stay encrypted. Logins that need your master password re-prompted are not listed."
+  },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "How does Bitwarden protect your data from phishing?"
   },
