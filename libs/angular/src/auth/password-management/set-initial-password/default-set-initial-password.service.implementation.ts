@@ -143,7 +143,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
         orgSsoIdentifier: credentials.orgSsoIdentifier,
         newPassword: credentials.newPassword,
         newPasswordHint: credentials.newPasswordHint,
-        salt: credentials.salt,
+        email: credentials.email,
         resetPasswordAutoEnroll: credentials.resetPasswordAutoEnroll,
       });
 

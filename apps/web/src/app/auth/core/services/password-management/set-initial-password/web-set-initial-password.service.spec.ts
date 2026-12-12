@@ -17,7 +17,6 @@ import {
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
-import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { KdfConfigService, KeyService } from "@bitwarden/key-management";
@@ -105,7 +104,7 @@ describe("WebSetInitialPasswordService", () => {
       orgId: "orgId" as OrganizationId,
       resetPasswordAutoEnroll: false,
       newPassword: "newPassword123!",
-      salt: "user@example.com" as MasterPasswordSalt,
+      email: "user@example.com",
     };
     const userId = "userId" as UserId;
 
