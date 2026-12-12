@@ -20,6 +20,11 @@ import {
 } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -117,6 +122,7 @@ describe("VaultComponent", () => {
   let organizations$: BehaviorSubject<Organization[]>;
   let showQuickCopyActions$: BehaviorSubject<boolean>;
   let showSubscriptionEndedMessaging$: Subject<boolean>;
+  let premiumTrial$: BehaviorSubject<PremiumTrial | null>;
   let paramMap$: BehaviorSubject<ParamMap>;
   let queryParamMap$: BehaviorSubject<ParamMap>;
   let itemDialogOpen: WritableSignal<boolean>;
@@ -220,6 +226,7 @@ describe("VaultComponent", () => {
     organizations$ = new BehaviorSubject<Organization[]>([]);
     showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
     showSubscriptionEndedMessaging$ = new Subject<boolean>();
+    premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
     paramMap$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     queryParamMap$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     routeData$ = new BehaviorSubject<Data>({});
@@ -338,6 +345,10 @@ describe("VaultComponent", () => {
       imports: [VaultComponent],
       providers: [
         { provide: AccountService, useValue: accountService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => premiumTrial$ },
+        },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: paramMap$, data: routeData$, queryParamMap: queryParamMap$ },
@@ -821,6 +832,24 @@ describe("VaultComponent", () => {
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelector("bit-callout")).not.toBeNull();
+      });
+
+      it("says the trial ended and offers an upgrade when a reverse Premium trial has ended", () => {
+        premiumTrial$.next({
+          endDate: new Date(0),
+          status: PremiumTrialStatus.Ended,
+          daysRemaining: 0,
+          lengthDays: 30,
+        });
+        scopeTo(ARCHIVE_ROUTE);
+        showSubscriptionEndedMessaging$.next(true);
+        fixture.detectChanges();
+
+        const callout = fixture.debugElement.query(By.css("bit-callout"));
+        expect(callout.nativeElement.title).toBe("premiumTrialEndedArchiveTitle");
+        expect(callout.nativeElement.textContent).toContain("premiumTrialEndedArchiveDesc");
+        expect(callout.nativeElement.textContent).toContain("upgradeToPremium");
+        expect(callout.nativeElement.textContent).not.toContain("restartPremium");
       });
 
       it("hides when scope is not Archive", () => {

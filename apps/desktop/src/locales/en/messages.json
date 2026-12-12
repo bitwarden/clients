@@ -8080,6 +8080,13 @@
   "premiumTrialEndedBody": {
     "message": "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan."
   },
+  "premiumTrialEndedArchiveTitle": {
+    "message": "Your Premium trial ended",
+    "description": "Title of a notice shown above archived items to a user whose free trial of Premium has ended."
+  },
+  "premiumTrialEndedArchiveDesc": {
+    "message": "To regain access to your archive, upgrade to Premium. If you edit details for an archived item before upgrading, it'll be moved back into your vault."
+  },
   "gotIt": {
     "message": "Got it"
   },

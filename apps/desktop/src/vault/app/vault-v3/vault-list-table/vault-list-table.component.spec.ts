@@ -2,10 +2,15 @@ import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of, Subject } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -34,11 +39,13 @@ describe("VaultListTableComponent", () => {
   let mockGetRowActions: jest.Mock;
   let cipherArchiveService: MockProxy<CipherArchiveService>;
   let showSubscriptionEndedMessaging$: Subject<boolean>;
+  let premiumTrial$: BehaviorSubject<PremiumTrial | null>;
   let configService: MockProxy<ConfigService>;
 
   async function setup(extraProviders: unknown[] = []) {
     mockGetRowActions = jest.fn(() => []);
     showSubscriptionEndedMessaging$ = new Subject<boolean>();
+    premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
     cipherArchiveService = mock<CipherArchiveService>();
     cipherArchiveService.showSubscriptionEndedMessaging$.mockReturnValue(
       showSubscriptionEndedMessaging$,
@@ -53,6 +60,10 @@ describe("VaultListTableComponent", () => {
       imports: [VaultListTableComponent],
       providers: [
         { provide: AccountService, useValue: accountService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => premiumTrial$ },
+        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
@@ -144,6 +155,36 @@ describe("VaultListTableComponent", () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css("bit-callout"))).not.toBeNull();
+    });
+
+    it("says the subscription ended and offers to restart it for a user with no trial", () => {
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.Archive });
+      showSubscriptionEndedMessaging$.next(true);
+      fixture.detectChanges();
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.title).toBe("premiumSubscriptionEnded");
+      expect(callout.nativeElement.textContent).toContain("premiumSubscriptionEndedDesc");
+      expect(callout.nativeElement.textContent).toContain("restartPremium");
+    });
+
+    it("says the trial ended and offers an upgrade when a reverse Premium trial has ended", () => {
+      premiumTrial$.next({
+        endDate: new Date(0),
+        status: PremiumTrialStatus.Ended,
+        daysRemaining: 0,
+        lengthDays: 30,
+      });
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.Archive });
+      showSubscriptionEndedMessaging$.next(true);
+      fixture.detectChanges();
+
+      const callout = fixture.debugElement.query(By.css("bit-callout"));
+      expect(callout.nativeElement.title).toBe("premiumTrialEndedArchiveTitle");
+      expect(callout.nativeElement.textContent).toContain("premiumTrialEndedArchiveDesc");
+      expect(callout.nativeElement.textContent).toContain("upgradeToPremium");
+      expect(callout.nativeElement.textContent).not.toContain("premiumSubscriptionEndedDesc");
+      expect(callout.nativeElement.textContent).not.toContain("restartPremium");
     });
 
     it("is absent when scope is not Archive", () => {

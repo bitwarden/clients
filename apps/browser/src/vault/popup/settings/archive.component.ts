@@ -5,6 +5,7 @@ import { Router } from "@angular/router";
 import { combineLatest, firstValueFrom, map, Observable, startWith, switchMap } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { injectPremiumTrialEnded } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -146,6 +147,9 @@ export class ArchiveComponent {
       );
     }),
   );
+
+  /** The user never had a subscription if what ended was their reverse Premium trial. */
+  protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected showSubscriptionEndedMessaging$ = this.userId$.pipe(
     switchMap((userId) => this.cipherArchiveService.showSubscriptionEndedMessaging$(userId)),
