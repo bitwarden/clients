@@ -233,8 +233,9 @@ describe("FidoAuthenticatorService", () => {
         await client.createCredential(params, windowReference);
       });
 
-      // Spec: If credTypesAndPubKeyAlgs is empty, return a DOMException whose name is "NotSupportedError", and terminate this algorithm.
-      it("should throw error if no support key algorithms were found", async () => {
+      // The spec says NotSupportedError when credTypesAndPubKeyAlgs is empty, but another
+      // authenticator may support the requested algorithms, so we fall back to the browser.
+      it("should throw FallbackRequestedError if no supported key algorithms were found", async () => {
         const params = createParams({
           pubKeyCredParams: [
             { alg: -9001, type: "public-key" },
@@ -244,13 +245,13 @@ describe("FidoAuthenticatorService", () => {
 
         const result = async () => await client.createCredential(params, windowReference);
 
-        const rejects = expect(result).rejects;
-        await rejects.toMatchObject({ name: "NotSupportedError" });
-        await rejects.toBeInstanceOf(DOMException);
+        await expect(result).rejects.toThrow(FallbackRequestedError);
+        expect(authenticator.makeCredential).not.toHaveBeenCalled();
       });
 
-      // ES384 creation is off by default (p384-passkeys); the authenticator rejects it.
-      it("should throw NotSupportedError if the RP only offers ES384", async () => {
+      // ES384 creation is off by default (p384-passkeys); the authenticator rejects it,
+      // and another authenticator may support it, so we fall back to the browser.
+      it("should throw FallbackRequestedError if the RP only offers ES384", async () => {
         const params = createParams({ pubKeyCredParams: [{ alg: -35, type: "public-key" }] });
         authenticator.makeCredential.mockRejectedValue(
           new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotSupported),
@@ -258,7 +259,7 @@ describe("FidoAuthenticatorService", () => {
 
         const result = async () => await client.createCredential(params, windowReference);
 
-        await expect(result).rejects.toMatchObject({ name: "NotSupportedError" });
+        await expect(result).rejects.toThrow(FallbackRequestedError);
       });
     });
 
