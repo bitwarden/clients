@@ -354,6 +354,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
     if (!this.domRecentlyMutated && this.autofillFieldElements.size) {
       await this.updateCachedAutofillFieldVisibility();
+      this.updateCachedSelectElementOptions();
 
       return this.getFormattedPageDetails(
         this.getFormattedAutofillFormsData(),
@@ -837,6 +838,19 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   }
 
   /**
+   * Re-reads options for cached select elements so dynamically populated or
+   * replaced option lists (for example, a state select rebuilt when the
+   * country changes) are up to date before autofill builds a fill script.
+   */
+  private updateCachedSelectElementOptions() {
+    this.autofillFieldElements.forEach((autofillField, element) => {
+      if (elementIsSelectElement(element)) {
+        autofillField.selectInfo = this.getSelectElementOptions(element);
+      }
+    });
+  }
+
+  /**
    * Queries the DOM for all the forms elements and
    * returns a collection of AutofillForm objects.
    * @returns {Record<string, AutofillForm>}
@@ -1050,6 +1064,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       // A cached field may have been shown or hidden since it was first collected.
       existingAutofillField.viewable =
         await this.domElementVisibilityService.isElementViewable(element);
+      if (elementIsSelectElement(element)) {
+        existingAutofillField.selectInfo = this.getSelectElementOptions(element);
+      }
       this.autofillFieldElements.set(element, existingAutofillField);
 
       return existingAutofillField;
