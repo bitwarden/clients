@@ -15,6 +15,7 @@ import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, throwError } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -57,6 +58,7 @@ describe("PremiumTrialHubComponent", () => {
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
   let isSafari = false;
+  let clientType: ClientType;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -98,7 +100,10 @@ describe("PremiumTrialHubComponent", () => {
         },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { isSafari: () => isSafari, getClientType: () => clientType },
+        },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
@@ -115,6 +120,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     isSafari = false;
+    clientType = ClientType.Browser;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
@@ -287,6 +293,32 @@ describe("PremiumTrialHubComponent", () => {
     expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
       "premiumTrialKeepPremiumPerMonth:$1.65",
     );
+  });
+
+  it("ends the upgrade button with no icon on the web vault, where the upgrade stays in the app", async () => {
+    clientType = ClientType.Web;
+
+    await render();
+
+    const button: HTMLElement = byTestId("premium-trial-hub-keep-premium").nativeElement;
+    expect(button.querySelectorAll(".bwi")).toHaveLength(0);
+  });
+
+  it("ends the upgrade button with the external-link icon, adding nothing to its label", async () => {
+    await render();
+
+    const button: HTMLElement = byTestId("premium-trial-hub-keep-premium").nativeElement;
+    const icons = button.querySelectorAll(".bwi");
+
+    expect(icons).toHaveLength(1);
+    expect(icons[0].classList).toContain("bwi-external-link");
+    expect(icons[0].hasAttribute("aria-label")).toBe(false);
+    expect(icons[0].textContent).toBe("");
+    // The icon follows the label, and the button's text is the label alone.
+    expect(icons[0].previousElementSibling!.textContent!.trim()).toBe(
+      "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
+    expect(button.textContent!.trim()).toBe("premiumTrialKeepPremiumPerMonth:$1.65");
   });
 
   it("escapes the dollar sign in the price on Safari", async () => {

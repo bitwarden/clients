@@ -9642,6 +9642,9 @@
   "premiumTrialAlsoIncluded": {
     "message": "Also included in your trial"
   },
+  "premiumTrialIncluded": {
+    "message": "Included in your trial"
+  },
   "premiumTrialVerificationCodes": {
     "message": "Verification codes"
   },

@@ -1,5 +1,17 @@
 <popup-page>
   <popup-header slot="header" [pageTitle]="'attachments' | i18n" showBackButton>
+    <!-- The text at the end of the bar says it, so the tile is not announced as well. -->
+    <app-premium-trial-feature-tile slot="title-start" decorative />
+    @if (premiumTrialActive()) {
+      <span
+        slot="title-end"
+        bitTypography="helper"
+        class="tw-text-muted"
+        data-testid="attachments-included-in-trial"
+      >
+        {{ "premiumTrialIncluded" | i18n }}
+      </span>
+    }
     <app-pop-out slot="end" />
   </popup-header>
 
