@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -110,9 +110,11 @@ describe("SendComponent", () => {
     sendService.sendViews$ = of([]);
 
     // Mock activeAccount$ observable
-    accountService.activeAccount$ = of({ id: "test-user-id" } as any);
-    policyService.policyAppliesToUser$ = jest.fn().mockReturnValue(of(false));
-    policyService.policiesByType$ = jest.fn().mockReturnValue(of([]));
+    // These streams must not complete: SendPolicyService caches completed streams for good, which
+    // would stop later tests from changing the policies.
+    accountService.activeAccount$ = new BehaviorSubject({ id: "test-user-id" } as any);
+    policyService.policyAppliesToUser$ = jest.fn().mockReturnValue(new BehaviorSubject(false));
+    policyService.policiesByType$ = jest.fn().mockReturnValue(new BehaviorSubject([]));
 
     // Mock SearchService methods needed by base component
     const mockSearchService = mock<SearchService>();
@@ -314,6 +316,50 @@ describe("SendComponent", () => {
         variant: "success",
         message: expect.any(String),
       });
+    });
+  });
+
+  describe("empty state create dropdown", () => {
+    const emptyStateDropdown = "tools-new-send-dropdown-v2[slot='empty-button']";
+
+    // The component reads its observables when constructed, so each test sets up the policies and
+    // list state first and then creates a fresh fixture.
+    function renderEmptyState(allowedSendTypesByOrg: SendType[][]) {
+      sendItemsService.emptyList$ = of(true);
+      policyService.policiesByType$ = jest
+        .fn()
+        .mockReturnValue(
+          new BehaviorSubject(
+            allowedSendTypesByOrg.map((allowedSendTypes) => ({ data: { allowedSendTypes } })),
+          ),
+        );
+
+      // SendPolicyService shares its policy streams while subscribed, so the fixture from the outer
+      // beforeEach must be destroyed for the new policies to be picked up.
+      fixture.destroy();
+      fixture = TestBed.createComponent(SendComponent);
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it("shows the create dropdown when the user can create Sends", () => {
+      const element = renderEmptyState([[SendType.Text, SendType.File]]);
+
+      expect(element.querySelector(emptyStateDropdown)).not.toBeNull();
+    });
+
+    it("hides the create dropdown when the user's orgs allow no Send types in common", () => {
+      const element = renderEmptyState([[SendType.Text], [SendType.File]]);
+
+      expect(element.querySelector(emptyStateDropdown)).toBeNull();
+    });
+
+    it("hides the create dropdown when the legacy Disable Send policy applies", () => {
+      policyService.policyAppliesToUser$ = jest.fn().mockReturnValue(new BehaviorSubject(true));
+
+      const element = renderEmptyState([]);
+
+      expect(element.querySelector(emptyStateDropdown)).toBeNull();
     });
   });
 
