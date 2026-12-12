@@ -2,8 +2,12 @@ import { randomUUID } from "node:crypto";
 
 import { expect, Page } from "@playwright/test";
 
+import type { UpgradeTokenAction } from "@bitwarden/sdk-internal";
+
 import { Account } from "../../../src/credentials";
-import { logInToWebVault } from "../../../src/login";
+import { disableEncryptedMigrator } from "../../../src/encrypted-migrator";
+import { enableFlags, FeatureFlag } from "../../../src/feature-flags";
+import { logInToWebVault, openLoginPage } from "../../../src/login";
 import { test } from "../../../src/seeder/fixtures";
 import { Play } from "../../../src/seeder/play";
 import { OrganizationUserType } from "../../../src/seeder/scenes/organization-user.scene";
@@ -11,7 +15,6 @@ import {
   AccountRecoveryMember,
   AccountRecoveryOrganization,
   logInAfterAccountRecovery,
-  logInAsAdministrator,
   newMemberPage,
   openItemUsername,
   openMemberOptions,
@@ -21,8 +24,9 @@ import {
   seedAccountRecoveryMember,
   seedAccountRecoveryOrganization,
   updateMasterPasswordAfterAccountRecovery,
-  upgradeToUserEncryptionV2,
+  waitForAccountRecoveryKeyUpgrade,
 } from "../../../src/web/account-recovery";
+import { upgradeToUserEncryptionV2 } from "../../../src/web/user-encryption";
 
 // The SDK e2e tests (bitwarden/sdk-internal e2e/wasm) cover the cryptography of each member state
 // and the failures. The unit tests of `MemberActionsService.allowResetPassword` cover which roles
@@ -57,16 +61,47 @@ const ADMINISTRATORS: {
   },
 ];
 
-/** Logs the administrator in and recovers the member's account. Returns the new master password. */
+const MEMBERS: {
+  name: string;
+  /** The key rotation that upgrades the member to user encryption V2, if any. */
+  upgradeTokenAction?: UpgradeTokenAction;
+  beforeAdministratorLogIn?: (page: Page) => Promise<void>;
+}[] = [
+  {
+    name: "a member with a V1 user key",
+  },
+  {
+    // The account recovery key holds the V1 user key, and the membership has a V2 upgrade token.
+    name: "a member who upgraded to user encryption V2",
+    upgradeTokenAction: "CreateIfNeeded",
+    // The unlock of an Owner or Admin would upgrade the account recovery key.
+    beforeAdministratorLogIn: disableEncryptedMigrator,
+  },
+  {
+    // The account recovery key holds the V2 user key.
+    name: "a member with a V2 user key",
+    upgradeTokenAction: "Skip",
+  },
+];
+
+/** Upgrades the member to user encryption V2 on a page of its own. */
+async function upgradeMember(
+  newPage: () => Promise<Page>,
+  member: AccountRecoveryMember,
+  upgradeTokenAction: UpgradeTokenAction,
+) {
+  const upgradingPage = await newPage();
+  await upgradeToUserEncryptionV2(upgradingPage, member, upgradeTokenAction);
+  await upgradingPage.close();
+}
+
+/** Recovers the member's account as the logged-in administrator. Returns the new master password. */
 async function recoverAccount(
   page: Page,
-  administrator: Account,
   organization: AccountRecoveryOrganization,
   member: AccountRecoveryMember,
 ) {
   const recoveredMasterPassword = randomUUID();
-
-  await logInAsAdministrator(page, administrator);
   await recoverOrganizationMemberAccount(
     page,
     organization.organizationId,
@@ -108,79 +143,58 @@ test.describe("account recovery by an administrator", () => {
     test.describe.configure({ timeout: RECOVERY_TIMEOUT_MS });
 
     for (const administrator of ADMINISTRATORS) {
-      test(`${administrator.name} recovers the account of a member with a V1 user key`, async ({
-        page,
-        play,
-        newPage,
-      }) => {
-        // Given a member enrolled in account recovery
-        const organization = await seedAccountRecoveryOrganization(play);
-        const administratorAccount = await administrator.seed(play, organization);
-        const member = await seedAccountRecoveryMember(play, organization);
-
-        // When the administrator recovers the member's account, and the member logs in
-        const recoveredMasterPassword = await recoverAccount(
+      for (const { name, upgradeTokenAction, beforeAdministratorLogIn } of MEMBERS) {
+        test(`${administrator.name} recovers the account of ${name}`, async ({
           page,
-          administratorAccount,
-          organization,
-          member,
-        );
-        const memberPage = await logInAsRecoveredMember(newPage, member, recoveredMasterPassword);
+          play,
+          newPage,
+        }) => {
+          // Given a member enrolled in account recovery
+          const organization = await seedAccountRecoveryOrganization(play);
+          const administratorAccount = await administrator.seed(play, organization);
+          const member = await seedAccountRecoveryMember(play, organization);
+          if (upgradeTokenAction != null) {
+            await upgradeMember(newPage, member, upgradeTokenAction);
+          }
 
-        // Then the member decrypts the vault
-        await expect(await openItemUsername(memberPage, member)).toHaveValue(member.item.username);
-      });
+          // When the administrator recovers the member's account, and the member logs in
+          await logInToWebVault(page, administratorAccount, {
+            beforeLogIn: beforeAdministratorLogIn,
+          });
+          const recoveredMasterPassword = await recoverAccount(page, organization, member);
+          const memberPage = await logInAsRecoveredMember(newPage, member, recoveredMasterPassword);
+
+          // Then the member decrypts the vault
+          await expect(await openItemUsername(memberPage, member)).toHaveValue(
+            member.item.username,
+          );
+        });
+      }
     }
 
-    test("an Owner recovers the account of a member who upgraded to user encryption V2", async ({
+    test("an Owner recovers the account of a member whose account recovery key the SDK encrypted migrator upgraded", async ({
       page,
       play,
       newPage,
     }) => {
-      // Given a member enrolled in account recovery, upgraded to user encryption V2. The account
-      // recovery key holds the V1 user key, and the membership has a V2 upgrade token.
+      // Given a member who upgraded to user encryption V2, and whose account recovery key the SDK
+      // encrypted migrator upgraded to the V2 user key after the Owner's unlock
       const organization = await seedAccountRecoveryOrganization(play);
       const member = await seedAccountRecoveryMember(play, organization);
-      const upgradingPage = await newPage();
-      await upgradeToUserEncryptionV2(upgradingPage, member, "CreateIfNeeded");
-      await upgradingPage.close();
+      await upgradeMember(newPage, member, "CreateIfNeeded");
+
+      // The SDK reads the flag when the Owner's client starts, at login.
+      await openLoginPage(page);
+      await enableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
+      const upgraded = waitForAccountRecoveryKeyUpgrade(page, organization.organizationId);
+      await logInToWebVault(page, organization.owner);
+      await upgraded;
 
       // When the Owner recovers the member's account, and the member logs in
-      const recoveredMasterPassword = await recoverAccount(
-        page,
-        organization.owner,
-        organization,
-        member,
-      );
+      const recoveredMasterPassword = await recoverAccount(page, organization, member);
       const memberPage = await logInAsRecoveredMember(newPage, member, recoveredMasterPassword);
 
-      // Then the member decrypts the vault with the V2 user key
-      await expect(await openItemUsername(memberPage, member)).toHaveValue(member.item.username);
-    });
-
-    test("an Owner recovers the account of a member with a V2 user key", async ({
-      page,
-      play,
-      newPage,
-    }) => {
-      // Given a member enrolled in account recovery with a V2 user key. The account recovery key
-      // holds the V2 user key.
-      const organization = await seedAccountRecoveryOrganization(play);
-      const member = await seedAccountRecoveryMember(play, organization);
-      const upgradingPage = await newPage();
-      await upgradeToUserEncryptionV2(upgradingPage, member, "Skip");
-      await upgradingPage.close();
-
-      // When the Owner recovers the member's account, and the member logs in
-      const recoveredMasterPassword = await recoverAccount(
-        page,
-        organization.owner,
-        organization,
-        member,
-      );
-      const memberPage = await logInAsRecoveredMember(newPage, member, recoveredMasterPassword);
-
-      // Then the member decrypts the vault with the V2 user key
+      // Then the member decrypts the vault
       await expect(await openItemUsername(memberPage, member)).toHaveValue(member.item.username);
     });
   });
@@ -209,7 +223,7 @@ test.describe("account recovery by an administrator", () => {
       const member = await seedAccountRecoveryMember(play, organization, { enrolled: false });
 
       // When the Owner opens the member's options on the Members page
-      await logInAsAdministrator(page, organization.owner);
+      await logInToWebVault(page, organization.owner);
       await openMembersPage(page, organization.organizationId);
       const options = await openMemberOptions(page, member);
 

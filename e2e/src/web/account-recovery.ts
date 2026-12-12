@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { expect, Page, request } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 
 import { Account } from "../credentials";
-import { disableFlags, enableFlags, FeatureFlag } from "../feature-flags";
-import { LoginPage, logInToWebVault } from "../login";
+import { enableFlags, FeatureFlag } from "../feature-flags";
+import { LoginPage, openLoginPage } from "../login";
+import { enableOrganizationPolicy, PolicyType } from "../organization-policies";
 import { Play } from "../seeder/play";
 import {
   OrganizationUserPermissions,
@@ -15,7 +16,6 @@ import {
 import { PlanType, SingleOrganizationScene } from "../seeder/scenes/single-organization.scene";
 import { seededAccount, SingleUserScene } from "../seeder/scenes/single-user.scene";
 import { UserLoginCipherScene } from "../seeder/scenes/user-login-cipher.scene";
-import { IS_DEV_SERVER, WEB_VAULT_URL } from "../server";
 
 import { skipOnboardingDialogs } from "./onboarding";
 
@@ -41,41 +41,14 @@ const CHANGE_PASSWORD_TIMEOUT_MS = 60_000;
 const UPDATE_TEMP_PASSWORD_PATH = "/accounts/update-temp-password";
 /** The SignalR hub the web vault receives push notifications from, e.g. `ws://localhost:61840/hub`. */
 const NOTIFICATIONS_HUB = /\/hub(\?|$)/;
+/** Where the SDK encrypted migrator sends the upgraded account recovery keys. */
+const V2_UPGRADES_PATH = (organizationId: string) =>
+  `/organizations/${organizationId}/users/keys/v2-upgrades`;
+/** The SDK encrypted migrator runs 5 seconds after an unlock. */
+const ACCOUNT_RECOVERY_KEY_UPGRADE_TIMEOUT_MS = 30_000;
 
-/**
- * The web vault raises a lower PBKDF2 iteration count on login, which changes the master password
- * unlock data while the test works with it.
- */
+/** `PBKDF2KdfConfig.ITERATIONS.defaultValue`, which e2e cannot import from @bitwarden/legacy-crypto. */
 const KDF_ITERATIONS = 600_000;
-
-/** The server's `Bit.Core.AdminConsole.Enums.PolicyType`, which the public API reads as numbers. */
-const PolicyType = Object.freeze({
-  SingleOrg: 3,
-  ResetPassword: 8,
-} as const);
-type PolicyType = (typeof PolicyType)[keyof typeof PolicyType];
-
-/** The SDK's `UpgradeTokenAction` for a key rotation. */
-export type UpgradeTokenAction = "CreateIfNeeded" | "Skip";
-
-/** The part of the SDK's `PasswordManagerClient` that a V2 upgrade calls. */
-type RotatingSdkClient = {
-  user_crypto_management(): {
-    get_untrusted_organization_public_keys(
-      upgradeTokenAction: UpgradeTokenAction,
-    ): Promise<{ public_key: string }[]>;
-    rotate_user_keys(request: unknown): Promise<void>;
-  };
-};
-
-/** The page's automation driver, reduced to the `sdk` capability (libs/automation-driver). */
-type SdkAutomationWindow = {
-  bitwardenAutomationDriver: {
-    get(name: "sdk"): {
-      forUser(userId: string, fn: (client: RotatingSdkClient) => Promise<void>): Promise<void>;
-    };
-  };
-};
 
 export type AccountRecoveryOrganization = {
   owner: Account;
@@ -115,11 +88,10 @@ export async function seedAccountRecoveryOrganization(
     }),
   );
 
-  // The SeederApi cannot turn on a policy yet, so the test turns it on through the public API.
   // The account recovery administration policy requires the single organization policy.
   const { organizationId, apiKey } = organization.result;
-  await enablePolicy(organizationId, apiKey, PolicyType.SingleOrg, {});
-  await enablePolicy(organizationId, apiKey, PolicyType.ResetPassword, {
+  await enableOrganizationPolicy(organizationId, apiKey, PolicyType.SingleOrg, {});
+  await enableOrganizationPolicy(organizationId, apiKey, PolicyType.ResetPassword, {
     autoEnrollEnabled: false,
   });
 
@@ -202,92 +174,20 @@ export async function seedAccountRecoveryMember(
   };
 }
 
-async function enablePolicy(
-  organizationId: string,
-  apiKey: string,
-  type: PolicyType,
-  data: Record<string, unknown>,
-) {
-  const api = await request.newContext({ ignoreHTTPSErrors: IS_DEV_SERVER });
-  try {
-    const token = await api.post(`${WEB_VAULT_URL}/identity/connect/token`, {
-      form: {
-        grant_type: "client_credentials",
-        scope: "api.organization",
-        client_id: `organization.${organizationId}`,
-        client_secret: apiKey,
-      },
-    });
-    expect(token.ok(), await token.text()).toBe(true);
-    const { access_token } = await token.json();
-
-    const policy = await api.put(`${WEB_VAULT_URL}/api/public/policies/${type}`, {
-      headers: { Authorization: `Bearer ${access_token}` },
-      data: { enabled: true, data },
-    });
-    expect(policy.ok(), await policy.text()).toBe(true);
-  } finally {
-    await api.dispose();
-  }
-}
-
-/** Opens the login page, once the web vault has attached its automation driver. */
-async function openLoginPage(page: Page) {
-  await page.goto("/");
-  await expect(page.getByTestId(LOGIN_EMAIL_INPUT)).toBeVisible();
-}
-
 /**
- * Logs the administrator in with the V2 upgrade off. With it on, the unlock of an Owner or Admin
- * upgrades the members' account recovery keys, which removes their V2 upgrade tokens.
+ * Waits for the SDK encrypted migrator of `page` to upgrade the pending account recovery keys of
+ * `organizationId`. Call it before the login of the Owner or Admin whose unlock starts the
+ * migrator.
  */
-export async function logInAsAdministrator(page: Page, administrator: Account) {
-  await openLoginPage(page);
-  await disableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
-  await logInToWebVault(page, administrator);
-}
-
-/**
- * Logs the member in and upgrades the member to user encryption V2 with a key rotation.
- *
- * With `CreateIfNeeded`, the key rotation creates a V2 upgrade token, and the account recovery key
- * keeps the V1 user key until an Owner or Admin upgrades it. With `Skip`, the key rotation creates
- * no V2 upgrade token and re-encrypts the account recovery key with the V2 user key.
- *
- * The web vault's key rotation creates no V2 upgrade token, and the automatic V2 upgrade skips
- * members enrolled in account recovery. So the test calls the SDK through the dev-only `sdk`
- * automation capability, as the background V2 upgrade would. The server signs the member out
- * afterwards.
- */
-export async function upgradeToUserEncryptionV2(
-  page: Page,
-  member: AccountRecoveryMember,
-  upgradeTokenAction: UpgradeTokenAction,
-) {
-  // The SDK reads the flag when the member's client starts, at login.
-  await openLoginPage(page);
-  await enableFlags(page, [FeatureFlag.ForceUpgradeV2Encryption]);
-  await logInToWebVault(page, member.account);
-
-  // `automationDriver` cannot pass the callback, which must run in the page.
-  await page.evaluate(
-    async ([userId, password, upgradeTokenAction]) => {
-      const sdk = (window as unknown as SdkAutomationWindow).bitwardenAutomationDriver.get("sdk");
-      await sdk.forUser(userId, async (client) => {
-        const userCryptoManagement = client.user_crypto_management();
-        // Empty when the key rotation creates a V2 upgrade token.
-        const organizations =
-          await userCryptoManagement.get_untrusted_organization_public_keys(upgradeTokenAction);
-        await userCryptoManagement.rotate_user_keys({
-          key_rotation_method: { Password: { password } },
-          trusted_emergency_access_public_keys: [],
-          trusted_organization_public_keys: organizations.map(({ public_key }) => public_key),
-          upgrade_token_action: upgradeTokenAction,
-        });
-      });
-    },
-    [member.userId, member.account.password, upgradeTokenAction] as const,
-  );
+export function waitForAccountRecoveryKeyUpgrade(page: Page, organizationId: string) {
+  return page
+    .waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname.endsWith(V2_UPGRADES_PATH(organizationId)),
+      { timeout: ACCOUNT_RECOVERY_KEY_UPGRADE_TIMEOUT_MS },
+    )
+    .then((response) => expect(response.ok()).toBe(true));
 }
 
 /** Opens the Members page of the logged-in user. */
@@ -355,7 +255,7 @@ export async function newMemberPage(newPage: () => Promise<Page>) {
  */
 export async function logInAfterAccountRecovery(page: Page, account: Account) {
   await skipOnboardingDialogs(page);
-  await page.goto("/");
+  await openLoginPage(page);
   await new LoginPage(page).logIn(account);
   await page.waitForURL(CHANGE_PASSWORD_URL, { timeout: CHANGE_PASSWORD_TIMEOUT_MS });
 }
