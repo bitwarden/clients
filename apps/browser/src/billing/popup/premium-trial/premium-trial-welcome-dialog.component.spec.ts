@@ -52,6 +52,18 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     );
   });
 
+  it("stacks its two choices at full width, import first", () => {
+    const footer = fixture.debugElement.query(By.css("[bitDialogFooter]")).nativeElement;
+    const buttons = [...footer.querySelectorAll("button")] as HTMLButtonElement[];
+
+    expect(footer.classList).toContain("tw-flex-col");
+    expect(buttons.map((button) => button.getAttribute("data-testid"))).toEqual([
+      "premium-trial-welcome-import",
+      "premium-trial-welcome-add-item",
+    ]);
+    buttons.forEach((button) => expect(button.classList).toContain("tw-w-full"));
+  });
+
   it("closes with the import choice", () => {
     byTestId("premium-trial-welcome-import").nativeElement.click();
 
@@ -62,5 +74,19 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     byTestId("premium-trial-welcome-add-item").nativeElement.click();
 
     expect(dialogRef.close).toHaveBeenCalledWith(PremiumTrialWelcomeResult.AddItem);
+  });
+
+  it("shows the vault illustration", () => {
+    const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
+
+    expect(illustration.querySelector("svg")).not.toBeNull();
+    // Drawn with the theme's illustration colours, so it follows light and dark mode.
+    expect(illustration.innerHTML).not.toMatch(/#[0-9a-f]{6}/i);
+  });
+
+  it("hides the illustration from screen readers, since it is decorative", () => {
+    expect(
+      byTestId("premium-trial-welcome-illustration").nativeElement.getAttribute("aria-hidden"),
+    ).toBe("true");
   });
 });
