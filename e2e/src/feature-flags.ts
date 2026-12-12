@@ -9,6 +9,10 @@ export const FeatureFlag = Object.freeze({
   ContentScriptIpc: "content-script-ipc-channel-framework",
   // Lets the authenticator create ES384 passkeys.
   P384Passkeys: "p384-passkeys",
+  // The members table with template ids on its row menus.
+  MembersTableV2: "pm-37463-members-table-v2",
+  // Upgrades V1 users to user encryption V2, and members' account recovery keys after it.
+  ForceUpgradeV2Encryption: "force-upgrade-v2-encryption",
 } as const);
 export type FeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
 

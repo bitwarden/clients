@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Rc } from "@bitwarden/common/platform/misc/reference-counting/rc";
@@ -34,6 +34,21 @@ describe("SdkCapability", () => {
     rc.markForDisposal();
 
     expect(client.free).toHaveBeenCalled();
+  });
+
+  it("runs the callback once when the service emits a new client during the callback", async () => {
+    const clients$ = new BehaviorSubject(rc);
+    sdkService.userClient$.mockReturnValue(clients$);
+    const fn = jest.fn(() => {
+      if (fn.mock.calls.length === 1) {
+        clients$.next(new Rc({ free: jest.fn() } as unknown as PasswordManagerClient));
+      }
+      return Promise.resolve("done");
+    });
+
+    await expect(sut.forUser(userId, fn)).resolves.toBe("done");
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenCalledWith(client);
   });
 
   it("propagates errors thrown by the callback", async () => {
