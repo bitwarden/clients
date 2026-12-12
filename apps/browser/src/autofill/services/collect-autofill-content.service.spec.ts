@@ -222,6 +222,62 @@ describe("CollectAutofillContentService", () => {
       expect(collectAutofillContentService["buildAutofillFieldsData"]).not.toHaveBeenCalled();
     });
 
+    it("refreshes the options of cached select fields when returning cached field data", async () => {
+      document.body.innerHTML = `
+        <form>
+          <input id="firstName" name="first_name" type="text" />
+          <select id="province" name="province">
+            <option value="">--</option>
+            <option value="ON">Ontario</option>
+          </select>
+        </form>
+      `;
+      const firstNameInput = document.getElementById(
+        "firstName",
+      ) as ElementWithOpId<FormFieldElement>;
+      const provinceSelect = document.getElementById(
+        "province",
+      ) as ElementWithOpId<HTMLSelectElement>;
+      const firstNameField = createAutofillFieldMock({
+        opid: "__0",
+        htmlID: "firstName",
+        type: "text",
+        selectInfo: null,
+      });
+      const provinceField = createAutofillFieldMock({
+        opid: "__1",
+        htmlID: "province",
+        type: "select-one",
+        selectInfo: {
+          options: [
+            ["", ""],
+            ["ontario", "ON"],
+          ],
+        },
+      });
+      collectAutofillContentService["domRecentlyMutated"] = false;
+      collectAutofillContentService["autofillFieldElements"] = new Map([
+        [firstNameInput, firstNameField],
+        [provinceSelect, provinceField],
+      ]);
+      provinceSelect.innerHTML = `
+        <option value="">--</option>
+        <option value="WA">Washington</option>
+      `;
+      jest.spyOn(collectAutofillContentService as any, "buildAutofillFieldsData");
+
+      const pageDetails = await collectAutofillContentService.getPageDetails();
+
+      expect(collectAutofillContentService["buildAutofillFieldsData"]).not.toHaveBeenCalled();
+      expect(pageDetails.fields[0].selectInfo).toBeNull();
+      expect(pageDetails.fields[1].selectInfo).toEqual({
+        options: [
+          ["", ""],
+          ["washington", "WA"],
+        ],
+      });
+    });
+
     it("updates the visibility for cached autofill fields", async () => {
       const formId = "validFormId";
       const formAction = "https://example.com/";
@@ -1924,6 +1980,50 @@ describe("CollectAutofillContentService", () => {
 
       expect(autofillFieldItem).toBe(existingFieldData);
       expect(autofillFieldItem?.viewable).toBe(true);
+    });
+
+    it("refreshes the select options of an existing autofill field item", async () => {
+      document.body.innerHTML = `
+        <form>
+          <label for="province">State</label>
+          <select id="province" name="province">
+            <option value="">--</option>
+            <option value="ON">Ontario</option>
+          </select>
+        </form>
+      `;
+      const provinceSelect = document.getElementById(
+        "province",
+      ) as ElementWithOpId<HTMLSelectElement>;
+      const existingFieldData = createAutofillFieldMock({
+        opid: "__0",
+        htmlID: "province",
+        type: "select-one",
+        selectInfo: {
+          options: [
+            ["", ""],
+            ["ontario", "ON"],
+          ],
+        },
+      });
+      collectAutofillContentService["autofillFieldElements"].set(provinceSelect, existingFieldData);
+      provinceSelect.innerHTML = `
+        <option value="">--</option>
+        <option value="WA">Washington</option>
+      `;
+
+      const autofillFieldItem = await collectAutofillContentService["buildAutofillFieldItem"](
+        provinceSelect,
+        0,
+      );
+
+      expect(autofillFieldItem).toBe(existingFieldData);
+      expect(autofillFieldItem?.selectInfo).toEqual({
+        options: [
+          ["", ""],
+          ["washington", "WA"],
+        ],
+      });
     });
 
     it("returns the AutofillField base data values without the field labels or input values if the passed element is a span element", async () => {
