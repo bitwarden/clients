@@ -142,6 +142,25 @@ describe("Utils Service", () => {
       expect(Utils.getDomain("https://[2620:fe::fe]")).toBe("2620:fe::fe");
     });
 
+    it("should support hosts that are themselves a private public suffix", () => {
+      expect(Utils.getDomain("bearblog.dev")).toBe("bearblog.dev");
+      expect(Utils.getDomain("http://bearblog.dev")).toBe("bearblog.dev");
+      expect(Utils.getDomain("https://bearblog.dev/accounts/login/")).toBe("bearblog.dev");
+      expect(Utils.getDomain("github.io")).toBe("github.io");
+      expect(Utils.getDomain("https://github.io")).toBe("github.io");
+    });
+
+    it("should treat subdomains of a private public suffix as their own domain", () => {
+      expect(Utils.getDomain("herman.bearblog.dev")).toBe("herman.bearblog.dev");
+      expect(Utils.getDomain("https://herman.bearblog.dev")).toBe("herman.bearblog.dev");
+    });
+
+    it("should still fail for ICANN public suffixes", () => {
+      expect(Utils.getDomain("com")).toBeNull();
+      expect(Utils.getDomain("https://com")).toBeNull();
+      expect(Utils.getDomain("co.uk")).toBeNull();
+    });
+
     it("should reject invalid hostnames", () => {
       expect(Utils.getDomain("https://mywebsite.com$.mywebsite.com")).toBeNull();
       expect(Utils.getDomain("https://mywebsite.com!.mywebsite.com")).toBeNull();
