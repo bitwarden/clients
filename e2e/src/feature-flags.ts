@@ -4,7 +4,6 @@ import { automationDriver } from "./automation-driver";
 
 /** Keys of `FeatureFlag` (libs/common/src/enums/feature-flag.enum.ts) the suites turn on. */
 export const FeatureFlag = Object.freeze({
-  SharedUnlock: "innovation-sprint-shared-unlock-part-2",
   // Registers the web ↔ extension IPC content script; read once when the extension starts.
   ContentScriptIpc: "content-script-ipc-channel-framework",
   // Lets the authenticator create ES384 passkeys.
