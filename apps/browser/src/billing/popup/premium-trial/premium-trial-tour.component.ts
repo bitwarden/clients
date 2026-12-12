@@ -91,8 +91,9 @@ import {
                 class="tw-inline-flex tw-size-4 tw-items-center tw-justify-center tw-rounded tw-bg-bg-brand-soft tw-align-text-bottom tw-text-xs"
                 data-testid="premium-trial-tour-more-options-icon"
               >
+                <!-- The same icon as the item's More options button; the two change together. -->
                 <bit-icon
-                  name="bwi-ellipsis-h"
+                  name="bwi-ellipsis-v"
                   [ariaLabel]="'moreOptionsLabelNoPlaceholder' | i18n"
                 ></bit-icon>
               </span>
