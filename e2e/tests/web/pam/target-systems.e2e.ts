@@ -2,11 +2,14 @@ import { expect } from "@playwright/test";
 
 import { logInToWebVault } from "../../../src/login";
 import { test } from "../../../src/seeder/fixtures";
+import { ServerFeatureFlag, skipUnlessServerFlag } from "../../../src/server-feature-flags";
 import { AccessConnectorsTab, TargetSystemsTab } from "../../../src/web/pam/rotation";
 import { seedPamOrganization } from "../../../src/web/pam/seed";
 
 const TARGET_SYSTEM = "Billing database";
 const CONNECTOR = "Datacenter connector";
+
+test.beforeAll(() => skipUnlessServerFlag(ServerFeatureFlag.PamAccessConnector));
 
 test("an owner adds a custom script target system that ends sessions", async ({ page, play }) => {
   // Given an organization without target systems

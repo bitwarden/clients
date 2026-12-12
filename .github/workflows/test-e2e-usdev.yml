@@ -117,7 +117,7 @@ jobs:
         uses: bitwarden/gh-actions/get-keyvault-secrets@main
         with:
           keyvault: "gh-clients"
-          secrets: "KM-E2E-USDEV-EMAIL,KM-E2E-USDEV-PASSWORD,KM-E2E-USDEV-EMAIL-2,KM-E2E-USDEV-PASSWORD-2"
+          secrets: "KM-E2E-USDEV-EMAIL,KM-E2E-USDEV-PASSWORD,KM-E2E-USDEV-EMAIL-2,KM-E2E-USDEV-PASSWORD-2,KM-E2E-USDEV-SEEDER-URL,KM-E2E-USDEV-SEEDER-USERNAME,KM-E2E-USDEV-SEEDER-PASSWORD"
 
       - name: Log out from Azure
         uses: bitwarden/gh-actions/azure-logout@main
@@ -131,6 +131,9 @@ jobs:
           E2E_SECOND_EMAIL: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-EMAIL-2 }}
           E2E_SECOND_PASSWORD: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-PASSWORD-2 }}
           E2E_SECOND_SERVER: vault.usdev.bitwarden.pw
+          E2E_SEEDER_URL: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-SEEDER-URL }}
+          E2E_SEEDER_USERNAME: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-SEEDER-USERNAME }}
+          E2E_SEEDER_PASSWORD: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-SEEDER-PASSWORD }}
           _COMMAND: ${{ matrix.suite.command }}
         run: $_COMMAND
 

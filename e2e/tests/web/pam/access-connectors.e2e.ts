@@ -2,10 +2,13 @@ import { expect } from "@playwright/test";
 
 import { logInToWebVault } from "../../../src/login";
 import { test } from "../../../src/seeder/fixtures";
+import { ServerFeatureFlag, skipUnlessServerFlag } from "../../../src/server-feature-flags";
 import { AccessConnectorsTab } from "../../../src/web/pam/rotation";
 import { seedPamOrganization } from "../../../src/web/pam/seed";
 
 const CONNECTOR = "Datacenter connector";
+
+test.beforeAll(() => skipUnlessServerFlag(ServerFeatureFlag.PamAccessConnector));
 
 test("an owner registers an access connector, whose token is shown once", async ({
   page,
