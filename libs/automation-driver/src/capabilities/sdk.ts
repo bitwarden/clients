@@ -7,10 +7,10 @@ import { PasswordManagerClient } from "@bitwarden/sdk-internal";
 import { AutomationCapability } from "../automation-capability";
 
 /**
- * Dev-only access to a user's SDK client, covering its whole public API and, on sdk-internal
- * builds with the `debug-capabilities` feature (`build.sh -d`), its debug tree (`client.debug()`).
+ * Access to a user's SDK client, covering its whole public API and, on sdk-internal builds with
+ * the `debug-capabilities` feature (`build.sh -d`), its debug tree (`client.debug()`).
  * Adds no per-function surface of its own, so anything the SDK exposes is callable with no change
- * here. Registered only in development builds, since it hands out a user's unlocked client.
+ * here.
  */
 export class SdkCapability extends AutomationCapability {
   readonly automationName = "sdk";

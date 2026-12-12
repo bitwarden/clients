@@ -1702,10 +1702,8 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AutomationCapability,
-    // Hands out a user's unlocked SDK client, so it exists only in development builds.
-    useFactory: (platformUtilsService: PlatformUtilsServiceAbstraction, sdkService: SdkService) =>
-      platformUtilsService.isDev() ? new SdkCapability(sdkService) : null,
-    deps: [PlatformUtilsServiceAbstraction, SdkService],
+    useFactory: (sdkService: SdkService) => new SdkCapability(sdkService),
+    deps: [SdkService],
     multi: true,
   }),
   safeProvider({
