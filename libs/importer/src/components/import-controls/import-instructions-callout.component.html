@@ -18,7 +18,7 @@
     @switch (format()) {
       @case ("zohovaultcsv") {
         {{ "importZohoInstructions" | i18n }}
-        <code>zoho_export.csv</code>.
+        <code class="tw-text-code">zoho_export.csv</code>.
       }
       @case ("gnomejson") {
         {{ "importGnomeInstructionsIntro" | i18n }}
@@ -31,12 +31,14 @@
           >{{ "importGnomeInstructionsLinkText" | i18n }}</a
         >
         {{ "importGnomeInstructionsScriptLabel" | i18n }}
-        <code>pw_helper.py</code>{{ "importGnomeInstructionsRunTerminal" | i18n }}
-        <code>chmod +rx Desktop/pw_helper.py</code>
+        <code class="tw-text-code">pw_helper.py</code
+        >{{ "importGnomeInstructionsRunTerminal" | i18n }}
+        <code class="tw-text-code">chmod +rx Desktop/pw_helper.py</code>
         {{ "importGnomeInstructionsAndThen" | i18n }}
-        <code>python Desktop/pw_helper.py export Desktop/my_passwords.json</code
+        <code class="tw-text-code"
+          >python Desktop/pw_helper.py export Desktop/my_passwords.json</code
         >{{ "importGnomeInstructionsUploadResult" | i18n }}
-        <code>my_passwords.json</code>
+        <code class="tw-text-code">my_passwords.json</code>
         {{ "importGnomeInstructionsFileHere" | i18n }}
       }
     }
