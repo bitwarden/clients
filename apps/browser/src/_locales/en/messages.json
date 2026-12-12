@@ -9918,5 +9918,11 @@
         "example": "Archive"
       }
     }
+  },
+  "premiumTrialExploreAnytimeTitle": {
+    "message": "Explore Premium anytime"
+  },
+  "premiumTrialExploreAnytimeBody": {
+    "message": "Open your trial anytime from here to see everything that's included."
   }
 }

@@ -40,6 +40,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { findAnchor } from "./find-anchor";
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
@@ -48,10 +49,6 @@ import {
   PremiumTrialExploreCoachMark,
   PremiumTrialTourService,
 } from "./premium-trial-tour.service";
-
-/** How long to wait for the element a coach mark points at, such as the first item in the list. */
-const ANCHOR_WAIT_MS = 2000;
-const ANCHOR_POLL_MS = 100;
 
 /**
  * Shows the coach mark for the stop of the reverse Premium trial tour that is due, pointing at
@@ -285,19 +282,13 @@ export class PremiumTrialTourComponent {
     this.popoverRef()?.close();
   }
 
-  /** The element may not be rendered yet: the item list loads after the page does. */
+  /** Waits for the element a coach mark points at, and reports one that never appears. */
   private async findAnchor(selector: string): Promise<HTMLElement | null> {
-    for (let waited = 0; waited <= ANCHOR_WAIT_MS && !this.destroyed(); waited += ANCHOR_POLL_MS) {
-      const anchor = this.document.querySelector<HTMLElement>(selector);
-      if (anchor != null) {
-        return anchor;
-      }
-      await new Promise((resolve) => setTimeout(resolve, ANCHOR_POLL_MS));
-    }
+    const anchor = await findAnchor(this.document, selector, this.destroyed);
     // The page was left: nothing is missing.
-    if (!this.destroyed()) {
+    if (anchor == null && !this.destroyed()) {
       this.logService.info(`A Premium trial coach mark found nothing matching "${selector}".`);
     }
-    return null;
+    return anchor;
   }
 }

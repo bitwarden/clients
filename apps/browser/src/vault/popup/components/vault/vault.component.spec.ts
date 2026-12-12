@@ -56,6 +56,7 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
 import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
@@ -131,6 +132,16 @@ class PremiumTrialChipStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PremiumTrialTourStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip-popover",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipPopoverStubComponent {
+  readonly show = input(false);
+}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -440,6 +451,7 @@ describe("VaultComponent", () => {
           PopOutComponent,
           PremiumTrialChipComponent,
           PremiumTrialTourComponent,
+          PremiumTrialChipPopoverComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -459,6 +471,7 @@ describe("VaultComponent", () => {
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
           PremiumTrialTourStubComponent,
+          PremiumTrialChipPopoverStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -1180,6 +1193,51 @@ describe("VaultComponent", () => {
         });
       }),
     );
+
+    describe("after the trial welcome", () => {
+      const popoverShown = (fixture: ComponentFixture<VaultComponent>) =>
+        fixture.debugElement
+          .query(By.directive(PremiumTrialChipPopoverStubComponent))
+          .componentInstance.show() as boolean;
+
+      function initVaultWithFixture() {
+        const fixture = TestBed.createComponent(VaultComponent);
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        return fixture;
+      }
+
+      it("points at the trial chip when the welcome is closed without a choice", fakeAsync(() => {
+        premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+        const fixture = initVaultWithFixture();
+
+        expect(popoverShown(fixture)).toBe(true);
+        flush();
+      }));
+
+      it.each([PremiumTrialWelcomeResult.ImportItems, PremiumTrialWelcomeResult.AddItem])(
+        "does not point at the chip when the user chose %s",
+        fakeAsync((choice: PremiumTrialWelcomeResult) => {
+          configSvc.getFeatureFlag.mockResolvedValue(false);
+          jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+          premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(choice);
+
+          const fixture = initVaultWithFixture();
+
+          expect(popoverShown(fixture)).toBe(false);
+          flush();
+        }),
+      );
+
+      it("does not point at the chip on an open that did not show the welcome", fakeAsync(() => {
+        const fixture = initVaultWithFixture();
+
+        expect(popoverShown(fixture)).toBe(false);
+        flush();
+      }));
+    });
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);

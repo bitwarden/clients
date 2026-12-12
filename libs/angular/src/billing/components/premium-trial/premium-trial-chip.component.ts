@@ -14,6 +14,10 @@ import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
+/** Finds the chip's button on the page, for something that points at it. */
+export const PREMIUM_TRIAL_CHIP_TEST_ID = "premium-trial-chip";
+export const PREMIUM_TRIAL_CHIP_SELECTOR = `[data-testid="${PREMIUM_TRIAL_CHIP_TEST_ID}"]`;
+
 /**
  * Shows a user in a reverse Premium trial how many days are left, and opens the trial hub. For 7
  * days after the trial ends it reads "Trial ended" and opens the trial-ended prompt, until the
@@ -37,7 +41,7 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
           bit-chip-action
           variant="accent-primary"
           startIcon="bwi-premium"
-          data-testid="premium-trial-chip"
+          [attr.data-testid]="chipTestId"
           [label]="chipLabel"
           [attr.aria-label]="accessibleName()"
           (click)="open()"
@@ -59,6 +63,8 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
   imports: [BerryComponent, ChipActionComponent],
 })
 export class PremiumTrialChipComponent {
+  protected readonly chipTestId = PREMIUM_TRIAL_CHIP_TEST_ID;
+
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly dialogService = inject(DialogService);
