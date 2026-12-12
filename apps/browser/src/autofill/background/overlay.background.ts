@@ -351,7 +351,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
         switchMap((updateOverlayCiphersParams) =>
-          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams),
+          // An error that reaches the outer stream would end it until the service worker restarts.
+          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams).catch((error) =>
+            this.logService.error(error),
+          ),
         ),
       )
       .subscribe();
@@ -508,7 +511,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.focusedFieldData.tabId !== undefined &&
       currentTab?.id !== this.focusedFieldData.tabId
     ) {
-      const focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId);
+      // Rejects when the tab has been closed in the meantime, in which case there is no menu to close.
+      const focusedFieldTab = await BrowserApi.getTab(this.focusedFieldData.tabId)?.catch(
+        (): null => null,
+      );
       if (focusedFieldTab) {
         this.closeInlineMenu({ tab: focusedFieldTab }, { forceCloseInlineMenu: true });
       }
