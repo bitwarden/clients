@@ -1,4 +1,4 @@
-import { firstValueFrom, switchMap } from "rxjs";
+import { firstValueFrom, switchMap, take } from "rxjs";
 
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -32,6 +32,9 @@ export class SdkCapability extends AutomationCapability {
   forUser<T>(userId: UserId, fn: (client: PasswordManagerClient) => T | Promise<T>): Promise<T> {
     return firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
+        // A callback that changes the client's state, such as a key rotation, makes the service
+        // emit a new client. Without `take(1)`, `switchMap` would run the callback again on it.
+        take(1),
         switchMap(async (rc) => {
           using ref = rc.take();
           return await fn(ref.value);

@@ -56,6 +56,7 @@ import {
 import {
   AutomationCapability,
   AutomationDriver,
+  EncryptedMigratorCapability,
   FeatureFlagsCapability,
   LockCapability,
   LoggingCapability,
@@ -1705,6 +1706,12 @@ const safeProviders: SafeProvider[] = [
     useFactory: (platformUtilsService: PlatformUtilsServiceAbstraction, sdkService: SdkService) =>
       platformUtilsService.isDev() ? new SdkCapability(sdkService) : null,
     deps: [PlatformUtilsServiceAbstraction, SdkService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: () => new EncryptedMigratorCapability(),
+    deps: [],
     multi: true,
   }),
   safeProvider({
