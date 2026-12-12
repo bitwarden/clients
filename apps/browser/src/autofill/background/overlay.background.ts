@@ -1795,17 +1795,24 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     const fillType = this.focusedFieldData?.inlineMenuFillType;
+    const isLoginField = fillType === CipherType.Login;
     // Verification code fields can sit in account creation forms, whose inline menu still lists
     // logins. Other fill types filter logins out of the list, which would leave it empty.
+    const fillTypeListsLogins =
+      isLoginField || fillType === InlineMenuFillTypes.AccountCreationUsername;
     const isTotpField =
-      this.focusedFieldMatchesAccountCreationType(InlineMenuAccountCreationFieldType.Totp) &&
-      (fillType === CipherType.Login || fillType === InlineMenuFillTypes.AccountCreationUsername);
-    const isLoginField = fillType === CipherType.Login;
-    if (
-      !tab?.url?.startsWith("http") ||
-      (!isTotpField && !isLoginField) ||
-      (await this.getAuthStatus()) !== AuthenticationStatus.Locked
-    ) {
+      fillTypeListsLogins &&
+      this.focusedFieldMatchesAccountCreationType(InlineMenuAccountCreationFieldType.Totp);
+
+    if (!tab?.url?.startsWith("http")) {
+      return false;
+    }
+
+    if (!isTotpField && !isLoginField) {
+      return false;
+    }
+
+    if ((await this.getAuthStatus()) !== AuthenticationStatus.Locked) {
       return false;
     }
 
