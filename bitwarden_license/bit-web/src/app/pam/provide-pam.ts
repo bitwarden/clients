@@ -63,6 +63,10 @@ import { DefaultCidrValidationService } from "./access-rules/access-rule-edit/ip
 import { ApprovalPrivilegeService } from "./approvals/approval-privilege.service";
 import { CollectionAccessRuleCalloutComponent } from "./collection-access-rule-callout/collection-access-rule-callout.component";
 import { GatedCollectionBannerComponent } from "./gated-collection-banner/gated-collection-banner.component";
+import { DefaultGovernanceApiService } from "./governance/default-governance-api.service";
+import { DefaultGovernanceDataService } from "./governance/default-governance-data.service";
+import { GovernanceApiService } from "./governance/governance-api.service";
+import { GovernanceDataService } from "./governance/governance-data.service";
 import { DefaultRotationSdkService } from "./rotation/default-rotation-sdk.service";
 import { RotationSdkService } from "./rotation/rotation-sdk.service";
 import { GovernedCollectionsService } from "./services/governed-collections.service";
@@ -125,6 +129,17 @@ export function providePam(): SafeProvider[] {
       provide: RotationSdkService,
       useClass: DefaultRotationSdkService,
       deps: [SdkService, AccountService, LogService],
+    }),
+    // Raw HTTP, like AuditApiService: the SDK has no governance client yet. See ./CLAUDE.md.
+    safeProvider({
+      provide: GovernanceApiService,
+      useClass: DefaultGovernanceApiService,
+      deps: [ApiService, AccountService],
+    }),
+    safeProvider({
+      provide: GovernanceDataService,
+      useClass: DefaultGovernanceDataService,
+      deps: [GovernanceApiService],
     }),
     safeProvider({
       provide: CidrValidationService,

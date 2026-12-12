@@ -1013,6 +1013,52 @@ describe("AccessRuleEditComponent: form states", () => {
     });
   });
 
+  describe("arriving from Coverage", () => {
+    const state: RouteState = {
+      params: { accessRuleId: "11111111-1111-1111-1111-111111111111" },
+      queryParams: { from: "coverage" },
+    };
+    const coverage = ["/organizations", "org-1", "pam", "access-coverage"];
+    const trail = () =>
+      fixture.nativeElement.querySelector('[slot="breadcrumbs"]').textContent as string;
+
+    it("leads the breadcrumb with Coverage, then Access rules", async () => {
+      await render(state);
+
+      expect(trail()).toContain("pamGovernanceAccessCoverage");
+      expect(trail().indexOf("pamGovernanceAccessCoverage")).toBeLessThan(
+        trail().indexOf("pamAccessRules"),
+      );
+    });
+
+    it("has no Coverage crumb on an ordinary visit", async () => {
+      await render({ params: state.params });
+
+      expect(trail()).not.toContain("pamGovernanceAccessCoverage");
+    });
+
+    it("returns to Coverage on cancel", async () => {
+      await render(state);
+      await component["cancel"]();
+      expect(navigate).toHaveBeenCalledWith(coverage);
+    });
+
+    it("returns to Coverage after saving", async () => {
+      await render(state);
+      fillRequiredFields();
+      await submitAndRender();
+      expect(pamApi.updateAccessRule).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(coverage);
+    });
+
+    it("returns to Coverage after deleting", async () => {
+      await render(state);
+      await component["remove"]();
+      expect(pamApi.deleteAccessRule).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(coverage);
+    });
+  });
+
   describe("save error", () => {
     it("renders an inline callout instead of a toast when the save fails", async () => {
       await render();

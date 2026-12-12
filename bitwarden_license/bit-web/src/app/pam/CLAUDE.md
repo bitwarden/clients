@@ -22,6 +22,37 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   `cidrArray` input): the array-level validators live on the host control so validity
   flows through the parent form, and the page disables the array while the condition is
   off. Per-row CIDR validation rides on each pushed control.
+- `governance/`, the Coverage page at `access-coverage`, a single top-level page under
+  Privileged Controls (no parent shell, no child routes, no breadcrumb), behind
+  `FeatureFlag.PamGovernance` and `governanceAccess` (`usePam` + `canAccessReports` + not a provider;
+  `canManageAccessRules` is deliberately not a proxy). The component is
+  `GovernanceBypassingItemsReportComponent`; the folder name is historical. PRODUCT RULE: a metric is
+  shown only when computed over the whole organization, else not at all: no partial figure, no zero or
+  dash, and NOTHING on the page names or explains what is hidden (no note, footnote or tooltip). Each
+  figure in the snapshot is a value or `null`, decided in `buildSnapshot`. The gating-gap list is
+  followed to the end, at most `GOVERNANCE_PAGE_CAP` pages of 500; hitting the cap, a failed read or
+  pages that are not one consistent list hides it. Data comes only through `GovernanceDataService`
+  (`governance/governance-data.service.ts`), implemented by `DefaultGovernanceDataService` over `GovernanceApiService`; there
+  is no client-side composition of vault reads. The server returns ids and numbers, so names (items,
+  shared folders, rules) are resolved LOCALLY in `GovernanceService` with `AccessNameResolverService`, an
+  admin collection read when the viewer can see every collection, and the access-rules list; an
+  unresolved name is `null` and the page shows a stable fallback label that carries the first group of
+  the id. Never send or log decrypted data. `GovernanceService` and `AccessNameResolverService` are
+  provided on the route, and the component calls `GovernanceService.load(organizationId)` itself when
+  it opens, on refresh and on live access events. A 403 or 404 summary is the `unavailable` state. The
+  page reads `:organizationId` with `injectGovernanceContext()`. GATING GAPS (an item in 2+
+  collections where an enabled rule governs at least one and not another) use the summary count
+  (replaced by the list's length once the whole list is read) and the coverage view: a summary strip
+  (`app-governance-coverage-summary`, a card only per non-null metric), search, a shared-folder
+  filter, and per item the folders that gate it and the ones that do not as chips with a "+N"
+  popover (`app-governance-folder-chips`), plus the governing rules (linked only when the viewer
+  can open access rules). The one row action is editing the item. Its states (no rules, no gaps, no
+  search match, no filter match, unavailable) are derived by the pure `governance-coverage.ts`, never
+  stored. One Export button writes the rows on screen as CSV. Deep links (`governance-links.ts`)
+  render only when the caller can open the target, and show as text otherwise. The nav slot in
+  `apps/web` repeats the access predicate, since OSS cannot import bit-web. `pam-landing-route.ts` is
+  deliberately unchanged: it is not flag-aware, so landing on Coverage could redirect to a
+  flag-off route.
 - `access-requests/`, the user-scoped "Access requests" page at `/pam`: a tabbed shell
   (`access-requests.component`) over Approvals, My requests, and History, plus the
   shareable single request at `/pam/requests/:id`. `MyAccessService`,
@@ -172,9 +203,12 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 
 ## SDK-first
 
-Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The one
-exception left is `access-audit/`: `AuditApiService` reads the audit trail over HTTP because the
-SDK has no audit client yet (see `access-audit/README.md`).
+Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The
+exceptions left are `access-audit/` and `governance/`. `AuditApiService` reads the audit trail over
+HTTP because the SDK has no audit client yet (see `access-audit/README.md`). `GovernanceApiService`
+(`governance/`) is a second deliberate raw-HTTP exception: the Coverage page reads
+`organizations/{orgId}/pam/governance/*` aggregates over HTTP because the SDK has no governance
+client yet. Both are replaced by SDK clients when those exist.
 `AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`, and
 `ApprovalSdkService` are the abstract contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
 SDK client. `ApprovalSdkService` (`bit-pam/src/services/approvals-sdk.service.ts`) covers the
