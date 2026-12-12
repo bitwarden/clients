@@ -102,6 +102,42 @@ describe("AutoSubmitLogin content script", () => {
       );
     });
 
+    it("resets isFieldCurrentlyFilling to false if fillForm rejects during auto-submit", async () => {
+      const { default: InsertAutofillContentService } =
+        await import("../services/insert-autofill-content.service");
+      jest
+        .spyOn(InsertAutofillContentService.prototype, "fillForm")
+        .mockRejectedValueOnce(new Error("fill failed"));
+      fillScriptMock = createAutofillScriptMock({ autosubmit: ["form-opid"] });
+      (chrome.runtime.onMessage.addListener as jest.Mock).mockClear();
+      await initAutoSubmitWorkflow();
+      (chrome.runtime.sendMessage as jest.Mock).mockClear();
+
+      sendMockExtensionMessage({
+        command: "triggerAutoSubmitLogin",
+        fillScript: fillScriptMock,
+        pageDetailsUrl: globalThis.location.href,
+      });
+      await flushPromises();
+
+      expect(chrome.runtime.sendMessage).toHaveBeenNthCalledWith(
+        1,
+        {
+          command: "updateIsFieldCurrentlyFilling",
+          isFieldCurrentlyFilling: true,
+        },
+        expect.any(Function),
+      );
+      expect(chrome.runtime.sendMessage).toHaveBeenNthCalledWith(
+        2,
+        {
+          command: "updateIsFieldCurrentlyFilling",
+          isFieldCurrentlyFilling: false,
+        },
+        expect.any(Function),
+      );
+    });
+
     describe("triggering auto-submit on formless fields", () => {
       beforeEach(async () => {
         pageDetailsMock.fields = [

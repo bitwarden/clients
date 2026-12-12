@@ -103,7 +103,12 @@ import { getSubmitButtonKeywordsSet } from "../utils/qualification";
     }
 
     updateIsFieldCurrentlyFilling(true);
-    await insertAutofillContentService.fillForm(fillScript);
+    try {
+      await insertAutofillContentService.fillForm(fillScript);
+    } catch (error) {
+      endUpAutoSubmitLoginWorkflow();
+      throw error;
+    }
     setAutoSubmitLoginTimeout(400);
     triggerAutoSubmitOnForm(fillScript);
   }
