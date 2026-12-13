@@ -21,6 +21,18 @@
   >
     {{ "continueInBrowser" | i18n }}
   </button>
+  <button
+    *ngIf="webAuthnSupported"
+    class="tw-mb-3"
+    buttonType="secondary"
+    [block]="true"
+    bitButton
+    type="button"
+    (click)="useSecurityKeyInApp()"
+    appStopClick
+  >
+    {{ "useSecurityKeyInApp" | i18n }}
+  </button>
 </ng-container>
 <ng-container *ngIf="webAuthnNewTab">
   <button

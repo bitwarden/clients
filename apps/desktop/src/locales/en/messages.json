@@ -3422,6 +3422,9 @@
   "continueInBrowser": {
     "message": "Continue in browser"
   },
+  "useSecurityKeyInApp": {
+    "message": "Use a security key in this app"
+  },
   "returnToBitwarden": {
     "message": "Return to Bitwarden"
   },

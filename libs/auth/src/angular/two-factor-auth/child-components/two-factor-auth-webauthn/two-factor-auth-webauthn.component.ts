@@ -13,6 +13,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -67,6 +68,7 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
   webAuthnSupported = false;
   webAuthnIframe: WebAuthnIFrame | undefined = undefined;
   private destroy$ = new Subject<void>();
+  private systemBrowserChallenge: string | undefined;
 
   constructor(
     protected i18nService: I18nService,
@@ -104,27 +106,77 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
     this.twoFactorAuthWebAuthnComponentService
       .listenForSystemBrowserResult$()
       .pipe(takeUntil(this.destroy$))
-      .subscribe(({ token, error }) => {
-        if (token != null) {
-          this.webAuthnResultEmitter.emit({ token });
+      .subscribe(({ token }) => {
+        if (this.systemBrowserChallenge == null) {
+          return;
+        }
+        if (token != null && !this.matchesSystemBrowserChallenge(token)) {
           return;
         }
 
-        this.handleWebAuthnError(error);
+        this.systemBrowserChallenge = undefined;
+        if (token != null) {
+          this.webAuthnResultEmitter.emit({ token });
+        } else {
+          this.handleWebAuthnError("System browser WebAuthn was canceled or timed out.");
+        }
       });
   }
 
   async launchSystemBrowser() {
     const providers = await this.twoFactorService.getProviders();
+    if (!this.webAuthnInSystemBrowser) {
+      return;
+    }
+    const data: unknown = providers?.get(TwoFactorProviderType.WebAuthn);
 
-    if (providers == null) {
-      this.logService.error("No 2FA providers found. Unable to authenticate with WebAuthn.");
+    if (
+      data == null ||
+      typeof data !== "object" ||
+      !("challenge" in data) ||
+      typeof data.challenge !== "string" ||
+      !data.challenge
+    ) {
+      this.logService.error("No WebAuthn challenge found. Unable to authenticate with WebAuthn.");
       return;
     }
 
-    await this.twoFactorAuthWebAuthnComponentService.launchSystemBrowser(
-      providers.get(TwoFactorProviderType.WebAuthn),
-    );
+    this.systemBrowserChallenge = Utils.fromB64toUrlB64(data.challenge);
+    try {
+      await this.twoFactorAuthWebAuthnComponentService.launchSystemBrowser(data);
+    } catch {
+      this.systemBrowserChallenge = undefined;
+      this.handleWebAuthnError("Unable to open the system browser for WebAuthn.");
+    }
+  }
+
+  async useSecurityKeyInApp() {
+    this.systemBrowserChallenge = undefined;
+    this.webAuthnInSystemBrowser = false;
+    await this.buildWebAuthnIFrame();
+  }
+
+  private matchesSystemBrowserChallenge(token: string): boolean {
+    // A previous tab can return after a new two-step login has already started.
+    try {
+      const assertion = JSON.parse(token) as { response?: { clientDataJson?: string } };
+      const clientDataJson = assertion.response?.clientDataJson;
+      if (typeof clientDataJson !== "string") {
+        return false;
+      }
+
+      const clientData = JSON.parse(Utils.fromUrlB64ToUtf8(clientDataJson)) as {
+        type?: string;
+        challenge?: string;
+      };
+      return (
+        clientData.type === "webauthn.get" &&
+        typeof clientData.challenge === "string" &&
+        Utils.fromB64toUrlB64(clientData.challenge) === this.systemBrowserChallenge
+      );
+    } catch {
+      return false;
+    }
   }
 
   private handleWebAuthnError(error: string | undefined) {
@@ -181,6 +233,8 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.webAuthnInSystemBrowser = false;
+    this.systemBrowserChallenge = undefined;
     this.destroy$.next();
     this.destroy$.complete();
     this.cleanupWebAuthnIframe();

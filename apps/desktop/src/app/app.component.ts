@@ -910,7 +910,9 @@ export class AppComponent implements OnInit, OnDestroy {
     ) {
       const data = url.searchParams.get("data");
       const error = url.searchParams.get("error");
-      if ((data && !error) || (error && !data)) {
+      const hasDataOnly = Boolean(data) && !error;
+      const hasErrorOnly = Boolean(error) && !data;
+      if (hasDataOnly || hasErrorOnly) {
         this.messagingService.send(WEBAUTHN_2FA_RESULT_COMMAND, { data, error });
       }
       return;
