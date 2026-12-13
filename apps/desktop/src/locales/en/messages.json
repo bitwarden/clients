@@ -3419,6 +3419,12 @@
   "awaitingSecurityKeyInteraction": {
     "message": "Awaiting security key interaction..."
   },
+  "continueInBrowser": {
+    "message": "Continue in browser"
+  },
+  "returnToBitwarden": {
+    "message": "Return to Bitwarden"
+  },
   "hideMyEmail": {
     "message": "Hide my email address from recipients."
   },

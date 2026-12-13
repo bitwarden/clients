@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from "@angular/core";
 import { ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, Subject, takeUntil } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
@@ -63,8 +63,10 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
 
   webAuthnReady = false;
   webAuthnNewTab = false;
+  webAuthnInSystemBrowser = false;
   webAuthnSupported = false;
   webAuthnIframe: WebAuthnIFrame | undefined = undefined;
+  private destroy$ = new Subject<void>();
 
   constructor(
     protected i18nService: I18nService,
@@ -79,16 +81,60 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
   ) {
     this.webAuthnSupported = this.platformUtilsService.supportsWebAuthn(win);
     this.webAuthnNewTab = this.twoFactorAuthWebAuthnComponentService.shouldOpenWebAuthnInNewTab();
+    this.webAuthnInSystemBrowser =
+      this.twoFactorAuthWebAuthnComponentService.shouldUseSystemBrowser();
   }
 
   async ngOnInit(): Promise<void> {
     this.webAuthnInNewTabEmitter.emit(this.webAuthnNewTab);
+
+    if (this.webAuthnInSystemBrowser) {
+      this.listenForSystemBrowserResult();
+      return;
+    }
 
     if (this.webAuthnNewTab && this.route.snapshot.paramMap.has("webAuthnResponse")) {
       this.submitWebAuthnNewTabResponse();
     } else {
       await this.buildWebAuthnIFrame();
     }
+  }
+
+  private listenForSystemBrowserResult() {
+    this.twoFactorAuthWebAuthnComponentService
+      .listenForSystemBrowserResult$()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(({ token, error }) => {
+        if (token != null) {
+          this.webAuthnResultEmitter.emit({ token });
+          return;
+        }
+
+        this.handleWebAuthnError(error);
+      });
+  }
+
+  async launchSystemBrowser() {
+    const providers = await this.twoFactorService.getProviders();
+
+    if (providers == null) {
+      this.logService.error("No 2FA providers found. Unable to authenticate with WebAuthn.");
+      return;
+    }
+
+    await this.twoFactorAuthWebAuthnComponentService.launchSystemBrowser(
+      providers.get(TwoFactorProviderType.WebAuthn),
+    );
+  }
+
+  private handleWebAuthnError(error: string | undefined) {
+    this.logService.error("WebAuthn error: ", error);
+
+    this.toastService.showToast({
+      variant: "error",
+      title: this.i18nService.t("errorOccurred"),
+      message: this.i18nService.t("webauthnCancelOrTimeout"),
+    });
   }
 
   private submitWebAuthnNewTabResponse() {
@@ -117,13 +163,7 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
           this.webAuthnResultEmitter.emit({ token });
         },
         (error: string) => {
-          this.logService.error("WebAuthn error: ", error);
-
-          this.toastService.showToast({
-            variant: "error",
-            title: this.i18nService.t("errorOccurred"),
-            message: this.i18nService.t("webauthnCancelOrTimeout"),
-          });
+          this.handleWebAuthnError(error);
         },
         (info: string) => {
           if (info === "ready") {
@@ -141,6 +181,8 @@ export class TwoFactorAuthWebAuthnComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     this.cleanupWebAuthnIframe();
   }
 

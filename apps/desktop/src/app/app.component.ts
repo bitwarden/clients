@@ -67,6 +67,7 @@ import { AddEditFolderDialogComponent, AddEditFolderDialogResult } from "@bitwar
 
 import { DeviceManagementDialogComponent } from "../auth/device-management/device-management-dialog.component";
 import { ChangePasswordDialogComponent } from "../auth/password-management/change-password-dialog.component";
+import { WEBAUTHN_2FA_RESULT_COMMAND } from "../auth/services/desktop-two-factor-auth-webauthn-component.service";
 import { MenuAccount, MenuUpdateRequest } from "../main/menu/menu.updater";
 import { SSO_COOKIE_VENDOR_CALLBACK_COMMAND } from "../platform/services/server-communication-config/server-communication-config-platform-api.service";
 
@@ -898,6 +899,23 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     const url = new URL(urlString);
+
+    // Handle WebAuthn 2FA completed in the system browser
+    if (
+      url.protocol === "bitwarden:" &&
+      url.host === "webauthn-callback" &&
+      url.pathname === "" &&
+      url.username === "" &&
+      url.password === ""
+    ) {
+      const data = url.searchParams.get("data");
+      const error = url.searchParams.get("error");
+      if ((data && !error) || (error && !data)) {
+        this.messagingService.send(WEBAUTHN_2FA_RESULT_COMMAND, { data, error });
+      }
+      return;
+    }
+
     const code = url.searchParams.get("code");
     const receivedState = url.searchParams.get("state");
     let message = "";
