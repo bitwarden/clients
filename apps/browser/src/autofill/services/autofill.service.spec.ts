@@ -4639,6 +4639,31 @@ describe("AutofillService", () => {
             expect(value.script).toContainEqual(["fill_by_opid", companyField.opid, company]);
           });
 
+          it("will fill the phone number into a field with a tel autocomplete value even if its label matches other identity fields", async () => {
+            const phoneField = createAutofillFieldMock({
+              opid: "phone",
+              type: "tel",
+              autoCompleteType: "tel",
+              "label-left": "Netherlands +31 United States +1 Vatican City +39",
+            });
+            pageDetails.fields = [phoneField];
+            const phone = "123-456-7890";
+            options.cipher.identity.city = "City";
+            options.cipher.identity.state = "TX";
+            options.cipher.identity.country = "US";
+            options.cipher.identity.phone = phone;
+
+            const value = await autofillService["generateIdentityFillScript"](
+              fillScript,
+              pageDetails,
+              filledFields,
+              options,
+            );
+
+            expect(value.script).toContainEqual(["fill_by_opid", phoneField.opid, phone]);
+            expect(value.script).toHaveLength(3);
+          });
+
           it("will find the two character IsoState value for an identity cipher that contains the full name of a state", async () => {
             const stateField = createAutofillFieldMock({ opid: "state", htmlName: "state" });
             pageDetails.fields = [stateField];
