@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import { pathToFileURL } from "node:url";
 import * as path from "path";
 
-import { app, BrowserWindow, ipcMain, session } from "electron";
+import { app, BrowserWindow, ipcMain, screen, session } from "electron";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, NEVER, of } from "rxjs";
 
@@ -387,6 +387,101 @@ describe("WindowMain", () => {
       win.emit("closed");
 
       expect(sut.win).toBeNull();
+    });
+  });
+
+  describe("getWindowState", () => {
+    const primaryBounds = { x: 0, y: 0, width: 1280, height: 800 };
+
+    const getWindowState = (state: Record<string, unknown>, displays = [primaryBounds]) => {
+      Object.assign(screen, {
+        getAllDisplays: jest.fn().mockReturnValue(displays.map((bounds) => ({ bounds }))),
+        getPrimaryDisplay: jest.fn().mockReturnValue({ bounds: primaryBounds }),
+        getDisplayMatching: jest.fn((rect: typeof primaryBounds) => ({
+          bounds:
+            displays.find(
+              (bounds) =>
+                rect.x < bounds.x + bounds.width &&
+                rect.x + rect.width > bounds.x &&
+                rect.y < bounds.y + bounds.height &&
+                rect.y + rect.height > bounds.y,
+            ) ?? primaryBounds,
+        })),
+      });
+      const desktopSettingsService = mock<DesktopSettingsService>();
+      (desktopSettingsService as any).window$ = of(state);
+      const sut = new WindowMain(
+        mock<BiometricStateService>(),
+        mock<LogService>(),
+        mock<AbstractStorageService>(),
+        desktopSettingsService,
+        mock<SafeShell>(),
+        null,
+        () => {},
+        null,
+      );
+      return (sut as any).getWindowState(1000, 600);
+    };
+
+    it("centres a saved position that is outside every display", async () => {
+      // displayBounds matches the primary display, but x/y sit on a removed monitor.
+      const state = await getWindowState({
+        width: 1270,
+        height: 763,
+        isMaximized: false,
+        displayBounds: primaryBounds,
+        x: 2018,
+        y: 499,
+      });
+
+      expect(state.x).toBe(5);
+      expect(state.y).toBe(18.5);
+    });
+
+    it("keeps a saved position that is on a connected display", async () => {
+      const state = await getWindowState({
+        width: 1000,
+        height: 600,
+        isMaximized: false,
+        displayBounds: primaryBounds,
+        x: 100,
+        y: 50,
+      });
+
+      expect(state.x).toBe(100);
+      expect(state.y).toBe(50);
+    });
+
+    it("keeps a partially visible saved position", async () => {
+      const state = await getWindowState({
+        width: 1000,
+        height: 600,
+        isMaximized: false,
+        displayBounds: primaryBounds,
+        x: 1200,
+        y: 700,
+      });
+
+      expect(state.x).toBe(1200);
+      expect(state.y).toBe(700);
+    });
+
+    it("keeps a saved position on a second display", async () => {
+      const secondBounds = { x: 1280, y: 0, width: 1920, height: 1080 };
+      const state = await getWindowState(
+        {
+          width: 1000,
+          height: 600,
+          isMaximized: false,
+          displayBounds: secondBounds,
+          x: 2018,
+          y: 499,
+        },
+        [primaryBounds, secondBounds],
+      );
+
+      expect(state.x).toBe(2018);
+      expect(state.y).toBe(499);
     });
   });
 
