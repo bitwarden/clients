@@ -55,6 +55,7 @@ export class WebauthnUtils {
         name: keyOptions.user.name,
       },
       timeout: keyOptions.timeout,
+      mediation: options.mediation,
       fallbackSupported,
     };
   }

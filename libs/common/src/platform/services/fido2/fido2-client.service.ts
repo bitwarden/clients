@@ -126,6 +126,26 @@ export class Fido2ClientService<
       throw new FallbackRequestedError();
     }
 
+    // Conditional mediation (passkey auto-upgrade) must not show prominent
+    // modal UI, and creating a vault credential requires user consent, so we
+    // cannot satisfy the request silently. Reject promptly with
+    // NotAllowedError — as the spec requires when consent has not been given —
+    // instead of opening the save-passkey window and leaving the page's
+    // promise pending until it is closed. Deliberately not
+    // FallbackRequestedError: forwarding to the browser could create a
+    // browser passkey the user never asked Bitwarden to create, and not
+    // InvalidStateError, which would reveal an excluded-credential vault
+    // match without consent.
+    if (params.mediation === "conditional") {
+      this.logService?.info(
+        `[Fido2Client] Rejecting conditional-mediation credential creation without user consent`,
+      );
+      throw new DOMException(
+        "The operation either timed out or was not allowed.",
+        "NotAllowedError",
+      );
+    }
+
     if (!params.sameOriginWithAncestors) {
       this.logService?.warning(
         `[Fido2Client] Invalid 'sameOriginWithAncestors' value: ${params.sameOriginWithAncestors}`,
