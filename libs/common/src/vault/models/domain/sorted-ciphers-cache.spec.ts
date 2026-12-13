@@ -82,4 +82,17 @@ describe("SortedCiphersCache", () => {
 
     expect(cache.isCached(url)).toBe(false);
   });
+
+  it("restarts the reverse rotation from the last cipher once rebuilt after expiry", () => {
+    walk(
+      2,
+      () => cache.getNext(url),
+      () => cache.updateLastUsedIndex(url),
+    );
+
+    jest.advanceTimersByTime(3000);
+    cache.addCiphers(url, [view("a"), view("b"), view("c")]);
+
+    expect(cache.getPrevious(url).id).toBe("c");
+  });
 });

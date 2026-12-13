@@ -96,6 +96,20 @@ describe("CommandsBackground", () => {
     jest.clearAllMocks();
   });
 
+  describe("autofill_login_previous", () => {
+    it("fills the active tab backward through the login rotation", async () => {
+      const onCommand = (chrome.commands.onCommand.addListener as jest.Mock).mock.calls[0][0];
+      const activeTab = createChromeTabMock({ id: 99, windowId: 9 });
+
+      await onCommand(ExtensionCommand.AutofillLoginPrevious);
+
+      expect(autofillOrchestrator.autofillActiveTabFromCommand).toHaveBeenCalledWith(
+        activeTab,
+        RotationDirection.Backward,
+      );
+    });
+  });
+
   describe("unlockCompleted", () => {
     it("replays the retained command against the retained tab", async () => {
       intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data: retainedRetry() });
