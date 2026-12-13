@@ -34,9 +34,20 @@ export class SortedCiphersCache {
     return this.isCached(url) ? this.sortedCiphersByUrl.get(url).getNext() : null;
   }
 
+  getPrevious(url: string) {
+    this.resetTimer(url);
+    return this.isCached(url) ? this.sortedCiphersByUrl.get(url).getPrevious() : null;
+  }
+
   updateLastUsedIndex(url: string) {
     if (this.isCached(url)) {
       this.sortedCiphersByUrl.get(url).updateLastUsedIndex();
+    }
+  }
+
+  updateLastUsedIndexToPrevious(url: string) {
+    if (this.isCached(url)) {
+      this.sortedCiphersByUrl.get(url).updateLastUsedIndexToPrevious();
     }
   }
 
@@ -83,7 +94,23 @@ class Ciphers {
     return this.ciphers[this.getNextIndex()];
   }
 
+  /**
+   * The index before the last used one. Before any cipher has been used, this wraps to the last
+   * cipher, so going back from the start of the rotation lands at its end.
+   */
+  getPreviousIndex() {
+    return this.lastUsedIndex <= 0 ? this.ciphers.length - 1 : this.lastUsedIndex - 1;
+  }
+
+  getPrevious() {
+    return this.ciphers[this.getPreviousIndex()];
+  }
+
   updateLastUsedIndex() {
     this.lastUsedIndex = this.getNextIndex();
+  }
+
+  updateLastUsedIndexToPrevious() {
+    this.lastUsedIndex = this.getPreviousIndex();
   }
 }

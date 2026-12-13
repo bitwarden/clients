@@ -13,3 +13,13 @@ export const TargetSource = Object.freeze({
   Policy: "policy",
 } as const);
 export type TargetSource = (typeof TargetSource)[keyof typeof TargetSource];
+
+/**
+ * Which way a keyboard shortcut login fill moves through the URL's rotation. The autofill shortcut
+ * moves forward; the reverse shortcut moves back to the login before the last one filled.
+ */
+export const RotationDirection = Object.freeze({
+  Forward: "forward",
+  Backward: "backward",
+} as const);
+export type RotationDirection = (typeof RotationDirection)[keyof typeof RotationDirection];

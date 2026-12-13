@@ -20,7 +20,7 @@ import {
   RETRY_SENDER,
   RETRY_WHEN_UNLOCK_COMPLETED,
 } from "../autofill/background/abstractions/notification.background";
-import { AutofillOrchestrator } from "../autofill/orchestration";
+import { AutofillOrchestrator, RotationDirection } from "../autofill/orchestration";
 import { createChromeTabMock } from "../autofill/spec/autofill-mocks";
 import { crossContextBoundary, flushPromises } from "../autofill/spec/testing-utils";
 import { BrowserApi } from "../platform/browser/browser-api";
@@ -120,6 +120,19 @@ describe("CommandsBackground", () => {
         cipherType,
       );
       expect(autofillOrchestrator.autofillActiveTabFromCommand).not.toHaveBeenCalled();
+    });
+
+    it("replays a retained reverse autofill command as a backward login fill", async () => {
+      intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, {
+        data: retainedRetry({ command: ExtensionCommand.AutofillLoginPrevious }),
+      });
+      await flushPromises();
+
+      expect(autofillOrchestrator.autofillActiveTabFromCommand).toHaveBeenCalledWith(
+        senderTab,
+        RotationDirection.Backward,
+      );
+      expect(autofillOrchestrator.autofillActiveTabForCipherType).not.toHaveBeenCalled();
     });
 
     it("does nothing when another target owns the retry", async () => {

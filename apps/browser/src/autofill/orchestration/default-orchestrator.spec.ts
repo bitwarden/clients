@@ -33,6 +33,7 @@ import {
   LIVE_TAB_SEED_MAX_RETRIES,
   LIVE_TAB_SEED_RETRY_DELAY_MS,
 } from "./default-orchestrator";
+import { RotationDirection } from "./enums";
 import type { FillResult } from "./types";
 
 describe("DefaultAutofillOrchestrator", () => {
@@ -161,6 +162,7 @@ describe("DefaultAutofillOrchestrator", () => {
     cipherService.getLastLaunchedForUrl.mockResolvedValue(undefined as unknown as CipherView);
     cipherService.getLastUsedForUrl.mockResolvedValue(makeCipher(CipherType.Login));
     cipherService.getNextCipherForUrl.mockResolvedValue(makeCipher(CipherType.Login));
+    cipherService.getPreviousCipherForUrl.mockResolvedValue(makeCipher(CipherType.Login));
     cipherService.getNextCardCipher.mockResolvedValue(makeCipher(CipherType.Card));
     cipherService.getNextIdentityCipher.mockResolvedValue(makeCipher(CipherType.Identity));
 
@@ -619,6 +621,46 @@ describe("DefaultAutofillOrchestrator", () => {
       expect(cipherService.updateLastUsedIndexForUrl).toHaveBeenCalledWith(DEFAULT_URL);
       expect(autofillService.doAutoFill).not.toHaveBeenCalled();
       expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+    });
+
+    it("fills the previous login and moves the rotation back from the reverse keyboard command", async () => {
+      const pd = pageDetail(1, 0);
+      const cipher = makeCipher(CipherType.Login);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      cipherService.getPreviousCipherForUrl.mockResolvedValue(cipher);
+      autofillService.doAutoFill.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(cipherService.getPreviousCipherForUrl).toHaveBeenCalledWith(DEFAULT_URL, "user-1");
+      expect(cipherService.getNextCipherForUrl).not.toHaveBeenCalled();
+      // The reverse command fills with the same options as the forward one.
+      expect(autofillService.doAutoFill).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tab: pd.tab,
+          cipher,
+          pageDetails: [pd],
+          fillNewPassword: true,
+          allowTotpAutofill: true,
+        }),
+      );
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(DEFAULT_URL);
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+      expect(updateOverlayCiphers).toHaveBeenCalledTimes(1);
+    });
+
+    it("cycles back past the reprompt cipher when the reverse command surfaces a reprompt", async () => {
+      const pd = pageDetail(1, 0);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      autofillService.isPasswordRepromptRequired.mockResolvedValue(true);
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(DEFAULT_URL);
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+      expect(autofillService.doAutoFill).not.toHaveBeenCalled();
     });
 
     it("security: refuses a command fill once its tab is no longer the foreground tab", async () => {

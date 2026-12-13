@@ -2400,6 +2400,9 @@
   "commandAutofillLoginDesc": {
     "message": "Autofill the last used login for the current website"
   },
+  "commandAutofillLoginPreviousDesc": {
+    "message": "Autofill the previous login for the current website"
+  },
   "commandAutofillCardDesc": {
     "message": "Autofill the last used card for the current website"
   },
