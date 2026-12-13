@@ -35,11 +35,11 @@ describe("GetCommand", () => {
   describe("attachment lookup", () => {
     const itemId = "11111111-1111-4111-8111-111111111111";
 
-    function setup(otherName: string) {
+    function setup(firstName: string | undefined, firstId = "def") {
       const cipher = Object.assign(new CipherView(), {
         id: itemId,
         attachments: [
-          { id: "def", fileName: otherName },
+          { id: firstId, fileName: firstName },
           { id: "abc", fileName: "notes.txt" },
         ],
       });
@@ -57,17 +57,28 @@ describe("GetCommand", () => {
     }
 
     it.each([
+      ["def", "photo.jpg", "def"],
+      ["def", undefined, "def"],
       ["ABC", "ABC", "abc"],
       ["ABC", "copy-abc", "abc"],
       ["NOTES.TXT", "copy-notes.txt", "abc"],
       ["notes", "photo.jpg", "abc"],
-    ])("selects %s with sibling filename %s", async (query, otherName, expectedId) => {
-      const download = setup(otherName);
+    ])("selects %s with first filename %s", async (query, firstName, expectedId) => {
+      const download = setup(firstName);
 
       const result = await command.run("attachment", query, { itemid: itemId });
 
       expect(result.success).toBe(true);
       expect(download).toHaveBeenCalledWith(itemId, expectedId);
+    });
+
+    it("preserves the original attachment ID when matching case-insensitively", async () => {
+      const download = setup("photo.jpg", "dEf");
+
+      const result = await command.run("attachment", "DeF", { itemid: itemId });
+
+      expect(result.success).toBe(true);
+      expect(download).toHaveBeenCalledWith(itemId, "dEf");
     });
 
     it.each([
