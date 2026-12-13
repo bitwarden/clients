@@ -15,6 +15,7 @@ import {
   VaultHealthReportView,
 } from "@bitwarden/common/dirt/vault-health/models";
 import { VaultHealthReportService } from "@bitwarden/common/dirt/vault-health/services";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -391,7 +392,9 @@ describe("HealthRiskCategoryDetailComponent", () => {
 
     exclusionsEnabled$ = new BehaviorSubject<boolean>(true);
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(exclusionsEnabled$);
+    configService.getFeatureFlag$
+      .calledWith(FeatureFlag.HealthReportExclusions)
+      .mockReturnValue(exclusionsEnabled$);
 
     await TestBed.configureTestingModule({
       imports: [HealthRiskCategoryDetailComponent],
@@ -408,10 +411,10 @@ describe("HealthRiskCategoryDetailComponent", () => {
         { provide: PasswordRepromptService, useValue: passwordRepromptService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: ConfigService, useValue: configService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: LogService, useValue: logService },
         { provide: CompactModeService, useValue: compactModeService },
-        { provide: ConfigService, useValue: configService },
       ],
     })
       .overrideComponent(HealthRiskCategoryDetailComponent, {

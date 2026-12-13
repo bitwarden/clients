@@ -3,8 +3,6 @@ import { ElectronApplication, expect, Page } from "@playwright/test";
 import { clickMenuItem, MenuItem } from "./app-menu";
 import { Biometrics } from "./biometrics";
 
-// The set-PIN dialog (libs/angular/src/auth/components/set-pin.component.ts).
-const PIN_INPUT = 'input[formcontrolname="pin"]';
 const SETTINGS_DIALOG = "settings-dialog";
 const BIOMETRIC_CHECKBOX = "settings-biometric-checkbox";
 const PIN_CHECKBOX = "settings-pin-checkbox";
@@ -12,6 +10,9 @@ const SET_PIN_DIALOG = "set-pin-dialog";
 const SET_PIN_INPUT = "set-pin-input";
 const SET_PIN_ON_RESTART_CHECKBOX = "set-pin-require-master-password-checkbox";
 const SET_PIN_SUBMIT_BUTTON = "set-pin-submit-button";
+const SSH_AGENT_CHECKBOX = "settings-ssh-agent-checkbox";
+// The tab holding settings shared by every account ("appPreferences").
+const APP_SETTINGS_TAB = "App settings (all accounts)";
 
 /**
  * Turns on unlock with PIN from the settings dialog, leaving "lock with master password on
@@ -25,13 +26,11 @@ export async function enableEphemeralPin(app: ElectronApplication, window: Page,
   await settings.getByRole("checkbox", { name: "Unlock with PIN" }).click();
 
   // The set-PIN dialog opens on top of the settings dialog.
-  const setPin = window.getByRole("dialog").last();
-  await setPin.locator(PIN_INPUT).fill(pin);
-  await expect(
-    setPin.getByRole("checkbox", { name: "Lock with master password on restart" }),
-  ).toBeChecked();
-  await setPin.getByRole("button", { name: "Ok", exact: true }).click();
-  await expect(window.getByRole("dialog")).toHaveCount(1);
+  const setPin = window.getByTestId(SET_PIN_DIALOG);
+  await setPin.getByTestId(SET_PIN_INPUT).fill(pin);
+  await expect(setPin.getByTestId(SET_PIN_ON_RESTART_CHECKBOX)).toBeChecked();
+  await setPin.getByTestId(SET_PIN_SUBMIT_BUTTON).click();
+  await expect(setPin).toBeHidden();
 
   await window.keyboard.press("Escape");
   await expect(settings).toBeHidden();
@@ -71,6 +70,12 @@ export class DesktopSettings {
 
     await expect(setPin).toBeHidden();
     await expect(this.dialog().getByTestId(PIN_CHECKBOX)).toBeChecked();
+  }
+
+  /** Starts the SSH agent, which then serves the vault's SSH keys on its socket. */
+  async enableSshAgent() {
+    await this.dialog().getByRole("tab", { name: APP_SETTINGS_TAB }).click();
+    await this.dialog().getByTestId(SSH_AGENT_CHECKBOX).check();
   }
 
   private dialog() {

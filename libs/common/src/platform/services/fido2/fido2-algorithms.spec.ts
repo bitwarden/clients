@@ -1,0 +1,37 @@
+import { Fido2AlgorithmIdentifier } from "../../abstractions/fido2/fido2-authenticator.service.abstraction";
+
+import { algorithmById, Fido2AlgorithmCategory, preferredAlgorithm } from "./fido2-algorithms";
+
+const UnsupportedAlgorithm = 9001;
+
+describe("algorithmById", () => {
+  it.each([
+    { id: Fido2AlgorithmIdentifier.ES256, category: Fido2AlgorithmCategory.Category1 },
+    { id: Fido2AlgorithmIdentifier.ES384, category: Fido2AlgorithmCategory.Category2 },
+  ])("should put algorithm $id in category $category", ({ id, category }) => {
+    expect(algorithmById(id)?.category).toBe(category);
+  });
+});
+
+describe("preferredAlgorithm", () => {
+  it.each([
+    {
+      ids: [Fido2AlgorithmIdentifier.ES256, Fido2AlgorithmIdentifier.ES384],
+      expected: Fido2AlgorithmIdentifier.ES384,
+    },
+    {
+      ids: [Fido2AlgorithmIdentifier.ES384, Fido2AlgorithmIdentifier.ES256],
+      expected: Fido2AlgorithmIdentifier.ES384,
+    },
+    {
+      ids: [UnsupportedAlgorithm, Fido2AlgorithmIdentifier.ES256],
+      expected: Fido2AlgorithmIdentifier.ES256,
+    },
+  ])("should pick $expected from $ids", ({ ids, expected }) => {
+    expect(preferredAlgorithm(ids)?.id).toBe(expected);
+  });
+
+  it("should return undefined when no algorithm is supported", () => {
+    expect(preferredAlgorithm([UnsupportedAlgorithm])).toBeUndefined();
+  });
+});

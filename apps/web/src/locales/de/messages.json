@@ -651,7 +651,7 @@
   },
   "desktopApp": {
     "message": "Desktop-App",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Desktop-App $COUNT$",
@@ -663,6 +663,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Ungültige App-Kopplung",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Website hinzugefügt"
   },
@@ -671,9 +675,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Website oder App hinzufügen"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Website löschen"
@@ -947,6 +948,29 @@
   "folderHintText": {
     "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
   },
+  "nestFolderUnder": {
+    "message": "Ordner verschachteln unter"
+  },
+  "nestFolderUnderNone": {
+    "message": "Keinem",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Gelöscht)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "deleteFolderPermanently": {
     "message": "Bist du sicher, dass du diesen Ordner dauerhaft löschen willst?"
   },
@@ -1080,6 +1104,18 @@
   },
   "resetSearch": {
     "message": "Suche zurücksetzen"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Strg",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Befehl",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Zum Löschen hier klicken oder die Esc-Taste drücken.",
@@ -1803,9 +1839,6 @@
   "me": {
     "message": "Ich"
   },
-  "myItems": {
-    "message": "Meine Einträge"
-  },
   "myItemsV2": {
     "message": "Meine Einträge"
   },
@@ -1879,6 +1912,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 Eintrag",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Alles löschen"
@@ -3069,6 +3106,103 @@
   "filePasswordInvalid": {
     "message": "Gib ein gültiges Dateipasswort ein."
   },
+  "filePasswordInvalidV2": {
+    "message": "Ungültiges Datei-Passwort."
+  },
+  "importPasteContent": {
+    "message": "Inhalt einfügen"
+  },
+  "importFileLabel": {
+    "message": "Datei importieren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "Hilfeseite"
+  },
+  "importPasteContentRequired": {
+    "message": "Füge den Text ein, den du importieren möchtest."
+  },
+  "importFileRequired": {
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
+  },
+  "importFileStructureInvalid": {
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
+  },
+  "importFileEmpty": {
+    "message": "Die Importdatei ist leer"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
+  },
+  "importTooMuchData": {
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
+  },
+  "noSourcesMatch": {
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifaktor-Authentifizierung abgebrochen."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Keine LastPass-Daten gefunden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Falscher Benutzername oder Passwort."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
   },
@@ -3488,6 +3622,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Import erfolgreich"
+  },
+  "importConfirmationBody": {
+    "message": "Du hast erfolgreich $AMOUNT$ Einträge in Bitwarden importiert.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Du hast erfolgreich 1 Eintrag in Bitwarden importiert."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tipp:"
+  },
+  "importDeleteFileTip": {
+    "message": "Vergiss nicht, $FILENAME$ zu löschen. Sie enthält sensible Daten und ist möglicherweise unverschlüsselt.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Vergiss nicht, deine Importdatei zu löschen. Sie enthält sensible Daten und ist möglicherweise unverschlüsselt."
+  },
+  "importingTitle": {
+    "message": "Wird importiert"
+  },
+  "importingDescription": {
+    "message": "Dieser Prozess kann einige Minuten dauern."
   },
   "dataExportSuccess": {
     "message": "Daten erfolgreich exportiert"
@@ -4991,6 +5161,9 @@
   "premiumUpdated": {
     "message": "Du hast ein Upgrade auf Premium durchgeführt."
   },
+  "upgradedToPremium": {
+    "message": "Auf Premium upgraden"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade dein Konto auf eine Premium-Mitgliedschaft, um zusätzliche, großartige Funktionen freizuschalten."
   },
@@ -5718,15 +5891,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Vielen Dank, dass du dich bei Bitwarden für $PLAN$ angemeldet hast!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Danke für die Anmeldung beim Bitwarden Secrets Manager für $PLAN$!",
     "placeholders": {
@@ -5735,22 +5899,6 @@
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Deine $TRIAL_LENGTH$-tägige kostenlose $PLAN$ Testversion wird nach $TRIAL_LENGTH$ Tagen in ein kostenpflichtiges Abonnement umgewandelt.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Wir haben eine Bestätigungs-E-Mail an die Rechnungs-E-Mail-Adresse deines Teams gesendet an "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Deine Testversion beinhaltet Privileged Controls."
@@ -5797,6 +5945,12 @@
   },
   "organizationReadyToGo": {
     "message": "Deine neue Organisation ist einsatzbereit!"
+  },
+  "trialStarted": {
+    "message": "Testversion gestartet"
+  },
+  "trialActive": {
+    "message": "Ihre kostenlose Testversion ist jetzt aktiv."
   },
   "organizationUpgraded": {
     "message": "Organisation geupgraded"
@@ -5854,6 +6008,15 @@
   },
   "addGroup": {
     "message": "Gruppe hinzufügen"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Füge Gruppen hinzu, um diesen Filter zu verwenden."
+  },
+  "addCollectionsToUseThisFilter": {
+    "message": "Füge Sammlungen hinzu, um diesen Filter zu verwenden."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Füge geteilte Ordner hinzu, um diesen Filter zu verwenden."
   },
   "editGroup": {
     "message": "Gruppe bearbeiten"
@@ -5980,6 +6143,9 @@
   },
   "editMember": {
     "message": "Mitglied bearbeiten"
+  },
+  "viewMember": {
+    "message": "Mitglieder anzeigen"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Ein Feld im '$TAB$'-Tab erfordert deine Aufmerksamkeit.",
@@ -6724,6 +6890,15 @@
   },
   "createdCollectionId": {
     "message": "Sammlung $ID$ erstellt.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
+  "addedSharedFolderId": {
+    "message": "Geteilter Ordner $ID$ hinzugefügt.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -8240,8 +8415,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Um diese Einladung anzunehmen, melde dich mit deinem Master-Passwort an."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Du kannst dich erst dann über SSO anmelden, wenn du eine Einladung zur Mitgliedschaft bei $ORGANIZATION_NAME$ angenommen hast.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Überprüfe deine E-Mails, um die Anmeldung bei $ORGANIZATION_NAME$ abzuschließen.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8249,8 +8424,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Überprüfe deine E-Mails, um die Anmeldung bei $ORGANIZATION_NAME$ abzuschließen.",
+  "couldntCompleteLogin": {
+    "message": "Die Anmeldung konnte nicht abgeschlossen werden"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Du musst von $ORGANIZATION_NAME$ eingeladen werden, um der Organisation beizutreten und deren Bitwarden-Tresor einsehen zu können. Wende dich an deinen Administrator, wenn du Hilfe benötigst.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8374,6 +8552,37 @@
   "good": {
     "message": "Gut",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Wiederverwendet",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Kompromittiert",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Passwort ändern"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Passwort bei einem Datendiebstahl kompromittiert.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Passwort zu kurz oder zu einfach.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Passwort wurde für mehrere Zugangsdaten wiederverwendet.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Gefährdet",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Deine Organisation hat dich gebeten, dieses Passwort zu ändern.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Schwach",
@@ -8964,6 +9173,10 @@
     "message": "Bist du sicher, dass du dieses Send dauerhaft löschen möchtest?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Bist du sicher, dass du dieses Send löschen möchtest?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Löschdatum"
   },
@@ -9132,6 +9345,12 @@
   },
   "addEmergencyContact": {
     "message": "Notfallkontakt hinzufügen"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Einen vertrauenswürdigen Kontakt für den Notfall hinzufügen"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Bestimme eine vertrauenswürdige Person, die im Notfall auf deinen Tresor zugreifen kann, wenn du dich ausgesperrt hast."
   },
   "designatedEmergencyContacts": {
     "message": "Als Notfallkontakt benannt"
@@ -9538,6 +9757,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Aktiviere das automatische Ausfüllen in der Desktop-App standardmäßig für alle Mitglieder. Du kannst ein Tastaturkürzel festlegen und wählen, ob Mitglieder das Ausfüllen vorher bestätigen müssen. Diese Funktion befindet sich in der Beta-Phase."
+  },
+  "keyboardShortcut": {
+    "message": "Tastaturkürzel"
+  },
+  "appAutofillShortcut": {
+    "message": "App-Tastaturkürzel für automatisches Ausfüllen"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Mitglieder können dieses Tastaturkürzel jederzeit ändern."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Verwende das Bitwarden-Standardtastaturkürzel: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Gib dein eigenes Tastaturkürzel ein."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Verwende Strg, Alt oder Win und mindestens 1 Buchstaben."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Vor dem Ausfüllen immer fragen"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Mitgliedern immer eine Bestätigungsabfrage anzeigen, wenn die Desktop-Verknüpfung aufgerufen wird."
+  },
+  "invalidShortcut": {
+    "message": "Ungültiges Tastaturkürzel"
   },
   "disableSend": {
     "message": "Send entfernen"
@@ -12785,6 +13037,18 @@
   "needsConfirmation": {
     "message": "Bestätigung erforderlich"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ Mitglieder benötigen eine Bestätigung",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 Mitglied benötigt eine Bestätigung"
+  },
   "memberRole": {
     "message": "Mitgliedsrolle"
   },
@@ -13030,7 +13294,7 @@
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsPurchaseDesc": {
-    "message": "Schütze deine privilegierten und geschäftskritischen Konten schnell und einfach mit diesem Add-on für den Bitwarden Passwort-Manager.",
+    "message": "Schütze deine berechtigten und geschäftskritischen Konten schnell und einfach mit diesem Add-on für den Bitwarden Passwort-Manager.",
     "description": "'Bitwarden Password Manager' is a product name and should not be translated."
   },
   "privilegedControlsFeatureCredentialLeasing": {
@@ -13656,8 +13920,33 @@
   "recoverAccount": {
     "message": "Konto wiederherstellen"
   },
+  "recover": {
+    "message": "Wiederherstellen",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Konto für $NAME$ wiederherstellen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Keine Aktionen für $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Wenn du das Passwort oder die Zwei-Faktor-Authentifizierung für dieses Mitglied zurücksetzt, wird es über die Änderung benachrichtigt und abgemeldet."
+  },
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Durch die Wiederherstellung dieses Kontos wird der Benutzer aus seinen anderen Organisationen entfernt, mit Ausnahme derjenigen, deren alleiniger Eigentümer er ist."
   },
   "accountRecoveryPolicyDescV2": {
     "message": "Konten wiederherstellen, wenn das Master-Passwort, die Zwei-Faktor-Authentifizierung oder vertrauenswürdige Geräte vergessen wurden oder verloren gegangen sind."
@@ -14347,9 +14636,6 @@
   },
   "confirmationDetails": {
     "message": "Details zur Bestätigung"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Vielen Dank, dass du dich für den Bitwarden Secrets Manager angemeldet hast!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Wir haben eine Bestätigungs-E-Mail an deine E-Mail-Adresse gesendet an "
@@ -16438,14 +16724,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Nicht vertrauenswürdige Verschlüsselungsschlüssel"
   },
-  "atRiskPassword": {
-    "message": "Gefährdetes Passwort"
-  },
   "vulnerablePassword": {
     "message": "Gefährdetes Passwort."
-  },
-  "changeNow": {
-    "message": "Jetzt ändern"
   },
   "removeUnlockWithPinPolicyTitle": {
     "message": "Entsperren mit PIN entfernen"
@@ -16485,6 +16765,12 @@
   "archiveVerb": {
     "message": "Archivieren",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
   },
   "unArchive": {
     "message": "Nicht mehr archivieren"
@@ -16570,9 +16856,16 @@
     "message": "Sensible Informationen sicher versenden",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "Du hast keine Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Teile Dateien und Daten sicher mit jedem auf jeder Plattform. Deine Informationen bleiben Ende-zu-Ende-verschlüsselt, während die Verbreitung begrenzt wird.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Teile Texte oder Dateien sicher mit anderen. Deine Daten werden Ende-zu-Ende verschlüsselt."
   },
   "generatorNudgeTitle": {
     "message": "Passwörter schnell erstellen"
@@ -17387,8 +17680,8 @@
   "howToManageMyVault": {
     "message": "Wie kann ich meinen Tresor verwalten?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Einträge zu $ORGANIZATION$ übertragen",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Übertrage deine Einträge zu $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17689,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ verlangt, dass alle Einträge aus Sicherheits- und Compliance-Gründen der Organisation gehören.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ verlangt nun, dass alle Einträge der Mitglieder im Besitz der Organisation sind. Deine persönlichen Einträge werden in einen Ordner namens „Meine Einträge“ verschoben, den nur du sehen kannst.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klicke auf Akzeptieren, um das Eigentum an deinen Einträgen zu übertragen."
   },
   "openTransferItemsHelpArticle": {
     "message": "Hilfe-Artikel über das Übertragen von Einträgen öffnen"
@@ -17913,11 +18203,11 @@
   "onePasswordCheckCredentials": {
     "message": "Es ist ein Fehler aufgetreten. Überprüfe deine Zugangsdaten und versuche es erneut."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Nur die Anmeldung mit Passwort wird unterstützt."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Nur die Anmeldung mit Passwort wird unterstützt. Versuche es erneut oder verwende eine andere Importmethode."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Dieses 1Password-Konto verwendet eine Anmeldemethode, die nicht unterstützt wird. Versuche es erneut oder verwende eine andere Importmethode."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Gib eine gültige E-Mail-Adresse ein oder verwende eine andere Importmethode."
@@ -17936,6 +18226,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Gib eine gültige Anmeldeadresse ein."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Das findest du in deinem 1Password-Notfall-Kit."
   },
   "secretKeyIsRequired": {
     "message": "Ein geheimer Schlüssel ist erforderlich."
@@ -17958,6 +18251,9 @@
   "onePasswordEmailHint": {
     "message": "Gib die E-Mail-Adresse ein, mit der du dich bei 1Password anmeldest"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Gib die E-Mail-Adresse ein, mit der du dich bei 1Password anmeldest. Es wird nur die Anmeldung mit Passwort unterstützt."
+  },
   "secretKey": {
     "message": "Geheimer Schlüssel"
   },
@@ -17966,6 +18262,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Dein Konto ist durch einen geheimen Schlüssel und ein Passwort geschützt. Du musst beides eingeben, um fortzufahren."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Mit SSO anmelden"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Wechsel zur SSO-Anmeldeseite, um den Import in Bitwarden abzuschließen."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Übertragung des Verschlüsselungsschlüssels"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Melde dich bei 1Password an und gehe zu \"Ausstehende Anmeldungen\", um diese Anfrage zu verifizieren."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Dieser Code hat nicht funktioniert. Schau auf deinem anderen Gerät nach, ob dort ein neuer Code verfügbar ist."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Die SSO-Anmeldeseite wurde geschlossen, bevor du die Anmeldung abgeschlossen hattest. Versuche es erneut, um den Import fortzusetzen."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Dieses Gerät wurde auf deinem anderen Gerät nicht autorisiert. Versuche es erneut oder verwende eine andere Importmethode."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Zu viele falsche Verifizierungscodes. Bitte versuche es erneut oder verwende eine andere Importmethode."
   },
   "keeperEmail": {
     "message": "Keeper E-Mail-Adresse"
@@ -18425,8 +18745,8 @@
   "separateDomainsWithComma": {
     "message": "Trenne Domains mit einem Komma"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "Du kannst keine Einträge in \"Meine Einträge\" importieren, die Teil mehrerer Sammlungen sind"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "Du kannst keine Einträge in \"Meine Einträge\" importieren, die zu mehreren Sammlungen gehören"
   },
   "searchDriversLicense": {
     "message": "Führerscheine suchen"
@@ -18788,8 +19108,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Zugriff durch Anfrager beendet"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Zugriff widerrufen"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Zugriff durch Genehmiger widerrufen"
   },
   "pamAuditLoadError": {
     "message": "Der Kontroll-Pfad konnte nicht geladen werden"
@@ -18903,6 +19223,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Genehmigung ohne Nutzung abgelaufen"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Anfrage abgelehnt"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Zugriff aktiviert"
   },
@@ -18920,6 +19243,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Zugriff auf Zugangsdaten abgelehnt"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Kontrollierter Zugriff umgangen"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Tresor exportiert"
   },
   "pamAuditKindRuleCreated": {
     "message": "Zugriffsregel erstellt"
@@ -19060,7 +19389,7 @@
     }
   },
   "pamPrivilegedCredentialsHeading": {
-    "message": "Privilegierte Zugangsdaten"
+    "message": "Berechtigte Zugangsdaten"
   },
   "pamLicenseNeededTooltip": {
     "message": "Privileged Controls-Lizenz erforderlich",
@@ -19080,6 +19409,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Die Zugriffsregel dieser Zugangsdaten erlaubt keine Anfragen aus deinem aktuellen Netzwerk oder zu diesem Zeitpunkt."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Jemand anderes verwendet diese Zugangsdaten",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Du kannst den Zugriff anfragen, dadurch werden diese Zugangsdaten jedoch nicht für dich reserviert."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Du kannst mit dem Zugriff starten, sobald die andere Person fertig ist."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Du kannst den Zugriff anfragen, sobald die andere Person fertig ist."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Einsatzbereit"
@@ -19164,8 +19506,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Zugriff für bis zu $DURATION$. Sofortige Genehmigung, sofern du die Bedingungen erfüllst",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Zugriff für bis zu $DURATION$. Wenn du die Voraussetzungen erfüllst, erhältst du sofort eine Genehmigung.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19430,6 +19772,38 @@
   },
   "pamInboxLoadFailed": {
     "message": "Posteingang konnte nicht geladen werden"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Verlauf konnte nicht geladen werden"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ Anfragen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 Anfrage"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ von $TOTAL$ Anfragen",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "Grund der Anfrage"
@@ -19946,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "Sammlungen von $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Geteilte Ordner von $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Lade dein gesamtes Team mit einem einzigen Link ein"
   },
@@ -20133,47 +20525,6 @@
   },
   "resetToDefault": {
     "message": "Auf Standard zurücksetzen"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "Anmelde-Aufforderungen im Browser automatisch ausfüllen",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Auf einfache HTTP-Authentifizierungsanfragen von Websites antworten, die mit diesem Zugangsdaten-Eintrag übereinstimmen."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Hilfe-Artikel zum automatischen Ausfüllen von Anmelde-Aufforderungen im Browser öffnen"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites können diese Aufforderungen ohne dein Wissen auslösen, wodurch deine Zugangsdaten kompromittiert werden könnten.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Um diese Einstellung zu verwenden, wähle für jede Website dieses Zugangsdaten-Eintrags eine andere Option zur Übereinstimmungserkennung als \"Standard\"."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" aktivieren?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "\"Master-Passwort erneut abfragen\" wird für diesen Eintrag deaktiviert. Beide Einstellungen können nicht gleichzeitig aktiviert sein."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "\"Master-Passwort erneut abfragen\" aktivieren?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" wird für diesen Eintrag deaktiviert. Beide Einstellungen können nicht gleichzeitig aktiviert sein."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Standard-Übereinstimmungserkennung verwenden?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites, die die Standard-Übereinstimmungserkennung verwenden, können nicht mit Anmelde-Aufforderungen des Browsers genutzt werden. \"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" wird für diesen Eintrag deaktiviert."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" deaktiviert"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Für diesen Eintrag ist die Option \"Master-Passwort erneut abfragen\" aktiviert, daher wurde \"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" deaktiviert. Speicher den Eintrag, um diese Änderung beizubehalten."
   },
   "pamRotation": {
     "message": "Erneuerung"
@@ -21649,8 +22000,11 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra kann aktive Sitzungen nach der Erneuerung abmelden."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "Dieser Systemtyp kann aktive Sitzungen nach der Erneuerung nicht abmelden."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Verwaltete Zugangsdaten können dann nach der Erneuerung aktive Sitzungen abmelden. Aktiviere diese Option nur, wenn das Skript die Beendigung der Sitzung übernimmt."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Verwaltete Zugangsdaten mit Abmelden aktiver Sitzungen wird beendet, sobald du die Änderungen speicherst."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Wird angezeigt, sobald du einen Systemtyp auswählst."
@@ -21847,6 +22201,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Die Anfrage auf berechtigten Zugriff auf den Eintrag $ITEM$ wurde aufgrund der zugehörigen Zugriffsregel abgelehnt.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Eine Regel zum berechtigten Zugriff wurde erstellt."
   },
@@ -21871,6 +22234,166 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "cancelAnytime": {
+    "message": "Jederzeit kündbar",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Einladung erneut versenden",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 Einladung versendet"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ Einladungen versendet",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 Einladung wurde nicht versendet"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ Einladungen wurden nicht versendet",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "invitesDidNotSendSummary": {
+    "message": "$FAILED$ wurden nicht versendet | $SENT$ versendet",
+    "description": "Summary in the dialog listing members whose invites failed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "sent": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 Mitglied wiederhergestellt"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ Mitglieder wiederhergestellt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "Der Zugriff für 1 Mitglied wurde nicht wiederhergestellt"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "Der Zugriff für $COUNT$ Mitglieder wurde nicht wiederhergestellt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotRestoredSummary": {
+    "message": "$FAILED$ wurde nicht wiederhergestellt | $RESTORED$ wiederhergestellt",
+    "description": "Summary in the dialog listing members whose access failed to restore",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "restored": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Zum Secrets Manager hinzufügen",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Zu Privileged Controls hinzufügen",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Aus der Organisation entfernen",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "1 Mitglied bestätigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "$COUNT$ Mitglieder bestätigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Um die Integrität deiner Verschlüsselungsschlüssel zu gewährleisten, überprüfe bitte die individuelle Fingerabdruck-Phrase jedes Benutzers, bevor du fortfährst.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Mitglieder bestätigen",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Kein öffentlicher Schlüssel verfügbar",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 Mitglied bestätigt"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ Mitglieder bestätigt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 Mitglied wurde nicht bestätigt"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht bestätigt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "membersNotConfirmedSummary": {
+    "message": "$FAILED$ wurde nicht bestätigt | $CONFIRMED$ bestätigt",
+    "description": "Summary in the dialog listing members who failed to be confirmed",
+    "placeholders": {
+      "failed": {
+        "content": "$1",
+        "example": "2"
+      },
+      "confirmed": {
+        "content": "$2",
+        "example": "10"
       }
     }
   }

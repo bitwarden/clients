@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Em casa, no trabalho, em todo o lado, o Bitwarden protege todas as suas palavras-passe e informações sensíveis",
+  "extDescV2": {
+    "message": "Guarde, partilhe e preencha automaticamente palavras-passe e chaves de acesso em segurança, em qualquer lugar.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -344,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "Ajude outras pessoas a descobrir se o Bitwarden lhes é adequado. Visite a loja de extensões do seu navegador e deixe uma classificação agora."
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Pode alterar a sua palavra-passe mestra na aplicação web Bitwarden."
-  },
   "fingerprintPhrase": {
     "message": "Frase de impressão digital",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -438,6 +435,29 @@
   },
   "folderHintText": {
     "message": "Crie uma subpasta adicionando o nome da pasta principal seguido de um \"/\". Exemplo: Redes Sociais/Fóruns"
+  },
+  "nestFolderUnder": {
+    "message": "Criar subpasta em"
+  },
+  "nestFolderUnderNone": {
+    "message": "Nenhuma",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "Não é permitido utilizar / nos nomes das pastas. Remova o /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Para criar uma subpasta, escolha a pasta principal no campo Criar subpasta em. Já não precisa de adicionar uma barra ao nome."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Eliminada)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "noFoldersAdded": {
     "message": "Nenhuma pasta adicionada"
@@ -683,6 +703,18 @@
   },
   "resetSearch": {
     "message": "Repor pesquisa"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clique aqui ou prima Esc para limpar.",
@@ -1515,17 +1547,6 @@
   "honorDataBitwardenAutofillAttributeHint": {
     "message": "Utilizar quaisquer elementos span que um site marque com o atributo `data-bwautofill`."
   },
-  "enableBasicAuthResponseLabel": {
-    "message": "Preencher automaticamente os pedidos de início de sessão do navegador",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "Responder a pedidos de autenticação HTTP básica quando uma credencial no seu cofre corresponder ao site."
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "Os sites podem apresentar estes pedidos sem o seu conhecimento, o que pode expor as suas credenciais.",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
-  },
   "enableContextMenuItem": {
     "message": "Mostrar opções do menu de contexto"
   },
@@ -2297,6 +2318,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Mostrar sugestões de preenchimento automático nos campos do formulário"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filtrar sugestões pelos valores dos campos preenchidos"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Como o Bitwarden protege os seus dados contra phishing?"
@@ -3200,6 +3224,30 @@
     "message": "Boa",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
+  "exposed": {
+    "message": "Exposta",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Palavra-passe exposta numa violação de dados.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Palavra-passe demasiado curta ou simples.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Palavra-passe reutilizada em várias credenciais.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Em risco",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "A sua organização pediu-lhe que alterasse esta palavra-passe.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
   "weak": {
     "message": "Fraca",
     "description": "ex. A weak password. Scale: Weak -> Good -> Strong"
@@ -3818,6 +3866,33 @@
   },
   "sendTypeFile": {
     "message": "Ficheiro"
+  },
+  "item": {
+    "message": "Item"
+  },
+  "sendsCount": {
+    "message": "$COUNT$ Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "oneSendCount": {
+    "message": "1 Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Não tem Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Partilhe texto ou ficheiros em segurança com qualquer pessoa. As suas informações serão encriptadas ponto a ponto."
+  },
+  "pendingDeletion": {
+    "message": "Eliminação pendente"
   },
   "allSends": {
     "message": "Todos os Sends",
@@ -5175,6 +5250,10 @@
     "message": "Novo item",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Mostrar todos os itens",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Adicionar novo item do cofre",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5236,6 +5315,77 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Importação concluída com sucesso"
+  },
+  "importConfirmationBody": {
+    "message": "Importou com sucesso $AMOUNT$ itens para o Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Importou com sucesso 1 item para o Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Dica:"
+  },
+  "importDeleteFileTip": {
+    "message": "Não se esqueça de eliminar o ficheiro $FILENAME$. Contém dados sensíveis e pode não estar encriptado.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Não se esqueça de eliminar o ficheiro de importação. Contém dados sensíveis e pode não estar encriptado."
+  },
+  "importingTitle": {
+    "message": "A importar"
+  },
+  "importingDescription": {
+    "message": "Este processo pode demorar alguns minutos."
+  },
+  "importingItemsTitle": {
+    "message": "A importar $COUNT$ itens!",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importingItemsTitleSingular": {
+    "message": "A importar 1 item!"
+  },
+  "openingExtensionSubtitle": {
+    "message": "A abrir a extensão do navegador"
+  },
+  "openedExtensionTitle": {
+    "message": "Extensão do navegador aberta"
+  },
+  "somethingWentWrong": {
+    "message": "Ocorreu um problema..."
+  },
+  "openingExtensionError": {
+    "message": "Ocorreu um problema ao abrir a extensão do navegador Bitwarden. Clique no botão para a abrir agora."
+  },
+  "openExtension": {
+    "message": "Abrir extensão"
+  },
+  "openingExtensionToolbarErrorPart1": {
+    "message": "Ocorreu um problema ao abrir a extensão do navegador Bitwarden. Abra o ícone do Bitwarden ",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
+  },
+  "openingExtensionToolbarErrorPart2": {
+    "message": " na barra de ferramentas.",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
     "message": "Tentar novamente"
@@ -5498,7 +5648,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "Consulte instruções detalhadas para $NAME$ no nosso",
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -5862,6 +6012,103 @@
   "filePasswordInvalid": {
     "message": "Introduza uma palavra-passe de ficheiro válida."
   },
+  "filePasswordInvalidV2": {
+    "message": "Palavra-passe do ficheiro inválida."
+  },
+  "importPasteContent": {
+    "message": "Colar conteúdo"
+  },
+  "importFileLabel": {
+    "message": "Importar ficheiro"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecione o ficheiro de exportação do $VENDOR$ ou copie e cole o respetivo conteúdo. Vamos analisá-lo e apresentar-lhe uma pré-visualização antes de o importar.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "site de ajuda"
+  },
+  "importPasteContentRequired": {
+    "message": "Adicione o texto que pretende importar."
+  },
+  "importFileRequired": {
+    "message": "Selecione um ficheiro $TYPES$ para carregar.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Este tipo de ficheiro não é suportado. Selecione um ficheiro $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Os dados estão num formato incorreto. Copie e cole os dados do ficheiro."
+  },
+  "importFileStructureInvalid": {
+    "message": "O ficheiro está num formato incorreto. Verifique o ficheiro e tente novamente."
+  },
+  "importFileEmpty": {
+    "message": "O ficheiro de importação está vazio"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "A chave de encriptação não corresponde à utilizada na exportação."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "A importação de ficheiros encriptados não é atualmente suportada."
+  },
+  "importTooMuchData": {
+    "message": "Este ficheiro contém demasiados itens para serem importados de uma só vez. Divida-o em ficheiros mais pequenos e tente novamente."
+  },
+  "noSourcesMatch": {
+    "message": "Não existem origens correspondentes a «$VALUE$»",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Autenticação multifator cancelada."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Falha na autenticação multifator."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Não foram encontrados dados do LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nome de utilizador ou palavra-passe incorretos."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "O ficheiro carregado está protegido por palavra-passe. Introduza a palavra-passe para continuar."
   },
@@ -6159,11 +6406,11 @@
   "onePasswordCheckCredentials": {
     "message": "Ocorreu um erro. Verifique as suas credenciais e tente novamente."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Só é possível iniciar sessão com palavra-passe."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Só é possível iniciar sessão com palavra-passe. Tente novamente ou utilize outro método de importação."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Esta conta do 1Password utiliza um método de início de sessão que não é suportado. Tente novamente ou utilize outro método de importação."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Introduza um endereço de e-mail válido ou utilize outro método de importação."
@@ -6182,6 +6429,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Introduza um endereço de início de sessão válido."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Encontre esta informação no seu Emergency Kit do 1Password."
   },
   "secretKeyIsRequired": {
     "message": "A chave secreta é obrigatória."
@@ -6204,6 +6454,9 @@
   "onePasswordEmailHint": {
     "message": "Introduza o endereço de e-mail que utiliza para iniciar sessão no 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Introduza o endereço de e-mail que utiliza para iniciar sessão no 1Password. Só é suportado o início de sessão com palavra-passe."
+  },
   "secretKey": {
     "message": "Chave secreta"
   },
@@ -6212,6 +6465,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "A sua conta está protegida por uma chave secreta e uma palavra-passe. Terá de introduzir ambas para continuar."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Iniciar sessão com SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Aceda à página de início de sessão com SSO para concluir a importação para o Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Transferência da chave de encriptação"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Inicie sessão no 1Password e aceda a Inícios de sessão pendentes para verificar este pedido."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Esse código não funcionou. Verifique se recebeu um novo código no outro dispositivo."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "A página de início de sessão com SSO foi fechada antes de concluir o início de sessão. Tente novamente para continuar a importação."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Este dispositivo não foi aprovado no outro dispositivo. Tente novamente ou utilize outro método de importação."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Foram introduzidos demasiados códigos de verificação incorretos. Tente novamente ou utilize outro método de importação."
   },
   "keeperEmail": {
     "message": "E-mail do Keeper"
@@ -6731,9 +7008,6 @@
   "copyAddress": {
     "message": "Copiar endereço"
   },
-  "myItems": {
-    "message": "Os meus itens"
-  },
   "myItemsV2": {
     "message": "Os meus itens"
   },
@@ -7080,7 +7354,7 @@
   },
   "desktopApp": {
     "message": "App para computador",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "App para computador $COUNT$",
@@ -7092,6 +7366,10 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Emparelhamento com a app inválido",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
   "websiteAdded": {
     "message": "Site adicionado"
   },
@@ -7100,9 +7378,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Adicionar site ou app"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Eliminar site"
@@ -7783,9 +8058,6 @@
   "vulnerablePassword": {
     "message": "Palavra-passe vulnerável."
   },
-  "changeNow": {
-    "message": "Alterar agora"
-  },
   "settingsVaultOptions": {
     "message": "Opções do cofre"
   },
@@ -8190,8 +8462,8 @@
   "howToManageMyVault": {
     "message": "Como posso gerir o meu cofre?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Transferir itens para $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfira os seus itens para $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8199,17 +8471,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ exige que todos os itens pertençam à organização por motivos de segurança e conformidade.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ exige agora que todos os itens dos membros sejam propriedade da organização. Os seus itens pessoais serão movidos para uma pasta denominada Os meus itens, que só estará visível para si.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Clique em aceitar para transferir a titularidade dos seus itens."
   },
   "openTransferItemsHelpArticle": {
     "message": "Abrir artigo de ajuda sobre a transferência de itens"
@@ -8470,7 +8739,7 @@
     "message": "Este Send expirará automaticamente na data de eliminação definida",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Não é possível importar itens para Os meus itens que façam parte de várias coleções"
   },
   "cannotSaveItemNoConfirmedOrgs": {
@@ -8852,46 +9121,48 @@
   "resetToDefault": {
     "message": "Repor predefinições"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Preencher automaticamente os pedidos de início de sessão do navegador",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "fillLoginPopUpPromptsLabel": {
+    "message": "Preencher pedidos de início de sessão do navegador",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Responda aos pedidos de autenticação HTTP básica dos sites que correspondam a esta credencial."
+  "fillLoginPopUpPromptsTitle": {
+    "message": "Preenchimento de pedidos de início de sessão",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Abrir artigo de ajuda sobre o preenchimento automático de pedidos de início de sessão no navegador"
+  "fillLoginPopUpPromptsWarning": {
+    "message": "Com esta opção ativada, o navegador pode voltar a utilizar as suas credenciais sem pedir confirmação após o primeiro preenchimento.",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Os sites podem apresentar estes pedidos sem o seu conhecimento, o que pode expor as suas credenciais.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "Saiba mais sobre o preenchimento de pedidos de início de sessão em janelas pop-up (abre num novo separador)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Para utilizar esta definição, selecione uma opção de deteção de correspondências diferente de «Predefinição» para cada site associado a esta credencial."
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "Iniciar sessão em $ORIGIN$",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Ativar o preenchimento automático dos pedidos de início de sessão no navegador?"
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "Escolha uma credencial para $ORIGIN$",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "O pedido da palavra-passe mestra será desativado para esta credencial. Não é possível ativar ambas as definições em simultâneo."
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "Utilizar o navegador em alternativa",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Ativar o pedido de nova introdução da palavra-passe mestra?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "O preenchimento automático dos pedidos de início de sessão no navegador será desativado para esta credencial. Não é possível ativar ambas as definições em simultâneo."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Utilizar a deteção de correspondências predefinida?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Os sites que utilizam a deteção de correspondências predefinida não podem ser utilizados com pedidos de início de sessão no navegador. O preenchimento automático destes pedidos será desativado para esta credencial."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Preenchimento automático dos pedidos de início de sessão no navegador desativado"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Esta credencial tem a opção de pedir novamente a palavra-passe mestra ativada. Por isso, o preenchimento automático dos pedidos de início de sessão no navegador foi desativado. Guarde a credencial para manter esta alteração."
+  "vaultItem": {
+    "message": "Item do cofre"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "O período de acesso aprovado ainda não começou."
@@ -9099,6 +9370,19 @@
   "pamUnavailableBannerBody": {
     "message": "A regra de acesso desta credencial não permite pedidos a partir da sua rede atual ou neste horário."
   },
+  "pamSlotTakenHeading": {
+    "message": "Outra pessoa está a utilizar esta credencial",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Pode pedir acesso, mas isso não reserva esta credencial para si."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Pode iniciar o acesso quando a outra pessoa terminar."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Pode pedir acesso quando a outra pessoa terminar."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Pronto a utilizar"
   },
@@ -9155,8 +9439,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Acesso até $DURATION$, com aprovação imediata se cumprir as condições",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Acesso por um período máximo de $DURATION$. Se cumprir os requisitos, a aprovação será imediata.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9316,5 +9600,20 @@
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Acesso pedido"
+  },
+  "cancelAnytime": {
+    "message": "Cancele quando quiser",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Pagamento seguro através do Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "Agora não",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "mês"
   }
 }

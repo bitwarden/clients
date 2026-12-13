@@ -1,11 +1,5 @@
 # E2e
 
-```
-NOTE: This package is currently a key-management team internal experiment. Please do not
-yet contribute to it, or place your tests here. We may in the future standardize this via
-an ADR at which point other teams may use it.
-```
-
 Playwright end-to-end suites for the web, browser extension and desktop clients, plus a
 `shared` suite, which can run tests involving multiple clients at the same time.
 
@@ -18,6 +12,7 @@ npx playwright install chromium
 ```
 npm run test:e2e:web       # webpack dev server + chromium
 npm run test:e2e:browser   # builds the chrome extension, loads it unpacked
+npm run test:e2e:browser:firefox  # builds the firefox extension, loads it as a temporary add-on
 npm run test:e2e:desktop   # builds electron main/renderer/preload, launches the app
 npm run test:e2e:shared    # web + extension, extension + desktop, e.g. shared unlock
 npm run test:e2e:all       # all four, sequentially
@@ -87,6 +82,12 @@ url=http://localhost:5047
 `url` is optional. `E2E_SEEDER_USERNAME` and `E2E_SEEDER_PASSWORD` take precedence over the
 file, as a pair, and `E2E_SEEDER_URL` over `url`.
 
+Every seeded user logs in, and a local Identity rate-limits each IP, to 10 token requests and
+60 requests in all a minute. A run of more than a handful of seeded tests trips it, and login
+hangs on a 429. Turn IP rate limiting off for localhost: set
+`globalSettings:selfHosted` to true, or add `127.0.0.1` and `::1` to
+`IpRateLimitOptions:IpWhitelist`, on Identity.
+
 Data a test creates through the client, rather than seeds, is only deleted when the server
 tracks it too. Add `"testPlayIdTrackingEnabled": true` to `globalSettings` in the server's
 `dev/secrets.json`, rerun `dev/setup_secrets.ps1`, and restart Api and Identity. The SeederApi
@@ -111,6 +112,51 @@ Add a scene or query by subclassing `SceneTemplate` in `src/seeder/scenes/` or
 `QueryTemplate` in `src/seeder/queries/`, named after the server's class and typed after its
 `Request` and result.
 
+## SSH agent
+
+`tests/desktop/ssh-agent.e2e.ts` drives the desktop SSH agent with OpenSSH's own `ssh`,
+`ssh-keygen` and `ssh-add` against a local `sshd`:
+
+```
+ssh ──agent socket──▶ desktop SSH agent ──approval dialog──▶ test authorizes
+ └──▶ sshd (127.0.0.1, random port) ──forwarded agent──▶ ssh (second hop)
+```
+
+The account needs an ED25519, an ECDSA P-256, P-384 and P-521, an RSA and an ML-DSA-44 + Ed25519 SSH key in its
+vault; each test uses the first of its type. Tests for a key type the installed OpenSSH lacks are
+skipped; ML-DSA-44 + Ed25519 needs OpenSSH 10.6. It needs OpenSSH, server included. `sshd` runs
+unprivileged as you, so it only accepts logins as you, and its second hop runs in your login
+shell. It is looked up in `/usr/sbin`, Homebrew and `/usr/local/sbin`; `E2E_SSHD` overrides.
+The agent's socket is a temp path, never `~/.bitwarden-ssh-agent.sock`.
+
+## Firefox extension
+
+The browser suite has two Playwright projects: `chromium` and `firefox`. `test:e2e:browser`
+runs `chromium`, and `test:e2e:browser:firefox` runs `firefox`. Each script first builds the
+extension for its browser into `apps/browser/build`.
+
+Install Firefox once:
+
+```
+npx playwright install firefox
+```
+
+The Firefox protocol of Playwright (Juggler) does not attach to `moz-extension://` pages, so a
+test cannot drive the popup. The fixture uses a copy of the Firefox build in
+`.debug/e2e/playwright-firefox-patched/`, with this check removed from its `omni.ja`. The patch
+needs `zip` and `unzip`. If a Playwright update changes the check, the patch stops with an error.
+
+On macOS, the Firefox build of Playwright stops at start with `Could not find profile folder`.
+macOS does not give it access to `~/Library/Application Support/Firefox`, the folder of the
+installed Firefox. The copy therefore keeps its app data in
+`~/Library/Application Support/PlaywrightFirefox`.
+
+The fixture installs the extension as a temporary add-on through the Firefox remote debugging
+protocol. A temporary add-on does not need a signature.
+
+Helpers that reach the extension's background read the manifest of the build to find it: an MV3
+build has a service worker, and an MV2 build, such as the Firefox build, has a background page.
+
 ## CI
 
 `.github/workflows/test-e2e-usdev.yml` runs every suite against usdev nightly, and on
@@ -120,7 +166,8 @@ the PR.
 
 ## Headless
 
-Only the web suite is headless. The others open a window:
+Only the web suite and the `firefox` project of the browser suite are headless. The others
+open a window:
 
 - Chromium's new headless mode is the only one that loads extensions, and it
   restarts the extension's service worker repeatedly.

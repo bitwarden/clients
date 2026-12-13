@@ -58,6 +58,7 @@
       class="tw-mb-5 bit-compact:tw-mb-4"
       [request]="request"
       [nowMs]="nowMs()"
+      [slotTaken]="slotTaken()"
       [startAction]="activateRequest"
     />
   } @else if (pendingRequest(); as request) {
@@ -86,16 +87,25 @@
         <ng-container [ngTemplateOutlet]="requestAccessAction" />
       }
     </app-pam-access-ended-card>
+  } @else if (requestBlockedBySlot()) {
+    <app-pam-unavailable-card class="tw-mb-5 bit-compact:tw-mb-4" [slotTaken]="true">
+      <ng-container [ngTemplateOutlet]="requestAccessAction" />
+    </app-pam-unavailable-card>
   } @else if (canRequestAccess()) {
     <app-pam-request-access-card
       class="tw-mb-5 bit-compact:tw-mb-4"
       [terms]="restingRequestTerms()"
+      [slotTaken]="slotTaken()"
     >
       <ng-container [ngTemplateOutlet]="requestAccessAction" />
     </app-pam-request-access-card>
   }
 
-  <!-- Request access, inside whichever card offers a new request. -->
+  <!--
+    Request access, inside whichever card offers a new request. Stays clickable while another
+    member holds the rule's only lease: nothing tells this user when it frees, so a click asks again
+    and the server decides.
+  -->
   <ng-template #requestAccessAction>
     @if (!requestFormOpen()) {
       <button

@@ -11,7 +11,7 @@ export class Fido2CredentialView extends ItemView {
   credentialId!: string;
   keyType!: "public-key";
   keyAlgorithm!: "ECDSA";
-  keyCurve!: "P-256";
+  keyCurve!: "P-256" | "P-384";
   keyValue!: string;
   rpId!: string;
   userHandle?: string;
@@ -26,7 +26,7 @@ export class Fido2CredentialView extends ItemView {
     credentialId: string;
     keyType: "public-key";
     keyAlgorithm: "ECDSA";
-    keyCurve: "P-256";
+    keyCurve: "P-256" | "P-384";
     keyValue: string;
     rpId: string;
     userHandle?: string;
