@@ -650,6 +650,19 @@ describe("DefaultAutofillOrchestrator", () => {
       expect(updateOverlayCiphers).toHaveBeenCalledTimes(1);
     });
 
+    it("leaves the rotation alone when a reverse command fills nothing", async () => {
+      const pd = pageDetail(1, 0);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      autofillService.doAutoFill.mockResolvedValue({ outcome: AutofillOutcome.Absent });
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(autofillService.doAutoFill).toHaveBeenCalled();
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).not.toHaveBeenCalled();
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+    });
+
     it("cycles back past the reprompt cipher when the reverse command surfaces a reprompt", async () => {
       const pd = pageDetail(1, 0);
       autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
@@ -706,8 +719,9 @@ describe("DefaultAutofillOrchestrator", () => {
         expect(autofillService.doAutoFill).toHaveBeenCalledWith(
           expect.objectContaining({ tab: pd.tab, cipher, pageDetails: [pd] }),
         );
-        // A card/identity fill advances its own rotation key, not the tab url.
+        // A card/identity fill advances its own rotation key, not the tab url, and always forward.
         expect(cipherService.updateLastUsedIndexForUrl).toHaveBeenCalledWith(cacheKey);
+        expect(cipherService.updateLastUsedIndexToPreviousForUrl).not.toHaveBeenCalled();
         // A fill is account activity regardless of kind, so it is booked here too.
         expect(accountService.setAccountActivity).toHaveBeenCalledWith("user-1", expect.any(Date));
         // The login-only follow-ons (TOTP copy, overlay refresh) do not run for card/identity.

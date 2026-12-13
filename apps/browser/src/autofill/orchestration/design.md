@@ -155,7 +155,9 @@ user-initiated command instead walks a rotation, so pressing the shortcut repeat
 the ciphers that fit the page; card and identity requests walk their own rotations. A page-load fill
 never advances a rotation — it consistently offers the same preferred cipher — while a command
 advances it once a credential is placed, and steps past a cipher that demands re-prompt so the next
-command offers the next candidate. Reprompt-protected ciphers are surfaced for confirmation only on a
+command offers the next candidate. The reverse login command walks the same rotation backward: it
+offers the login before the last one filled, moves the rotation back once a credential is placed, and
+steps back past a cipher that demands re-prompt. Reprompt-protected ciphers are surfaced for confirmation only on a
 user-initiated fill, never silently on page load.
 
 ## Automated login
