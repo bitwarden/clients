@@ -44,6 +44,15 @@ export default class BrowserPopupUtils {
   }
 
   /**
+   * Identifies if the popup is within its own extension tab (`uilocation=tab`), e.g. the import flow.
+   *
+   * @param win - The passed window object.
+   */
+  static inExtensionTab(win: Window): boolean {
+    return BrowserPopupUtils.urlContainsSearchParams(win, "uilocation", "tab");
+  }
+
+  /**
    * Check if the current popup view is open inside of the current browser tab
    * (it is possible in Chrome to open the extension in a tab)
    */

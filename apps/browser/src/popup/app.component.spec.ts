@@ -184,4 +184,71 @@ describe("AppComponent (browser popup)", () => {
       expect(premiumCheckoutReturnService.handleReturn).not.toHaveBeenCalled();
     });
   });
+
+  describe("extension tab visibility", () => {
+    const flushAsync = () => new Promise(process.nextTick);
+
+    const setHidden = (hidden: boolean) =>
+      Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+
+    afterEach(() => {
+      window.history.pushState({}, "", "/");
+      setHidden(false);
+    });
+
+    describe("in a uilocation=tab view", () => {
+      beforeEach(() => {
+        window.history.pushState({}, "", "/?uilocation=tab");
+      });
+
+      it("records activity when the tab becomes hidden", async () => {
+        await component.ngOnInit();
+        setHidden(true);
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).toHaveBeenCalledWith(userId, expect.any(Date));
+      });
+
+      it("does not record activity when the tab becomes visible", async () => {
+        await component.ngOnInit();
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+
+      it("does not record activity when the window loses focus", async () => {
+        await component.ngOnInit();
+
+        window.dispatchEvent(new Event("blur"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+
+      it("stops listening after the component is destroyed", async () => {
+        await component.ngOnInit();
+        component.ngOnDestroy();
+        setHidden(true);
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+    });
+
+    it("does not record activity on a hidden document in the toolbar popup", async () => {
+      await component.ngOnInit();
+      setHidden(true);
+
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushAsync();
+
+      expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+    });
+  });
 });

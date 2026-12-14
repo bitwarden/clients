@@ -142,6 +142,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     await this.handleCheckoutReturn();
     window.addEventListener("focus", this.onWindowFocus);
+    if (BrowserPopupUtils.inExtensionTab(window)) {
+      document.addEventListener("visibilitychange", this.onTabVisibilityChange);
+    }
 
     this.authRequestAnsweringService.setupUnlockListenersForProcessingAuthRequests(this.destroy$);
 
@@ -311,12 +314,20 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener("focus", this.onWindowFocus);
+    document.removeEventListener("visibilitychange", this.onTabVisibilityChange);
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   private readonly onWindowFocus = (): void => {
     void this.handleCheckoutReturn();
+  };
+
+  // The timeout counts from the last activity, so mark the moment the user switches away.
+  private readonly onTabVisibilityChange = (): void => {
+    if (document.hidden) {
+      void this.recordActivity();
+    }
   };
 
   private async handleCheckoutReturn(): Promise<void> {

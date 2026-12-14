@@ -576,6 +576,9 @@ export class BrowserApi {
    * - Main popup: always considered focused (auto-closes on blur).
    * - Sidebar: always considered focused (always visible).
    * - Popout windows: only focused if the window is currently focused.
+   * - Extension tabs (`uilocation=tab`, e.g. the import flow): in use while the tab is the selected tab of a
+   *   window that is not minimized, whether or not the window has OS focus. A native file picker takes OS
+   *   focus while the tab stays selected. MV3 also treats a locked screen as not in use.
    *
    * Uses `chrome.runtime.getContexts()` on MV3 (Chrome/Edge),
    * and falls back to `chrome.extension.getViews()` for MV2 (Firefox) and Safari.
@@ -605,6 +608,17 @@ export class BrowserApi {
           return true;
         }
       }
+
+      const extensionTabs = contexts.filter(
+        (c) => c.contextType === "TAB" && c.documentUrl?.includes("uilocation=tab"),
+      );
+      if (extensionTabs.length > 0 && !(await BrowserApi.isScreenLocked())) {
+        for (const context of extensionTabs) {
+          if (await BrowserApi.isExtensionTabInUse(context.tabId)) {
+            return true;
+          }
+        }
+      }
       return false;
     }
 
@@ -616,8 +630,35 @@ export class BrowserApi {
     return BrowserApi.getExtensionViews({ type: "tab" }).some(
       (v) =>
         v.location.href.includes("uilocation=sidebar") ||
-        (v.location.href.includes("uilocation=popout") && v.document.hasFocus()),
+        (v.location.href.includes("uilocation=popout") && v.document.hasFocus()) ||
+        (v.location.href.includes("uilocation=tab") && v.document.visibilityState === "visible"),
     );
+  }
+
+  // `tab.active` ignores window focus, so a native file picker doesn't end the session.
+  private static async isExtensionTabInUse(tabId: number): Promise<boolean> {
+    try {
+      const tab = await BrowserApi.getTab(tabId);
+      if (tab?.active !== true) {
+        return false;
+      }
+      const win = await BrowserApi.getWindowById(tab.windowId);
+      return win != null && win.state !== "minimized";
+    } catch {
+      return false;
+    }
+  }
+
+  // Without the idle API, or if it fails, the screen is assumed unlocked.
+  private static async isScreenLocked(): Promise<boolean> {
+    if (typeof chrome.idle?.queryState !== "function") {
+      return false;
+    }
+    try {
+      return (await chrome.idle.queryState(15)) === "locked";
+    } catch {
+      return false;
+    }
   }
 
   static createNewTab(url: string, active = true): Promise<chrome.tabs.Tab> {
