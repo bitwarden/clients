@@ -741,7 +741,7 @@ export class ServiceContainer {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
 
     this.sendService = new SendService(
