@@ -15,9 +15,9 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncArrayBuffer, EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncArrayBuffer, EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { Measurement, PerfTrackGroup } from "@bitwarden/logging";
-import { CipherListView } from "@bitwarden/sdk-internal";
+import { CipherListView, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { ApiService } from "../../abstractions/api.service";
 import { AccountService } from "../../auth/abstractions/account.service";
@@ -28,6 +28,7 @@ import { ConfigService } from "../../platform/abstractions/config/config.service
 import { UploadOptions } from "../../platform/abstractions/file-upload/file-upload.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { FileUploadType } from "../../platform/enums";
 import { StateProvider } from "../../platform/state";
@@ -82,7 +83,6 @@ export class CipherService implements CipherServiceAbstraction {
 
   constructor(
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private domainSettingsService: DomainSettingsService,
     private apiService: ApiService,
     private i18nService: I18nService,
@@ -1087,18 +1087,21 @@ export class CipherService implements CipherServiceAbstraction {
 
     const encFileName = await this.encryptService.encryptString(filename, cipherKeyOrVaultKey);
 
-    const attachmentKey = await this.legacyCompatKeyService.makeDataEncKey(cipherKeyOrVaultKey);
-    const encData = await this.encryptService.encryptFileData(
-      new Uint8Array(data),
-      attachmentKey[0],
+    // Fresh AES256_CBC_HMAC content encryption key, wrapped with the cipher key or vault key
+    await SdkLoadService.Ready;
+    const attachmentKey = SymmetricCryptoKey.fromSdk(PureCrypto.make_aes256_cbc_hmac_key());
+    const wrappedAttachmentKey = await this.encryptService.wrapSymmetricKey(
+      attachmentKey,
+      cipherKeyOrVaultKey,
     );
+    const encData = await this.encryptService.encryptFileData(new Uint8Array(data), attachmentKey);
 
     await this.clearCache(userId);
 
     const created = await this.cipherSdkService.createAttachment(
       cipher.id as CipherId,
       {
-        key: attachmentKey[1].encryptedString,
+        key: wrappedAttachmentKey.encryptedString,
         fileName: encFileName.encryptedString,
         fileSize: encData.buffer.byteLength,
         lastKnownRevisionDate: cipher.revisionDate.toISOString(),

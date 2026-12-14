@@ -80,16 +80,6 @@ export abstract class LegacyCompatKeyService {
   abstract hashMasterKey(password: string, key: MasterKey): Promise<string>;
 
   /**
-   * Makes a fresh attachment content encryption key and returns it along with a wrapped (encrypted) version of it.
-   * @deprecated Do not use this for new code / new cryptographic designs.
-   * @param key The organization's symmetric key or the user's user key to wrap the attachment key with
-   * @returns The new attachment content encryption key and the wrapped version of it
-   */
-  abstract makeDataEncKey<T extends UserKey | OrgKey>(
-    key: T,
-  ): Promise<[SymmetricCryptoKey, EncString]>;
-
-  /**
    * Creates a new organization key and encrypts it with the user's public key.
    * This method can also return Provider keys for creating new Provider users.
    * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.

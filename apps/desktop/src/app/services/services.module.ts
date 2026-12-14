@@ -151,7 +151,6 @@ import {
 import {
   CryptoFunctionService as CryptoFunctionServiceAbstraction,
   EncryptService,
-  LegacyCompatKeyService,
   WebCryptoFunctionService,
 } from "@bitwarden/legacy-crypto";
 import { FlightRecorderLogRecorderService } from "@bitwarden/logging-angular";
@@ -501,7 +500,6 @@ const safeProviders: SafeProvider[] = [
     useClass: DesktopCipherService,
     deps: [
       KeyService,
-      LegacyCompatKeyService,
       DomainSettingsService,
       ApiService,
       I18nServiceAbstraction,

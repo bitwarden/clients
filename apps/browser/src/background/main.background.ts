@@ -1237,7 +1237,6 @@ export default class MainBackground {
 
     this.cipherService = new CipherService(
       this.keyService,
-      this.legacyCompatKeyService,
       this.domainSettingsService,
       this.apiService,
       this.i18nService,

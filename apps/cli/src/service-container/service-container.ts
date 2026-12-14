@@ -1000,7 +1000,6 @@ export class ServiceContainer {
 
     this.cipherService = new CipherService(
       this.keyService,
-      this.legacyCompatKeyService,
       this.domainSettingsService,
       this.apiService,
       this.i18nService,

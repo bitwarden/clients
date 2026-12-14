@@ -13,7 +13,7 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { CipherListView } from "@bitwarden/sdk-internal";
+import { CipherListView, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../spec/fake-account-service";
 import { FakeStateProvider } from "../../../spec/fake-state-provider";
@@ -25,6 +25,7 @@ import { UriMatchStrategy } from "../../models/domain/domain-service";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { FileUploadType } from "../../platform/enums";
 import { Utils } from "../../platform/misc/utils";
 import { ContainerService } from "../../platform/services/container.service";
@@ -138,7 +139,6 @@ describe("Cipher Service", () => {
 
     cipherService = new CipherService(
       keyService,
-      legacyCompatKeyService,
       domainSettingsService,
       apiService,
       i18nService,
@@ -161,15 +161,22 @@ describe("Cipher Service", () => {
   });
 
   describe("saveAttachmentRawWithServer()", () => {
+    beforeEach(() => {
+      Object.defineProperty(SdkLoadService, "Ready", {
+        value: Promise.resolve(),
+        configurable: true,
+      });
+      jest
+        .spyOn(PureCrypto, "make_aes256_cbc_hmac_key")
+        .mockReturnValue(makeSymmetricCryptoKey(64).toSdk());
+    });
+
     it("routes through SDK createAttachment + uploadPrepared (non-admin)", async () => {
       const fileName = "filename";
       const fileData = new Uint8Array(10);
       const testCipher = new Cipher(cipherData);
 
-      legacyCompatKeyService.makeDataEncKey.mockResolvedValue([
-        new SymmetricCryptoKey(new Uint8Array(32)),
-        new EncString("2.encryptedKey"),
-      ] as any);
+      encryptService.wrapSymmetricKey.mockResolvedValue(new EncString("2.encryptedKey"));
       encryptService.encryptString.mockResolvedValue(new EncString("2.encryptedFileName"));
       encryptService.encryptFileData.mockResolvedValue({ buffer: new Uint8Array(10) } as any);
 
@@ -212,10 +219,7 @@ describe("Cipher Service", () => {
       const fileData = new Uint8Array(10);
       const testCipher = new Cipher(cipherData);
 
-      legacyCompatKeyService.makeDataEncKey.mockResolvedValue([
-        new SymmetricCryptoKey(new Uint8Array(32)),
-        new EncString("2.encryptedKey"),
-      ] as any);
+      encryptService.wrapSymmetricKey.mockResolvedValue(new EncString("2.encryptedKey"));
       encryptService.encryptString.mockResolvedValue(new EncString("2.encryptedFileName"));
       encryptService.encryptFileData.mockResolvedValue({ buffer: new Uint8Array(10) } as any);
 

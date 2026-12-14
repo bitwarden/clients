@@ -145,21 +145,6 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async makeDataEncKey<T extends OrgKey | UserKey>(
-    key: T,
-  ): Promise<[SymmetricCryptoKey, EncString]> {
-    if (key == null) {
-      throw new Error("No key provided");
-    }
-
-    // Content encryption key is AES256_CBC_HMAC
-    await SdkLoadService.Ready;
-    const cek = SymmetricCryptoKey.fromSdk(PureCrypto.make_aes256_cbc_hmac_key());
-    const wrappedCek = await this.encryptService.wrapSymmetricKey(cek, key);
-    return [cek, wrappedCek];
-  }
-
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async makeOrgKey<T extends OrgKey | ProviderKey>(userId: UserId): Promise<[EncString, T]> {
     if (userId == null) {
       throw new Error("UserId is required");
