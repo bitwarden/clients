@@ -1,10 +1,11 @@
-@if (totpInfo$ | async; as totpInfo) {
+@if (totpInfo(); as totpInfo) {
   <ng-container>
     <div class="tw-flex tw-items-center tw-justify-center">
       <span class="tw-relative tw-flex tw-justify-center tw-items-center" aria-hidden="true">
         <span
           class="tw-absolute"
-          [ngClass]="{ 'tw-text-main': !totpInfo.totpLow, 'tw-text-danger': totpInfo.totpLow }"
+          [class.tw-text-main]="!totpInfo.totpLow"
+          [class.tw-text-danger]="totpInfo.totpLow"
           bitTypography="helper"
           >{{ totpInfo.totpSec }}</span
         >
@@ -12,23 +13,19 @@
           <g>
             <circle
               class="tw-fill-none"
-              [ngClass]="{
-                'tw-stroke-text-main': !totpInfo.totpLow,
-                'tw-stroke-danger-600': totpInfo.totpLow,
-              }"
+              [class.tw-stroke-text-main]="!totpInfo.totpLow"
+              [class.tw-stroke-danger-600]="totpInfo.totpLow"
               r="9.5"
               cy="14"
               cx="14"
               stroke-width="2"
               stroke-dasharray="60"
-              [ngStyle]="{ 'stroke-dashoffset.px': totpInfo.totpDash }"
+              [style.stroke-dashoffset.px]="totpInfo.totpDash"
             ></circle>
             <circle
               class="tw-fill-none"
-              [ngClass]="{
-                'tw-stroke-text-main': !totpInfo.totpLow,
-                'tw-stroke-danger-600': totpInfo.totpLow,
-              }"
+              [class.tw-stroke-text-main]="!totpInfo.totpLow"
+              [class.tw-stroke-danger-600]="totpInfo.totpLow"
               r="11"
               cy="14"
               cx="14"

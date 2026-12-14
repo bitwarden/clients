@@ -8,16 +8,14 @@ import {
   OnInit,
   ViewChild,
 } from "@angular/core";
-import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from "@angular/forms";
-import { combineLatest, firstValueFrom, map, of, shareReplay, switchMap } from "rxjs";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { FormBuilder, ReactiveFormsModule, ValidatorFn } from "@angular/forms";
+import { firstValueFrom, map, of, shareReplay, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { NestingDelimiter } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
@@ -77,7 +75,6 @@ export type AddEditFolderDialogData = {
   ],
 })
 export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
-  private readonly configService = inject(ConfigService);
   private readonly nudgesService = inject(NudgesService);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
@@ -86,20 +83,12 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild("submitBtn") private submitBtn?: ButtonComponent;
 
-  private readonly vfo1Enabled$ = this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation);
-
-  protected readonly vfo1Enabled = toSignal(this.vfo1Enabled$, { initialValue: false });
-
   folder: FolderView = new FolderView();
 
   variant: "add" | "edit" = "add";
 
-  /** Applies the VFO1 name rules when the flag is on, a bare required check otherwise. */
+  /** Requires a name and rejects the nesting delimiter, which the parent select owns. */
   private readonly nameValidator: ValidatorFn = (control) => {
-    if (!this.vfo1Enabled()) {
-      return Validators.required(control);
-    }
-
     const value: string = (control.value ?? "").trim();
 
     if (value.length === 0) {
@@ -117,18 +106,13 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
 
   folderForm = this.formBuilder.group({
     name: ["", this.nameValidator],
-    /** Full path of the folder to nest under, `null` for none; only offered when VFO1 is on. */
+    /** Full path of the folder to nest under, `null` for none. */
     parent: [null as string | null],
   });
 
   /** Callers can suppress the delete affordance even in the edit variant. */
   protected get showDelete(): boolean {
     return this.variant === "edit" && !this.data?.hideDelete;
-  }
-
-  /** Disabled while the form is invalid, unless VFO1 is on. */
-  protected get disableSubmit(): boolean {
-    return !this.vfo1Enabled() && this.folderForm.invalid;
   }
 
   private activeUserId$ = this.accountService.activeAccount$.pipe(map((a) => a?.id));
@@ -158,9 +142,9 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
 
   /** Shown to accounts that predate VFO1 until dismissed from either dialog variant. */
   protected readonly showNestingCallout = toSignal(
-    combineLatest([this.vfo1Enabled$, this.activeUserId$]).pipe(
-      switchMap(([vfo1Enabled, userId]) =>
-        vfo1Enabled && userId != null
+    this.activeUserId$.pipe(
+      switchMap((userId) =>
+        userId != null
           ? this.nudgesService.showNudgeSpotlight$(NudgeType.Vfo1FolderNestingCallout, userId)
           : of(false),
       ),
@@ -180,12 +164,7 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
     private dialogService: DialogService,
     private dialogRef: DialogRef<AddEditFolderDialogResult>,
     @Inject(DIALOG_DATA) private data?: AddEditFolderDialogData,
-  ) {
-    // Reactive forms do not track signals, and the flag can resolve after the control is built.
-    toObservable(this.vfo1Enabled)
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.folderForm.controls.name.updateValueAndValidity());
-  }
+  ) {}
 
   async ngOnInit(): Promise<void> {
     if (this.data?.editFolderConfig) {
@@ -197,21 +176,19 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
       this.folder = new FolderView();
     }
 
-    if (await firstValueFrom(this.vfo1Enabled$)) {
-      if (this.variant === "edit") {
-        // Nesting is encoded in the stored name, so split it across the name field and the select.
-        const { name, parent } = parseFolderName(this.folder.name);
-        this.folderForm.patchValue({ name, parent: parent ?? null });
-        return;
-      }
+    if (this.variant === "edit") {
+      // Nesting is encoded in the stored name, so split it across the name field and the select.
+      const { name, parent } = parseFolderName(this.folder.name);
+      this.folderForm.patchValue({ name, parent: parent ?? null });
+      return;
+    }
 
-      const parentFolderId = this.data?.parentFolderId;
-      if (parentFolderId) {
-        const folders = await firstValueFrom(this.folders$);
-        const parent = folders.find((f) => f.id === parentFolderId);
-        if (parent) {
-          this.folderForm.controls.parent.setValue(normalizedPath(parent.name));
-        }
+    const parentFolderId = this.data?.parentFolderId;
+    if (parentFolderId) {
+      const folders = await firstValueFrom(this.folders$);
+      const parent = folders.find((f) => f.id === parentFolderId);
+      if (parent) {
+        this.folderForm.controls.parent.setValue(normalizedPath(parent.name));
       }
     }
   }
@@ -234,9 +211,7 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
     }
 
     const name = this.folderForm.controls.name.value ?? "";
-    this.folder.name = this.vfo1Enabled()
-      ? composeFolderName(this.folderForm.controls.parent.value, name.trim())
-      : name;
+    this.folder.name = composeFolderName(this.folderForm.controls.parent.value, name.trim());
 
     try {
       const activeUserId = await firstValueFrom(this.activeUserId$);
@@ -329,10 +304,6 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
 
   /** Success toast key for the current variant. */
   private savedMessageKey(): string {
-    if (!this.vfo1Enabled()) {
-      return "editedFolder";
-    }
-
     return this.variant === "edit" ? "folderEdited" : "addedFolder";
   }
 

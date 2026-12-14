@@ -1,3 +1,6 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+
 import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute } from "@angular/router";
@@ -14,14 +17,17 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { ChipGroupItem, DialogService, ToastService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
+import { StateProvider } from "@bitwarden/state";
+import { FakeStateProvider } from "@bitwarden/state-test-utils";
 
 import { GroupDetailsView, InternalGroupApiService as GroupService } from "../core";
 
 import { GroupAddEditDialogResultType } from "./group-add-edit";
 import { GroupsV2Component } from "./groups-v2.component";
+import { OrganizationTableStateService, TableViewState } from "./organization-table-state.service";
 
 describe("GroupsV2Component", () => {
   let component: GroupsV2Component;
@@ -39,8 +45,14 @@ describe("GroupsV2Component", () => {
   let mockConfigService: MockProxy<ConfigService>;
   let mockAccountService: FakeAccountService;
 
+  /** The view a test wants loaded for the component; swap before `createComponent()`. */
+  let loadedState: TableViewState;
+  let mockTableStateService: MockProxy<OrganizationTableStateService>;
+
   let routeParamsSubject: BehaviorSubject<any>;
   let queryParamsSubject: BehaviorSubject<any>;
+  /** The route snapshot's query params a test wants read by `initialFilters`. */
+  let snapshotQueryParams: Record<string, string>;
 
   const orgId = newGuid() as OrganizationId;
   const userId = newGuid() as UserId;
@@ -59,9 +71,20 @@ describe("GroupsV2Component", () => {
     });
   }
 
+  /**
+   * The real template, minus `<app-header>` — it pulls in the full nav dependency tree, which
+   * isn't worth stubbing out. Used by the tests that need real filter chips; everything else
+   * runs against a bare stub (see `configure`).
+   */
+  const realTemplate = readFileSync(join(__dirname, "groups-v2.component.html"), "utf8").replace(
+    "<app-header></app-header>",
+    "",
+  );
+
   beforeEach(async () => {
     routeParamsSubject = new BehaviorSubject({ organizationId: orgId });
     queryParamsSubject = new BehaviorSubject({});
+    snapshotQueryParams = {};
 
     mockApiService = mock<ApiService>();
     mockApiService.getCollections.mockResolvedValue({
@@ -97,6 +120,29 @@ describe("GroupsV2Component", () => {
 
     mockAccountService = mockAccountServiceWith(userId);
 
+    loadedState = {};
+    mockTableStateService = mock<OrganizationTableStateService>();
+    // Read lazily so a test can swap `loadedState` after this setup runs.
+    mockTableStateService.state$.mockImplementation(() => of(loadedState));
+    mockTableStateService.save.mockResolvedValue(undefined);
+
+    await configure();
+  });
+
+  /**
+   * Configures the TestBed. By default the template is stubbed out — most tests only exercise
+   * the component class. Pass `realTemplate: true` to render the actual `bit-table-v2` (needed
+   * to exercise the filter chips), and `stateProvider` to swap the mocked table-state service
+   * for the real one over fake storage.
+   */
+  async function configure(
+    options: { realTemplate?: boolean; stateProvider?: FakeStateProvider } = {},
+  ) {
+    TestBed.resetTestingModule();
+    const tableStateProviders = options.stateProvider
+      ? [{ provide: StateProvider, useValue: options.stateProvider }]
+      : [{ provide: OrganizationTableStateService, useValue: mockTableStateService }];
+
     await TestBed.configureTestingModule({
       imports: [GroupsV2Component],
       schemas: [NO_ERRORS_SCHEMA],
@@ -112,21 +158,27 @@ describe("GroupsV2Component", () => {
         { provide: ToastService, useValue: mockToastService },
         { provide: LogService, useValue: mockLogService },
         { provide: ConfigService, useValue: mockConfigService },
+        ...tableStateProviders,
         {
           provide: ActivatedRoute,
           useValue: {
+            data: of({ titleId: "groups" }),
             params: routeParamsSubject.asObservable(),
             queryParams: queryParamsSubject.asObservable(),
-            snapshot: { queryParams: {} },
+            get snapshot() {
+              return { queryParams: snapshotQueryParams };
+            },
           },
         },
       ],
     })
-      // Mirrors members.component.spec.ts: the real template pulls in app-header's full nav
-      // dependency tree, which isn't worth stubbing out to unit-test the component's logic.
-      .overrideComponent(GroupsV2Component, { set: { imports: [], template: "<div></div>" } })
+      .overrideComponent(GroupsV2Component, {
+        set: options.realTemplate
+          ? { template: realTemplate }
+          : { imports: [], template: "<div></div>" },
+      })
       .compileComponents();
-  });
+  }
 
   /**
    * Creates the component under test. Deferred from `beforeEach` (rather than created
@@ -149,6 +201,216 @@ describe("GroupsV2Component", () => {
     fixture.detectChanges();
     await fixture.whenStable();
   }
+
+  describe("loading the table view", () => {
+    it("seeds the collections filter from the loaded state", async () => {
+      loadedState = { sharedFolders: ["col-eng"] };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).initialFilters().collections).toEqual(["col-eng"]);
+    });
+
+    it("leaves the collections key off when nothing is stored", async () => {
+      loadedState = {};
+      createComponent();
+      await detectAndFlush();
+
+      expect("collections" in (component as any).initialFilters()).toBe(false);
+    });
+
+    it("applies the loaded sort", async () => {
+      loadedState = { sortColumn: "details", sortDirection: "desc" as const };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).sort()).toEqual({ column: "details", direction: "desc" });
+    });
+
+    it("ignores a loaded sort column that no longer exists", async () => {
+      loadedState = { sortColumn: "removedColumn", sortDirection: "desc" as const };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).sort().column).toBeUndefined();
+    });
+
+    it("seeds the search term from the loaded state", async () => {
+      loadedState = { search: "engineering" };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).initialFilters().search).toEqual("engineering");
+    });
+
+    it("prefers a search query param over the loaded search term", async () => {
+      snapshotQueryParams = { search: "from-url" };
+      loadedState = { search: "engineering" };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).initialFilters().search).toEqual("from-url");
+    });
+
+    it("does not clear searchControl when there is no search query param", async () => {
+      snapshotQueryParams = {};
+      queryParamsSubject.next({});
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).searchControl.value).not.toBeUndefined();
+    });
+  });
+
+  describe("saving the table view on destroy", () => {
+    it("does not save while the component is still alive", async () => {
+      loadedState = {};
+      createComponent();
+      await detectAndFlush();
+
+      expect(mockTableStateService.save).not.toHaveBeenCalled();
+    });
+
+    it("saves the current sort when destroyed", async () => {
+      loadedState = {};
+      createComponent();
+      await detectAndFlush();
+
+      (component as any).sort.set({ column: "details", direction: "desc" });
+      await detectAndFlush();
+      fixture.destroy();
+
+      expect(mockTableStateService.save).toHaveBeenCalledWith(
+        userId,
+        orgId,
+        "groups",
+        expect.objectContaining({ sortColumn: "details", sortDirection: "desc" }),
+      );
+    });
+
+    /**
+     * `save` replaces the whole stored record rather than merging into it, so a teardown that
+     * happens before the sort is restored must fall back to the loaded values — otherwise an
+     * unsorted visit writes `undefined` over a sort the user had set on an earlier one.
+     */
+    it("keeps the stored sort when the component is destroyed without one applied", async () => {
+      loadedState = { sortColumn: "removedColumn", sortDirection: "desc" as const };
+      createComponent();
+      await detectAndFlush();
+
+      expect((component as any).sort().column).toBeUndefined();
+      fixture.destroy();
+
+      expect(mockTableStateService.save).toHaveBeenCalledWith(
+        userId,
+        orgId,
+        "groups",
+        expect.objectContaining({ sortColumn: "removedColumn", sortDirection: "desc" }),
+      );
+    });
+
+    /**
+     * A `?search=` deep link seeds the search box, but the term is the URL's, not the user's.
+     * Persisting it would silently replace whatever they had saved, and the next visit without
+     * the param would restore it as though they had typed it.
+     */
+    it("does not persist a search term that came from the query param", async () => {
+      snapshotQueryParams = { search: "from-url" };
+      loadedState = { search: "engineering" };
+      createComponent();
+      await detectAndFlush();
+
+      // The real table seeds its search chip from `initialFilters()`, so the URL-supplied
+      // term is what the destroy handler would observe.
+      (component as any).lastFilterValues.set({ search: "from-url" });
+      await detectAndFlush();
+      fixture.destroy();
+
+      expect(mockTableStateService.save).toHaveBeenCalledWith(
+        userId,
+        orgId,
+        "groups",
+        expect.objectContaining({ search: "engineering" }),
+      );
+    });
+
+    it("persists a search term the user changed away from the query param", async () => {
+      snapshotQueryParams = { search: "from-url" };
+      loadedState = { search: "engineering" };
+      createComponent();
+      await detectAndFlush();
+
+      (component as any).lastFilterValues.set({ search: "typed-by-user" });
+      await detectAndFlush();
+      fixture.destroy();
+
+      expect(mockTableStateService.save).toHaveBeenCalledWith(
+        userId,
+        orgId,
+        "groups",
+        expect.objectContaining({ search: "typed-by-user" }),
+      );
+    });
+  });
+
+  /**
+   * These render the real `bit-table-v2` rather than the stubbed template, because the filter
+   * chips are the thing under test: they self-register with the table and unregister as the
+   * view tears down, which is what made an earlier `onDestroy`-reads-`filterValues()`
+   * implementation silently save nothing.
+   */
+  describe("table view round trip (real template)", () => {
+    let stateProvider: FakeStateProvider;
+
+    type FilterControlHandle = { key: () => string; setValue: (value: unknown) => void };
+    type TableHandle = {
+      filterControls: () => readonly FilterControlHandle[];
+      filterValues: () => Record<string, unknown>;
+    };
+
+    const tableOf = (): TableHandle => (component as any).tableRef() as TableHandle;
+
+    async function createWithRealTable() {
+      await configure({ realTemplate: true, stateProvider });
+      createComponent();
+      await detectAndFlush();
+    }
+
+    beforeEach(async () => {
+      stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
+      await createWithRealTable();
+    });
+
+    it("restores the shared folder filter, search term, and sort on a later visit", async () => {
+      for (const control of tableOf().filterControls()) {
+        if (control.key() === "collections") {
+          control.setValue(["col-eng"]);
+        }
+        if (control.key() === "search") {
+          control.setValue("engineering");
+        }
+      }
+      (component as any).sort.set({ column: "details", direction: "desc" });
+      await detectAndFlush();
+
+      fixture.destroy();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      await createWithRealTable();
+
+      expect(tableOf().filterValues()).toEqual({
+        collections: ["col-eng"],
+        search: "engineering",
+      });
+      expect((component as any).sort()).toEqual({ column: "details", direction: "desc" });
+    });
+
+    it("starts with no filters and the table's default sort when nothing was saved", () => {
+      expect(tableOf().filterValues()).toEqual({ search: "" });
+      // `defaultSort` on the name column, not a restored value.
+      expect((component as any).sort()).toEqual({ column: "details", direction: "asc" });
+    });
+  });
 
   describe("hasNoCollections", () => {
     it("is false when the organization has collections to filter by", async () => {
@@ -187,41 +449,44 @@ describe("GroupsV2Component", () => {
       name: "Engineering Team",
       collections: [{ id: "col-eng", readOnly: false, hidePasswords: false, manage: true }],
     });
-    const row = { details: group, collectionChips: [] };
+    const row = { details: group, collectionChips: [] as ChipGroupItem[] };
 
     beforeEach(() => createComponent());
 
     it("matches on id", () => {
-      expect(component.filterGroups(row, { search: "group-1" })).toBe(true);
+      expect((component as any).filterGroups(row, { search: "group-1" })).toBe(true);
     });
 
     it("matches on name, case-insensitively", () => {
-      expect(component.filterGroups(row, { search: "engineering" })).toBe(true);
+      expect((component as any).filterGroups(row, { search: "engineering" })).toBe(true);
     });
 
     it("does not match on unrelated search text", () => {
-      expect(component.filterGroups(row, { search: "nope" })).toBe(false);
+      expect((component as any).filterGroups(row, { search: "nope" })).toBe(false);
     });
 
     it("passes every row when no collections are selected", () => {
-      expect(component.filterGroups(row, { collections: [] })).toBe(true);
+      expect((component as any).filterGroups(row, { collections: [] })).toBe(true);
     });
 
     it("matches a row with access to a selected collection", () => {
-      expect(component.filterGroups(row, { collections: ["col-eng"] })).toBe(true);
+      expect((component as any).filterGroups(row, { collections: ["col-eng"] })).toBe(true);
     });
 
     it("excludes a row with no access to any selected collection", () => {
-      expect(component.filterGroups(row, { collections: ["col-design"] })).toBe(false);
+      expect((component as any).filterGroups(row, { collections: ["col-design"] })).toBe(false);
     });
 
     it("requires both search and collection filters to match", () => {
       expect(
-        component.filterGroups(row, { search: "engineering", collections: ["col-design"] }),
+        (component as any).filterGroups(row, {
+          search: "engineering",
+          collections: ["col-design"],
+        }),
       ).toBe(false);
-      expect(component.filterGroups(row, { search: "engineering", collections: ["col-eng"] })).toBe(
-        true,
-      );
+      expect(
+        (component as any).filterGroups(row, { search: "engineering", collections: ["col-eng"] }),
+      ).toBe(true);
     });
 
     it("matches a row when a parent collection's selection expands to include a child the row has access to", () => {
@@ -229,7 +494,9 @@ describe("GroupsV2Component", () => {
       // descendant IDs before the row filter ever runs, so a parent/child selection arrives here
       // as multiple collection IDs. The row should match as long as it has access to any of them.
       expect(
-        component.filterGroups(row, { collections: ["col-parent", "col-eng", "col-other-child"] }),
+        (component as any).filterGroups(row, {
+          collections: ["col-parent", "col-eng", "col-other-child"],
+        }),
       ).toBe(true);
     });
   });
@@ -237,8 +504,8 @@ describe("GroupsV2Component", () => {
   describe("confirmDelete", () => {
     const group1 = makeGroup({ id: "group-1", name: "Engineering Team" });
     const group2 = makeGroup({ id: "group-2", name: "Design Team" });
-    const row1 = { details: group1, collectionChips: [] };
-    const row2 = { details: group2, collectionChips: [] };
+    const row1 = { details: group1, collectionChips: [] as ChipGroupItem[] };
+    const row2 = { details: group2, collectionChips: [] as ChipGroupItem[] };
 
     beforeEach(async () => {
       createComponent();
@@ -246,7 +513,7 @@ describe("GroupsV2Component", () => {
     });
 
     it("does nothing when given no rows", async () => {
-      await component.confirmDelete([]);
+      await (component as any).confirmDelete([]);
       expect(mockDialogService.openSimpleDialog).not.toHaveBeenCalled();
     });
 
@@ -254,7 +521,7 @@ describe("GroupsV2Component", () => {
       mockDialogService.openSimpleDialog.mockResolvedValue(true);
       mockGroupService.deleteMany.mockResolvedValue(undefined);
 
-      await component.confirmDelete([row1]);
+      await (component as any).confirmDelete([row1]);
 
       expect(mockDialogService.openSimpleDialog).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -273,7 +540,7 @@ describe("GroupsV2Component", () => {
       mockDialogService.openSimpleDialog.mockResolvedValue(true);
       mockGroupService.deleteMany.mockResolvedValue(undefined);
 
-      await component.confirmDelete([row1, row2]);
+      await (component as any).confirmDelete([row1, row2]);
 
       expect(mockDialogService.openSimpleDialog).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -291,7 +558,7 @@ describe("GroupsV2Component", () => {
     it("does not delete or toast when the admin cancels the dialog", async () => {
       mockDialogService.openSimpleDialog.mockResolvedValue(false);
 
-      await component.confirmDelete([row1]);
+      await (component as any).confirmDelete([row1]);
 
       expect(mockGroupService.deleteMany).not.toHaveBeenCalled();
       expect(mockToastService.showToast).not.toHaveBeenCalled();
@@ -301,7 +568,7 @@ describe("GroupsV2Component", () => {
       mockDialogService.openSimpleDialog.mockResolvedValue(true);
       mockGroupService.deleteMany.mockRejectedValue(new Error("boom"));
 
-      await component.confirmDelete([row1]);
+      await (component as any).confirmDelete([row1]);
 
       expect(mockLogService.error).toHaveBeenCalled();
       expect(mockToastService.showToast).not.toHaveBeenCalled();
@@ -316,12 +583,12 @@ describe("GroupsV2Component", () => {
 
     it("deletes whatever the table last reported as selected", async () => {
       const group = makeGroup({ id: "group-1" });
-      const row = { details: group, collectionChips: [] };
+      const row = { details: group, collectionChips: [] as ChipGroupItem[] };
       mockDialogService.openSimpleDialog.mockResolvedValue(true);
       mockGroupService.deleteMany.mockResolvedValue(undefined);
 
-      component.selectedGroups.set([row]);
-      component.confirmDeleteSelected();
+      (component as any).selectedGroups.set([row]);
+      (component as any).confirmDeleteSelected();
       // confirmDeleteSelected fires confirmDelete without awaiting it; let its promise chain
       // (dialog confirm -> delete -> toast) settle before asserting.
       await new Promise((resolve) => setImmediate(resolve));
@@ -338,7 +605,7 @@ describe("GroupsV2Component", () => {
 
     it("opens the edit dialog for the clicked row's group, scoped to the current organization", async () => {
       const group = makeGroup({ id: "group-1" });
-      const row = { details: group, collectionChips: [] };
+      const row = { details: group, collectionChips: [] as ChipGroupItem[] };
 
       mockDialogService.open.mockReturnValue({
         closed: of(GroupAddEditDialogResultType.Saved),
@@ -356,7 +623,7 @@ describe("GroupsV2Component", () => {
 
     it("refreshes the list when the dialog reports Saved", async () => {
       const group = makeGroup({ id: "group-1" });
-      const row = { details: group, collectionChips: [] };
+      const row = { details: group, collectionChips: [] as ChipGroupItem[] };
 
       mockDialogService.open.mockReturnValue({
         closed: of(GroupAddEditDialogResultType.Saved),
@@ -371,7 +638,7 @@ describe("GroupsV2Component", () => {
 
     it("removes the row and does not toast, when the dialog reports Deleted", async () => {
       const group = makeGroup({ id: "group-1" });
-      const row = { details: group, collectionChips: [] };
+      const row = { details: group, collectionChips: [] as ChipGroupItem[] };
 
       component["rows"].set([row]);
       expect(component["rows"]()).toContain(row);
@@ -392,7 +659,7 @@ describe("GroupsV2Component", () => {
       mockGroupService.getAllDetails.mockReturnValue(new Promise(() => {})); // never resolves
       createComponent();
 
-      expect(component.hasNoGroups()).toBe(false);
+      expect((component as any).hasNoGroups()).toBe(false);
     });
 
     it("is true once loaded with zero groups", async () => {
@@ -400,7 +667,7 @@ describe("GroupsV2Component", () => {
       createComponent();
       await detectAndFlush();
 
-      expect(component.hasNoGroups()).toBe(true);
+      expect((component as any).hasNoGroups()).toBe(true);
     });
 
     it("is false once loaded with at least one group", async () => {
@@ -408,7 +675,7 @@ describe("GroupsV2Component", () => {
       createComponent();
       await detectAndFlush();
 
-      expect(component.hasNoGroups()).toBe(false);
+      expect((component as any).hasNoGroups()).toBe(false);
     });
   });
 });
