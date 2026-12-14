@@ -66,6 +66,11 @@ export class DefaultProcessReloadService implements ProcessReloadServiceAbstract
     const accounts = await firstValueFrom(this.accountService.accounts$);
 
     for (const userId of Object.keys(accounts ?? {}) as UserId[]) {
+      // A logged out account has no PIN in memory.
+      if ((await this.authService.getAuthStatus(userId)) === AuthenticationStatus.LoggedOut) {
+        continue;
+      }
+
       if ((await this.pinService.getPinLockType(userId)) !== "AfterFirstUnlock") {
         continue;
       }
@@ -87,6 +92,11 @@ export class DefaultProcessReloadService implements ProcessReloadServiceAbstract
       this.accountService.activeAccount$.pipe(getOptionalUserId, timeout(STATE_READ_TIMEOUT_MS)),
     );
     if (activeUserId == null) {
+      return;
+    }
+    // The active account can still be the one that was just logged out. It has no vault timeout
+    // to act on, and its settings may no longer be readable.
+    if ((await this.authService.getAuthStatus(activeUserId)) === AuthenticationStatus.LoggedOut) {
       return;
     }
 

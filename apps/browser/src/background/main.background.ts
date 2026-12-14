@@ -603,6 +603,12 @@ export default class MainBackground {
 
   changeLoginPasswordService: ChangeLoginPasswordService;
 
+  /**
+   * Whether {@link bootstrap} got through every startup step. The sync it defers by 500ms runs
+   * after this is set, so this says the extension is wired up, not that it holds server data.
+   */
+  initializationCompleted = false;
+
   onUpdatedRan: boolean;
   onReplacedRan: boolean;
   organizationUserService: OrganizationUserService;
@@ -896,7 +902,6 @@ export default class MainBackground {
     this.biometricsService = browserBiometricsService;
 
     this.keyService = new DefaultKeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -1124,7 +1129,6 @@ export default class MainBackground {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1984,6 +1988,7 @@ export default class MainBackground {
 
     await this.initOverlayAndTabsBackground();
     this.badgeService.startListening();
+    this.initializationCompleted = true;
 
     return new Promise<void>((resolve) => {
       setTimeout(async () => {
