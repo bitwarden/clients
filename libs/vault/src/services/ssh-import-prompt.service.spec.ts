@@ -27,6 +27,12 @@ const exampleEcdsaKey = {
   fingerprint: "ecdsa_fingerprint",
 } as sdkInternal.SshKeyView;
 
+const examplePostQuantumKey = {
+  privateKey: "mldsa_private_key",
+  publicKey: "ssh-mldsa44-ed25519 AAAA...",
+  fingerprint: "mldsa_fingerprint",
+} as sdkInternal.SshKeyView;
+
 const exampleSshKeyData = new SshKeyData(
   new SshKeyApi({
     publicKey: exampleSshKey.publicKey,
@@ -146,6 +152,34 @@ describe("SshImportPromptService", () => {
 
       expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
       expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.SSHecdsa);
+      expect(logService.error).not.toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success" }),
+      );
+      expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("blocks post-quantum key import when PostQuantumSshKeys flag is disabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(examplePostQuantumKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("mldsa_key");
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PostQuantumSshKeys);
+      expect(logService.error).toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error" }),
+      );
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("allows post-quantum key import when PostQuantumSshKeys flag is enabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(examplePostQuantumKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("mldsa_key");
+      configService.getFeatureFlag.mockResolvedValue(true);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PostQuantumSshKeys);
       expect(logService.error).not.toHaveBeenCalled();
       expect(toastService.showToast).toHaveBeenCalledWith(
         expect.objectContaining({ variant: "success" }),

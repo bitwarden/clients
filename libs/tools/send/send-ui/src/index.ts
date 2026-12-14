@@ -12,7 +12,13 @@ export { SendTableComponent } from "./send-table/send-table.component";
 export { SendTableV2Component } from "./send-table-v2/send-table-v2.component";
 export { SendListComponent, SendListState } from "./send-list/send-list.component";
 export { toSendItemVaultViews, type SendItemVaultViews } from "./utils/send-item-vault-views";
+export { SendSuccessComponent } from "./send-success/send-success.component";
+export {
+  SendSuccessDrawerComponent,
+  SendSuccessDrawerData,
+} from "./send-success-drawer/send-success-drawer.component";
 export {
   removeSendAuthI18nKeys,
   type RemoveSendAuthI18nKeys,
 } from "./send-auth/remove-send-auth-i18n";
+export { FILE_SEND_NUDGE_OPTIONS } from "./premium-upgrade-nudge-options";

@@ -18,7 +18,6 @@ import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   GroupApiService,
   GroupView,
@@ -44,7 +43,6 @@ describe("MemberAccessReportService", () => {
   const mockCipherService = mock<CipherService>();
   const mockLogService = mock<LogService>();
   const mockGroupApiService = mock<GroupApiService>();
-  const mockVfo1TerminologyService = mock<Vfo1TerminologyService>();
   let memberAccessReportService: MemberAccessReportService;
   const i18nMock = mock<I18nService>({
     t(key) {
@@ -61,7 +59,6 @@ describe("MemberAccessReportService", () => {
     );
     // Default: mock groups as empty array (tests can override)
     mockGroupApiService.getAll.mockResolvedValue([]);
-    mockVfo1TerminologyService.enabled.mockReturnValue(false);
     memberAccessReportService = new MemberAccessReportService(
       reportApiService,
       i18nMock,
@@ -73,7 +70,6 @@ describe("MemberAccessReportService", () => {
       mockCipherService,
       mockLogService,
       mockGroupApiService,
-      mockVfo1TerminologyService,
     );
   });
 

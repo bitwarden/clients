@@ -9,18 +9,29 @@ import * as stories from "./popup-layout.stories";
 The popup tab navigation component composes together the popup page and the bottom tab navigation
 footer. This component is intended to be used a level _above_ each extension tab's page code.
 
-The navigation footer renders an array of nav buttons that are passed as an input. It uses the
-Angular router to determine which page is currently active, and styles the button appropriately.
-Clicking on the buttons will navigate to the correct route. The navigation footer has a max-width
-built in so that the page looks nice when the extension is popped out.
+Project a `bit-bottom-navigation` for the footer. It uses the Angular router to determine which page
+is currently active, and styles the button appropriately. Clicking on the buttons will navigate to
+the correct route. The navigation footer has a max-width built in so that the page looks nice when
+the extension is popped out.
 
 Long button names will be ellipsed.
 
 Usage example:
 
 ```html
-<popup-tab-navigation [navButtons]="[]">
+<popup-tab-navigation>
   <popup-page></popup-page>
+  <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+    {{ "vault" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item
+    route="/tabs/settings"
+    [icon]="SettingsInactive"
+    [iconActive]="SettingsActive"
+  >
+    <bit-berry type="status" variant="primary"></bit-berry>
+    {{ "settings" | i18n }}
+  </bit-bottom-nav-item>
 </popup-tab-navigation>
 ```
 

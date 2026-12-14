@@ -15,7 +15,6 @@ import { OrganizationData } from "@bitwarden/common/admin-console/models/data/or
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -26,7 +25,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { InternalGroupApiService } from "../../core";
@@ -178,7 +176,6 @@ export default {
     moduleMetadata({
       imports: [
         SharedOrganizationModule,
-        Vfo1I18nPipe,
         CopyClickDirective,
         GroupAddDialogComponent,
         GroupEditDialogComponent,
@@ -211,19 +208,8 @@ function makeEditRender(
   params: GroupEditDialogParams,
   org: Organization,
   group: GroupDetailsView,
-  vfo1Enabled = false,
 ): EditStory["render"] {
   return () => ({
-    ...(vfo1Enabled
-      ? {
-          // Vfo1TerminologyService is `providedIn: "root"`, so its ConfigService dependency must
-          // be overridden at the application root rather than in the story's moduleMetadata child
-          // injector, which Vfo1TerminologyService can't see.
-          applicationConfig: {
-            providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-          },
-        }
-      : {}),
     moduleMetadata: {
       providers: [
         { provide: DIALOG_DATA, useValue: params },
@@ -261,15 +247,11 @@ export const EditGroupWithExternalId: EditStory = {
   ),
 };
 
-/**
- * Existing group opened directly on the Collections tab, with the VFO1 terminology flag on —
- * tab label, description text, and access-selector copy render "shared folder" terminology.
- */
-export const EditGroupCollectionsTabVfo1Enabled: EditStory = {
+/** Existing group opened directly on the Shared folders tab. */
+export const EditGroupCollectionsTab: EditStory = {
   render: makeEditRender(
     { organizationId: ORG_ID, groupId: GROUP_ID, initialTab: GroupAddEditTabType.Collections },
     mockOrganization(),
     mockGroupDetails,
-    true,
   ),
 };

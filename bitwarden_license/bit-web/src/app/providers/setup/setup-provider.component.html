@@ -7,11 +7,11 @@
         [ariaLabel]="'appLogoLabel' | i18n"
       ></bit-svg>
       <p class="tw-text-center">
-        <i
-          class="bwi bwi-spinner bwi-spin bwi-2x tw-text-muted"
+        <bit-icon
+          name="bwi-spinner"
+          class="bwi-spin bwi-2x tw-text-muted"
           title="{{ 'loading' | i18n }}"
-          aria-hidden="true"
-        ></i>
+        ></bit-icon>
         <span class="tw-sr-only">{{ "loading" | i18n }}</span>
       </p>
     </div>
@@ -24,7 +24,14 @@
       <bit-card>
         <p>{{ "setupProviderLoginDesc" | i18n }}</p>
         <hr />
-        <button bitButton type="button" [block]="true" (click)="login()" buttonType="primary">
+        <button
+          id="setup-provider_button_log-in"
+          bitButton
+          type="button"
+          [block]="true"
+          (click)="login()"
+          buttonType="primary"
+        >
           {{ "logIn" | i18n }}
         </button>
       </bit-card>

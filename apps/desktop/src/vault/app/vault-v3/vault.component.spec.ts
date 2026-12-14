@@ -1,9 +1,12 @@
 import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
+import { BehaviorSubject } from "rxjs";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { OrganizationId } from "@bitwarden/common/types/guid";
+import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService } from "@bitwarden/components";
 import { ALL_ITEMS_SCOPE, MY_ITEMS_ROUTE, VaultScope, VaultScopeType } from "@bitwarden/vault";
 
@@ -21,7 +24,7 @@ describe("VaultComponent openImport", () => {
   const router = mock<Router>();
   const dialogService = mock<DialogService>();
 
-  const openImport = (options: { importUpgrade: boolean; vfo1: boolean; scope: VaultScope }) => {
+  const openImport = (options: { importUpgrade: boolean; scope: VaultScope }) => {
     configService.getFeatureFlag.mockImplementation((flag) =>
       Promise.resolve(flag === FeatureFlag.ImportUpgrade ? options.importUpgrade : false),
     );
@@ -29,7 +32,6 @@ describe("VaultComponent openImport", () => {
       configService,
       router,
       dialogService,
-      vfo1Foundation: () => options.vfo1,
       vaultScope: () => options.scope,
       vaultNav: () => undefined,
     }) as unknown as { openImport(): Promise<void> };
@@ -49,7 +51,7 @@ describe("VaultComponent openImport", () => {
 
   describe("with the import upgrade on", () => {
     it("starts the import on the organization when viewing its vault", async () => {
-      await openImport({ importUpgrade: true, vfo1: true, scope: organizationScope() });
+      await openImport({ importUpgrade: true, scope: organizationScope() });
 
       expect(router.navigate).toHaveBeenCalledWith(["/import"], {
         queryParams: { defaultOrganizationId: organizationId },
@@ -60,7 +62,6 @@ describe("VaultComponent openImport", () => {
     it("starts the import on the shared folder too when viewing one", async () => {
       await openImport({
         importUpgrade: true,
-        vfo1: true,
         scope: organizationScope(sharedFolderId),
       });
 
@@ -72,7 +73,6 @@ describe("VaultComponent openImport", () => {
     it("leaves out the collection while it is still the My items placeholder, not an id", async () => {
       await openImport({
         importUpgrade: true,
-        vfo1: true,
         scope: organizationScope(MY_ITEMS_ROUTE),
       });
 
@@ -89,20 +89,14 @@ describe("VaultComponent openImport", () => {
     ])(
       "starts the import from the personal page %j so it ends there",
       async (scope, startedFrom) => {
-        await openImport({ importUpgrade: true, vfo1: true, scope });
+        await openImport({ importUpgrade: true, scope });
 
         expect(router.navigate).toHaveBeenCalledWith(["/import"], { queryParams: { startedFrom } });
       },
     );
 
     it("passes no scope when viewing all items", async () => {
-      await openImport({ importUpgrade: true, vfo1: true, scope: ALL_ITEMS_SCOPE });
-
-      expect(router.navigate).toHaveBeenCalledWith(["/import"]);
-    });
-
-    it("passes no scope without the new vault layout, as the legacy import didn't", async () => {
-      await openImport({ importUpgrade: true, vfo1: false, scope: organizationScope() });
+      await openImport({ importUpgrade: true, scope: ALL_ITEMS_SCOPE });
 
       expect(router.navigate).toHaveBeenCalledWith(["/import"]);
     });
@@ -112,7 +106,6 @@ describe("VaultComponent openImport", () => {
     it("opens the legacy import dialog on the organization and shared folder", async () => {
       await openImport({
         importUpgrade: false,
-        vfo1: true,
         scope: organizationScope(sharedFolderId),
       });
 
@@ -121,13 +114,67 @@ describe("VaultComponent openImport", () => {
       });
       expect(router.navigate).not.toHaveBeenCalled();
     });
+  });
+});
 
-    it("opens the legacy import dialog with no scope without the new vault layout", async () => {
-      await openImport({ importUpgrade: false, vfo1: false, scope: organizationScope() });
+// `openDeepLinkedCipher` uses only the cipher service and `viewCipher`, so it is run on the
+// component's prototype with just those.
+describe("VaultComponent openDeepLinkedCipher", () => {
+  const userId = "a7c1e2b3-4d5e-4f60-8a9b-0c1d2e3f4a5b" as UserId;
+  const cipherId = "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6";
+  const cipherService = mock<CipherService>();
+  const viewCipher = jest.fn();
+  let listViews$: BehaviorSubject<CipherView[] | null>;
 
-      expect(dialogService.open).toHaveBeenCalledWith(ImportDesktopComponent, {
-        data: { defaultOrganizationId: undefined, defaultCollectionId: undefined },
-      });
-    });
+  const openDeepLinkedCipher = (id: string) => {
+    const component = Object.assign(Object.create(VaultComponent.prototype), {
+      cipherService,
+      viewCipher,
+    }) as unknown as { openDeepLinkedCipher(userId: UserId, id: string): Promise<void> };
+    return component.openDeepLinkedCipher(userId, id);
+  };
+
+  const viewOf = (id: string) => Object.assign(new CipherView(), { id });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    listViews$ = new BehaviorSubject<CipherView[] | null>([viewOf(cipherId)]);
+    cipherService.cipherListViews$.mockReturnValue(listViews$);
+  });
+
+  it("decrypts and opens a cipher that is in the list", async () => {
+    const cipher = viewOf(cipherId);
+    cipherService.decryptByIds.mockResolvedValue([cipher]);
+
+    await openDeepLinkedCipher(cipherId);
+
+    expect(cipherService.decryptByIds).toHaveBeenCalledWith(userId, [cipherId]);
+    expect(viewCipher).toHaveBeenCalledWith(cipher);
+  });
+
+  it("waits for the list to load before looking up the cipher", async () => {
+    listViews$.next(null);
+    cipherService.decryptByIds.mockResolvedValue([viewOf(cipherId)]);
+
+    const opened = openDeepLinkedCipher(cipherId);
+    listViews$.next([viewOf(cipherId)]);
+    await opened;
+
+    expect(viewCipher).toHaveBeenCalled();
+  });
+
+  it("neither decrypts nor opens a cipher that is not in the list", async () => {
+    await openDeepLinkedCipher("4f5a6b7c-8d9e-4a0b-9c1d-2e3f4a5b6c7d");
+
+    expect(cipherService.decryptByIds).not.toHaveBeenCalled();
+    expect(viewCipher).not.toHaveBeenCalled();
+  });
+
+  it("does not open anything when the cipher fails to decrypt", async () => {
+    cipherService.decryptByIds.mockResolvedValue([]);
+
+    await openDeepLinkedCipher(cipherId);
+
+    expect(viewCipher).not.toHaveBeenCalled();
   });
 });

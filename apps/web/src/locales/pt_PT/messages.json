@@ -8637,7 +8637,7 @@
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "fingerprintEnsureIntegrityVerify": {
-    "message": "Para garantir a integridade das suas chaves de encriptação, verifique a frase de impressão digital do utilizador antes de continuar.",
+    "message": "Para garantir a integridade das suas chaves de encriptação, verifique a frase de identificação do utilizador antes de continuar.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "fingerprintMatchInfo": {
@@ -16767,10 +16767,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Organize o seu cofre com o Arquivo"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Oculte os itens que não quer ver nos resultados de pesquisa ou nas sugestões de preenchimento automático, sem os perder definitivamente."
   },
   "unArchive": {
     "message": "Desarquivar"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "Coleções de $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Pastas partilhadas de $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Convide toda a sua equipa com um único link"
   },
@@ -22224,14 +22242,14 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Reenviar convite",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 convite enviado"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ convites enviados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22240,10 +22258,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 convite não enviado"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ convites não enviados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22252,7 +22270,7 @@
     }
   },
   "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "message": "$FAILED$ não enviados | $SENT$ enviados",
     "description": "Summary in the dialog listing members whose invites failed",
     "placeholders": {
       "failed": {
@@ -22266,10 +22284,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 membro restaurado"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ membros restaurados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22278,10 +22296,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "O acesso de 1 membro não foi restabelecido"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "O acesso de $COUNT$ membros não foi restabelecido",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22290,7 +22308,7 @@
     }
   },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "$FAILED$ não restabelecidos | $RESTORED$ restabelecidos",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
       "failed": {
@@ -22304,23 +22322,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Adicionar ao Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Adicionar ao Privileged Controls",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Remover da organização",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "Confirmar 1 membro",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "Confirmar $COUNT$ membros",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,22 +22348,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "Para garantir a integridade das suas chaves de encriptação, verifique a frase de identificação exclusiva de cada utilizador antes de continuar.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Confirmar membros",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Não existe uma chave pública disponível",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 membro confirmado"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ membros confirmados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22354,10 +22372,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 membro não foi confirmado"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ membros não foram confirmados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "message": "$FAILED$ não foram confirmados | $CONFIRMED$ confirmados",
     "description": "Summary in the dialog listing members who failed to be confirmed",
     "placeholders": {
       "failed": {
