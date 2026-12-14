@@ -53,7 +53,9 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  *
  * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
  * "Import items" once the welcome has been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
- * once theirs has. It goes when the user selects what it sits on, or tries the feature.
+ * once theirs has. Dots show one step after another, not all at once: the next step's dots wait
+ * until the one before has gone. A dot goes when the user selects what it sits on, or tries the
+ * feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
@@ -61,8 +63,22 @@ export class PremiumTrialBerryService {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly stateProvider = inject(StateProvider);
 
-  /** The dots to show this user now. Empty for anyone not in a running trial. */
+  /**
+   * The dots to show this user now: those of the first step, in the order the user is taken through
+   * the Premium features, that still has one due. Empty for anyone not in a running trial.
+   */
   visible$(userId: UserId): Observable<ReadonlySet<PremiumTrialBerry>> {
+    return this.due$(userId).pipe(
+      map((steps) => new Set(steps.find((step) => step.length > 0) ?? [])),
+      distinctUntilChanged((a, b) => a.size === b.size && [...a].every((berry) => b.has(berry))),
+    );
+  }
+
+  /**
+   * The dots that are due, grouped into the steps they are shown in, in order. A step holds the
+   * dots of one feature, which show together.
+   */
+  private due$(userId: UserId): Observable<PremiumTrialBerry[][]> {
     // The trial is checked first: this is subscribed on every page of the popup for every user,
     // and the user's progress reads their items and Sends, which only a running trial needs.
     return this.billingAccountProfileStateService.premiumTrial$(userId).pipe(
@@ -79,25 +95,20 @@ export class PremiumTrialBerryService {
               map(([welcomeShown, tour, progress, cleared]) => {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
-                const due: PremiumTrialBerry[] = [
-                  ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
-                  ...(pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : []),
-                  ...(pointedAt(PremiumTrialTourStop.SendFiles)
+                const steps: PremiumTrialBerry[][] = [
+                  welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
+                  pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
+                  pointedAt(PremiumTrialTourStop.SendFiles)
                     ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
-                    : []),
+                    : [],
                 ];
-                return due.filter((berry) => !(cleared ?? []).includes(berry));
+                return steps.map((step) =>
+                  step.filter((berry) => !(cleared ?? []).includes(berry)),
+                );
               }),
             )
-          : of([] as PremiumTrialBerry[]),
+          : of([] as PremiumTrialBerry[][]),
       ),
-      distinctUntilChanged((a, b) => {
-        if (a.length !== b.length) {
-          return false;
-        }
-        return a.every((berry, i) => berry === b[i]);
-      }),
-      map((berries) => new Set(berries)),
     );
   }
 
@@ -122,8 +133,8 @@ export class PremiumTrialBerryService {
     if (berry == null) {
       return;
     }
-    const visible = await firstValueFrom(this.visible$(userId));
-    if (visible.has(berry)) {
+    const due = (await firstValueFrom(this.due$(userId))).flat();
+    if (due.includes(berry)) {
       await this.clear(userId, berry);
     }
   }
