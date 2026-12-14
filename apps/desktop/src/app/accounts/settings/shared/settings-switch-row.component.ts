@@ -16,14 +16,13 @@ import {
 } from "@angular/forms";
 
 import { FormFieldModule, SwitchComponent } from "@bitwarden/components";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
 
 import { settingText } from "./setting-text";
 
 /**
- * The row of `setting`, with a switch, its On/Off text, and the setting's label and description.
+ * The row of `setting`, with a switch and the setting's label and description.
  * Bind it with `formControlName`. Content with `slot="label-end"` renders after the label, a
  * projected `bit-hint` after the hint, and other projected content below the switch.
  */
@@ -31,7 +30,7 @@ import { settingText } from "./setting-text";
   selector: "app-settings-switch-row",
   templateUrl: "settings-switch-row.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldModule, I18nPipe, ReactiveFormsModule, SwitchComponent],
+  imports: [FormFieldModule, ReactiveFormsModule, SwitchComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSwitchRowComponent, multi: true }],
   host: {
     class: "tw-block tw-p-4",
@@ -53,14 +52,12 @@ export class SettingsSwitchRowComponent implements ControlValueAccessor {
   );
 
   protected readonly switchControl = new FormControl(false, { nonNullable: true });
-  protected readonly on = signal(false);
 
   private readonly notifyOnChange = signal<(value: boolean) => void>(() => {});
   protected readonly notifyOnTouched = signal<() => void>(() => {});
 
   constructor() {
     this.switchControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.on.set(value);
       this.notifyOnChange()(value);
       this.changed.emit(value);
     });
@@ -68,7 +65,6 @@ export class SettingsSwitchRowComponent implements ControlValueAccessor {
 
   writeValue(value: boolean): void {
     this.switchControl.setValue(value, { emitEvent: false });
-    this.on.set(value);
   }
 
   registerOnChange(fn: (value: boolean) => void): void {
