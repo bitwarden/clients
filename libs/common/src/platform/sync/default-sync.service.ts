@@ -307,12 +307,7 @@ export class DefaultSyncService extends CoreSyncService {
       response.premiumPersonally,
       response.premiumFromOrganization,
       response.id,
-      response.premiumTrialEndDate != null
-        ? {
-            endDate: new Date(response.premiumTrialEndDate),
-            startDate: response.creationDate != null ? new Date(response.creationDate) : null,
-          }
-        : null,
+      this.getPremiumTrial(response),
     );
     await this.keyConnectorService.setUsesKeyConnector(response.usesKeyConnector, response.id);
 
@@ -330,6 +325,22 @@ export class DefaultSyncService extends CoreSyncService {
     if (await firstValueFrom(this.keyConnectorService.convertAccountRequired$)) {
       this.messageSender.send("convertAccountToKeyConnector");
     }
+  }
+
+  private getPremiumTrial(response: ProfileResponse) {
+    const endDate = this.parseDate(response.premiumTrialEndDate);
+    if (endDate == null) {
+      return null;
+    }
+    return { endDate, startDate: this.parseDate(response.creationDate) };
+  }
+
+  private parseDate(value: string | null | undefined): Date | null {
+    if (value == null) {
+      return null;
+    }
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
   }
 
   private async setForceSetPasswordReasonIfNeeded(profileResponse: ProfileResponse) {
