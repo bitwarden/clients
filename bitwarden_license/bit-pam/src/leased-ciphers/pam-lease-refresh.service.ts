@@ -14,6 +14,7 @@ import {
   retry,
   skip,
   startWith,
+  Subject,
   Subscription,
   switchMap,
 } from "rxjs";
@@ -56,6 +57,7 @@ const LIST_RETRY_MS = 30_000;
  */
 export class PamLeaseRefreshService {
   private expiryTimer?: Subscription;
+  private readonly leaseEnded$ = new Subject<void>();
 
   constructor(
     private stateProvider: StateProvider,
@@ -133,6 +135,7 @@ export class PamLeaseRefreshService {
       merge(
         of(null),
         notifications$.pipe(filter((n) => n.type === NotificationType.RefreshAccessRequest)),
+        this.leaseEnded$,
         // Full syncs only; `syncCompleted` also follows each single-cipher push.
         this.syncService.lastSync$(userId).pipe(
           map((date) => date?.getTime()),
@@ -275,12 +278,10 @@ export class PamLeaseRefreshService {
     }
   }
 
+  /** Queues the re-read behind any refresh in flight, so an older lease list never lands last. */
   private async onLeaseEnd(): Promise<void> {
     await this.pruneLapsed();
-    const statuses = await firstValueFrom(this.authService.authStatuses$);
-    for (const userId of unlockedUserIds(statuses)) {
-      await this.refresh(userId);
-    }
+    this.leaseEnded$.next();
   }
 
   /** Drops lapsed copies from session storage; `start`'s streams then reschedule. */

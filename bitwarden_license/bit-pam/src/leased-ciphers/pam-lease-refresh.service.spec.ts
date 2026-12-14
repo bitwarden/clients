@@ -433,6 +433,28 @@ describe("PamLeaseRefreshService", () => {
       expect((await stored())?.leases.first.notAfter).toBe(at(120_000));
     });
 
+    it("queues the expiry task's read, so a revocation pushed meanwhile is not undone", async () => {
+      accessLeaseSdkService.listMyLeases.mockResolvedValue([lease("first")]);
+      subscription = service.start();
+      await awaitAsync();
+      expect(await storedIds()).toEqual(["first"]);
+      let resolveSlowList!: (leases: AccessLeaseView[]) => void;
+      accessLeaseSdkService.listMyLeases
+        .mockReturnValueOnce(new Promise((resolve) => (resolveSlowList = resolve)))
+        .mockResolvedValueOnce([]);
+
+      const [[, expiryTask]] = taskSchedulerService.registerTaskHandler.mock.calls;
+      expiryTask();
+      await awaitAsync();
+      push(NotificationType.RefreshAccessRequest);
+      await awaitAsync();
+      resolveSlowList([lease("first")]);
+      await awaitAsync();
+
+      expect(accessLeaseSdkService.listMyLeases).toHaveBeenCalledTimes(3);
+      expect(await storedIds()).toEqual([]);
+    });
+
     it("clears a stale expiry timer before scheduling", async () => {
       const clear = jest.spyOn(
         service as unknown as { clearStaleExpiryTimer: () => Promise<void> },
