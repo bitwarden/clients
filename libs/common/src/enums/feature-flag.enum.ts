@@ -103,6 +103,7 @@ export enum FeatureFlag {
 
   /* VFO */
   VFO1Foundation = "vfo1-foundation",
+  PM47260_DesktopSettingsPages = "pm-47260-desktop-settings-pages",
 }
 
 export type AllowedFeatureFlagTypes = boolean | number | string;
@@ -209,6 +210,7 @@ export const DefaultFeatureFlagValue = {
 
   /* VFO */
   [FeatureFlag.VFO1Foundation]: FALSE,
+  [FeatureFlag.PM47260_DesktopSettingsPages]: FALSE,
 } satisfies Record<FeatureFlag, AllowedFeatureFlagTypes>;
 
 export type DefaultFeatureFlagValueType = typeof DefaultFeatureFlagValue;
