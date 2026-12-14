@@ -242,14 +242,24 @@ export class VaultPopupListTableComponent {
     ),
   );
 
-  /** The empty vault's wording for a user in a reverse Premium trial, null for anyone else. */
-  protected readonly trialEmptyVaultCopy = toSignal(
+  private readonly trialCopy = toSignal(
     this.accountService.activeAccount$.pipe(
       getUserId,
       switchMap((userId) => this.premiumTrialEmptyVaultService.copy$(userId)),
     ),
     { initialValue: null },
   );
+
+  /**
+   * The empty vault's wording for a user in a reverse Premium trial, null for anyone else and for
+   * a folder or an organization, whose empty states are not the vault being empty.
+   */
+  protected readonly trialEmptyVaultCopy = computed(() => {
+    const scope = this.listTableService.vaultScope();
+    const wholeVault =
+      scope.type === VaultScopeType.MyVault || scope.type === VaultScopeType.AllItems;
+    return wholeVault ? this.trialCopy() : null;
+  });
 
   /** The scoped organization's name, for the empty state's "No items in {org}" copy. */
   protected readonly scopedOrganizationName = computed(() =>

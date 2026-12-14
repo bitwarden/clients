@@ -47,8 +47,8 @@ export class PremiumTrialBerryAnchorComponent {
   private readonly accountService = inject(AccountService);
   private readonly premiumTrialBerryService = inject(PremiumTrialBerryService);
 
-  /** Which of the trial's dots this button carries. */
-  readonly berry = input.required<PremiumTrialBerry>();
+  /** Which of the trial's dots this button carries. Null when it carries none. */
+  readonly berry = input.required<PremiumTrialBerry | null>();
 
   private readonly userId = toSignal(
     this.accountService.activeAccount$.pipe(map((account) => account?.id)),
@@ -57,7 +57,7 @@ export class PremiumTrialBerryAnchorComponent {
   protected readonly visible = toSignal(
     combineLatest([toObservable(this.berry), this.accountService.activeAccount$]).pipe(
       switchMap(([berry, account]) =>
-        account
+        account && berry != null
           ? this.premiumTrialBerryService
               .visible$(account.id)
               .pipe(map((berries) => berries.has(berry)))
@@ -69,8 +69,9 @@ export class PremiumTrialBerryAnchorComponent {
 
   protected async clear(): Promise<void> {
     const userId = this.userId();
-    if (userId && this.visible()) {
-      await this.premiumTrialBerryService.clear(userId, this.berry());
+    const berry = this.berry();
+    if (userId && berry != null && this.visible()) {
+      await this.premiumTrialBerryService.clear(userId, berry);
     }
   }
 }
