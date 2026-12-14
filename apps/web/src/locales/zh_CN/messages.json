@@ -3116,7 +3116,7 @@
     "message": "导入文件"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "选择来自 $VENDOR$ 的导出文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -3125,7 +3125,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "有关 $NAME$ 的详细说明，请参阅我们的",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -3135,10 +3135,10 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "帮助网站"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "添加您想要导入的文本。"
   },
   "importFileRequired": {
     "message": "Select a $TYPES$ file to upload.",
@@ -3186,10 +3186,10 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "multifactorAuthenticationCancelledV2": {
     "message": "Multifactor authentication cancelled."
@@ -5341,7 +5341,7 @@
     "message": "恢复订阅"
   },
   "keepSubscription": {
-    "message": "保持订阅"
+    "message": "保留订阅"
   },
   "subscriptionPastDueWillPauseSoon": {
     "message": "您的订阅逾期未支付，即将暂停。"
@@ -6010,7 +6010,7 @@
     "message": "添加群组"
   },
   "addGroupsToUseThisFilter": {
-    "message": "Add groups to use this filter."
+    "message": "添加群组以使用此筛选。"
   },
   "addCollectionsToUseThisFilter": {
     "message": "添加集合以使用此筛选。"
@@ -12871,7 +12871,7 @@
     }
   },
   "pinnedEmptyStatePrefix": {
-    "message": "在此密码库中找到一个共享文件夹，然后从选项菜单选择",
+    "message": "在此密码库中找到某个共享文件夹，然后从选项菜单选择",
     "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
   },
   "pinnedEmptyStateSuffix": {
@@ -19224,7 +19224,7 @@
     "message": "由于未使用，批准已过期"
   },
   "pamAuditKindRequestSubmissionRejected": {
-    "message": "Request rejected"
+    "message": "请求被拒绝"
   },
   "pamAuditKindAccessActivated": {
     "message": "访问权限已激活"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "$ORGNAME$ collections",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "$ORGNAME$ shared folders",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "使用单个链接邀请您的整个团队"
   },
@@ -20484,11 +20502,11 @@
     "message": "无法确定项目 ID"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden 拥有一个新的外观",
+    "message": "Bitwarden 焕然一新",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "体验更佳，安全如初。我们根据您们的反馈重新设计了 Bitwarden 密码库，让查找更便捷，操作更符合您的预期。",
+    "message": "体验更加出色，安全依旧如初。根据您们的反馈重新设计了 Bitwarden 密码库，让功能更容易查找，操作更符合您的预期。",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
@@ -20506,7 +20524,7 @@
     "message": "显示列"
   },
   "resetToDefault": {
-    "message": "恢复默认设置"
+    "message": "重置为默认设置"
   },
   "pamRotation": {
     "message": "轮换"
@@ -22224,7 +22242,7 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "重新发送邀请",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {

@@ -31,6 +31,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -38,8 +39,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 // eslint-disable-next-line no-restricted-imports
 import { ButtonModule, LinkModule, IconModule, ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
-// eslint-disable-next-line no-restricted-imports
-import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { LoginViaAuthRequestCacheService } from "../../common/services/auth-request/default-login-via-auth-request-cache.service";
 
@@ -91,7 +91,6 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     private authRequestApiService: AuthRequestApiServiceAbstraction,
     private authRequestService: AuthRequestServiceAbstraction,
     private authService: AuthService,
-    private cryptoFunctionService: CryptoFunctionService,
     private deviceTrustService: DeviceTrustServiceAbstraction,
     private environmentService: EnvironmentService,
     private i18nService: I18nService,
@@ -354,8 +353,9 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
 
       // Re-derive the user's fingerprint phrase
       // It is important to not use the server's public key here as it could have been compromised via MITM
+      await SdkLoadService.Ready;
       const derivedPublicKeyArrayBuffer =
-        await this.cryptoFunctionService.rsaExtractPublicKey(privateKey);
+        PureCrypto.derive_public_key_encryption_public_key(privateKey);
 
       this.fingerprintPhrase = await this.authRequestService.getFingerprintPhrase(
         this.email,
@@ -442,11 +442,14 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     email: string,
     authRequestType: AuthRequestType,
   ): Promise<AuthRequest> {
-    const authRequestKeyPairArray = await this.cryptoFunctionService.rsaGenerateKeyPair(2048);
+    await SdkLoadService.Ready;
+    const privateKey = PureCrypto.make_public_key_encryption_private_key(
+      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+    );
 
     this.authRequestKeyPair = {
-      publicKey: authRequestKeyPairArray[0],
-      privateKey: authRequestKeyPairArray[1],
+      publicKey: PureCrypto.derive_public_key_encryption_public_key(privateKey),
+      privateKey,
     };
 
     const deviceIdentifier = await this.appIdService.getAppId();
@@ -520,7 +523,8 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
 
     // Re-derive the user's fingerprint phrase
     // It is important to not use the server's public key here as it could have been compromised via MITM
-    const derivedPublicKeyArrayBuffer = await this.cryptoFunctionService.rsaExtractPublicKey(
+    await SdkLoadService.Ready;
+    const derivedPublicKeyArrayBuffer = PureCrypto.derive_public_key_encryption_public_key(
       adminAuthRequestStorable.privateKey,
     );
 

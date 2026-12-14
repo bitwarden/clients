@@ -31,16 +31,16 @@ export enum FeatureFlag {
   FillAssistRuleFallback = "fill-assist-rule-fallback",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
+  EnableInlineMenuFiltering = "enable-inline-menu-filtering",
   // Note: This flag gates security risks and should not be turned on without
   // changes to the underlying experience
   EnableBasicAuthResponse = "enable-basic-auth-response",
 
   /* Desktop Native */
-  MacOsNativeCredentialSync = "macos-native-credential-sync",
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
-  WindowsNativeCredentialSync = "windows-native-credential-sync",
   SSHecdsa = "ssh-ecdsa",
+  PostQuantumSshKeys = "post-quantum-ssh-keys",
 
   /* Billing */
   PM29108_EnablePersonalDiscounts = "pm-29108-enable-personal-discounts",
@@ -58,6 +58,7 @@ export enum FeatureFlag {
   SharedUnlockPart2 = "innovation-sprint-shared-unlock-part-2",
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
+  P384Passkeys = "p384-passkeys",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -90,6 +91,7 @@ export enum FeatureFlag {
   ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
   ManagedDeviceFramework = "pm-27719-managed-device-framework",
   PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
+  PM47525_DesktopJsonFileStorage = "pm-47525-desktop-json-file-storage",
 
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
@@ -128,14 +130,14 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
+  [FeatureFlag.EnableInlineMenuFiltering]: FALSE,
   [FeatureFlag.EnableBasicAuthResponse]: FALSE,
 
   /* Desktop Native */
-  [FeatureFlag.MacOsNativeCredentialSync]: FALSE,
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
-  [FeatureFlag.WindowsNativeCredentialSync]: FALSE,
   [FeatureFlag.SSHecdsa]: FALSE,
+  [FeatureFlag.PostQuantumSshKeys]: FALSE,
 
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
@@ -187,12 +189,14 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.SharedUnlockPart2]: FALSE,
   [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
+  [FeatureFlag.P384Passkeys]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
   [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
   [FeatureFlag.ManagedDeviceFramework]: FALSE,
   [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
+  [FeatureFlag.PM47525_DesktopJsonFileStorage]: FALSE,
 
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,

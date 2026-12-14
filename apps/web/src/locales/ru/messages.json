@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "Коллекций: $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Общих папок: $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Пригласите всю свою команду по одной ссылке"
   },

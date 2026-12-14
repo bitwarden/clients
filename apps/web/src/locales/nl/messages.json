@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "$ORGNAME$ collecties",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "$ORGNAME$ gedeelde mappen",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Je hele team uitnodigen met één link"
   },

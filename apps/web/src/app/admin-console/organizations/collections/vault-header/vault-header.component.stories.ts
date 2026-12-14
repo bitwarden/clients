@@ -13,7 +13,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
@@ -22,7 +21,6 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService } from "@bitwarden/components";
-import { enabledFlags } from "@bitwarden/storybook";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService, RoutedVaultFilterModel } from "@bitwarden/vault";
 
@@ -268,33 +266,10 @@ export const ProviderUserNotMember: Story = {
 };
 
 /**
- * Org-level view with the VFO1 terminology flag on — header, breadcrumbs, and search
- * placeholder render "shared folder(s)" instead of "collection(s)".
+ * Three levels of nesting — the full trail renders "Shared folders", each ancestor as a link, and
+ * the collection in view as the final, non-linked crumb.
  */
-export const OrgRootVfo1Enabled: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-  render,
-};
-
-/**
- * Collection selected with the VFO1 terminology flag on — breadcrumbs and the edit menu
- * render "shared folder" terminology.
- */
-export const CollectionSelectedVfo1Enabled: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-  args: {
-    filter: { organizationId: "org-1" as OrganizationId, collectionId: "col-1" as CollectionId },
-    collection: mockTreeNode(mockCollection("Engineering")),
-  },
-  render,
-};
-
-/**
- * Three levels of nesting with the VFO1 flag on — the full trail renders "Shared folders", each
- * ancestor as a link, and the collection in view as the final, non-linked crumb.
- */
-export const DeeplyNestedCollectionVfo1Enabled: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
+export const DeeplyNestedCollection: Story = {
   args: {
     filter: { organizationId: "org-1" as OrganizationId, collectionId: "col-3" as CollectionId },
     collection: deeplyNestedCollection(),

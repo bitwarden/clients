@@ -94,6 +94,15 @@ const SHOW_INLINE_MENU_SSH_KEYS = new UserKeyDefinition(
   },
 );
 
+const FILTER_INLINE_MENU_BY_FIELD_VALUE = new UserKeyDefinition(
+  AUTOFILL_SETTINGS_DISK,
+  "filterInlineMenuByFieldValue",
+  {
+    deserializer: (value: boolean) => value ?? false,
+    clearOn: [],
+  },
+);
+
 const HONOR_BITWARDEN_IGNORE_ATTRIBUTE = new KeyDefinition(
   AUTOFILL_SETTINGS_DISK_LOCAL,
   "honorBitwardenIgnoreAttribute",
@@ -161,6 +170,13 @@ export abstract class AutofillSettingsServiceAbstraction {
   setShowInlineMenuCards: (newValue: boolean) => Promise<void>;
   showInlineMenuSshKeys$: Observable<boolean>;
   setShowInlineMenuSshKeys: (newValue: boolean) => Promise<void>;
+  /**
+   * Whether the user has enabled filtering the inline menu by the entered field value.
+   * Emits `undefined` when the feature is unavailable, per the
+   * {@link FeatureFlag.EnableInlineMenuFiltering} flag.
+   */
+  filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
+  setFilterInlineMenuByFieldValue: (newValue: boolean) => Promise<void>;
   honorBitwardenIgnoreAttribute$: Observable<boolean>;
   setHonorBitwardenIgnoreAttribute: (newValue: boolean) => Promise<void>;
   honorBitwardenAutofillAttribute$: Observable<boolean>;
@@ -212,6 +228,9 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
 
   private showInlineMenuSshKeysState: ActiveUserState<boolean>;
   readonly showInlineMenuSshKeys$: Observable<boolean>;
+
+  private filterInlineMenuByFieldValueState: ActiveUserState<boolean>;
+  readonly filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
 
   private honorBitwardenIgnoreAttributeState: GlobalState<boolean>;
   readonly honorBitwardenIgnoreAttribute$: Observable<boolean>;
@@ -308,6 +327,21 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
       ),
     );
 
+    this.filterInlineMenuByFieldValueState = this.stateProvider.getActive(
+      FILTER_INLINE_MENU_BY_FIELD_VALUE,
+    );
+    this.filterInlineMenuByFieldValue$ = this.configService
+      .getFeatureFlag$(FeatureFlag.EnableInlineMenuFiltering)
+      .pipe(
+        map((featureFlag) => featureFlag === true),
+        distinctUntilChanged(),
+        switchMap((available) =>
+          available
+            ? this.filterInlineMenuByFieldValueState.state$.pipe(map((enabled) => enabled ?? false))
+            : of(undefined),
+        ),
+      );
+
     this.honorBitwardenIgnoreAttributeState = this.stateProvider.getGlobal(
       HONOR_BITWARDEN_IGNORE_ATTRIBUTE,
     );
@@ -403,6 +437,10 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
 
   async setShowInlineMenuSshKeys(newValue: boolean): Promise<void> {
     await this.showInlineMenuSshKeysState.update(() => newValue);
+  }
+
+  async setFilterInlineMenuByFieldValue(newValue: boolean): Promise<void> {
+    await this.filterInlineMenuByFieldValueState.update(() => newValue);
   }
 
   async setHonorBitwardenIgnoreAttribute(newValue: boolean): Promise<void> {

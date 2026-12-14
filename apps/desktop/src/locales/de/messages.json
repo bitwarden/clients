@@ -128,11 +128,11 @@
     "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyControl": {
-    "message": "Ctrl",
+    "message": "Strg",
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Befehl",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -5459,16 +5459,16 @@
     "message": "Gib ein gültiges Dateipasswort ein."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ungültiges Datei-Passwort."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Inhalt einfügen"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Datei importieren"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5477,7 +5477,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5487,13 +5487,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "Hilfeseite"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Füge den Text ein, den du importieren möchtest."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5502,7 +5502,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5511,25 +5511,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Die Importdatei ist leer"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5538,22 +5538,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Multifaktor-Authentifizierung abgebrochen."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Keine LastPass-Daten gefunden."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Falscher Benutzername oder Passwort."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
@@ -6451,20 +6451,20 @@
     "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Ordner verschachteln unter"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Keinem",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Gelöscht)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6856,10 +6856,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
   },
   "unArchive": {
     "message": "Wiederherstellen"

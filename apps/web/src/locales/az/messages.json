@@ -5947,10 +5947,10 @@
     "message": "Yeni təşkilatınız hazırdır!"
   },
   "trialStarted": {
-    "message": "Trial started"
+    "message": "Sınaq başladılıb"
   },
   "trialActive": {
-    "message": "Your free trial is now active."
+    "message": "Ödənişsiz sınaq müddətiniz artıq aktivdir."
   },
   "organizationUpgraded": {
     "message": "Təşkilatınız yüksəldildi."
@@ -6010,13 +6010,13 @@
     "message": "Qrup əlavə et"
   },
   "addGroupsToUseThisFilter": {
-    "message": "Add groups to use this filter."
+    "message": "Bu filtri istifadə etmək üçün qruplar əlavə edin."
   },
   "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
+    "message": "Bu filtri istifadə etmək üçün kolleksiyalar əlavə edin."
   },
   "addSharedFoldersToUseThisFilter": {
-    "message": "Add shared folders to use this filter."
+    "message": "Bu filtri istifadə etmək üçün paylaşılan qovluqlar əlavə edin."
   },
   "editGroup": {
     "message": "Qrupa düzəliş et"
@@ -6034,10 +6034,10 @@
     }
   },
   "deleteGroup": {
-    "message": "Delete group"
+    "message": "Qrupu sil"
   },
   "deleteGroups": {
-    "message": "Delete $QUANTITY$ groups",
+    "message": "$QUANTITY$ qrupu sil",
     "placeholders": {
       "quantity": {
         "content": "$1",
@@ -6046,19 +6046,19 @@
     }
   },
   "deleteGroupWarningDesc": {
-    "message": "Once you delete this group, members assigned to the group could lose access to associated shared folders. The members themselves won't be deleted."
+    "message": "Siz qrupu sildikdən sonra, qrupa təyin edilmiş üzvlər əlaqələndirilmiş paylaşılan qovluqlara olan erişimi itirə bilərlər. Üzvlərin özü silinməyəcək."
   },
   "deleteGroupsWarningDesc": {
-    "message": "Once you delete these groups, members assigned to the groups could lose access to associated shared folders. The members themselves won't be deleted."
+    "message": "Siz bu qrupları sildikdən sonra, qruplara təyin edilmiş üzvlər əlaqələndirilmiş paylaşılan qovluqlara olan erişimi itirə bilərlər. Üzvlərin özü silinməyəcək."
   },
   "groupCreated": {
-    "message": "Group created"
+    "message": "Qrup yaradıldı"
   },
   "groupDeleted": {
-    "message": "Group deleted"
+    "message": "Qrup silindi"
   },
   "groupsDeleted": {
-    "message": "$QUANTITY$ groups deleted",
+    "message": "$QUANTITY$ qrup silindi",
     "placeholders": {
       "quantity": {
         "content": "$1",
@@ -6067,13 +6067,13 @@
     }
   },
   "groupEdited": {
-    "message": "Group edited"
+    "message": "Qrupa düzəliş edildi"
   },
   "noGroupsYet": {
-    "message": "No groups yet"
+    "message": "Hələ heç bir qrup yoxdur"
   },
   "noGroupsYetDesc": {
-    "message": "Groups will help organize $ORGANIZATIONNAME$ members and give them access to shared folders.",
+    "message": "Qruplar, $ORGANIZATIONNAME$ üzvlərini düzənləməyə və üzvlərə paylaşılan qovluqlara erişim icazəsi verməyə kömək edir.",
     "placeholders": {
       "organizationname": {
         "content": "$1",
@@ -6145,7 +6145,7 @@
     "message": "Üzvə düzəliş et"
   },
   "viewMember": {
-    "message": "View member"
+    "message": "Üzvə bax"
   },
   "fieldOnTabRequiresAttention": {
     "message": "\"$TAB$\" vərəqindəki bir xana diqqətinizi tələb edir.",
@@ -6531,7 +6531,7 @@
     }
   },
   "sendDisabledByPolicy": {
-    "message": "Send$SENDID$ disabled by policy",
+    "message": "Send$SENDID$ siyasət tərəfindən sıradan çıxarılıb",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6541,7 +6541,7 @@
     }
   },
   "sendEnabledByPolicy": {
-    "message": "Send$SENDID$ enabled by policy",
+    "message": "Send$SENDID$ siyasət tərəfindən fəallaşdırılıb",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6551,7 +6551,7 @@
     }
   },
   "createdItemSend": {
-    "message": "Created item Send$SENDID$",
+    "message": "Send$SENDID$ elementi yaradıldı",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6561,7 +6561,7 @@
     }
   },
   "editedItemSend": {
-    "message": "Edited item Send$SENDID$",
+    "message": "Send$SENDID$ elementinə düzəliş olundu",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6571,7 +6571,7 @@
     }
   },
   "deletedItemSend": {
-    "message": "Deleted item Send$SENDID$",
+    "message": "Send$SENDID$ elementi silindi",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6581,7 +6581,7 @@
     }
   },
   "accessedItemSend": {
-    "message": "Accessed item Send$SENDID$ created by $ID$",
+    "message": "$ID$ tərəfindən yaradılan Send$SENDID$ elementinə erişildi",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6880,7 +6880,7 @@
     }
   },
   "httpAuthReleasedItemId": {
-    "message": "Answered an HTTP authentication request with item $ID$.",
+    "message": "$ID$ elementi ilə bir HTTP kimlik doğrulama tələbi cavablandırıldı.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -6898,7 +6898,7 @@
     }
   },
   "addedSharedFolderId": {
-    "message": "Shared folder added $ID$.",
+    "message": "Paylaşılan qovluq əlavə olundu $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7088,11 +7088,11 @@
     "message": "Elementin təşkilata transferinə rədd cavabı verildi"
   },
   "revocationReasonByAdmin": {
-    "message": "By admin",
+    "message": "Admin tərəfindən",
     "description": "Status filter option for revoked members whose access an admin revoked."
   },
   "revocationReasonNotRecorded": {
-    "message": "No reason recorded",
+    "message": "Heç bir səbəb qeyd olunmayıb",
     "description": "Status filter option for revoked members with no revocation reason on record."
   },
   "revokedUserIdTwoFactorNonCompliance": {
@@ -7817,13 +7817,13 @@
     "message": "Nəsə səhv getdi, yenidən sınamaq üçün lütfən səhifəni təkrar yükləyin."
   },
   "verify": {
-    "message": "Verify"
+    "message": "Doğrula"
   },
   "toJoinThisOrganizationEnterTheCodeSentToYourEmail": {
-    "message": "To join this organization, enter the code sent to your email."
+    "message": "Bu təşkilata qoşulmaq üçün e-poçtunuza göndərilən kodu daxil edin."
   },
   "failedToSendVerificationEmail": {
-    "message": "Failed to send verification email. Please try again."
+    "message": "Doğrulama e-poçtu göndərilmədi. Lütfən yenidən sınayın."
   },
   "openOrgInviteNoSeatsMessage": {
     "message": "Yer qalmadığı üçün dəvətiniz qəbul edilə bilmədi."
@@ -8023,22 +8023,22 @@
     "message": "Sirr Menecerinə abunəliyiniz üçün bir limit müəyyən edin. Bu limitə çatanda, yeni istifadəçiləri dəvət edə bilməyəcəksiniz."
   },
   "limitPrivilegedControlsSubscriptionDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you will not be able to grant members Privileged Controls access."
+    "message": "İmtiyazlı Nəzarətlər abunəliyiniz üçün yer limiti təyin edin. Bu limitə çatdıqdan sonra, üzvlərə \"İmtiyazlı Nəzarətlər\"ə erişim icazəsi verə bilməyəcəksiniz."
   },
   "removePrivilegedControls": {
-    "message": "Remove Privileged Controls",
+    "message": "\"İmtiyazlı Nəzarətlər\"i aradan qaldır",
     "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
   },
   "removePrivilegedControlsConfirmation": {
-    "message": "Every user in your organization will lose access to Privileged Controls. Are you sure you want to continue?",
+    "message": "Təşkilatınızdakı hər bir istifadəçi \"İmtiyazlı Nəzarətlər\"ə erişimi itirəcək. Davam etmək istədiyinizə əminsiniz?",
     "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsRemoved": {
-    "message": "Privileged Controls removed",
+    "message": "İmtiyazlı Nəzarətlər aradan qaldırıldı",
     "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
-    "message": "Maximum $COUNT$ seats",
+    "message": "Maksimum $COUNT$ yer",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -8416,7 +8416,7 @@
     "message": "Bu dəvəti qəbul etmək üçün ana parolunuzla giriş edin."
   },
   "checkYourEmailToFinishJoiningOrg": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+    "message": "$ORGANIZATION_NAME$ - qoşulma prosesini tamamlamaq üçün e-poçtunuzu yoxlayın.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8425,10 +8425,10 @@
     }
   },
   "couldntCompleteLogin": {
-    "message": "Couldn't complete login"
+    "message": "Giriş tamamlana bilmədi"
   },
   "ssoOrgInviteRequiredContactAdmin": {
-    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
+    "message": "$ORGANIZATION_NAME$ təşkilatına qoşulmaq və onun Bitwarden seyfini görmək üçün dəvət olunmalısınız. Kömək üçün admininizlə əlaqə saxlayın.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8554,34 +8554,34 @@
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
   },
   "reused": {
-    "message": "Reused",
+    "message": "Təkrar ist. olunub",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "İfşa olundu",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "Parolu dəyişdir"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Parollar veri sızıntısında ifşa olunub.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Parol çox qısadır və ya çox sadədir.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Parol, müxtəlif girişlərdə təkrar istifadə olunub.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "Riskli",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Təşkilatınız sizdən bu parolu dəyişməyinizə istəyir.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -8683,7 +8683,7 @@
     "message": "API açarına bax"
   },
   "copyApiKey": {
-    "message": "Copy API key"
+    "message": "API açarını kopyala"
   },
   "rotateApiKey": {
     "message": "API açarını yenilə"
@@ -9174,7 +9174,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
-    "message": "Are you sure you want to delete this Send?",
+    "message": "Bu \"Send\"i silmək istədiyinizə əminsiniz?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletionDate": {
@@ -9221,10 +9221,10 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeAuth": {
-    "message": "Remove password or email verification"
+    "message": "Parolu və ya e-poçt doğrulamasını aradan qaldır"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "Parol və ya e-poçt doğrulaması aradan qaldırıldı"
   },
   "removeAuthConfirmation": {
     "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
@@ -19071,13 +19071,13 @@
     "message": "Pending approval"
   },
   "pamAccessBadgeUnavailable": {
-    "message": "Unavailable"
+    "message": "Mövcud deyil"
   },
   "pamAccessBadgeReady": {
-    "message": "Ready to use"
+    "message": "İstifadəyə hazırdır"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "$DURATION$ qaldı",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19086,7 +19086,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Tezliklə sonlanacaq • $DURATION$ qalıb",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19098,36 +19098,36 @@
     "message": "Oturum sonlandı"
   },
   "pamControlledAccessFilterActive": {
-    "message": "Active",
+    "message": "Aktiv",
     "description": "Controlled access filter option in the vault table: items with an active access session."
   },
   "pamControlledAccessFilterEndingSoon": {
-    "message": "Ending soon",
+    "message": "Tezliklə sonlanacaq",
     "description": "Controlled access filter option in the vault table: items whose access session is about to end."
   },
   "pamAuditKindAccessEndedByRequester": {
-    "message": "Access ended by requester"
+    "message": "Tələbi göndərən erişimi sonlandırdı"
   },
   "pamAuditKindAccessRevokedByApprover": {
-    "message": "Access revoked by approver"
+    "message": "Təsdiqləyən erişimi ləğv etdi"
   },
   "pamAuditLoadError": {
-    "message": "Could not load the audit trail"
+    "message": "Audit qeydi yüklənə bilmədi"
   },
   "pamAuditEmptyTitle": {
-    "message": "No audit activity"
+    "message": "Audit fəaliyyəti yoxdur"
   },
   "pamAuditEmptyMessage": {
-    "message": "Privileged-access activity in this organization will appear here."
+    "message": "Bu təşkilatdakı imtiyazlı erişim fəaliyyəti burada görünəcək."
   },
   "pamAuditNoMatchesTitle": {
-    "message": "No matching events"
+    "message": "Uyuşan tədbir yoxdur"
   },
   "pamAuditNoMatchesMessage": {
-    "message": "No events match the current filters."
+    "message": "Hazırkı filtrlərlə uyuşan tədbir yoxdur."
   },
   "pamAuditRangeOutsideHistory": {
-    "message": "Choose a date within the last $DAYS$ days.",
+    "message": "Son $DAYS$ gün daxilində bir tarix seçin.",
     "placeholders": {
       "days": {
         "content": "$1",
@@ -19150,7 +19150,7 @@
     }
   },
   "pamAuditCustomRangeFrom": {
-    "message": "From $START$",
+    "message": "Başlayır: $START$",
     "description": "A custom range on the audit log's Time period filter that has a start date but no end date.",
     "placeholders": {
       "start": {
@@ -19160,7 +19160,7 @@
     }
   },
   "pamAuditCustomRangeUntil": {
-    "message": "Until $END$",
+    "message": "Bitir: $END$",
     "description": "A custom range on the audit log's Time period filter that has an end date but no start date.",
     "placeholders": {
       "end": {
@@ -19170,19 +19170,19 @@
     }
   },
   "pamAuditColumnEvent": {
-    "message": "Event"
+    "message": "Tədbir"
   },
   "pamAuditColumnActor": {
-    "message": "Actor"
+    "message": "Aktyor"
   },
   "pamAuditColumnRequester": {
-    "message": "Requester"
+    "message": "Tələb edən"
   },
   "pamAuditColumnItem": {
-    "message": "Item"
+    "message": "Element"
   },
   "pamAuditColumnDuration": {
-    "message": "Duration"
+    "message": "Müddət"
   },
   "pamAuditColumnDetail": {
     "message": "Ayrıntı"
@@ -19203,7 +19203,7 @@
     "message": "Tamamlanmayıb"
   },
   "pamAuditOutcomeUnconfirmedTooltip": {
-    "message": "This action was recorded but its outcome was never confirmed. It may have failed or been interrupted."
+    "message": "Bu əməliyyat qeyd olunub, ancaq onun nəticəsi heç vaxt təsdiqlənməyib. Uğursuz ola və ya yarımçıq kəsilmiş ola bilər."
   },
   "pamAuditKindRequestSubmitted": {
     "message": "Erişim tələb edildi"
@@ -19224,7 +19224,7 @@
     "message": "Təsdiq müddəti istifadə olunmadan bitib"
   },
   "pamAuditKindRequestSubmissionRejected": {
-    "message": "Request rejected"
+    "message": "Tələb rədd edildi"
   },
   "pamAuditKindAccessActivated": {
     "message": "Erişim aktivdir"
@@ -19245,10 +19245,10 @@
     "message": "Kimlik məlumatına erişim rədd edildi"
   },
   "pamAuditKindCredentialUngated": {
-    "message": "Controlled access bypassed"
+    "message": "Nəzarətli erişimdən yan keçildi"
   },
   "pamAuditKindVaultExported": {
-    "message": "Vault exported"
+    "message": "Seyf xaricə köçürüldü"
   },
   "pamAuditKindRuleCreated": {
     "message": "Erişim qaydası yaradıldı"
@@ -19377,10 +19377,10 @@
     "message": "Erişim tələbi təsdiq gözləyir"
   },
   "pamPendingSubmittedJustNow": {
-    "message": "Submitted just now"
+    "message": "İndicə təqdim olundu"
   },
   "pamPendingSubmittedAgo": {
-    "message": "Submitted $WHEN$",
+    "message": "$WHEN$ təqdim olundu",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -19389,45 +19389,45 @@
     }
   },
   "pamPrivilegedCredentialsHeading": {
-    "message": "Privileged credentials"
+    "message": "İmtiyazlı kimlik məlumatları"
   },
   "pamLicenseNeededTooltip": {
-    "message": "Privileged Controls license needed",
+    "message": "İmtiyazlı Nəzarət lisenziyası lazımdır",
     "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestToUse": {
-    "message": "Request to use"
+    "message": "İstifadə tələbi"
   },
   "pamEndedBannerHeading": {
-    "message": "Your access has ended"
+    "message": "Erişiminiz bitdi"
   },
   "pamEndedBannerBody": {
     "message": "Bu kimlik məlumatının icarə müddəti bitdi. Erişiminiz bitdiyi üçün bu kimlik məlumatının şifrləmə açarı yenilənəcək."
   },
   "pamUnavailableBannerHeading": {
-    "message": "You can't request access right now"
+    "message": "Hazırda erişim tələbi göndərə bilməzsiniz"
   },
   "pamUnavailableBannerBody": {
-    "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+    "message": "Bu kimlik məlumatının erişim qaydası, hazırkı şəbəkənizdən və ya hazırda gələn tələblərə icazə vermir."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Başqa biri bu kimlik məlumatlarını istifadə edir",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Erişim tələb edə bilərsiniz, ancaq bu kimlik məlumatları sizin üçün rezerv edilməyəcək."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Tamamlandıqdan sonra erişimi başlada bilərsiniz."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Tamamlandıqdan sonra erişimi tələb edə bilərsiniz."
   },
   "pamApprovedRequestBannerHeadingV2": {
-    "message": "Ready to use"
+    "message": "İstifadəyə hazırdır"
   },
   "pamApprovedAccessUntilToday": {
-    "message": "You can access this credential until $TIME$ today.",
+    "message": "Bu kimlik məlumatına bu gün $TIME$ vaxtına qədər erişə bilərsiniz.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -19436,7 +19436,7 @@
     }
   },
   "pamApprovedAccessUntil": {
-    "message": "You can access this credential until $TIME$ on $DATE$.",
+    "message": "Bu kimlik məlumatına $DATE$ $TIME$ vaxtına qədər erişə bilərsiniz.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -19449,21 +19449,21 @@
     }
   },
   "pamRequestAccessBannerBody": {
-    "message": "Credentials are masked until access is granted."
+    "message": "Erişimə icazə verilənə qədər kimlik məlumatları gizlədilir."
   },
   "pamRequestAccessBannerHeading": {
-    "message": "You can request access"
+    "message": "Erişim tələbi göndərə bilərsiniz"
   },
   "pamUnlicensedBannerHeadingV2": {
-    "message": "You need a Privileged Controls license to use this item",
+    "message": "Bu elementi istifadə etmək üçün İmtiyazlı Nəzarət lisenziyasına ehtiyacınız var",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
-    "message": "Requesting access is not available while unlicensed.",
+    "message": "Lisenziya olmasa erişim tələbi göndərilə bilməz.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
   },
   "pamUnlicensedBannerBodyV2": {
-    "message": "Ask your admin to activate your license.",
+    "message": "Admininizdən lisenziyanızı aktivləşdirməsini istəyin.",
     "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamStartLeaseErrorWindowNotStarted": {
@@ -19494,11 +19494,11 @@
     "message": "İndi bu elementə erişimə icazə verilmir."
   },
   "pamLeaseErrorUnlicensed": {
-    "message": "A Privileged Controls license is required. Ask your admin to activate your license.",
+    "message": "İmtiyazlı Nəzarət lisenziyası tələb olunur. Admininizdən lisenziyanızı aktivləşdirməsini istəyin.",
     "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestAccessBannerMaxDuration": {
-    "message": "Access up to $DURATION$",
+    "message": "$DURATION$ ərzində erişim",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19507,7 +19507,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "$DURATION$ ərzində erişim. Şərtlərə cavab versəniz, dərhal təsdiq alacaqsınız.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19708,37 +19708,37 @@
     "message": "A reason is required to deny this request."
   },
   "pamInboxApprove": {
-    "message": "Approve"
+    "message": "Təsdiqlə"
   },
   "pamInboxApprovedToast": {
-    "message": "Request approved"
+    "message": "Tələb təsdiqləndi"
   },
   "pamInboxWithdrawApproval": {
-    "message": "Withdraw approval"
+    "message": "Təsdiqi geri götür"
   },
   "pamInboxCannotApproveOwn": {
-    "message": "You cannot approve your own request."
+    "message": "Öz tələbinizi təsdiqləyə bilməzsiniz."
   },
   "pamInboxCommentLabel": {
-    "message": "Comment"
+    "message": "Şərh"
   },
   "pamInboxCommentPlaceholder": {
-    "message": "Add an optional comment"
+    "message": "İxtiyari bir şərh əlavə edin"
   },
   "pamInboxDecisionFailed": {
-    "message": "Could not record decision"
+    "message": "Qrərar qeyd oluna bilmədi"
   },
   "pamInboxDecisionNoLongerPending": {
-    "message": "This request is no longer pending. It was withdrawn or already decided."
+    "message": "Bu tələb artıq gözləmədə deyil. Geri götürülüb və ya artıq qərar verilib."
   },
   "pamInboxDecisionWindowEnded": {
-    "message": "This request's window has ended and can no longer be decided."
+    "message": "Bu tələbin müddəti bitib və artıq qərar verilə bilməz."
   },
   "pamInboxDeny": {
-    "message": "Deny"
+    "message": "Rədd et"
   },
   "pamInboxDeniedToast": {
-    "message": "Request denied"
+    "message": "Tələb rədd edildi"
   },
   "requestAccessModalAlreadyApproved": {
     "message": "Bu element üçün artıq təsdiqlənmiş tələbiniz var."
@@ -19756,7 +19756,7 @@
     }
   },
   "pamInboxElapsedWeeks": {
-    "message": "$WEEKS$w ago",
+    "message": "$WEEKS$ həftə əvvəl",
     "placeholders": {
       "weeks": {
         "content": "$1",
@@ -19765,19 +19765,19 @@
     }
   },
   "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+    "message": "Qərarınızı gözləyən heç bir tələb yoxdur."
   },
   "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+    "message": "Gələn qutusu boşdur"
   },
   "pamInboxLoadFailed": {
-    "message": "Could not load inbox"
+    "message": "Gələn qutusu yüklənə bilmədi"
   },
   "pamHistoryLoadFailed": {
-    "message": "Could not load history"
+    "message": "Tarixçə yüklənə bilmədi"
   },
   "pamHistoryRequestCount": {
-    "message": "$COUNT$ requests",
+    "message": "$COUNT$ tələb",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19786,10 +19786,10 @@
     }
   },
   "pamHistoryRequestCountSingular": {
-    "message": "1 request"
+    "message": "1 tələb"
   },
   "pamHistoryRangeOfTotal": {
-    "message": "$START$–$END$ of $TOTAL$ requests",
+    "message": "$START$–$END$ / $TOTAL$ tələb",
     "placeholders": {
       "start": {
         "content": "$1",
@@ -19806,43 +19806,43 @@
     }
   },
   "pamInboxRequestReasonLabel": {
-    "message": "Request reason"
+    "message": "Tələb səbəbi"
   },
   "pamInboxRevoke": {
-    "message": "Revoke"
+    "message": "Ləğv et"
   },
   "pamInboxRevokeFailed": {
-    "message": "Could not revoke access"
+    "message": "Erişim ləğv edilə bilmədi"
   },
   "pamInboxRevokedToast": {
-    "message": "Access revoked"
+    "message": "Erişimi ləğv et"
   },
   "pamInboxApprovalWithdrawnToast": {
-    "message": "Approval withdrawn"
+    "message": "Təsdiq geri götürüldü"
   },
   "pamInboxWithdrawApprovalFailed": {
-    "message": "Could not withdraw approval"
+    "message": "Təsdiq geri götürülə bilmədi"
   },
   "pamAccessRequestsNoResults": {
-    "message": "No access requests match your filters."
+    "message": "Filtrlərinizlə uyuşan heç bir erişim tələbi yoxdur."
   },
   "pamApprovalsLoaded": {
-    "message": "Access requests loaded"
+    "message": "Erişim tələbləri yükləndi"
   },
   "pamHistoryLoaded": {
-    "message": "Request history loaded"
+    "message": "Tələb tarixçəsi yükləndi"
   },
   "pamHistoryEmptyTitle": {
-    "message": "Nothing to show yet"
+    "message": "Göstəriləcək heç nə yoxdur"
   },
   "pamHistoryEmptyDescription": {
-    "message": "Activity around requests and approvals will display here once actions are taken."
+    "message": "Tələb və təsdiqlə bağlı fəaliyyətlər, tədbir görüldükdən sonra burada nümayiş olunur."
   },
   "pamInboxRevokeConfirm": {
-    "message": "This immediately revokes the member's access. They will need a new approval to regain it."
+    "message": "Bu proses, üzvün erişimini dərhal ləğv edir. Erişimi yenidən əldə etmək üçün yeni bir təsdiq lazımdır."
   },
   "pamWithdrawApprovalConfirmMessage": {
-    "message": "This withdraws your approval for $ITEM$. Access won't start, and $REQUESTER$ will need a new approval to get it.",
+    "message": "Bu proses, $ITEM$ elementi üçün təsdiqinizi geri götürür. Erişim başladılmır və $REQUESTER$ onu əldə etmək üçün yeni təsdiqə ehtiyac duyur.",
     "description": "Warning on the withdraw-approval confirmation. The item and requester names render in bold.",
     "placeholders": {
       "item": {
@@ -19856,31 +19856,31 @@
     }
   },
   "pamWithdrawApprovalWarningOne": {
-    "message": "This withdraws your approval for",
+    "message": "Bu proses, təsdiqinizi geri götürür: ",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningTwo": {
-    "message": ". Access won't start, and",
+    "message": ". Erişim başladılmır və",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningThree": {
-    "message": "will need a new approval to get it.",
+    "message": "onu əldə etmək üçün yeni təsdiqə ehtiyac duyur.",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalReasonLabel": {
-    "message": "Reason"
+    "message": "Səbəb"
   },
   "pamWithdrawApprovalReasonPlaceholder": {
-    "message": "Shown to the requester in their decision log."
+    "message": "Qərar jurnalında tələbi göndərənə göstərilir."
   },
   "pamWithdrawApprovalReasonHint": {
-    "message": "Keep it brief. The requester reads this directly."
+    "message": "Qısa saxlayın. Tələbi göndərən bunu birbaşa oxuyacaq."
   },
   "pamCollectionAccessRuleCalloutTitle": {
-    "message": "Access rule"
+    "message": "Erişim qaydası"
   },
   "pamCollectionAccessRuleCalloutBody": {
-    "message": "Access to items here is controlled by"
+    "message": "Buradakı elementlərə erişimi nəzarət altında saxlayan:"
   },
   "pamInboxElapsedHours": {
     "message": "$HOURS$ saat əvvəl",
@@ -19907,15 +19907,15 @@
     "message": "Erişim qaydaları"
   },
   "pamSharedFolderRequiresRequest": {
-    "message": "Items in this Shared folder require a request.",
+    "message": "Bu Paylaşılan qovluqdakı elementlər üçün tələb göndərilməlidir.",
     "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."
   },
   "pamGatedCollectionBannerName": {
-    "message": "Privileged access",
+    "message": "İmtiyazlı erişim",
     "description": "Screen-reader name for the notice shown above the item list while a collection governed by an access rule is the active filter. A short landmark label, not the notice's own sentence, which is announced separately as the notice's content."
   },
   "pamNoAccessRule": {
-    "message": "No access rule",
+    "message": "Erişim qaydası yoxdur",
     "description": "Screen-reader text for a vault row in the Controlled access column that no access rule governs."
   },
   "pamAccessRuleActive": {
@@ -19973,10 +19973,10 @@
     "message": "İxtiyari şərtlər"
   },
   "pamAccessRuleSharedFoldersSelect": {
-    "message": "Select shared folders"
+    "message": "Paylaşılan qovluqları seç"
   },
   "pamAccessRuleSharedFoldersHint": {
-    "message": "This access rule will apply to all selected shared folders."
+    "message": "Bu erişim qaydası bütün seçilmiş paylaşılan qovluqlara tətbiq olunacaq."
   },
   "pamAccessRuleEventLogNotice": {
     "message": "Bütün sorğular və qərarlar qeydə alınır."
@@ -19985,7 +19985,7 @@
     "message": "Audit log-una bax"
   },
   "pamAccessRuleSharedFoldersLoadError": {
-    "message": "Couldn't load shared folders. Refresh the page to try again."
+    "message": "Paylaşılan qovluqlar yüklənə bilmədi. Yenidən sınamaq üçün səhifəni təzələyin."
   },
   "pamAccessRuleDefaultDurationHint": {
     "message": "Bu müddət, erişim sorğularında əvvəlcədən doldurulacaq."
@@ -20033,7 +20033,7 @@
     "message": "Təsdiqləyənlər"
   },
   "pamAccessRuleApproversSharedFolderManagers": {
-    "message": "Shared folder managers"
+    "message": "Paylaşılan qovluq menecerləri"
   },
   "pamAccessRuleDuplicateName": {
     "message": "$NAME$ (kopyala)",
@@ -20059,7 +20059,7 @@
     }
   },
   "pamAccessRuleCopyCreatedSharedFolder": {
-    "message": "Copy created. Choose the shared folders it applies to."
+    "message": "Kopya yaradıldı. Tətbiq ediləcəyi paylaşılan qovluqları seçin."
   },
   "pamAccessRuleCreated": {
     "message": "Erişim qaydası yaradıldı."
@@ -20317,6 +20317,24 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
+      }
+    }
+  },
+  "orgNameCollections": {
+    "message": "$ORGNAME$ collections",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "$ORGNAME$ shared folders",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
       }
     }
   },
@@ -20696,22 +20714,22 @@
     "message": "Schedules run in UTC, not your local time zone."
   },
   "pamRotationScheduleInterval": {
-    "message": "Interval"
+    "message": "Aralıq"
   },
   "pamRotationScheduleIntervalCountLabel": {
-    "message": "Repeat every"
+    "message": "Təkrarlama aralığı"
   },
   "pamRotationScheduleIntervalUnitLabel": {
-    "message": "Unit"
+    "message": "Vahid"
   },
   "pamRotationScheduleIntervalUnitDays": {
-    "message": "Days"
+    "message": "Gün"
   },
   "pamRotationScheduleIntervalUnitMonths": {
-    "message": "Months"
+    "message": "Ay"
   },
   "pamRotationScheduleIntervalTimeLabel": {
-    "message": "Time of day (UTC)"
+    "message": "Günün vaxtı (UTC)"
   },
   "pamRotationScheduleIntervalHint": {
     "message": "Intervals are anchored to the calendar. Day intervals restart on the 1st of each month, and month intervals run on the 1st and restart in January."
@@ -20720,40 +20738,40 @@
     "message": "Yeniləmə prosesinin nə qədər tez-tez təkrarlanacağını və günün saatını seçin."
   },
   "pamRotationScheduleIntervalCountWholeNumber": {
-    "message": "Enter a whole number."
+    "message": "Tam ədəd daxil edin."
   },
   "pamTargetSystemNew": {
-    "message": "New target system"
+    "message": "Yeni hədəf sistemi"
   },
   "pamTargetSystemTypeColumn": {
-    "message": "Type"
+    "message": "Növü"
   },
   "pamTargetSystemManagedCredentialsColumn": {
-    "message": "Managed credentials"
+    "message": "İdarə olunan kimlik məlumatları"
   },
   "pamTargetSystemNone": {
-    "message": "None"
+    "message": "Yoxdur"
   },
   "pamTargetSystemSessionTerminationNo": {
-    "message": "Not supported"
+    "message": "Dəstəklənmir"
   },
   "pamNoTargetSystemsYetTitle": {
-    "message": "No target systems yet"
+    "message": "Hələ hədəf sistem yoxdur"
   },
   "pamNoTargetSystemsYetDescription": {
-    "message": "Add the system whose credentials Bitwarden should rotate."
+    "message": "Bitwarden tərəfindən kimlik məlumatları yenilənməli olan sistemi əlavə edin."
   },
   "pamTargetSystemsStartFromTemplate": {
-    "message": "Start from a template"
+    "message": "Bir şablondan başla"
   },
   "pamTargetSystemUseTemplate": {
-    "message": "Use template"
+    "message": "Şablon istifadə et"
   },
   "pamTargetSystemTemplateManualSummary": {
-    "message": "You rotate the credential yourself; Bitwarden tracks the schedule and logs each rotation."
+    "message": "Kimlik məlumatını özünüz yeniləyirsiniz; Bitwarden təqvimi izləyir və hər yeniləməni qeyd edir."
   },
   "pamTargetSystemTemplateEntraSummary": {
-    "message": "Bitwarden automatically rotates a Microsoft Entra ID application secret."
+    "message": "Bitwarden, Microsoft Entra ID tətbiq sirrini avtomatik olaraq yeniləyir."
   },
   "pamTargetSystemTemplateActiveDirectorySummary": {
     "message": "Bitwarden automatically rotates a domain account password on an Active Directory server you run."
@@ -20762,49 +20780,49 @@
     "message": "Bitwarden automatically rotates the credential by running your script on a registered access connector."
   },
   "pamTargetSystemEditTarget": {
-    "message": "Edit target system"
+    "message": "Hədəf sistemə düzəliş"
   },
   "pamTargetSystemDeactivate": {
-    "message": "Deactivate"
+    "message": "Deaktiv et"
   },
   "pamTargetSystemActivate": {
-    "message": "Activate"
+    "message": "Aktivləşdir"
   },
   "pamTargetSystemActivationBlockedPendingSeal": {
     "message": "Finish setting up this target system before activating or deactivating it."
   },
   "pamTargetSystemDeleteTarget": {
-    "message": "Delete target system"
+    "message": "Hədəf sistemi sil"
   },
   "pamTargetSystemAssignConnectors": {
-    "message": "Assign access connectors"
+    "message": "Erişim konnektorları təyin et"
   },
   "pamTargetSystemAssignConnectorTitle": {
-    "message": "Assign access connector"
+    "message": "Erişim konnektoru təyin et"
   },
   "pamTargetSystemAssignConnectorLabel": {
-    "message": "Access connector"
+    "message": "Erişim konnektoru"
   },
   "pamTargetSystemAssignConnectorNoOptions": {
-    "message": "All active access connectors are already assigned to this target system."
+    "message": "Bütün aktiv erişim konnektorları artıq bu hədəf sistemə təyin edilib."
   },
   "pamTargetSystemAssignConnectorsManualHint": {
-    "message": "Only for automatic rotation."
+    "message": "Yalnız avtomatik yeniləmə üçün."
   },
   "pamTargetSystemDeleteBlockedHint": {
-    "message": "Remove its managed credentials first."
+    "message": "Əvvəlcə idarə olunan kimlik məlumatlarını aradan qaldırın."
   },
   "pamTargetSystemAssignConnectorManual": {
-    "message": "Access connectors can only be assigned to target systems set to automatic rotation."
+    "message": "Erişim konnektorları, yalnız avtomatik yenilənmə olaraq təyin olunmuş hədəf sistemlərə təyin edilə bilər."
   },
   "pamTargetSystemAssignConnectorSelectHint": {
-    "message": "Only active access connectors can be assigned to this target system."
+    "message": "Yalnız aktiv erişim konnektorları bu hədəf sistemə təyin edilə bilər."
   },
   "pamTargetSystemAssignConnectorNone": {
-    "message": "There are no active access connectors to assign. Register one on the Access connectors tab, or activate an existing one."
+    "message": "Təyin ediləcək aktiv erişim konnektoru yoxdur. Erişim konnektorları vərəqində birini qeydiyyatdan keçirin və ya mövcud birini aktivləşdirin."
   },
   "pamTargetSystemDeactivateDialogTitle": {
-    "message": "Deactivate target system"
+    "message": "Hədəf sistemi deaktiv et"
   },
   "pamTargetSystemDeactivateDialogContent": {
     "message": "No new rotations will start on this target system until you activate it. Rotations already in progress will finish, and pending ones are held."

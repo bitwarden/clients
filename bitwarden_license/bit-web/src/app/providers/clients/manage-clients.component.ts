@@ -1,16 +1,16 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import {
-  firstValueFrom,
-  lastValueFrom,
-  map,
-  combineLatest,
-  switchMap,
-  Observable,
-  Subject,
-  takeUntil,
-} from "rxjs";
+import { combineLatest, firstValueFrom, lastValueFrom, map, Observable, switchMap } from "rxjs";
 import { debounceTime, first } from "rxjs/operators";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -21,19 +21,19 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
   ProviderApiServiceAbstraction,
-  ProviderService,
-  ProviderType,
-  ProviderUserType,
   ProviderOrganizationOrganizationDetailsResponse,
+  ProviderService,
+  ProviderUserType,
 } from "@bitwarden/common/provider";
 import {
   AvatarModule,
   DialogService,
+  IconModule,
   TableDataSource,
   TableModule,
   ToastService,
-  IconModule,
 } from "@bitwarden/components";
+import { ProviderType } from "@bitwarden/sdk-internal";
 import { SharedOrganizationModule } from "@bitwarden/web-vault/app/admin-console/organizations/shared";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
@@ -59,10 +59,9 @@ import {
 import { NoClientsComponent } from "./no-clients.component";
 import { ReplacePipe } from "./replace.pipe";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "manage-clients.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AvatarModule,
     TableModule,
@@ -73,62 +72,55 @@ import { ReplacePipe } from "./replace.pipe";
     IconModule,
   ],
 })
-export class ManageClientsComponent implements OnInit, OnDestroy {
-  loading = true;
-  dataSource: TableDataSource<ProviderOrganizationOrganizationDetailsResponse> =
-    new TableDataSource();
+export class ManageClientsComponent implements OnInit {
+  private readonly billingApiService = inject(BillingApiServiceAbstraction);
+  private readonly providerService = inject(ProviderService);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly dialogService = inject(DialogService);
+  private readonly i18nService = inject(I18nService);
+  private readonly toastService = inject(ToastService);
+  private readonly validationService = inject(ValidationService);
+  private readonly webProviderService = inject(WebProviderService);
+  private readonly billingNotificationService = inject(BillingNotificationService);
+  private readonly accountService = inject(AccountService);
+  private readonly providerApiService = inject(ProviderApiServiceAbstraction);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected searchControl = new FormControl("", { nonNullable: true });
-  protected plans: PlanResponse[] = [];
-  protected ProviderUserType = ProviderUserType;
+  private readonly providerId$: Observable<string> = this.activatedRoute.params.pipe(
+    map((params): string => params.providerId),
+  );
 
-  pageTitle = this.i18nService.t("clients");
-  clientColumnHeader = this.i18nService.t("client");
-  newClientButtonLabel = this.i18nService.t("newClient");
-
-  protected providerId$: Observable<string> =
-    this.activatedRoute.parent?.params.pipe(map((params) => params.providerId as string)) ??
-    new Observable();
-
-  protected provider$ = combineLatest([
+  private readonly provider$ = combineLatest([
     this.providerId$,
     this.accountService.activeAccount$.pipe(getUserId),
   ]).pipe(switchMap(([providerId, userId]) => this.providerService.get$(providerId, userId)));
 
-  protected isAdminOrServiceUser$ = this.provider$.pipe(
-    map(
-      (provider) =>
-        provider?.type === ProviderUserType.ProviderAdmin ||
-        provider?.type === ProviderUserType.ServiceUser,
-    ),
+  protected readonly provider = toSignal(this.provider$);
+  protected readonly isProviderAdmin = computed(
+    () => this.provider()?.type === ProviderUserType.ProviderAdmin,
   );
+  protected readonly suspensionActive = computed(() => {
+    const provider = this.provider();
+    const isAdminOrServiceUser =
+      provider?.type === ProviderUserType.ProviderAdmin ||
+      provider?.type === ProviderUserType.ServiceUser;
+    return isAdminOrServiceUser && !(provider?.enabled ?? false);
+  });
 
-  protected suspensionActive$ = combineLatest([
-    this.isAdminOrServiceUser$,
-    this.provider$.pipe(map((provider) => provider?.enabled ?? false)),
-  ]).pipe(
-    map(([isAdminOrServiceUser, providerEnabled]) => isAdminOrServiceUser && !providerEnabled),
-  );
+  protected readonly loading = signal(true);
+  protected readonly dataSource =
+    new TableDataSource<ProviderOrganizationOrganizationDetailsResponse>();
+  protected readonly hasClients = signal(false);
+  protected readonly plans = signal<PlanResponse[]>([]);
+  protected readonly searchControl = new FormControl("", { nonNullable: true });
 
-  private destroy$ = new Subject<void>();
-
-  constructor(
-    private billingApiService: BillingApiServiceAbstraction,
-    private providerService: ProviderService,
-    private activatedRoute: ActivatedRoute,
-    private dialogService: DialogService,
-    private i18nService: I18nService,
-    private toastService: ToastService,
-    private validationService: ValidationService,
-    private webProviderService: WebProviderService,
-    private billingNotificationService: BillingNotificationService,
-    private accountService: AccountService,
-    private providerApiService: ProviderApiServiceAbstraction,
-  ) {}
+  protected readonly pageTitle = signal(this.i18nService.t("clients"));
+  protected readonly clientColumnHeader = signal(this.i18nService.t("client"));
+  protected readonly newClientButtonLabel = signal(this.i18nService.t("newClient"));
 
   async ngOnInit() {
     this.activatedRoute.queryParams
-      .pipe(first(), takeUntil(this.destroy$))
+      .pipe(first(), takeUntilDestroyed(this.destroyRef))
       .subscribe((queryParams) => {
         this.searchControl.setValue(queryParams.search);
       });
@@ -136,16 +128,11 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
     await this.load();
 
     this.searchControl.valueChanges
-      .pipe(debounceTime(200), takeUntil(this.destroy$))
+      .pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef))
       .subscribe((searchText) => {
         this.dataSource.filter = (data) =>
           data.organizationName.toLowerCase().indexOf(searchText.toLowerCase()) > -1;
       });
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   async load() {
@@ -154,43 +141,46 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
       const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
       const provider = await firstValueFrom(this.providerService.get$(providerId, userId));
       if (provider?.providerType === ProviderType.BusinessUnit) {
-        this.pageTitle = this.i18nService.t("businessUnits");
-        this.clientColumnHeader = this.i18nService.t("businessUnit");
-        this.newClientButtonLabel = this.i18nService.t("newBusinessUnit");
+        this.pageTitle.set(this.i18nService.t("businessUnits"));
+        this.clientColumnHeader.set(this.i18nService.t("businessUnit"));
+        this.newClientButtonLabel.set(this.i18nService.t("newBusinessUnit"));
       }
       this.dataSource.data = (
         await this.providerApiService.getProviderOrganizations(providerId)
       ).data;
-      this.plans = (await this.billingApiService.getPlans()).data;
-      this.loading = false;
+      this.hasClients.set(this.dataSource.data.length > 0);
+      this.plans.set((await this.billingApiService.getPlans()).data);
+      this.loading.set(false);
     } catch (error) {
       this.billingNotificationService.handleError(error);
     }
   }
 
-  addExistingOrganization = async () => {
+  async addExistingOrganization() {
     const provider = await firstValueFrom(this.provider$);
-    if (provider) {
-      const reference = AddExistingOrganizationDialogComponent.open(this.dialogService, {
-        data: {
-          provider: provider,
-        },
-      });
-
-      const result = await lastValueFrom(reference.closed);
-
-      if (result === AddExistingOrganizationDialogResultType.Submitted) {
-        await this.load();
-      }
+    if (!provider) {
+      return;
     }
-  };
 
-  createClient = async () => {
+    const reference = AddExistingOrganizationDialogComponent.open(this.dialogService, {
+      data: {
+        provider: provider,
+      },
+    });
+
+    const result = await lastValueFrom(reference.closed);
+
+    if (result === AddExistingOrganizationDialogResultType.Submitted) {
+      await this.load();
+    }
+  }
+
+  async createClient() {
     const providerId = await firstValueFrom(this.providerId$);
     const reference = openCreateClientDialog(this.dialogService, {
       data: {
         providerId: providerId,
-        plans: this.plans,
+        plans: this.plans(),
       },
     });
 
@@ -199,9 +189,9 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
     if (result === CreateClientDialogResultType.Submitted) {
       await this.load();
     }
-  };
+  }
 
-  manageClientName = async (organization: ProviderOrganizationOrganizationDetailsResponse) => {
+  async manageClientName(organization: ProviderOrganizationOrganizationDetailsResponse) {
     const providerId = await firstValueFrom(this.providerId$);
     const dialogRef = openManageClientNameDialog(this.dialogService, {
       data: {
@@ -209,7 +199,7 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
         organization: {
           id: organization.id,
           name: organization.organizationName,
-          seats: organization.seats ? organization.seats : 0,
+          seats: organization.seats ?? 0,
         },
       },
     });
@@ -219,16 +209,18 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
     if (result === ManageClientNameDialogResultType.Submitted) {
       await this.load();
     }
-  };
+  }
 
-  manageClientSubscription = async (
-    organization: ProviderOrganizationOrganizationDetailsResponse,
-  ) => {
+  async manageClientSubscription(organization: ProviderOrganizationOrganizationDetailsResponse) {
     const provider = await firstValueFrom(this.provider$);
+    if (!provider) {
+      return;
+    }
+
     const dialogRef = openManageClientSubscriptionDialog(this.dialogService, {
       data: {
         organization,
-        provider: provider!,
+        provider: provider,
       },
     });
 
@@ -237,7 +229,7 @@ export class ManageClientsComponent implements OnInit, OnDestroy {
     if (result === ManageClientSubscriptionDialogResultType.Submitted) {
       await this.load();
     }
-  };
+  }
 
   async remove(organization: ProviderOrganizationOrganizationDetailsResponse) {
     const confirmed = await this.dialogService.openSimpleDialog({

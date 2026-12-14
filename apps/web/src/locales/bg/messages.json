@@ -16767,10 +16767,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Внесете ред в трезора си с Архивирането"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Скрийте елементите, които не искате да виждате при търсене или в предложения за автоматично попълване, без да ги губите завинаги."
   },
   "unArchive": {
     "message": "Изваждане от архива"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "$ORGNAME$ колекции",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "$ORGNAME$ споделени папки",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Поканете целия си екип с една единствена връзка"
   },
@@ -22224,14 +22242,14 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Повторно изпращане на поканата",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "Изпратена е 1 покана"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "Изпратени са $COUNT$ покани",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22240,10 +22258,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 покана не беше изпратена"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ покани не бяха изпратени",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22252,7 +22270,7 @@
     }
   },
   "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "message": "Неизпратени: $FAILED$ | Изпратени: $SENT$",
     "description": "Summary in the dialog listing members whose invites failed",
     "placeholders": {
       "failed": {
@@ -22266,10 +22284,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "Възстановен е 1 член"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "Възстановени са $COUNT$ членове",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22278,10 +22296,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "Достъпът на 1 член не беше възстановен"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "Достъпът на $COUNT$ членове не беше възстановен",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22290,7 +22308,7 @@
     }
   },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "Невъзстановени: $FAILED$ | Възстановени: $RESTORED$",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
       "failed": {
@@ -22304,23 +22322,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Добавяне към Управлението на тайни",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Добавяне към Разширеното управление",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Премахване от организацията",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "Потвърждаване на 1 член",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "Потвърждаване на $COUNT$ членове",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,22 +22348,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "За да опазите ключовете си за шифроване, проверете уникалната фраза на всеки потребител, преди да продължите.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Потвърждаване на членовете",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Няма наличен публичен ключ",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "Потвърден е 1 член"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "Потвърдени са $COUNT$ членове",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22354,10 +22372,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 член не беше потвърден"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ членове не бяха потвърдени",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "message": "Непотвърдени: $FAILED$ | Потвърдени: $CONFIRMED$",
     "description": "Summary in the dialog listing members who failed to be confirmed",
     "placeholders": {
       "failed": {

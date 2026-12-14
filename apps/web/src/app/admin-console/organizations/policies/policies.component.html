@@ -1,14 +1,12 @@
 <app-header>
-  @if (showBreadcrumbs()) {
-    <bit-breadcrumbs slot="breadcrumbs">
-      <bit-breadcrumb [route]="['/organizations', orgId(), 'settings']" icon="bwi-cog">{{
-        "settings" | i18n
-      }}</bit-breadcrumb>
-      <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
-        "policies" | i18n
-      }}</bit-breadcrumb>
-    </bit-breadcrumbs>
-  }
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="['/organizations', orgId(), 'settings']" icon="bwi-cog">{{
+      "settings" | i18n
+    }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "policies" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
 </app-header>
 
 @let policySections = policySections$ | async;
@@ -32,11 +30,9 @@
         <bit-item-group [attr.aria-label]="section.labelKey | i18n">
           @for (p of section.policies; track p.type) {
             <bit-item>
-              @let nk = nameKeys(p);
-              @let dk = descriptionKeys(p);
               <button type="button" bit-item-content (click)="edit(p, organization)">
-                {{ nk[0] | vfo1I18n: nk[1] }}
-                <span slot="secondary">{{ dk[0] | vfo1I18n: dk[1] }}</span>
+                {{ titleKey(p) | i18n }}
+                <span slot="secondary">{{ descriptionKey(p) | i18n }}</span>
                 @if (policiesEnabledMap.get(p.type)) {
                   <span bitBadge variant="success" slot="end">{{ "on" | i18n }}</span>
                 } @else {

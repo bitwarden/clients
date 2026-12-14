@@ -949,20 +949,20 @@
     "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Ordner verschachteln unter"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Keinem",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Gelöscht)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -1110,11 +1110,11 @@
     "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyControl": {
-    "message": "Ctrl",
+    "message": "Strg",
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Befehl",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -3107,16 +3107,16 @@
     "message": "Gib ein gültiges Dateipasswort ein."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ungültiges Datei-Passwort."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Inhalt einfügen"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Datei importieren"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -3125,7 +3125,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -3135,13 +3135,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "Hilfeseite"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Füge den Text ein, den du importieren möchtest."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3150,7 +3150,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3159,25 +3159,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Die Importdatei ist leer"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -3186,22 +3186,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Multifaktor-Authentifizierung abgebrochen."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Keine LastPass-Daten gefunden."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Falscher Benutzername oder Passwort."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
@@ -5162,7 +5162,7 @@
     "message": "Du hast ein Upgrade auf Premium durchgeführt."
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium"
+    "message": "Auf Premium upgraden"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade dein Konto auf eine Premium-Mitgliedschaft, um zusätzliche, großartige Funktionen freizuschalten."
@@ -6010,13 +6010,13 @@
     "message": "Gruppe hinzufügen"
   },
   "addGroupsToUseThisFilter": {
-    "message": "Add groups to use this filter."
+    "message": "Füge Gruppen hinzu, um diesen Filter zu verwenden."
   },
   "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
+    "message": "Füge Sammlungen hinzu, um diesen Filter zu verwenden."
   },
   "addSharedFoldersToUseThisFilter": {
-    "message": "Add shared folders to use this filter."
+    "message": "Füge geteilte Ordner hinzu, um diesen Filter zu verwenden."
   },
   "editGroup": {
     "message": "Gruppe bearbeiten"
@@ -6145,7 +6145,7 @@
     "message": "Mitglied bearbeiten"
   },
   "viewMember": {
-    "message": "View member"
+    "message": "Mitglieder anzeigen"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Ein Feld im '$TAB$'-Tab erfordert deine Aufmerksamkeit.",
@@ -8416,7 +8416,7 @@
     "message": "Um diese Einladung anzunehmen, melde dich mit deinem Master-Passwort an."
   },
   "checkYourEmailToFinishJoiningOrg": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+    "message": "Überprüfe deine E-Mails, um die Anmeldung bei $ORGANIZATION_NAME$ abzuschließen.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8425,10 +8425,10 @@
     }
   },
   "couldntCompleteLogin": {
-    "message": "Couldn't complete login"
+    "message": "Die Anmeldung konnte nicht abgeschlossen werden"
   },
   "ssoOrgInviteRequiredContactAdmin": {
-    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
+    "message": "Du musst von $ORGANIZATION_NAME$ eingeladen werden, um der Organisation beizutreten und deren Bitwarden-Tresor einsehen zu können. Wende dich an deinen Administrator, wenn du Hilfe benötigst.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -9347,10 +9347,10 @@
     "message": "Notfallkontakt hinzufügen"
   },
   "emergencyContactUpgradeTitle": {
-    "message": "Add a trusted contact as a backup"
+    "message": "Einen vertrauenswürdigen Kontakt für den Notfall hinzufügen"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+    "message": "Bestimme eine vertrauenswürdige Person, die im Notfall auf deinen Tresor zugreifen kann, wenn du dich ausgesperrt hast."
   },
   "designatedEmergencyContacts": {
     "message": "Als Notfallkontakt benannt"
@@ -13038,7 +13038,7 @@
     "message": "Bestätigung erforderlich"
   },
   "membersNeedConfirmation": {
-    "message": "$COUNT$ members need confirmation",
+    "message": "$COUNT$ Mitglieder benötigen eine Bestätigung",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -13047,7 +13047,7 @@
     }
   },
   "memberNeedsConfirmation": {
-    "message": "1 member needs confirmation"
+    "message": "1 Mitglied benötigt eine Bestätigung"
   },
   "memberRole": {
     "message": "Mitgliedsrolle"
@@ -13946,7 +13946,7 @@
     "message": "Wenn du das Passwort oder die Zwei-Faktor-Authentifizierung für dieses Mitglied zurücksetzt, wird es über die Änderung benachrichtigt und abgemeldet."
   },
   "recoverAccountRemovesFromOtherOrganizations": {
-    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
+    "message": "Durch die Wiederherstellung dieses Kontos wird der Benutzer aus seinen anderen Organisationen entfernt, mit Ausnahme derjenigen, deren alleiniger Eigentümer er ist."
   },
   "accountRecoveryPolicyDescV2": {
     "message": "Konten wiederherstellen, wenn das Master-Passwort, die Zwei-Faktor-Authentifizierung oder vertrauenswürdige Geräte vergessen wurden oder verloren gegangen sind."
@@ -16767,10 +16767,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
   },
   "unArchive": {
     "message": "Nicht mehr archivieren"
@@ -19109,7 +19109,7 @@
     "message": "Zugriff durch Anfrager beendet"
   },
   "pamAuditKindAccessRevokedByApprover": {
-    "message": "Access revoked by approver"
+    "message": "Zugriff durch Genehmiger widerrufen"
   },
   "pamAuditLoadError": {
     "message": "Der Kontroll-Pfad konnte nicht geladen werden"
@@ -19224,7 +19224,7 @@
     "message": "Genehmigung ohne Nutzung abgelaufen"
   },
   "pamAuditKindRequestSubmissionRejected": {
-    "message": "Request rejected"
+    "message": "Anfrage abgelehnt"
   },
   "pamAuditKindAccessActivated": {
     "message": "Zugriff aktiviert"
@@ -19245,10 +19245,10 @@
     "message": "Zugriff auf Zugangsdaten abgelehnt"
   },
   "pamAuditKindCredentialUngated": {
-    "message": "Controlled access bypassed"
+    "message": "Kontrollierter Zugriff umgangen"
   },
   "pamAuditKindVaultExported": {
-    "message": "Vault exported"
+    "message": "Tresor exportiert"
   },
   "pamAuditKindRuleCreated": {
     "message": "Zugriffsregel erstellt"
@@ -19411,17 +19411,17 @@
     "message": "Die Zugriffsregel dieser Zugangsdaten erlaubt keine Anfragen aus deinem aktuellen Netzwerk oder zu diesem Zeitpunkt."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Jemand anderes verwendet diese Zugangsdaten",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Du kannst den Zugriff anfragen, dadurch werden diese Zugangsdaten jedoch nicht für dich reserviert."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Du kannst mit dem Zugriff starten, sobald die andere Person fertig ist."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Du kannst den Zugriff anfragen, sobald die andere Person fertig ist."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Einsatzbereit"
@@ -19774,10 +19774,10 @@
     "message": "Posteingang konnte nicht geladen werden"
   },
   "pamHistoryLoadFailed": {
-    "message": "Could not load history"
+    "message": "Verlauf konnte nicht geladen werden"
   },
   "pamHistoryRequestCount": {
-    "message": "$COUNT$ requests",
+    "message": "$COUNT$ Anfragen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19786,10 +19786,10 @@
     }
   },
   "pamHistoryRequestCountSingular": {
-    "message": "1 request"
+    "message": "1 Anfrage"
   },
   "pamHistoryRangeOfTotal": {
-    "message": "$START$–$END$ of $TOTAL$ requests",
+    "message": "$START$–$END$ von $TOTAL$ Anfragen",
     "placeholders": {
       "start": {
         "content": "$1",
@@ -20317,6 +20317,24 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
+      }
+    }
+  },
+  "orgNameCollections": {
+    "message": "Sammlungen von $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Geteilte Ordner von $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
       }
     }
   },
@@ -21983,10 +22001,10 @@
     "message": "Entra kann aktive Sitzungen nach der Erneuerung abmelden."
   },
   "pamTargetSystemSignsOutSessionsHint": {
-    "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
+    "message": "Verwaltete Zugangsdaten können dann nach der Erneuerung aktive Sitzungen abmelden. Aktiviere diese Option nur, wenn das Skript die Beendigung der Sitzung übernimmt."
   },
   "pamTargetSystemSignsOutSessionsWithdrawnHint": {
-    "message": "Managed credentials set to sign out active sessions will stop once you save."
+    "message": "Verwaltete Zugangsdaten mit Abmelden aktiver Sitzungen wird beendet, sobald du die Änderungen speicherst."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Wird angezeigt, sobald du einen Systemtyp auswählst."
@@ -22184,7 +22202,7 @@
     }
   },
   "pamEventRejectedAccessRequestSubmission": {
-    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "message": "Die Anfrage auf berechtigten Zugriff auf den Eintrag $ITEM$ wurde aufgrund der zugehörigen Zugriffsregel abgelehnt.",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -22224,14 +22242,14 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Einladung erneut versenden",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 Einladung versendet"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ Einladungen versendet",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22240,10 +22258,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 Einladung wurde nicht versendet"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ Einladungen wurden nicht versendet",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22252,7 +22270,7 @@
     }
   },
   "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "message": "$FAILED$ wurden nicht versendet | $SENT$ versendet",
     "description": "Summary in the dialog listing members whose invites failed",
     "placeholders": {
       "failed": {
@@ -22266,10 +22284,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 Mitglied wiederhergestellt"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ Mitglieder wiederhergestellt",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22278,10 +22296,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "Der Zugriff für 1 Mitglied wurde nicht wiederhergestellt"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "Der Zugriff für $COUNT$ Mitglieder wurde nicht wiederhergestellt",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22290,7 +22308,7 @@
     }
   },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "$FAILED$ wurde nicht wiederhergestellt | $RESTORED$ wiederhergestellt",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
       "failed": {
@@ -22304,23 +22322,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Zum Secrets Manager hinzufügen",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Zu Privileged Controls hinzufügen",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Aus der Organisation entfernen",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "1 Mitglied bestätigen",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "$COUNT$ Mitglieder bestätigen",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,22 +22348,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "Um die Integrität deiner Verschlüsselungsschlüssel zu gewährleisten, überprüfe bitte die individuelle Fingerabdruck-Phrase jedes Benutzers, bevor du fortfährst.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Mitglieder bestätigen",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Kein öffentlicher Schlüssel verfügbar",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 Mitglied bestätigt"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ Mitglieder bestätigt",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22354,10 +22372,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 Mitglied wurde nicht bestätigt"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ Mitglieder wurden nicht bestätigt",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "message": "$FAILED$ wurde nicht bestätigt | $CONFIRMED$ bestätigt",
     "description": "Summary in the dialog listing members who failed to be confirmed",
     "placeholders": {
       "failed": {

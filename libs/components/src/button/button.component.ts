@@ -68,12 +68,13 @@ export class ButtonComponent implements ButtonLikeAbstraction {
   );
 
   protected readonly showLoadingStyle = this.baseButton.showLoadingStyle;
+  protected readonly disabledAttr = this.baseButton.disabledAttr;
 
   protected readonly classList = computed(() => {
     const classes: string[] = [];
 
     // Add border-radius style
-    classes.push("tw-rounded-xl");
+    classes.push("tw-relative", "tw-rounded-xl");
 
     // Add block/inline styles
     if (this.baseButton.block()) {

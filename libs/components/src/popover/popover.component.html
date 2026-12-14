@@ -15,7 +15,14 @@
       </div>
       <div class="tw-flex tw-flex-col tw-gap-6">
         <div class="tw-flex tw-flex-col tw-gap-3">
-          <h2 bitTypography="h4" [class]="titleClasses()" data-testid="bit-popover-title">
+          <h2
+            bitTypography="h4"
+            [class]="titleClasses()"
+            class="focus-visible:tw-outline-none"
+            data-testid="bit-popover-title"
+            tabindex="-1"
+            cdkFocusInitial
+          >
             {{ title() }}
           </h2>
           <div bitTypography="body2" class="tw-text-fg-body" data-testid="bit-popover-body">

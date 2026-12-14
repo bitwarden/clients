@@ -16767,10 +16767,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Uspořádejte si svůj trezor pomocí funkce Archiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Skryjte položky, které nechcete vidět ve výsledcích vyhledávání nebo v návrzích automatického vyplňování, aniž byste o ně navždy přišli."
   },
   "unArchive": {
     "message": "Odebrat z archivu"
@@ -20320,6 +20320,24 @@
       }
     }
   },
+  "orgNameCollections": {
+    "message": "Sbírky $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "orgNameSharedFolders": {
+    "message": "Sdílené složky $ORGNAME$",
+    "placeholders": {
+      "orgname": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
   "inviteLinkCalloutHeading": {
     "message": "Pozvěte celý tým jediným odkazem"
   },
@@ -22224,14 +22242,14 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Znovu odeslat pozvánku",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 pozvánka odeslána"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ pozvánek odesláno",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22240,10 +22258,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 pozvánka nebyla odeslána"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ pozvánek nebylo odesláno",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22252,7 +22270,7 @@
     }
   },
   "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
+    "message": "$FAILED$ - nebylo odesláno | $SENT$ - odesláno",
     "description": "Summary in the dialog listing members whose invites failed",
     "placeholders": {
       "failed": {
@@ -22266,10 +22284,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 člen byl obnoven"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ členů bylo obnoveno",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22278,10 +22296,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "Přístup 1 člena nebyl obnoven"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "Přístup $COUNT$ členů nebyl obnoven",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22290,7 +22308,7 @@
     }
   },
   "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
+    "message": "$FAILED$ - nebylo obnoveno | $RESTORED$ - obnoveno",
     "description": "Summary in the dialog listing members whose access failed to restore",
     "placeholders": {
       "failed": {
@@ -22304,23 +22322,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Přidat do Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Přidat do Privileged Controls",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Odebrat z organizace",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "Potvrdit 1 člena",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "Potvrdit $COUNT$ členů",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22330,22 +22348,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "Pro zajištění integrity Vašich šifrovacích klíčů ověřte před pokračováním frázi otisku prstu každého uživatele.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Potvrdit uživatele",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Není dostupný žádný veřejný klíč",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 člen byl potvrzen"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ členů bylo potvrzeno",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22354,10 +22372,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 člen nebyl potvrzen"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ členů nebylo potvrzeno",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
+    "message": "$FAILED$ - nebylo potvrzeno | $CONFIRMED$ - potvrzeno",
     "description": "Summary in the dialog listing members who failed to be confirmed",
     "placeholders": {
       "failed": {
