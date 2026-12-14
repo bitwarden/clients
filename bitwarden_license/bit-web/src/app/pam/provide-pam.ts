@@ -267,7 +267,7 @@ export function providePam(): SafeProvider[] {
       ],
     }),
     safeProvider({
-      // Kept outside the zone, so a lease's end timer does not hold the app unstable.
+      // Starts outside the zone. Refreshes the page asks for, and their timers, still run inside it.
       provide: APP_INITIALIZER as SafeInjectionToken<() => void>,
       useFactory: (refresh: PamLeaseRefreshService, ngZone: NgZone) => () => {
         ngZone.runOutsideAngular(() => refresh.start());
