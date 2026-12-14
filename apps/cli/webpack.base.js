@@ -109,6 +109,9 @@ module.exports.buildConfig = function buildConfig(params) {
     externals: [
       nodeExternals({
         modulesDir: params.externalsModulesDir,
+        // pnpm only links direct dependencies into node_modules. Its hoisted store lists every
+        // installed package, so transitive deps of bundled packages stay external as under npm.
+        additionalModuleDirs: [path.join(params.externalsModulesDir, ".pnpm", "node_modules")],
         allowlist: [/@bitwarden/, /^https-proxy-agent$/, /^agent-base$/],
       }),
     ],
