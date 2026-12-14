@@ -185,17 +185,17 @@ dependencies = [
 
 [[package]]
 name = "ashpd"
-version = "0.13.11"
+version = "0.14.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "340e0f6bf7f9ee78549c61454f1460a3ed97c011902ee76b58301bbc6d502a32"
+checksum = "b60a01f4fbcba6a522ec4d285893bd0ce36f5987a8b3bf636e6aeb2d2acdf8ac"
 dependencies = [
- "enumflags2",
+ "bitflags 2.13.2",
  "futures-util",
  "getrandom 0.4.3",
  "serde",
  "serde_repr",
  "tokio",
- "zbus 5.16.0",
+ "zbus 6.6.0",
 ]
 
 [[package]]
@@ -1322,7 +1322,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "arboard",
- "ashpd 0.13.11",
+ "ashpd 0.14.3",
  "base64 0.22.1",
  "bytes",
  "core-foundation",
