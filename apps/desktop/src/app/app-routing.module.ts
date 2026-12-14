@@ -76,6 +76,8 @@ import { MyFoldersComponent } from "../vault/app/my-folders/my-folders.component
 import { SharedFoldersComponent } from "../vault/app/shared-folders/shared-folders.component";
 import { VaultComponent } from "../vault/app/vault-v3/vault.component";
 
+import { SettingsLayoutComponent } from "./accounts/settings/settings-layout.component";
+import { SETTINGS_ROUTES } from "./accounts/settings/settings.routes";
 import { DesktopLayoutComponent } from "./layout/desktop-layout.component";
 import { ImportShellDesktopComponent } from "./tools/import/import-shell-desktop.component";
 import { unsavedSendEditsGuard } from "./tools/send/guards/unsaved-send-edits.guard";
@@ -537,6 +539,19 @@ export const routes: Routes = [
         component: SendComponent,
         data: { pageTitle: { key: "send" } } satisfies RouteDataProperties,
         canDeactivate: [unsavedSendEditsGuard],
+      },
+      {
+        path: "settings",
+        // TODO: PM-46733 - remove canMatch and the legacy settings dialog with pm-47260-desktop-settings-pages
+        canMatch: [
+          () =>
+            inject(ConfigService)
+              .getFeatureFlag$(FeatureFlag.PM47260_DesktopSettingsPages)
+              .pipe(map((flagValue) => flagValue === true)),
+        ],
+        component: SettingsLayoutComponent,
+        data: { pageTitle: { key: "settings" } } satisfies RouteDataProperties,
+        children: SETTINGS_ROUTES,
       },
       {
         path: "import",

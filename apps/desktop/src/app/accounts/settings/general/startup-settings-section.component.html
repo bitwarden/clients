@@ -1,0 +1,14 @@
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.runInBackground"
+    formControlName="runInBackground"
+    (changed)="saveRunInBackground($event)"
+  />
+  @if (isVisible()(settings.openAtLogin.id)) {
+    <app-settings-switch-row
+      [setting]="settings.openAtLogin"
+      formControlName="openAtLogin"
+      (changed)="saveOpenAtLogin($event)"
+    />
+  }
+</div>

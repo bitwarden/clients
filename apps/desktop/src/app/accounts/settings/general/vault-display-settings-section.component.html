@@ -1,0 +1,12 @@
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.showFavicons"
+    formControlName="showFavicons"
+    (changed)="saveFavicons($event)"
+  />
+  <app-settings-switch-row
+    [setting]="settings.showQuickCopyActions"
+    formControlName="showQuickCopyActions"
+    (changed)="saveQuickCopyActions($event)"
+  />
+</div>
