@@ -78,6 +78,7 @@ import {
   type VaultScope,
   VaultScopeType,
   VaultsNavViewModel,
+  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { PopupWidthOptions } from "../../../../../platform/browser/browser-popup-utils";
@@ -288,7 +289,7 @@ type StoryArgs = {
   inSidebar?: boolean;
   /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
   appliedFilters?: {
-    cipherType?: CipherType | null;
+    cipherType?: VaultTypeFilterValue[];
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -485,7 +486,7 @@ const buildProviders = (args: StoryArgs) => {
         filterDialogOpen: signal(false),
         suspended$: () => of(false),
         selectedFilters$: of({
-          cipherType: null,
+          cipherType: [] as VaultTypeFilterValue[],
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],
@@ -955,9 +956,9 @@ export const SidebarRefresh: Story = {
   }),
 };
 
-// Filters pre-applied to `filterForm`: Type and Vault render active with their selection in the
-// chip label, while multi-select My folders shows a count berry. Narrow the viewport to see the
-// chip row collapse into the sliders trigger.
+// Filters pre-applied to `filterForm`: Vault renders active with its selection in the chip label,
+// while multi-select Type and My folders show a count berry. Narrow the viewport to see the chip
+// row collapse into the sliders trigger.
 export const ActiveFilters: Story = {
   decorators: [
     applicationConfig({
@@ -967,7 +968,7 @@ export const ActiveFilters: Story = {
         filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
         loading: false,
         appliedFilters: {
-          cipherType: CipherType.Login,
+          cipherType: [CipherType.Login],
           organization: [ORGANIZATION_OPTIONS[1].value.id],
           folder: [FOLDER_OPTIONS[0].value.id, FOLDER_OPTIONS[1].value.id],
         },

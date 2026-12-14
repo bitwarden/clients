@@ -12,8 +12,10 @@ import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-l
 import { DialogService } from "@bitwarden/components";
 import {
   DecryptionFailureDialogComponent,
+  PASSKEY_TYPE_FILTER,
   PasswordRepromptService,
   VaultScopeType,
+  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
@@ -47,11 +49,11 @@ describe("VaultPopupListTableService", () => {
   const currentTabIsOnBlocklist$ = new BehaviorSubject<boolean>(false);
   /** The chip selection, as the table's `filterValues` reports it. */
   const selectedFilters$ = new BehaviorSubject<{
-    cipherType: CipherType | null;
+    cipherType: VaultTypeFilterValue[];
     organization: string[];
     collection: string[];
     folder: string[];
-  }>({ cipherType: null, organization: [], collection: [], folder: [] });
+  }>({ cipherType: [], organization: [], collection: [], folder: [] });
   /** The organizations `memberOrganizations$` reports, for the suspended-vault check. */
   const memberOrganizations$ = new BehaviorSubject<{ id: string; enabled: boolean }[]>([]);
 
@@ -70,7 +72,7 @@ describe("VaultPopupListTableService", () => {
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     currentTabIsOnBlocklist$.next(false);
-    selectedFilters$.next({ cipherType: null, organization: [], collection: [], folder: [] });
+    selectedFilters$.next({ cipherType: [], organization: [], collection: [], folder: [] });
     memberOrganizations$.next([]);
 
     cipherService = mock<CipherService>();
@@ -213,7 +215,7 @@ describe("VaultPopupListTableService", () => {
 
         it("counts zero when named by the chip", async () => {
           selectedFilters$.next({
-            cipherType: null,
+            cipherType: [],
             organization: [ORG_ID],
             collection: [],
             folder: [],
@@ -255,7 +257,7 @@ describe("VaultPopupListTableService", () => {
             makeCipher({ id: "org-2", organizationId: ORG_ID, collectionIds: [] }),
           ]);
           selectedFilters$.next({
-            cipherType: null,
+            cipherType: [],
             organization: [],
             collection: [COLLECTION_ID],
             folder: [],
@@ -274,7 +276,7 @@ describe("VaultPopupListTableService", () => {
             makeCipher({ id: "personal-card", organizationId: null, type: CipherType.Card }),
           ]);
           selectedFilters$.next({
-            cipherType: CipherType.Card,
+            cipherType: [CipherType.Card],
             organization: [],
             collection: [],
             folder: [],
@@ -287,7 +289,7 @@ describe("VaultPopupListTableService", () => {
         /** Publishing a scope is not a switch — it also happens on popup open. */
         it("does not clear the selection", () => {
           selectedFilters$.next({
-            cipherType: null,
+            cipherType: [],
             organization: [],
             collection: [COLLECTION_ID],
             folder: [],
@@ -306,7 +308,7 @@ describe("VaultPopupListTableService", () => {
       describe("with a stale vault chip selection", () => {
         beforeEach(() => {
           selectedFilters$.next({
-            cipherType: null,
+            cipherType: [],
             organization: [ORG_ID],
             collection: [],
             folder: [],
@@ -366,7 +368,7 @@ describe("VaultPopupListTableService", () => {
 
       it("counts only the items a type chip admits", async () => {
         selectedFilters$.next({
-          cipherType: CipherType.Card,
+          cipherType: [CipherType.Card],
           organization: [],
           collection: [],
           folder: [],
@@ -375,15 +377,44 @@ describe("VaultPopupListTableService", () => {
         expect(await firstValueFrom(service.itemCount$)).toBe(1);
       });
 
+      describe("with a passkey login", () => {
+        beforeEach(() => {
+          filteredCiphers$.next([
+            makeCipher({ id: "login", name: "Login", type: CipherType.Login }),
+            makeCipher({
+              id: "passkey",
+              name: "Passkey",
+              type: CipherType.Login,
+              login: { fido2Credentials: [{}] },
+            } as Partial<PopupCipherViewLike>),
+            makeCipher({ id: "card", name: "Card", type: CipherType.Card }),
+          ]);
+        });
+
+        it.each([
+          ["Login, which spans its passkeys", [CipherType.Login], 2],
+          ["Passkey alone", [PASSKEY_TYPE_FILTER], 1],
+          ["Login with Passkey", [CipherType.Login, PASSKEY_TYPE_FILTER], 2],
+          ["Passkey with Card", [PASSKEY_TYPE_FILTER, CipherType.Card], 2],
+        ] as [string, VaultTypeFilterValue[], number][])(
+          "counts the items %s admits",
+          async (_, cipherType, count) => {
+            selectedFilters$.next({ cipherType, organization: [], collection: [], folder: [] });
+
+            expect(await firstValueFrom(service.itemCount$)).toBe(count);
+          },
+        );
+      });
+
       it("counts every item again when the chip clears", async () => {
         selectedFilters$.next({
-          cipherType: CipherType.Card,
+          cipherType: [CipherType.Card],
           organization: [],
           collection: [],
           folder: [],
         });
         selectedFilters$.next({
-          cipherType: null,
+          cipherType: [],
           organization: [],
           collection: [],
           folder: [],

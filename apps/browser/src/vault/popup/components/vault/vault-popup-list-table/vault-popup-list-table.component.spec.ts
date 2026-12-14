@@ -49,6 +49,7 @@ import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   CoachmarkService,
   NO_FOLDER,
+  PASSKEY_TYPE_FILTER,
   PasswordRepromptService,
   VAULT_ITEM_FILTER,
   VaultCopyButtonsService,
@@ -57,6 +58,7 @@ import {
   VaultNavService,
   VaultScopeType,
   VaultsNavViewModel,
+  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
@@ -195,7 +197,7 @@ describe("VaultPopupListTableComponent", () => {
     saveFilters: jest.fn(),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
-      cipherType: null,
+      cipherType: [] as VaultTypeFilterValue[],
       organization: [] as string[],
       collection: [] as string[],
       folder: [] as string[],
@@ -792,7 +794,7 @@ describe("VaultPopupListTableComponent", () => {
         expect(
           component["filterPredicate"](rowFor("a"), {
             [FILTER_KEY]: ["pending"],
-            cipherType: CipherType.Card,
+            cipherType: [CipherType.Card],
           }),
         ).toBe(false);
       });
@@ -820,12 +822,12 @@ describe("VaultPopupListTableComponent", () => {
 
       it("drops it when the seam is not provided", async () => {
         vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(
-          of({ contributed: { [FILTER_KEY]: ["pending"] }, cipherType: CipherType.Login }),
+          of({ contributed: { [FILTER_KEY]: ["pending"] }, cipherType: [CipherType.Login] }),
         );
         TestBed.resetTestingModule();
         await createFixture();
 
-        expect(component["filtersToRestore"]()).toEqual({ cipherType: CipherType.Login });
+        expect(component["filtersToRestore"]()).toEqual({ cipherType: [CipherType.Login] });
       });
     });
   });
@@ -864,6 +866,65 @@ describe("VaultPopupListTableComponent", () => {
       const row = makeRow("autofill", { type: CipherType.Identity });
       expect(component["isCard"](row)).toBe(false);
       expect(component["isIdentity"](row)).toBe(true);
+    });
+  });
+
+  describe("Type chip predicate", () => {
+    const login = { cipher: makeCipher(), _section: "allItems", actions: {} } as any;
+    const passkey = { cipher: makePasskeyCipher(), _section: "allItems", actions: {} } as any;
+    const card = makeRow("allItems", { type: CipherType.Card });
+    const passes = (row: any, cipherType: VaultTypeFilterValue[] | undefined) =>
+      component["filterPredicate"](row, { cipherType });
+
+    it("passes every row with no selection", () => {
+      expect([login, passkey, card].map((row) => passes(row, undefined))).toEqual([
+        true,
+        true,
+        true,
+      ]);
+      expect([login, passkey, card].map((row) => passes(row, []))).toEqual([true, true, true]);
+    });
+
+    it("passes every login for Login, passkey or not", () => {
+      expect([login, passkey, card].map((row) => passes(row, [CipherType.Login]))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    it("passes only logins with a passkey for Passkey alone", () => {
+      expect([login, passkey, card].map((row) => passes(row, [PASSKEY_TYPE_FILTER]))).toEqual([
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it("ORs the selected values", () => {
+      expect(
+        [login, passkey, card].map((row) => passes(row, [PASSKEY_TYPE_FILTER, CipherType.Card])),
+      ).toEqual([false, true, true]);
+    });
+  });
+
+  describe("Type selection for the empty state", () => {
+    const withValues = (values: Record<string, unknown>) =>
+      ((component as any).tableEl = () => ({ filterValues: () => values }));
+
+    it("passes the selected values through", () => {
+      withValues({ cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER] });
+
+      expect(component["emptyStateFilterValues"]().type).toEqual([
+        CipherType.Login,
+        PASSKEY_TYPE_FILTER,
+      ]);
+    });
+
+    it("reads an empty selection as unset", () => {
+      withValues({ cipherType: [] });
+
+      expect(component["emptyStateFilterValues"]().type).toBeUndefined();
     });
   });
 
@@ -988,7 +1049,7 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(folderCounts()).toEqual({ "f-1": 3, "f-2": 2 });
 
-      (chipFor("cipherType") as FilterMenuComponent).setValue(CipherType.Login);
+      (chipFor("cipherType") as FilterMenuComponent).setValue([CipherType.Login]);
       fixture.detectChanges();
 
       expect(folderCounts()).toEqual({ "f-1": 2, "f-2": 1 });
