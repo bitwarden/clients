@@ -5,11 +5,11 @@ allowed-tools:
   - Bash(git diff:*)
   - Bash(git log:*)
   - Bash(git show:*)
-  - Bash(npm run test:types:*)
-  - Bash(npx nx lint:*)
-  - Bash(npx nx show projects)
-  - Bash(npx nx test:*)
-  - Bash(npx tsc-strict:*)
+  - Bash(pnpm run test:types:*)
+  - Bash(pnpm exec nx lint:*)
+  - Bash(pnpm exec nx show projects)
+  - Bash(pnpm exec nx test:*)
+  - Bash(pnpm exec tsc-strict:*)
   - Edit
   - Glob
   - Grep
@@ -106,14 +106,14 @@ Some files listed as non-compliant turn out to be clean already — verify befor
 Delete the `@ts-strict-ignore` line, then get the authoritative error list:
 
 ```bash
-npx tsc-strict
+pnpm exec tsc-strict
 ```
 
 **Plain `tsc --noEmit` will not work.** `tsconfig.base.json` sets `strict: false` and enables
 strictness through the `typescript-strict-plugin` language-service plugin, which `tsc` never
 loads — a plain run reports success while strict errors go unreported. Always use `tsc-strict`
 (it takes no arguments; it reads the plugin config and scans the repo), or the full
-`npm run test:types`, which runs `tsc-strict` alongside a per-library `tsc`.
+`pnpm run test:types`, which runs `tsc-strict` alongside a per-library `tsc`.
 
 Do not guess at what will break. Let the compiler enumerate it.
 
@@ -173,11 +173,11 @@ local `main`, which may be stale — and `mktemp -d` so a leftover directory can
 ```bash
 BASE=$(mktemp -d)
 git worktree add "$BASE" $(git merge-base HEAD origin/main)
-(cd "$BASE" && npm ci && npx tsc-strict)   # does it fail without my changes?
+(cd "$BASE" && pnpm install --frozen-lockfile && pnpm exec tsc-strict)   # does it fail without my changes?
 git worktree remove "$BASE"
 ```
 
-The `npm ci` is a full monorepo install — slow and disk-hungry, which is why it is the fallback
+The `pnpm install --frozen-lockfile` is a full monorepo install — slow and disk-hungry, which is why it is the fallback
 and not the first move. Do not stash to achieve the same thing: `git stash pop` after an
 unrelated `git stash` can restore the wrong entry into your working tree.
 
@@ -187,13 +187,13 @@ fixes into a ts-strict PR.
 ### 6. Verify
 
 ```bash
-npx tsc-strict                        # no strict type errors (NOT plain tsc)
-npx nx lint <project>                 # no new lint errors
-npx nx test <project> --testFile=<path>   # apps: web, browser, desktop
-npx nx test <project> -- <path>           # libs: args pass through to jest
+pnpm exec tsc-strict                        # no strict type errors (NOT plain tsc)
+pnpm exec nx lint <project>                 # no new lint errors
+pnpm exec nx test <project> --testFile=<path>   # apps: web, browser, desktop
+pnpm exec nx test <project> -- <path>           # libs: args pass through to jest
 ```
 
-Substitute the nx project that owns the files you changed; run `npx nx show projects` if unsure.
+Substitute the nx project that owns the files you changed; run `pnpm exec nx show projects` if unsure.
 Note the two test forms: app projects (`web`, `browser`, `desktop`) use the `@nx/jest:jest`
 executor, which accepts `--testFile`. Library projects (`@bitwarden/common`,
 `@bitwarden/admin-console`, …) use `nx:run-script` delegating to bare Jest, which has no such

@@ -28,7 +28,7 @@ Follow these steps to add a new icon to the icon font:
 Run the build script:
 
 ```bash
-npm run icons:build
+pnpm run icons:build
 ```
 
 This script will:
@@ -80,7 +80,7 @@ const actions = [
 1. **Visual verification**: Run Storybook to see your icon
 
    ```bash
-   npm run storybook
+   pnpm run storybook
    ```
 
    Navigate to "Documentation / Icons" to verify your icon appears correctly
@@ -88,7 +88,7 @@ const actions = [
 2. **Type checking**: Ensure TypeScript compiles without errors
 
    ```bash
-   npm run test:types
+   pnpm run test:types
    ```
 
 3. **Usage test**: Try using the icon in a component
@@ -140,7 +140,7 @@ export const BWI_TO_FIGMA: Record<string, string> = {
 Run the migration script in dry-run mode to see what will be changed:
 
 ```bash
-npm run icons:migrate -- --dry-run
+pnpm run icons:migrate --dry-run
 ```
 
 This shows you all files and occurrences that will be updated without actually modifying anything.
@@ -150,7 +150,7 @@ This shows you all files and occurrences that will be updated without actually m
 Once you've verified the preview, run the actual migration:
 
 ```bash
-npm run icons:migrate
+pnpm run icons:migrate
 ```
 
 **4. Review the migration report**
@@ -195,10 +195,10 @@ Complete workflow for renaming an icon:
 # "spinner": "loading"
 
 # 2. Preview changes
-npm run icons:migrate -- --dry-run
+pnpm run icons:migrate --dry-run
 
 # 3. Run migration
-npm run icons:migrate
+pnpm run icons:migrate
 
 # 4. Review migration-report.json
 
@@ -275,7 +275,7 @@ These mappings are only relevant if you're running migrations. New icons don't n
 
 - Verify the SVG file is in `libs/assets/src/material-icons/`
 - Check that your SVG filename uses kebab-case and has the `.svg` extension
-- Run `npm run icons:build` again
+- Run `pnpm run icons:build` again
 - Clear browser cache
 
 ### Wrong icon displaying
@@ -289,7 +289,7 @@ These mappings are only relevant if you're running migrations. New icons don't n
 - Delete the generated font files and rebuild:
   ```bash
   rm libs/angular/src/scss/bwicons/fonts/bwi-font.*
-  npm run icons:build
+  pnpm run icons:build
   ```
 
 ### TypeScript errors

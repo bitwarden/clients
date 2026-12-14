@@ -1,0 +1,53 @@
+packages:
+  - "apps/*"
+  - "apps/desktop/desktop_native/napi"
+  - "e2e"
+  - "libs/**/*"
+  - "!**/dist/**"
+  - "!**/build/**"
+
+saveExact: true
+
+# Increase available heap size to avoid running out of memory when compiling.
+# This applies to all scripts run through pnpm in this repository.
+nodeOptions: "--max-old-space-size=8192"
+
+# Wait one day before installing newly published versions, except for our own SDK
+# packages, which are published and consumed continuously.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@bitwarden/sdk-internal"
+  - "@bitwarden/commercial-sdk-internal"
+
+# Dependency build scripts are blocked unless explicitly allowed here.
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  bufferutil: true
+  electron-winstaller: true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+  ttf2woff2: true
+  unrs-resolver: true
+  utf-8-validate: true
+  # Postinstall scripts that only print banners.
+  "@compodoc/compodoc": false
+  core-js: false
+  es5-ext: false
+  # Downloads its binary lazily on first use; `pnpm exec install-electron` fetches it eagerly.
+  electron: false
+  # Ships a prebuilt universal binary; the install script only rebuilds it from source.
+  fsevents: false
+
+overrides:
+  "eslint-plugin-rxjs>eslint": "$eslint"
+  "eslint-plugin-rxjs-angular>eslint": "$eslint"
+  tailwindcss: "$tailwindcss"
+  react: "18.3.1"
+  react-dom: "18.3.1"
+  "@types/react": "18.3.27"
+  "@angular-devkit/build-angular>jest-environment-jsdom": "30.4.1"
+  tmp: "0.2.7"
+  vite: "7.3.7"

@@ -73,7 +73,7 @@
       "web vault (bit)",
       "root",
     ],
-    "jest.jestCommandLine": "npx jest",
+    "jest.jestCommandLine": "pnpm exec jest",
     "angular.enable-strict-mode-prompt": false,
     "typescript.preferences.importModuleSpecifier": "project-relative",
     "javascript.preferences.importModuleSpecifier": "project-relative",

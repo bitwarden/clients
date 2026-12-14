@@ -8,7 +8,7 @@ import { FeatureFlag, FeatureFlagValueType } from "@bitwarden/common/enums/featu
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { I18nMockService, ToastService } from "@bitwarden/components/src";
+import { I18nMockService, ToastService } from "@bitwarden/components";
 
 import { canAccessFeature } from "./feature-flag.guard";
 

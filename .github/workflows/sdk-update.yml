@@ -104,17 +104,20 @@ jobs:
           NODE_VERSION=${NODE_NVMRC/v/''}
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
+          cache: 'pnpm'
+          cache-dependency-path: 'pnpm-lock.yaml'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
 
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
 
       - name: Get current SDK version from base branch
         id: get-current-sdk
@@ -288,8 +291,9 @@ jobs:
       - name: Update SDK versions
         run: |
           echo "📦 Installing SDK version: $_SDK_VERSION"
-          npm install --save-exact @bitwarden/sdk-internal@$_SDK_VERSION
-          npm install --save-exact @bitwarden/commercial-sdk-internal@$_SDK_VERSION
+          pnpm add --workspace-root --save-exact \
+            "@bitwarden/sdk-internal@$_SDK_VERSION" \
+            "@bitwarden/commercial-sdk-internal@$_SDK_VERSION"
           echo "✅ SDK packages updated in package.json"
 
       - name: Generate changelog
@@ -327,7 +331,7 @@ jobs:
             echo ""
             echo "### Changed Files"
             echo '```'
-            git diff --stat package.json package-lock.json
+            git diff --stat package.json pnpm-lock.yaml
             echo '```'
           } >> $GITHUB_STEP_SUMMARY
 
@@ -337,7 +341,7 @@ jobs:
         run: |
           echo "👀 Committing SDK version update..."
 
-          git add package.json package-lock.json
+          git add package.json pnpm-lock.yaml
 
           if git diff --cached --quiet; then
             echo "::warning::No changes to commit — branch already contains SDK $_SDK_VERSION"
@@ -439,17 +443,20 @@ jobs:
           NODE_VERSION=${NODE_NVMRC/v/''}
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
+          cache: 'pnpm'
+          cache-dependency-path: 'pnpm-lock.yaml'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
 
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
 
       - name: Validate SDK version exists
         env:
@@ -473,8 +480,9 @@ jobs:
           SDK_VERSION: ${{ inputs.sdk-version }}
         run: |
           echo "📦 Installing SDK version: $SDK_VERSION"
-          npm install --save-exact @bitwarden/sdk-internal@$SDK_VERSION
-          npm install --save-exact @bitwarden/commercial-sdk-internal@$SDK_VERSION
+          pnpm add --workspace-root --save-exact \
+            "@bitwarden/sdk-internal@$SDK_VERSION" \
+            "@bitwarden/commercial-sdk-internal@$SDK_VERSION"
           echo "✅ SDK packages updated in package.json"
 
       - name: Test summary

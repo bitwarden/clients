@@ -132,21 +132,21 @@ $rustTarget = switch ($arch) {
         Exit(1)
     }
 }
-npm run build-native -- cross-platform $buildConfiguration "--target=$rustTarget"
+pnpm run build-native cross-platform $buildConfiguration "--target=$rustTarget"
 
 Write-Host "Building Javascript code"
 if ($Release) {
-    npm run build
+    pnpm run build
 }
 else {
-    npm run build:dev
+    pnpm run build:dev
 }
 
 Write-Host "Cleaning output folder"
 Remove-Item -Recurse -Force $outDir -ErrorAction Ignore
 
 Write-Host "Packaging Electron executable"
-& npx electron-builder --config $electronConfigFile --publish never --dir --win --$arch
+& pnpm exec electron-builder --config $electronConfigFile --publish never --dir --win --$arch
 
 cd $outDir
 New-Item -Type Directory (Join-Path $outDir "appx")

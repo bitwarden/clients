@@ -28,3 +28,6 @@ libs/.github
 
 # Forked library files
 libs/common/src/types/deep-jsonify.ts
+
+# Lockfiles
+pnpm-lock.yaml

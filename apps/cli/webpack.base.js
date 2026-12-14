@@ -93,8 +93,9 @@ module.exports.buildConfig = function buildConfig(params) {
     },
     resolve: {
       extensions: [".ts", ".js"],
-      symlinks: false,
-      modules: params.modulesPath,
+      // Follow pnpm symlinks to real paths, and fall back to hierarchical lookup so a package
+      // can resolve its own dependencies, which pnpm keeps next to it rather than at the root.
+      modules: [...params.modulesPath, "node_modules"],
       plugins: [new TsconfigPathsPlugin({ configFile: params.tsConfig })],
       alias: params.importAliases,
     },

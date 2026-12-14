@@ -10,8 +10,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "docs:json": "compodoc -p ./tsconfig.json -e json -d .",
-    "storybook": "npm run docs:json && start-storybook -p 6006",
-    "build-storybook": "npm run docs:json && build-storybook",
+    "storybook": "pnpm run docs:json && start-storybook -p 6006",
+    "build-storybook": "pnpm run docs:json && build-storybook",
     "chromatic": "chromatic --exit-zero-on-changes"
   },
   "private": true

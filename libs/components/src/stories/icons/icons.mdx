@@ -90,7 +90,7 @@ name-mapping step to maintain. Follow these steps:
 Run the build script:
 
 ```bash
-npm run icons:build
+pnpm run icons:build
 ```
 
 This script will:
@@ -138,7 +138,7 @@ const actions = [
 **Visual verification**: Run Storybook to see your icon
 
 ```bash
-npm run storybook
+pnpm run storybook
 ```
 
 Navigate to "Documentation / Icons" to verify your icon appears correctly
@@ -146,7 +146,7 @@ Navigate to "Documentation / Icons" to verify your icon appears correctly
 **Type checking**: Ensure TypeScript compiles without errors
 
 ```bash
-npm run test:types
+pnpm run test:types
 ```
 
 **Usage test**: Try using the icon in a component
@@ -177,7 +177,7 @@ The SVG filename becomes the CSS class name directly, with the `bwi-` prefix add
 Some older icons have legacy aliases (e.g. `bwi-question-circle` → `bwi-help`, `bwi-plus` →
 `bwi-add`) preserved in
 [`scripts/material-icons/migration-map.ts`](../../../../../scripts/material-icons/migration-map.ts).
-These aliases are still emitted by `npm run icons:build` into `style.scss` and `icon.ts`, so legacy
+These aliases are still emitted by `pnpm run icons:build` into `style.scss` and `icon.ts`, so legacy
 names keep working; they are also the input to the migration (bulk-rename) workflow — see the
 [README](../../../../../scripts/material-icons/README.md). New icons don't need any mapping.
 
@@ -189,7 +189,7 @@ names keep working; they are also the input to the migration (bulk-rename) workf
 
 - Verify the SVG file is in `libs/assets/src/material-icons/`
 - Check that your SVG filename uses kebab-case and has the `.svg` extension
-- Run `npm run icons:build` again
+- Run `pnpm run icons:build` again
 - Clear browser cache
 
 ### Wrong icon displaying
@@ -204,12 +204,12 @@ Delete the generated font files and rebuild:
 
 ```bash
 rm libs/angular/src/scss/bwicons/fonts/bwi-font.*
-npm run icons:build
+pnpm run icons:build
 ```
 
 ### TypeScript errors
 
-- `icon.ts` is auto-generated — re-run `npm run icons:build` to regenerate it (don't edit it by
+- `icon.ts` is auto-generated — re-run `pnpm run icons:build` to regenerate it (don't edit it by
   hand)
 - Check that the icon name format matches: `bwi-icon-name`
 
@@ -231,8 +231,8 @@ export const FIGMA_VARIANTS: Record<string, string[]> = {
 };
 ```
 
-Running `npm run icons:build` then produces both `.bwi-collection` and `.bwi-collection-shared` from
-the same `collection.svg` glyph.
+Running `pnpm run icons:build` then produces both `.bwi-collection` and `.bwi-collection-shared`
+from the same `collection.svg` glyph.
 
 ---
 

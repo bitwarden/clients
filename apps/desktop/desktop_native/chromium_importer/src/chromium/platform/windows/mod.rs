@@ -279,7 +279,7 @@ fn get_dist_admin_exe_path(current_exe_full_path: &Path) -> Result<PathBuf> {
 }
 
 // Try to find bitwarden_chromium_import_helper.exe in debug build folders. This might not cover all
-// the cases. Tested on `npm run electron` from apps/desktop and apps/desktop/desktop_native.
+// the cases. Tested on `pnpm run electron` from apps/desktop and apps/desktop/desktop_native.
 fn get_debug_admin_exe_path() -> Result<PathBuf> {
     let current_dir = std::env::current_dir()?;
     let folder_name = current_dir

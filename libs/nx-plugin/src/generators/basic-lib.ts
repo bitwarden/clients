@@ -60,11 +60,11 @@ export async function basicLibGenerator(
   await formatFiles(tree);
 
   const tasks: GeneratorCallback[] = [];
-  // Run npm i after generation. Nx ships a helper function for this called
-  // installPackagesTask. When used here it was leaving package-lock in a
+  // Run pnpm install after generation. Nx ships a helper function for this called
+  // installPackagesTask. When used here it was leaving the lockfile in a
   // broken state, so a manual approach was used instead.
   tasks.push(() => {
-    execSync("npm install", { stdio: "inherit" });
+    execSync("pnpm install", { stdio: "inherit" });
     return Promise.resolve();
   });
   return runTasksInSerial(...tasks);

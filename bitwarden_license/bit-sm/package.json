@@ -15,8 +15,8 @@
   "private": true,
   "scripts": {
     "clean": "rimraf dist",
-    "build": "npm run clean && tsc",
-    "build:watch": "npm run clean && tsc -watch",
+    "build": "pnpm run clean && tsc",
+    "build:watch": "pnpm run clean && tsc -watch",
     "test": "jest"
   }
 }

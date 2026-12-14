@@ -9,8 +9,8 @@
 //
 // The CLI is rebuilt on every invocation, unless NO_BUILD is set.
 //
-// Usage: npm run debug:cli -- login --help
-//        NO_BUILD=1 npm run debug:cli -- login --help
+// Usage: pnpm run debug:cli login --help
+//        NO_BUILD=1 pnpm run debug:cli login --help
 ////
 
 const { spawnSync } = require("child_process");
@@ -22,9 +22,9 @@ const args = process.argv.slice(2);
 const CLI_DIR = path.resolve(__dirname, "..");
 const DEBUG_DIR = path.resolve(CLI_DIR, "../..", ".debug");
 const BUNDLE = path.join(CLI_DIR, "build", "bw.js");
-const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+const PNPM = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const NO_BUILD = process.env.NO_BUILD === "1" || process.env.NO_BUILD === "true";
-// Built by `npm run build-native` in apps/desktop; the CLI spawns it to reach the desktop app.
+// Built by `pnpm run build-native` in apps/desktop; the CLI spawns it to reach the desktop app.
 const DEBUG_PROXY = path.resolve(CLI_DIR, "../desktop/desktop_native/target/debug/desktop_proxy");
 
 const environment = {
@@ -58,7 +58,7 @@ function run(command, commandArgs) {
 // Rebuild so the run never silently uses a stale bundle. NO_BUILD trades that guarantee for a
 // fast start, when the bundle is known to be current.
 if (!NO_BUILD) {
-  const buildStatus = run(NPM, ["run", "build:oss"]);
+  const buildStatus = run(PNPM, ["run", "build:oss"]);
   if (buildStatus !== 0) {
     process.exit(buildStatus);
   }

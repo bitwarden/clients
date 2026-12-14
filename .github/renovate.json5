@@ -3,7 +3,7 @@
   extends: ["github>bitwarden/renovate-config"], // Extends our default configuration for pinned dependencies
   enabledManagers: ["cargo", "github-actions", "npm", "custom.regex"],
   // Don't install dependencies to node_modules. It causes incomplete
-  // lockfile updates, and CI already runs npm ci to assert builds
+  // lockfile updates, and CI already runs pnpm install --frozen-lockfile to assert builds
   skipInstalls: true,
   // Renovate's current default Rust (1.99) ignores
   // registry.global-min-publish-age in .cargo/config.toml. Remove once
@@ -12,7 +12,7 @@
   constraints: { rust: "nightly-2026-09-25" },
   // Keep Renovate's CI load inside its schedule window. The shared preset rebases
   // a PR as soon as it conflicts (rebaseWhen: conflicted), and by default does so
-  // outside the schedule too. Here every merged package-lock.json change conflicts
+  // outside the schedule too. Here every merged pnpm-lock.yaml change conflicts
   // most open Renovate PRs, and each rebase starts ~20 macOS jobs. With this set
   // to false, conflicted PRs wait for the next window. Ticking the rebase box on one PR still
   // rebases it right away. Security PRs ignore the schedule regardless.
@@ -128,7 +128,10 @@
     {
       matchPackageNames: [
         "@angular-eslint/schematics",
+        "@angular-eslint/template-parser",
         "@eslint/compat",
+        "@typescript-eslint/parser",
+        "@eslint/js",
         "@typescript-eslint/rule-tester",
         "@typescript-eslint/utils",
         "angular-eslint",
@@ -153,6 +156,7 @@
     {
       matchPackageNames: [
         "@emotion/css",
+        "@storybook/web-components",
         "@webcomponents/custom-elements",
         "lit",
         "@lit-labs/signals",
@@ -186,6 +190,8 @@
         "@electron/fuses",
         "@electron/notarize",
         "@electron/rebuild",
+        "@jest/globals",
+        "@jest/environment-jsdom-abstract",
         "@ngtools/webpack",
         "@nx/devkit",
         "@nx/eslint",
@@ -199,8 +205,10 @@
         "@types/jest",
         "@types/node",
         "@types/node-ipc",
+        "@types/semver",
         "@yao-pkg/pkg",
         "anyhow",
+        "app-builder-lib",
         "arboard",
         "ashpd",
         "babel-loader",
@@ -222,6 +230,7 @@
         "css-loader",
         "ctor",
         "dirs",
+        "dotenv",
         "electron",
         "electron-builder",
         "electron-log",
@@ -229,6 +238,7 @@
         "electron-store",
         "electron-updater",
         "embed_plist",
+        "fs-extra",
         "futures",
         "hex",
         "homedir",
@@ -241,6 +251,7 @@
         "jest-diff",
         "jest-environment-jsdom",
         "jest-junit",
+        "jest-mock",
         "jest-mock-extended",
         "jest-preset-angular",
         "json5",
@@ -270,6 +281,7 @@
         "simplelog",
         "style-loader",
         "sysinfo",
+        "terser-webpack-plugin",
         "thiserror",
         "tokio",
         "tokio-util",
@@ -287,6 +299,7 @@
         "webpack",
         "webpack-cli",
         "webpack-dev-server",
+        "webpack-merge",
         "webpack-node-externals",
         "widestring",
         "windows",
@@ -340,11 +353,14 @@
         "ngx-toastr",
         "path-browserify",
         "postcss",
+        "postcss-import",
         "postcss-loader",
+        "postcss-nested",
         "prettier-plugin-tailwindcss",
         "react",
         "react-dom",
         "remark-gfm",
+        "resolve-url-loader",
         "sass",
         "sass-loader",
         "storybook",
@@ -445,7 +461,10 @@
     {
       matchPackageNames: [
         "@angular-eslint/schematics",
+        "@angular-eslint/template-parser",
         "@eslint/compat",
+        "@typescript-eslint/parser",
+        "@eslint/js",
         "@typescript-eslint/rule-tester",
         "@typescript-eslint/utils",
         "angular-eslint",
@@ -510,15 +529,20 @@
         "html-webpack-injector",
         "html-webpack-plugin",
         "mini-css-extract-plugin",
+        "postcss-import",
         "postcss-loader",
         "postcss",
+        "postcss-nested",
+        "resolve-url-loader",
         "sass-loader",
         "sass",
         "style-loader",
+        "terser-webpack-plugin",
         "ts-loader",
         "tsconfig-paths-webpack-plugin",
         "webpack-cli",
         "webpack-dev-server",
+        "webpack-merge",
         "webpack-node-externals",
         "webpack",
       ],
@@ -529,7 +553,14 @@
     {
       // We need to update several Jest-related packages together, for version compatibility.
       groupName: "jest",
-      matchPackageNames: ["@types/jest", "jest", "ts-jest", "jest-preset-angular"],
+      matchPackageNames: [
+        "@jest/globals",
+        "@types/jest",
+        "jest",
+        "jest-mock",
+        "ts-jest",
+        "jest-preset-angular",
+      ],
     },
     {
       // Some electron packages are version coupled
@@ -537,6 +568,7 @@
       matchPackageNames: [
         "@electron/fuses",
         "@electron/rebuild",
+        "app-builder-lib",
         "electron",
         "electron-builder",
         "electron-updater",

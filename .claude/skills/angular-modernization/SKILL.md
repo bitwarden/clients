@@ -1,7 +1,7 @@
 ---
 name: angular-modernization
 description: Modernizes Angular code such as components and directives to follow best practices using both automatic CLI migrations and Bitwarden-specific patterns. YOU must use this skill when someone requests modernizing Angular code. DO NOT invoke for general Angular discussions unrelated to modernization.
-allowed-tools: Read, Write, Glob, Bash(npx ng generate:*)
+allowed-tools: Read, Write, Glob, Bash(pnpm exec ng generate:*)
 ---
 
 # Angular Modernization
@@ -21,14 +21,14 @@ Angular provides automated schematics that handle edge cases, update tests, and 
 
 **IMPORTANT:**
 
-- Always run the commands using `npx ng`.
+- Always run the commands using `pnpm exec ng`.
 - All the commands must be run on directories and NOT files. Use the `--path` option to target directories.
 - Run migrations in order (some depend on others)
 
 #### 1. Standalone Components
 
 ```bash
-npx ng generate @angular/core:standalone --path=<directory> --mode=convert-to-standalone
+pnpm exec ng generate @angular/core:standalone --path=<directory> --mode=convert-to-standalone
 ```
 
 NgModule-based → standalone architecture
@@ -36,7 +36,7 @@ NgModule-based → standalone architecture
 #### 2. Control Flow Syntax
 
 ```bash
-npx ng generate @angular/core:control-flow
+pnpm exec ng generate @angular/core:control-flow
 ```
 
 `*ngIf`, `*ngFor`, `*ngSwitch` → `@if`, `@for`, `@switch`
@@ -44,7 +44,7 @@ npx ng generate @angular/core:control-flow
 #### 3. Signal Inputs
 
 ```bash
-npx ng generate @angular/core:signal-input-migration
+pnpm exec ng generate @angular/core:signal-input-migration
 ```
 
 `@Input()` → signal inputs
@@ -52,7 +52,7 @@ npx ng generate @angular/core:signal-input-migration
 #### 4. Signal Outputs
 
 ```bash
-npx ng generate @angular/core:output-migration
+pnpm exec ng generate @angular/core:output-migration
 ```
 
 `@Output()` → signal outputs
@@ -60,7 +60,7 @@ npx ng generate @angular/core:output-migration
 #### 5. Signal Queries
 
 ```bash
-npx ng generate @angular/core:signal-queries-migration
+pnpm exec ng generate @angular/core:signal-queries-migration
 ```
 
 `@ViewChild`, `@ContentChild`, etc. → signal queries
@@ -68,7 +68,7 @@ npx ng generate @angular/core:signal-queries-migration
 #### 6. inject() Function
 
 ```bash
-npx ng generate @angular/core:inject-migration
+pnpm exec ng generate @angular/core:inject-migration
 ```
 
 Constructor injection → `inject()` function
@@ -76,7 +76,7 @@ Constructor injection → `inject()` function
 #### 7. Self-Closing Tag
 
 ```bash
-npx ng generate @angular/core:self-closing-tag
+pnpm exec ng generate @angular/core:self-closing-tag
 ```
 
 Updates templates to self-closing syntax
@@ -84,7 +84,7 @@ Updates templates to self-closing syntax
 #### 8. Unused Imports
 
 ```bash
-npx ng generate @angular/core:unused-imports
+pnpm exec ng generate @angular/core:unused-imports
 ```
 
 Removes unused imports
@@ -103,8 +103,8 @@ See [migration-patterns.md](migration-patterns.md) for detailed examples.
 
 ### Step 3: Validate
 
-- Fix linting and formatting using `npm run lint:fix`
-- Run tests using `npm run test`
+- Fix linting and formatting using `pnpm run lint:fix`
+- Run tests using `pnpm run test`
 
 If any errors occur, fix them accordingly.
 

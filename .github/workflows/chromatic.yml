@@ -148,23 +148,21 @@ jobs:
           NODE_VERSION=${NODE_NVMRC/v/''}
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Set up pnpm
+        if: needs.check-run-mode.outputs.mode == 'build'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          cache: 'pnpm'
+          cache-dependency-path: 'pnpm-lock.yaml'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
-        if: needs.check-run-mode.outputs.mode == 'build'
-
-      - name: Cache NPM
-        id: npm-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: "~/.npm"
-          key: ${{ runner.os }}-npm-chromatic-${{ hashFiles('**/package-lock.json') }}
         if: needs.check-run-mode.outputs.mode == 'build'
 
       - name: Install Node dependencies
         if: needs.check-run-mode.outputs.mode == 'build'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
@@ -186,7 +184,7 @@ jobs:
       # Manually build the Storybook to resolve a bug related to TurboSnap
       - name: Build Autofill Storybook
         if: needs.check-run-mode.outputs.mode == 'build'
-        run: npm run build-storybook:autofill:ci
+        run: pnpm run build-storybook:autofill:ci
 
       - name: Publish to Chromatic for Autofill
         id: publish-chromatic-autofill
@@ -206,7 +204,7 @@ jobs:
         if: needs.check-run-mode.outputs.mode == 'build'
         env:
           AUTOFILL_CHROMATIC_URL: ${{ steps.publish-chromatic-autofill.outputs.storybookUrl }}
-        run: npm run build-storybook:ci
+        run: pnpm run build-storybook:ci
 
       - name: Publish to Chromatic for CL
         uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5

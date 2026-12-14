@@ -9,7 +9,7 @@ files.
 You can use the basic lib generator by running this command:
 
 ```bash
-npx nx g @bitwarden/nx-plugin:basic-lib
+pnpm exec nx g @bitwarden/nx-plugin:basic-lib
 ```
 
 ## Available Options
@@ -55,7 +55,7 @@ The generator creates the following:
 - **Configuration Updates**:
 
 The generator then updates `tsconfig.base.json` to reference your new library, updates CODEOWNERS to
-assign the team to the new folder, and runs `npm i` to link everything up.
+assign the team to the new folder, and runs `pnpm install` to link everything up.
 
 ## Post-Generation Next Steps
 
@@ -66,9 +66,9 @@ After generating your library:
    prefer
 3. Export public APIs through the `src/index.ts` file
 4. Write tests for your library
-5. Build your library with `npx nx build password-insulter`
-6. Lint your library with `npx nx lint password-insulter`
-7. Test your library with `npx nx test password-insulter`
+5. Build your library with `pnpm exec nx build password-insulter`
+6. Lint your library with `pnpm exec nx lint password-insulter`
+7. Test your library with `pnpm exec nx test password-insulter`
 
 ## Troubleshooting Common Issues
 
@@ -78,7 +78,7 @@ After generating your library:
 
 ### Issue: TypeScript path mapping not working
 
-**Solution**: Run `npx nx reset` to clear the Nx cache, then try importing from your library again.
+**Solution**: Run `pnpm exec nx reset` to clear the Nx cache, then try importing from your library again.
 
 ## Extending the Generated Code
 

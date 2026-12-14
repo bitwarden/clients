@@ -54,10 +54,14 @@ fi
 # Fix ownership of anonymous volume mount points (created as root by Docker)
 sudo chown node:node /workspace/node_modules /workspace/apps/desktop/desktop_native/target
 
+# Install the pnpm version pinned in package.json's packageManager field.
+echo "Installing pnpm..."
+sudo npm install --global "$(node -p "require('./package.json').packageManager")"
+
+# RUN_NPM_CI keeps its name so existing .env files continue to work.
 if [ "$RUN_NPM_CI" = "yes" ]; then
-    # Install npm dependencies
-    echo "Running npm ci..."
-    npm ci
+    echo "Running pnpm install --frozen-lockfile..."
+    pnpm install --frozen-lockfile
 fi
 
 if [ "$SETUP_DESKTOP_NATIVE" = "yes" ]; then
@@ -79,7 +83,7 @@ if [ "$SETUP_DESKTOP_NATIVE" = "yes" ]; then
     # Build the desktop native module
     echo "Building desktop native module..."
     cd /workspace/apps/desktop/desktop_native/napi
-    npm run build
+    pnpm run build
     cd /workspace
 fi
 

@@ -31,6 +31,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # No Node.js setup in this job; use the self-contained pnpm build.
+          standalone: true
+
       - name: Get current Desktop version
         id: current-desktop-version
         working-directory: apps/desktop
@@ -47,13 +53,13 @@ jobs:
       - name: Bump Desktop Version - Root
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/desktop --no-git-tag-version "$VERSION"
+        run: pnpm --filter @bitwarden/desktop version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Desktop Version - App
         working-directory: apps/desktop/src
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version --no-git-tag-version "$VERSION"
+        run: pnpm version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Upload modified files
         id: upload

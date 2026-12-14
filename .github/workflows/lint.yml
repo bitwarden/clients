@@ -70,24 +70,27 @@ jobs:
           NODE_VERSION=${NODE_NVMRC/v/''}
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
+          cache: 'pnpm'
+          cache-dependency-path: 'pnpm-lock.yaml'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint unowned dependencies
-        run: npm run lint:dep-ownership
+        run: pnpm run lint:dep-ownership
 
       - name: Lint sdk-internal versions
-        run: npm run lint:sdk-internal-versions
+        run: pnpm run lint:sdk-internal-versions
 
       - name: Run linter
-        run: npm run lint
+        run: pnpm run lint
 
   # The Rust checks only look at desktop_native, so pull requests that don't touch
   # it skip them. Pushes and manual runs always lint.

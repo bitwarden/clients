@@ -40,10 +40,10 @@ dependency rules defined in `eslint.config.mjs`, `nx.json`, and other configurat
 
 After modifying code, run:
 
-- `npm run lint:fix` — applies ESLint fixes
-- `npm run prettier` — formats with Prettier
-- `npm run test:types` — type-checks the workspace
-- `npm test` — runs Jest. Scope with `npm test -- <path-or-pattern>` when changes are localized.
+- `pnpm run lint:fix` — applies ESLint fixes
+- `pnpm run prettier` — formats with Prettier
+- `pnpm run test:types` — type-checks the workspace
+- `pnpm test` — runs Jest. Scope with `pnpm test <path-or-pattern>` when changes are localized.
 
 If any of these fail, fix the underlying issue before reporting the task complete. Do not skip hooks or bypass failures.
 

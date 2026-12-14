@@ -87,6 +87,12 @@ jobs:
           token: ${{ github.token }}
           persist-credentials: true
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # No Node.js setup in this job; use the self-contained pnpm build.
+          standalone: true
+
       - name: Configure Git
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -138,14 +144,14 @@ jobs:
         id: bump-browser-version-override
         env:
           VERSION: ${{ inputs.version_number_override }}
-        run: npm version --workspace=@bitwarden/browser "$VERSION"
+        run: pnpm --filter @bitwarden/browser version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Browser Version - Automatic Calculation
         if: ${{ inputs.bump_browser == true && inputs.version_number_override == '' }}
         id: bump-browser-version-automatic
         env:
           VERSION: ${{ steps.calculate-next-browser-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/browser "$VERSION"
+        run: pnpm --filter @bitwarden/browser version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Browser Version - Manifest - Version Override
         if: ${{ inputs.bump_browser == true && inputs.version_number_override != '' }}
@@ -178,9 +184,7 @@ jobs:
       - name: Run Prettier after Browser Version Bump
         if: ${{ inputs.bump_browser == true }}
         run: |
-          npm install -g prettier
-          prettier --write apps/browser/src/manifest.json
-          prettier --write apps/browser/src/manifest.v3.json
+          pnpm dlx prettier --write apps/browser/src/manifest.json apps/browser/src/manifest.v3.json
 
       ### CLI
       - name: Get current CLI version
@@ -224,14 +228,14 @@ jobs:
         id: bump-cli-version-override
         env:
           VERSION: ${{ inputs.version_number_override }}
-        run: npm version --workspace=@bitwarden/cli "$VERSION"
+        run: pnpm --filter @bitwarden/cli version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump CLI Version - Automatic Calculation
         if: ${{ inputs.bump_cli == true && inputs.version_number_override == '' }}
         id: bump-cli-version-automatic
         env:
           VERSION: ${{ steps.calculate-next-cli-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/cli "$VERSION"
+        run: pnpm --filter @bitwarden/cli version "$VERSION" --no-git-tag-version --no-git-checks
 
       ### Desktop
       - name: Get current Desktop version
@@ -275,27 +279,27 @@ jobs:
         id: bump-desktop-version-override
         env:
           VERSION: ${{ inputs.version_number_override }}
-        run: npm version --workspace=@bitwarden/desktop "$VERSION"
+        run: pnpm --filter @bitwarden/desktop version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Desktop Version - Root - Automatic Calculation
         if: ${{ inputs.bump_desktop == true && inputs.version_number_override == '' }}
         id: bump-desktop-version-automatic
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/desktop "$VERSION"
+        run: pnpm --filter @bitwarden/desktop version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Desktop Version - App - Version Override
         if: ${{ inputs.bump_desktop == true && inputs.version_number_override != '' }}
         env:
           VERSION: ${{ inputs.version_number_override }}
-        run: npm version "$VERSION"
+        run: pnpm version "$VERSION" --no-git-tag-version --no-git-checks
         working-directory: "apps/desktop/src"
 
       - name: Bump Desktop Version - App - Automatic Calculation
         if: ${{ inputs.bump_desktop == true && inputs.version_number_override == '' }}
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version "$VERSION"
+        run: pnpm version "$VERSION" --no-git-tag-version --no-git-checks
         working-directory: "apps/desktop/src"
 
       ### Web
@@ -340,14 +344,14 @@ jobs:
         id: bump-web-version-override
         env:
           VERSION: ${{ inputs.version_number_override }}
-        run: npm version --workspace=@bitwarden/web-vault "$VERSION"
+        run: pnpm --filter @bitwarden/web-vault version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Web Version - Automatic Calculation
         if: ${{ inputs.bump_web == true && inputs.version_number_override == '' }}
         id: bump-web-version-automatic
         env:
           VERSION: ${{ steps.calculate-next-web-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/web-vault "$VERSION"
+        run: pnpm --filter @bitwarden/web-vault version "$VERSION" --no-git-tag-version --no-git-checks
 
       ########################
 

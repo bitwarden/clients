@@ -454,10 +454,12 @@ module.exports.buildConfig = function buildConfig(params) {
     },
     resolve: {
       extensions: [".ts", ".js"],
-      symlinks: false,
+      // Follow pnpm symlinks to real paths, and fall back to hierarchical lookup so a package
+      // can resolve its own dependencies, which pnpm keeps next to it rather than at the root.
       modules: [
         path.resolve(__dirname, "../../node_modules"),
         path.resolve(process.cwd(), "node_modules"),
+        "node_modules",
       ],
       fallback: {
         buffer: false,

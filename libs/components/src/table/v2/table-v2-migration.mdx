@@ -366,7 +366,7 @@ Update the consuming component's `imports` array, or its NgModule's `imports`.
 
 ## Verify
 
-1. Build the affected app/lib (e.g. `npx nx build components`).
+1. Build the affected app/lib (e.g. `pnpm exec nx build components`).
 2. Lint both `.ts` and `.html` — the pre-commit hook lints only `.ts`; CI also lints `.html`.
 3. Confirm any Storybook story still renders.
 4. Check sort, filter, selection, and scrolling behave as before.
