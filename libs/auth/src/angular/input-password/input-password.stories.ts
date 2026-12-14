@@ -98,7 +98,7 @@ export default {
         {
           provide: PasswordStrengthServiceAbstraction,
           useValue: {
-            getPasswordStrength: (password) => {
+            getPasswordStrength: async (password) => {
               let score: number | null = null;
               if (password.length === 0) {
                 score = null;

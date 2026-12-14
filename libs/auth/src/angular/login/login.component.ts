@@ -517,9 +517,11 @@ export class LoginComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      const passwordStrength = this.passwordStrengthService.getPasswordStrength(
-        masterPassword,
-        this.formGroup.value.email ?? undefined,
+      const passwordStrength = (
+        await this.passwordStrengthService.getPasswordStrength(
+          masterPassword,
+          this.formGroup.value.email ?? undefined,
+        )
       )?.score;
 
       return !this.policyService.evaluateMasterPassword(

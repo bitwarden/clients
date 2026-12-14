@@ -86,7 +86,7 @@ describe("RiskInsightsOrchestratorService", () => {
     mockPasswordHealthService = mock<PasswordHealthService>({
       auditPasswordLeaks$: jest.fn(() => of([])),
       isValidCipher: jest.fn().mockReturnValue(true),
-      findWeakPasswordDetails: jest.fn().mockReturnValue(null),
+      findWeakPasswordDetails: jest.fn().mockResolvedValue(null),
     });
 
     mockCipherService.getAllFromApiForOrganization.mockReturnValue(mockCiphers);

@@ -84,7 +84,7 @@ export class WeakPasswordsReportComponent extends CipherReportComponent implemen
       this.logService.info(`[WeakPasswordsReport] Loaded ${allCiphers.length} ciphers for report`);
       this.weakPasswordCiphers = [];
       this.filterStatus = [0];
-      this.findWeakPasswords(allCiphers);
+      await this.findWeakPasswords(allCiphers);
     } catch (e) {
       this.logService.error("[WeakPasswordsReport] Failed to fetch ciphers", e);
       throw e;
@@ -128,7 +128,7 @@ export class WeakPasswordsReportComponent extends CipherReportComponent implemen
     return updatedReportStatus;
   }
 
-  protected findWeakPasswords(ciphers: CipherView[]): void {
+  protected async findWeakPasswords(ciphers: CipherView[]): Promise<void> {
     const loginCiphers = ciphers.filter((c) => c.type === CipherType.Login);
     this.logService.info(
       `[WeakPasswordsReport] Analyzing ${ciphers.length} ciphers (${loginCiphers.length} logins)`,
@@ -137,12 +137,12 @@ export class WeakPasswordsReportComponent extends CipherReportComponent implemen
     this.logService.info(
       `[WeakPasswordsReport] Checking passwords against user inputs and common patterns`,
     );
-    ciphers.forEach((ciph) => {
-      const row = this.determineWeakPasswordScore(ciph);
+    for (const ciph of ciphers) {
+      const row = await this.determineWeakPasswordScore(ciph);
       if (row != null) {
         this.weakPasswordCiphers.push(row);
       }
-    });
+    }
 
     this.logService.info(
       `[WeakPasswordsReport] Found ${this.weakPasswordCiphers.length} weak passwords`,
@@ -156,7 +156,7 @@ export class WeakPasswordsReportComponent extends CipherReportComponent implemen
     );
   }
 
-  protected determineWeakPasswordScore(ciph: CipherView): ReportResult | null {
+  protected async determineWeakPasswordScore(ciph: CipherView): Promise<ReportResult | null> {
     const { type, login, isDeleted, edit, viewPassword } = ciph;
     if (
       type !== CipherType.Login ||
@@ -192,7 +192,7 @@ export class WeakPasswordsReportComponent extends CipherReportComponent implemen
           .filter((i) => i.length >= 3);
       }
     }
-    const result = this.passwordStrengthService.getPasswordStrength(
+    const result = await this.passwordStrengthService.getPasswordStrength(
       login.password,
       null,
       userInput.length > 0 ? userInput : null,

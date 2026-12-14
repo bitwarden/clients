@@ -1,8 +1,16 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import zxcvbn from "zxcvbn";
+import type zxcvbn from "zxcvbn";
 
-import { PasswordStrengthServiceAbstraction } from "./password-strength.service.abstraction";
+import {
+  PasswordStrengthScorer,
+  PasswordStrengthServiceAbstraction,
+} from "./password-strength.service.abstraction";
+
+/** Loads zxcvbn. Its dictionaries are large, so the default loads them only when first needed. */
+export type ZxcvbnLoader = () => Promise<typeof zxcvbn>;
+
+const loadZxcvbnLazily: ZxcvbnLoader = async () => (await import("zxcvbn")).default;
 
 /**
  * Maximum number of characters scored by zxcvbn. Longer inputs are truncated to this length before
@@ -14,13 +22,41 @@ import { PasswordStrengthServiceAbstraction } from "./password-strength.service.
 export const MAX_PASSWORD_STRENGTH_LENGTH = 256;
 
 export class PasswordStrengthService implements PasswordStrengthServiceAbstraction {
+  private scorer?: Promise<PasswordStrengthScorer>;
+
+  constructor(private readonly loadZxcvbn: ZxcvbnLoader = loadZxcvbnLazily) {}
+
+  async getPasswordStrength(
+    password: string,
+    emailInput: string = null,
+    userInputs: string[] = null,
+  ): Promise<zxcvbn.ZXCVBNResult> {
+    if (password == null || password.length === 0) {
+      return null;
+    }
+    return (await this.passwordStrengthScorer())(password, emailInput, userInputs);
+  }
+
+  passwordStrengthScorer(): Promise<PasswordStrengthScorer> {
+    this.scorer ??= this.loadZxcvbn().then(
+      (scorePassword) => (password, emailInput, userInputs) =>
+        this.score(scorePassword, password, emailInput, userInputs),
+      (error: unknown) => {
+        this.scorer = undefined;
+        throw error;
+      },
+    );
+    return this.scorer;
+  }
+
   /**
    * Calculates a password strength score using zxcvbn.
    * @param password The password to calculate the strength of.
    * @param emailInput An unparsed email address to use as user input.
    * @param userInputs An array of additional user inputs to use when calculating the strength.
    */
-  getPasswordStrength(
+  private score(
+    scorePassword: typeof zxcvbn,
     password: string,
     emailInput: string = null,
     userInputs: string[] = null,
@@ -42,8 +78,7 @@ export class PasswordStrengthService implements PasswordStrengthServiceAbstracti
       password.length > MAX_PASSWORD_STRENGTH_LENGTH
         ? password.substring(0, MAX_PASSWORD_STRENGTH_LENGTH)
         : password;
-    const result = zxcvbn(scoredPassword, finalUserInputs);
-    return result;
+    return scorePassword(scoredPassword, finalUserInputs);
   }
 
   /**

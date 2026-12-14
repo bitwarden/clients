@@ -16,7 +16,10 @@ import { CipherHealthView } from "@bitwarden/common/dirt/models/view";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
+import {
+  PasswordStrengthScorer,
+  PasswordStrengthServiceAbstraction,
+} from "@bitwarden/common/tools/password-strength";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LogService } from "@bitwarden/logging";
@@ -128,11 +131,15 @@ export class DefaultCipherHealthService extends CipherHealthService {
       );
     }
 
-    const weakPasswordScore = this.getPasswordStrength(cipher);
-    const hasWeakPassword = weakPasswordScore != null && weakPasswordScore <= 2;
-
-    return from(this.auditService.passwordLeaked(password, addPadding)).pipe(
-      map((exposedCount) => {
+    return from(this.passwordStrengthService.passwordStrengthScorer()).pipe(
+      switchMap((score) => {
+        const weakPasswordScore = this.getPasswordStrength(cipher, score);
+        const hasWeakPassword = weakPasswordScore != null && weakPasswordScore <= 2;
+        return from(this.auditService.passwordLeaked(password, addPadding)).pipe(
+          map((exposedCount) => ({ exposedCount, hasWeakPassword, weakPasswordScore })),
+        );
+      }),
+      map(({ exposedCount, hasWeakPassword, weakPasswordScore }) => {
         return new CipherHealthView({
           cipherId: cipher.id,
           hasWeakPassword,
@@ -146,7 +153,10 @@ export class DefaultCipherHealthService extends CipherHealthService {
     );
   }
 
-  private getPasswordStrength(cipher: CipherView): number | undefined {
+  private getPasswordStrength(
+    cipher: CipherView,
+    score: PasswordStrengthScorer,
+  ): number | undefined {
     if (!this.isValidCipher(cipher)) {
       return undefined;
     }
@@ -161,13 +171,11 @@ export class DefaultCipherHealthService extends CipherHealthService {
       ? undefined
       : this.extractUsernameParts(cipher.login.username!);
 
-    const { score } = this.passwordStrengthService.getPasswordStrength(
+    return score(
       password,
       undefined, // No email available in this context
       userInput,
-    );
-
-    return score;
+    ).score;
   }
 
   private extractUsernameParts(cipherUsername: string): string[] {
@@ -307,19 +315,25 @@ export class DefaultCipherHealthService extends CipherHealthService {
     return from(this.auditService.passwordLeakedStrict(password, false)).pipe(
       map((exposedCount) => ({ exposedCount, failed: false })),
       catchError(() => of({ exposedCount: 0, failed: true })),
-      map(({ exposedCount, failed }) => ({
+      switchMap(async ({ exposedCount, failed }) => ({
         password,
         exposedCount,
         failed,
         // Scored inside the fan-out on purpose. zxcvbn is synchronous and costs roughly a
         // millisecond per cipher, so scoring the whole vault after the last lookup returns lands as
         // one visible ~1s freeze. Here each group's scoring fills a gap between network responses.
-        strengthByCipherId: this.scoreGroupOptimized(cipherGroup),
+        strengthByCipherId: this.scoreGroupOptimized(
+          cipherGroup,
+          await this.passwordStrengthService.passwordStrengthScorer(),
+        ),
       })),
     );
   }
 
-  private scoreGroupOptimized(cipherGroup: CipherView[]): Map<string, number | undefined> {
+  private scoreGroupOptimized(
+    cipherGroup: CipherView[],
+    score: PasswordStrengthScorer,
+  ): Map<string, number | undefined> {
     const strengthByCipherId = new Map<string, number | undefined>();
     // All ciphers share the same password; username is the only other zxcvbn input, so score
     // once per distinct username and reuse for ciphers that share it.
@@ -330,7 +344,7 @@ export class DefaultCipherHealthService extends CipherHealthService {
         ? undefined
         : cipher.login.username!;
       if (!scoreByUsername.has(username)) {
-        scoreByUsername.set(username, this.getPasswordStrength(cipher));
+        scoreByUsername.set(username, this.getPasswordStrength(cipher, score));
       }
       strengthByCipherId.set(cipher.id, scoreByUsername.get(username));
     }

@@ -146,7 +146,7 @@ describe("WeakPasswordsReportComponent", () => {
     const expectedIdOne: any = "cbea34a8-bde4-46ad-9d19-b05001228ab2";
     const expectedIdTwo = "cbea34a8-bde4-46ad-9d19-b05001228cd3";
 
-    jest.spyOn(passwordStrengthService, "getPasswordStrength").mockReturnValue({
+    jest.spyOn(passwordStrengthService, "getPasswordStrength").mockResolvedValue({
       password: "123",
       score: 0,
     } as any);
