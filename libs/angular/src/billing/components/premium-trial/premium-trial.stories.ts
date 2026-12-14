@@ -97,7 +97,9 @@ const i18n = () =>
     premiumTrialFreePlanTitle: "You're on a Free plan now",
     premiumTrialFreePlanBody:
       "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.",
-    premiumTrialFreePlanHowToUpgrade: "To upgrade, go to Settings and select More from Bitwarden.",
+    premiumTrialFreePlanHowToUpgrade: "To upgrade, go to __$1__ and select __$2__.",
+    settings: "Settings",
+    moreFromBitwarden: "More from Bitwarden",
     premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
     premiumTrialReminderBody:
       "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan.",
@@ -107,8 +109,6 @@ const i18n = () =>
       "Day __$1__ of __$2__ · Your access to Premium features will end in 1 day.",
     gotIt: "Got it",
     notNow: "Not now",
-    premiumTrialHubTrialEndNote:
-      "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
     premiumTrialFeatureCompleted: "Completed",
     premiumTrialFeaturesComplete: "__$1__ of __$2__ complete",

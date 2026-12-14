@@ -159,6 +159,16 @@ describe("PremiumTrialEndedDialogComponent", () => {
       expect(text("premium-trial-ended-totp-warning")).toBe("premiumTrialEndedTotpWarning:3");
     });
 
+    it("is orange with the warning icon", () => {
+      ciphers$.next([login("a")]);
+      fixture.detectChanges();
+
+      const warning = byTestId("premium-trial-ended-totp-warning").nativeElement as HTMLElement;
+      expect(warning.classList).toContain("tw-text-fg-warning");
+      expect(warning.querySelector(".bwi-exclamation-triangle")).not.toBeNull();
+      expect(warning.querySelector(".bwi-error")).toBeNull();
+    });
+
     it("uses the singular wording for one login", () => {
       ciphers$.next([login("a")]);
       fixture.detectChanges();
