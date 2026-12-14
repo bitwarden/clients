@@ -216,17 +216,19 @@ describe("AppComponent (desktop)", () => {
   });
 
   describe("openSettings message", () => {
-    it("opens the legacy settings dialog when the VFO1 foundation flag is off", async () => {
+    it("opens the legacy settings dialog when the settings pages flag is off", async () => {
       configService.getFeatureFlag.mockResolvedValue(false);
 
       await dispatchMessage({ command: "openSettings" });
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+        FeatureFlag.PM47260_DesktopSettingsPages,
+      );
       expect(dialogService.open).toHaveBeenCalledWith(SettingsDialogComponent);
       expect(router.navigate).not.toHaveBeenCalledWith(["/settings"]);
     });
 
-    it("navigates to the settings page when the VFO1 foundation flag is on", async () => {
+    it("navigates to the settings page when the settings pages flag is on", async () => {
       configService.getFeatureFlag.mockResolvedValue(true);
 
       await dispatchMessage({ command: "openSettings" });

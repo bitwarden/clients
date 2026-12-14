@@ -113,7 +113,7 @@ function settingsProviders(state: SettingsStoryState) {
   const promptAutomatically = stored(true);
   const autotypeEnabled = stored(true);
   const flags: Partial<Record<FeatureFlag, unknown>> = {
-    [FeatureFlag.VFO1Foundation]: true,
+    [FeatureFlag.PM47260_DesktopSettingsPages]: true,
     [FeatureFlag.WindowsDesktopAutotype]: state.autotype === "mvp",
     [FeatureFlag.WindowsDesktopAutotypeGA]: state.autotype === "ga",
   };

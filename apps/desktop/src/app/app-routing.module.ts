@@ -542,11 +542,11 @@ export const routes: Routes = [
       },
       {
         path: "settings",
-        // TODO: PM-46733 - remove canMatch and the legacy settings dialog once vfo1-foundation is removed
+        // TODO: PM-46733 - remove canMatch and the legacy settings dialog with pm-47260-desktop-settings-pages
         canMatch: [
           () =>
             inject(ConfigService)
-              .getFeatureFlag$(FeatureFlag.VFO1Foundation)
+              .getFeatureFlag$(FeatureFlag.PM47260_DesktopSettingsPages)
               .pipe(map((flagValue) => flagValue === true)),
         ],
         component: SettingsLayoutComponent,
