@@ -158,6 +158,13 @@
         } @else {
           <span class="tw-truncate">{{ row.name }}</span>
         }
+        @if (row.favorite) {
+          <bit-icon
+            name="bwi-star-f"
+            class="tw-shrink-0 tw-text-primary-600"
+            [ariaLabel]="'favorite' | i18n"
+          />
+        }
         @if (row.organizationId) {
           <bit-icon
             name="bwi-business"
@@ -177,13 +184,6 @@
             name="bwi-paperclip"
             class="tw-shrink-0 tw-text-muted"
             [ariaLabel]="'attachments' | i18n"
-          />
-        }
-        @if (row.favorite) {
-          <bit-icon
-            name="bwi-star-f"
-            class="tw-shrink-0 tw-text-primary-600"
-            [ariaLabel]="'favorite' | i18n"
           />
         }
       </span>

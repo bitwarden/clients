@@ -1175,7 +1175,7 @@ describe("VaultItemsTableComponent", () => {
         expect(fixture.nativeElement.querySelector("bit-icon.bwi-passkey")).toBeNull();
       });
 
-      it("orders the icons business, passkey, attachment, favorite", () => {
+      it("orders the icons favorite, business, passkey, attachment", () => {
         const attachment = new AttachmentView();
         withRows([
           login(
@@ -1190,10 +1190,10 @@ describe("VaultItemsTableComponent", () => {
         ]);
 
         expect(rowIcons("Everything")).toEqual([
+          "bwi-star-f",
           "bwi-business",
           "bwi-passkey",
           "bwi-paperclip",
-          "bwi-star-f",
         ]);
       });
     });

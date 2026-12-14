@@ -256,7 +256,7 @@ const ciphers = [
     organizationId: "org-1",
     collectionIds: ["col-1", "col-3"],
     folderId: "folder-1",
-    // A password and a passkey, with every other indicator: business, passkey, attachment, favorite.
+    // A password and a passkey, with every other indicator: favorite, business, passkey, attachment.
     passkey: true,
     attachments: 1,
     favorite: true,
