@@ -9658,10 +9658,6 @@
   "premiumTrialKeepPremium": {
     "message": "Keep Premium"
   },
-  "premiumTrialHubTrialEndNote": {
-    "message": "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
-    "description": "Shown at the bottom of the Premium trial hub. Tells a user in a free Premium trial what happens when the trial ends."
-  },
   "premiumTrialKeepPremiumPerMonth": {
     "message": "Keep Premium – $PRICE$ / month",
     "description": "Button that starts a Premium subscription. PRICE is the monthly price, with its currency symbol.",
@@ -9786,7 +9782,18 @@
     "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
   },
   "premiumTrialFreePlanHowToUpgrade": {
-    "message": "To upgrade, go to Settings and select More from Bitwarden."
+    "message": "To upgrade, go to $SETTINGS$ and select $MORE$.",
+    "description": "Tells a user on the Free plan how to upgrade. SETTINGS is the name of the Settings tab and MORE is the name of the More from Bitwarden setting; both are shown in bold.",
+    "placeholders": {
+      "settings": {
+        "content": "$1",
+        "example": "Settings"
+      },
+      "more": {
+        "content": "$2",
+        "example": "More from Bitwarden"
+      }
+    }
   },
   "premiumTrialWelcomeTitle": {
     "message": "Welcome to your free Bitwarden vault"

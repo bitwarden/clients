@@ -44,10 +44,10 @@
     @if (verificationCodesWarning(); as warning) {
       <p
         bitTypography="helper"
-        class="tw-text-danger tw-mt-2 tw-mb-0 tw-flex tw-items-center tw-justify-center tw-gap-2"
+        class="tw-text-fg-warning tw-mt-2 tw-mb-0 tw-flex tw-items-center tw-justify-center tw-gap-2"
         data-testid="premium-trial-ended-totp-warning"
       >
-        <bit-icon-tile icon="bwi-error" variant="danger" size="xs"></bit-icon-tile>
+        <bit-icon-tile icon="bwi-exclamation-triangle" variant="warning" size="xs"></bit-icon-tile>
         {{ warning }}
       </p>
     }
