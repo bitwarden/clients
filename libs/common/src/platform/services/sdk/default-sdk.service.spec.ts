@@ -306,7 +306,7 @@ describe("DefaultSdkService", () => {
       await service.lock(userId);
       await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
 
-      service.logout(userId);
+      await service.logout(userId);
       await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
     });
   });
