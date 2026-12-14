@@ -230,7 +230,7 @@ async fn start_clipboard_session(
         .select_devices(
             session,
             SelectDevicesOptions::default()
-                .set_devices(DeviceType::Keyboard | DeviceType::Pointer)
+                .set_devices(DeviceType::KEYBOARD | DeviceType::POINTER)
                 .set_persist_mode(PersistMode::ExplicitlyRevoked)
                 .set_restore_token(restore_token),
         )

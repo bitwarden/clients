@@ -21,8 +21,6 @@ import {
   RegistrationStartSecondaryComponent,
   RegistrationStartSecondaryComponentData,
 } from "@bitwarden/angular/auth/registration";
-import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
-import { featureFlaggedRoute } from "@bitwarden/angular/platform/utils/feature-flagged-route";
 import {
   DevicesIcon,
   RegistrationUserAddIcon,
@@ -485,28 +483,16 @@ export const routes: Routes = [
         canActivate: [vaultFilterLegacyRedirectGuard],
         data: { pageTitle: { key: "vault" } } satisfies RouteDataProperties,
         children: [
-          // Filter memory hangs off the flagged route options; the same component is expected.
-          ...featureFlaggedRoute({
-            defaultComponent: VaultComponent,
-            flaggedComponent: VaultComponent,
-            featureFlag: FeatureFlag.VFO1Foundation,
-            routeOptions: {
-              path: "",
-            },
-            flaggedRouteOptions: {
-              path: "",
-              canActivate: [vaultFilterRestoreGuard],
-              data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
-            },
-          }),
+          {
+            path: "",
+            component: VaultComponent,
+            canActivate: [vaultFilterRestoreGuard],
+            data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
+          },
           {
             path: ":vaultId",
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
           // An organization's "My items" collection. A page of the vault rather than one of its
@@ -515,11 +501,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${MY_ITEMS_ROUTE}`,
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { ...MY_ITEMS_ROUTE_DATA, vaultFilterScope: true } satisfies RouteDataProperties &
               VaultScopeRouteData,
           },
@@ -527,11 +509,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${SHARED_FOLDERS_ROUTE}`,
             component: SharedFoldersComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              organizationVaultGuard,
-              vaultScopeGuard,
-            ],
+            canActivate: [organizationVaultGuard, vaultScopeGuard],
             data: { pageTitle: { key: "sharedFolders" } } satisfies RouteDataProperties,
           },
           // The shared folder a vault has been drilled into. Drilling deeper replaces the
@@ -539,11 +517,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${SHARED_FOLDERS_ROUTE}/:collectionId`,
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
         ],
@@ -551,18 +525,13 @@ export const routes: Routes = [
       {
         path: "folders",
         component: MyFoldersComponent,
-        canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { pageTitle: { key: "myFolders" } } satisfies RouteDataProperties,
       },
       // One of the user's folders.
       {
         path: `${FOLDERS_ROUTE}/:${FOLDER_ID_PARAM}`,
         component: VaultComponent,
-        canActivate: [
-          canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
-          vaultScopeGuard,
-          vaultFilterRestoreGuard,
-        ],
+        canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
         data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
       },
       {
