@@ -25,7 +25,6 @@ import {
   take,
 } from "rxjs";
 
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { RegistrationUserAddIcon, SearchFolder } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
@@ -204,7 +203,6 @@ export class MembersV2Component {
   private readonly logService = inject(LogService);
   private readonly validationService = inject(ValidationService);
   private readonly memberExportService = inject(MemberExportService);
-  private readonly userNamePipe = inject(UserNamePipe);
   private readonly configService = inject(ConfigService);
   private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
   private readonly tableState = inject(OrganizationTableStateService);
@@ -670,14 +668,14 @@ export class MembersV2Component {
     const result = await firstValueFrom(
       this.memberActionsService.sendInvite(organization, user.id),
     );
-    await this.handleMemberActionResult(result, "hasBeenInvited", user, organization);
+    await this.handleMemberActionResult(result, "inviteSent", organization);
   }
 
   async reinvite(user: OrganizationUserView, organization: Organization) {
     const result = await firstValueFrom(
       this.memberActionsService.reinviteUser(organization, user.id),
     );
-    await this.handleMemberActionResult(result, "hasBeenReinvited", user, organization);
+    await this.handleMemberActionResult(result, "inviteSent", organization);
   }
 
   async confirm(user: OrganizationUserView, organization: Organization) {
@@ -689,7 +687,7 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.confirmUser(user, publicKeyResult, organization);
-    await this.handleMemberActionResult(result, "hasBeenConfirmed", user, organization);
+    await this.handleMemberActionResult(result, "memberConfirmed", organization);
   }
 
   openEventsDialog(user: OrganizationUserView, organization: Organization) {
@@ -761,7 +759,7 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.restoreUser(organization, user.id);
-    await this.handleMemberActionResult(result, "restoredUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRestored", organization);
   }
 
   async revoke(user: OrganizationUserView, organization: Organization) {
@@ -770,7 +768,7 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.revokeUser(organization, user.id);
-    await this.handleMemberActionResult(result, "revokedUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRevoked", organization);
   }
 
   async remove(user: OrganizationUserView, organization: Organization) {
@@ -779,7 +777,7 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.removeUser(organization, user.id);
-    await this.handleMemberActionResult(result, "removedUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRemovedFromOrg", organization);
   }
 
   async deleteUser(user: OrganizationUserView, organization: Organization) {
@@ -788,7 +786,7 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.deleteUser(organization, user.id);
-    await this.handleMemberActionResult(result, "organizationUserDeleted", user, organization);
+    await this.handleMemberActionResult(result, "memberAccountDeleted", organization);
   }
 
   /**
@@ -813,7 +811,6 @@ export class MembersV2Component {
   private async handleMemberActionResult(
     result: MemberActionResult,
     successKey: string,
-    user: OrganizationUserView,
     organization: Organization,
   ) {
     if (result.success === false) {
@@ -825,7 +822,7 @@ export class MembersV2Component {
     if (result.success) {
       this.toastService.showToast({
         variant: "success",
-        message: this.i18nService.t(successKey, this.userNamePipe.transform(user)),
+        message: this.i18nService.t(successKey),
       });
       await this.load(organization);
     }
