@@ -262,7 +262,7 @@ describe("WebAuthnLoginStrategy", () => {
     expect(encryptService.decapsulateKeyUnsigned).toHaveBeenCalledWith(
       idTokenResponse.userDecryptionOptions?.webAuthnPrfOption?.encryptedUserKey,
       mockPrfPrivateKey,
-      UnsignedSharedKeyNamespace.RotateableKeySet,
+      UnsignedSharedKeyNamespace.PasskeyPrf,
     );
     expect(unlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(userId, mockUserKey);
     expect(accountCryptographicStateService.setAccountCryptographicState).toHaveBeenCalledWith(

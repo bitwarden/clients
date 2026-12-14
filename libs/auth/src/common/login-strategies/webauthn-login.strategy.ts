@@ -83,7 +83,7 @@ export class WebAuthnLoginStrategy extends LoginStrategy<WebAuthnLoginStrategyDa
       const userKey = await this.encryptService.decapsulateKeyUnsigned(
         webAuthnPrfOption.encryptedUserKey,
         privateKey,
-        UnsignedSharedKeyNamespace.RotateableKeySet,
+        UnsignedSharedKeyNamespace.PasskeyPrf,
       );
 
       if (userKey) {

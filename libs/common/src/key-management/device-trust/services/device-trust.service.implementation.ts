@@ -180,7 +180,7 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
       this.encryptService.encapsulateKeyUnsigned(
         userKey,
         devicePublicKey,
-        UnsignedSharedKeyNamespace.RotateableKeySet,
+        UnsignedSharedKeyNamespace.TrustedDeviceEncryption,
       ),
 
       // Encrypt devicePublicKey with user key
@@ -299,7 +299,7 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
       const userKey = await this.encryptService.decapsulateKeyUnsigned(
         new EncString(encryptedUserKey.encryptedString),
         devicePrivateKey,
-        UnsignedSharedKeyNamespace.RotateableKeySet,
+        UnsignedSharedKeyNamespace.TrustedDeviceEncryption,
       );
 
       return userKey as UserKey;

@@ -109,7 +109,7 @@ export class DefaultWebAuthnPrfUnlockService implements WebAuthnPrfUnlockService
     const userKey = await this.encryptService.decapsulateKeyUnsigned(
       new EncString(prfOption.encryptedUserKey),
       privateKey,
-      UnsignedSharedKeyNamespace.RotateableKeySet,
+      UnsignedSharedKeyNamespace.PasskeyPrf,
     );
 
     if (!userKey) {

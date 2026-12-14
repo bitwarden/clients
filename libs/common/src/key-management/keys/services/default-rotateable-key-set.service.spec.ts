@@ -65,7 +65,7 @@ describe("DefaultRotateableKeySetService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         userKey,
         Utils.fromB64ToArray("publicKey"),
-        UnsignedSharedKeyNamespace.RotateableKeySet,
+        UnsignedSharedKeyNamespace.PasskeyPrf,
       );
       expect(encryptService.wrapEncapsulationKey).toHaveBeenCalledWith(
         Utils.fromB64ToArray("publicKey"),

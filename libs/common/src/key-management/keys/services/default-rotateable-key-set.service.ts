@@ -35,7 +35,7 @@ export class DefaultRotateableKeySetService implements RotateableKeySetService {
     const encryptedRotateableKey = await this.encryptService.encapsulateKeyUnsigned(
       downstreamKey,
       rawPublicKey,
-      UnsignedSharedKeyNamespace.RotateableKeySet,
+      UnsignedSharedKeyNamespace.PasskeyPrf,
     );
     const encryptedPublicKey = await this.encryptService.wrapEncapsulationKey(
       rawPublicKey,
