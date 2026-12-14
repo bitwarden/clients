@@ -1,12 +1,35 @@
 <bit-dialog [title]="'premiumTrialWelcomeTitle' | i18n">
   <div bitDialogContent>
-    <!-- Decorative: the text beside it says everything, so it is hidden from screen readers. -->
+    <!-- Decorative: the text beside it says everything, so it is hidden from screen readers. The
+         still illustration is shown only where the video is not supported or cannot be loaded. -->
     <div
-      class="tw-mb-4 tw-flex tw-justify-center tw-rounded-lg tw-bg-bg-brand-softer tw-py-6"
+      class="tw-mb-4 tw-overflow-hidden tw-rounded-lg tw-bg-bg-brand-softer"
       aria-hidden="true"
       data-testid="premium-trial-welcome-illustration"
     >
-      <bit-svg class="tw-block tw-w-40" [content]="vaultIllustration"></bit-svg>
+      @if (animationFailed()) {
+        <ng-container *ngTemplateOutlet="still"></ng-container>
+      } @else {
+        <video
+          #vaultAnimation
+          class="tw-block tw-w-full"
+          src="../../../images/premium-trial/vault-welcome-animation.mp4"
+          muted
+          playsinline
+          preload="auto"
+          data-testid="premium-trial-welcome-animation"
+          (error)="animationFailed.set(true)"
+        >
+          <ng-container *ngTemplateOutlet="still"></ng-container>
+        </video>
+      }
+      <ng-template #still>
+        <bit-svg
+          class="tw-mx-auto tw-block tw-w-40 tw-py-6"
+          data-testid="premium-trial-welcome-still"
+          [content]="vaultIllustration"
+        ></bit-svg>
+      </ng-template>
     </div>
     <p bitTypography="body2" class="tw-m-0 tw-text-muted" data-testid="premium-trial-welcome-body">
       {{ "premiumTrialWelcomeBody" | i18n: trialLengthDays }}
