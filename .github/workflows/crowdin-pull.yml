@@ -71,7 +71,6 @@ jobs:
           CROWDIN_PROJECT_ID: ${{ matrix.crowdin_project_id }}
         with:
           config: apps/${{ matrix.app_name }}/crowdin.yml
-          base_path: apps/${{ matrix.app_name }}
           crowdin_branch_name: main
           upload_sources: false
           upload_translations: false
