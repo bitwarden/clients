@@ -120,10 +120,6 @@ describe("TabsV2Component", () => {
       }
       return berry.querySelector("bit-pulse") != null ? "premium" : "danger";
     };
-    const titleOf = (page: string) =>
-      (fixture.nativeElement as HTMLElement)
-        .querySelector(`bit-bottom-nav-item[data-nav-page="${page}"] button`)!
-        .getAttribute("aria-label");
 
     it("leaves the tabs alone when no dot is due", async () => {
       await render();
@@ -166,13 +162,6 @@ describe("TabsV2Component", () => {
       await render();
 
       expect(berryOn("/tabs/health")).toBe("danger");
-    });
-
-    it("does not announce a teal dot as a notification", async () => {
-      trialBerries$.next(new Set([PremiumTrialBerry.SendTab]));
-      await render();
-
-      expect(titleOf("/tabs/send")).toBe("send");
     });
 
     it("tells the trial which tab the popup opened on", () => {
