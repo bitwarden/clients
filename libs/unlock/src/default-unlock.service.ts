@@ -30,6 +30,7 @@ import {
   Kdf,
   MasterPasswordUnlockData,
   PasswordManagerClient,
+  TrustedDeviceKeys,
   V2UpgradeToken,
   WrappedAccountCryptographicState,
 } from "@bitwarden/sdk-internal";
@@ -147,6 +148,19 @@ export class DefaultUnlockService implements UnlockService {
         },
       },
       UnlockMethod.KeyConnector,
+    );
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async unlockWithTrustedDevice(
+    userId: UserId,
+    trustedDeviceKeys: TrustedDeviceKeys,
+  ): Promise<void> {
+    // The SDK reads the device key from state and unwraps the user key with it.
+    await this.unlockWithMethod(
+      userId,
+      { trustedDevice: { trusted_device: trustedDeviceKeys } },
+      UnlockMethod.TrustedDevice,
     );
   }
 

@@ -11,6 +11,7 @@ import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { UserId } from "@bitwarden/common/types/guid";
+import { UnsignedSharedKey } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestServiceAbstraction } from "../abstractions";
@@ -249,39 +250,22 @@ export class SsoLoginStrategy extends LoginStrategy<SsoLoginStrategyData> {
       return;
     }
 
-    const deviceKey = await this.deviceTrustService.getDeviceKey(userId);
-    const encDevicePrivateKey = trustedDeviceOption?.encryptedPrivateKey;
-    const encUserKey = trustedDeviceOption?.encryptedUserKey;
+    const { encryptedPrivateKey, encryptedUserKey } = trustedDeviceOption;
 
-    if (!deviceKey || !encDevicePrivateKey || !encUserKey) {
-      if (!deviceKey) {
-        this.logService.warning("Unable to unlock user due to missing device key.");
-      } else if (!encDevicePrivateKey || !encUserKey) {
-        // Tell the server that we have a device key, but received no decryption keys
-        await this.deviceTrustService.recordDeviceTrustLoss();
-      }
-      if (!encDevicePrivateKey) {
-        this.logService.warning(
-          "Unable to unlock user due to missing encrypted device private key.",
-        );
-      }
-      if (!encUserKey) {
-        this.logService.warning("Unable to unlock user due to missing encrypted user key.");
-      }
-
+    if (!encryptedPrivateKey || !encryptedUserKey) {
+      this.logService.warning("Unable to unlock user due to missing trusted device keys.");
+      // Tell the server if this device has a device key, but received no decryption keys
+      await this.deviceTrustService.recordDeviceTrustLoss(userId);
       return;
     }
 
-    const userKey = await this.deviceTrustService.decryptUserKeyWithDeviceKey(
-      userId,
-      encDevicePrivateKey,
-      encUserKey,
-      deviceKey,
-    );
-
-    if (userKey) {
-      // TDE unlock during SSO login; the user key comes from DeviceTrustService.decryptUserKeyWithDeviceKey.
-      await this.unlockService.unlockWithDecryptedUserKey(userId, userKey);
+    try {
+      await this.unlockService.unlockWithTrustedDevice(userId, {
+        encryptedPrivateKey: encryptedPrivateKey.toSdk(),
+        encryptedUserKey: encryptedUserKey.toJSON() as UnsignedSharedKey,
+      });
+    } catch (e) {
+      this.logService.warning("Unable to unlock user with the device key.", e);
     }
   }
 

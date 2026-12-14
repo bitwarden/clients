@@ -1,11 +1,8 @@
 import { Observable } from "rxjs";
 
-// eslint-disable-next-line no-restricted-imports
-import { EncString } from "@bitwarden/legacy-crypto";
-
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { UserId } from "../../../types/guid";
-import { DeviceKey, UserKey } from "../../../types/key";
+import { DeviceKey } from "../../../types/key";
 
 export abstract class DeviceTrustServiceAbstraction {
   /**
@@ -37,18 +34,10 @@ export abstract class DeviceTrustServiceAbstraction {
 
   abstract trustDevice(userId: UserId): Promise<DeviceResponse>;
 
-  /** Retrieves the device key if it exists from state or secure storage if supported for the active user. */
-  abstract getDeviceKey(userId: UserId): Promise<DeviceKey | null>;
-  abstract setDeviceKey(userId: UserId, deviceKey: DeviceKey | null): Promise<void>;
-  abstract decryptUserKeyWithDeviceKey(
-    userId: UserId,
-    encryptedDevicePrivateKey: EncString,
-    encryptedUserKey: EncString,
-    deviceKey: DeviceKey,
-  ): Promise<UserKey | null>;
+  abstract setDeviceKey(userId: UserId, deviceKey: DeviceKey): Promise<void>;
   /**
    * Notifies the server that the device has a device key, but didn't receive any associated decryption keys.
    * Note: For debugging purposes only.
    */
-  abstract recordDeviceTrustLoss(): Promise<void>;
+  abstract recordDeviceTrustLoss(userId: UserId): Promise<void>;
 }

@@ -70,20 +70,6 @@ export class DevicesApiServiceImplementation implements DevicesApiServiceAbstrac
     return new DeviceResponse(result);
   }
 
-  async postDeviceTrustLoss(deviceIdentifier: string): Promise<void> {
-    await this.apiService.send(
-      "POST",
-      "/devices/lost-trust",
-      null,
-      true,
-      false,
-      null,
-      (headers) => {
-        headers.set("Device-Identifier", deviceIdentifier);
-      },
-    );
-  }
-
   async deactivateDevice(deviceId: string): Promise<void> {
     await this.apiService.send("POST", `/devices/${deviceId}/deactivate`, null, true, false);
   }

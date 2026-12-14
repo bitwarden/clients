@@ -10,6 +10,7 @@ export const UnlockMethod = Object.freeze({
   Biometrics: "biometrics",
   Prf: "prf",
   KeyConnector: "keyConnector",
+  TrustedDevice: "trustedDevice",
   DecryptedUserKey: "decryptedUserKey",
   SharedUnlock: "sharedUnlock",
   AutoKey: "autoKey",

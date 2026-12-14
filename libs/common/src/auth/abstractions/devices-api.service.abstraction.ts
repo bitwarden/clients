@@ -16,13 +16,6 @@ export abstract class DevicesApiServiceAbstraction {
   ): Promise<DeviceResponse>;
 
   /**
-   * Notifies the server that the device has a device key, but didn't receive any associated decryption keys.
-   * Note: For debugging purposes only.
-   * @param deviceIdentifier - current device identifier
-   */
-  abstract postDeviceTrustLoss(deviceIdentifier: string): Promise<void>;
-
-  /**
    * Deactivates a device
    * @param deviceId - The device ID
    */

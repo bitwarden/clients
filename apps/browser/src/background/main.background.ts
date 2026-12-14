@@ -1141,13 +1141,12 @@ export default class MainBackground {
       this.encryptService,
       this.appIdService,
       this.devicesApiService,
-      this.i18nService,
       this.stateProvider,
       deviceKeyStorage,
       this.userDecryptionOptionsService,
       this.logService,
-      this.configService,
       this.accountService,
+      this.sdkService,
     );
 
     this.devicesService = new DevicesServiceImplementation(

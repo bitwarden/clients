@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom, map, Observable, Subject, switchMap } from "rxjs";
+import { concatMap, firstValueFrom, map, Observable, Subject, switchMap } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -9,7 +9,7 @@ import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common"
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
 import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
@@ -17,13 +17,12 @@ import { AccountService } from "../../../auth/abstractions/account.service";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { DevicesApiServiceAbstraction } from "../../../auth/abstractions/devices-api.service.abstraction";
 import { AppIdService } from "../../../platform/abstractions/app-id.service";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
-import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../platform/abstractions/log.service";
 import { SdkLoadService } from "../../../platform/abstractions/sdk/sdk-load.service";
+import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { DEVICE_TRUST_DISK_LOCAL, StateProvider, UserKeyDefinition } from "../../../platform/state";
 import { UserId } from "../../../types/guid";
-import { UserKey, DeviceKey } from "../../../types/key";
+import { DeviceKey } from "../../../types/key";
 import { DeviceTrustServiceAbstraction } from "../abstractions/device-trust.service.abstraction";
 import { DeviceKeyStorage } from "../device-key-storage";
 
@@ -52,13 +51,12 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     private encryptService: EncryptService,
     private appIdService: AppIdService,
     private devicesApiService: DevicesApiServiceAbstraction,
-    private i18nService: I18nService,
     private stateProvider: StateProvider,
     private deviceKeyStorage: DeviceKeyStorage,
     private userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,
     private logService: LogService,
-    private configService: ConfigService,
     private accountService: AccountService,
+    private sdkService: SdkService,
   ) {
     this.supportsDeviceTrust$ = this.accountService.activeAccount$.pipe(
       switchMap((account) => {
@@ -176,29 +174,12 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     return deviceResponse;
   }
 
-  async getDeviceKey(userId: UserId): Promise<DeviceKey | null> {
-    if (!userId) {
-      throw new Error("UserId is required. Cannot get device key.");
-    }
-
-    try {
-      return await this.deviceKeyStorage.get(userId);
-    } catch (e) {
-      this.logService.error("Failed to get device key", e);
-    }
-  }
-
-  async setDeviceKey(userId: UserId, deviceKey: DeviceKey | null): Promise<void> {
+  async setDeviceKey(userId: UserId, deviceKey: DeviceKey): Promise<void> {
     if (!userId) {
       throw new Error("UserId is required. Cannot set device key.");
     }
 
     try {
-      if (deviceKey == null) {
-        await this.deviceKeyStorage.clear(userId);
-        return;
-      }
-
       await this.deviceKeyStorage.set(userId, deviceKey);
     } catch (e) {
       this.logService.error("Failed to set device key", e);
@@ -215,58 +196,14 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     return deviceKey;
   }
 
-  async decryptUserKeyWithDeviceKey(
-    userId: UserId,
-    encryptedDevicePrivateKey: EncString,
-    encryptedUserKey: EncString,
-    deviceKey: DeviceKey,
-  ): Promise<UserKey | null> {
-    if (!userId) {
-      throw new Error("UserId is required. Cannot decrypt user key with device key.");
-    }
-
-    if (!encryptedDevicePrivateKey) {
-      throw new Error(
-        "Encrypted device private key is required. Cannot decrypt user key with device key.",
-      );
-    }
-
-    if (!encryptedUserKey) {
-      throw new Error("Encrypted user key is required. Cannot decrypt user key with device key.");
-    }
-
-    if (!deviceKey) {
-      // User doesn't have a device key anymore so device is untrusted
-      return null;
-    }
-
-    try {
-      // attempt to decrypt encryptedDevicePrivateKey with device key
-      const devicePrivateKey = await this.encryptService.unwrapDecapsulationKey(
-        encryptedDevicePrivateKey,
-        deviceKey,
-      );
-
-      // Attempt to decrypt encryptedUserDataKey with devicePrivateKey
-      const userKey = await this.encryptService.decapsulateKeyUnsigned(
-        new EncString(encryptedUserKey.encryptedString),
-        devicePrivateKey,
-      );
-
-      return userKey as UserKey;
-      // FIXME: Remove when updating file. Eslint update
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
-      // If either decryption effort fails, we want to remove the device key
-      this.logService.error("Failed to decrypt using device key. Removing device key.");
-      await this.setDeviceKey(userId, null);
-
-      return null;
-    }
-  }
-
-  async recordDeviceTrustLoss(): Promise<void> {
-    const deviceIdentifier = await this.appIdService.getAppId();
-    await this.devicesApiService.postDeviceTrustLoss(deviceIdentifier);
+  async recordDeviceTrustLoss(userId: UserId): Promise<void> {
+    await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        concatMap(async (sdk) => {
+          using ref = sdk.take();
+          await ref.value.user_crypto_management().device_trust().record_trust_loss();
+        }),
+      ),
+    );
   }
 }

@@ -362,6 +362,35 @@ describe("DefaultUnlockService", () => {
     });
   });
 
+  describe("unlockWithTrustedDevice", () => {
+    const mockTrustedDeviceKeys = {
+      encryptedPrivateKey: "mockEncryptedPrivateKey" as EncString,
+      encryptedUserKey: "mockEncryptedUserKey" as UnsignedSharedKey,
+    };
+
+    it("calls SDK initialize_user_crypto with the trusted device method", async () => {
+      await service.unlockWithTrustedDevice(mockUserId, mockTrustedDeviceKeys);
+
+      expect(mockCrypto.initialize_user_crypto).toHaveBeenCalledWith({
+        userId: mockUserId,
+        kdfParams: mockKdfParams,
+        email: mockEmail,
+        accountCryptographicState: mockAccountCryptographicState,
+        method: { trustedDevice: { trusted_device: mockTrustedDeviceKeys } },
+      });
+    });
+
+    it("throws when SDK initialize_user_crypto fails", async () => {
+      mockCrypto.initialize_user_crypto.mockRejectedValue(
+        new Error("TrustedDeviceUnlockNotAvailable"),
+      );
+
+      await expect(
+        service.unlockWithTrustedDevice(mockUserId, mockTrustedDeviceKeys),
+      ).rejects.toThrow("TrustedDeviceUnlockNotAvailable");
+    });
+  });
+
   describe("live SDK client", () => {
     const liveUserKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray) as UserKey;
 

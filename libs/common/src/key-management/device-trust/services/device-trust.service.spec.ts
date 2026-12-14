@@ -27,8 +27,6 @@ import { FakeStateProvider } from "../../../../spec/fake-state-provider";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { DevicesApiServiceAbstraction } from "../../../auth/abstractions/devices-api.service.abstraction";
 import { AppIdService } from "../../../platform/abstractions/app-id.service";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
-import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../platform/abstractions/log.service";
 import { PlatformUtilsService } from "../../../platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "../../../platform/abstractions/sdk/sdk-load.service";
@@ -36,6 +34,7 @@ import { AbstractStorageService } from "../../../platform/abstractions/storage.s
 import { StorageLocation } from "../../../platform/enums";
 import { Utils } from "../../../platform/misc/utils";
 import { StorageOptions } from "../../../platform/models/domain/storage-options";
+import { MockSdkService } from "../../../platform/spec/mock-sdk.service";
 import { UserId } from "../../../types/guid";
 import { DeviceKey, UserKey } from "../../../types/key";
 import { DEVICE_KEY, DeviceKeyStorage } from "../device-key-storage";
@@ -49,11 +48,10 @@ describe("deviceTrustService", () => {
   const encryptService = mock<EncryptService>();
   const appIdService = mock<AppIdService>();
   const devicesApiService = mock<DevicesApiServiceAbstraction>();
-  const i18nService = mock<I18nService>();
   const platformUtilsService = mock<PlatformUtilsService>();
   const secureStorageService = mock<AbstractStorageService>();
   const logService = mock<LogService>();
-  const configService = mock<ConfigService>();
+  let sdkService: MockSdkService;
 
   const userDecryptionOptionsService = mock<UserDecryptionOptionsServiceAbstraction>();
   const decryptionOptions = new BehaviorSubject<UserDecryptionOptions>(null);
@@ -179,77 +177,6 @@ describe("deviceTrustService", () => {
   describe("Trusted Device Encryption core logic tests", () => {
     const deviceKeyBytesLength = 64;
     const userKeyBytesLength = 64;
-
-    describe("getDeviceKey", () => {
-      let existingDeviceKey: DeviceKey;
-      let existingDeviceKeyB64: { keyB64: string };
-
-      beforeEach(() => {
-        existingDeviceKey = new SymmetricCryptoKey(
-          new Uint8Array(deviceKeyBytesLength) as CsprngArray,
-        ) as DeviceKey;
-
-        existingDeviceKeyB64 = existingDeviceKey.toJSON();
-      });
-
-      describe("Secure Storage not supported", () => {
-        it("returns null when there is not an existing device key", async () => {
-          await stateProvider.setUserState(DEVICE_KEY, null, mockUserId);
-
-          const deviceKey = await deviceTrustService.getDeviceKey(mockUserId);
-
-          expect(deviceKey).toBeNull();
-          expect(secureStorageService.get).not.toHaveBeenCalled();
-        });
-
-        it("returns the device key when there is an existing device key", async () => {
-          await stateProvider.setUserState(DEVICE_KEY, existingDeviceKey, mockUserId);
-
-          const deviceKey = await deviceTrustService.getDeviceKey(mockUserId);
-
-          expect(deviceKey).not.toBeNull();
-          expect(deviceKey).toBeInstanceOf(SymmetricCryptoKey);
-          expect(deviceKey).toEqual(existingDeviceKey);
-          expect(secureStorageService.get).not.toHaveBeenCalled();
-        });
-      });
-
-      describe("Secure Storage supported", () => {
-        beforeEach(() => {
-          const supportsSecureStorage = true;
-          deviceTrustService = createDeviceTrustService(mockUserId, supportsSecureStorage);
-        });
-
-        it("returns null when there is not an existing device key for the passed in user id", async () => {
-          secureStorageService.get.mockResolvedValue(null);
-
-          // Act
-          const deviceKey = await deviceTrustService.getDeviceKey(mockUserId);
-
-          // Assert
-          expect(deviceKey).toBeNull();
-        });
-
-        it("returns the device key when there is an existing device key for the passed in user id", async () => {
-          // Arrange
-          secureStorageService.get.mockResolvedValue(existingDeviceKeyB64);
-
-          // Act
-          const deviceKey = await deviceTrustService.getDeviceKey(mockUserId);
-
-          // Assert
-          expect(deviceKey).not.toBeNull();
-          expect(deviceKey).toBeInstanceOf(SymmetricCryptoKey);
-          expect(deviceKey).toEqual(existingDeviceKey);
-        });
-      });
-
-      it("throws an error when no user id is passed in", async () => {
-        await expect(deviceTrustService.getDeviceKey(null)).rejects.toThrow(
-          "UserId is required. Cannot get device key.",
-        );
-      });
-    });
 
     describe("setDeviceKey", () => {
       describe("Secure Storage not supported", () => {
@@ -536,117 +463,16 @@ describe("deviceTrustService", () => {
       });
     });
 
-    describe("decryptUserKeyWithDeviceKey", () => {
-      let mockDeviceKey: DeviceKey;
-      let mockEncryptedDevicePrivateKey: EncString;
-      let mockEncryptedUserKey: EncString;
-      let mockUserKey: UserKey;
+    describe("recordDeviceTrustLoss", () => {
+      it("reports lost trust through the SDK", async () => {
+        const deviceTrustClient = sdkService.simulate
+          .userLogin(mockUserId)
+          .user_crypto_management.mockDeep()
+          .device_trust.mockDeep();
 
-      beforeEach(() => {
-        const mockDeviceKeyRandomBytes = new Uint8Array(deviceKeyBytesLength) as CsprngArray;
-        mockDeviceKey = new SymmetricCryptoKey(mockDeviceKeyRandomBytes) as DeviceKey;
+        await deviceTrustService.recordDeviceTrustLoss(mockUserId);
 
-        const mockUserKeyRandomBytes = new Uint8Array(userKeyBytesLength) as CsprngArray;
-        mockUserKey = new SymmetricCryptoKey(mockUserKeyRandomBytes) as UserKey;
-
-        mockEncryptedDevicePrivateKey = new EncString(
-          EncryptionType.AesCbc256_HmacSha256_B64,
-          "mockEncryptedDevicePrivateKey",
-        );
-
-        mockEncryptedUserKey = new EncString(
-          EncryptionType.AesCbc256_HmacSha256_B64,
-          "mockEncryptedUserKey",
-        );
-
-        jest.clearAllMocks();
-      });
-
-      it("throws an error when a null user id is passed in", async () => {
-        await expect(
-          deviceTrustService.decryptUserKeyWithDeviceKey(
-            null,
-            mockEncryptedDevicePrivateKey,
-            mockEncryptedUserKey,
-            mockDeviceKey,
-          ),
-        ).rejects.toThrow("UserId is required. Cannot decrypt user key with device key.");
-      });
-
-      it("throws an error when a nullish encrypted device private key is passed in", async () => {
-        await expect(
-          deviceTrustService.decryptUserKeyWithDeviceKey(
-            mockUserId,
-            null,
-            mockEncryptedUserKey,
-            mockDeviceKey,
-          ),
-        ).rejects.toThrow(
-          "Encrypted device private key is required. Cannot decrypt user key with device key.",
-        );
-      });
-
-      it("throws an error when a nullish encrypted user key is passed in", async () => {
-        await expect(
-          deviceTrustService.decryptUserKeyWithDeviceKey(
-            mockUserId,
-            mockEncryptedDevicePrivateKey,
-            null,
-            mockDeviceKey,
-          ),
-        ).rejects.toThrow(
-          "Encrypted user key is required. Cannot decrypt user key with device key.",
-        );
-      });
-
-      it("returns null when device key isn't provided", async () => {
-        const result = await deviceTrustService.decryptUserKeyWithDeviceKey(
-          mockUserId,
-          mockEncryptedDevicePrivateKey,
-          mockEncryptedUserKey,
-          null,
-        );
-
-        expect(result).toBeNull();
-      });
-
-      it("successfully returns the user key when provided keys (including device key) can decrypt it", async () => {
-        const unwrapDecapsulationKeySpy = jest
-          .spyOn(encryptService, "unwrapDecapsulationKey")
-          .mockResolvedValue(new Uint8Array(2048));
-        const rsaDecryptSpy = jest
-          .spyOn(encryptService, "decapsulateKeyUnsigned")
-          .mockResolvedValue(new SymmetricCryptoKey(new Uint8Array(userKeyBytesLength)));
-
-        const result = await deviceTrustService.decryptUserKeyWithDeviceKey(
-          mockUserId,
-          mockEncryptedDevicePrivateKey,
-          mockEncryptedUserKey,
-          mockDeviceKey,
-        );
-
-        expect(result).toEqual(mockUserKey);
-        expect(unwrapDecapsulationKeySpy).toHaveBeenCalledTimes(1);
-        expect(rsaDecryptSpy).toHaveBeenCalledTimes(1);
-      });
-
-      it("returns null and removes device key when the decryption fails", async () => {
-        const unwrapDecapsulationKeySpy = jest
-          .spyOn(encryptService, "unwrapDecapsulationKey")
-          .mockRejectedValue(new Error("Decryption error"));
-        const setDeviceKeySpy = jest.spyOn(deviceTrustService as any, "setDeviceKey");
-
-        const result = await deviceTrustService.decryptUserKeyWithDeviceKey(
-          mockUserId,
-          mockEncryptedDevicePrivateKey,
-          mockEncryptedUserKey,
-          mockDeviceKey,
-        );
-
-        expect(result).toBeNull();
-        expect(unwrapDecapsulationKeySpy).toHaveBeenCalledTimes(1);
-        expect(setDeviceKeySpy).toHaveBeenCalledTimes(1);
-        expect(setDeviceKeySpy).toHaveBeenCalledWith(mockUserId, null);
+        expect(deviceTrustClient.record_trust_loss).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -655,6 +481,7 @@ describe("deviceTrustService", () => {
   function createDeviceTrustService(mockUserId: UserId | null, supportsSecureStorage: boolean) {
     accountService = mockAccountServiceWith(mockUserId);
     stateProvider = new FakeStateProvider(accountService);
+    sdkService = new MockSdkService();
 
     platformUtilsService.supportsSecureStorage.mockReturnValue(supportsSecureStorage);
 
@@ -666,13 +493,12 @@ describe("deviceTrustService", () => {
       encryptService,
       appIdService,
       devicesApiService,
-      i18nService,
       stateProvider,
       new DeviceKeyStorage(platformUtilsService, secureStorageService, stateProvider),
       userDecryptionOptionsService,
       logService,
-      configService,
       accountService,
+      sdkService,
     );
   }
 });

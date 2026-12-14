@@ -3,6 +3,7 @@ import { Observable } from "rxjs";
 import { UserId } from "@bitwarden/common/types/guid";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { TrustedDeviceKeys } from "@bitwarden/sdk-internal";
 
 import { KeyConnectorUnlockData } from "./default-unlock.service";
 import { UnlockMethod } from "./unlock-method.enum";
@@ -69,6 +70,17 @@ export abstract class UnlockService {
   abstract unlockWithKeyConnector(
     userId: UserId,
     keyConnectorUnlockData: KeyConnectorUnlockData,
+  ): Promise<void>;
+
+  /**
+   * Unlocks the user's account with the device key held in state.
+   *
+   * @param trustedDeviceKeys - The trusted device keys from the login response
+   * @throws If the device is not trusted, or its device key does not match the trusted device keys
+   */
+  abstract unlockWithTrustedDevice(
+    userId: UserId,
+    trustedDeviceKeys: TrustedDeviceKeys,
   ): Promise<void>;
 
   /**
