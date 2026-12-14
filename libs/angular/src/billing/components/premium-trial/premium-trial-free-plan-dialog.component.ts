@@ -45,7 +45,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 export class PremiumTrialFreePlanDialogComponent {
   private readonly i18nService = inject(I18nService);
 
-  /** The upgrade instructions, split so that the names of the menu and setting are bold. */
+  /** The upgrade instructions, split so that the names of the tab and setting are bold. A client whose copy does not name them shows plain text. */
   protected readonly howToUpgradeParts = this.splitNames(
     this.i18nService.t(
       "premiumTrialFreePlanHowToUpgrade",
@@ -56,7 +56,9 @@ export class PremiumTrialFreePlanDialogComponent {
   );
 
   private splitNames(text: string, names: string[]): { text: string; bold: boolean }[] {
-    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const escaped = names
+      .filter((name) => name !== "")
+      .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     return text
       .split(new RegExp(`(${escaped.join("|")})`))
       .filter((part) => part !== "")
