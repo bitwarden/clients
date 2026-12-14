@@ -325,28 +325,41 @@ describe("SendDetailsComponent", () => {
         expect(authType.value).toBe(AuthType.Email);
       });
 
-      it("shows the Premium badge in the Specific people row", () => {
-        const created = createFor(false);
-
-        // Open the "Who can view" dropdown, not the deletion date one above it.
+      /** Opens the "Who can view" dropdown (not the deletion date one above it) and returns its rows. */
+      function openWhoCanView(created: ComponentFixture<SendDetailsComponent>): HTMLElement[] {
         created.debugElement
           .query(By.css("bit-select[formControlName=authType]"))
           .injector.get(SelectComponent)
           .select()
           .open();
         created.detectChanges();
+        return Array.from(document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"));
+      }
 
-        const rows = Array.from(
-          document.querySelectorAll<HTMLElement>(".ng-dropdown-panel .ng-option"),
-        );
+      it("shows a Premium pill right after the Specific people label", () => {
+        const rows = openWhoCanView(createFor(false));
+
         const specificPeople = rows.find((row) => row.textContent?.includes("specificPeople"));
         expect(specificPeople).toBeDefined();
-        expect(specificPeople!.querySelector("app-premium-badge")).not.toBeNull();
+        const pill = specificPeople!.querySelector("app-premium-pill");
+        expect(pill).not.toBeNull();
+        expect(pill!.textContent?.trim()).toBe("premium");
+        // The pill directly follows the label element, rather than being pushed to the far end of
+        // the row after the whole label column.
+        const label = pill!.parentElement!.previousElementSibling;
+        expect(label?.hasAttribute("bittypography")).toBe(true);
+        expect(label?.textContent?.trim()).toBe("specificPeople");
         expect(
           rows
             .filter((row) => row !== specificPeople)
-            .some((row) => row.querySelector("app-premium-badge")),
+            .some((row) => row.querySelector("app-premium-pill")),
         ).toBe(false);
+      });
+
+      it("doesn't show the Premium pill to Premium users", () => {
+        const rows = openWhoCanView(createFor(true));
+
+        expect(rows.some((row) => row.querySelector("app-premium-pill"))).toBe(false);
       });
     });
   });

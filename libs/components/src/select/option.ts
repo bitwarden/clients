@@ -14,8 +14,8 @@ export interface Option<T> {
   metaData?: string;
   disabled?: boolean;
   /**
-   * Content shown at the end of the option's row in the dropdown, after the label (for example a
-   * badge). Comes from the content projected into `bit-option`. Not shown for the selected value.
+   * Content shown right after the option's label in the dropdown (for example a badge). Comes from
+   * the content projected into `bit-option`. Not shown for the selected value.
    */
   endContent?: TemplateRef<unknown>;
 }

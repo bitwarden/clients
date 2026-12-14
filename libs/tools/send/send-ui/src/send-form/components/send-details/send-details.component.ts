@@ -23,7 +23,7 @@ import {
 } from "@angular/forms";
 import { combineLatest, map, startWith, switchMap, tap } from "rxjs";
 
-import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
+import { PremiumPillComponent } from "@bitwarden/angular/billing/components/premium-pill";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -111,7 +111,7 @@ export class AuthTypeNamePipe implements PipeTransform {
     SelectModule,
     AsyncActionsModule,
     ButtonModule,
-    PremiumBadgeComponent,
+    PremiumPillComponent,
   ],
 })
 export class SendDetailsComponent implements OnInit {
@@ -163,7 +163,7 @@ export class SendDetailsComponent implements OnInit {
     inject(SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED, { optional: true }) ?? false;
 
   /** `undefined` until the user's Premium status has loaded. */
-  private readonly hasPremium = toSignal(this.hasPremium$);
+  protected readonly hasPremium = toSignal(this.hasPremium$);
 
   private readonly sendAuthRequired = toSignal(this.sendPolicyService.sendAuthRequired$, {
     initialValue: false,

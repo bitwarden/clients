@@ -35,7 +35,7 @@ export class OptionComponent<T = unknown> implements MappedOptionComponent<T> {
   readonly disabled = input(undefined, { transform: booleanAttribute });
 
   /**
-   * The content projected into this option, rendered at the end of its row in the dropdown.
+   * The content projected into this option, rendered right after its label in the dropdown.
    * Clickable content (such as a badge that opens a dialog) should stop its click from
    * propagating if it must not also select the option.
    */
