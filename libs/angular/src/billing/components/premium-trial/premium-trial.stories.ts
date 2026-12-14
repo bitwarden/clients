@@ -68,8 +68,6 @@ const i18n = () =>
     premiumTrialFileAttachments: "File attachments",
     premiumTrialArchive: "Archive",
     premiumTrialKeepPremium: "Keep Premium",
-    premiumTrialHubTrialEndNote:
-      "When your trial ends, your data stays. Premium features like verification codes stop until you upgrade.",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
   });
 
