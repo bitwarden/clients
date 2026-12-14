@@ -22,8 +22,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
+import { DECRYPT_ERROR, EncryptService, EncString } from "@bitwarden/legacy-crypto";
 import {
   GroupApiService,
   OrganizationUserView,
@@ -79,7 +78,6 @@ export class MemberAccessReportService {
     private cipherService: CipherService,
     private logService: LogService,
     private groupApiService: GroupApiService,
-    private vfo1TerminologyService: Vfo1TerminologyService,
   ) {}
   /**
    * Transforms user data into a MemberAccessReportView.
@@ -215,7 +213,7 @@ export class MemberAccessReportService {
     const permission = permissionList.find(
       (p) => p.perm === convertToPermission(collectionSelectionView),
     );
-    return this.i18nService.t(permissionLabelId(permission, this.vfo1TerminologyService.enabled()));
+    return this.i18nService.t(permissionLabelId(permission, true));
   }
 
   /**
@@ -262,20 +260,28 @@ export class MemberAccessReportService {
   ): Promise<CollectionAdminView[]> {
     const [orgKeys, collections] = await Promise.all([
       firstValueFrom(this.keyService.orgKeys$(userId)),
-      this.reportApiService.getCollectionAccessDetails(organizationId),
+      this.reportApiService.getCollectionAssignments(organizationId),
     ]);
     // My Items collections never hold report ciphers, so they would only add empty rows
     const sharedCollections = collections.filter(
       (c) => c.type !== CollectionTypes.DefaultUserCollection,
     );
     return Promise.all(
-      sharedCollections.map((c) =>
-        CollectionAdminView.fromCollectionAccessDetails(
-          c,
-          this.encryptService,
-          orgKeys[organizationId],
-        ),
-      ),
+      sharedCollections.map(async (c) => {
+        let name: string;
+        try {
+          name = await this.encryptService.decryptString(
+            new EncString(c.name),
+            orgKeys[organizationId],
+          );
+        } catch {
+          name = DECRYPT_ERROR;
+        }
+        const view = new CollectionAdminView({ id: c.id, organizationId: c.organizationId, name });
+        view.users = c.users.map((u) => new CollectionAccessSelectionView(u));
+        view.groups = c.groups.map((g) => new CollectionAccessSelectionView(g));
+        return view;
+      }),
     );
   }
 
@@ -692,10 +698,9 @@ export class MemberAccessReportService {
 
     // Build permission lookup map once instead of calling getPermissionList() for each item
     const permissionList = getPermissionList();
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const permissionLookup = new Map<string, string>();
     permissionList.forEach((p) => {
-      permissionLookup.set(p.perm, permissionLabelId(p, vfo1Enabled));
+      permissionLookup.set(p.perm, permissionLabelId(p, true));
     });
 
     const exportItems: MemberAccessExportItem[] = [];

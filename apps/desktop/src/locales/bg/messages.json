@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Нулиране на търсенето"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Команд",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Изчистете чрез щракване тук или натискане на клавиша Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -5446,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Въведете правилна парола за файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неправилна парола за файла."
+  },
+  "importPasteContent": {
+    "message": "Поставяне на съдържанието"
+  },
+  "importFileLabel": {
+    "message": "Внасяне на файл"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Изберете изнесения от $VENDOR$ файл или копирайте и поставете съдържанието от файла. То ще бъде анализирано, след което ще видите предварителен преглед преди внасянето.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Вижте подробни инструкции за $NAME$ в нашия",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "помощен уеб сайт"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавете текста, който искате да внесете."
+  },
+  "importFileRequired": {
+    "message": "Изберете файл $TYPES$ за качване.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Този файлов тип не се поддържа. Изберете файл от тип $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данните са форматирани неправилно. Копирайте и поставете данните от файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файлът е форматиран неправилно. Проверете файла и опитайте отново."
+  },
+  "importFileEmpty": {
+    "message": "Файлът за внасяне е празен"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключът за шифроване не съвпада с ключа използван при изнасянето."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Внасянето на шифровани файлове в момента не се поддържа."
+  },
+  "importTooMuchData": {
+    "message": "Този файл има съдържа твърде много елементи за внасяне наведнъж. Разделете го на по-малки файлове и опитайте отново."
+  },
+  "noSourcesMatch": {
+    "message": "Няма източници отговарящи на „$VALUE$“",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многостъпковото удостоверяване е отменено."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Многостъпковото удостоверяване беше неуспешно."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Няма намерени данни от LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неправилно потребителско име или парола."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Каченият файл е защитен с парола. Въведете паролата, за да продължите."
   },
@@ -6745,6 +6854,12 @@
   "archiveVerb": {
     "message": "Архивиране",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Внесете ред в трезора си с Архивирането"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скрийте елементите, които не искате да виждате при търсене или в предложения за автоматично попълване, без да ги губите завинаги."
   },
   "unArchive": {
     "message": "Изваждане от архива"

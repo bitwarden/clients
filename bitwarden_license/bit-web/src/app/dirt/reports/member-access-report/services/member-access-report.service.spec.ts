@@ -10,8 +10,8 @@ import {
   OrganizationUserReportDetailsResponse,
 } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import {
-  CollectionAccessDetailsResponse,
   CollectionAdminView,
+  CollectionAssignmentsResponse,
   CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
@@ -25,7 +25,6 @@ import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   GroupApiService,
   GroupView,
@@ -51,7 +50,6 @@ describe("MemberAccessReportService", () => {
   const mockCipherService = mock<CipherService>();
   const mockLogService = mock<LogService>();
   const mockGroupApiService = mock<GroupApiService>();
-  const mockVfo1TerminologyService = mock<Vfo1TerminologyService>();
   let memberAccessReportService: MemberAccessReportService;
   const i18nMock = mock<I18nService>({
     t(key) {
@@ -68,10 +66,7 @@ describe("MemberAccessReportService", () => {
     );
     // Default: mock groups as empty array (tests can override)
     mockGroupApiService.getAll.mockResolvedValue([]);
-    mockVfo1TerminologyService.enabled.mockReturnValue(false);
-    jest
-      .spyOn(CollectionAdminView, "fromCollectionAccessDetails")
-      .mockImplementation(async (c) => c as unknown as CollectionAdminView);
+    mockEncryptService.decryptString.mockImplementation(async (s) => s.encryptedString ?? "");
     memberAccessReportService = new MemberAccessReportService(
       reportApiService,
       i18nMock,
@@ -83,13 +78,12 @@ describe("MemberAccessReportService", () => {
       mockCipherService,
       mockLogService,
       mockGroupApiService,
-      mockVfo1TerminologyService,
     );
   });
 
   const mockCollections = (collections: CollectionAdminView[]) =>
-    reportApiService.getCollectionAccessDetails.mockResolvedValue(
-      collections as unknown as CollectionAccessDetailsResponse[],
+    reportApiService.getCollectionAssignments.mockResolvedValue(
+      collections as unknown as CollectionAssignmentsResponse[],
     );
 
   // Helper functions to create properly typed test data
@@ -383,10 +377,11 @@ describe("MemberAccessReportService", () => {
     it("loads collections from the report-reader endpoint with the org key", async () => {
       const response = {
         id: "collection-1",
+        name: "encrypted-name",
         users: [],
         groups: [],
-      } as unknown as CollectionAccessDetailsResponse;
-      reportApiService.getCollectionAccessDetails.mockResolvedValue([response]);
+      } as unknown as CollectionAssignmentsResponse;
+      reportApiService.getCollectionAssignments.mockResolvedValue([response]);
       mockOrganizationUserApiService.getAllUsers.mockResolvedValue({
         data: [],
       } as unknown as ListResponse<OrganizationUserUserDetailsResponse>);
@@ -394,10 +389,9 @@ describe("MemberAccessReportService", () => {
 
       await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId, true);
 
-      expect(reportApiService.getCollectionAccessDetails).toHaveBeenCalledWith(mockOrganizationId);
-      expect(CollectionAdminView.fromCollectionAccessDetails).toHaveBeenCalledWith(
-        response,
-        mockEncryptService,
+      expect(reportApiService.getCollectionAssignments).toHaveBeenCalledWith(mockOrganizationId);
+      expect(mockEncryptService.decryptString).toHaveBeenCalledWith(
+        expect.objectContaining({ encryptedString: "encrypted-name" }),
         expect.any(SymmetricCryptoKey),
       );
     });

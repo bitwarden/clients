@@ -47,7 +47,7 @@
         }
         @if ((canAssignCollections$ | async) && allows(RestrictedCipherAction.AssignCollections)) {
           <a bitMenuItem (click)="conditionallyNavigateToAssignCollections()">
-            {{ "assignToCollections" | vfo1I18n: "addToSharedFolder" }}
+            {{ "addToSharedFolder" | i18n }}
           </a>
         }
       }

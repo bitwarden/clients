@@ -48,6 +48,7 @@ export abstract class Fido2AuthenticatorService<ParentWindowReference> {
 // eslint-disable-next-line @bitwarden/platform/no-enums
 export enum Fido2AlgorithmIdentifier {
   ES256 = -7,
+  ES384 = -35,
   RS256 = -257,
 }
 

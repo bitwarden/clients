@@ -1,11 +1,10 @@
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
@@ -18,6 +17,8 @@ import { KeyService, UserAsymmetricKeysRegenerationService } from "@bitwarden/ke
 import { CryptoFunctionService, EncryptService } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 
+import { HeaderModule } from "../../layouts/header/header.module";
+
 import { DataRecoveryComponent, StepStatus } from "./data-recovery.component";
 import { RecoveryStep, RecoveryWorkingData } from "./steps";
 
@@ -27,6 +28,13 @@ jest.mock("@bitwarden/common/platform/abstractions/sdk/sdk-load.service", () => 
     Ready: Promise.resolve(),
   },
 }));
+
+@Component({
+  selector: "app-header",
+  template: "<ng-content select='[slot=breadcrumbs]'></ng-content>",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockHeaderComponent {}
 
 describe("DataRecoveryComponent", () => {
   let component: DataRecoveryComponent;
@@ -83,9 +91,13 @@ describe("DataRecoveryComponent", () => {
         { provide: CryptoFunctionService, useValue: mockCryptoFunctionService },
         { provide: FileDownloadService, useValue: mockFileDownloadService },
         { provide: EncryptService, useValue: mockEncryptService },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => new BehaviorSubject(false) } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(DataRecoveryComponent, {
+        remove: { imports: [HeaderModule] },
+        add: { imports: [MockHeaderComponent] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(DataRecoveryComponent);
     component = fixture.componentInstance;
@@ -95,6 +107,13 @@ describe("DataRecoveryComponent", () => {
   describe("Component Initialization", () => {
     it("should create", () => {
       expect(component).toBeTruthy();
+    });
+
+    it("should render the settings and troubleshooting breadcrumbs", () => {
+      const breadcrumbs = fixture.nativeElement.querySelector("bit-breadcrumbs");
+
+      expect(breadcrumbs.textContent).toContain("settings");
+      expect(breadcrumbs.textContent).toContain("troubleshooting");
     });
 
     it("should initialize with default signal values", () => {

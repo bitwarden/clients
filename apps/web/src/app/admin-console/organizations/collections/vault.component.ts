@@ -82,7 +82,6 @@ import {
   VaultBatchBarService,
   VaultFilterServiceAbstraction as VaultFilterService,
   VaultFilter,
-  Vfo1TerminologyService,
   createFilterFunction,
 } from "@bitwarden/vault";
 import {
@@ -184,7 +183,6 @@ export class VaultComponent implements OnInit, OnDestroy {
   protected readonly collectionService = inject(VaultCollectionService);
   private readonly cipherActions = inject(VaultCipherActionsService);
   private readonly vaultBatchBarService = inject(VaultBatchBarService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly Unassigned = Unassigned;
 
@@ -717,7 +715,8 @@ export class VaultComponent implements OnInit, OnDestroy {
       const activeFilter = this.activeFilter();
       queryParams = {
         type: activeFilter.cipherType,
-        ...this.vfo1TerminologyService.collectionQueryParams(activeFilter.collectionId),
+        sharedFolderId: activeFilter.collectionId ?? null,
+        collectionId: null,
         deleted: activeFilter.isDeleted || null,
       };
     }

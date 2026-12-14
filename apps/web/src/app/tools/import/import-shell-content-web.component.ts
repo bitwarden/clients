@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterOutlet } from "@angular/router";
 import { CollectionAdminService, CollectionService } from "@bitwarden/admin-console/common";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { BreadcrumbsModule } from "@bitwarden/components";
+import { BitwardenIcon, BreadcrumbsModule } from "@bitwarden/components";
 import { ImportCollectionServiceAbstraction } from "@bitwarden/importer-core";
 import { ImportShellProgressComponent, importShellProviders } from "@bitwarden/importer-ui";
 import { I18nPipe, safeProvider } from "@bitwarden/ui-common";
@@ -44,9 +44,13 @@ export class ImportShellContentWebComponent {
     { initialValue: false },
   );
 
-  // The settings the import page sits under: the user's, or the organization's.
-  protected readonly settingsRoute =
+  // Password Manager's import sits under the vault; the Admin Console's under the organization's settings.
+  protected readonly rootCrumb: { label: string; route: string[]; icon: BitwardenIcon } =
     this.owner.kind === "personal"
-      ? ["/settings"]
-      : ["/organizations", this.owner.organizationId, "settings"];
+      ? { label: "vault", route: ["/vault"], icon: "bwi-vault" }
+      : {
+          label: "settings",
+          route: ["/organizations", this.owner.organizationId, "settings"],
+          icon: "bwi-cog",
+        };
 }

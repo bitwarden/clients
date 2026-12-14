@@ -149,6 +149,25 @@ describe("CipherFormComponent", () => {
     });
   });
 
+  describe("organizationId$", () => {
+    it("emits each change of the owning organization", () => {
+      const emitted: (string | null)[] = [];
+      component["updatedCipherView"] = new CipherView();
+      component.organizationId$.subscribe((organizationId) => emitted.push(organizationId));
+
+      const setOwner = (organizationId: string | null) =>
+        component.patchCipher((cipher) => {
+          cipher.organizationId = organizationId;
+          return cipher;
+        });
+      setOwner("org-id");
+      setOwner("org-id");
+      setOwner(null);
+
+      expect(emitted).toEqual([null, "org-id", null]);
+    });
+  });
+
   describe("website", () => {
     it("should return null if updatedCipherView is null", () => {
       component["updatedCipherView"] = null as any;
@@ -189,6 +208,34 @@ describe("CipherFormComponent", () => {
       component["updatedCipherView"] = new CipherView();
       component["updatedCipherView"].login = { uris: [{ uri: "https://example.com" }] } as any;
       expect(component.website).toEqual("https://example.com");
+    });
+
+    it("skips desktop app URIs and returns the first website", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [
+          { uri: "desktopapp://autotype?version=1.0.0&data=e30" },
+          { uri: "desktopapp://" },
+          { uri: "https://example.com" },
+        ],
+      } as any;
+      expect(component.website).toEqual("https://example.com");
+    });
+
+    it("returns null when every URI is a desktop app URI", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [{ uri: "desktopapp://autotype?version=1.0.0&data=e30" }, { uri: "DESKTOPAPP://" }],
+      } as any;
+      expect(component.website).toBeNull();
+    });
+
+    it("still returns mobile app URIs", () => {
+      component["updatedCipherView"] = new CipherView();
+      component["updatedCipherView"].login = {
+        uris: [{ uri: "androidapp://com.example" }, { uri: "https://example.com" }],
+      } as any;
+      expect(component.website).toEqual("androidapp://com.example");
     });
   });
 
