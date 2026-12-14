@@ -19,24 +19,38 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
 })
 class HostComponent {}
 
+@Component({
+  template: `
+    <app-premium-trial-berry-anchor [berry]="null">
+      <button type="button">Import items</button>
+    </app-premium-trial-berry-anchor>
+  `,
+  imports: [PremiumTrialBerryAnchorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class NoBerryHostComponent {}
+
 describe("PremiumTrialBerryAnchorComponent", () => {
-  let fixture: ComponentFixture<HostComponent>;
+  let fixture: ComponentFixture<HostComponent | NoBerryHostComponent>;
   let visible$: BehaviorSubject<ReadonlySet<PremiumTrialBerry>>;
   let clear: jest.Mock;
 
   const berry = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-berry"]'));
   const button = () => fixture.nativeElement.querySelector("button") as HTMLButtonElement;
 
-  async function render(account: Account | null = { id: "user-1" } as Account) {
+  async function render(
+    account: Account | null = { id: "user-1" } as Account,
+    host: typeof HostComponent | typeof NoBerryHostComponent = HostComponent,
+  ) {
     await TestBed.configureTestingModule({
-      imports: [HostComponent],
+      imports: [host],
       providers: [
         { provide: AccountService, useValue: { activeAccount$: of(account) } },
         { provide: PremiumTrialBerryService, useValue: { visible$: () => visible$, clear } },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(HostComponent);
+    fixture = TestBed.createComponent(host);
     fixture.detectChanges();
   }
 
@@ -95,6 +109,17 @@ describe("PremiumTrialBerryAnchorComponent", () => {
     button().click();
     await fixture.whenStable();
 
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  it("shows no dot and clears nothing when the button carries none", async () => {
+    visible$.next(new Set(Object.values(PremiumTrialBerry)));
+    await render({ id: "user-1" } as Account, NoBerryHostComponent);
+
+    button().click();
+    await fixture.whenStable();
+
+    expect(berry()).toBeNull();
     expect(clear).not.toHaveBeenCalled();
   });
 
