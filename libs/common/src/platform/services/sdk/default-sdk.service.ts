@@ -260,8 +260,12 @@ export class DefaultSdkService implements SdkService {
     await user.lock();
   }
 
-  logout(userId: UserId): void {
-    this.userClients.remove(userId);
+  async logout(userId: UserId): Promise<void> {
+    // TODO: PM-21212 - Temporary. Logout cleanup still uses the client after this, for example
+    // desktop's PIN cleanup, so this only clears the keys and the client is disposed when the access
+    // token is removed. Once each client runs its logout cleanup inside its LogoutService, and calls
+    // this after the cleanup that needs the client, dispose the client here.
+    await this.lock(userId);
   }
 
   /**

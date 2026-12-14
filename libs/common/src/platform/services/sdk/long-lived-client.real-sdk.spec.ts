@@ -343,7 +343,8 @@ describe("DefaultSdkService on the long-lived path with the real SDK", () => {
   });
 
   afterEach(() => {
-    service.logout(userId);
+    // Removing the access token disposes the user's client.
+    hasAccessToken$.next(false);
     jest.restoreAllMocks();
   });
 

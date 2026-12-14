@@ -203,12 +203,12 @@ export abstract class SdkService {
   abstract lock(userId: UserId): Promise<void>;
 
   /**
-   * Dispose the user's client and complete its `userClient$`. Meant to be called at the end of
-   * logout, once every logout goes through a `LogoutService` (PM-21212). Until then, the client is
-   * disposed when the user's access token is removed.
-   * @param userId The user whose client to dispose
+   * Log the user out of the SDK. Once this resolves, the user's client holds none of the user's
+   * keys. The client stays available to logout cleanup until the user's access token is removed,
+   * which disposes it and completes its `userClient$`.
+   * @param userId The user to log out
    */
-  abstract logout(userId: UserId): void;
+  abstract logout(userId: UserId): Promise<void>;
 
   /**
    * Apply feature flags to the user's long-lived client. Waits for a client that is being
