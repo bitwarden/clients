@@ -36,16 +36,8 @@
       [unsetLabel]="'all' | i18n"
       multiple
       icon="bwi-list"
-    >
-      @for (option of cipherTypeOptions(); track option.value) {
-        <bit-filter-option
-          [value]="option.value"
-          [count]="optionCount('cipherType', [option.value])"
-        >
-          {{ option.label }}
-        </bit-filter-option>
-      }
-    </bit-filter-menu>
+      [options]="cipherTypeNodes()"
+    ></bit-filter-menu>
 
     @if (organizationOptions().length && !vaultSelected()) {
       <bit-filter-menu

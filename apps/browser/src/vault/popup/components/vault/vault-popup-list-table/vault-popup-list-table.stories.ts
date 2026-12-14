@@ -69,6 +69,7 @@ import {
   CoachmarkService,
   MY_VAULT,
   orgIconTile,
+  PASSKEY_TYPE_FILTER,
   PasswordRepromptService,
   personalIconTile,
   VAULT_BASE_ROUTE,
@@ -957,8 +958,8 @@ export const SidebarRefresh: Story = {
 };
 
 // Filters pre-applied to `filterForm`: Vault renders active with its selection in the chip label,
-// while multi-select Type and My folders show a count berry. Narrow the viewport to see the chip
-// row collapse into the sliders trigger.
+// while multi-select Type (Login with its nested Passkey) and My folders show a count berry. Narrow
+// the viewport to see the chip row collapse into the sliders trigger.
 export const ActiveFilters: Story = {
   decorators: [
     applicationConfig({
@@ -968,7 +969,7 @@ export const ActiveFilters: Story = {
         filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
         loading: false,
         appliedFilters: {
-          cipherType: [CipherType.Login],
+          cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER],
           organization: [ORGANIZATION_OPTIONS[1].value.id],
           folder: [FOLDER_OPTIONS[0].value.id, FOLDER_OPTIONS[1].value.id],
         },
@@ -986,6 +987,25 @@ export const ActiveFilters: Story = {
       viewports: [PopupWidthOptions.narrow, PopupWidthOptions.default, 1280],
     },
   },
+};
+
+// Only Passkey is selected under Type, so the list narrows to logins with a passkey and the Login
+// parent shows as partly selected when the chip opens.
+export const PasskeyFilter: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: [],
+        favoriteCiphers: [],
+        filteredCiphers: ALL_ITEM_CIPHERS,
+        loading: false,
+        appliedFilters: { cipherType: [PASSKEY_TYPE_FILTER] },
+      }),
+    }),
+  ],
+  render: () => ({
+    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+  }),
 };
 
 // Both collapsible sections start closed, so only their headers render. The autofill section isn't

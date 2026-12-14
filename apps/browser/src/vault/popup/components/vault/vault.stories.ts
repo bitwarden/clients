@@ -768,6 +768,7 @@ const buildProviders = (args: StoryArgs) => {
           typeLogin: "Login",
           typeCard: "Card",
           typeIdentity: "Identity",
+          typePasskey: "Passkey",
           fill: "Fill",
           // Accessible row titles
           autofillTitle: "Autofill - __$1__",
