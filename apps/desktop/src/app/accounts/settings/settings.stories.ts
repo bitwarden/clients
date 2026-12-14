@@ -112,8 +112,9 @@ function settingsProviders(state: SettingsStoryState) {
   const theme = stored<string>(ThemeTypes.System);
   const promptAutomatically = stored(true);
   const autotypeEnabled = stored(true);
+  // The Settings view renders in the app shell of the vfo1-foundation flag.
   const flags: Partial<Record<FeatureFlag, unknown>> = {
-    [FeatureFlag.PM47260_DesktopSettingsPages]: true,
+    [FeatureFlag.VFO1Foundation]: true,
     [FeatureFlag.WindowsDesktopAutotype]: state.autotype === "mvp",
     [FeatureFlag.WindowsDesktopAutotypeGA]: state.autotype === "ga",
   };
