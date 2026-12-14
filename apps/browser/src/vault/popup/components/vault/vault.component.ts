@@ -11,6 +11,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -143,6 +144,8 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
 export class VaultComponent implements OnInit, OnDestroy {
   NudgeType = NudgeType;
   cipherType = CipherType;
+
+  private readonly vaultFab = viewChild(AppVaultFabComponent);
   private activeUserId$ = this.accountService.activeAccount$.pipe(getUserId);
   showEmptyVaultSpotlight$: Observable<boolean> = this.activeUserId$.pipe(
     switchMap((userId) =>
@@ -471,9 +474,7 @@ export class VaultComponent implements OnInit, OnDestroy {
     if (result === PremiumTrialWelcomeResult.ImportItems) {
       await this.navigateToImport();
     } else if (result === PremiumTrialWelcomeResult.AddItem) {
-      await this.router.navigate(["/add-cipher"], {
-        queryParams: { type: CipherType.Login.toString() },
-      });
+      this.vaultFab()?.openNewItemMenu();
     } else {
       // Closed without choosing: point out where the trial can be found again.
       this.explorePremiumAnytime.set(true);
