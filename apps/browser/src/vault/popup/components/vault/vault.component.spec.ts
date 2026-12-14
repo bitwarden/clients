@@ -37,7 +37,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
-import { CipherType } from "@bitwarden/common/vault/enums";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { TaskService } from "@bitwarden/common/vault/tasks";
 import { DialogService } from "@bitwarden/components";
@@ -77,6 +76,7 @@ import { AtRiskPasswordCalloutComponent } from "../at-risk-callout/at-risk-passw
 
 import { BlockedInjectionBanner } from "./blocked-injection-banner/blocked-injection-banner.component";
 import { FillAssistActiveBannerComponent } from "./fill-assist-active-banner/fill-assist-active-banner.component";
+import { AppVaultFabComponent } from "./vault-fab/vault-fab.component";
 import { VaultPopupListTableComponent } from "./vault-popup-list-table/vault-popup-list-table.component";
 import { VaultSwitcherComponent } from "./vault-switcher/vault-switcher.component";
 import { VaultComponent } from "./vault.component";
@@ -1259,17 +1259,23 @@ describe("VaultComponent", () => {
       expect(navigate).toHaveBeenCalledWith(["/import"]);
     }));
 
-    it("starts a new login when the user chooses to add an item from the trial welcome", fakeAsync(() => {
-      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(
-        PremiumTrialWelcomeResult.AddItem,
+    it("opens the new item menu when the user chooses to add an item from the trial welcome", fakeAsync(() => {
+      const openNewItemMenu = jest
+        .spyOn(AppVaultFabComponent.prototype, "openNewItemMenu")
+        .mockImplementation();
+      let choose!: (result: PremiumTrialWelcomeResult) => void;
+      premiumTrialWelcomeSvc.conditionallyOpen.mockReturnValueOnce(
+        new Promise<PremiumTrialWelcomeResult>((resolve) => (choose = resolve)),
       );
+      const fixture = TestBed.createComponent(VaultComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
 
-      initVault();
+      choose(PremiumTrialWelcomeResult.AddItem);
+      tick();
 
-      expect(navigate).toHaveBeenCalledWith(["/add-cipher"], {
-        queryParams: { type: CipherType.Login.toString() },
-      });
+      expect(openNewItemMenu).toHaveBeenCalledTimes(1);
     }));
 
     it("stays on the vault when the user closes the trial welcome without choosing", fakeAsync(() => {
