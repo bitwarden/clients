@@ -430,6 +430,29 @@ describe("DefaultSyncService", () => {
         expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
         expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
       });
+
+      it("stores no trial and still syncs when the trial end date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "2027-01-01T08:30:00Z",
+          premiumTrialEndDate: "not a date",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
+      });
+
+      it("stores the trial without a start date when the creation date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "not a date",
+          premiumTrialEndDate: "2027-01-31T08:30:00Z",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual({
+          endDate: new Date("2027-01-31T08:30:00Z"),
+          startDate: null,
+        });
+      });
     });
 
     it("sets the correct keys for a V2 user", async () => {
