@@ -1,14 +1,10 @@
-import { Location } from "@angular/common";
 import { ChangeDetectionStrategy, Component, Type, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { Route, Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
 
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
 import { PageComponent } from "@bitwarden/components";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
@@ -58,9 +54,6 @@ class StubVaultPageComponent {
 @Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
 class StubPageComponent {}
 
-@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
-class StubVaultViewComponent {}
-
 const STUB_PAGES: Record<string, Type<unknown>> = {
   security: StubSecurityPageComponent,
   vault: StubVaultPageComponent,
@@ -87,9 +80,6 @@ function entry(id: string): SettingsSearchEntry {
 }
 
 describe("SettingsLayoutComponent", () => {
-  const accountService = mockAccountServiceWith("user-id" as UserId, {
-    email: "user@example.com",
-  });
   const settingsState = { entries: signal(ENTRIES) };
   const searchRefresh = { refresh: jest.fn() };
 
@@ -104,10 +94,8 @@ describe("SettingsLayoutComponent", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: "vault", component: StubVaultViewComponent },
           { path: "settings", component: SettingsLayoutComponent, children: STUB_SETTINGS_ROUTES },
         ]),
-        { provide: AccountService, useValue: accountService },
         { provide: I18nService, useValue: i18nService },
       ],
     });
@@ -138,8 +126,14 @@ describe("SettingsLayoutComponent", () => {
   };
   const query = <T extends HTMLElement>(selector: string): T =>
     harness.routeNativeElement!.querySelector(selector) as T;
-  const navLink = (id: string) => query<HTMLAnchorElement>(`#settings_button_nav-${id}`);
-  const heading = () => query<HTMLElement>("#settings-heading");
+  const pageContent = () => query<HTMLElement>("#settings-page");
+  const crumbs = () =>
+    Array.from(
+      harness.routeNativeElement!.querySelectorAll<HTMLElement>(
+        "bit-breadcrumbs a, bit-breadcrumbs [aria-current='page']",
+      ),
+    );
+  const currentCrumb = () => query<HTMLElement>("bit-breadcrumbs [aria-current='page']");
   const settle = async () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -161,46 +155,39 @@ describe("SettingsLayoutComponent", () => {
       await open();
 
       expect(TestBed.inject(Router).url).toBe("/settings/security");
-      expect(heading().textContent?.trim()).toBe("security");
+      expect(currentCrumb().textContent?.trim()).toBe("security");
     });
 
-    it("marks only the active page with aria-current", async () => {
+    it("shows the page as a breadcrumb after a Settings crumb that links to /settings", async () => {
       await open();
-      expect(navLink("security").getAttribute("aria-current")).toBe("page");
-      expect(navLink("vault").getAttribute("aria-current")).toBeNull();
 
-      navLink("vault").click();
-      await settle();
-
-      expect(TestBed.inject(Router).url).toBe("/settings/vault");
-      expect(navLink("vault").getAttribute("aria-current")).toBe("page");
-      expect(navLink("security").getAttribute("aria-current")).toBeNull();
+      expect(crumbs().map((crumb) => crumb.textContent?.trim())).toEqual(["settings", "security"]);
+      expect(crumbs()[0].getAttribute("href")).toBe("/settings");
+      expect(query("#settings-heading")).toBeNull();
     });
 
-    it("moves focus to the new page heading when a page is selected", async () => {
+    it("leaves focus alone when settings opens", async () => {
       await open();
       attach();
-      expect(document.activeElement).not.toBe(heading());
-
-      navLink("vault").click();
       await settle();
 
-      expect(heading().textContent?.trim()).toBe("vault");
-      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeAccountDesc");
-      expect(document.activeElement).toBe(heading());
+      expect(document.activeElement).not.toBe(pageContent());
     });
 
-    it("names nav groups, including the active account in the account group's name", async () => {
+    it("moves focus to the new page when another page is opened", async () => {
       await open();
+      attach();
 
-      expect(query("[aria-labelledby='settings-nav-account']")).not.toBeNull();
-      const accountName = query("#settings-nav-account").textContent;
-      expect(accountName).toContain("settingsNavAccount");
-      expect(accountName).toContain("user@example.com");
+      await open("/settings/vault");
+      await settle();
 
-      const appGroup = query("[aria-labelledby='settings-nav-app']");
-      expect(query("#settings-nav-app").textContent?.trim()).toBe("settingsNavDevice");
-      expect(appGroup.querySelector("[data-testid='settings-nav-group-sublabel']")).toBeNull();
+      expect(currentCrumb().textContent?.trim()).toBe("vault");
+      expect(pageContent().getAttribute("aria-label")).toBe("vault");
+      expect(query("#settings-page-description").textContent?.trim()).toBe(
+        "settingsScopeAccountDesc",
+      );
+      expect(pageContent().getAttribute("aria-describedby")).toBe("settings-page-description");
+      expect(document.activeElement).toBe(pageContent());
     });
   });
 
@@ -240,6 +227,7 @@ describe("SettingsLayoutComponent", () => {
       search().selected.emit({ entry: entry("clearClipboard"), viaKeyboard: false });
       await settle();
       expect(rowButton("clearClipboard")).toBeNull();
+      expect(document.activeElement).not.toBe(pageContent());
 
       vaultRowShown.set(true);
       await waitForFocus(() => rowButton("clearClipboard"));
@@ -257,7 +245,7 @@ describe("SettingsLayoutComponent", () => {
       expect(document.activeElement).toBe(rowButton("sessionTimeout"));
     });
 
-    it("focuses the page heading when the result's row is not shown", async () => {
+    it("focuses the page when the result's row is not shown", async () => {
       await open();
       attach();
 
@@ -267,32 +255,7 @@ describe("SettingsLayoutComponent", () => {
       harness.detectChanges();
 
       expect(TestBed.inject(Router).url).toBe("/settings/advanced");
-      expect(document.activeElement).toBe(heading());
-    });
-  });
-
-  describe("close", () => {
-    const close = () => query<HTMLButtonElement>("#settings_button_close").click();
-
-    it("goes back when the user came from another page in the app", async () => {
-      await open("/vault");
-      await open("/settings/general");
-      const back = jest.spyOn(TestBed.inject(Location), "back").mockImplementation();
-
-      close();
-
-      expect(back).toHaveBeenCalled();
-    });
-
-    it("falls back to the vault when settings was the first navigation", async () => {
-      await open();
-      const back = jest.spyOn(TestBed.inject(Location), "back");
-
-      close();
-      await settle();
-
-      expect(TestBed.inject(Router).url).toBe("/vault");
-      expect(back).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(pageContent());
     });
   });
 });

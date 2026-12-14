@@ -1,8 +1,3 @@
-import { Signal, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { map } from "rxjs/operators";
-
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BitwardenIcon } from "@bitwarden/components";
 
 import { ADVANCED_SETTINGS_SECTIONS } from "./advanced/advanced-settings.sections";
@@ -25,16 +20,11 @@ export interface SettingsPage {
   readonly sections: readonly SettingsSection[];
 }
 
-/** A group of pages in the nav, e.g. the settings of the active account. */
+/** A group of pages, e.g. the settings of the active account. */
 export interface SettingsPageGroup {
   readonly id: string;
-  /** i18n key of the group name shown in the nav and in search result breadcrumbs. */
+  /** i18n key of the group name shown in search result breadcrumbs. */
   readonly labelKey: string;
-  /**
-   * Text shown under the group name, which also becomes part of the group's accessible name.
-   * Runs once in the Settings view's injection context.
-   */
-  readonly sublabel?: () => Signal<string | undefined>;
   /** The group's pages, in nav order. The path of each page's route is its id. */
   readonly pages: readonly SettingsPage[];
 }
@@ -44,8 +34,6 @@ export const SETTINGS_PAGE_GROUPS: readonly SettingsPageGroup[] = [
   {
     id: "account",
     labelKey: "settingsNavAccount",
-    sublabel: () =>
-      toSignal(inject(AccountService).activeAccount$.pipe(map((account) => account?.email))),
     pages: [
       {
         id: "security",

@@ -73,7 +73,7 @@ describe("SettingsPageComponent", () => {
 
   it("draws each section's heading above its component, as a labelled group", () => {
     const first = section("first")!;
-    const heading = first.querySelector("h3")!;
+    const heading = first.querySelector("h2")!;
 
     expect(heading.textContent?.trim()).toBe("firstHeader");
     expect(first.getAttribute("role")).toBe("group");
@@ -87,6 +87,18 @@ describe("SettingsPageComponent", () => {
 
     expect(section("first")).toBeNull();
     expect(fixture.nativeElement.querySelector("#settings-row-first")).toBeNull();
+  });
+
+  it("leaves the bottom margin off only the last shown section", () => {
+    const margin = (id: string) => section(id)!.querySelector("section")!.className;
+
+    expect(margin("first")).not.toBe("");
+    expect(margin("second")).toBe("");
+
+    hidden.set(new Set(["second", "secondChild"]));
+    fixture.detectChanges();
+
+    expect(margin("first")).toBe("");
   });
 
   it("keeps a section while any of its settings is shown", () => {
