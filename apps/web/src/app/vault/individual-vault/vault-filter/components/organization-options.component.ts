@@ -3,10 +3,6 @@ import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { isActive, Router } from "@angular/router";
 import { combineLatest, firstValueFrom, map, Observable, switchMap } from "rxjs";
 
-import {
-  OrganizationUserApiService,
-  OrganizationUserResetPasswordEnrollmentRequest,
-} from "@bitwarden/admin-console/common";
 import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -83,7 +79,6 @@ export class OrganizationOptionsComponent {
   private readonly logService = inject(LogService);
   private readonly validationService = inject(ValidationService);
   private readonly organizationApiService = inject(OrganizationApiServiceAbstraction);
-  private readonly organizationUserApiService = inject(OrganizationUserApiService);
   private readonly userDecryptionOptionsService = inject(UserDecryptionOptionsServiceAbstraction);
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
@@ -226,22 +221,8 @@ export class OrganizationOptionsComponent {
       return;
     }
 
-    // Remove reset password
-    const request = new OrganizationUserResetPasswordEnrollmentRequest();
-    request.masterPasswordHash = "ignored";
-    request.resetPasswordKey = "";
     try {
-      await this.organizationUserApiService.putOrganizationUserResetPasswordEnrollment(
-        org.id,
-        org.userId,
-        request,
-      );
-      this.toastService.showToast({
-        variant: "success",
-        title: "",
-        message: this.i18nService.t("withdrawPasswordResetSuccess"),
-      });
-      await this.syncService.fullSync(true);
+      await this.accountRecoveryEnrollmentService.withdraw(org);
     } catch (e) {
       this.handleApiError(e);
     }
