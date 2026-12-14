@@ -5,7 +5,7 @@ import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { Option, SegmentedCardComponent } from "@bitwarden/components";
+import { Option } from "@bitwarden/components";
 
 import { SshAgentPromptType } from "../../../../autofill/models/ssh-agent-setting";
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
@@ -31,12 +31,7 @@ export const SSH_AGENT_SETTINGS = {
   selector: "app-ssh-agent-settings-section",
   templateUrl: "ssh-agent-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSelectRowComponent,
-    SettingsSwitchRowComponent,
-  ],
+  imports: [ReactiveFormsModule, SettingsSelectRowComponent, SettingsSwitchRowComponent],
 })
 export class SshAgentSettingsSectionComponent implements OnInit {
   protected readonly settings = SSH_AGENT_SETTINGS;

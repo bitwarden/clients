@@ -13,12 +13,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import {
-  DialogService,
-  FormFieldModule,
-  LinkModule,
-  SegmentedCardComponent,
-} from "@bitwarden/components";
+import { DialogService, FormFieldModule, LinkModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop-autotype-mvp.service";
@@ -60,7 +55,6 @@ export const AUTOTYPE_SETTINGS = {
     LinkModule,
     PremiumBadgeComponent,
     ReactiveFormsModule,
-    SegmentedCardComponent,
     SettingsSwitchRowComponent,
   ],
 })

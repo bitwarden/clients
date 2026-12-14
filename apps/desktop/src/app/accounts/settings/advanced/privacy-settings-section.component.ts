@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { timeout } from "rxjs/operators";
 
-import { DialogService, SegmentedCardComponent } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -23,7 +23,7 @@ export const PRIVACY_SETTINGS = {
   selector: "app-privacy-settings-section",
   templateUrl: "privacy-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class PrivacySettingsSectionComponent implements OnInit {
   protected readonly settings = PRIVACY_SETTINGS;

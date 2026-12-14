@@ -1,16 +1,9 @@
-<!--
-  Documented exception to the Tailwind arbitrary-variant rule: bit-form-control renders a
-  shrink-to-fit label with the control first and has no layout option, so the label is stretched and reversed here.
--->
-<bit-form-control
-  disableMargin
-  class="[&>label]:tw-w-full [&>label]:tw-flex-row-reverse [&>label]:tw-justify-between"
->
+<bit-form-control-card>
   <bit-switch [formControl]="switchControl" />
   <bit-label>{{ text.label() }}<ng-content select="[slot=label-end]" /></bit-label>
   @if (hintText(); as hint) {
     <bit-hint>{{ hint }}</bit-hint>
   }
   <ng-content select="bit-hint" ngProjectAs="bit-hint" />
-</bit-form-control>
+</bit-form-control-card>
 <ng-content />

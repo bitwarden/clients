@@ -22,9 +22,9 @@ import { SettingDeclaration, settingsRowId } from "../definitions/setting-defini
 import { settingText } from "./setting-text";
 
 /**
- * The row of `setting`, with a switch and the setting's label and description.
+ * The card of `setting`, with a switch and the setting's label and description.
  * Bind it with `formControlName`. Content with `slot="label-end"` renders after the label, a
- * projected `bit-hint` after the hint, and other projected content below the switch.
+ * projected `bit-hint` after the hint, and other projected content below the card.
  */
 @Component({
   selector: "app-settings-switch-row",
@@ -33,7 +33,7 @@ import { settingText } from "./setting-text";
   imports: [FormFieldModule, ReactiveFormsModule, SwitchComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSwitchRowComponent, multi: true }],
   host: {
-    class: "tw-block tw-p-4",
+    class: "tw-block",
     "[id]": "rowId()",
     "(focusout)": "notifyOnTouched()()",
   },

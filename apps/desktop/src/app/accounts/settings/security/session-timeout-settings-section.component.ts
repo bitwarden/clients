@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { SegmentedCardComponent } from "@bitwarden/components";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
@@ -25,14 +24,12 @@ export const SESSION_TIMEOUT_SETTINGS = {
 @Component({
   selector: "app-session-timeout-settings-section",
   template: `
-    <bit-card-segmented>
-      <div [id]="rowId" class="tw-p-4">
-        <bit-session-timeout-settings />
-      </div>
-    </bit-card-segmented>
+    <div [id]="rowId" class="tw-rounded-xl tw-border tw-border-solid tw-border-border-base tw-p-4">
+      <bit-session-timeout-settings />
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedCardComponent, SessionTimeoutSettingsComponent],
+  imports: [SessionTimeoutSettingsComponent],
 })
 export class SessionTimeoutSettingsSectionComponent {
   protected readonly rowId = settingsRowId(SESSION_TIMEOUT_SETTINGS.sessionTimeout.id);

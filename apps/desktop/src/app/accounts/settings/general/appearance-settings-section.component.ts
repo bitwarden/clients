@@ -8,7 +8,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums/theme-type.enum";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
-import { Option, SegmentedCardComponent } from "@bitwarden/components";
+import { Option } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
@@ -28,7 +28,7 @@ export const APPEARANCE_SETTINGS = {
   selector: "app-appearance-settings-section",
   templateUrl: "appearance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSelectRowComponent],
+  imports: [ReactiveFormsModule, SettingsSelectRowComponent],
 })
 export class AppearanceSettingsSectionComponent implements OnInit {
   protected readonly settings = APPEARANCE_SETTINGS;

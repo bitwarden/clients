@@ -7,7 +7,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { ButtonModule, SegmentedCardComponent } from "@bitwarden/components";
+import { ButtonModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -22,7 +22,7 @@ export const SYNC_SETTINGS = {
   selector: "app-sync-settings-section",
   templateUrl: "sync-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedCardComponent, ButtonModule, I18nPipe, SettingsRowComponent],
+  imports: [ButtonModule, I18nPipe, SettingsRowComponent],
 })
 export class SyncSettingsSectionComponent {
   protected readonly settings = SYNC_SETTINGS;

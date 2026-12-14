@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-select-row
     [setting]="settings.clearClipboard"
     formControlName="clearClipboard"
@@ -9,4 +9,4 @@
     formControlName="minimizeOnCopyToClipboard"
     (changed)="saveMinOnCopyToClipboard($event)"
   />
-</bit-card-segmented>
+</div>

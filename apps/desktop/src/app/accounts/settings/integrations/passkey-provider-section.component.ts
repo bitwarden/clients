@@ -12,7 +12,7 @@ import { EMPTY, from, fromEvent } from "rxjs";
 import { catchError, switchMap } from "rxjs/operators";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { BadgeComponent, ButtonModule, SegmentedCardComponent } from "@bitwarden/components";
+import { BadgeComponent, ButtonModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import {
@@ -39,7 +39,7 @@ export const PASSKEY_SETTINGS = {
   selector: "app-passkey-provider-section",
   templateUrl: "passkey-provider-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedCardComponent, BadgeComponent, ButtonModule, I18nPipe, SettingsRowComponent],
+  imports: [BadgeComponent, ButtonModule, I18nPipe, SettingsRowComponent],
 })
 export class PasskeyProviderSectionComponent implements OnInit {
   protected readonly settings = PASSKEY_SETTINGS;

@@ -3,7 +3,6 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { SegmentedCardComponent } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -25,7 +24,7 @@ export const STARTUP_SETTINGS = {
   selector: "app-startup-settings-section",
   templateUrl: "startup-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class StartupSettingsSectionComponent implements OnInit {
   protected readonly settings = STARTUP_SETTINGS;
