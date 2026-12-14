@@ -34,10 +34,14 @@
       key="cipherType"
       [placeholderText]="'type' | i18n"
       [unsetLabel]="'all' | i18n"
+      multiple
       icon="bwi-list"
     >
       @for (option of cipherTypeOptions(); track option.value) {
-        <bit-filter-option [value]="option.value" [count]="optionCount('cipherType', option.value)">
+        <bit-filter-option
+          [value]="option.value"
+          [count]="optionCount('cipherType', [option.value])"
+        >
           {{ option.label }}
         </bit-filter-option>
       }

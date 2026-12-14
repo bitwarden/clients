@@ -67,7 +67,7 @@ import {
   hasMultipleVaults,
   matchesFolder,
   matchesSharedFolder,
-  matchesType,
+  matchesTypes,
   matchesVault,
   NO_FOLDER,
   organizationNameForScope,
@@ -79,6 +79,7 @@ import {
   type VaultItemsTableFilters,
   VaultNavService,
   VaultScopeType,
+  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
@@ -264,14 +265,14 @@ export class VaultPopupListTableComponent {
   protected readonly filterPredicate = (
     row: VaultTableRow,
     values: {
-      cipherType?: CipherType | null;
+      cipherType?: VaultTypeFilterValue[];
       organization?: string[];
       collection?: string[];
       folder?: string[];
       [contributedKey: string]: unknown;
     },
   ): boolean =>
-    matchesType(row.cipher, values.cipherType) &&
+    matchesTypes(row.cipher, values.cipherType) &&
     matchesVault(row.cipher, values.organization) &&
     matchesSharedFolder(row.cipher, values.collection) &&
     matchesFolder(row.cipher, values.folder) &&
@@ -316,7 +317,7 @@ export class VaultPopupListTableComponent {
   protected readonly emptyStateFilterValues = computed((): VaultItemsTableFilters => {
     const values = this.tableEl()?.filterValues() as
       | {
-          cipherType?: CipherType | null;
+          cipherType?: VaultTypeFilterValue[];
           organization?: string[];
           collection?: string[];
           folder?: string[];
@@ -328,7 +329,7 @@ export class VaultPopupListTableComponent {
 
     return {
       search: this.hasSearchText() ? values?.search : undefined,
-      type: values?.cipherType == null ? undefined : [values.cipherType],
+      type: values?.cipherType?.length ? values.cipherType : undefined,
       vault: values?.organization,
       sharedFolder: values?.collection,
       folder: values?.folder,
