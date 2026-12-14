@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from "@angular/common";
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -46,7 +45,7 @@ export type PremiumTrialWelcomeDialogData = {
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, I18nPipe, NgTemplateOutlet, SvgModule, TypographyModule],
+  imports: [ButtonModule, DialogModule, I18nPipe, SvgModule, TypographyModule],
 })
 export class PremiumTrialWelcomeDialogComponent {
   private readonly dialogRef = inject<DialogRef<PremiumTrialWelcomeResult>>(DialogRef);
