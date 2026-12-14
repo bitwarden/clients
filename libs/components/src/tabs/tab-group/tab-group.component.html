@@ -93,14 +93,12 @@
         <bit-icon slot="start" [name]="tab.startIcon()" class="tw-text-base" />
       }
       {{ tab.textLabel() }}
-      <div slot="end" class="empty:tw-hidden tw-flex tw-items-center tw-gap-1">
-        @if (tab.berryValue()) {
-          <bit-berry [value]="tab.berryValue()" />
-        }
-        @if (tab.endIcon()) {
-          <bit-icon [name]="tab.endIcon()" class="tw-text-base" />
-        }
-      </div>
+      @if (tab.berryValue()) {
+        <bit-berry [value]="tab.berryValue()" />
+      }
+      @if (tab.endIcon()) {
+        <bit-icon slot="end" [name]="tab.endIcon()" class="tw-text-base" />
+      }
     </button>
   }
 </bit-menu>

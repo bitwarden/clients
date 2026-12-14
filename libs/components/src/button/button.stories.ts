@@ -3,6 +3,7 @@ import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
+import { BerryComponent } from "../berry";
 import { ButtonType, ButtonTypes } from "../shared/button-like.abstraction";
 import { TypographyModule } from "../typography";
 import { I18nMockService } from "../utils/i18n-mock.service";
@@ -14,7 +15,7 @@ export default {
   component: ButtonComponent,
   decorators: [
     moduleMetadata({
-      imports: [TypographyModule],
+      imports: [TypographyModule, BerryComponent],
       providers: [
         {
           provide: I18nService,
@@ -627,6 +628,55 @@ export const InteractionStates: Story = {
         <a href="#" bitButton [disabled]="disabled" [loading]="loading" buttonType="contrastGhost" [size]="size" [block]="block" class="tw-test-active">Anchor:active</a>
       </div>
     </div>
+    `,
+  }),
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
+  },
+};
+
+export const WithBerry: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <div class="tw-flex tw-flex-col tw-gap-4">
+        <div class="tw-flex tw-gap-8">
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link" class="tw-test-hover">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link" class="tw-test-focus-visible">
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="primary" endIcon="bwi-external-link" disabled>
+            Import items
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+        <div class="tw-flex tw-gap-8">
+          <button type="button" bitButton buttonType="secondary">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="secondary" class="tw-test-hover">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+          <button type="button" bitButton buttonType="secondary" class="tw-test-focus-visible">
+            Create Send
+            <bit-berry type="status" variant="premium"></bit-berry>
+          </button>
+        </div>
+      </div>
     `,
   }),
   parameters: {
