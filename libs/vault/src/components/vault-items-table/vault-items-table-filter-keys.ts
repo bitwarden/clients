@@ -70,7 +70,11 @@ export type VaultItemsTableFilters = {
    * than off this value — see {@link VaultItemsTableComponent.filter}.
    */
   search?: string;
-  type?: CipherType;
+  /**
+   * Cipher types and/or {@link TYPE_SUBSETS} values. Multi-select: a cipher matches any
+   * selected value.
+   */
+  type?: VaultTypeFilterValue[];
   favorites?: boolean;
   /** Organization ids, or {@link MY_VAULT}. Multi-select: a cipher matches any selected value. */
   vault?: string[];

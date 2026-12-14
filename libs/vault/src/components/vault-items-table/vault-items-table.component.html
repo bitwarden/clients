@@ -28,13 +28,9 @@
       [key]="filterKeys.type"
       [placeholderText]="'type' | i18n"
       [unsetLabel]="'all' | i18n"
-    >
-      @for (cipherType of availableCipherTypes(); track cipherType) {
-        <bit-filter-option [value]="cipherType">
-          {{ cipherTypeLabel(cipherType) | i18n }}
-        </bit-filter-option>
-      }
-    </bit-filter-menu>
+      multiple
+      [options]="typeOptions()"
+    ></bit-filter-menu>
 
     <bit-filter-divider></bit-filter-divider>
 
