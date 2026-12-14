@@ -15,7 +15,7 @@ rkyv = "=0.8.17"
 # `RsaKeypair` -> `SigningKey` conversions and the `Signer`/`Verifier` traits unavailable.
 rsa = "=0.10.0"
 secure_memory = { path = "../secure_memory" }
-sha2 = "=0.11.0"
+sha2 = "=0.11.3"
 signature = "=3.0.0"
 ssh-key = { version = "=0.7.0", features = [
     "encryption",
