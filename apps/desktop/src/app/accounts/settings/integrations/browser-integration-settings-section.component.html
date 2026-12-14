@@ -1,7 +1,7 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-switch-row
     [setting]="settings.duckDuckGoBrowserIntegration"
     formControlName="duckDuckGoBrowserIntegration"
     (changed)="saveDdgBrowserIntegration($event)"
   />
-</bit-card-segmented>
+</div>

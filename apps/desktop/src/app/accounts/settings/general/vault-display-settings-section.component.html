@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-switch-row
     [setting]="settings.showFavicons"
     formControlName="showFavicons"
@@ -9,4 +9,4 @@
     formControlName="showQuickCopyActions"
     (changed)="saveQuickCopyActions($event)"
   />
-</bit-card-segmented>
+</div>

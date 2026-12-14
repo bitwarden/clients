@@ -24,7 +24,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { CalloutModule, DialogService, SegmentedCardComponent } from "@bitwarden/components";
+import { CalloutModule, DialogService } from "@bitwarden/components";
 import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { AutoUnlockService } from "@bitwarden/unlock";
@@ -74,13 +74,7 @@ export const UNLOCK_SETTINGS = {
   selector: "app-unlock-settings-section",
   templateUrl: "unlock-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CalloutModule,
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchRowComponent,
-  ],
+  imports: [CalloutModule, I18nPipe, ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class UnlockSettingsSectionComponent implements OnInit {
   protected readonly settings = UNLOCK_SETTINGS;

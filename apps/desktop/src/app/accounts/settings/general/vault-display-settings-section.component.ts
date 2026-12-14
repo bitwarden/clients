@@ -4,7 +4,6 @@ import { combineLatest, firstValueFrom } from "rxjs";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { SegmentedCardComponent } from "@bitwarden/components";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -28,7 +27,7 @@ export const VAULT_DISPLAY_SETTINGS = {
   selector: "app-vault-display-settings-section",
   templateUrl: "vault-display-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class VaultDisplaySettingsSectionComponent implements OnInit {
   protected readonly settings = VAULT_DISPLAY_SETTINGS;

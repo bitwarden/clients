@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/cor
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
-import { SegmentedCardComponent } from "@bitwarden/components";
-
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
@@ -22,7 +20,7 @@ export const PERFORMANCE_SETTINGS = {
   selector: "app-performance-settings-section",
   templateUrl: "performance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class PerformanceSettingsSectionComponent implements OnInit {
   protected readonly settings = PERFORMANCE_SETTINGS;

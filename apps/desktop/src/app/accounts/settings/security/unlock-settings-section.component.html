@@ -1,6 +1,6 @@
 <form [formGroup]="form">
   @if (showUnlockWithPin() || showUnlockWithBiometrics()) {
-    <bit-card-segmented>
+    <div class="tw-flex tw-flex-col tw-gap-2">
       @if (showUnlockWithPin()) {
         <app-settings-switch-row [setting]="settings.unlockWithPin" formControlName="pin" />
       }
@@ -32,6 +32,6 @@
           (changed)="updateAutoPromptBiometrics()"
         />
       }
-    </bit-card-segmented>
+    </div>
   }
 </form>

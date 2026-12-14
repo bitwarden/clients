@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   @if (isVisible()(settings.autotype.id)) {
     <app-settings-switch-row
       [setting]="settings.autotype"
@@ -56,4 +56,4 @@
       }
     </app-settings-switch-row>
   }
-</bit-card-segmented>
+</div>

@@ -10,7 +10,7 @@ import { ClearClipboardDelay } from "@bitwarden/common/autofill/constants";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { ClearClipboardDelaySetting } from "@bitwarden/common/autofill/types";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { Option, SegmentedCardComponent } from "@bitwarden/components";
+import { Option } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -35,12 +35,7 @@ export const CLIPBOARD_SETTINGS = {
   selector: "app-clipboard-settings-section",
   templateUrl: "clipboard-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSelectRowComponent,
-    SettingsSwitchRowComponent,
-  ],
+  imports: [ReactiveFormsModule, SettingsSelectRowComponent, SettingsSwitchRowComponent],
 })
 export class ClipboardSettingsSectionComponent implements OnInit {
   protected readonly settings = CLIPBOARD_SETTINGS;

@@ -13,11 +13,7 @@ export const SETTINGS_ROW_HIGHLIGHT_MS = 1500;
 export const SETTINGS_ROW_HIGHLIGHT_FADE_MS = 700;
 
 /** Soft background shown on the revealed row. Rounded so it follows the card's corners. */
-const HIGHLIGHT_CLASSES = [
-  "tw-bg-bg-brand-softer",
-  "first:tw-rounded-t-xl",
-  "last:tw-rounded-b-xl",
-];
+const HIGHLIGHT_CLASSES = ["tw-bg-bg-brand-softer", "tw-rounded-xl"];
 /** Fades the highlight in and out; reduced-motion users get a static highlight that simply clears. */
 const FADE_CLASSES = [
   "tw-transition-colors",

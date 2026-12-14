@@ -4,7 +4,6 @@ import { firstValueFrom } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
-import { SegmentedCardComponent } from "@bitwarden/components";
 
 import { DesktopAutofillSettingsService } from "../../../../autofill/services/desktop-autofill-settings.service";
 import { NativeMessagingManifestService } from "../../../services/native-messaging-manifest.service";
@@ -24,7 +23,7 @@ export const BROWSER_SETTINGS = {
   selector: "app-browser-integration-settings-section",
   templateUrl: "browser-integration-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SegmentedCardComponent, SettingsSwitchRowComponent],
+  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
 })
 export class BrowserIntegrationSettingsSectionComponent implements OnInit {
   protected readonly settings = BROWSER_SETTINGS;

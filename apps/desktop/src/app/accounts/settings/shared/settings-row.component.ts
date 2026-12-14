@@ -13,7 +13,7 @@ import { SettingDeclaration, settingsRowId } from "../definitions/setting-defini
 import { settingText } from "./setting-text";
 
 /**
- * The row of `setting`, with its label and description on the left and the projected control on
+ * The card of `setting`, with its label and description on the left and the projected control on
  * the right. Content with `slot="label-end"` renders after the label. Reference `labelId()` and
  * `descriptionId()` to label or describe the control.
  */
@@ -23,7 +23,7 @@ import { settingText } from "./setting-text";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TypographyModule],
   host: {
-    class: "tw-block tw-p-4",
+    class: "tw-block tw-rounded-xl tw-border tw-border-solid tw-border-border-base tw-p-4",
     "[id]": "rowId()",
   },
 })

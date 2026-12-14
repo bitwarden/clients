@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-switch-row
     [setting]="settings.enableSshAgent"
     formControlName="enableSshAgent"
@@ -13,4 +13,4 @@
       [items]="sshAgentPromptBehaviorOptions"
     />
   }
-</bit-card-segmented>
+</div>

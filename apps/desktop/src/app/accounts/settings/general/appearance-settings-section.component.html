@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-select-row
     [setting]="settings.theme"
     formControlName="theme"
@@ -9,4 +9,4 @@
     formControlName="language"
     [items]="localeOptions"
   />
-</bit-card-segmented>
+</div>
