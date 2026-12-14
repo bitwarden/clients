@@ -1,4 +1,5 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { NEVER } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DIALOG_DATA, DialogRef, I18nMockService } from "@bitwarden/components";
@@ -12,14 +13,14 @@ const meta: Meta<PremiumTrialWelcomeDialogComponent> = {
     docs: {
       description: {
         component:
-          "Welcomes a new user who was given a reverse Premium trial, once for each account on a device. The vault is the end state of the design's animation, which is not built; it is decorative and hidden from screen readers. It sits above the title in bit-dialog's image header, on a gradient backdrop, with the close button over it.",
+          "Welcomes a new user who was given a reverse Premium trial, once for each account on a device. The vault is the design's animation, played once; it is decorative and hidden from screen readers. Storybook does not serve the video, so the story shows its still end state. It sits above the title in bit-dialog's image header, on a gradient backdrop, with the close button over it.",
       },
     },
   },
   decorators: [
     moduleMetadata({
       providers: [
-        { provide: DialogRef, useValue: { close: async (): Promise<void> => {} } },
+        { provide: DialogRef, useValue: { close: async (): Promise<void> => {}, closed: NEVER } },
         // The welcome is told the trial's length by whoever opens it.
         { provide: DIALOG_DATA, useValue: { lengthDays: 30 } },
         {
